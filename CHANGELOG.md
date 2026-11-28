@@ -10,6 +10,30 @@ How to write a section (see `tools/release/changelog.py`):
   written for players: what changed for them, and what they need to do, if anything.
 - A release without a section for its version fails in CI.
 
+## 0.21.0 (2026-11-28)
+
+Nine new games from your idea issues, including Poppy Playtime: Chapter 2, Cuphead and Untitled Goose Game.
+
+### New
+- Poppy Playtime: Chapter 2 (issue #54): 24 achievements, with the 9 trophies, Memory Master, Undefeated (finish without dying) and Ahead of Schedule (finish in under 45 minutes), plus the story steps. Thanks to the player who shared their saves.
+- Cuphead (#105): all 42 official achievements, read from the game's own achievement list in your save.
+- Untitled Goose Game (#58): 24 achievements, 21 official (finishing, every bonus goal, the four "Quickly" ones, the secret prize).
+- Disney Epic Mickey: Rebrushed (#101): 34 achievements, 30 official, read from the game's own progress list.
+- Overcooked! All You Can Eat (#85): 12 achievements, 5 official.
+- Reigns: Kings & Queens (#83): 13 achievements, 5 official (the three endings, all deaths, Hecatomb, Millenium).
+- SpongeBob: The Patrick Star Game (#63): 9 achievements.
+- Tetris Effect: Connected (#62): 8 achievements, the four player-level ones official.
+- Surgeon Simulator CPR (#55): its 2 official achievements (Doctor Doctor, Give Me The News and Pinky Swear).
+- Thanks to everyone who shared a save in an [Idea] issue.
+
+### Changed
+- Saves from Unreal Engine 5.4 games can now be read.
+- Custom lists: a rule can require other values in the same save (`requires`), and paths can reach values that games keep in key/value lists or inside text. See `docs/custom-achievements.md`. The Save Lab understands them too.
+
+### Live module 0.17.0
+- Knows the nine new games, so their achievements pop up while you play.
+- Games with many save slots in one file (KINGDOM HEARTS) are read faster: each slot is read in one go when there's enough memory.
+
 ## 0.20.0 (2026-11-28)
 
 Heavenly Bodies (and other Easy Save 3 games) now find their save password by themselves: no dump, no PC.
