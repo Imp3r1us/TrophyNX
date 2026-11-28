@@ -1,0 +1,32 @@
+{
+  "title_id": "0100A5C00D162000",
+  "name": "Cuphead",
+  "reader": "json",
+  "save_files": [
+    "cuphead_ach.sav"
+  ],
+  "achievements": [
+    {
+      "id": "parry_persistance",
+      "name": "Parry Persistance",
+      "desc": "Complete 20 parries.",
+      "points": 10,
+      "rule": {
+        "type": "flag",
+        "path": "parryCount",
+        "target": 20
+      }
+    },
+    {
+      "id": "parry_performance",
+      "name": "Parry Performance",
+      "desc": "Complete 100 parries.",
+      "points": 25,
+      "rule": {
+        "type": "flag",
+        "path": "parryCount",
+        "target": 100
+      }
+    }
+  ]
+}

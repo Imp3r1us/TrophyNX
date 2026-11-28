@@ -58,6 +58,10 @@ at the root of the SD card. Then update from the app with ZL.
 | Save file | **OCTOPATH TRAVELER** (22) | travelers, levels, story chapters, chests, side stories, enemy weaknesses |
 | Save file | **KINGDOM HEARTS HD 1.5+2.5 ReMIX** (53 + 5 play-time) | 53 of the 197 Steam achievements of Kingdom Hearts Final Mix and Kingdom Hearts II Final Mix: keyholes, episodes, cups, superbosses, Data Organization XIII, game clear by difficulty, level, chests, synthesis... (every save slot counts) |
 | Save file | **Paper Mario: The Origami King** (22 + 4 play-time) | coins, battles, enemies, Excellent hits, ring puzzles, museum... |
+| Save file | **Cuphead** (2 + 4 play-time; 2 of 42 Steam achievements) | 20 and 100 parries, read from the game's achievement counter |
+| Save file | **SpongeBob SquarePants: The Patrick Star Game** (2 + 4 play-time; 2 of 34 Steam achievements) | Gary's park activities and Squidward's art show, read from completed mission tasks |
+| Save file | **Untitled Goose Game** (20 + 4 play-time; 20 of 25 Steam achievements) | individual tasks and timed to-do lists, read from the game's named goal flags |
+| Save file | **Surgeon Simulator CPR** (2 + 4 play-time) | in-game “Doctor Doctor” and “Pinky Swear” flags, each in its own save file |
 
 Unlocks are permanent: if you later delete or overwrite a save, what you unlocked stays unlocked.
 When a game has several save slots, the best slot counts.

@@ -1,0 +1,32 @@
+{
+  "title_id": "01008AF01AD22000",
+  "name": "SpongeBob SquarePants: The Patrick Star Game",
+  "reader": "json",
+  "save_files": [
+    "game"
+  ],
+  "achievements": [
+    {
+      "id": "ach001",
+      "name": "Sunday in the Park with Gary",
+      "desc": "Play with Gary at the park.",
+      "points": 10,
+      "rule": {
+        "type": "count",
+        "path": "missions[0]/tasks[*]/completed",
+        "target": 6
+      }
+    },
+    {
+      "id": "ach010",
+      "name": "The Artist Within",
+      "desc": "Beat Squidward in all of the art show competitions.",
+      "points": 25,
+      "rule": {
+        "type": "count",
+        "path": "missions[2]/tasks[*]/completed",
+        "target": 3
+      }
+    }
+  ]
+}
