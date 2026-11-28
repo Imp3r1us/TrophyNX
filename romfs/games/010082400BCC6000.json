@@ -3,7 +3,9 @@
   "name": "Untitled Goose Game",
   "reader": "nrbf",
   "save_files": [
-    "Goose0"
+    "Goose0",
+    "Goose1",
+    "Goose2"
   ],
   "achievements": [
     {
