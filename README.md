@@ -396,6 +396,10 @@ Drop a file in `sdmc:/switch/TrophyNX/games/` named after the title ID:
 `CoinNum`, `GameProgressData/UnlockWorldNum`, `WorldInfo[3]/ScenarioNo` (index), `ShineData[*]/IsGet` (every element),
 `ShineData[UniqueId=205]/IsGet` (elements whose field matches), `HackDictionary[=Wanwan]` (list contains), `ItemCap[*]`,
 `GameState/QuestStatus[*]` (`[*]` on an object: every value of it).
+Not in `byml`: `Items[Key.Name=Ticket]` (nested field in a selector), `m_Entries[@m_Keys=Level_3]` (the element at the
+index where the sibling list `m_Keys` holds `Level_3`: parallel key / value lists), and a path that goes on past a
+string reads that string as a save of its own when it is JSON text or base64 .NET BinaryFormatter data
+(`m_itemList[key=stats]/value/seenendcards[*]`); text values inside it read as numbers / booleans like `json`.
 `flag` takes the largest matched value, `count` counts matched values that are true / non-zero / non-empty
 (or equal to `equals`, e.g. `"equals": false`), `sum` adds them. Strings count as 1 when non-empty.
 For `json`, `true`/`false` read as 1/0, so `{ "type": "flag", "path": "playerData/killedHollowKnight" }` works as-is.

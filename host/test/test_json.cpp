@@ -48,6 +48,24 @@ int main(int argc, char** argv) {
     v = q(d, "playerData");
     check(v.size() == 1 && v[0].kind == BymlValue::Container && v[0].num == 6, "container leaf counts children");
     check(q(d, "playerData/missing").empty() && q(d, "playerData/grubsCollected/deeper").empty(), "missing paths match nothing");
+    {   // [@Keys=X] (parallel key / value lists, Overcooked) and [a.b=x] (nested selector field, Epic Mickey)
+        JsonDoc o = load(R"({"m_Keys":["VERSION","Level_0","Level_1"],"m_Entries":[{"v":9},{"v":10},{"v":11}],
+                            "Items":[{"Key":{"Name":"Ticket"},"Value":366},{"Key":{"Name":"Pin"},"Value":2}]})");
+        auto r = q(o, "m_Entries[@m_Keys=Level_1]/v");
+        check(r.size() == 1 && r[0].num == 11, "[@Keys=X]: element at the index of X in the sibling list");
+        check(q(o, "m_Entries[@m_Keys=Level_9]/v").empty() && q(o, "m_Entries[@nosuch=Level_1]/v").empty(), "[@Keys=X]: no match, no sibling");
+        r = q(o, "Items[Key.Name=Ticket]/Value");
+        check(r.size() == 1 && r[0].num == 366, "[a.b=x]: nested field");
+        check(q(o, "Items[Key.Nope=Ticket]/Value").empty(), "[a.b=x]: missing nested field");
+        check(q(o, "m_Keys[0]/deeper").empty(), "path into a string without a decoder finds nothing");
+        // live module: the pruned parse keeps the sibling key list a [@Keys=X] path needs
+        std::string t = R"({"m_Keys":["VERSION","Level_0","Level_1"],"m_Entries":[{"v":9},{"v":10},{"v":11}],"big":[1,2,3]})";
+        JsonDoc p;
+        bool ok = p.parseStream([&](uint64_t off, void* b, size_t n) { memcpy(b, t.data() + off, n); return true; }, t.size(),
+                                {"m_Entries[@m_Keys=Level_1]/v"}, 1 << 20);
+        r = q(p, "m_Entries[@m_Keys=Level_1]/v");
+        check(ok && r.size() == 1 && r[0].num == 11 && q(p, "big").empty(), "pruned parse keeps the [@Keys=X] sibling list (and drops the rest)");
+    }
     {   // values saved as text read as booleans / numbers (Slay the Spire "True", It Takes Two "12")
         JsonDoc t = load(R"({"a":"True","b":"12","c":"-3.5","d":"0012x","e":"FALSE","f":"","g":"1.","h":"12345678901234567"})");
         auto one = [&](const char* p) { auto r = q(t, p); return r.size() == 1 ? r[0] : BymlValue(); };

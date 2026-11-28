@@ -191,6 +191,9 @@ The save is read as a tree; a path walks it with `/`:
 | `ShineData[UniqueId=205]/IsGet` | the element whose `UniqueId` is 205 |
 | `Unlocks[Key=Ending_A]/Value` | a dictionary entry (Unity `Dictionary` / Unreal `Map` become `{Key, Value}` lists) |
 | `HackDictionary[=Wanwan]` | 1 if the list contains `Wanwan` |
+| `Items[Key.Name=Ticket]/Value` | the element whose `Key` → `Name` is `Ticket` (a field inside a field) |
+| `m_Entries[@m_Keys=Level_3]/v` | the `m_Entries` element at the position where the list next to it, `m_Keys`, holds `Level_3` (saves that keep keys and values in two lists) |
+| `List[key=stats]/value/seenendcards[*]` | going on past a text value reads it as a save of its own, when it is JSON text or base64 .NET data (Unity PlayerPrefs) |
 
 ### Rule types
 
