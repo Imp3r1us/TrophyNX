@@ -1,0 +1,176 @@
+{
+ "title_id": "010029600D56A000",
+ "name": "Katana ZERO",
+ "reader": "gamemaker",
+ "save_files": [
+  "KatanaSave.zero",
+  "KatanaAch.zero"
+ ],
+ "_note": "From issue #49 (saves at 0%, 4 chapters, midway, 100%) and the game's own code (version 1.0.5, YYC): KatanaSave.zero is the current story run written by save_game() (line 90 + i = secret[i], the keys; line 102 = speedrun_unlocked, set once the story is beaten); KatanaAch.zero line 0 = award_hardmode, line 1 = award_speedrun_ranking (3 = gold). The other Steam achievements (one-off events, endings, the Dragon's tape, the psychiatrist) are not written to the save on Switch.",
+ "achievements": [
+  {
+   "id": "ach_secret_0",
+   "name": "Prism key",
+   "desc": "Most people go right. You went left.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "lines[90]",
+    "file": "KatanaSave.zero"
+   },
+   "steam": "ACH_SECRET_0",
+   "hidden": true
+  },
+  {
+   "id": "ach_secret_1",
+   "name": "Master key",
+   "desc": "You stopped a suicide. With a murder.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "lines[91]",
+    "file": "KatanaSave.zero"
+   },
+   "steam": "ACH_SECRET_1",
+   "hidden": true
+  },
+  {
+   "id": "ach_secret_3",
+   "name": "Phoenix key",
+   "desc": "Found what the robber left behind.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "lines[93]",
+    "file": "KatanaSave.zero"
+   },
+   "steam": "ACH_SECRET_3",
+   "hidden": true
+  },
+  {
+   "id": "ach_secret_4",
+   "name": "Savant key",
+   "desc": "Didn't wake up Leon.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "lines[94]",
+    "file": "KatanaSave.zero"
+   },
+   "steam": "ACH_SECRET_4",
+   "hidden": true
+  },
+  {
+   "id": "ach_secret_5",
+   "name": "Prototype key",
+   "desc": "Fulfilled your secondary goal in the prison.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "lines[95]",
+    "file": "KatanaSave.zero"
+   },
+   "steam": "ACH_SECRET_5",
+   "hidden": true
+  },
+  {
+   "id": "ach_all_secrets",
+   "name": "Secret hunter",
+   "desc": "Found all the hidden keys.",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "paths": [
+     "lines[90]",
+     "lines[91]",
+     "lines[93]",
+     "lines[94]",
+     "lines[95]"
+    ],
+    "target": 5,
+    "file": "KatanaSave.zero"
+   },
+   "steam": "ACH_ALL_SECRETS",
+   "hidden": true
+  },
+  {
+   "id": "ach_beat_game",
+   "name": "To be continued",
+   "desc": "Beat Katana ZERO.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "lines[102]",
+    "file": "KatanaSave.zero"
+   },
+   "steam": "ACH_BEAT_GAME",
+   "hidden": true
+  },
+  {
+   "id": "ach_hardmode",
+   "name": "Hardmode",
+   "desc": "Complete a full run in hard mode.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "lines[0]",
+    "file": "KatanaAch.zero"
+   },
+   "steam": "ACH_HARDMODE"
+  },
+  {
+   "id": "ach_gold",
+   "name": "Gold Medal",
+   "desc": "Achieve a total rank of gold or higher in a full speedrun.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "lines[1]",
+    "target": 3,
+    "file": "KatanaAch.zero",
+    "show_progress": false
+   },
+   "steam": "ACH_GOLD"
+  },
+  {
+   "id": "t_launch",
+   "name": "Another Day",
+   "desc": "Launch Katana ZERO 10 times",
+   "points": 10,
+   "rule": {
+    "type": "launches",
+    "target": 10
+   }
+  },
+  {
+   "id": "t_hours_2",
+   "name": "On the Clock",
+   "desc": "Play Katana ZERO for 2 hours",
+   "points": 10,
+   "rule": {
+    "type": "playtime_hours",
+    "target": 2
+   }
+  },
+  {
+   "id": "t_hours_5",
+   "name": "Replay Value",
+   "desc": "Play Katana ZERO for 5 hours",
+   "points": 25,
+   "rule": {
+    "type": "playtime_hours",
+    "target": 5
+   }
+  },
+  {
+   "id": "t_hours_10",
+   "name": "Chronos Addict",
+   "desc": "Play Katana ZERO for 10 hours",
+   "points": 50,
+   "rule": {
+    "type": "playtime_hours",
+    "target": 10
+   }
+  }
+ ]
+}

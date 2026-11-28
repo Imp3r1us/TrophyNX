@@ -858,6 +858,7 @@ static void evaluateTree(Game& g, SaveSource& src) {
         for (size_t i = 0; i < g.achs.size(); i++) {
             const Achievement& a = g.achs[i];
             if (!isSaveRule(a.rule.type)) continue;
+            if (!a.rule.file.empty() && a.rule.file != f) continue;   // "file": only this save file counts
             size_t found = 0;
             double v = treeRuleValue(a.rule, d, found);
             if (const Rule::Require* c = failedRequire(a.rule, d)) {

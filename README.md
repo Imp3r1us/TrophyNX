@@ -64,6 +64,7 @@ at the root of the SD card. Then update from the app with ZL.
 | Save file | **SpongeBob SquarePants: The Patrick Star Game** (9 + 4 play-time; 3 of 33 Steam achievements) | Gary's park, the art show, Plankton's treasure, mission tasks, sand dollars |
 | Save file | **Surgeon Simulator CPR** (2 + 4 play-time) | "Doctor Doctor" and "Pinky Swear", each in its own save file |
 | Save file | **BALL x PIT** (66 + 4 play-time; 66 of 82 Steam achievements) | every level, every level with 10 / 30 characters, every level with each character, the DLC levels, kills, resources, blueprints, evolutions, buildings |
+| Save file | **Katana ZERO** (9 + 4 play-time; 9 of 22 Steam achievements) | the five keys and all of them, beating the story, Hard Mode, the speedrun Gold Medal |
 
 Unlocks are permanent: if you later delete or overwrite a save, what you unlocked stays unlocked.
 When a game has several save slots, the best slot counts.
@@ -401,7 +402,8 @@ Not in `byml`: `Items[Key.Name=Ticket]` (nested field in a selector), `m_Entries
 index where the sibling list `m_Keys` holds `Level_3`: parallel key / value lists), and a path that goes on past a
 string reads that string as a save of its own when it is JSON text or base64 .NET BinaryFormatter data
 (`m_itemList[key=stats]/value/seenendcards[*]`); text values inside it read as numbers / booleans like `json`.
-`flag` takes the largest matched value, `count` counts matched values that are true / non-zero / non-empty
+With several `save_files`, `"file": "<one of them>"` limits a rule to that file (Katana ZERO: line 0 of each file means
+something else). `flag` takes the largest matched value, `count` counts matched values that are true / non-zero / non-empty
 (or equal to `equals`, e.g. `"equals": false`), `sum` adds them. Strings count as 1 when non-empty.
 For `json`, `true`/`false` read as 1/0, so `{ "type": "flag", "path": "playerData/killedHollowKnight" }` works as-is.
 `gvas` and `nrbf` saves are decoded into the same kind of tree (`source/save_formats.cpp`, identical to the Save Lab's

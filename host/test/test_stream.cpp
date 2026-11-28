@@ -122,6 +122,13 @@ int main(int argc, char** argv) {
             for (const auto& w : want)
                 if (val(w.first) != w.second) { printf("FAIL BALL x PIT %s: %g (want %g)\n", w.first, val(w.first), w.second); fails++; }
         }
+        if (kv.first == 0x010029600D56A000ULL) {   // Katana ZERO midway save: "file" keeps each rule on its own file
+            auto val = [&](const char* id) { for (const Achievement& x : full.achs) if (x.id == id) return x.value; return -1.0; };
+            const std::pair<const char*, double> want[] = {{"ach_secret_0", 0}, {"ach_secret_1", 1}, {"ach_secret_3", 1}, {"ach_secret_5", 1},
+                                                           {"ach_all_secrets", 3}, {"ach_beat_game", 0}, {"ach_hardmode", 0}, {"ach_gold", 0}};
+            for (const auto& w : want)
+                if (val(w.first) != w.second) { printf("FAIL Katana ZERO %s: %g (want %g)\n", w.first, val(w.first), w.second); fails++; }
+        }
         if (getenv("STREAM_DEBUG")) for (const std::string& l : grow.debug) printf("    | %s\n", l.c_str());
         printf("%-45s %-14s full = streamed (%llu reads)%s%s\n", kv.second.name.c_str(), kv.second.reader.c_str(), (unsigned long long)b.reads,
                pieces ? (", = 384 KB heap (" + std::to_string(e.reads) + " reads)").c_str() :
