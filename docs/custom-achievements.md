@@ -211,6 +211,9 @@ The save is read as a tree; a path walks it with `/`:
 Inside a rule, `"show_progress": false` hides the "37 / 100" counter (shown by default when `target` is above 1),
 and `"divisor": 4` divides the shown value (e.g. quarter hearts shown as hearts).
 
+**One file only: `file`.** When `save_files` lists several files, `"file": "KatanaAch.zero"` makes the rule read only
+that file (any reader). Use it when the same path means different things in different files.
+
 **Extra conditions: `requires`** (path readers). The achievement only counts in a save file where every condition
 also holds. Each condition reads the largest value at its `path` (a missing value counts as 0) and checks
 `"min"` (value ≥ min) and/or `"below"` (value < below):

@@ -249,6 +249,15 @@ ok(!E.identify(rnd).analyzable, 'random data flagged as encrypted/compressed');
     const met = (id) => res.find(x => x.id === id).met;
     ok(met('complete_graveyards10') && met('100000_kills') && !met('1000_wheat') && met('1000_wood') && met('collect_all_blueprints') && !met('complete_savanna10'), 'BALL x PIT targets');
   }
+  // Katana ZERO: "file" limits a tree rule to one save file (line 0 means different things in the two files)
+  {
+    const def = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', '..', 'romfs', 'games', '010029600D56A000.json'), 'utf8'));
+    ok(E.validate(def).length === 0, 'Katana ZERO definition validates');
+    const run = (dir) => Object.fromEntries(E.evaluate(def, ['KatanaSave.zero', 'KatanaAch.zero'].map(f => ({ path: f, data: new Uint8Array(fs.readFileSync(path.join(__dirname, 'fixtures', 'gamemaker', dir, f))) }))).results.filter(x => !x.skip).map(x => [x.id, x.value]));
+    const full = run('katana_full'), mid = run('katana_midway');
+    ok(full.ach_all_secrets === 5 && full.ach_beat_game === 1 && full.ach_hardmode === 1 && full.ach_gold === 3, 'Katana ZERO 100% save: keys, story, hard mode, gold');
+    ok(mid.ach_secret_0 === 0 && mid.ach_secret_1 === 1 && mid.ach_all_secrets === 3 && mid.ach_beat_game === 0 && mid.ach_hardmode === 0 && mid.ach_gold === 0, 'Katana ZERO midway save; "file" keeps line 0 of KatanaSave.zero out of the hard mode rule');
+  }
   // ZIP writer (captures from the Switch) round-trips through the reader
   {
     const files = [{ path: '20261120-170000/slot_00/progress.sav', data: new Uint8Array([1, 2, 3, 250]) }, { path: 'café/é.txt', data: new Uint8Array(70000).fill(7) }];
