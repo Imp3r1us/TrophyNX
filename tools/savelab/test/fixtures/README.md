@@ -7,6 +7,8 @@
 - `nrbf/` : flux .NET BinaryFormatter produits par `nrbf/Generate.cs` (.NET 8,
   `EnableUnsafeBinaryFormatterSerialization`) : `save0.dat` = début de partie, `save1.dat` = partie avancée,
   plus une chaîne seule (`string.dat`) et une `List<string>` à la racine (`list.dat`).
+  `odin.dat` : sauvegarde **synthétique** au format de BALL x PIT (liste de fichiers .NET dont un `byte[]` contient des
+  données Odin Serializer), produite par `nrbf/odin_gen.py` (valeurs inventées, décrites en tête du script).
 
 Utilisés par `tools/savelab/test/test_formats.js` et `host/test/test_formats.cpp`, qui vérifient que le Save Lab
 et l'app donnent exactement le même arbre.

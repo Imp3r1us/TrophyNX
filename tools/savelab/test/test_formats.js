@@ -52,6 +52,16 @@ ok(E.queryByml(b, 'collected[*]').length === 3 && one(b, 'flags[Key=Ending_A]/Va
 ok(E.queryByml(b, 'unlocked[=Bow]').length === 1 && one(b, 'Coins') === 77, 'HashSet, auto-property');
 ok(E.queryByml(a, 'mixed[*]').length === 300 && one(a, 'loop/next/next') === null && one(a, 'grade') === 'é', 'null runs, cycle, char');
 ok(one(E.parseTree(load('nrbf/string.dat')).tree, 'value') === 'base64-payload==' && /only holds a string/.test(E.identify(load('nrbf/string.dat')).notes.join(' ')), 'string root');
+{ // Odin Serializer data in a byte[] (BALL x PIT): read as a tree; other byte[] stay lists of bytes
+  const o = E.parseTree(load('nrbf/odin.dat')).tree, m = 'platformSaveFileList[*]/data/';
+  ok(one(o, 'platformSaveFileList[0]/data[8]') === 9 && E.queryByml(o, 'platformSaveFileList[0]/data[*]').length === 9, 'byte[] that is not Odin: list of bytes');
+  ok(one(o, m + 'NumKills') === 100000 && one(o, m + 'TotalResources[2]') === 1000 && one(o, m + 'WorldTime') === 1015562, 'Odin int, Int32[] primitive array, Int64');
+  ok(one(o, m + 'Note') === 'Ballbylon \u00e9' && one(o, m + 'Wide') === 'Pit \u2713 \u{1F600}' && one(o, m + 'Grade') === 'S', 'Odin 8-bit / UTF-16 strings, char');
+  ok(one(o, m + 'Nothing') === null && one(o, m + 'Again') === null && one(o, m + 'LastHarvestAim[1]') === -2.25, 'Odin null, reference -> null, unnamed struct values -> list');
+  ok(one(o, m + 'Seen[1]') === false && one(o, m + 'Times[1]') === 818.301636 && one(o, m + 'Big[1]') === 1099511627776, 'Odin Boolean / Single / Int64 arrays');
+  ok(one(o, m + 'LvlData[Type=2]/DidComplete') === true && E.queryByml(o, m + 'LvlData[Type=0]/BestDifficultyByChar[*]').filter(Boolean).length === 11, 'Odin node arrays, [Field=value]');
+  ok(one(o, m + 'Buildings[Type=68]/Id') === 1 && E.queryByml(o, m + 'Blueprints[*]/HasBlueprint').filter(Boolean).length === 50, 'Odin List<T>');
+}
 // differences + automatic achievements work on NRBF trees
 const fa = E.flattenByml(a), fb = E.flattenByml(b);
 const d = E.diffByml([fa, fb]);
@@ -152,7 +162,7 @@ if (process.env.CPP_DUMP) {
   // THEATRHYTHM files need a password: THEATRHYTHM_KEY=<file> (default: the dummy one of the fixtures)
   F.setPassword('theatrhythm', fs.readFileSync(process.env.THEATRHYTHM_KEY || path.join(fx, 'theatrhythm/password.txt'), 'utf8'));
   const files = process.argv.slice(2).length ? process.argv.slice(2) : ['gvas/Slot1.sav', 'gvas/assert_failed.sav', 'gvas/tagcontainer.sav', 'gvas/regression_01.bin',
-    'gvas/vector2d.sav', 'gvas/Options.sav', 'gvas/ue54_checkpoint.sav', 'nrbf/save0.dat', 'nrbf/save1.dat', 'nrbf/string.dat', 'nrbf/list.dat',
+    'gvas/vector2d.sav', 'gvas/Options.sav', 'gvas/ue54_checkpoint.sav', 'nrbf/save0.dat', 'nrbf/save1.dat', 'nrbf/string.dat', 'nrbf/list.dat', 'nrbf/odin.dat',
     'theatrhythm/backup.inf', 'theatrhythm/musicBackup.inf', 'theatrhythm/proficaBackup.inf', 'theatrhythm/edge.inf',
     'rpgmaker/file1.rpgsave', 'rpgmaker/file1.rmmzsave', 'rpgmaker/global.rpgsave', 'gamemaker/save.ini', 'gamemaker/save_b64.sav', 'gamemaker/file0'].map(f => path.join(fx, f));
   const same = (x, y, p) => {

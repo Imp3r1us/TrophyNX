@@ -236,6 +236,19 @@ ok(!E.identify(rnd).analyzable, 'random data flagged as encrypted/compressed');
     q = qv({ cp: 36, time: 100, died: true }, { cp: 20, time: 100 });
     ok(!q.find(x => x.id === 'clean').met, 'requires: conditions are checked within one file, not across slots');
   }
+  // BALL x PIT: its list on the synthetic save (fixtures/nrbf/odin_gen.py), Odin data inside the .NET save
+  {
+    const def = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', '..', 'romfs', 'games', '010086A022444000.json'), 'utf8'));
+    ok(E.validate(def).length === 0, 'BALL x PIT definition validates');
+    const res = E.evaluate(def, [{ path: 'Balls_Saves', data: new Uint8Array(fs.readFileSync(path.join(__dirname, 'fixtures', 'nrbf', 'odin.dat'))) }]).results;
+    const want = [['complete_graveyards', 1], ['complete_savanna', 1], ['complete_desert', 1], ['complete_void', 0], ['complete_graveyards10', 11],
+      ['complete_savanna10', 2], ['warrior_all_levels', 2], ['100000_kills', 100000], ['5000_gold', 6000], ['1000_wheat', 999], ['1000_wood', 1000],
+      ['collect_all_blueprints', 50], ['create_nosferatu', 1], ['create_satan', 0], ['construct_evochamber', 1], ['construct_bagmaker', 0]];
+    const bad = want.filter(([id, v]) => { const r = res.find(x => x.id === id); return !r || r.value !== v; });
+    ok(!bad.length, 'BALL x PIT values on the synthetic save' + (bad.length ? ': ' + bad.map(([id]) => id + '=' + (res.find(x => x.id === id) || {}).value).join(', ') : ''));
+    const met = (id) => res.find(x => x.id === id).met;
+    ok(met('complete_graveyards10') && met('100000_kills') && !met('1000_wheat') && met('1000_wood') && met('collect_all_blueprints') && !met('complete_savanna10'), 'BALL x PIT targets');
+  }
   // ZIP writer (captures from the Switch) round-trips through the reader
   {
     const files = [{ path: '20261120-170000/slot_00/progress.sav', data: new Uint8Array([1, 2, 3, 250]) }, { path: 'café/é.txt', data: new Uint8Array(70000).fill(7) }];

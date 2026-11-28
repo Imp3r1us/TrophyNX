@@ -389,7 +389,16 @@ function nrbfParseRecords(buf) {
         case 12: r.i32(); lps(r); continue;   // library: followed by the record it introduces
         case 13: return { $nulls: r.u8() };
         case 14: return { $nulls: r.i32() };
-        case 15: { const id = r.i32(), n = r.i32(), p = r.u8(); if (n < 0 || n > buf.length) throw new Error(T('invalid array', 'tableau invalide')); objs.set(id, elements(n, p)); return REF(id); }
+        case 15: {
+          const id = r.i32(), n = r.i32(), p = r.u8();
+          if (n < 0 || n > buf.length) throw new Error(T('invalid array', 'tableau invalide'));
+          if (p === 2) {   // byte[]: kept as bytes (same budget as one value per byte), like the app
+            if ((budget -= n) < 0) throw new Error(T('document too large', 'document trop grand'));
+            r.need(n); objs.set(id, { bytes: buf.slice(r.o, r.o + n) }); r.o += n;
+            return REF(id);
+          }
+          objs.set(id, elements(n, p)); return REF(id);
+        }
         case 16: case 17: { const id = r.i32(), n = r.i32(); if (n < 0 || n > buf.length) throw new Error(T('invalid array', 'tableau invalide')); objs.set(id, elements(n)); return REF(id); }
         default: throw new Error(T('unknown NRBF record ', 'enregistrement NRBF inconnu ') + t + T(' at 0x', ' à 0x') + (r.o - 1).toString(16).toUpperCase());
       }
@@ -414,6 +423,11 @@ function nrbfBuild(objs, rootId) {
   };
   const node = (o, depth) => {
     if (o === null || typeof o !== 'object') return o;
+    if (o.bytes) {   // byte[]: an Odin save inside becomes its tree, anything else the list of bytes (like the app)
+      if (isOdin(o.bytes)) { try { return parseOdin(o.bytes); } catch (e) { } }
+      if ((budget -= o.bytes.length) < 0) throw new Error(T('document too large', 'document trop grand'));
+      return Array.from(o.bytes);
+    }
     if (Array.isArray(o)) return o.map(x => conv(x, depth + 1));
     const m = {};
     o.names.forEach((n, i) => { m[n] = o.vals[i]; });
@@ -459,6 +473,124 @@ function parseNrbf(buf) {
   const { rootId, objs } = nrbfParseRecords(buf);
   const root = objs.get(rootId);
   return { nrbf: true, tree: decodeJsonBytes(nrbfBuild(objs, rootId), 0), meta: { rootClass: root && root.cls ? root.cls : typeof root === 'string' ? 'System.String' : '', objects: objs.size } };
+}
+
+// ================================================================== Odin Serializer (binary)
+// Sirenix Odin's binary format (BALL x PIT keeps its progress in it, inside a .NET save's byte[]). Same tree as the
+// app (source/save_formats.cpp, Odin): a node with named entries -> object; a node holding an array (or a primitive
+// array, typed from the node's type name) -> that array; a node with only unnamed entries -> array of them.
+// References (internal / external), Guid and decimal values -> null.
+function isOdin(b) { return b.length >= 8 && (b[0] === 0x02 || b[0] === 0x04) && (b[1] === 0x2F || b[1] === 0x30 || b[1] === 0x2E); }
+function parseOdin(b) {
+  if (!isOdin(b)) return null;
+  const r = new Reader(b), dv = new DataView(b.buffer, b.byteOffset, b.byteLength), types = new Map();
+  let budget = 2e6, pendingType = '';
+  const chr = (c) => String.fromCharCode(c >= 0xD800 && c < 0xE000 ? 0xFFFD : c);
+  const str = () => {
+    const wide = r.u8(), n = r.i32();
+    if (n < 0 || n > (1 << 20)) throw new Error(T('invalid Odin string', 'chaîne Odin invalide'));
+    if (!wide) { r.need(n); let s = ''; for (let i = 0; i < n; i++) s += String.fromCharCode(b[r.o + i]); r.o += n; return cut(s); }
+    r.need(2 * n); const s = utf16.decode(b.subarray(r.o, r.o + 2 * n)); r.o += 2 * n; return cut(s);
+  };
+  const typeEntry = () => {
+    const t = r.u8();
+    if (t === 0x2F) { const id = r.i32(), n = str(); types.set(id, n); return n; }
+    if (t === 0x30) { const n = types.get(r.i32()); return n === undefined ? '' : n; }
+    if (t === 0x2E) return '';
+    throw new Error(T('invalid Odin type entry', 'type Odin invalide'));
+  };
+  const primArray = (type, n, size) => {
+    if (n < 0 || size < 1 || size > 16 || n * size > b.length - r.o) throw new Error(T('invalid Odin primitive array', 'tableau Odin invalide'));
+    if ((budget -= n) < 0) throw new Error(T('document too large', 'document trop grand'));
+    const e = type.split(',')[0].split('[')[0], out = [];
+    for (let i = 0; i < n; i++) {
+      const at = r.o;
+      let v;
+      if (e === 'System.Boolean') v = b[at] !== 0;
+      else if (e === 'System.Single' && size === 4) v = r.f32();
+      else if (e === 'System.Double' && size === 8) v = r.f64();
+      else if (e === 'System.SByte') v = dv.getInt8(at);
+      else if (size === 1) v = b[at];
+      else if (e === 'System.UInt16' && size === 2) v = dv.getUint16(at, true);
+      else if (e === 'System.UInt32' && size === 4) v = dv.getUint32(at, true);
+      else if (e === 'System.UInt64' && size === 8) v = Number(dv.getBigUint64(at, true));
+      else if (size === 2) v = dv.getInt16(at, true);
+      else if (size === 4) v = dv.getInt32(at, true);
+      else if (size === 8) v = Number(dv.getBigInt64(at, true));
+      else v = null;
+      r.o = at + size;
+      out.push(v);
+    }
+    return out;
+  };
+  const END_NODE = 1, END_ARRAY = 2, END_STREAM = 3;
+  const skip = (n) => { r.need(n); r.o += n; };
+  // [kind, name, value]: kind 'v' (a value) or 'a' (the node's array), or an end marker
+  const entry = (depth) => {
+    if (--budget < 0) throw new Error(T('document too large', 'document trop grand'));
+    const t = r.u8();
+    const named = (t <= 0x2D && (t & 1) && t !== 0x05 && t !== 0x07) || t === 0x32;
+    const name = named ? str() : '';
+    switch (t) {
+      case 0x01: case 0x02: { const ty = typeEntry(); r.i32(); return ['v', name, node(ty, depth + 1)]; }
+      case 0x03: case 0x04: return ['v', name, node(typeEntry(), depth + 1)];
+      case 0x05: return END_NODE;
+      case 0x06: {
+        skip(8);   // int64 length: the entries are read up to EndOfArray
+        const a = [];
+        for (;;) {
+          const e = entry(depth + 1);
+          if (e === END_ARRAY) break;
+          if (!Array.isArray(e) || e[0] !== 'v') throw new Error(T('invalid Odin array', 'tableau Odin invalide'));
+          a.push(e[2]);
+        }
+        return ['a', '', a];
+      }
+      case 0x07: return END_ARRAY;
+      case 0x08: { const n = r.i32(), size = r.i32(); return ['a', '', primArray(pendingType, n, size)]; }
+      case 0x09: case 0x0A: case 0x0B: case 0x0C: r.i32(); return ['v', name, null];
+      case 0x0D: case 0x0E: case 0x23: case 0x24: case 0x29: case 0x2A: skip(16); return ['v', name, null];
+      case 0x32: case 0x33: str(); return ['v', name, null];
+      case 0x0F: case 0x10: return ['v', name, r.i8()];
+      case 0x11: case 0x12: return ['v', name, r.u8()];
+      case 0x13: case 0x14: return ['v', name, r.i16()];
+      case 0x15: case 0x16: return ['v', name, r.u16()];
+      case 0x17: case 0x18: return ['v', name, r.i32()];
+      case 0x19: case 0x1A: return ['v', name, r.u32()];
+      case 0x1B: case 0x1C: return ['v', name, r.i64()];
+      case 0x1D: case 0x1E: return ['v', name, r.u64()];
+      case 0x1F: case 0x20: return ['v', name, r.f32()];
+      case 0x21: case 0x22: return ['v', name, r.f64()];
+      case 0x25: case 0x26: return ['v', name, cut(chr(r.u16()))];
+      case 0x27: case 0x28: return ['v', name, str()];
+      case 0x2B: case 0x2C: return ['v', name, r.u8() !== 0];
+      case 0x2D: case 0x2E: return ['v', name, null];
+      case 0x31: return END_STREAM;
+      default: throw new Error(T('unknown Odin entry 0x', 'entrée Odin inconnue 0x') + t.toString(16) + T(' at 0x', ' à 0x') + (r.o - 1).toString(16));
+    }
+  };
+  const node = (type, depth) => {
+    if (depth > 64) throw new Error(T('too deep', 'trop profond'));
+    const obj = {}, items = [];
+    let arr = null, named = false;
+    for (;;) {
+      pendingType = type;
+      const e = entry(depth);
+      if (e === END_NODE) break;
+      if (!Array.isArray(e)) throw new Error(T('invalid Odin node', 'nœud Odin invalide'));
+      if (e[0] === 'a') { arr = e[2]; continue; }
+      if (e[1] === '') items.push(e[2]);
+      else { obj[e[1]] = e[2]; named = true; }
+    }
+    if (arr) return arr;
+    if (!named && items.length) return items;
+    return obj;
+  };
+  const top = entry(0);
+  while (r.o < b.length && b[r.o] === 0x31) r.o++;   // EndOfStream
+  if (!Array.isArray(top) || top[0] !== 'v' || r.o !== b.length) throw new Error(T('invalid Odin data', 'données Odin invalides'));
+  const v = top[2];
+  return v !== null && typeof v === 'object' ? v : { value: v };
 }
 
 // ================================================================== XOR obfuscation (repeating key)
@@ -1392,7 +1524,7 @@ function es3FindPassword(asset, save) {
   return null;
 }
 
-const api = { decryptEs3, parseEs3, es3FindPassword, Reader, parseRpgMaker, isRpgMaker, parseGameMaker, isGameMaker, lzStringDecompressB64, parseGvas, isGvas, parseNrbf, isNrbf, parseSgb, isSgb, parseDeltarune, isDeltarune, lz4Block, KNOWN_XOR_KEYS, xorBytes, looksXorText, guessXorKey, unwrapXor,
+const api = { decryptEs3, parseEs3, es3FindPassword, Reader, parseRpgMaker, isRpgMaker, parseGameMaker, isGameMaker, lzStringDecompressB64, parseGvas, isGvas, parseNrbf, isNrbf, parseOdin, isOdin, parseSgb, isSgb, parseDeltarune, isDeltarune, lz4Block, KNOWN_XOR_KEYS, xorBytes, looksXorText, guessXorKey, unwrapXor,
   parseMsgpack, inflateRawSync, sha1, pbkdf2Sha1, aes128CbcDecrypt, setPassword, isTheatrhythm, parseTheatrhythm, decryptTheatrhythm, theatrhythmFindPassword, TH_FILES };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else root.SaveFormats = api;

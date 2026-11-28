@@ -29,9 +29,13 @@ const std::vector<std::string>& knownXorKeys();
 
 bool isGvas(const uint8_t* data, size_t size);
 bool isNrbf(const uint8_t* data, size_t size);
+// Sirenix Odin Serializer binary data (BALL x PIT's progress, a byte[] inside its .NET save: the NRBF reader turns
+// such byte[] values into this tree).
+bool isOdin(const uint8_t* data, size_t size);
 // Return a new tree (caller frees with cJSON_Delete) or nullptr with `error` set.
 cJSON* gvasToJson(const uint8_t* data, size_t size, std::string& error, SaveFormatInfo* info = nullptr);
 cJSON* nrbfToJson(const uint8_t* data, size_t size, std::string& error, SaveFormatInfo* info = nullptr);
+cJSON* odinToJson(const uint8_t* data, size_t size, std::string& error);
 // "decode_strings" (any tree reader): a string value holding JSON text or base64 .NET BinaryFormatter data, as a
 // tree (caller frees); nullptr when it is just text. Used with JsonDoc::decodeStrings.
 cJSON* decodeTreeString(const char* s);

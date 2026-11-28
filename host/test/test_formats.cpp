@@ -108,6 +108,29 @@ int main(int argc, char** argv) {
         check(v.size() == 1 && v[0].str == "base64-payload==", "string root wrapped in {value}");
         NrbfDoc nl = load<NrbfDoc>(fx + "nrbf/list.dat");
         check(q(nl, "[=y]").size() == 1 && q(nl, "[*]").size() == 2, "list at the root");
+        {   // Odin Serializer data in a byte[] (BALL x PIT): read as a tree; other byte[] stay lists of bytes
+            NrbfDoc o = load<NrbfDoc>(fx + "nrbf/odin.dat");
+            auto m = [](const char* p) { static std::string s; s = std::string("platformSaveFileList[*]/data/") + p; return s.c_str(); };
+            check(one(o, "platformSaveFileList[0]/data[8]") == 9 && q(o, "platformSaveFileList[0]/data[*]").size() == 9, "byte[] that is not Odin: list of bytes");
+            check(one(o, m("NumKills")) == 100000 && one(o, m("TotalResources[2]")) == 1000 && one(o, m("WorldTime")) == 1015562, "Odin int, Int32[] primitive array, Int64");
+            auto s1 = q(o, m("Note")), s2 = q(o, m("Wide")), s3 = q(o, m("Grade"));
+            check(s1.size() == 1 && s1[0].str == "Ballbylon \xC3\xA9" && s2.size() == 1 && s2[0].str == "Pit \xE2\x9C\x93 \xF0\x9F\x98\x80" && s3.size() == 1 && s3[0].str == "S",
+                  "Odin 8-bit / UTF-16 strings, char");
+            auto n1 = q(o, m("Nothing")), n2 = q(o, m("Again"));
+            check(n1.size() == 1 && n1[0].kind == BymlValue::Null && n2.size() == 1 && n2[0].kind == BymlValue::Null && one(o, m("LastHarvestAim[1]")) == -2.25,
+                  "Odin null, reference -> null, unnamed struct values -> list");
+            auto sb = q(o, m("Seen[1]"));
+            check(sb.size() == 1 && sb[0].kind == BymlValue::Bool && sb[0].num == 0 && one(o, m("Times[1]")) == 818.301636 && one(o, m("Big[1]")) == 1099511627776.0,
+                  "Odin Boolean / Single / Int64 arrays");
+            int done = 0, bp = 0;
+            for (const BymlValue& x : q(o, m("LvlData[Type=0]/BestDifficultyByChar[*]"))) done += x.truthy();
+            for (const BymlValue& x : q(o, m("Blueprints[*]/HasBlueprint"))) bp += x.truthy();
+            check(one(o, m("LvlData[Type=2]/DidComplete")) == 1 && done == 11, "Odin node arrays, [Field=value]");
+            check(one(o, m("Buildings[Type=68]/Id")) == 1 && bp == 50, "Odin List<T>");
+            std::vector<uint8_t> bad = {0x02, 0x2F, 0, 0, 0, 0, 0x01, 0x7F, 0x7F, 0x7F, 0x7F};
+            std::string e;
+            check(isOdin(bad.data(), bad.size()) && !odinToJson(bad.data(), bad.size(), e) && !e.empty(), "Odin: broken data refused");
+        }
         {   // strings are not converted to numbers (unlike JSON text saves)
             GvasDoc p = load<GvasDoc>(fx + "gvas/assert_failed.sav");
             v = q(p, "BrambleGameSettings/Language_77_80BF4E304912ECD8C1EAEB8C6A07EC36");
@@ -155,7 +178,7 @@ int main(int argc, char** argv) {
             check(!isGameMaker((const uint8_t*)json.data(), json.size()) && !isGameMaker((const uint8_t*)txt.data(), txt.size()), "JSON / plain text not taken");
         }
         const char* all[] = {"gvas/Slot1.sav", "gvas/assert_failed.sav", "gvas/tagcontainer.sav", "gvas/regression_01.bin", "gvas/vector2d.sav",
-                             "gvas/Options.sav", "gvas/ue54_checkpoint.sav", "nrbf/save0.dat", "nrbf/save1.dat", "nrbf/string.dat", "nrbf/list.dat",
+                             "gvas/Options.sav", "gvas/ue54_checkpoint.sav", "nrbf/save0.dat", "nrbf/save1.dat", "nrbf/string.dat", "nrbf/list.dat", "nrbf/odin.dat",
                              "theatrhythm/backup.inf", "theatrhythm/musicBackup.inf", "theatrhythm/proficaBackup.inf", "theatrhythm/edge.inf",
                              "rpgmaker/file1.rpgsave", "rpgmaker/file1.rmmzsave", "rpgmaker/global.rpgsave",
                              "gamemaker/save.ini", "gamemaker/save_b64.sav", "gamemaker/file0"};
