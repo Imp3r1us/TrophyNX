@@ -63,6 +63,7 @@ at the root of the SD card. Then update from the app with ZL.
 | Save file | **Tetris Effect: Connected** (8 + 4 play-time; 4 of 41 Steam achievements) | player level 10 / 30 / 50 / 100, game modes, in-game play time |
 | Save file | **SpongeBob SquarePants: The Patrick Star Game** (9 + 4 play-time; 3 of 33 Steam achievements) | Gary's park, the art show, Plankton's treasure, mission tasks, sand dollars |
 | Save file | **Surgeon Simulator CPR** (2 + 4 play-time) | "Doctor Doctor" and "Pinky Swear", each in its own save file |
+| Save file | **BALL x PIT** (66 + 4 play-time; 66 of 82 Steam achievements) | every level, every level with 10 / 30 characters, every level with each character, the DLC levels, kills, resources, blueprints, evolutions, buildings |
 
 Unlocks are permanent: if you later delete or overwrite a save, what you unlocked stays unlocked.
 When a game has several save slots, the best slot counts.
@@ -386,7 +387,7 @@ Drop a file in `sdmc:/switch/TrophyNX/games/` named after the title ID:
 | `byml` | Nintendo BYML tree (`YB`/`BY`) at offset 0 or 0x10 — Super Mario Odyssey `File*.bin` | — (rules use `path`/`paths`, optional `equals`) |
 | `json` | plain-text JSON (optional BOM, trailing NULs ignored) — Unity games such as Hollow Knight `user1.dat` | — (same `path`/`paths` syntax as `byml`) |
 | `gvas` | Unreal Engine 4 / 5 (up to 5.3) SaveGame `.sav` (magic `GVAS`) — property names become keys | — (same `path`/`paths` syntax) |
-| `nrbf` | .NET BinaryFormatter stream (Unity games) — class fields become keys; byte arrays holding JSON text are decoded (Blasphemous) | — (same `path`/`paths` syntax) |
+| `nrbf` | .NET BinaryFormatter stream (Unity games) — class fields become keys; byte arrays holding JSON text (Blasphemous) or Odin Serializer data (BALL x PIT) are decoded | — (same `path`/`paths` syntax) |
 | `rpgmaker` | RPG Maker MV / MZ save (`.rpgsave` LZString base64, `.rmmzsave` zlib, or plain JSON) — JsonEx markers removed: `switches/_data[12]`, `variables/_data[5]`, `party/_gold`, `party/_items/7`, `actors/_data[1]/_level`, `_header/encoding` | — (same `path`/`paths` syntax) |
 | `gamemaker` | GameMaker text save: INI → `Section/key` (also a base64-wrapped INI), other text → `lines[n]`; numbers parsed, `ds_list_write` / `ds_map_write` hex decoded into lists / objects | — (same `path`/`paths` syntax) |
 | `es3` | Easy Save 3 (Unity asset) with encryption on: 16-byte IV + AES-128-CBC, key = PBKDF2-SHA1(password, IV, 100), JSON inside (gzip accepted) — Heavenly Bodies `slot_0`. Needs `"key_file"`: the password is the game's ES3 setting, never shipped; the app reads it from the installed game's `resources.assets` by itself (or a dump in the keys folder / nxdumptool output) | — (same `path`/`paths` syntax as `json`) |

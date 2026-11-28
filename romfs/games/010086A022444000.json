@@ -1,9 +1,970 @@
 {
  "title_id": "010086A022444000",
  "name": "BALL x PIT",
- "reader": "",
- "save_files": [],
+ "reader": "nrbf",
+ "save_files": [
+  "Balls_Saves"
+ ],
+ "_note": "Balls_Saves is a .NET save holding a list of files; /meta1.yankai (the progress) is Odin Serializer data, read as a tree under platformSaveFileList[*]/data. Level, character, ball, passive, resource and building numbers are the game's own enums (LevelType, CharType, HeroType, PassiveType, ResourceType, BuildingType from global-metadata.dat). A level counts as done with a character when BestDifficultyByChar for it is above 0. Not in the save or not certain: single-harvest records, encyclopedia, stat upgrades, first evolution / fusion, trophy, monument, Worker's Guild, housing, base expansion.",
  "achievements": [
+  {
+   "id": "complete_graveyards",
+   "name": "BONExYARD",
+   "desc": "Complete the BONExYARD",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "platformSaveFileList[*]/data/LvlData[Type=0]/DidComplete"
+   },
+   "steam": "complete_graveyards"
+  },
+  {
+   "id": "complete_snowy",
+   "name": "SNOWYxSHORES",
+   "desc": "Complete the SNOWYxSHORES",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "platformSaveFileList[*]/data/LvlData[Type=1]/DidComplete"
+   },
+   "steam": "complete_snowy",
+   "hidden": true
+  },
+  {
+   "id": "complete_desert",
+   "name": "LIMINALxDESERT",
+   "desc": "Complete the LIMINALxDESERT",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "platformSaveFileList[*]/data/LvlData[Type=7]/DidComplete"
+   },
+   "steam": "complete_desert",
+   "hidden": true
+  },
+  {
+   "id": "complete_savanna",
+   "name": "GORYxGRASSLANDS",
+   "desc": "Complete the GORYxGRASSLANDS",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "platformSaveFileList[*]/data/LvlData[Type=2]/DidComplete"
+   },
+   "steam": "complete_savanna",
+   "hidden": true
+  },
+  {
+   "id": "complete_shroom",
+   "name": "FUNGALxFOREST",
+   "desc": "Complete the FUNGALxFOREST",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "platformSaveFileList[*]/data/LvlData[Type=6]/DidComplete"
+   },
+   "steam": "complete_shroom",
+   "hidden": true
+  },
+  {
+   "id": "complete_fiery",
+   "name": "SMOLDERINGxDEPTHS",
+   "desc": "Complete the SMOLDERINGxDEPTHS",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "platformSaveFileList[*]/data/LvlData[Type=3]/DidComplete"
+   },
+   "steam": "complete_fiery",
+   "hidden": true
+  },
+  {
+   "id": "complete_heaven",
+   "name": "HEAVENLYxGATES",
+   "desc": "Complete the HEAVENLYxGATES",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "platformSaveFileList[*]/data/LvlData[Type=4]/DidComplete"
+   },
+   "steam": "complete_heaven",
+   "hidden": true
+  },
+  {
+   "id": "complete_void",
+   "name": "VASTxVOID",
+   "desc": "Complete the VASTxVOID",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "platformSaveFileList[*]/data/LvlData[Type=5]/DidComplete"
+   },
+   "steam": "complete_void",
+   "hidden": true
+  },
+  {
+   "id": "complete_graveyards10",
+   "name": "BONExYARD Conquered",
+   "desc": "Complete the BONExYARD with 10 different characters",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "platformSaveFileList[*]/data/LvlData[Type=0]/BestDifficultyByChar[*]",
+    "target": 10
+   },
+   "steam": "complete_graveyards10"
+  },
+  {
+   "id": "complete_snowy10",
+   "name": "SNOWYxSHORES Conquered",
+   "desc": "Complete the SNOWYxSHORES with 10 different characters",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "platformSaveFileList[*]/data/LvlData[Type=1]/BestDifficultyByChar[*]",
+    "target": 10
+   },
+   "steam": "complete_snowy10",
+   "hidden": true
+  },
+  {
+   "id": "complete_desert10",
+   "name": "LIMINALxDESERT Conquered",
+   "desc": "Complete the LIMINALxDESERT with 10 different characters",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "platformSaveFileList[*]/data/LvlData[Type=7]/BestDifficultyByChar[*]",
+    "target": 10
+   },
+   "steam": "complete_desert10",
+   "hidden": true
+  },
+  {
+   "id": "complete_savanna10",
+   "name": "GORYxGRASSLANDS Conquered",
+   "desc": "Complete the GORYxGRASSLANDS with 10 different characters",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "platformSaveFileList[*]/data/LvlData[Type=2]/BestDifficultyByChar[*]",
+    "target": 10
+   },
+   "steam": "complete_savanna10",
+   "hidden": true
+  },
+  {
+   "id": "complete_shroom10",
+   "name": "FUNGALxFOREST Conquered",
+   "desc": "Complete the FUNGALxFOREST with 10 different characters",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "platformSaveFileList[*]/data/LvlData[Type=6]/BestDifficultyByChar[*]",
+    "target": 10
+   },
+   "steam": "complete_shroom10",
+   "hidden": true
+  },
+  {
+   "id": "complete_fiery10",
+   "name": "SMOLDERINGxDEPTHS Conquered",
+   "desc": "Complete the SMOLDERINGxDEPTHS with 10 different characters",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "platformSaveFileList[*]/data/LvlData[Type=3]/BestDifficultyByChar[*]",
+    "target": 10
+   },
+   "steam": "complete_fiery10",
+   "hidden": true
+  },
+  {
+   "id": "complete_heaven10",
+   "name": "HEAVENLYxGATES Conquered",
+   "desc": "Complete the HEAVENLYxGATES with 10 different characters",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "platformSaveFileList[*]/data/LvlData[Type=4]/BestDifficultyByChar[*]",
+    "target": 10
+   },
+   "steam": "complete_heaven10",
+   "hidden": true
+  },
+  {
+   "id": "complete_void10",
+   "name": "VASTxVOID Conquered",
+   "desc": "Complete the VASTxVOID with 10 different characters",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "platformSaveFileList[*]/data/LvlData[Type=5]/BestDifficultyByChar[*]",
+    "target": 10
+   },
+   "steam": "complete_void10",
+   "hidden": true
+  },
+  {
+   "id": "complete_graveyard30",
+   "name": "BONExYARD Dominated",
+   "desc": "Complete the BONExYARD with 30 characters",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "platformSaveFileList[*]/data/LvlData[Type=0]/BestDifficultyByChar[*]",
+    "target": 30
+   },
+   "steam": "complete_graveyard30"
+  },
+  {
+   "id": "complete_snowy30",
+   "name": "SNOWYxSHORES Dominated",
+   "desc": "Complete the SNOWYxSHORES with 30 characters",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "platformSaveFileList[*]/data/LvlData[Type=1]/BestDifficultyByChar[*]",
+    "target": 30
+   },
+   "steam": "complete_snowy30"
+  },
+  {
+   "id": "complete_desert30",
+   "name": "LIMINALxDESERT Dominated",
+   "desc": "Complete the LIMINALxDESERT with 30 characters",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "platformSaveFileList[*]/data/LvlData[Type=7]/BestDifficultyByChar[*]",
+    "target": 30
+   },
+   "steam": "complete_desert30"
+  },
+  {
+   "id": "complete_savanna30",
+   "name": "GORYxGRASSLANDS Dominated",
+   "desc": "Complete the GORYxGRASSLANDS with 30 characters",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "platformSaveFileList[*]/data/LvlData[Type=2]/BestDifficultyByChar[*]",
+    "target": 30
+   },
+   "steam": "complete_savanna30"
+  },
+  {
+   "id": "complete_shroom30",
+   "name": "FUNGALxFOREST Dominated",
+   "desc": "Complete the FUNGALxFOREST with 30 characters",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "platformSaveFileList[*]/data/LvlData[Type=6]/BestDifficultyByChar[*]",
+    "target": 30
+   },
+   "steam": "complete_shroom30"
+  },
+  {
+   "id": "complete_fiery30",
+   "name": "SMOLDERINGxDEPTHS Dominated",
+   "desc": "Complete the SMOLDERINGxDEPTHS with 30 characters",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "platformSaveFileList[*]/data/LvlData[Type=3]/BestDifficultyByChar[*]",
+    "target": 30
+   },
+   "steam": "complete_fiery30"
+  },
+  {
+   "id": "complete_heaven30",
+   "name": "HEAVENLYxGATES Dominated",
+   "desc": "Complete the HEAVENLYxGATES with 30 characters",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "platformSaveFileList[*]/data/LvlData[Type=4]/BestDifficultyByChar[*]",
+    "target": 30
+   },
+   "steam": "complete_heaven30"
+  },
+  {
+   "id": "complete_void30",
+   "name": "VASTxVOID Dominated",
+   "desc": "Complete the VASTxVOID with 30 characters",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "platformSaveFileList[*]/data/LvlData[Type=5]/BestDifficultyByChar[*]",
+    "target": 30
+   },
+   "steam": "complete_void30"
+  },
+  {
+   "id": "complete_game",
+   "name": "Ballbylon Has Risen",
+   "desc": "Defeat the final boss and finish the game",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "platformSaveFileList[*]/data/LvlData[Type=5]/DidComplete"
+   },
+   "steam": "complete_game",
+   "hidden": true
+  },
+  {
+   "id": "complete_sewers",
+   "name": "FLOODEDxSEWERS",
+   "desc": "Complete the FLOODEDxSEWERS",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "platformSaveFileList[*]/data/LvlData[Type=8]/DidComplete"
+   },
+   "steam": "complete_sewers"
+  },
+  {
+   "id": "complete_alleys",
+   "name": "SHADOWEDxALLEYS",
+   "desc": "Complete the SHADOWEDxALLEYS",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "platformSaveFileList[*]/data/LvlData[Type=9]/DidComplete"
+   },
+   "steam": "complete_alleys"
+  },
+  {
+   "id": "complete_castle",
+   "name": "CASTLExRAMPARTS",
+   "desc": "Complete the CASTLExRAMPARTS",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "platformSaveFileList[*]/data/LvlData[Type=10]/DidComplete"
+   },
+   "steam": "complete_castle"
+  },
+  {
+   "id": "complete_spire",
+   "name": "OUTSTRETCHEDxSPIRE",
+   "desc": "Complete the OUTSTRETCHEDxSPIRE",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "platformSaveFileList[*]/data/LvlData[Type=11]/DidComplete"
+   },
+   "steam": "complete_spire"
+  },
+  {
+   "id": "complete_sewers30",
+   "name": "FLOODEDxSEWERS Dominated",
+   "desc": "Complete the FLOODEDxSEWERS with 30 characters",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "platformSaveFileList[*]/data/LvlData[Type=8]/BestDifficultyByChar[*]",
+    "target": 30
+   },
+   "steam": "complete_sewers30"
+  },
+  {
+   "id": "complete_alleys30",
+   "name": "SHADOWEDxALLEYS Dominated",
+   "desc": "Complete the SHADOWEDxALLEYS with 30 characters",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "platformSaveFileList[*]/data/LvlData[Type=9]/BestDifficultyByChar[*]",
+    "target": 30
+   },
+   "steam": "complete_alleys30"
+  },
+  {
+   "id": "complete_castle30",
+   "name": "CASTLExRAMPARTS Dominated",
+   "desc": "Complete the CASTLExRAMPARTS with 30 characters",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "platformSaveFileList[*]/data/LvlData[Type=10]/BestDifficultyByChar[*]",
+    "target": 30
+   },
+   "steam": "complete_castle30"
+  },
+  {
+   "id": "complete_spire30",
+   "name": "OUTSTRETCHEDxSPIRE Dominated",
+   "desc": "Complete the OUTSTRETCHEDxSPIRE with 30 characters",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "platformSaveFileList[*]/data/LvlData[Type=11]/BestDifficultyByChar[*]",
+    "target": 30
+   },
+   "steam": "complete_spire30"
+  },
+  {
+   "id": "complete_dlc",
+   "name": "Ballbylon Falls Again",
+   "desc": "Complete the Risen Ballbylon DLC",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "platformSaveFileList[*]/data/LvlData[Type=11]/DidComplete"
+   },
+   "steam": "complete_dlc"
+  },
+  {
+   "id": "warrior_all_levels",
+   "name": "True Warrior",
+   "desc": "Complete every level with The Warrior",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "paths": [
+     "platformSaveFileList[*]/data/LvlData[Type=0]/BestDifficultyByChar[0]",
+     "platformSaveFileList[*]/data/LvlData[Type=1]/BestDifficultyByChar[0]",
+     "platformSaveFileList[*]/data/LvlData[Type=7]/BestDifficultyByChar[0]",
+     "platformSaveFileList[*]/data/LvlData[Type=2]/BestDifficultyByChar[0]",
+     "platformSaveFileList[*]/data/LvlData[Type=6]/BestDifficultyByChar[0]",
+     "platformSaveFileList[*]/data/LvlData[Type=3]/BestDifficultyByChar[0]",
+     "platformSaveFileList[*]/data/LvlData[Type=4]/BestDifficultyByChar[0]",
+     "platformSaveFileList[*]/data/LvlData[Type=5]/BestDifficultyByChar[0]"
+    ],
+    "target": 8
+   },
+   "steam": "warrior_all_levels"
+  },
+  {
+   "id": "recaller_all_levels",
+   "name": "Repentance",
+   "desc": "Complete every level with the Recaller",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "paths": [
+     "platformSaveFileList[*]/data/LvlData[Type=0]/BestDifficultyByChar[1]",
+     "platformSaveFileList[*]/data/LvlData[Type=1]/BestDifficultyByChar[1]",
+     "platformSaveFileList[*]/data/LvlData[Type=7]/BestDifficultyByChar[1]",
+     "platformSaveFileList[*]/data/LvlData[Type=2]/BestDifficultyByChar[1]",
+     "platformSaveFileList[*]/data/LvlData[Type=6]/BestDifficultyByChar[1]",
+     "platformSaveFileList[*]/data/LvlData[Type=3]/BestDifficultyByChar[1]",
+     "platformSaveFileList[*]/data/LvlData[Type=4]/BestDifficultyByChar[1]",
+     "platformSaveFileList[*]/data/LvlData[Type=5]/BestDifficultyByChar[1]"
+    ],
+    "target": 8
+   },
+   "steam": "recaller_all_levels",
+   "hidden": true
+  },
+  {
+   "id": "itchyfinger_all_levels",
+   "name": "Itch Scratched",
+   "desc": "Complete every level with the Itchy Finger",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "paths": [
+     "platformSaveFileList[*]/data/LvlData[Type=0]/BestDifficultyByChar[2]",
+     "platformSaveFileList[*]/data/LvlData[Type=1]/BestDifficultyByChar[2]",
+     "platformSaveFileList[*]/data/LvlData[Type=7]/BestDifficultyByChar[2]",
+     "platformSaveFileList[*]/data/LvlData[Type=2]/BestDifficultyByChar[2]",
+     "platformSaveFileList[*]/data/LvlData[Type=6]/BestDifficultyByChar[2]",
+     "platformSaveFileList[*]/data/LvlData[Type=3]/BestDifficultyByChar[2]",
+     "platformSaveFileList[*]/data/LvlData[Type=4]/BestDifficultyByChar[2]",
+     "platformSaveFileList[*]/data/LvlData[Type=5]/BestDifficultyByChar[2]"
+    ],
+    "target": 8
+   },
+   "steam": "itchyfinger_all_levels",
+   "hidden": true
+  },
+  {
+   "id": "cogitator_all_levels",
+   "name": "Cogitated",
+   "desc": "Complete every level with the Cogitator",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "paths": [
+     "platformSaveFileList[*]/data/LvlData[Type=0]/BestDifficultyByChar[5]",
+     "platformSaveFileList[*]/data/LvlData[Type=1]/BestDifficultyByChar[5]",
+     "platformSaveFileList[*]/data/LvlData[Type=7]/BestDifficultyByChar[5]",
+     "platformSaveFileList[*]/data/LvlData[Type=2]/BestDifficultyByChar[5]",
+     "platformSaveFileList[*]/data/LvlData[Type=6]/BestDifficultyByChar[5]",
+     "platformSaveFileList[*]/data/LvlData[Type=3]/BestDifficultyByChar[5]",
+     "platformSaveFileList[*]/data/LvlData[Type=4]/BestDifficultyByChar[5]",
+     "platformSaveFileList[*]/data/LvlData[Type=5]/BestDifficultyByChar[5]"
+    ],
+    "target": 8
+   },
+   "steam": "cogitator_all_levels",
+   "hidden": true
+  },
+  {
+   "id": "tactician_all_levels",
+   "name": "Master General",
+   "desc": "Complete every level with the Tactician",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "paths": [
+     "platformSaveFileList[*]/data/LvlData[Type=0]/BestDifficultyByChar[6]",
+     "platformSaveFileList[*]/data/LvlData[Type=1]/BestDifficultyByChar[6]",
+     "platformSaveFileList[*]/data/LvlData[Type=7]/BestDifficultyByChar[6]",
+     "platformSaveFileList[*]/data/LvlData[Type=2]/BestDifficultyByChar[6]",
+     "platformSaveFileList[*]/data/LvlData[Type=6]/BestDifficultyByChar[6]",
+     "platformSaveFileList[*]/data/LvlData[Type=3]/BestDifficultyByChar[6]",
+     "platformSaveFileList[*]/data/LvlData[Type=4]/BestDifficultyByChar[6]",
+     "platformSaveFileList[*]/data/LvlData[Type=5]/BestDifficultyByChar[6]"
+    ],
+    "target": 8
+   },
+   "steam": "tactician_all_levels",
+   "hidden": true
+  },
+  {
+   "id": "spendthrift_all_levels",
+   "name": "All Spent",
+   "desc": "Complete every level with the Spendthrift",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "paths": [
+     "platformSaveFileList[*]/data/LvlData[Type=0]/BestDifficultyByChar[7]",
+     "platformSaveFileList[*]/data/LvlData[Type=1]/BestDifficultyByChar[7]",
+     "platformSaveFileList[*]/data/LvlData[Type=7]/BestDifficultyByChar[7]",
+     "platformSaveFileList[*]/data/LvlData[Type=2]/BestDifficultyByChar[7]",
+     "platformSaveFileList[*]/data/LvlData[Type=6]/BestDifficultyByChar[7]",
+     "platformSaveFileList[*]/data/LvlData[Type=3]/BestDifficultyByChar[7]",
+     "platformSaveFileList[*]/data/LvlData[Type=4]/BestDifficultyByChar[7]",
+     "platformSaveFileList[*]/data/LvlData[Type=5]/BestDifficultyByChar[7]"
+    ],
+    "target": 8
+   },
+   "steam": "spendthrift_all_levels",
+   "hidden": true
+  },
+  {
+   "id": "embedded_all_levels",
+   "name": "Embedder",
+   "desc": "Complete every level with the Embedded",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "paths": [
+     "platformSaveFileList[*]/data/LvlData[Type=0]/BestDifficultyByChar[8]",
+     "platformSaveFileList[*]/data/LvlData[Type=1]/BestDifficultyByChar[8]",
+     "platformSaveFileList[*]/data/LvlData[Type=7]/BestDifficultyByChar[8]",
+     "platformSaveFileList[*]/data/LvlData[Type=2]/BestDifficultyByChar[8]",
+     "platformSaveFileList[*]/data/LvlData[Type=6]/BestDifficultyByChar[8]",
+     "platformSaveFileList[*]/data/LvlData[Type=3]/BestDifficultyByChar[8]",
+     "platformSaveFileList[*]/data/LvlData[Type=4]/BestDifficultyByChar[8]",
+     "platformSaveFileList[*]/data/LvlData[Type=5]/BestDifficultyByChar[8]"
+    ],
+    "target": 8
+   },
+   "steam": "embedded_all_levels",
+   "hidden": true
+  },
+  {
+   "id": "radicalai_all_levels",
+   "name": "Radicalized",
+   "desc": "Complete every level with the Radical AI",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "paths": [
+     "platformSaveFileList[*]/data/LvlData[Type=0]/BestDifficultyByChar[9]",
+     "platformSaveFileList[*]/data/LvlData[Type=1]/BestDifficultyByChar[9]",
+     "platformSaveFileList[*]/data/LvlData[Type=7]/BestDifficultyByChar[9]",
+     "platformSaveFileList[*]/data/LvlData[Type=2]/BestDifficultyByChar[9]",
+     "platformSaveFileList[*]/data/LvlData[Type=6]/BestDifficultyByChar[9]",
+     "platformSaveFileList[*]/data/LvlData[Type=3]/BestDifficultyByChar[9]",
+     "platformSaveFileList[*]/data/LvlData[Type=4]/BestDifficultyByChar[9]",
+     "platformSaveFileList[*]/data/LvlData[Type=5]/BestDifficultyByChar[9]"
+    ],
+    "target": 8
+   },
+   "steam": "radicalai_all_levels",
+   "hidden": true
+  },
+  {
+   "id": "emptynester_all_levels",
+   "name": "Golden Years",
+   "desc": "Complete every level with the Empty Nester",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "paths": [
+     "platformSaveFileList[*]/data/LvlData[Type=0]/BestDifficultyByChar[10]",
+     "platformSaveFileList[*]/data/LvlData[Type=1]/BestDifficultyByChar[10]",
+     "platformSaveFileList[*]/data/LvlData[Type=7]/BestDifficultyByChar[10]",
+     "platformSaveFileList[*]/data/LvlData[Type=2]/BestDifficultyByChar[10]",
+     "platformSaveFileList[*]/data/LvlData[Type=6]/BestDifficultyByChar[10]",
+     "platformSaveFileList[*]/data/LvlData[Type=3]/BestDifficultyByChar[10]",
+     "platformSaveFileList[*]/data/LvlData[Type=4]/BestDifficultyByChar[10]",
+     "platformSaveFileList[*]/data/LvlData[Type=5]/BestDifficultyByChar[10]"
+    ],
+    "target": 8
+   },
+   "steam": "emptynester_all_levels",
+   "hidden": true
+  },
+  {
+   "id": "shade_all_levels",
+   "name": "Long Shadow",
+   "desc": "Complete every level with the Shade",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "paths": [
+     "platformSaveFileList[*]/data/LvlData[Type=0]/BestDifficultyByChar[11]",
+     "platformSaveFileList[*]/data/LvlData[Type=1]/BestDifficultyByChar[11]",
+     "platformSaveFileList[*]/data/LvlData[Type=7]/BestDifficultyByChar[11]",
+     "platformSaveFileList[*]/data/LvlData[Type=2]/BestDifficultyByChar[11]",
+     "platformSaveFileList[*]/data/LvlData[Type=6]/BestDifficultyByChar[11]",
+     "platformSaveFileList[*]/data/LvlData[Type=3]/BestDifficultyByChar[11]",
+     "platformSaveFileList[*]/data/LvlData[Type=4]/BestDifficultyByChar[11]",
+     "platformSaveFileList[*]/data/LvlData[Type=5]/BestDifficultyByChar[11]"
+    ],
+    "target": 8
+   },
+   "steam": "shade_all_levels",
+   "hidden": true
+  },
+  {
+   "id": "cohabitants_all_levels",
+   "name": "Unpacked",
+   "desc": "Complete every level with the Cohabitants",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "paths": [
+     "platformSaveFileList[*]/data/LvlData[Type=0]/BestDifficultyByChar[12]",
+     "platformSaveFileList[*]/data/LvlData[Type=1]/BestDifficultyByChar[12]",
+     "platformSaveFileList[*]/data/LvlData[Type=7]/BestDifficultyByChar[12]",
+     "platformSaveFileList[*]/data/LvlData[Type=2]/BestDifficultyByChar[12]",
+     "platformSaveFileList[*]/data/LvlData[Type=6]/BestDifficultyByChar[12]",
+     "platformSaveFileList[*]/data/LvlData[Type=3]/BestDifficultyByChar[12]",
+     "platformSaveFileList[*]/data/LvlData[Type=4]/BestDifficultyByChar[12]",
+     "platformSaveFileList[*]/data/LvlData[Type=5]/BestDifficultyByChar[12]"
+    ],
+    "target": 8
+   },
+   "steam": "cohabitants_all_levels",
+   "hidden": true
+  },
+  {
+   "id": "physicist_all_levels",
+   "name": "Gravity's Rainbow",
+   "desc": "Complete every level with the Physicist",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "paths": [
+     "platformSaveFileList[*]/data/LvlData[Type=0]/BestDifficultyByChar[13]",
+     "platformSaveFileList[*]/data/LvlData[Type=1]/BestDifficultyByChar[13]",
+     "platformSaveFileList[*]/data/LvlData[Type=7]/BestDifficultyByChar[13]",
+     "platformSaveFileList[*]/data/LvlData[Type=2]/BestDifficultyByChar[13]",
+     "platformSaveFileList[*]/data/LvlData[Type=6]/BestDifficultyByChar[13]",
+     "platformSaveFileList[*]/data/LvlData[Type=3]/BestDifficultyByChar[13]",
+     "platformSaveFileList[*]/data/LvlData[Type=4]/BestDifficultyByChar[13]",
+     "platformSaveFileList[*]/data/LvlData[Type=5]/BestDifficultyByChar[13]"
+    ],
+    "target": 8
+   },
+   "steam": "physicist_all_levels",
+   "hidden": true
+  },
+  {
+   "id": "brickhead_all_levels",
+   "name": "Brick Breaker",
+   "desc": "Complete every level with the Brickhead",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "paths": [
+     "platformSaveFileList[*]/data/LvlData[Type=0]/BestDifficultyByChar[14]",
+     "platformSaveFileList[*]/data/LvlData[Type=1]/BestDifficultyByChar[14]",
+     "platformSaveFileList[*]/data/LvlData[Type=7]/BestDifficultyByChar[14]",
+     "platformSaveFileList[*]/data/LvlData[Type=2]/BestDifficultyByChar[14]",
+     "platformSaveFileList[*]/data/LvlData[Type=6]/BestDifficultyByChar[14]",
+     "platformSaveFileList[*]/data/LvlData[Type=3]/BestDifficultyByChar[14]",
+     "platformSaveFileList[*]/data/LvlData[Type=4]/BestDifficultyByChar[14]",
+     "platformSaveFileList[*]/data/LvlData[Type=5]/BestDifficultyByChar[14]"
+    ],
+    "target": 8
+   },
+   "steam": "brickhead_all_levels",
+   "hidden": true
+  },
+  {
+   "id": "sisyphus_all_levels",
+   "name": "Herculean",
+   "desc": "Complete every level with the Sisyphus",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "paths": [
+     "platformSaveFileList[*]/data/LvlData[Type=0]/BestDifficultyByChar[15]",
+     "platformSaveFileList[*]/data/LvlData[Type=1]/BestDifficultyByChar[15]",
+     "platformSaveFileList[*]/data/LvlData[Type=7]/BestDifficultyByChar[15]",
+     "platformSaveFileList[*]/data/LvlData[Type=2]/BestDifficultyByChar[15]",
+     "platformSaveFileList[*]/data/LvlData[Type=6]/BestDifficultyByChar[15]",
+     "platformSaveFileList[*]/data/LvlData[Type=3]/BestDifficultyByChar[15]",
+     "platformSaveFileList[*]/data/LvlData[Type=4]/BestDifficultyByChar[15]",
+     "platformSaveFileList[*]/data/LvlData[Type=5]/BestDifficultyByChar[15]"
+    ],
+    "target": 8
+   },
+   "steam": "sisyphus_all_levels",
+   "hidden": true
+  },
+  {
+   "id": "flagellant_all_levels",
+   "name": "Masochist",
+   "desc": "Complete every level with the Flagellant",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "paths": [
+     "platformSaveFileList[*]/data/LvlData[Type=0]/BestDifficultyByChar[16]",
+     "platformSaveFileList[*]/data/LvlData[Type=1]/BestDifficultyByChar[16]",
+     "platformSaveFileList[*]/data/LvlData[Type=7]/BestDifficultyByChar[16]",
+     "platformSaveFileList[*]/data/LvlData[Type=2]/BestDifficultyByChar[16]",
+     "platformSaveFileList[*]/data/LvlData[Type=6]/BestDifficultyByChar[16]",
+     "platformSaveFileList[*]/data/LvlData[Type=3]/BestDifficultyByChar[16]",
+     "platformSaveFileList[*]/data/LvlData[Type=4]/BestDifficultyByChar[16]",
+     "platformSaveFileList[*]/data/LvlData[Type=5]/BestDifficultyByChar[16]"
+    ],
+    "target": 8
+   },
+   "steam": "flagellant_all_levels",
+   "hidden": true
+  },
+  {
+   "id": "wimp_all_levels",
+   "name": "Entertainer",
+   "desc": "Complete every level with the Wimp",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "paths": [
+     "platformSaveFileList[*]/data/LvlData[Type=0]/BestDifficultyByChar[17]",
+     "platformSaveFileList[*]/data/LvlData[Type=1]/BestDifficultyByChar[17]",
+     "platformSaveFileList[*]/data/LvlData[Type=7]/BestDifficultyByChar[17]",
+     "platformSaveFileList[*]/data/LvlData[Type=2]/BestDifficultyByChar[17]",
+     "platformSaveFileList[*]/data/LvlData[Type=6]/BestDifficultyByChar[17]",
+     "platformSaveFileList[*]/data/LvlData[Type=3]/BestDifficultyByChar[17]",
+     "platformSaveFileList[*]/data/LvlData[Type=4]/BestDifficultyByChar[17]",
+     "platformSaveFileList[*]/data/LvlData[Type=5]/BestDifficultyByChar[17]"
+    ],
+    "target": 8
+   },
+   "steam": "wimp_all_levels",
+   "hidden": true
+  },
+  {
+   "id": "create_nosferatu",
+   "name": "Nosferatu",
+   "desc": "Create the Nosferatu",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "platformSaveFileList[*]/data/HeroStats[27]/NumObtained"
+   },
+   "steam": "create_nosferatu",
+   "hidden": true
+  },
+  {
+   "id": "create_nuclearbomb",
+   "name": "Nuclear Bomb",
+   "desc": "Create the Nuclear Bomb",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "platformSaveFileList[*]/data/HeroStats[28]/NumObtained"
+   },
+   "steam": "create_nuclearbomb",
+   "hidden": true
+  },
+  {
+   "id": "create_satan",
+   "name": "Satan",
+   "desc": "Create the Satan",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "platformSaveFileList[*]/data/HeroStats[43]/NumObtained"
+   },
+   "steam": "create_satan",
+   "hidden": true
+  },
+  {
+   "id": "create_soulreaver",
+   "name": "Soul Reaver",
+   "desc": "Create the Soul Reaver",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "platformSaveFileList[*]/data/PassiveStats[38]/NumObtained"
+   },
+   "steam": "create_soulreaver",
+   "hidden": true
+  },
+  {
+   "id": "create_deadeyescross",
+   "name": "Deadeye's Cross",
+   "desc": "Create the Deadeye's Cross",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "platformSaveFileList[*]/data/PassiveStats[37]/NumObtained"
+   },
+   "steam": "create_deadeyescross",
+   "hidden": true
+  },
+  {
+   "id": "100000_kills",
+   "name": "Legion Slayer",
+   "desc": "Kill 100,000 enemies",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "platformSaveFileList[*]/data/NumKills",
+    "target": 100000,
+    "show_progress": true
+   },
+   "steam": "100000_kills"
+  },
+  {
+   "id": "5000_gold",
+   "name": "Riches",
+   "desc": "Collect 5000 gold in total",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "platformSaveFileList[*]/data/TotalResources[0]",
+    "target": 5000,
+    "show_progress": true
+   },
+   "steam": "5000_gold"
+  },
+  {
+   "id": "1000_wheat",
+   "name": "Wheat Farmer",
+   "desc": "Collect 1000 wheat in total",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "platformSaveFileList[*]/data/TotalResources[1]",
+    "target": 1000,
+    "show_progress": true
+   },
+   "steam": "1000_wheat"
+  },
+  {
+   "id": "1000_wood",
+   "name": "Woodcutter",
+   "desc": "Collect 1000 wood in total",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "platformSaveFileList[*]/data/TotalResources[2]",
+    "target": 1000,
+    "show_progress": true
+   },
+   "steam": "1000_wood"
+  },
+  {
+   "id": "1000_stone",
+   "name": "Stone Miner",
+   "desc": "Collect 1000 stone in total",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "platformSaveFileList[*]/data/TotalResources[3]",
+    "target": 1000,
+    "show_progress": true
+   },
+   "steam": "1000_stone"
+  },
+  {
+   "id": "1000_crystals",
+   "name": "Crystalline",
+   "desc": "Collect 1000 Crystals in total",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "platformSaveFileList[*]/data/TotalResources[4]",
+    "target": 1000,
+    "show_progress": true
+   },
+   "steam": "1000_crystals"
+  },
+  {
+   "id": "collect_all_blueprints",
+   "name": "City Planner",
+   "desc": "Collect 50 blueprints",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "platformSaveFileList[*]/data/Blueprints[*]/HasBlueprint",
+    "target": 50
+   },
+   "steam": "collect_all_blueprints"
+  },
+  {
+   "id": "construct_evochamber",
+   "name": "Evolution Chamber",
+   "desc": "Construct the Evolution Chamber",
+   "points": 10,
+   "rule": {
+    "type": "count",
+    "path": "platformSaveFileList[*]/data/Buildings[Type=68]/Type",
+    "target": 1
+   },
+   "steam": "construct_evochamber"
+  },
+  {
+   "id": "construct_reliccollector",
+   "name": "Relic Collector",
+   "desc": "Construct the Relic Collector",
+   "points": 10,
+   "rule": {
+    "type": "count",
+    "path": "platformSaveFileList[*]/data/Buildings[Type=69]/Type",
+    "target": 1
+   },
+   "steam": "construct_reliccollector"
+  },
+  {
+   "id": "construct_bagmaker",
+   "name": "Bag Maker",
+   "desc": "Construct the Bag Maker",
+   "points": 10,
+   "rule": {
+    "type": "count",
+    "path": "platformSaveFileList[*]/data/Buildings[Type=24]/Type",
+    "target": 1
+   },
+   "steam": "construct_bagmaker"
+  },
+  {
+   "id": "construct_carpenter",
+   "name": "Carpenter",
+   "desc": "Construct the Carpenter",
+   "points": 10,
+   "rule": {
+    "type": "count",
+    "path": "platformSaveFileList[*]/data/Buildings[Type=25]/Type",
+    "target": 1
+   },
+   "steam": "construct_carpenter"
+  },
   {
    "id": "t_launch",
    "name": "Back in the Pit",

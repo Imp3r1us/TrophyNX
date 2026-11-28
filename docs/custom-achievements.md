@@ -136,7 +136,7 @@ When several save files are listed (slots), **the best one counts**.
 |---|---|
 | readable text starting with `{` or `[` | `json` |
 | starts with the bytes `GVAS` (Unreal Engine 4 / 5 up to 5.3) | `gvas` |
-| .NET BinaryFormatter (many Unity games; the Save Lab detects it) | `nrbf` |
+| .NET BinaryFormatter (many Unity games; the Save Lab detects it). A `byte[]` inside that holds JSON text or Odin Serializer data (BALL x PIT) is read as a tree too | `nrbf` |
 | starts with `SGB1` (Supergiant Games: Hades) | `sgb` |
 | DELTARUNE `deltarune.sav` (JSON of the game's text files) | `deltarune` |
 | RPG Maker MV / MZ `fileN.rpgsave` / `fileN.rmmzsave` (LZString base64 or zlib) | `rpgmaker` |
