@@ -58,6 +58,24 @@ int main(int argc, char** argv) {
         GvasDoc u54 = load<GvasDoc>(fx + "gvas/ue54_checkpoint.sav");
         check(u54.error.empty() && u54.info.skipped == 0 && one(u54, "Checkpoint") == 36 && q(u54, "TrophyDataWrapper[*]/Collected_17_531EBC9943642622D65F1BB1ECB9B21E").size() == 9,
               "UE 5.4 file (complete type names, struct array without inner tag)");
+        {   // a path that goes into a string: JSON text (Overcooked m_JSON) and base64 .NET data (Reigns, PlayerPrefs)
+            std::ifstream in(fx + "nrbf/save0.dat", std::ios::binary);
+            std::vector<uint8_t> bin((std::istreambuf_iterator<char>(in)), {});
+            static const char* A = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+            std::string b64;
+            for (size_t i = 0; i < bin.size(); i += 3) {
+                uint32_t n = bin[i] << 16 | (i + 1 < bin.size() ? bin[i + 1] << 8 : 0) | (i + 2 < bin.size() ? bin[i + 2] : 0);
+                b64 += A[n >> 18 & 63]; b64 += A[n >> 12 & 63];
+                b64 += i + 1 < bin.size() ? A[n >> 6 & 63] : '='; b64 += i + 2 < bin.size() ? A[n & 63] : '=';
+            }
+            std::string txt = R"({"List":[{"key":"stats","value":")" + b64 + R"("},{"key":"j","value":"{\"m_Key\":[\"Done\",\"Stars\"],\"m_Value\":[\"True\",\"3\"]}"}],"plain":"hello"})";
+            JsonDoc j;
+            j.parse(std::vector<uint8_t>(txt.begin(), txt.end()));
+            auto r = q(j, "List[key=stats]/value/playerName");
+            check(r.size() == 1 && r[0].str == "Player01" && one(j, "List[key=stats]/value/stats/money") == 10000000000.0, "base64 .NET data inside a string");
+            check(one(j, "List[key=j]/value/m_Value[@m_Key=Stars]") == 3 && one(j, "List[key=j]/value/m_Value[@m_Key=Done]") == 1, "JSON text inside a string, with [@Keys=X]");
+            check(q(j, "plain/x").empty() && q(j, "List[key=stats]/value").size() == 1, "plain text: no tree; the string itself still reads as text");
+        }
         {
             v = q(s, "u8_test");
             std::vector<BymlValue> n;

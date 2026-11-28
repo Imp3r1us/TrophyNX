@@ -202,6 +202,23 @@ ok(!E.identify(rnd).analyzable, 'random data flagged as encrypted/compressed');
     ok(r0.every(x => !x.met), 'fresh JSON save: nothing met');
     ok(['g', 'm', 'd', 'maps'].every(id => r2.find(x => x.id === id).met) && !r2.find(x => x.id === 'miss').met, 'best slot wins, missing path not met');
     ok(r2.find(x => x.id === 'miss').note.includes('not found'), 'missing JSON path reported');
+    // [@Keys=X], [a.b=x], and paths that go into a string (JSON text, base64 .NET data): same as JsonDoc::query
+    {
+      const nrbf = fs.readFileSync(path.join(__dirname, 'fixtures/nrbf/save0.dat')).toString('base64');
+      const o = { m_Keys: ['VERSION', 'Level_0', 'Level_1'], m_Entries: [{ v: 9 }, { v: 10 }, { m_JSON: '{"m_Key":["Done","Stars"],"m_Value":["True","3"]}' }],
+        Items: [{ Key: { Name: 'Ticket' }, Value: 366 }, { Key: { Name: 'Pin' }, Value: 2 }], List: [{ key: 'stats', value: nrbf }], plain: 'hello' };
+      ok(E.queryByml(o, 'm_Entries[@m_Keys=Level_0]/v')[0] === 10 && E.queryByml(o, 'm_Entries[@m_Keys=Level_9]/v').length === 0, '[@Keys=X] selector');
+      ok(E.queryByml(o, 'Items[Key.Name=Ticket]/Value')[0] === 366 && E.queryByml(o, 'Items[Key.Nope=Ticket]/Value').length === 0, '[a.b=x] nested selector field');
+      ok(E.queryByml(o, 'm_Entries[@m_Keys=Level_1]/m_JSON/m_Value[@m_Key=Stars]')[0] === 3, 'JSON text inside a string (text read as numbers, like the app)');
+      ok(E.queryByml(o, 'List[key=stats]/value/playerName')[0] === 'Player01' && E.queryByml(o, 'List[key=stats]/value/stats/money')[0] === 10000000000, 'base64 .NET data inside a string');
+      ok(E.queryByml(o, 'plain/x').length === 0 && E.queryByml(o, 'plain')[0] === 'hello', 'plain text stays text');
+      const def = { title_id: '0100633007D48000', reader: 'json', save_files: ['s.json'], achievements: [
+        { id: 'stars', rule: { type: 'sum', path: 'm_Entries[*]/m_JSON/m_Value[@m_Key=Stars]', target: 3 } },
+        { id: 'tickets', rule: { type: 'flag', path: 'Items[Key.Name=Ticket]/Value', target: 300 } }] };
+      ok(E.validate(def).length === 0, 'new selectors validate');
+      const res = E.evaluate(def, [{ path: 's.json', data: new Uint8Array(Buffer.from(JSON.stringify(o))) }]).results;
+      ok(res.every(x => x.met), 'rules over the new selectors are met');
+    }
     // "requires": every condition must hold in the same file (missing value = 0)
     const js = (o) => new Uint8Array(Buffer.from(JSON.stringify(o)));
     const qdef = { title_id: '0100633007D48000', reader: 'json', save_files: ['a.json', 'b.json'], achievements: [

@@ -35,9 +35,15 @@ struct PathTrie {
         for (const std::string& p : paths) {
             std::vector<std::string> atoms;
             if (!treeSplitPath(p, atoms) || atoms.empty()) return false;
-            int cur = 0;
+            int cur = 0, parent = 0;
             for (const std::string& a : atoms) {
-                if (a[0] == '[' && a != "[*]") break;   // index / selector: the node it applies to is kept whole
+                if (a[0] == '[' && a != "[*]") {   // index / selector: the node it applies to is kept whole
+                    size_t eq = a.find('=');
+                    if (a.size() > 3 && a[1] == '@' && eq != std::string::npos && cur != parent)   // [@Keys=X]: the sibling list too
+                        nodes[child(parent, a.substr(2, eq - 2))].whole = true;
+                    break;
+                }
+                parent = cur;
                 cur = child(cur, a);
             }
             nodes[cur].whole = true;
