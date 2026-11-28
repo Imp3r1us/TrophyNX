@@ -541,7 +541,26 @@ function flattenByml(tree) {
   walk(tree, '');
   return out;
 }
-// Path query with the same syntax and semantics as BymlDoc::query (source/byml.cpp).
+// A string a path goes into, read as a tree of its own: JSON text, or base64 of a .NET BinaryFormatter stream
+// ("AAEAAAD/////..."). null: just text. Same as decodeTreeString (save_formats.cpp); cached by content.
+const decodedStrings = new Map();
+function decodeTreeString(s) {
+  if (decodedStrings.has(s)) return decodedStrings.get(s);
+  let t = null;
+  const v = s.trimStart();
+  if (v[0] === '{' || v[0] === '[') { try { const j = JSON.parse(v); if (j && typeof j === 'object') t = j; } catch (e) { } }
+  else if (v.startsWith('AAEAAAD/////')) {
+    try {
+      const bin = typeof Buffer !== 'undefined' ? new Uint8Array(Buffer.from(v.replace(/[\r\n]/g, ''), 'base64')) : Uint8Array.from(atob(v.replace(/[\r\n]/g, '')), c => c.charCodeAt(0));
+      t = F.parseNrbf(bin).tree;
+    } catch (e) { }
+  }
+  if (t) t = coerceJson(t);   // text inside a save is read like a JSON text save ("12" -> 12), as in the app
+  if (decodedStrings.size > 256) decodedStrings.clear();
+  decodedStrings.set(s, t);
+  return t;
+}
+// Path query with the same syntax and semantics as BymlDoc::query (source/byml.cpp) and JsonDoc::query.
 function queryByml(tree, path) {
   const atoms = [];
   for (const seg of path.split('/')) {
@@ -556,8 +575,20 @@ function queryByml(tree, path) {
   const out = [];
   const walk = (n, i) => {
     if (i === atoms.length) { out.push(n); return; }
+    if (typeof n === 'string') { const t = decodeTreeString(n); if (t !== null) walk(t, i); return; }   // a save inside a string
     const a = atoms[i];
-    if (a[0] !== '[') { if (isObj(n) && a in n) walk(n[a], i + 1); return; }
+    if (a[0] !== '[') {
+      if (!isObj(n) || !(a in n)) return;
+      const nx = atoms[i + 1];
+      if (nx && nx[1] === '@' && nx.includes('=')) {   // name[@Keys=X]: the element at the index where sibling list Keys holds X
+        const eq = nx.indexOf('='), keys = n[nx.slice(2, eq)], want = nx.slice(eq + 1, -1);
+        if (!Array.isArray(n[a]) || !Array.isArray(keys)) return;
+        keys.forEach((k, j) => { if (eqv(k, want) && j < n[a].length) walk(n[a][j], i + 2); });
+        return;
+      }
+      walk(n[a], i + 1);
+      return;
+    }
     const sel = a.slice(1, -1);
     if (sel === '*' && isObj(n)) { Object.values(n).forEach(c => walk(c, i + 1)); return; }   // every value of an object (Lua tables, dictionaries)
     if (!Array.isArray(n)) return;
@@ -565,9 +596,10 @@ function queryByml(tree, path) {
     const eq = sel.indexOf('=');
     if (eq < 0) { if (/^\d+$/.test(sel) && +sel < n.length) walk(n[+sel], i + 1); return; }
     const f = sel.slice(0, eq), want = sel.slice(eq + 1);
+    const fieldOf = (c) => { let v = c; for (const k of f.split('.')) { if (!isObj(v) || !(k in v)) return undefined; v = v[k]; } return v; };   // [a.b=x]: nested field
     for (const c of n) {
       if (!f) { if (eqv(c, want)) walk(c, i + 1); }
-      else if (isObj(c) && f in c && eqv(c[f], want)) walk(c, i + 1);
+      else { const v = fieldOf(c); if (v !== undefined && eqv(v, want)) walk(c, i + 1); }
     }
   };
   walk(tree, 0);
@@ -1268,6 +1300,8 @@ function validate(def) {
       if (tree && !hasPath) errs.push(a.id + T(': the ', ' : le lecteur ') + def.reader + T(' reader uses paths (path / paths)', ' utilise des chemins (path / paths)'));
       if (!tree && hasPath) errs.push(a.id + T(': path/paths only work with the readers ', ' : path/paths ne servent qu\'aux lecteurs ') + TREE_READERS.join(', '));
       if (tree && hasPath) for (const pp of [].concat(r.path || [], r.paths || [])) if (!/^(?:[^[\]/]+(?:\[[^\]]*\])*|(?:\[[^\]]*\])+)(?:\/[^[\]/]*(?:\[[^\]]*\])*)*$/.test(pp)) errs.push(a.id + T(': malformed path “', ' : chemin mal formé « ') + pp + T('”', ' »'));
+      if (def.reader === 'byml' && hasPath && [].concat(r.path || [], r.paths || []).some(pp => /\[@|\[[^\]=]*\.[^\]=]*=/.test(pp)))
+        errs.push(a.id + T(': [@Keys=X] and [a.b=x] selectors are not available with the byml reader', ' : les sélecteurs [@Clés=X] et [a.b=x] ne sont pas disponibles avec le lecteur byml'));
       if (r.requires !== undefined) {
         if (!Array.isArray(r.requires) || !hasPath) errs.push(a.id + T(': "requires" is a list of conditions for path rules', ' : "requires" est une liste de conditions pour les règles à chemins'));
         else for (const c of r.requires) if (!c || typeof c.path !== 'string' || !c.path || (typeof c.min !== 'number' && typeof c.below !== 'number'))

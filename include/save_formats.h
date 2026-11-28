@@ -32,6 +32,9 @@ bool isNrbf(const uint8_t* data, size_t size);
 // Return a new tree (caller frees with cJSON_Delete) or nullptr with `error` set.
 cJSON* gvasToJson(const uint8_t* data, size_t size, std::string& error, SaveFormatInfo* info = nullptr);
 cJSON* nrbfToJson(const uint8_t* data, size_t size, std::string& error, SaveFormatInfo* info = nullptr);
+// "decode_strings" (any tree reader): a string value holding JSON text or base64 .NET BinaryFormatter data, as a
+// tree (caller frees); nullptr when it is just text. Used with JsonDoc::decodeStrings.
+cJSON* decodeTreeString(const char* s);
 // Hades (Supergiant) "SGB1" saves, version 15/16. Tree = the saved Lua globals (GameState, CurrentRun,
 // TextLinesRecord, CodexStatus...), every Lua table as an object (number keys written "1", "2"...),
 // plus "_header": {version, location, runs, meta_points, shrine_points, god_mode, hell_mode, map}.

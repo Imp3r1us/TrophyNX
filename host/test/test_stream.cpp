@@ -4,6 +4,7 @@
 //   python3 host/test/gen_saves.py /tmp/r romfs/games    (synthetic saves)
 //   ./test_stream romfs/games /tmp/r/saves /tmp/r/defs   (passwords of encrypted saves: /tmp/r/keys)
 #include "rules.h"
+#include <algorithm>
 #include <cstdio>
 #include <cstring>
 #include <cstdlib>
@@ -88,7 +89,11 @@ int main(int argc, char** argv) {
                 printf("FAIL %s %s: full %g, streamed %g\n", kv.second.name.c_str(), full.achs[i].id.c_str(), full.achs[i].value, st.achs[i].value);
                 fails++;
             }
-            if (pieces && full.achs[i].value != small.achs[i].value) {
+            // 384 KB that can't grow: rule values that are big themselves (Reigns reads a 790 KB text value) may not fit.
+            // A clean refusal (nothing unlocked, "not enough memory" in the log) is allowed there; a wrong value is not.
+            bool refused = small.achs[i].value == 0 && std::any_of(small.debug.begin(), small.debug.end(), [](const std::string& l) {
+                return l.find("not enough memory") != std::string::npos && l.find("NOT RECOGNISED") != std::string::npos; });
+            if (pieces && full.achs[i].value != small.achs[i].value && !refused) {
                 printf("FAIL %s %s with 384 KB: full %g, streamed %g\n", kv.second.name.c_str(), full.achs[i].id.c_str(), full.achs[i].value, small.achs[i].value);
                 fails++;
             }
