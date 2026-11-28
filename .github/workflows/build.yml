@@ -105,6 +105,11 @@ jobs:
         run: |
           g++ -std=gnu++17 -Iinclude host/test/test_history.cpp source/history.cpp -o /tmp/test_history
           /tmp/test_history
+      - name: Host test (achievement lists updater)
+        run: |
+          g++ -std=gnu++17 -fno-exceptions -Iinclude host/test/test_lists.cpp source/lists.cpp source/sha256.cpp source/fileutil.cpp source/rules.cpp source/memrules.cpp source/save_formats.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_lists
+          python3 tools/release/make_lists.py romfs/games 1 test /tmp/lists_out
+          /tmp/test_lists /tmp/lists_out
       - name: Host test (updater SHA-256)
         run: |
           g++ -std=gnu++17 -Iinclude host/test/test_sha256.cpp source/sha256.cpp -o /tmp/test_sha256
@@ -136,7 +141,12 @@ jobs:
           git clone --depth 1 https://github.com/switchbrew/libnx /tmp/libnx
           make -C /tmp/libnx -j"$(nproc)" install
       - name: Build app
-        run: make -j"$(nproc)"
+        shell: bash
+        run: |
+          # built-in lists stamp: the app uses downloaded lists (lists.json on "builds") only when they are newer
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git log -1 --format=%ct > romfs/lists_rev.txt
+          make -j"$(nproc)"
       - name: Build live module
         run: |
           # the Makefile lists data/ files before its rule creates them: prepare it first
@@ -207,6 +217,8 @@ jobs:
           # in-app updater (ZL): version.json + the SD layout, file by file (source/update.cpp)
           cp -r sd /tmp/pub/sd
           python3 tools/release/make_version.py sd /tmp/pub/version.json "$GITHUB_SHA" "$(git log -1 --format=%s)"
+          # achievement lists for the app's list updater (source/lists.cpp): new lists reach players without a release
+          python3 tools/release/make_lists.py romfs/games "$(cat romfs/lists_rev.txt)" "$GITHUB_SHA" /tmp/pub
           printf 'Built from %s on %s\n\n- TrophyNX.nro -> sdmc:/switch/\n- TrophyNX-sd.zip -> unzip at the root of the SD card (app + live module)\n- version.json + sd/: used by the in-app updater (ZL)\n' "$GITHUB_SHA" "$(date -u +%F)" > /tmp/pub/README.md
           cd /tmp/pub && git init -q -b builds && git add -A
           git -c user.name="github-actions" -c user.email="actions@github.com" commit -qm "Build ${GITHUB_SHA::7}"

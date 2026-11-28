@@ -43,6 +43,14 @@ passwords). The app and the live module find it, in this order:
 
 Players can also make the key file with the Save Lab's 🔑 tab (`…/TrophyNX/#key`). When no password is found, the game status is `SaveStatus::NeedsKey`.
 
+## Achievement lists without a release
+
+Every push to main publishes `romfs/games` as `lists.json` + `lists_bundle.json` on the `builds` branch
+(`tools/release/make_lists.py`); the app downloads newer ones into `sdmc:/switch/TrophyNX/lists/` (`source/lists.cpp`),
+the live module reads that folder too. When a list needs an engine change that isn't released yet (new reader, rule
+option, path syntax), give it `"min_app": "<the version that will ship the change>"`, or players on the current release
+get it and misread it.
+
 ## Versions and releases
 
 - App: `APP_VERSION` in **both** `include/version.h` and `Makefile`. Live module: `MODULE_VERSION` in

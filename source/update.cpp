@@ -1,5 +1,7 @@
 #include "update.h"
 #include "cJSON.h"
+#include "lists.h"
+#include "version.h"
 #include "sha256.h"
 #include <cstdio>
 #include <cstring>
@@ -255,4 +257,16 @@ bool applyUpdate(const UpdateInfo& info, plat::ProgressFn progress, void* ctx, s
     if (!modMsg.empty()) summary += "; " + modMsg;
     summary += ".";
     return true;
+}
+
+// Achievement lists from the builds branch (lists.h): same repository, branch and token as the updater.
+ListsResult updateAchievementLists() {
+    UpdateConfig cfg;
+    std::string err, path;
+    if (!loadConfig(cfg, err, path)) { ListsResult r; r.message = "Achievement lists: " + err; return r; }
+    ListsFetch fetch = [&cfg](const std::string& file, std::vector<uint8_t>& out, std::string& e) {
+        out.clear();
+        return plat::httpGet(contentsUrl(cfg, file), headers(cfg), out, nullptr, nullptr, e);
+    };
+    return updateLists(fetch, plat::dataDir(), builtinListsRev(plat::romfsDir()), APP_VERSION, plat::now());
 }

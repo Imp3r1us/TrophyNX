@@ -117,6 +117,14 @@ to download the changed ones: the app itself and/or the live module (restarted r
 intact. Then A restarts the app.
 The update screen shows the new version's summary and its "What's new" list (the `CHANGELOG.md` section).
 
+**Achievement lists update on their own.** New games and fixed lists don't wait for a new version: every build of
+`main` publishes all lists (`lists.json` + `lists_bundle.json` on the `builds` branch). The app fetches them once a day
+when the console is online, and with every ZL check: 2 requests at most, the lists bundle only when something
+changed. Each list is checked (SHA-256, it must load) and saved to `sdmc:/switch/TrophyNX/lists/`; the live module
+reads that folder too, so it never needs an update for a new list. Lists are used only while they are newer than the
+ones built into the app (after an app update, older downloads are removed), a list that needs a newer app
+(`"min_app"`) is skipped, and your own lists in `games/` always come last, so they win.
+
 No setup is needed. Optional `sdmc:/switch/TrophyNX/update.json`:
 `{ "channel": "builds" }` to get every build of `main` (test builds, from the `builds` branch) instead of
 releases; `"repo"` for a fork; `"token"` (fine-grained, Contents: read-only) for a private copy. Without a token
