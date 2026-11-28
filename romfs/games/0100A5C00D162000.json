@@ -1,0 +1,191 @@
+{
+ "title_id": "0100A5C00D162000",
+ "name": "Cuphead",
+ "reader": "json",
+ "save_files": [
+  "cuphead_player_data_v1_slot_0.sav",
+  "cuphead_player_data_v1_slot_1.sav",
+  "cuphead_player_data_v1_slot_2.sav",
+  "cuphead_ach.sav"
+ ],
+ "_note": "From issue #105 (one mid-game save, 3 slots). Levels are identified by Cuphead's internal level codes, which one save cannot name, so world/boss-specific Steam achievements are left out. cuphead_ach.sav holds the game's own unlockedAchievements (enum numbers, order unconfirmed) and parryCount. Grades: 0 = D- ... 12 = S.",
+ "achievements": [
+  {
+   "id": "t_launch",
+   "name": "Inkwell Regular",
+   "desc": "Launch the game 3 times",
+   "points": 10,
+   "rule": {
+    "type": "launches",
+    "target": 3
+   }
+  },
+  {
+   "id": "t_hours_2",
+   "name": "Deal With the Devil",
+   "desc": "Play for 2 hours",
+   "points": 10,
+   "rule": {
+    "type": "playtime_hours",
+    "target": 2
+   }
+  },
+  {
+   "id": "t_hours_10",
+   "name": "Contract Fulfilled",
+   "desc": "Play for 10 hours",
+   "points": 25,
+   "rule": {
+    "type": "playtime_hours",
+    "target": 10
+   }
+  },
+  {
+   "id": "levels_1",
+   "name": "First Contract",
+   "desc": "Clear your first level",
+   "points": 10,
+   "rule": {
+    "type": "count",
+    "path": "levelDataManager/levelObjects[*]/completed",
+    "target": 1
+   }
+  },
+  {
+   "id": "levels_10",
+   "name": "On a Roll",
+   "desc": "Clear 10 levels",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "levelDataManager/levelObjects[*]/completed",
+    "target": 10
+   }
+  },
+  {
+   "id": "levels_25",
+   "name": "Run and Gun",
+   "desc": "Clear 25 levels",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "levelDataManager/levelObjects[*]/completed",
+    "target": 25
+   }
+  },
+  {
+   "id": "grade_a",
+   "name": "Top of the Class",
+   "desc": "Get an A- or better on a level",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "levelDataManager/levelObjects[*]/grade",
+    "target": 9
+   }
+  },
+  {
+   "id": "grade_s",
+   "name": "Put On a Show",
+   "desc": "Get an S-Rank",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "levelDataManager/levelObjects[*]/grade",
+    "target": 12
+   },
+   "steam": "SRank"
+  },
+  {
+   "id": "parry_20",
+   "name": "Parry Persistance",
+   "desc": "Complete 20 parries",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "parryCount",
+    "target": 20
+   },
+   "steam": "ParryApprentice"
+  },
+  {
+   "id": "parry_100",
+   "name": "Parry Performance",
+   "desc": "Complete 100 parries",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "parryCount",
+    "target": 100
+   },
+   "steam": "ParryMaster"
+  },
+  {
+   "id": "supers_3",
+   "name": "Magician Lord",
+   "desc": "Obtain all Super Arts",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "inventories/playerOne/_supers[*]",
+    "target": 3
+   },
+   "steam": "UnlockedAllSupers"
+  },
+  {
+   "id": "weapons_4",
+   "name": "Arms Dealer",
+   "desc": "Own 4 weapons",
+   "points": 10,
+   "rule": {
+    "type": "count",
+    "path": "inventories/playerOne/_weapons[*]",
+    "target": 4
+   }
+  },
+  {
+   "id": "charms_4",
+   "name": "Lucky Charms",
+   "desc": "Own 4 charms",
+   "points": 10,
+   "rule": {
+    "type": "count",
+    "path": "inventories/playerOne/_charms[*]",
+    "target": 4
+   }
+  },
+  {
+   "id": "coins_20",
+   "name": "Pocket Change",
+   "desc": "Collect 20 hidden coins",
+   "points": 10,
+   "rule": {
+    "type": "count",
+    "path": "coinManager/coins[*]/collected",
+    "target": 20
+   }
+  },
+  {
+   "id": "coins_40",
+   "name": "Deep Pockets",
+   "desc": "Collect 40 hidden coins",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "coinManager/coins[*]/collected",
+    "target": 40
+   }
+  },
+  {
+   "id": "deaths_100",
+   "name": "Down But Not Out",
+   "desc": "Get knocked out 100 times",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "statictics/playerOne/numDeaths",
+    "target": 100
+   }
+  }
+ ]
+}
