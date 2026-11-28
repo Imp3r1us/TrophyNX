@@ -121,7 +121,8 @@ bool findDef(uint64_t tid, GameDef& out, std::string& source, void (*logf)(const
     if (found) source = "built-in";
     char hex[17];
     snprintf(hex, sizeof(hex), "%016llX", (unsigned long long)tid);
-    std::string dir = dataDir() + "/games";
+    // downloaded lists (the app keeps only those newer than its built-in ones), then the player's own: like the app
+    for (const std::string& dir : {dataDir() + "/lists", dataDir() + "/games"})
     for (const std::string& f : listDir(dir)) {   // SD overrides, like the app (later files win)
         if (f.size() < 6 || f.substr(f.size() - 5) != ".json") continue;
         std::vector<uint8_t> buf;

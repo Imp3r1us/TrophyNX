@@ -1,4 +1,5 @@
 #include "achievements.h"
+#include "lists.h"
 #include "rules.h"
 #include "history.h"
 #include "byml.h"
@@ -302,6 +303,11 @@ void buildLibrary(Library& lib, plat::ProgressFn progress, void* ctx) {
     setSaveKeyGameReader(openGameFile);   // ...or read straight from the installed game, no dump needed
     plat::trace("library: built-in definitions");
     loadGameDefs(plat::romfsDir() + "/games", defs, lib.loadErrors, lib.defsLoaded);
+    std::string lists = activeListsDir(plat::dataDir(), builtinListsRev(plat::romfsDir()));
+    if (!lists.empty()) {   // newer lists downloaded from GitHub (lists.h), before the player's own
+        plat::trace("library: downloaded lists");
+        loadGameDefs(lists, defs, lib.loadErrors, lib.defsLoaded);
+    }
     plat::trace("library: SD definitions");
     loadGameDefs(plat::dataDir() + "/games", defs, lib.loadErrors, lib.defsLoaded);   // SD card overrides/additions
     std::vector<Achievement> perGame, global;

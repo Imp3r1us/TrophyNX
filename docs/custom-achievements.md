@@ -351,6 +351,11 @@ To test an achievement again, select it, press **−** to re-lock it, then **Y**
 
 ## 8. Share it
 
+Lists merged into the repository reach every player within a day, without a new TrophyNX version: the app downloads
+them by itself (see the README, "Updating from the app"). A list that relies on a reader or rule option newer than the
+released app must say which version it needs, so older apps skip it instead of misreading it:
+`"min_app": "0.22.0"` at the top of the list.
+
 Got a list working? Share it so everyone gets it:
 
 - **From the Save Lab:** tab 5 → **🌐 Share with everyone**. It opens a pre-filled page on GitHub (free account needed).
