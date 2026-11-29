@@ -225,6 +225,10 @@ The save is read as a tree; a path walks it with `/`:
 Inside a rule, `"show_progress": false` hides the "37 / 100" counter (shown by default when `target` is above 1),
 and `"divisor": 4` divides the shown value (e.g. quarter hearts shown as hearts).
 
+**Differences: `"diff": true`.** With exactly two `paths` that give lists of the same length, each value is the first list's item minus the second's, e.g.
+`{ "type": "flag", "paths": ["reigns[*]/end", "reigns[*]/start"], "diff": true, "target": 51 }` is "a reign lasted more than 50 years".
+`flag` takes the largest difference, `count` the non-zero ones, `sum` adds them. Needs `"min_app": "0.26.0"` in the list.
+
 **Wildcards in `save_files`.** One save file per character or profile? `"save_files": ["*.d2s"]` reads every matching file of the save,
 in any folder (`*` also crosses `/`, so `Name/Name.d2s` and `name.d2s` both match). `?` is one character, `[a-z]` or `[!0-9]` a set,
 case matters. Each rule takes the best value over all the matches. The Save Lab website tests them the same way.

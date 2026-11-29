@@ -10,6 +10,17 @@ How to write a section (see `tools/release/changelog.py`):
   written for players: what changed for them, and what they need to do, if anything.
 - A release without a section for its version fails in CI.
 
+## 0.26.0 (2026-11-29)
+
+Reigns: Kings & Queens gets the reign-length achievements (Elder, Mummy), and Reigns: Her Majesty its own.
+
+### New
+- A game list can use `"diff": true` on a path rule with two paths: the value is `paths[0][i] - paths[1][i]` (a reign's end year minus its start year), and the largest one counts. The Save Lab does the same.
+- Reigns: Kings & Queens: Elder (govern more than 50 years) and Mummy (more than 100). Reigns: Her Majesty: Crone, Great Crone, and Millenium also counts its year. Request and saves by rafaelkai (issue #83).
+
+### Live module
+- 0.22.0: reads the `diff` rules.
+
 ## 0.25.0 (2026-11-29)
 
 The Drifter now has achievements: the 8 chapter ones, read from your save.

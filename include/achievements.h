@@ -60,6 +60,9 @@ struct Rule {
     std::string file;
     // "byml" / "json" readers: paths into the document tree (see byml.h, json_doc.h), e.g. "ShineData[*]/IsGet"
     std::vector<std::string> paths;
+    // "diff": true (path readers, exactly 2 paths): each value is paths[0][i] - paths[1][i] (the lists line up), e.g. a reign's
+    // end year minus its start year. flag takes the largest difference, count the non-zero ones, sum adds them up.
+    bool diff = false;
     bool hasEqualsStr = false;  // byml/json: matched values must equal this (string, number, true/false)
     std::string equalsStr;
     // "requires" (path readers): the rule only counts in a file where every condition holds. A condition

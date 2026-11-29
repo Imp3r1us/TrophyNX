@@ -132,6 +132,31 @@ int main() {
               stream ? "equals (streaming): only the exact value counts, mask applies first" : "equals: only the exact value counts, mask applies first");
     }
 
+    // ---- "diff": value = paths[0][i] - paths[1][i] (a reign's end year minus its start year), flag = the largest
+    GameDef ddef;
+    check(parseGameDef(R"({"title_id":"0100000000ABC003","name":"d","reader":"json","save_files":["s.json"],"achievements":[
+        {"id":"long","name":"long","rule":{"type":"flag","paths":["reigns[*]/end","reigns[*]/start"],"diff":true,"target":30}},
+        {"id":"vlong","name":"vlong","rule":{"type":"flag","paths":["reigns[*]/end","reigns[*]/start"],"diff":true,"target":51}},
+        {"id":"many","name":"many","rule":{"type":"count","paths":["reigns[*]/end","reigns[*]/start"],"diff":true,"target":3}}]})", ddef, err) && err.empty(), "diff definition parses");
+    GameDef bad;
+    err.clear();
+    parseGameDef(R"({"title_id":"0100000000ABC004","name":"d","reader":"json","save_files":["s.json"],"achievements":[
+        {"id":"bad","name":"bad","rule":{"type":"flag","path":"reigns[*]/end","diff":true}}]})", bad, err);
+    check(err.find("diff") != std::string::npos && bad.achs.empty(), "diff with one path is reported and the rule skipped");
+    err.clear();
+    MemSource ds;
+    const char* js = R"({"reigns":[{"start":603,"end":626},{"start":626,"end":644},{"start":644,"end":679},{"start":679,"end":679}]})";
+    ds.files["s.json"] = std::vector<uint8_t>(js, js + strlen(js));
+    GameDef ddef2;
+    parseGameDef(R"({"title_id":"0100000000ABC003","name":"d","reader":"json","save_files":["s.json"],"achievements":[
+        {"id":"long","name":"long","rule":{"type":"flag","paths":["reigns[*]/end","reigns[*]/start"],"diff":true,"target":30}},
+        {"id":"vlong","name":"vlong","rule":{"type":"flag","paths":["reigns[*]/end","reigns[*]/start"],"diff":true,"target":51}},
+        {"id":"many","name":"many","rule":{"type":"count","paths":["reigns[*]/end","reigns[*]/start"],"diff":true,"target":3}}]})", ddef2, err);
+    Game dg;
+    applyGameDef(dg, ddef2);
+    evaluateSave(dg, ds);
+    check(value(dg, "long") == 35 && value(dg, "vlong") == 35 && value(dg, "many") == 3, "diff: longest reign 35 years, 3 non-empty reigns");
+
     if (fails) { printf("%d FAILED\n", fails); return 1; }
     puts("glob: all tests passed");
     return 0;

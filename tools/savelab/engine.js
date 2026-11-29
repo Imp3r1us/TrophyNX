@@ -657,6 +657,18 @@ const leafNum = (v) => typeof v === 'boolean' ? (v ? 1 : 0) : typeof v === 'stri
 const truthy = (v) => leafNum(v) !== 0;
 function bymlRuleValue(rule, tree, eqStr) {
   let total = 0, best = 0, any = false, found = 0;
+  if (rule.diff && rule.paths.length === 2) {   // "diff": paths[0][i] - paths[1][i], same as the app
+    const a = queryByml(tree, rule.paths[0]) || [], b = queryByml(tree, rule.paths[1]) || [];
+    found = (a.length ? 1 : 0) + (b.length ? 1 : 0);
+    for (let i = 0; a.length && b.length && i < a.length && i < b.length; i++) {
+      const x = leafNum(a[i]) - leafNum(b[i]);
+      if (rule.type === 'count') total += x !== 0 ? 1 : 0;
+      else if (rule.type === 'sum') total += x;
+      else if (!any || x > best) best = x;
+      any = true;
+    }
+    return { value: rule.type === 'flag' || rule.type === 'value' ? best : total, found };
+  }
   for (const p of rule.paths) {
     const vals = queryByml(tree, p);
     if (!vals || !vals.length) continue;
@@ -1085,7 +1097,7 @@ function evaluate(def, files, opts = {}) {
       if (!SAVE_TYPES.includes(t)) { res.push({ id: a.id, skip: true }); continue; }
       if (!docs.length) { res.push({ id: a.id, value: 0, met: false, note: T('no readable ', 'aucun fichier ') + treeFormat(reader).label + T(' file', ' lisible') }); continue; }
       const r = a.rule;
-      const rule = { type: t, paths: [].concat(r.path ? [r.path] : [], Array.isArray(r.paths) ? r.paths : []) };
+      const rule = { type: t, diff: r.diff === true, paths: [].concat(r.path ? [r.path] : [], Array.isArray(r.paths) ? r.paths : []) };
       const eq = r.equals === undefined ? undefined : typeof r.equals === 'boolean' ? String(r.equals) : String(r.equals);
       let best = -Infinity, foundMax = 0, blocked = null;
       const target = r.target ?? 1;
@@ -1358,6 +1370,7 @@ function validate(def) {
       const hasSrc = r.name || r.hash || (r.names && r.names.length) || r.pattern || r.offset !== undefined || (r.offsets && r.offsets.length) || r.path || (r.paths && r.paths.length);
       if (!hasSrc) errs.push(a.id + T(': needs an offset, a hash or a name', ' : il faut un offset, un hash ou un nom'));
       const hasPath = r.path || (r.paths && r.paths.length);
+      if (r.diff === true && [].concat(r.path || [], r.paths || []).length !== 2) errs.push(a.id + T(': "diff" needs exactly 2 paths', ' : "diff" demande exactement 2 chemins'));
       const tree = TREE_READERS.includes(def.reader);
       if (tree && !hasPath) errs.push(a.id + T(': the ', ' : le lecteur ') + def.reader + T(' reader uses paths (path / paths)', ' utilise des chemins (path / paths)'));
       if (!tree && hasPath) errs.push(a.id + T(': path/paths only work with the readers ', ' : path/paths ne servent qu\'aux lecteurs ') + TREE_READERS.join(', '));
