@@ -10,6 +10,17 @@ How to write a section (see `tools/release/changelog.py`):
   written for players: what changed for them, and what they need to do, if anything.
 - A release without a section for its version fails in CI.
 
+## 0.30.0 (2026-11-29)
+
+Games whose save is encrypted with a key kept in the game itself can now be read without any key file.
+
+### New
+- New `decrypt` option for game lists: the whole save is AES-encrypted (SHIN MEGAMI TENSEI V Vengeance and Sifu use this). When the key file is missing, TrophyNX looks for the key in the installed game's own code (its `main` file) and writes `sdmc:/switch/TrophyNX/keys/<key_file>` itself, like it does for Easy Save 3 games. If the system refuses to open the game's code, copy the game's `main` (from an nxdumptool ExeFS dump) to `sdmc:/switch/TrophyNX/keys/` and TrophyNX finds the key in it.
+- The made-up Unreal header lets the existing `gvas` reader read Sifu saves, which have none.
+
+### Live module
+- 0.26.0: reads saves with `decrypt` once the key file exists. The key search itself is done by the app.
+
 ## 0.29.1 (2026-11-29)
 
 Checking for updates with ZL no longer makes you wait before the result.

@@ -55,23 +55,29 @@ struct Open {
 // 1. with its update (OpenFileSystemWithPatch; "not implemented" on some firmwares),
 // 2. by program id (OpenDataFileSystemByProgramId, what Atmosphère's own tools use),
 // 3. the base game's program NCA by path (OpenFileSystemWithId), with content attributes, then without.
+// "exefs:main" opens the program's ExeFS (code) instead of its romfs: the NSO "main" holds the keys of some saves; ways 1 and 3 only.
 // The passwords come from settings of the base game, so 2 and 3 are as good as 1.
 bool openGameFile(uint64_t titleId, const std::string& rel, GameFile& out, std::string& why) {
     why.clear();
+    const bool exefs = rel.compare(0, 6, "exefs:") == 0;
+    const std::string file = exefs ? rel.substr(6) : rel;
+    const FsFileSystemType type = exefs ? (FsFileSystemType)0 : FsFileSystemType_ContentData;   // 0 = Code (the ExeFS), what Atmosphere's OpenCodeFileSystem uses; libnx has no name for it
     FsFileSystem fs;
-    Result rc = fsOpenFileSystemWithPatch(&fs, titleId, FsFileSystemType_ContentData);
+    Result rc = fsOpenFileSystemWithPatch(&fs, titleId, type);
     if (R_FAILED(rc)) {
         why += "with its update " + rcText(rc) + "; ";
-        rc = fsOpenDataFileSystemByProgramId(&fs, titleId);
-        if (R_FAILED(rc)) why += "by program id " + rcText(rc) + "; ";
+        if (!exefs) {
+            rc = fsOpenDataFileSystemByProgramId(&fs, titleId);
+            if (R_FAILED(rc)) why += "by program id " + rcText(rc) + "; ";
+        }
     }
     if (R_FAILED(rc)) {
         char nca[FS_MAX_PATH] = {0};
         if (gameProgramPath(titleId, nca, sizeof(nca), why)) {
-            rc = fsOpenFileSystemWithId(&fs, titleId, FsFileSystemType_ContentData, nca, FsContentAttributes_All);
+            rc = fsOpenFileSystemWithId(&fs, titleId, type, nca, FsContentAttributes_All);
             if (R_FAILED(rc)) {
                 why += "base game " + rcText(rc) + "; ";
-                rc = fsOpenFileSystemWithId(&fs, titleId, FsFileSystemType_ContentData, nca, FsContentAttributes_None);
+                rc = fsOpenFileSystemWithId(&fs, titleId, type, nca, FsContentAttributes_None);
                 if (R_FAILED(rc)) why += "base game (no attributes) " + rcText(rc) + "; ";
             }
         }
@@ -83,7 +89,7 @@ bool openGameFile(uint64_t titleId, const std::string& rel, GameFile& out, std::
     std::unique_ptr<Open> o(new Open());
     o->fs = fs;
     char path[FS_MAX_PATH] = {0};
-    snprintf(path, sizeof(path), "/%s", rel.c_str());
+    snprintf(path, sizeof(path), "/%s", file.c_str());
     rc = fsFsOpenFile(&o->fs, path, FsOpenMode_Read, &o->f);
     if (R_FAILED(rc)) {
         why = std::string(path) + " isn't in this game: " + rcText(rc);
