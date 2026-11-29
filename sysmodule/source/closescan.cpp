@@ -224,7 +224,7 @@ CloseScanResult closeScan(uint64_t tid, const AccountUid& uid, void (*logf)(cons
         SysSaveSource src(uid);
         evaluateSave(g, src);
         heapUnreserve();   // memory taken for a big save file (if any) goes back now
-        if (g.saveStatus == SaveStatus::NoSave && src.lastRc() != 0x7D402) {
+        if (g.saveStatus == SaveStatus::NoSave && src.lastRc() != 0x7D402 && def.sdSaveDir.empty()) {
             logf("close scan: %s - %s", def.name.c_str(), src.lastError().c_str());
             return CS_LOCKED;
         }

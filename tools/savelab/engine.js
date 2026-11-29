@@ -960,6 +960,7 @@ function evaluate(def, files, opts = {}) {
     return null;
   };
   if (reader === 'binary_le') {
+    const be = def.endian === 'big';   // Xbox 360 / PowerPC saves
     // every recognised file (save slots) counts: each achievement takes its best value over them (same as the app)
     const files = [];
     let why = '';
@@ -980,7 +981,7 @@ function evaluate(def, files, opts = {}) {
         if (L.check && typeof L.check === 'object') {
           const co = parseOff(L.check.offset), cs = [1, 2, 4].includes(L.check.size) ? L.check.size : 4;
           if (co + cs > len) continue;
-          const v = rd(f.data, start + co, cs);
+          const v = rd(f.data, start + co, cs, !be);
           if (v < (L.check.min ?? 1) || (L.check.max > 0 && v > L.check.max)) continue;
         }
         files.push({ path: p + ' slot ' + i, data: f.data, file: p, base: start, size: len });
@@ -995,7 +996,7 @@ function evaluate(def, files, opts = {}) {
       for (const file of files) {
         if (r.file && r.file !== file.file) continue;
         if (r.needs) {
-          const nv = r.needs.offset + r.needs.size <= file.size ? rd(file.data, file.base + r.needs.offset, r.needs.size) : 0;
+          const nv = r.needs.offset + r.needs.size <= file.size ? rd(file.data, file.base + r.needs.offset, r.needs.size, !be) : 0;
           if (nv < r.needs.min) { skipNote = T('not in this save: needs ', 'absent de cette sauvegarde : il faut ') + r.needs.min + T(', has ', ', a ') + nv; continue; }
         }
         allSkipped = false;
@@ -1003,7 +1004,7 @@ function evaluate(def, files, opts = {}) {
         for (let oi = 0; oi < r.offsets.length; oi++) {
           const o = r.offsets[oi], mask = oi < r.masks.length ? r.masks[oi] : r.mask;
           if (o + r.size > file.size) { bad = true; continue; }
-          let v = rd(file.data, file.base + o, r.size);
+          let v = rd(file.data, file.base + o, r.size, !be);
           if (r.max > 0 && v > r.max) { bad = true; continue; }
           if (r.bits) { let x = (mask ? v & mask : v) >>> 0, c = 0; while (x) { c += x & 1; x >>>= 1; } v = c; }
           else if (mask) v = (v & mask) ? 1 : 0;

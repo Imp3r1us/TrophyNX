@@ -33,7 +33,7 @@
 #include "overlay_data.h"
 #include "playlog.h"
 
-#define MODULE_VERSION "0.18.0"
+#define MODULE_VERSION "0.19.0"
 static const u64 BOTW_ID = 0x01007EF00011E000ULL;
 
 extern "C" {
@@ -282,6 +282,15 @@ static bool isRealGameId(u64 tid) {
     // base application ids: 0x01xxxxxxxxxxx000 with the low 13 bits clear (patches are +0x800,
     // add-ons +0x1000...). Forwarders use other prefixes (0x05...), hbmenu ends in ...3000.
     return (tid >> 56) == 0x01 && (tid & 0x1FFF) == 0;
+}
+
+// Unofficial ports run through an NSP forwarder (0x05... id, the program is hbloader) or keep their save on the SD card.
+// They are accepted only when a definition names their "sd_save_dir": that is the allowlist.
+static bool isSdPort(u64 tid) {
+    if ((tid >> 56) != 0x05) return false;
+    GameDef d;
+    std::string src;
+    return findDef(tid, d, src, logf) && !d.sdSaveDir.empty();
 }
 
 // Atmosphère extension pm:dmnt 65000 (AtmosphereGetProcessInfo): its override status says whether the
@@ -563,14 +572,15 @@ int main(int, char**) {
             if (attached) { dmntchtForceCloseCheatProcess(); attached = false; }
             ownDetach(); g_own = false;
             bool hbl = isHomebrewProcess(pid);
-            curReal = isRealGameId(tid) && !hbl;
+            const bool port = isSdPort(tid);
+            curReal = port || (isRealGameId(tid) && !hbl);
             watching = curReal && (tid == BOTW_ID) && dmnt && !achs.empty();
             ready = false; attempts = 0; seenAt = now; lastScan = 0;
             if (prog != tid) logf("program %016llX = program %u of application %016llX", (unsigned long long)prog,
                                   titleid::programIndex(prog), (unsigned long long)tid);
             logf("game started: %016llX%s", (unsigned long long)tid,
                  watching ? " -> watching (live achievements)"
-                 : curReal ? "" : hbl ? " (homebrew through this game: ignored)" : " (homebrew/forwarder: ignored)");
+                 : curReal ? (port ? " (port with an SD save folder)" : "") : hbl ? " (homebrew through this game: ignored)" : " (homebrew/forwarder: ignored)");
             healthCheck("game started", true);   // system group usage at each launch: where crashes happen
             memReading = false;
             // homebrew / forwarders: no memory rules, no live save (same as the scan on close); not in safe mode
