@@ -14,6 +14,7 @@ need to change the code safely.
 | `romfs/games/<TITLEID>.json` | built-in achievement lists (one per game). `romfs/universal.json` holds the play-time sets for every game |
 | `tools/savelab/` | **Save Lab** web tool (https://imp3r1us.github.io/TrophyNX/): `engine.js`, `formats.js` (JS twins of the C++ readers), `app.html` → `python3 build.py` → `index.html` (**commit the rebuilt index.html**). Tests: `node test/test_engine.js`, `node test/test_formats.js` |
 | `host/test/*.cpp` | host unit tests (plain g++). The commands are in `.github/workflows/build.yml` |
+| `tools/triage/` | saves archive → what is readable → draft lists (`fetch_archive.py`, `classify.js`, `autodraft.js`, README inside) |
 | `drafts/` | candidate lists (`drafts/community/` comes from the issue-sharing bot) |
 | `tools/release/changelog.py` | checks `CHANGELOG.md` against the version |
 
