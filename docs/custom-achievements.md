@@ -139,6 +139,7 @@ When several save files are listed (slots), **the best one counts**.
 | .NET BinaryFormatter (many Unity games; the Save Lab detects it). A `byte[]` inside that holds JSON text or Odin Serializer data (BALL x PIT) is read as a tree too | `nrbf` |
 | starts with `SGB1` (Supergiant Games: Hades) | `sgb` |
 | DELTARUNE `deltarune.sav` (JSON of the game's text files) | `deltarune` |
+| Balatro `profile.jkr` / `meta.jkr` (a Lua table `return {["key"]=...}`, raw DEFLATE compressed) | `lua` |
 | The Drifter `Save<n>.sav` (.NET streams, then a gzip block; list them with `"save_files": ["Save*.sav"]`) | `drifter` (tree: `Global/m_chapter`, `Global/m_deathCount`, …) |
 | RPG Maker MV / MZ `fileN.rpgsave` / `fileN.rmmzsave` (LZString base64 or zlib) | `rpgmaker` |
 | GameMaker text save: INI (`[Section]` / `key="value"`, also base64), or one value per line | `gamemaker` |
@@ -229,6 +230,9 @@ and `"divisor": 4` divides the shown value (e.g. quarter hearts shown as hearts)
 **Differences: `"diff": true`.** With exactly two `paths` that give lists of the same length, each value is the first list's item minus the second's, e.g.
 `{ "type": "flag", "paths": ["reigns[*]/end", "reigns[*]/start"], "diff": true, "target": 51 }` is "a reign lasted more than 50 years".
 `flag` takes the largest difference, `count` the non-zero ones, `sum` adds them. Needs `"min_app": "0.26.0"` in the list.
+
+**A compression layer around the save: `"unwrap"`.** `"unwrap": "auto"` removes gzip / zlib layers (as many as there are) before the reader looks at the file; `"gzip"`, `"zlib"` and `"deflate"` (raw DEFLATE, no header) name one layer, and a list applies them in order.
+It is compression, not encryption: a save that is really encrypted needs the game's key (`key_file`, see the encrypted games in the README). The Save Lab tells the two apart and adds `unwrap` to the definition itself.
 
 **Items that pass a test: `"each_min"` / `"each_below"`.** On a path rule, only the matched values that are at least `each_min` and/or under `each_below`
 (after `"diff"`) take part. `count` then counts those items: `{ "type": "count", "path": "party[*]/level", "each_min": 50, "target": 3 }` is "3 party members

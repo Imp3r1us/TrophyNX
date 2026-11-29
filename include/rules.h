@@ -43,6 +43,7 @@ std::vector<std::string> expandSaveFiles(const std::vector<std::string>& pattern
 struct GameDef {
     uint64_t id = 0;
     std::string name, reader, magic, xorKey;
+    std::vector<std::string> unwrap;   // "unwrap": layers peeled before a tree reader ("gzip", "zlib", "deflate", "auto")
     std::string keyFile;     // "key_file": password of an encrypted save, read from <key dir>/<key_file> (never shipped)
     bool bigEndian = false;  // "endian": "big" -> binary_le reads big-endian integers (Xbox 360 / PowerPC saves)
     std::string sdSaveDir;   // "sd_save_dir": the save is a folder of the SD card (ports, recompilations), e.g. "sdmc:/switch/re3"

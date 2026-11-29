@@ -721,6 +721,135 @@ function parseSgb(buf) {
   return { sgb: true, tree, meta: { version, runs, location, luaBytes: raw.length } };
 }
 
+// ================================================================== generic layers + Lua tables (Balatro .jkr)
+// Same behaviour as unwrapLayers / luaToJson in source/save_formats.cpp (see include/save_formats.h).
+function gzipHeaderLen(d) {
+  if (d.length < 18 || d[0] !== 0x1F || d[1] !== 0x8B || d[2] !== 8) return 0;
+  const fl = d[3]; let p = 10;
+  if (fl & 4) { if (p + 2 > d.length) return 0; p += 2 + (d[p] | d[p + 1] << 8); }
+  if (fl & 8) { while (p < d.length && d[p]) p++; p++; }
+  if (fl & 16) { while (p < d.length && d[p]) p++; p++; }
+  if (fl & 2) p += 2;
+  return p < d.length ? p : 0;
+}
+const isZlibHeader = (d) => d.length > 6 && (d[0] & 0x0F) === 8 && (d[0] >> 4) <= 7 && ((d[0] << 8) | d[1]) % 31 === 0 && !(d[1] & 0x20);
+// steps: "gzip", "zlib", "deflate" (raw), "auto" (gzip / zlib while the bytes start like one). Throws when a step does not apply.
+function unwrapLayers(buf, steps) {
+  if (typeof steps === 'string') steps = [steps];
+  for (const st of steps || []) {
+    for (let r = 0, rounds = st === 'auto' ? 4 : 1; r < rounds; r++) {
+      let skip = 0;
+      if (st === 'gzip') { skip = gzipHeaderLen(buf); if (!skip) throw new Error('not gzip data'); }
+      else if (st === 'zlib') { if (!isZlibHeader(buf)) throw new Error('not zlib data'); skip = 2; }
+      else if (st === 'deflate') skip = 0;
+      else if (st === 'auto') { skip = gzipHeaderLen(buf); if (!skip) { if (isZlibHeader(buf)) skip = 2; else break; } }
+      else throw new Error("unknown unwrap step '" + st + "'");
+      buf = inflateRawSync(buf.subarray(skip), 64 << 20);
+    }
+  }
+  return buf;
+}
+function isLua(buf) {
+  let s = 0;
+  if (buf.length >= 3 && buf[0] === 0xEF && buf[1] === 0xBB && buf[2] === 0xBF) s = 3;
+  while (s < buf.length && [0x20, 0x09, 0x0D, 0x0A].includes(buf[s])) s++;
+  const word = 'return';
+  if (buf.length - s <= 8) return false;
+  for (let i = 0; i < 6; i++) if (buf[s + i] !== word.charCodeAt(i)) return false;
+  return [0x20, 0x7B, 0x0A, 0x0D, 0x09].includes(buf[s + 6]);
+}
+// Lua table text -> tree: keys 1..n in order = list, otherwise object (number keys as text); inf -> 1e308, nan -> 0.
+function parseLua(buf) {
+  if (!isLua(buf)) {
+    let raw = null;
+    try { raw = inflateRawSync(buf, 64 << 20); } catch (e) { }
+    if (!raw || !isLua(raw)) throw new Error('not a Lua table (plain or raw-DEFLATE compressed)');
+    buf = raw;
+  }
+  const t = new TextDecoder('latin1').decode(buf), n = t.length;
+  let p = 0, depth = 0;
+  const err = (m) => { throw new Error('Lua table syntax: ' + m + ' at byte ' + p); };
+  const ws = () => { for (;;) { while (p < n && ' \t\r\n'.includes(t[p])) p++; if (t[p] === '-' && t[p + 1] === '-') { while (p < n && t[p] !== '\n') p++; } else break; } };
+  const isWordChar = (c) => c !== undefined && /[A-Za-z0-9_]/.test(c);
+  const word = (w) => { if (t.startsWith(w, p) && !isWordChar(t[p + w.length])) { p += w.length; return true; } return false; };
+  const str = () => {
+    const q = t[p++]; let out = '';
+    while (p < n && t[p] !== q) {
+      if (t[p] === '\\' && p + 1 < n) {
+        p++; const c = t[p];
+        const map = { n: '\n', t: '\t', r: '\r', a: '\x07', b: '\b', f: '\f', v: '\v', '\n': '\n' };
+        if (c in map) { out += map[c]; p++; }
+        else if (/[0-9]/.test(c)) { let v = 0, k = 0; while (k < 3 && /[0-9]/.test(t[p] || '')) { v = v * 10 + (t.charCodeAt(p) - 48); p++; k++; } out += String.fromCharCode(v & 255); }
+        else { out += c; p++; }
+      } else out += t[p++];
+    }
+    if (p >= n) err('unterminated string');
+    p++;
+    return out;
+  };
+  const number = () => {
+    const m = /^[+-]?(?:inf|nan|0[xX][0-9a-fA-F]+|(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)/.exec(t.slice(p, p + 64));
+    if (!m) return null;
+    p += m[0].length;
+    const v = Number(m[0]); return Number.isNaN(v) ? 0 : v;
+  };
+  const value = () => {
+    ws();
+    if (p >= n) err('unexpected end');
+    const c = t[p];
+    if (c === '{') return table();
+    if (c === '"' || c === "'") return str();
+    if (word('true')) return true;
+    if (word('false')) return false;
+    if (word('nil')) return null;
+    const save = p; let neg = false;
+    if (t[p] === '-') { neg = true; p++; }
+    if (word('inf') || word('math.huge')) return neg ? -1e308 : 1e308;
+    if (word('nan')) return 0;
+    p = save;
+    const v = number();
+    if (v === null) err('unexpected character');
+    return v;
+  };
+  const table = () => {
+    if (++depth > 64) err('tables nested too deeply');
+    p++;
+    const items = []; let allIndex = true, next = 1; const indexes = [];
+    for (;;) {
+      ws();
+      if (p >= n) err('unterminated table');
+      if (t[p] === '}') { p++; break; }
+      let key = '', keyed = false, isIndex = false, idx = 0;
+      if (t[p] === '[') {
+        p++; ws();
+        if (t[p] === '"' || t[p] === "'") key = str();
+        else { const v = number(); if (v === null) err('bad key'); if (Number.isInteger(v)) { idx = v; isIndex = true; } key = String(v); }
+        ws(); if (t[p] !== ']') err('expected ]'); p++; ws(); if (t[p] !== '=') err('expected ='); p++;
+        keyed = true;
+      } else if (/[A-Za-z_]/.test(t[p])) {
+        const m = /^[A-Za-z_][A-Za-z0-9_]*/.exec(t.slice(p, p + 128));
+        let q = p + m[0].length; while (t[q] === ' ' || t[q] === '\t') q++;
+        if (t[q] === '=' && t[q + 1] !== '=') { key = m[0]; p = q + 1; keyed = true; }
+      }
+      const v = value();
+      if (!keyed) { isIndex = true; idx = next; key = String(idx); }
+      if (isIndex) { if (idx === next) next++; indexes.push(idx); } else allIndex = false;
+      items.push([key, v]);
+      ws();
+      if (t[p] === ',' || t[p] === ';') p++;
+    }
+    depth--;
+    if (allIndex && indexes.every((v, i) => v === i + 1)) return items.map(x => x[1]);
+    const o = {}; for (const [k, v] of items) o[k] = v;
+    return o;
+  };
+  ws();
+  p += 6; ws();
+  if (t[p] !== '{') err('expected { after return');
+  const tree = table();
+  return { lua: true, tree, meta: { entries: Array.isArray(tree) ? tree.length : Object.keys(tree).length } };
+}
+
 // ================================================================== The Drifter (Save<n>.sav)
 // Same tree as drifterToJson in source/save_formats.cpp (see include/save_formats.h): a few .NET streams (slot,
 // name, time, thumbnail), then a gzip block holding the game state: String key stream + byte[] stream + object stream
@@ -1569,7 +1698,7 @@ function es3FindPassword(asset, save) {
   return null;
 }
 
-const api = { decryptEs3, parseEs3, es3FindPassword, Reader, parseRpgMaker, isRpgMaker, parseGameMaker, isGameMaker, lzStringDecompressB64, parseGvas, isGvas, parseNrbf, isNrbf, parseOdin, isOdin, parseSgb, isSgb, parseDeltarune, isDeltarune, parseDrifter, isDrifter, lz4Block, KNOWN_XOR_KEYS, xorBytes, looksXorText, guessXorKey, unwrapXor,
+const api = { decryptEs3, parseEs3, es3FindPassword, Reader, parseRpgMaker, isRpgMaker, parseGameMaker, isGameMaker, lzStringDecompressB64, parseGvas, isGvas, parseNrbf, isNrbf, parseOdin, isOdin, parseSgb, isSgb, parseDeltarune, isDeltarune, parseDrifter, isDrifter, parseLua, isLua, unwrapLayers, lz4Block, KNOWN_XOR_KEYS, xorBytes, looksXorText, guessXorKey, unwrapXor,
   parseMsgpack, inflateRawSync, sha1, pbkdf2Sha1, aes128CbcDecrypt, setPassword, isTheatrhythm, parseTheatrhythm, decryptTheatrhythm, theatrhythmFindPassword, TH_FILES };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else root.SaveFormats = api;

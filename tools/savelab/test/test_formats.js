@@ -308,6 +308,38 @@ if (process.env.CPP_DUMP) {
     try { F.parseDrifter(slot('Settings.sav')); } catch (e) { refused = true; }
     ok(refused, 'drifter: a non-slot file is refused');
   }
+  // Balatro (.jkr = a Lua table compressed with raw DEFLATE) and the generic unwrap layers; same results as the app
+  {
+    const bd = path.join(fx, 'balatro');
+    const slot = (n) => new Uint8Array(fs.readFileSync(path.join(bd, n)));
+    const prof = slot('.lovegame/1/profile.jkr'), plain = slot('plain.lua');
+    ok(!F.isLua(prof) && F.isLua(plain), 'lua: plain text recognised, compressed one is not (yet)');
+    const a = F.parseLua(prof).tree, b = F.parseLua(plain).tree;
+    ok(a.career_stats.c_wins === 3 && b.career_stats.c_cards_played === 2600 && a.name === 'P1' && a.note === 'a"b\\c\n', 'lua: numbers and strings with escapes (compressed and plain)');
+    ok(Array.isArray(a.list) && a.list.join() === '10,20,30' && !Array.isArray(a.gap) && a.gap['1'] === 1 && a.gap['3'] === 3, 'lua: keys 1..n become a list, keys 1 and 3 an object');
+    ok(a.high_scores.win_streak.amt > 1e300 && Array.isArray(a.challenge_progress.unlocked) && a.challenge_progress.unlocked.length === 0, 'lua: inf kept as a large number, empty table = empty list');
+    const w = F.parseLua(new Uint8Array(Buffer.from('return { -- comment\n x = 1, y = {2, 3, true, nil, "s"}; ["k"] = 0x10, z=-5.5e1 }'))).tree;
+    ok(w.x === 1 && w.y.length === 5 && w.k === 16 && w.z === -55, 'lua: identifier keys, comments, hex and exponent numbers');
+    let threw = 0;
+    for (const bad of [new Uint8Array([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]), new Uint8Array(Buffer.from('return {["a"]={["b"]=1,'))]) { try { F.parseLua(bad); } catch (e) { threw++; } }
+    ok(threw === 2, 'lua: random bytes and an unterminated table are refused');
+    const isLuaOut = (x) => F.isLua(x);
+    ok(isLuaOut(F.unwrapLayers(slot('profile.gz'), ['gzip'])) && isLuaOut(F.unwrapLayers(slot('profile.zlib'), ['zlib'])) && isLuaOut(F.unwrapLayers(prof, ['deflate'])), 'unwrap: gzip, zlib, raw deflate');
+    ok(isLuaOut(F.unwrapLayers(slot('profile.gz.gz'), ['auto'])) && F.unwrapLayers(plain, ['auto']).length === plain.length, 'unwrap: auto peels two layers and leaves plain text alone');
+    let refused = 0;
+    for (const t of [() => F.unwrapLayers(plain, ['gzip']), () => F.unwrapLayers(plain, ['frobnicate'])]) { try { t(); } catch (e) { refused++; } }
+    ok(refused === 2, 'unwrap: a step that does not apply, or an unknown one, is refused');
+    const E = require('../engine.js');
+    ok(E.parseTree(prof, 'lua', { guess: false }).tree.career_stats.c_wins === 3 && E.parseTree(slot('profile.gz'), 'lua', { unwrap: ['gzip'], guess: false }).tree.career_stats.c_wins === 3, 'engine.parseTree: lua reader and the "unwrap" option');
+    const id = E.identify(prof, 'profile.jkr');
+    ok(id.reader === 'lua' && /Lua table/.test(id.format), 'identify: a compressed Lua table is recognised');
+    const idz = E.identify(slot('profile.gz'), 'profile.gz');
+    ok(idz.reader === 'lua' && /Lua/.test(idz.format), 'identify: a gzip-wrapped Lua table (the "Lua" reader sees through the layer)');
+    // cipher hints on synthetic data: ECB-like (repeated blocks) vs flat random
+    const ecb = new Uint8Array(4096); for (let i = 0; i < ecb.length; i++) ecb[i] = (i % 16) * 7 & 255;   // the same 16-byte block over and over
+    const rnd = new Uint8Array(4096); let seed = 12345; for (let i = 0; i < rnd.length; i++) { seed = (seed * 1103515245 + 12345) >>> 0; rnd[i] = seed >>> 24; }
+    ok(E.cipherHint(ecb).kind === 'ecb' && E.cipherHint(rnd).kind === 'strong' && E.cipherHint(new Uint8Array(10)) === null, 'cipherHint: repeated blocks = ECB-like, flat random = strong');
+  }
   console.log(fails ? fails + ' FAILED' : 'ALL PASSED');
   process.exit(fails ? 1 : 0);
 })();

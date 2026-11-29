@@ -317,6 +317,11 @@ static bool gameDefFromJson(cJSON* root, GameDef& d, std::string& err) {
     d.reader = jstr(root, "reader");
     d.magic = jstr(root, "magic");
     d.xorKey = jstr(root, "xor_key");
+    {
+        cJSON* uw = cJSON_GetObjectItemCaseSensitive(root, "unwrap");
+        if (cJSON_IsString(uw)) d.unwrap.push_back(uw->valuestring);
+        else if (cJSON_IsArray(uw)) { cJSON* u; cJSON_ArrayForEach(u, uw) if (cJSON_IsString(u)) d.unwrap.push_back(u->valuestring); }
+    }
     d.keyFile = jstr(root, "key_file");
     d.sdSaveDir = jstr(root, "sd_save_dir");
     d.bigEndian = jstr(root, "endian") == "big";
@@ -389,6 +394,7 @@ void applyGameDef(Game& g, const GameDef& d) {
     g.fileSize = d.fileSize;
     g.magic = d.magic;
     g.xorKey = d.xorKey;
+    g.unwrap = d.unwrap;
     g.keyFile = d.keyFile;
     g.sdSaveDir = d.sdSaveDir;
     g.bigEndian = d.bigEndian;
@@ -693,6 +699,7 @@ static std::string describeDoc(const NrbfDoc& d) { return "NRBF, " + d.info.summ
 static std::string describeDoc(const SgbDoc& d) { return d.info.summary; }
 static std::string describeDoc(const DeltaruneDoc& d) { return d.info.summary; }
 static std::string describeDoc(const DrifterDoc& d) { return d.info.summary; }
+static std::string describeDoc(const LuaDoc& d) { return d.info.summary; }
 static std::string describeDoc(const TheatrhythmDoc& d) { return d.info.summary; }
 static std::string describeDoc(const RpgMakerDoc& d) { return d.info.summary; }
 static std::string describeDoc(const GameMakerDoc& d) { return d.info.summary; }
@@ -705,6 +712,7 @@ static size_t memoryFactor(const JsonDoc*) { return 12; }
 static size_t memoryFactor(const GvasDoc*) { return 16; }
 static size_t memoryFactor(const NrbfDoc*) { return 16; }
 static size_t memoryFactor(const SgbDoc*) { return 160; }   // LZ4 (x4..x40) then a Lua state tree
+static size_t memoryFactor(const LuaDoc*) { return 30; }   // raw DEFLATE (~x3..x10) then a JSON tree
 static size_t memoryFactor(const DrifterDoc*) { return 40; }   // gzip (~x4) of .NET streams, only the Global object is kept
 static size_t memoryFactor(const DeltaruneDoc*) { return 3; }   // parsed JSON text (~1x) + a small tree (flags kept sparse)
 static size_t memoryFactor(const RpgMakerDoc*) { return 48; }   // LZString / zlib (x3..x10) then a JSON tree
@@ -914,7 +922,7 @@ static void evaluateTree(Game& g, SaveSource& src) {
         }
     };
     for (const std::string& f : expandSaveFiles(g.saveFiles, src)) {
-        if (src.streaming() && readsInPieces((const Doc*)nullptr)) {
+        if (src.streaming() && readsInPieces((const Doc*)nullptr) && g.unwrap.empty()) {
             uint64_t size = 0;
             if (!src.fileSize(f, size)) { g.debug.push_back("  " + f + ": not present"); continue; }
             const std::string& k = g.xorKey;   // e.g. SIGNALIS: undone as the pieces are read
@@ -967,6 +975,10 @@ static void evaluateTree(Game& g, SaveSource& src) {
             if (!g.xorKey.empty()) {   // e.g. SIGNALIS: JSON XORed with a fixed phrase
                 const std::string& k = g.xorKey;
                 for (size_t i = 0; i < buf.size(); i++) buf[i] ^= (uint8_t)k[i % k.size()];
+            }
+            if (!g.unwrap.empty()) {   // e.g. a gzip / zlib / raw DEFLATE layer around the tree
+                std::string ue;
+                if (!unwrapLayers(g.unwrap, buf, ue)) { d.error = "unwrap: " + ue; ok = false; break; }
             }
             d = Doc();
             giveKey(d, key);
@@ -1113,6 +1125,7 @@ static void evaluateSaveFrom(Game& g, SaveSource& src) {
     else if (g.reader == "sgb") evaluateTree<SgbDoc>(g, src);
     else if (g.reader == "deltarune") evaluateTree<DeltaruneDoc>(g, src);
     else if (g.reader == "drifter") evaluateTree<DrifterDoc>(g, src);
+    else if (g.reader == "lua") evaluateTree<LuaDoc>(g, src);
     else if (g.reader == "theatrhythm") evaluateTree<TheatrhythmDoc>(g, src);
     else if (g.reader == "es3") evaluateTree<Es3Doc>(g, src);
     else if (g.reader == "rpgmaker") evaluateTree<RpgMakerDoc>(g, src);

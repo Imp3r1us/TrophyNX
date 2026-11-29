@@ -125,6 +125,7 @@ struct Game {
     std::string magic;                  // binary_le: required bytes at offset 0
     std::map<std::string, SlotLayout> slots;   // binary_le: save file -> its slot layout ("slots")
     std::string xorKey;                 // tree readers: repeating-key XOR undone before parsing ("xor_key")
+    std::vector<std::string> unwrap;    // tree readers: layers peeled after the XOR ("unwrap": gzip, zlib, deflate, auto)
     std::string keyFile;                // encrypted saves: password file in <data folder>/keys ("key_file")
     bool bigEndian = false;             // binary_le: integers are big-endian ("endian": "big")
     std::string sdSaveDir;              // save kept in a folder of the SD card instead of the console's save data ("sd_save_dir")

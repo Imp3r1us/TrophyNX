@@ -10,6 +10,19 @@ How to write a section (see `tools/release/changelog.py`):
   written for players: what changed for them, and what they need to do, if anything.
 - A release without a section for its version fails in CI.
 
+## 0.28.0 (2026-11-29)
+
+Balatro now has achievements, and saves wrapped in a compression layer can be read.
+
+### New
+- Balatro: Ante Up!, Ante Upper!, Heads Up, Card Player, Card Discarder, 10K, 1,000K, 100,000K, Nest Egg, Legendary and Rule Bender, read from your profile and collection files (all three profile slots count). The other ones need things the save does not keep between runs. Request and save by rafaelkai (issue #102).
+- New `lua` reader for LOVE games (Balatro's `.jkr` files are a Lua table compressed with raw DEFLATE). The Save Lab reads them too.
+- A game list can say `"unwrap": "auto"` (or `"gzip"`, `"zlib"`, `"deflate"`, or a list of them): the app removes the compression layer before the reader looks at the save. It is not decryption: no key is involved. The Save Lab adds it to the definition by itself when a file is wrapped like that.
+- The Save Lab now says what kind of "random-looking" file it is looking at: a block cipher in ECB mode (many repeated 16-byte blocks: Sifu, Dragon Ball Z Kakarot) or strong encryption (JoJo's Bizarre Adventure All-Star Battle R), instead of just "encrypted or compressed". Those need the game's key, which TrophyNX never ships.
+
+### Live module
+- 0.24.0: reads the `lua` reader and the `unwrap` layers.
+
 ## 0.27.0 (2026-11-29)
 
 New ways to unlock achievements: counting items above a threshold in a save, and five new play-habit achievements for every game.
