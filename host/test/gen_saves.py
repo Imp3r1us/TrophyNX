@@ -173,6 +173,12 @@ fxr=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','tools','s
 os.makedirs(f'{R}/defs', exist_ok=True)
 # Poppy Playtime Chapter 2 (Unreal 5.4, "requires" rules): the reporter's last save, Checkpoint 36 at 2448 s, has died
 w('0100D3801E6CE000','Chap2Checkpoint',open(os.path.join(fxr,'gvas','ue54_checkpoint.sav'),'rb').read())
+# BALL x PIT (Odin Serializer data inside a .NET save's byte[]): the synthetic save of nrbf/odin_gen.py
+w('010086A022444000','Balls_Saves',open(os.path.join(fxr,'nrbf','odin.dat'),'rb').read())
+# Katana ZERO (issue #49, midway save): each rule limited to one of the two files with "file"
+for f in ('KatanaSave.zero','KatanaAch.zero'): w('010029600D56A000',f,open(os.path.join(fxr,'gamemaker','katana_midway',f),'rb').read())
+# Katana ZERO (issue #49, midway save): rules limited to one of the two files with "file"
+for f in ('KatanaSave.zero','KatanaAch.zero'): w('010029600D56A000',f,open(os.path.join(fxr,'gamemaker','katana_midway',f),'rb').read())
 for n,(reader,files) in enumerate([('gvas',['gvas/Slot1.sav','gvas/Options.sav']),('nrbf',['nrbf/save0.dat','nrbf/save1.dat']),
         ('rpgmaker',['rpgmaker/file1.rpgsave','rpgmaker/file1.rmmzsave']),('gamemaker',['gamemaker/save.ini','gamemaker/save_b64.sav','gamemaker/file0'])]):
     tid=f'0F000000000{n+1:02d}000'

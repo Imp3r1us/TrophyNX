@@ -63,6 +63,8 @@ at the root of the SD card. Then update from the app with ZL.
 | Save file | **Tetris Effect: Connected** (8 + 4 play-time; 4 of 41 Steam achievements) | player level 10 / 30 / 50 / 100, game modes, in-game play time |
 | Save file | **SpongeBob SquarePants: The Patrick Star Game** (9 + 4 play-time; 3 of 33 Steam achievements) | Gary's park, the art show, Plankton's treasure, mission tasks, sand dollars |
 | Save file | **Surgeon Simulator CPR** (2 + 4 play-time) | "Doctor Doctor" and "Pinky Swear", each in its own save file |
+| Save file | **BALL x PIT** (66 + 4 play-time; 66 of 82 Steam achievements) | every level, every level with 10 / 30 characters, every level with each character, the DLC levels, kills, resources, blueprints, evolutions, buildings |
+| Save file | **Katana ZERO** (9 + 4 play-time; 9 of 22 Steam achievements) | the five keys and all of them, beating the story, Hard Mode, the speedrun Gold Medal |
 
 Unlocks are permanent: if you later delete or overwrite a save, what you unlocked stays unlocked.
 When a game has several save slots, the best slot counts.
@@ -115,6 +117,14 @@ to download the changed ones: the app itself and/or the live module (restarted r
 `<file>.new` and are checked against the release's `version.json`; nothing is replaced unless every file arrived
 intact. Then A restarts the app.
 The update screen shows the new version's summary and its "What's new" list (the `CHANGELOG.md` section).
+
+**Achievement lists update on their own.** New games and fixed lists don't wait for a new version: every build of
+`main` publishes all lists (`lists.json` + `lists_bundle.json` on the `builds` branch). The app fetches them once a day
+when the console is online, and with every ZL check: 2 requests at most, the lists bundle only when something
+changed. Each list is checked (SHA-256, it must load) and saved to `sdmc:/switch/TrophyNX/lists/`; the live module
+reads that folder too, so it never needs an update for a new list. Lists are used only while they are newer than the
+ones built into the app (after an app update, older downloads are removed), a list that needs a newer app
+(`"min_app"`) is skipped, and your own lists in `games/` always come last, so they win.
 
 No setup is needed. Optional `sdmc:/switch/TrophyNX/update.json`:
 `{ "channel": "builds" }` to get every build of `main` (test builds, from the `builds` branch) instead of
@@ -386,7 +396,7 @@ Drop a file in `sdmc:/switch/TrophyNX/games/` named after the title ID:
 | `byml` | Nintendo BYML tree (`YB`/`BY`) at offset 0 or 0x10 — Super Mario Odyssey `File*.bin` | — (rules use `path`/`paths`, optional `equals`) |
 | `json` | plain-text JSON (optional BOM, trailing NULs ignored) — Unity games such as Hollow Knight `user1.dat` | — (same `path`/`paths` syntax as `byml`) |
 | `gvas` | Unreal Engine 4 / 5 (up to 5.3) SaveGame `.sav` (magic `GVAS`) — property names become keys | — (same `path`/`paths` syntax) |
-| `nrbf` | .NET BinaryFormatter stream (Unity games) — class fields become keys; byte arrays holding JSON text are decoded (Blasphemous) | — (same `path`/`paths` syntax) |
+| `nrbf` | .NET BinaryFormatter stream (Unity games) — class fields become keys; byte arrays holding JSON text (Blasphemous) or Odin Serializer data (BALL x PIT) are decoded | — (same `path`/`paths` syntax) |
 | `rpgmaker` | RPG Maker MV / MZ save (`.rpgsave` LZString base64, `.rmmzsave` zlib, or plain JSON) — JsonEx markers removed: `switches/_data[12]`, `variables/_data[5]`, `party/_gold`, `party/_items/7`, `actors/_data[1]/_level`, `_header/encoding` | — (same `path`/`paths` syntax) |
 | `gamemaker` | GameMaker text save: INI → `Section/key` (also a base64-wrapped INI), other text → `lines[n]`; numbers parsed, `ds_list_write` / `ds_map_write` hex decoded into lists / objects | — (same `path`/`paths` syntax) |
 | `es3` | Easy Save 3 (Unity asset) with encryption on: 16-byte IV + AES-128-CBC, key = PBKDF2-SHA1(password, IV, 100), JSON inside (gzip accepted) — Heavenly Bodies `slot_0`. Needs `"key_file"`: the password is the game's ES3 setting, never shipped; the app reads it from the installed game's `resources.assets` by itself (or a dump in the keys folder / nxdumptool output) | — (same `path`/`paths` syntax as `json`) |
@@ -400,7 +410,8 @@ Not in `byml`: `Items[Key.Name=Ticket]` (nested field in a selector), `m_Entries
 index where the sibling list `m_Keys` holds `Level_3`: parallel key / value lists), and a path that goes on past a
 string reads that string as a save of its own when it is JSON text or base64 .NET BinaryFormatter data
 (`m_itemList[key=stats]/value/seenendcards[*]`); text values inside it read as numbers / booleans like `json`.
-`flag` takes the largest matched value, `count` counts matched values that are true / non-zero / non-empty
+With several `save_files`, `"file": "<one of them>"` limits a rule to that file (Katana ZERO: line 0 of each file means
+something else). `flag` takes the largest matched value, `count` counts matched values that are true / non-zero / non-empty
 (or equal to `equals`, e.g. `"equals": false`), `sum` adds them. Strings count as 1 when non-empty.
 For `json`, `true`/`false` read as 1/0, so `{ "type": "flag", "path": "playerData/killedHollowKnight" }` works as-is.
 `gvas` and `nrbf` saves are decoded into the same kind of tree (`source/save_formats.cpp`, identical to the Save Lab's

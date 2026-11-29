@@ -42,3 +42,4 @@ local/
 /TrophyNX-sd*/
 __pycache__/
 /sound-preview/
+romfs/lists_rev.txt

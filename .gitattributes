@@ -2,3 +2,5 @@
 *.sh text eol=lf
 Makefile* text eol=lf
 *.mk text eol=lf
+# Game saves used as test fixtures: keep their bytes (CRLF lines, checksums) exactly
+*.zero binary

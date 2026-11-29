@@ -136,7 +136,7 @@ When several save files are listed (slots), **the best one counts**.
 |---|---|
 | readable text starting with `{` or `[` | `json` |
 | starts with the bytes `GVAS` (Unreal Engine 4 / 5 up to 5.3) | `gvas` |
-| .NET BinaryFormatter (many Unity games; the Save Lab detects it) | `nrbf` |
+| .NET BinaryFormatter (many Unity games; the Save Lab detects it). A `byte[]` inside that holds JSON text or Odin Serializer data (BALL x PIT) is read as a tree too | `nrbf` |
 | starts with `SGB1` (Supergiant Games: Hades) | `sgb` |
 | DELTARUNE `deltarune.sav` (JSON of the game's text files) | `deltarune` |
 | RPG Maker MV / MZ `fileN.rpgsave` / `fileN.rmmzsave` (LZString base64 or zlib) | `rpgmaker` |
@@ -223,6 +223,9 @@ The save is read as a tree; a path walks it with `/`:
 
 Inside a rule, `"show_progress": false` hides the "37 / 100" counter (shown by default when `target` is above 1),
 and `"divisor": 4` divides the shown value (e.g. quarter hearts shown as hearts).
+
+**One file only: `file`.** When `save_files` lists several files, `"file": "KatanaAch.zero"` makes the rule read only
+that file (any reader). Use it when the same path means different things in different files.
 
 **Extra conditions: `requires`** (path readers). The achievement only counts in a save file where every condition
 also holds. Each condition reads the largest value at its `path` (a missing value counts as 0) and checks
@@ -363,6 +366,11 @@ To test an achievement again, select it, press **−** to re-lock it, then **Y**
 | everything unlocked at once | the rule is too loose (e.g. `count` on a list that is always filled): use `equals`, or a higher `target` |
 
 ## 8. Share it
+
+Lists merged into the repository reach every player within a day, without a new TrophyNX version: the app downloads
+them by itself (see the README, "Updating from the app"). A list that relies on a reader or rule option newer than the
+released app must say which version it needs, so older apps skip it instead of misreading it:
+`"min_app": "0.22.0"` at the top of the list.
 
 Got a list working? Share it so everyone gets it:
 

@@ -10,6 +10,7 @@
 #include "version.h"
 #include "scan.h"
 #include "update.h"
+#include "lists.h"
 #include "captures.h"
 #include "share_server.h"
 
@@ -74,6 +75,7 @@ struct UI {
     const char* loadingLabel = "Reading your games";
     int upd = 0;              // update panel: 0 none, 1 check result, 2 install result
     UpdateInfo updInfo;
+    std::string listsMsg;   // result of the achievement lists update (lists.h)
     bool updOk = false;
     std::string updResult;
     int cap = 0;              // save captures panel: 0 none, 1 panel, 2 sharing over Wi-Fi
@@ -1049,6 +1051,7 @@ static void drawUpdate(UI& ui) {
         btns.push_back({"A", "Download and install"});
         btns.push_back({"B", "Later"});
     }
+    if (ui.upd == 1 && !ui.listsMsg.empty()) lines.push_back({ui.listsMsg, C_SUB});
     c.fillRound(x, y, w, 6, 3, accent);
     ui.font.draw(c, x + 32, y + 30, 26, title, C_TEXT, w - 64);
     int ly = y + 84;
@@ -1610,9 +1613,22 @@ int main(int argc, char** argv) {
         remove(oldNro.c_str());   // installed by the old updater next to the old name: one app entry only
     plat::trace("first frame");
     drawLoading(ui, 0, 0);
+    std::string listsToast;
+    {   // newer achievement lists, at most once a day, only when the console is online
+        std::string nerr;
+        if (listsCheckDue(plat::dataDir(), plat::now()) && plat::netInit(nerr) && !plat::localIp().empty()) {
+            plat::trace("achievement lists");
+            ui.loadingLabel = "Checking achievement lists";
+            drawLoading(ui, 0, 0);
+            ListsResult lr = updateAchievementLists();
+            if (lr.updated) listsToast = lr.message;
+            ui.loadingLabel = "Reading your games";
+        }
+    }
     buildLibrary(ui.lib, onProgress, &ui);
     plat::trace("main screen");
     if (!moved.empty()) ui.toast = "Renamed to TrophyNX: your achievements were kept.";
+    else if (!listsToast.empty()) ui.toast = listsToast;
     ui.popup = !ui.lib.newlyUnlocked.empty();
     loadLook(ui);
     clampScroll(ui);
@@ -1749,6 +1765,17 @@ int main(int argc, char** argv) {
                 ui.loadingLabel = "Checking for updates";
                 drawLoading(ui, 0, 0);
                 ui.updInfo = checkForUpdate();
+                ui.loadingLabel = "Checking achievement lists";
+                drawLoading(ui, 0, 0);
+                ListsResult lr = updateAchievementLists();
+                ui.listsMsg = lr.message;
+                if (lr.changed) {   // new or removed lists: read the library again with them
+                    ui.loadingLabel = "Reading your games";
+                    drawLoading(ui, 0, 0);
+                    buildLibrary(ui.lib, onProgress, &ui);
+                    if (ui.sel >= (int)ui.lib.games.size()) ui.sel = ui.lib.games.empty() ? 0 : (int)ui.lib.games.size() - 1;
+                    clampScroll(ui);
+                }
                 ui.upd = 1;
             }
             if (down & plat::BTN_MINUS) {

@@ -116,6 +116,19 @@ int main(int argc, char** argv) {
                 fails++;
             }
         }
+        if (kv.first == 0x010086A022444000ULL) {   // BALL x PIT: Odin data inside the .NET save (nrbf/odin_gen.py values)
+            auto val = [&](const char* id) { for (const Achievement& x : full.achs) if (x.id == id) return x.value; return -1.0; };
+            const std::pair<const char*, double> want[] = {{"complete_graveyards", 1}, {"complete_savanna", 1}, {"complete_desert", 1}, {"complete_void", 0}, {"complete_graveyards10", 11}, {"complete_savanna10", 2}, {"warrior_all_levels", 2}, {"100000_kills", 100000}, {"5000_gold", 6000}, {"1000_wheat", 999}, {"1000_wood", 1000}, {"collect_all_blueprints", 50}, {"create_nosferatu", 1}, {"create_satan", 0}, {"construct_evochamber", 1}, {"construct_bagmaker", 0}};
+            for (const auto& w : want)
+                if (val(w.first) != w.second) { printf("FAIL BALL x PIT %s: %g (want %g)\n", w.first, val(w.first), w.second); fails++; }
+        }
+        if (kv.first == 0x010029600D56A000ULL) {   // Katana ZERO midway save: "file" keeps each rule on its own file
+            auto val = [&](const char* id) { for (const Achievement& x : full.achs) if (x.id == id) return x.value; return -1.0; };
+            const std::pair<const char*, double> want[] = {{"ach_secret_0", 0}, {"ach_secret_1", 1}, {"ach_secret_3", 1}, {"ach_secret_5", 1},
+                                                           {"ach_all_secrets", 3}, {"ach_beat_game", 0}, {"ach_hardmode", 0}, {"ach_gold", 0}};
+            for (const auto& w : want)
+                if (val(w.first) != w.second) { printf("FAIL Katana ZERO %s: %g (want %g)\n", w.first, val(w.first), w.second); fails++; }
+        }
         if (getenv("STREAM_DEBUG")) for (const std::string& l : grow.debug) printf("    | %s\n", l.c_str());
         printf("%-45s %-14s full = streamed (%llu reads)%s%s\n", kv.second.name.c_str(), kv.second.reader.c_str(), (unsigned long long)b.reads,
                pieces ? (", = 384 KB heap (" + std::to_string(e.reads) + " reads)").c_str() :

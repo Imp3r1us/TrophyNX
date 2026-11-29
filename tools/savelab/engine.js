@@ -1020,7 +1020,7 @@ function evaluate(def, files, opts = {}) {
   }
   if (TREE_READERS.includes(reader)) {
     const docs = [];
-    for (const p of def.save_files || []) { const f = pick([p]); if (!f) continue; try { const d = parseTree(f.data, reader, { xorKey: def.xor_key || '', guess: false }); if (d) docs.push(d.tree); } catch (e) { } }
+    for (const p of def.save_files || []) { const f = pick([p]); if (!f) continue; try { const d = parseTree(f.data, reader, { xorKey: def.xor_key || '', guess: false }); if (d) docs.push({ tree: d.tree, file: p }); } catch (e) { } }
     for (const a of def.achievements || []) {
       const t = a.rule && a.rule.type;
       if (!SAVE_TYPES.includes(t)) { res.push({ id: a.id, skip: true }); continue; }
@@ -1030,13 +1030,15 @@ function evaluate(def, files, opts = {}) {
       const eq = r.equals === undefined ? undefined : typeof r.equals === 'boolean' ? String(r.equals) : String(r.equals);
       let best = -Infinity, foundMax = 0, blocked = null;
       const target = r.target ?? 1;
-      for (const tree of docs) {
+      for (const { tree, file } of docs) {
+        if (r.file && r.file !== file) continue;   // "file": only this save file counts (same as the app)
         const v = bymlRuleValue(rule, tree, eq);
         const c = failedRequire(r.requires, tree);
         if (c) { if (v.value + 1e-9 >= target) blocked = c; v.value = 0; }
         if (v.value > best) best = v.value;
         foundMax = Math.max(foundMax, v.found);
       }
+      if (best === -Infinity) best = 0;
       const met = best + 1e-9 >= target;
       const note = foundMax < rule.paths.length ? (rule.paths.length - foundMax) + '/' + rule.paths.length + T(' path(s) not found', ' chemin(s) introuvable(s)')
         : !met && blocked ? T('requires ', 'il faut ') + describeRequire(blocked) : '';

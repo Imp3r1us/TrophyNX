@@ -10,7 +10,7 @@ How to write a section (see `tools/release/changelog.py`):
   written for players: what changed for them, and what they need to do, if anything.
 - A release without a section for its version fails in CI.
 
-## 0.22.0 (2026-11-29)
+## 0.23.0 (2026-11-29)
 
 Games that keep their save on the SD card (unofficial ports, recompilations) can now have achievements.
 
@@ -20,11 +20,25 @@ Games that keep their save on the SD card (unofficial ports, recompilations) can
 - Ports launched through an NSP forwarder (title ID starting with `05`) are now followed by the live module when their list has `sd_save_dir`: popups while you play and a scan when you close the game.
 
 ### Live module
-- 0.18.0: reads SD-card saves (checked every few seconds, only when a file changed). Homebrew without such a list stays ignored.
+- 0.19.0: reads SD-card saves (checked every few seconds, only when a file changed). Homebrew without such a list stays ignored.
 
 ### Known issues
 - Ports started directly from hbmenu (no forwarder) are not listed yet.
 
+## 0.22.0 (2026-11-29)
+
+BALL x PIT and Katana ZERO now unlock their real Steam achievements from your save.
+
+### New
+- BALL x PIT: 66 of its 82 Steam achievements, from your save: every level, every level with 10 and 30 characters, every level with each character, the DLC levels, finishing the game, 100,000 kills, resource totals, blueprints, evolutions and buildings. Thanks to the player who shared a capture.
+- Katana ZERO (issue #49): the five keys and Secret hunter, To be continued (beat the story), Hardmode and the speedrun Gold Medal. The other Katana ZERO achievements aren't recorded in the Switch save, so they can't be added. Thanks to the player who shared saves from every stage of the game.
+
+### Changed
+- Custom lists: `"file"` now works with every reader, to make a rule read only one of the game's save files. See `docs/custom-achievements.md`.
+- .NET saves are read with much less memory when they hold large byte arrays.
+
+### Live module 0.18.0
+- Knows BALL x PIT and Katana ZERO, so their achievements pop up while you play.
 ## 0.21.0 (2026-11-28)
 
 Nine new games from your idea issues, including Poppy Playtime: Chapter 2, Cuphead and Untitled Goose Game.
