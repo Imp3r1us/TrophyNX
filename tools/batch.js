@@ -9,6 +9,7 @@
 //   3 memory     clone of switch-cheats-db -> cheats2memory/import.js           required (--skip-memory)
 //   4 harvest    pc2switch/harvest.js --top N --max-minutes M                   optional: only with --harvest,
 //                                                                               a failure is reported, the batch goes on
+//   4b discover  discovery/discover.js                                          only with --discover / --xdbf / --scan-dir / --run
 //   5 draft      pc2switch/draft.js                                             required
 //   6 bulk       pc2switch/bulk.js --engines [--install ...]                    required
 //   7 savelab    savelab/build.py                                               required
@@ -23,8 +24,9 @@ const ROOT = process.env.BATCH_ROOT ? path.resolve(process.env.BATCH_ROOT) : pat
 const CHEATS_DB_URL = 'https://github.com/HamletDuFromage/switch-cheats-db.git';
 const MIN = 60 * 1000;
 
-const VALUE = ['max-schemas', 'harvest-top', 'harvest-minutes', 'cache', 'cheats-db', 'min-sure'];
-const BOOL = ['harvest', 'install', 'no-engines', 'with-maybe', 'allow-pc-only', 'skip-tests', 'skip-memory', 'dry-run', 'help'];
+const REPEAT = ['scan-dir', 'xdbf', 'run', 'control'];   // may be given several times (tools/discovery)
+const VALUE = ['max-schemas', 'harvest-top', 'harvest-minutes', 'cache', 'cheats-db', 'min-sure', 'discover-max', 'game', 'achievement', 'unlocked-at', 'endian'].concat(REPEAT);
+const BOOL = ['harvest', 'install', 'no-engines', 'with-maybe', 'allow-pc-only', 'skip-tests', 'skip-memory', 'discover', 'refresh-discovery', 'dry-run', 'help'];
 
 function parseArgs(argv) {
   const o = {};
@@ -35,10 +37,10 @@ function parseArgs(argv) {
     if (BOOL.includes(k)) o[k] = true;
     else if (VALUE.includes(k)) {
       if (i + 1 >= argv.length || argv[i + 1].startsWith('--')) throw new Error('--' + k + ' needs a value');
-      o[k] = argv[++i];
+      if (REPEAT.includes(k)) (o[k] = o[k] || []).push(argv[++i]); else o[k] = argv[++i];
     } else throw new Error('unknown option "' + a + '"');
   }
-  for (const k of ['max-schemas', 'harvest-top', 'harvest-minutes', 'min-sure'])
+  for (const k of ['max-schemas', 'harvest-top', 'harvest-minutes', 'min-sure', 'discover-max', 'unlocked-at'])
     if (o[k] !== undefined && !(Number.isFinite(+o[k]) && +o[k] >= 0)) throw new Error('--' + k + ' must be a number');
   return o;
 }
@@ -53,6 +55,11 @@ const HELP = `usage: node tools/batch.js [options]
   --no-engines         bulk.js without --engines (no PCGamingWiki requests)
   --cache DIR          cache folder of catalog.js, harvest.js and bulk.js (default .pc2switch-cache)
   --cheats-db DIR      use this switch-cheats-db clone instead of cloning one into a temporary folder
+  --discover           tools/discovery: refresh achievement metadata of the cached Steam lists (no network), write candidates + report
+  --xdbf FILE=TITLEID  also read an Xbox 360 XDBF/SPA file (repeatable); --scan-dir DIR  list and recognise saves in DIR (repeatable, read-only)
+  --game KEY --achievement ID --unlocked-at N --run A;B;C [--run ...] [--endian big|little] [--control N]
+                       compare save snapshots (oldest first) for one achievement (see tools/discovery/README.md)
+  --discover-max N     bound the Steam lists read per run (default 200)   --refresh-discovery  read unchanged sources again
   --skip-tests  --skip-memory   leave a step out
   --dry-run            print the commands, run nothing
 Environment: STEAM_API_KEY (optional, catalog.js and harvest.js), GITHUB_TOKEN / SEARCH_TOKEN (harvest.js only), PYTHON.`;
@@ -74,11 +81,17 @@ function plan(o, cheatsDb) {
   const steps = [];
   if (!o['skip-tests']) steps.push({ name: 'tests', required: true, run: [
     node('pc2switch/test/test_pc2switch.js'), node('cheats2memory/test/test_import.js'),
-    node('savelab/test/test_engine.js'), node('savelab/test/test_formats.js'), node('test/test_batch.js')] });
+    node('savelab/test/test_engine.js'), node('savelab/test/test_formats.js'), node('discovery/test/test_discovery.js'), node('test/test_batch.js')] });
   steps.push({ name: 'catalog', required: true, run: [node('pc2switch/catalog.js', '--max-schemas', String(o['max-schemas'] || 3000), ...cache)] });
   if (!o['skip-memory']) steps.push({ name: 'memory', required: true, memory: true, run: [node('cheats2memory/import.js', cheatsDb)] });
   if (o.harvest) steps.push({ name: 'harvest', required: false, timeout: 60 * MIN, run: [
     node('pc2switch/harvest.js', '--top', String(o['harvest-top'] || 100), '--max-minutes', String(o['harvest-minutes'] || 50), ...cache)] });
+  // discovery (tools/discovery): only when asked for. Needs no token; never installs anything.
+  const dargs = [...(o.discover ? ['--steam'] : []), ...(o.xdbf || []).flatMap(x => ['--xdbf', x]), ...(o['scan-dir'] || []).flatMap(x => ['--scan-dir', x]),
+    ...(o.run || []).flatMap(x => ['--run', x]), ...(o.control || []).flatMap(x => ['--control', x]),
+    ...['game', 'achievement', 'unlocked-at', 'endian'].flatMap(k => o[k] !== undefined ? ['--' + k, o[k]] : []),
+    ...(o['discover-max'] !== undefined ? ['--max', o['discover-max']] : []), ...(o['refresh-discovery'] ? ['--refresh'] : [])];
+  if (o.discover || o.xdbf || o['scan-dir'] || o.run) steps.push({ name: 'discover', required: true, run: [node('discovery/discover.js', ...dargs)] });
   steps.push({ name: 'draft', required: true, run: [node('pc2switch/draft.js')] });
   const bulk = [...(o['no-engines'] ? [] : ['--engines']), ...(o.install ? ['--install'] : []),
     ...(o['min-sure'] !== undefined ? ['--min-sure', o['min-sure']] : []), ...(o['with-maybe'] ? ['--with-maybe'] : []),

@@ -1,0 +1,11 @@
+{
+ "xbox360-454107D9": {
+  "name": "Need for Speed: Most Wanted (2005, Xbox 360)",
+  "port": {
+   "repo": "StevensND/nfsmw-nx",
+   "save_dir": "sdmc:/switch/nfsmw-nx/saves",
+   "note": "static recompilation of the Xbox 360 build; it keeps the raw 360 save (one 'MC02' file per profile). The Switch title id is the one of the forwarder you create: set \"switch\" to it."
+  },
+  "switch": null
+ }
+}
