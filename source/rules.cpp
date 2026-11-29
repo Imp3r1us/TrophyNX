@@ -222,6 +222,8 @@ static bool parseRule(cJSON* r, Rule& rule, std::string& err, HashFn fn) {
     if (!path.empty()) rule.paths.push_back(path);
     cJSON* paths = cJSON_GetObjectItemCaseSensitive(r, "paths");
     if (cJSON_IsArray(paths)) { cJSON* pp; cJSON_ArrayForEach(pp, paths) if (cJSON_IsString(pp)) rule.paths.push_back(pp->valuestring); }
+    rule.diff = jbool(r, "diff", false);
+    if (rule.diff && rule.paths.size() != 2) { err = "\"diff\" needs exactly 2 paths (the two lists to subtract)"; return false; }
     rule.isFloat = jbool(r, "float", false);
     rule.target = jnum(r, "target", 1);
     rule.divisor = jnum(r, "divisor", 1);
@@ -611,6 +613,19 @@ double treeRuleValue(const Rule& rule, const Doc& doc, size_t& found) {
     double total = 0, best = 0;
     bool any = false;
     found = 0;
+    if (rule.diff && rule.paths.size() == 2) {   // paths[0][i] - paths[1][i]
+        std::vector<BymlValue> a, b;
+        const bool fa = doc.query(rule.paths[0], a) && !a.empty(), fb = doc.query(rule.paths[1], b) && !b.empty();
+        found = (fa ? 1 : 0) + (fb ? 1 : 0);
+        for (size_t i = 0; fa && fb && i < a.size() && i < b.size(); i++) {
+            const double x = a[i].num - b[i].num;
+            if (rule.type == RuleType::Count) total += x != 0 ? 1 : 0;
+            else if (rule.type == RuleType::Sum) total += x;
+            else if (!any || x > best) best = x;
+            any = true;
+        }
+        return rule.type == RuleType::Flag ? best : total;
+    }
     for (const std::string& p : rule.paths) {
         std::vector<BymlValue> vals;
         if (!doc.query(p, vals) || vals.empty()) continue;

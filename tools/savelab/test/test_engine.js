@@ -291,6 +291,17 @@ ok(E.pathMatches('Hero.d2s', 'JKSV/Hero.d2s') && E.pathMatches('*.d2s', 'x/y.d2s
     const r = E.evaluate(def, [{ path: 's.dat', data: new Uint8Array([0, 0, 7, 0]) }]).results[0];
     ok(r.raw === '0x2=7', 'evaluate reports the raw value read (' + r.raw + ')');
   }
+  // "diff": paths[0][i] - paths[1][i] (a reign's end year minus its start year), same as the app
+  {
+    const def = { title_id: '0100000000ABC003', name: 'D', reader: 'json', save_files: ['s.json'], achievements: [
+      { id: 'long', name: 'a', rule: { type: 'flag', paths: ['reigns[*]/end', 'reigns[*]/start'], diff: true, target: 30 } },
+      { id: 'vlong', name: 'b', rule: { type: 'flag', paths: ['reigns[*]/end', 'reigns[*]/start'], diff: true, target: 51 } },
+      { id: 'many', name: 'c', rule: { type: 'count', paths: ['reigns[*]/end', 'reigns[*]/start'], diff: true, target: 3 } }] };
+    const data = new Uint8Array(Buffer.from(JSON.stringify({ reigns: [{ start: 603, end: 626 }, { start: 626, end: 644 }, { start: 644, end: 679 }, { start: 679, end: 679 }] })));
+    const r = E.evaluate(def, [{ path: 's.json', data }]).results;
+    ok(r[0].value === 35 && r[0].met && r[1].value === 35 && !r[1].met && r[2].value === 3 && r[2].met, 'diff rule: longest span 35, count of non-empty spans 3');
+    ok(E.validate(Object.assign({}, def, { achievements: [{ id: 'bad', name: 'x', rule: { type: 'flag', path: 'reigns[*]/end', diff: true } }] })).some(m => /diff/.test(m)), 'validate: diff needs 2 paths');
+  }
   // perf: Smash-sized diff
   const big = [0, 1, 2].map(i => { const b = new Uint8Array(5982968); b[0x53FF40 + i * 8] = 1; b[1000] = i; return b; });
   const t = Date.now(); const bd = E.diffBinary(big); ok(bd.total >= 2 && Date.now() - t < 3000, 'diff 6 MB x3 in ' + (Date.now() - t) + ' ms');
