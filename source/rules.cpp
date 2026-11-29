@@ -576,7 +576,8 @@ static void evaluateBinary(Game& g, SaveSource& src) {
                 uint32_t mask = oi < a.rule.masks.size() ? a.rule.masks[oi] : a.rule.mask;
                 if (!readLe(off, a.rule.size, v)) { bad = true; continue; }
                 if (a.rule.maxSane > 0 && v > a.rule.maxSane) { bad = true; continue; }
-                if (a.rule.bits) v = (uint32_t)__builtin_popcount(mask ? v & mask : v);
+                if (a.rule.hasEquals) v = (mask ? v & mask : v) == a.rule.equals ? 1 : 0;   // "equals": 1 when the value is exactly that (a class id, a mode)
+                else if (a.rule.bits) v = (uint32_t)__builtin_popcount(mask ? v & mask : v);
                 else if (mask) v = (v & mask) ? 1 : 0;
                 if (t == RuleType::Count) total += v ? 1 : 0;
                 else total += v;

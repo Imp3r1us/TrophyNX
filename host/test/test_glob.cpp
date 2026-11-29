@@ -113,6 +113,25 @@ int main() {
     evaluateSave(g2, src);
     check(src.lists == 0 && value(g2, "l") == 60, "no wildcard: the save is not listed");
 
+    // ---- "equals" on binary_le: 1 only when the value is exactly that (a class id), best over the files
+    GameDef cdef;
+    check(parseGameDef(R"({"title_id":"0100000000ABC002","name":"c","reader":"binary_le","save_files":["*.d2s"],"achievements":[
+        {"id":"c0","name":"c0","rule":{"type":"flag","offset":2,"size":1,"equals":0}},
+        {"id":"c3","name":"c3","rule":{"type":"flag","offset":2,"size":1,"equals":3}},
+        {"id":"c6","name":"c6","rule":{"type":"flag","offset":2,"size":1,"equals":6}},
+        {"id":"m","name":"m","rule":{"type":"flag","offset":2,"size":1,"mask":"0x0F","equals":2}}]})", cdef, err) && err.empty(), "equals definition parses");
+    MemSource cs;
+    cs.files["a.d2s"] = {0, 0, 3};
+    cs.files["b/b.d2s"] = {0, 0, 0x32};   // 0x32 & 0x0F == 2
+    for (int stream = 0; stream < 2; stream++) {
+        cs.stream = stream != 0;
+        Game cg;
+        applyGameDef(cg, cdef);
+        evaluateSave(cg, cs);
+        check(value(cg, "c3") == 1 && value(cg, "c0") == 0 && value(cg, "c6") == 0 && value(cg, "m") == 1,
+              stream ? "equals (streaming): only the exact value counts, mask applies first" : "equals: only the exact value counts, mask applies first");
+    }
+
     if (fails) { printf("%d FAILED\n", fails); return 1; }
     puts("glob: all tests passed");
     return 0;

@@ -1089,7 +1089,7 @@ function renderAch() {
   $('#achList').innerHTML = d.achievements.length ? d.achievements.map((a, i) => {
     const test = evals.map((r, ci) => {
       const e = r[i]; if (!e || e.skip) return '';
-      return `<span class="${e.note ? 'err' : e.met ? 'met' : 'no'}" title="${esc(S.caps[ci].label + (e.note ? ' — ' + e.note : ''))}">${ci + 1}: ${fmt(e.value)}${e.met ? ' ✓' : ''}</span>`;
+      return `<span class="${e.note ? 'err' : e.met ? 'met' : 'no'}" title="${esc(S.caps[ci].label + (e.note ? ' — ' + e.note : '') + (e.raw ? ' — ' + T('read: ', 'lu : ') + e.raw : ''))}">${ci + 1}: ${fmt(e.value)}${e.met ? ' ✓' : ''}</span>`;
     }).join('');
     const note = evals.length && evals[0][i] && evals[0][i].note ? `<div class="small" style="color:var(--bad)">${esc(evals[evals.length - 1][i].note || evals[0][i].note)}</div>` : '';
     const isSave = ['flag', 'value', 'count', 'sum'].includes(a.rule && a.rule.type);

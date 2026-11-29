@@ -17,7 +17,8 @@ Games with one save file per character, such as Diablo II: Resurrected, can have
 ### New
 - A game list can use wildcards in `"save_files"`: `"*.d2s"` reads every matching file of the save, in any folder. Each achievement takes its best value over all of them. Idea and first version by tuineDias (issue #118).
 - The Save Lab website understands them too: your captures are matched and tested like the app does.
-- Diablo II: Resurrected: character level, gold and experience achievements (offsets from tuineDias's list, tested on one account only: tell us if a value looks wrong).
+- `binary_le` rules can use `"equals": N`: the value counts as 1 only when it is exactly N (a character class, a game mode). The Save Lab does the same.
+- Diablo II: Resurrected: character class, level, gold and experience achievements (offsets from tuineDias's list, tested on one account only: tell us if a value looks wrong).
 
 ### Live module
 - 0.20.0: wildcards in `save_files` also work for live save popups, the scan when a game closes and SD-card saves.

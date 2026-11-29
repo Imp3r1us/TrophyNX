@@ -208,7 +208,7 @@ const MAGICS = [
   [[0x04, 0x22, 0x4D, 0x18], T('LZ4 frame (compressed)', 'LZ4 frame (compressé)')], [[0x59, 0x61, 0x7A, 0x30], T('Yaz0 (Nintendo compression)', 'Yaz0 (compressé Nintendo)')],
   [[0x53, 0x41, 0x52, 0x43], T('SARC (Nintendo archive)', 'SARC (archive Nintendo)')], [[0x42, 0x59], 'BYML big-endian'], [[0x59, 0x42], 'BYML little-endian'],
   [[0x41, 0x41, 0x4D, 0x50], T('AAMP (Nintendo parameters)', 'AAMP (paramètres Nintendo)')], [[0x4D, 0x73, 0x67, 0x53, 0x74, 0x64, 0x42, 0x6E], T('MSBT (texts)', 'MSBT (textes)')],
-  [[0x50, 0x4B, 0x03, 0x04], 'ZIP'], [[0x53, 0x51, 0x4C, 0x69, 0x74, 0x65], 'SQLite'],
+  [[0x55, 0xAA, 0x55, 0xAA], T('Diablo II character (.d2s)', 'personnage Diablo II (.d2s)')], [[0x50, 0x4B, 0x03, 0x04], 'ZIP'], [[0x53, 0x51, 0x4C, 0x69, 0x74, 0x65], 'SQLite'],
   [[0x7B], T('JSON / text', 'JSON / texte')], [[0x3C], T('XML / text', 'XML / texte')],
 ];
 
@@ -1039,7 +1039,7 @@ function evaluate(def, files, opts = {}) {
       if (!SAVE_TYPES.includes(t)) { res.push({ id: a.id, skip: true }); continue; }
       if (!files.length) { res.push({ id: a.id, value: 0, met: false, note: why || T('none of the save_files was found', 'aucun fichier de save_files trouvé') }); continue; }
       const r = compileRule(a.rule, fn);
-      let best = 0, bestFile = null, anyBad = false, skipNote = '', allSkipped = true;
+      let best = 0, bestFile = null, anyBad = false, skipNote = '', allSkipped = true, bestRaw = '';
       for (const file of files) {
         if (r.file && r.file !== file.file) continue;
         if (r.needs) {
@@ -1048,20 +1048,23 @@ function evaluate(def, files, opts = {}) {
         }
         allSkipped = false;
         let total = 0, bad = false;
+        const raws = [];   // what is really at each offset, to check a list against a real save
         for (let oi = 0; oi < r.offsets.length; oi++) {
           const o = r.offsets[oi], mask = oi < r.masks.length ? r.masks[oi] : r.mask;
           if (o + r.size > file.size) { bad = true; continue; }
           let v = rd(file.data, file.base + o, r.size, !be);
+          if (raws.length < 4) raws.push('0x' + o.toString(16) + '=' + v);
           if (r.max > 0 && v > r.max) { bad = true; continue; }
-          if (r.bits) { let x = (mask ? v & mask : v) >>> 0, c = 0; while (x) { c += x & 1; x >>>= 1; } v = c; }
+          if (r.hasEquals) v = ((mask ? v & mask : v) >>> 0) === r.equals ? 1 : 0;   // "equals": 1 when the value is exactly that, same as the app
+          else if (r.bits) { let x = (mask ? v & mask : v) >>> 0, c = 0; while (x) { c += x & 1; x >>>= 1; } v = c; }
           else if (mask) v = (v & mask) ? 1 : 0;
           if (t === 'count') total += v ? 1 : 0; else total += v;
         }
         if (bad) { anyBad = true; continue; }
-        if (!bestFile || total > best) { best = total; bestFile = file; }
+        if (!bestFile || total > best) { best = total; bestFile = file; bestRaw = raws.join(' ') + (files.length > 1 ? ' @ ' + file.path : ''); }
       }
       const note = anyBad ? T('value out of range (offset moved?)', 'valeur hors limites (offset déplacé ?)') : allSkipped ? skipNote : '';
-      res.push({ id: a.id, value: best, met: best + 1e-9 >= r.target, note, file: bestFile && files.length > 1 ? bestFile.path : undefined });
+      res.push({ id: a.id, value: best, met: best + 1e-9 >= r.target, note, raw: bestRaw || undefined, file: bestFile && files.length > 1 ? bestFile.path : undefined });
     }
     return { file: files.length ? files.map(f => f.path).join(', ') : null, results: res };
   }

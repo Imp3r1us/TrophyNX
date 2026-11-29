@@ -277,6 +277,20 @@ ok(E.pathMatches('Hero.d2s', 'JKSV/Hero.d2s') && E.pathMatches('*.d2s', 'x/y.d2s
   const none = E.evaluate(def, [mkf('notes.txt', 99)]).results;
   ok(!none[0].met && /save_files/.test(none[0].note || ''), 'evaluate: no match = nothing found');
 }
+  // binary_le "equals": 1 only when the value is exactly that (a class id), same as the app
+  {
+    const mk = (id, eq, extra) => ({ id, name: id, rule: Object.assign({ type: 'flag', offset: 2, size: 1, equals: eq }, extra || {}) });
+    const def = { title_id: '0100000000ABC002', name: 'Eq', reader: 'binary_le', save_files: ['*.d2s'],
+      achievements: [mk('c0', 0), mk('c3', 3), mk('c6', 6), mk('m', 2, { mask: 0x0F })] };
+    const r = E.evaluate(def, [{ path: 'a.d2s', data: new Uint8Array([0, 0, 3, 0]) }, { path: 'b/b.d2s', data: new Uint8Array([0, 0, 0x32, 0]) }]).results;
+    ok(r[0].value === 0 && !r[0].met && r[1].value === 1 && r[1].met && r[2].value === 0 && r[3].value === 1 && r[3].met, 'binary_le equals: exact value only, mask first');
+  }
+  // the raw values read are reported (to check a list's offsets against a real save)
+  {
+    const def = { title_id: '0100000000ABC003', name: 'Raw', reader: 'binary_le', save_files: ['s.dat'], achievements: [{ id: 'x', name: 'x', rule: { type: 'flag', offset: '0x02', size: 1, target: 1 } }] };
+    const r = E.evaluate(def, [{ path: 's.dat', data: new Uint8Array([0, 0, 7, 0]) }]).results[0];
+    ok(r.raw === '0x2=7', 'evaluate reports the raw value read (' + r.raw + ')');
+  }
   // perf: Smash-sized diff
   const big = [0, 1, 2].map(i => { const b = new Uint8Array(5982968); b[0x53FF40 + i * 8] = 1; b[1000] = i; return b; });
   const t = Date.now(); const bd = E.diffBinary(big); ok(bd.total >= 2 && Date.now() - t < 3000, 'diff 6 MB x3 in ' + (Date.now() - t) + ' ms');
