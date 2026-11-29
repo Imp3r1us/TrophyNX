@@ -143,12 +143,15 @@ struct Library {
     std::string loadErrors;
     std::vector<std::string> defsLoaded; // "romfs:/games/X.json (33 achievements)"
     std::string liveStatus;
+    std::string phase;   // what buildLibrary is doing now ("Loading games", "Checking saves"): shown on the loading screen
 };
 
 uint32_t crc32str(const std::string& s);
 
 // Loads definitions, scans the console, evaluates everything and persists unlocks.
-void buildLibrary(Library& lib, plat::ProgressFn progress, void* ctx);
+// reuseListing: keep the games (names, icons) already in `lib` instead of asking the console again: only the lists and saves are read
+// (after new achievement lists were downloaded, nothing about the installed games has changed).
+void buildLibrary(Library& lib, plat::ProgressFn progress, void* ctx, bool reuseListing = false);
 // Re-reads saves and stats for already listed games (Y = rescan).
 void rescanLibrary(Library& lib, plat::ProgressFn progress, void* ctx);
 // Re-locks achievements (removes them from the unlock file).

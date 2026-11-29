@@ -76,6 +76,7 @@ struct UI {
     int upd = 0;              // update panel: 0 none, 1 check result, 2 install result
     UpdateInfo updInfo;
     std::string listsMsg;   // result of the achievement lists update (lists.h)
+    bool listsRebuild = false;   // new lists were downloaded: read the library again once the update panel is closed
     bool updOk = false;
     std::string updResult;
     int cap = 0;              // save captures panel: 0 none, 1 panel, 2 sharing over Wi-Fi
@@ -1528,7 +1529,9 @@ static void drawLoading(UI& ui, int done, int total) {
     drawTrophy(c, 640, 286, 68, C_GOLD);
     std::string t = "TrophyNX";
     ui.font.draw(c, 640 - ui.font.measure(34, t) / 2, 360, 34, t, C_TEXT);
-    std::string s = std::string(ui.loadingLabel) + (total > 0 ? "  " + std::to_string(done) + " / " + std::to_string(total) : "");
+    std::string label = ui.loadingLabel;
+    if (label == "Reading your games" && !ui.lib.phase.empty()) label = ui.lib.phase;   // "Loading games" then "Checking saves"
+    std::string s = label + (total > 0 ? "  " + std::to_string(done) + " / " + std::to_string(total) : "");
     ui.font.draw(c, 640 - ui.font.measure(19, s) / 2, 412, 19, s, C_SUB);
     progressBar(c, 440, 450, 400, 8, total > 0 ? (double)done / total : 0, C_GOLD);
     plat::endDraw();
@@ -1540,6 +1543,27 @@ static void onProgress(int done, int total, void* ctx) {
     if (pct == ui->lastProgress && done != total) return;
     ui->lastProgress = pct;
     drawLoading(*ui, done, total);
+}
+
+static void clampScroll(UI& ui);
+
+// New achievement lists arrived: read the library again with them. The games are the same, so only lists and saves are read.
+static void applyNewLists(UI& ui) {
+    ui.listsRebuild = false;
+    ui.loadingLabel = "Applying the new achievement lists";
+    ui.lastProgress = -1;
+    drawLoading(ui, 0, 0);
+    uint64_t keepId = ui.sel >= 0 && ui.sel < (int)ui.lib.games.size() ? ui.lib.games[ui.sel].id : 0;
+    buildLibrary(ui.lib, onProgress, &ui, true);
+    ui.sel = 0;
+    for (size_t i = 0; i < ui.lib.games.size(); i++) if (ui.lib.games[i].id == keepId) ui.sel = (int)i;
+    ui.icons.clear();
+    ui.heroGi = -1;
+    buildOrder(ui);
+    buildAchView(ui);
+    clampScroll(ui);
+    ui.popup = !ui.lib.newlyUnlocked.empty();
+    ui.loadingLabel = "Reading your games";
 }
 
 static void showFatal(UI& ui, const std::string& msg) {
@@ -1708,7 +1732,11 @@ int main(int argc, char** argv) {
             } else if (ui.upd == 2 && ui.updInfo.appChanged && (down & plat::BTN_A)) {
                 plat::relaunchSelf();
                 break;
-            } else if ((down & plat::BTN_B) && !(ui.upd == 2 && ui.updInfo.appChanged)) { ui.upd = 0; dirty = true; }
+            } else if ((down & plat::BTN_B) && !(ui.upd == 2 && ui.updInfo.appChanged)) {
+                ui.upd = 0;
+                dirty = true;
+                if (ui.listsRebuild) applyNewLists(ui);
+            }
         } else if (ui.confirm) {
             if (down & plat::BTN_A) {
                 int n = 0;
@@ -1769,13 +1797,8 @@ int main(int argc, char** argv) {
                 drawLoading(ui, 0, 0);
                 ListsResult lr = updateAchievementLists();
                 ui.listsMsg = lr.message;
-                if (lr.changed) {   // new or removed lists: read the library again with them
-                    ui.loadingLabel = "Reading your games";
-                    drawLoading(ui, 0, 0);
-                    buildLibrary(ui.lib, onProgress, &ui);
-                    if (ui.sel >= (int)ui.lib.games.size()) ui.sel = ui.lib.games.empty() ? 0 : (int)ui.lib.games.size() - 1;
-                    clampScroll(ui);
-                }
+                ui.listsRebuild = lr.changed;   // new or removed lists: the library is read again when the panel is closed
+                ui.loadingLabel = "Reading your games";
                 ui.upd = 1;
             }
             if (down & plat::BTN_MINUS) {
