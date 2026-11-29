@@ -15,7 +15,7 @@ How to write a section (see `tools/release/changelog.py`):
 Games whose save is encrypted with a key kept in the game itself can now be read without any key file.
 
 ### New
-- New `decrypt` option for game lists: the whole save is AES-encrypted (SHIN MEGAMI TENSEI V Vengeance and Sifu use this). When the key file is missing, TrophyNX looks for the key in the installed game's own code (its `main` file) and writes `sdmc:/switch/TrophyNX/keys/<key_file>` itself, like it does for Easy Save 3 games. If the system refuses to open the game's code, copy the game's `main` (from an nxdumptool ExeFS dump) to `sdmc:/switch/TrophyNX/keys/` and TrophyNX finds the key in it.
+- New `decrypt` option for game lists: the whole save is AES-encrypted (SHIN MEGAMI TENSEI V Vengeance and Sifu use this). When the key file is missing, TrophyNX looks for the key in the installed game's own code (its `main` file) and writes `sdmc:/switch/TrophyNX/keys/<key_file>` itself, like it does for Easy Save 3 games. If the system refuses to open the game's code (it does on current firmware, error 2002-6001), copy just the game's `main` file to `sdmc:/switch/TrophyNX/keys/<TITLEID>.main` and TrophyNX finds the key in it, writes the small key file and tells you the copy can be deleted. `tools/nxkeys/Copy-Main.ps1` copies only that file for your unpacked games over MTP. Tested on a real console with Sifu.
 - New `decrypt: xorshift128` for JoJo's Bizarre Adventure All-Star Battle R saves, which are scrambled with a keystream whose seed is in the game's code (no key file needed). JoJo's save can now be decrypted and read by the `binary_le` reader; its achievements are not mapped yet.
 - The made-up Unreal header lets the existing `gvas` reader read Sifu saves, which have none.
 

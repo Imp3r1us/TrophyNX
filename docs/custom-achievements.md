@@ -186,7 +186,8 @@ file is AES-ECB (a lot of repeated 16-byte blocks, no readable header). Add `"de
 bytes dropped after decrypting>` and, when what follows is a bare Unreal property list with no `GVAS` magic (Sifu),
 `"decrypt_headerless": true`, plus a `"key_file"` and the usual `reader` for the plain save (`gvas` for Unreal). The key is a
 plain string of 16, 24 or 32 characters in the game's own code: when the key file is missing, the app reads the installed
-game's ExeFS `main` (or an nxdumptool dump of it copied to `keys/`), tries those strings on the save and writes the key file
+game's ExeFS `main` (the system often refuses that to an app, error 2002-6001: then copy just the `main` file to
+`keys/<TITLEID>.main`, by hand or with [tools/nxkeys](../tools/nxkeys/README.md); an nxdumptool ExeFS dump is found too), tries those strings on the save and writes the key file
 itself. The live module only reads saves with the key file the app made. Lists using `decrypt` need `"min_app": "0.30.0"`.
 The keys are never shipped (they come from your copy of the game). Check with `host/test/test_aes_save.cpp`.
 `"decrypt": "xorshift128"` with `"decrypt_seed": "0x0565545A"` is the other kind: the save is XORed with a keystream whose seed is a

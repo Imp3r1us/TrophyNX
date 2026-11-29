@@ -185,6 +185,43 @@ int main() {
         evaluateSave(g, src);
         check(opens == 1 && g.saveStatus == SaveStatus::Ok && !g.achs.empty() && g.achs[0].value == 42, "module: reads the save with the key file");
     }
+    // ---- a copied "main" in the keys folder (the system refuses the app the game's ExeFS): another game's main first in the
+    // list must not stop the search; <TITLEID>.main and a folder named after the title are found too
+    {
+        setSaveKeyGameReader(nullptr);
+        const std::string dumps = "aes_test_dumps";
+        makeDirs(dumps);
+        makeDirs(dumps + "/other");
+        auto put = [](const std::string& path, const std::vector<uint8_t>& d) { FILE* f = fopen(path.c_str(), "wb"); if (f) { fwrite(d.data(), 1, d.size(), f); fclose(f); } };
+        put(dumps + "/other/main", slurp(FX + "main_nokey.nso"));       // another game's file
+        put(dumps + "/01007B5017A12000.main", slurp(FX + "main_lz4.nso"));
+        setSaveKeySearchDirs({dumps});
+        remove((tmp + "/aestest.txt").c_str());
+        src.stream = false;
+        Game g;
+        g.id = gd.id;
+        applyGameDef(g, gd);
+        evaluateSave(g, src);
+        std::vector<uint8_t> written = slurp(tmp + "/aestest.txt");
+        check(std::string(written.begin(), written.end()) == key && g.saveStatus == SaveStatus::Ok, "copied <TITLEID>.main found next to another game's main");
+        bool hint = false;
+        for (const std::string& l : g.debug) if (l.find("you can delete it") != std::string::npos) hint = true;
+        check(hint, "the log says the copied file can be deleted");
+        remove((dumps + "/other/main").c_str());
+        remove((dumps + "/01007B5017A12000.main").c_str());
+        rmdir((dumps + "/other").c_str());
+        put(dumps + "/main", slurp(FX + "main_lz4.nso"));
+        remove((tmp + "/aestest.txt").c_str());
+        Game g2;
+        g2.id = gd.id;
+        applyGameDef(g2, gd);
+        evaluateSave(g2, src);
+        check(g2.saveStatus == SaveStatus::Ok, "a plain \"main\" is found too");
+        remove((dumps + "/main").c_str());
+        rmdir(dumps.c_str());
+        setSaveKeySearchDirs({});
+    }
+
     // ---- xorshift128 (JoJo): known keystream, then the whole flow with the binary_le reader, app and module
     {
         std::vector<uint8_t> z(16, 0);

@@ -4,6 +4,7 @@
 #include "save_formats.h"
 #include "cJSON.h"
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 #include <cstdio>
 #include <cstring>
@@ -818,6 +819,15 @@ static std::string findKeyFromGame(Game& g, SaveSource& src, const std::string& 
     // 2. a dump (nxdumptool output, or the file copied to the keys folder)
     std::vector<std::string> metas;
     for (const std::string& root : g_metaDirs) findFilesNamed(root, fileName, metas);
+    if (aes) {
+        // Several games' "main" files can sit in the keys folder: <TITLEID>.main and anything in a folder named after the
+        // title go first, so another game's 60 MB file is only read when this one's isn't there.
+        char idHex[17];
+        snprintf(idHex, sizeof idHex, "%016llX", (unsigned long long)g.id);
+        for (const std::string& root : g_metaDirs) findFilesNamed(root, std::string(idHex) + ".main", metas);
+        auto upper = [](std::string v) { for (char& c : v) c = (char)toupper((unsigned char)c); return v; };
+        std::stable_partition(metas.begin(), metas.end(), [&](const std::string& p) { return upper(p).find(idHex) != std::string::npos; });
+    }
     for (const std::string& m : metas) {
         FILE* fp = fopen(m.c_str(), "rb");
         if (!fp) continue;
@@ -828,7 +838,10 @@ static std::string findKeyFromGame(Game& g, SaveSource& src, const std::string& 
         };
         std::string pw = sz > 0 ? tryFile(m, rd, (uint64_t)sz) : "";
         fclose(fp);
-        if (!pw.empty()) return pw;
+        if (!pw.empty()) {
+            if (aes) g.debug.push_back("The key is saved: the copied game file " + m + " is not needed any more, you can delete it from the SD card.");
+            return pw;
+        }
     }
     return "";
 }
