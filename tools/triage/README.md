@@ -23,3 +23,21 @@ needed a human (a counter that only looked similar, a flag for another achieveme
 whose description names a number. Always check a candidate on a second save, and use the Save Lab to confirm. What no script can
 know: how a game counts something (is "50 times" a total or per character?), units (seconds or minutes), and hidden achievements.
 Start from the games where the report says *readable*, then use the draft as a head start, not as the answer.
+
+## No achievement list anywhere: `auto_candidates.js`
+
+Some games have no achievement list to match against on any platform (Deltarune on Steam, for example). For those, the only
+automatic starting point is the save itself: `node tools/triage/auto_candidates.js snap1 snap2 [snap3...] --title-id <ID> --name
+"Game" --out drafts/structural/<ID>.json`, giving 2 or more snapshots of the SAME save, oldest first (each one a single save
+file, or a directory of one snapshot's files for a game that splits its save across several). It calls the Save Lab's own
+"auto-generate achievements" code (`engine.js`'s `diffByml` / `autoAchievements`, the same thing the in-browser tool runs on
+loaded captures) on save files instead: a flag that goes from unset to set becomes a milestone, a counter that only rises
+becomes a few "reach N" milestones.
+
+There is no real name or target here, only guesses built from the save's own field names and whatever this save happened to
+reach (every achievement is marked `"_draft": "guess"`) — more of a starting point than `autodraft.js`'s already-named
+candidates. Tried on 3 real Undertale saves at different points (Undertale has no achievements on Steam at all): it correctly
+picked out 5 new story flags (meeting Sans, meeting Papyrus, Toriel's true kill flag...) as milestones and proposed "reach N"
+targets for Kills, Love and Room, all from nothing but 3 plain save files. The more snapshots, and the more spread out their
+progress, the cleaner the result; a directory snapshot should hold only that save's own files — a stray unrelated file sitting
+next to them gets read too and adds noise.
