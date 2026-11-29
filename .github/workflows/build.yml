@@ -10,20 +10,15 @@ on:
 permissions:
   contents: write
 jobs:
-  build:
+  tests:
     runs-on: ubuntu-latest
     container: devkitpro/devkita64:latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - name: Changelog entry
-        # warning on branches; on main a new version without its CHANGELOG.md section fails the release
-        run: |
-          if ! command -v python3 >/dev/null; then apt-get update -qq && apt-get install -y -qq python3 >/dev/null; fi
-          v=$(sed -n 's/^#define APP_VERSION "\(.*\)"/\1/p' include/version.h)
-          python3 tools/release/changelog.py check "$v" || echo "::warning::CHANGELOG.md has no section for $v yet"
       - name: Host tests (BYML reader)
         run: |
-          apt-get update -qq && apt-get install -y -qq g++ zip >/dev/null
+          apt-get update -qq && apt-get install -y -qq g++ >/dev/null
           g++ -std=gnu++17 -Iinclude host/test/test_title_id.cpp -o /tmp/test_title_id && /tmp/test_title_id
           g++ -std=gnu++17 -fno-exceptions -g -fsanitize=undefined -fno-sanitize-recover=undefined -Iinclude host/test/test_es3_key.cpp source/rules.cpp source/memrules.cpp source/fileutil.cpp source/save_formats.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_es3_key && /tmp/test_es3_key
           g++ -std=gnu++17 -Iinclude host/test/test_byml.cpp source/byml.cpp -o /tmp/test_byml
@@ -53,7 +48,12 @@ jobs:
         run: |
           g++ -std=gnu++17 -fno-exceptions -g -fsanitize=address,undefined -fno-sanitize-recover=undefined -Iinclude host/test/test_sdsave.cpp source/rules.cpp source/memrules.cpp source/fileutil.cpp source/save_formats.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_sdsave
           mkdir -p /tmp/sdsave
-          /tmp/test_sdsave /tmp/sdsave
+          # same ASan/ASLR "DEADLYSIGNAL" loop as the other ASan tests (it hung a main build for over an hour): no ASLR, or UBSan only
+          if ! timeout 300 setarch "$(uname -m)" -R /tmp/test_sdsave /tmp/sdsave; then
+            echo "ASan run failed or ASLR could not be disabled: retrying with UBSan only"
+            g++ -std=gnu++17 -fno-exceptions -g -fsanitize=undefined -fno-sanitize-recover=undefined -Iinclude host/test/test_sdsave.cpp source/rules.cpp source/memrules.cpp source/fileutil.cpp source/save_formats.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_sdsave_ub
+            timeout 300 /tmp/test_sdsave_ub /tmp/sdsave
+          fi
       - name: Host test (memory rules)
         run: |
           g++ -std=gnu++17 -fno-exceptions -g -fsanitize=address,undefined -fno-sanitize-recover=undefined -Iinclude host/test/test_memrules.cpp source/memrules.cpp source/rules.cpp source/fileutil.cpp source/save_formats.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_memrules
@@ -134,17 +134,38 @@ jobs:
           # live save follow-up popups (live check, already unlocked, progress)
           g++ -std=gnu++17 -fno-exceptions -Isysmodule/include -Iinclude sysmodule/test/test_livepopups.cpp sysmodule/source/livepopups.cpp -DPOPUP_DRAW_STB_IMPL source/popup_draw.cpp source/overlay_data.cpp source/rules.cpp source/memrules.cpp source/fileutil.cpp source/save_formats.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_livepopups
           /tmp/test_livepopups
+  build:
+    runs-on: ubuntu-latest
+    container: devkitpro/devkita64:latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Changelog entry
+        # warning on branches; on main a new version without its CHANGELOG.md section fails the release
+        run: |
+          if ! command -v python3 >/dev/null; then apt-get update -qq && apt-get install -y -qq python3 >/dev/null; fi
+          v=$(sed -n 's/^#define APP_VERSION "\(.*\)"/\1/p' include/version.h)
+          python3 tools/release/changelog.py check "$v" || echo "::warning::CHANGELOG.md has no section for $v yet"
       - name: libcurl (in-app updater)
         # before libnx from source: the package may pull the packaged libnx, which the next step replaces
         # already in the devkitPro image; pkg.devkitpro.org sometimes answers 403 to CI, so only install if missing
         run: |
           if [ -f "$DEVKITPRO/portlibs/switch/lib/libcurl.a" ]; then echo "libcurl already installed"; else dkp-pacman -Sy --noconfirm --needed switch-curl switch-zlib; fi
+      - name: Cache libnx
+        uses: actions/cache@v4
+        with:
+          path: /opt/devkitpro/libnx
+          key: libnx-b156b477-v1
       - name: libnx from source
         # the app needs NacpStruct.lang_data / titles_data_format (firmware 21+ compressed titles),
         # newer than the libnx package shipped in the devkitPro image
+        # pinned: libnx master (34f912a, ts.c) does not compile with the image's compiler. Cached after the first run.
         run: |
-          git clone --depth 1 https://github.com/switchbrew/libnx /tmp/libnx
-          make -C /tmp/libnx -j"$(nproc)" install
+          if [ -f "$DEVKITPRO/libnx/lib/libnx.a" ]; then echo "libnx restored from cache"; else
+            git clone -q https://github.com/switchbrew/libnx /tmp/libnx
+            git -C /tmp/libnx checkout -q b156b4774fb2df7b93402169509266da7547fc4c
+            make -C /tmp/libnx -j"$(nproc)" install
+          fi
       - name: Build app
         shell: bash
         run: |
@@ -176,12 +197,33 @@ jobs:
         with:
           name: TrophyNX
           path: sd/
+          include-hidden-files: true
+      - name: Files for the publish job
+        run: |
+          mkdir -p dist && cp -r TrophyNX.nro TrophyNX-sd.zip sd romfs/lists_rev.txt dist/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+          retention-days: 1
+          include-hidden-files: true
+  # release + "builds" branch only when the tests and the build both passed
+  publish:
+    if: github.ref == 'refs/heads/main'
+    needs: [tests, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
       - name: New version?
         id: ver
         if: github.ref == 'refs/heads/main'
         shell: bash
         run: |
-          git config --global --add safe.directory "$GITHUB_WORKSPACE"
           v=$(sed -n 's/^#define APP_VERSION "\(.*\)"/\1/p' include/version.h)
           echo "version=$v" >> "$GITHUB_OUTPUT"
           if git ls-remote --exit-code --tags origin "refs/tags/v$v" >/dev/null; then
@@ -191,8 +233,8 @@ jobs:
             python3 tools/release/changelog.py check "$v"
             echo "new=true" >> "$GITHUB_OUTPUT"
             # assets: each SD file under its own name + version.json (in-app updater), the .nro and the SD zip
-            python3 tools/release/make_version.py sd /tmp/version.json "$GITHUB_SHA" @changelog /tmp/rel
-            cp TrophyNX-sd.zip /tmp/rel/
+            python3 tools/release/make_version.py dist/sd /tmp/version.json "$GITHUB_SHA" @changelog /tmp/rel
+            cp dist/TrophyNX-sd.zip /tmp/rel/
             # previous release's version.json: lists which files this update really replaces
             python3 -c "import urllib.request,sys; open('/tmp/prev.json','wb').write(urllib.request.urlopen(sys.argv[1], timeout=30).read())" \
               "https://github.com/${{ github.repository }}/releases/latest/download/version.json" || rm -f /tmp/prev.json
@@ -217,13 +259,12 @@ jobs:
         if: github.ref == 'refs/heads/main'
         shell: bash
         run: |
-          git config --global --add safe.directory "$GITHUB_WORKSPACE"
-          rm -rf /tmp/pub && mkdir /tmp/pub && cp TrophyNX.nro TrophyNX-sd.zip /tmp/pub/
+          rm -rf /tmp/pub && mkdir /tmp/pub && cp dist/TrophyNX.nro dist/TrophyNX-sd.zip /tmp/pub/
           # in-app updater (ZL): version.json + the SD layout, file by file (source/update.cpp)
-          cp -r sd /tmp/pub/sd
-          python3 tools/release/make_version.py sd /tmp/pub/version.json "$GITHUB_SHA" "$(git log -1 --format=%s)"
+          cp -r dist/sd /tmp/pub/sd
+          python3 tools/release/make_version.py dist/sd /tmp/pub/version.json "$GITHUB_SHA" "$(git log -1 --format=%s)"
           # achievement lists for the app's list updater (source/lists.cpp): new lists reach players without a release
-          python3 tools/release/make_lists.py romfs/games "$(cat romfs/lists_rev.txt)" "$GITHUB_SHA" /tmp/pub
+          python3 tools/release/make_lists.py romfs/games "$(cat dist/lists_rev.txt)" "$GITHUB_SHA" /tmp/pub
           printf 'Built from %s on %s\n\n- TrophyNX.nro -> sdmc:/switch/\n- TrophyNX-sd.zip -> unzip at the root of the SD card (app + live module)\n- version.json + sd/: used by the in-app updater (ZL)\n' "$GITHUB_SHA" "$(date -u +%F)" > /tmp/pub/README.md
           cd /tmp/pub && git init -q -b builds && git add -A
           git -c user.name="github-actions" -c user.email="actions@github.com" commit -qm "Build ${GITHUB_SHA::7}"
