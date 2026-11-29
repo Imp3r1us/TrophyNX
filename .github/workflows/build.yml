@@ -155,16 +155,17 @@ jobs:
         uses: actions/cache@v4
         with:
           path: /opt/devkitpro/libnx
-          key: libnx-b156b477-v1
+          key: libnx-b156b477-v2
       - name: libnx from source
         # the app needs NacpStruct.lang_data / titles_data_format (firmware 21+ compressed titles),
         # newer than the libnx package shipped in the devkitPro image
         # pinned: libnx master (34f912a, ts.c) does not compile with the image's compiler. Cached after the first run.
         run: |
-          if [ -f "$DEVKITPRO/libnx/lib/libnx.a" ]; then echo "libnx restored from cache"; else
+          if [ -f "$DEVKITPRO/libnx/.pinned-b156b477" ]; then echo "libnx restored from cache"; else
             git clone -q https://github.com/switchbrew/libnx /tmp/libnx
             git -C /tmp/libnx checkout -q b156b4774fb2df7b93402169509266da7547fc4c
             make -C /tmp/libnx -j"$(nproc)" install
+            touch "$DEVKITPRO/libnx/.pinned-b156b477"
           fi
       - name: Build app
         shell: bash
