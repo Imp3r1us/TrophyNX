@@ -1,0 +1,155 @@
+{
+ "title_id": "0100726014352000",
+ "name": "Diablo II: Resurrected",
+ "min_app": "0.24.0",
+ "reader": "binary_le",
+ "save_files": [
+  "*.d2s"
+ ],
+ "achievements": [
+  {
+   "id": "level_10",
+   "name": "Rising Hero",
+   "desc": "Reach level 10 with any character",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "offset": 85,
+    "size": 1,
+    "target": 10
+   }
+  },
+  {
+   "id": "level_25",
+   "name": "Seasoned Adventurer",
+   "desc": "Reach level 25 with any character",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "offset": 85,
+    "size": 1,
+    "target": 25
+   }
+  },
+  {
+   "id": "level_50",
+   "name": "Veteran Slayer",
+   "desc": "Reach level 50 with any character",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "offset": 85,
+    "size": 1,
+    "target": 50
+   }
+  },
+  {
+   "id": "level_75",
+   "name": "Champion of Sanctuary",
+   "desc": "Reach level 75 with any character",
+   "points": 100,
+   "rule": {
+    "type": "flag",
+    "offset": 85,
+    "size": 1,
+    "target": 75
+   }
+  },
+  {
+   "id": "level_90",
+   "name": "Legendary Nephalem",
+   "desc": "Reach level 90 with any character",
+   "points": 200,
+   "rule": {
+    "type": "flag",
+    "offset": 85,
+    "size": 1,
+    "target": 90
+   }
+  },
+  {
+   "id": "level_99",
+   "name": "Immortal",
+   "desc": "Reach the maximum level 99 with any character",
+   "points": 500,
+   "rule": {
+    "type": "flag",
+    "offset": 85,
+    "size": 1,
+    "target": 99
+   }
+  },
+  {
+   "id": "gold_100000",
+   "name": "Wealthy Wanderer",
+   "desc": "Accumulate 100,000 gold",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "offset": 130,
+    "size": 4,
+    "target": 100000
+   }
+  },
+  {
+   "id": "gold_1000000",
+   "name": "Merchant Prince",
+   "desc": "Accumulate 1,000,000 gold",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "offset": 130,
+    "size": 4,
+    "target": 1000000
+   }
+  },
+  {
+   "id": "gold_10000000",
+   "name": "Treasure Hoarder",
+   "desc": "Accumulate 10,000,000 gold",
+   "points": 100,
+   "rule": {
+    "type": "flag",
+    "offset": 130,
+    "size": 4,
+    "target": 10000000
+   }
+  },
+  {
+   "id": "experience_1000000",
+   "name": "Experienced Fighter",
+   "desc": "Gain 1,000,000 experience",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "offset": 122,
+    "size": 8,
+    "target": 1000000
+   }
+  },
+  {
+   "id": "experience_100000000",
+   "name": "Battle-Hardened",
+   "desc": "Gain 100,000,000 experience",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "offset": 122,
+    "size": 8,
+    "target": 100000000
+   }
+  },
+  {
+   "id": "experience_1000000000",
+   "name": "Ancient Warrior",
+   "desc": "Gain 1,000,000,000 experience",
+   "points": 100,
+   "rule": {
+    "type": "flag",
+    "offset": 122,
+    "size": 8,
+    "target": 1000000000
+   }
+  }
+ ]
+}

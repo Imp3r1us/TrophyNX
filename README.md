@@ -410,6 +410,8 @@ Not in `byml`: `Items[Key.Name=Ticket]` (nested field in a selector), `m_Entries
 index where the sibling list `m_Keys` holds `Level_3`: parallel key / value lists), and a path that goes on past a
 string reads that string as a save of its own when it is JSON text or base64 .NET BinaryFormatter data
 (`m_itemList[key=stats]/value/seenendcards[*]`); text values inside it read as numbers / booleans like `json`.
+A game with one save file per character (Diablo II: Resurrected) can use wildcards in `save_files`: `"*.d2s"` matches every `.d2s` in the save, in any folder (`*` also crosses `/`, so `Name/Name.d2s` and `name.d2s` both match). `?` is one character, `[a-z]` / `[!0-9]` a set; case matters. Every match is read like a listed file, and each rule takes the best value over all of them. A list that uses wildcards needs `"min_app": "0.24.0"`.
+
 With several `save_files`, `"file": "<one of them>"` limits a rule to that file (Katana ZERO: line 0 of each file means
 something else). `flag` takes the largest matched value, `count` counts matched values that are true / non-zero / non-empty
 (or equal to `equals`, e.g. `"equals": false`), `sum` adds them. Strings count as 1 when non-empty.

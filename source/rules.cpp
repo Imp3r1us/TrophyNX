@@ -9,6 +9,18 @@
 #include <cstring>
 #include <ctime>
 
+std::vector<std::string> expandSaveFiles(const std::vector<std::string>& patterns, SaveSource& src) {
+    bool any = false;
+    for (const std::string& p : patterns) if (hasGlob(p)) { any = true; break; }
+    if (!any) return patterns;
+    std::vector<std::pair<std::string, uint64_t>> files;
+    src.listSaveFiles(files);
+    std::vector<std::string> names;
+    names.reserve(files.size());
+    for (const auto& f : files) names.push_back(f.first);
+    return expandGlobs(patterns, names);
+}
+
 // ---------------------------------------------------------------- crc32
 uint32_t crc32str(const std::string& s) {
     static uint32_t table[256];
@@ -450,7 +462,7 @@ static void evaluateBinary(Game& g, SaveSource& src) {
     struct BinFile { std::string name, file; uint64_t base, size; int buf; };   // buf: index in bufs (app only)
     std::vector<std::vector<uint8_t>> bufs;   // whole files (app only), shared by their slots
     std::vector<BinFile> usable;
-    for (const std::string& f : g.saveFiles) {
+    for (const std::string& f : expandSaveFiles(g.saveFiles, src)) {
         std::vector<uint8_t> buf;
         uint64_t size = 0;
         if (stream) {
@@ -697,7 +709,7 @@ static std::string findKeyFromGame(Game& g, SaveSource& src, const std::string& 
     }
     const char* fileName = es3 ? "resources.assets" : "global-metadata.dat";
     std::vector<uint8_t> save;
-    for (const std::string& f : g.saveFiles) {
+    for (const std::string& f : expandSaveFiles(g.saveFiles, src)) {
         if (src.streaming()) {   // module: only a small save is read whole
             uint64_t sz = 0;
             if (!src.fileSize(f, sz) || sz > (2u << 20)) continue;
@@ -874,7 +886,7 @@ static void evaluateTree(Game& g, SaveSource& src) {
             bv.add(i, v, found);
         }
     };
-    for (const std::string& f : g.saveFiles) {
+    for (const std::string& f : expandSaveFiles(g.saveFiles, src)) {
         if (src.streaming() && readsInPieces((const Doc*)nullptr)) {
             uint64_t size = 0;
             if (!src.fileSize(f, size)) { g.debug.push_back("  " + f + ": not present"); continue; }
@@ -963,7 +975,7 @@ static void evaluateHashSave(Game& g, SaveSource& src) {
     if (stream) for (const Achievement& a : g.achs) if (isSaveRule(a.rule.type)) wanted.insert(a.rule.hashes.begin(), a.rule.hashes.end());
     BestValues bv;
     bv.init(g.achs.size());
-    for (const std::string& f : g.saveFiles) {
+    for (const std::string& f : expandSaveFiles(g.saveFiles, src)) {
         GamedataSave s;
         bool ok;
         uint64_t size = 0;
@@ -1041,6 +1053,7 @@ public:
     }
     size_t memoryAvailable() override { return m_lim.memoryAvailable(); }
     bool reserveMemory(size_t bytes) override { return m_lim.reserveMemory(bytes); }
+    void listSaveFiles(std::vector<std::pair<std::string, uint64_t>>& out) override { out.clear(); listFilesRecursive(m_dir, "", out); }
 
 private:
     std::string m_dir, m_err, m_rel;

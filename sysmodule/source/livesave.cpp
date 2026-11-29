@@ -173,7 +173,16 @@ std::string sdSignature() {
     std::string dir = S.def.sdSaveDir;
     if (!dir.empty() && dir.back() != '/') dir += '/';
     std::string sig;
-    for (const std::string& f : S.def.saveFiles) {
+    std::vector<std::string> files;
+    for (const std::string& p : S.def.saveFiles) {   // wildcards: the files of the folder that match
+        if (!hasGlob(p)) { files.push_back(p); continue; }
+        std::vector<std::pair<std::string, uint64_t>> all;
+        listFilesRecursive(dir, "", all);
+        std::vector<std::string> names;
+        for (const auto& a : all) names.push_back(a.first);
+        for (const std::string& m : expandGlobs({p}, names)) files.push_back(m);
+    }
+    for (const std::string& f : files) {
         struct stat st;
         char b[64];
         if (stat((dir + f).c_str(), &st) != 0) continue;

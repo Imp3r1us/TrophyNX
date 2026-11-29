@@ -78,6 +78,10 @@ public:
     }
     size_t memoryAvailable() override { return moduleMemoryAvailable(); }
     bool reserveMemory(size_t bytes) override { return moduleReserveMemory(bytes); }
+    void listSaveFiles(std::vector<std::pair<std::string, uint64_t>>& out) override {
+        out.clear();
+        if (m_mounted) listFilesRecursive("acsave:/", "", out);
+    }
 
 private:
     std::string path(const std::string& rel) const { return "acsave:/" + rel; }

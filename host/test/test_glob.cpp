@@ -1,0 +1,119 @@
+// Wildcards in "save_files" (*, ?, [a-z], [!x]): matching, expansion against a save's file list, and a binary_le
+// list read through them in the app's whole-file mode and the live module's streaming mode (same results).
+//   g++ -std=gnu++17 -fno-exceptions -Iinclude host/test/test_glob.cpp source/rules.cpp source/memrules.cpp \
+//       source/fileutil.cpp source/save_formats.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/t
+#include "rules.h"
+#include <cstdio>
+#include <cstring>
+#include <map>
+
+static int fails = 0;
+static void check(bool c, const char* what) {
+    printf("%s  %s\n", c ? "ok  " : "FAIL", what);
+    if (!c) fails++;
+}
+
+struct MemSource : SaveSource {
+    std::map<std::string, std::vector<uint8_t>> files;
+    bool stream = false;
+    int lists = 0;
+    bool open(uint64_t) override { return true; }
+    void close() override {}
+    std::string lastError() override { return "none"; }
+    bool readAll(const std::string& rel, std::vector<uint8_t>& out) override {
+        auto it = files.find(rel);
+        if (it == files.end()) return false;
+        out = it->second;
+        return true;
+    }
+    bool streaming() const override { return stream; }
+    bool fileSize(const std::string& rel, uint64_t& size) override {
+        auto it = files.find(rel);
+        if (it == files.end()) return false;
+        size = it->second.size();
+        return true;
+    }
+    bool readAt(const std::string& rel, uint64_t off, void* buf, size_t len) override {
+        auto it = files.find(rel);
+        if (it == files.end() || off + len > it->second.size()) return false;
+        memcpy(buf, it->second.data() + off, len);
+        return true;
+    }
+    void listSaveFiles(std::vector<std::pair<std::string, uint64_t>>& out) override {
+        lists++;
+        out.clear();
+        for (auto& kv : files) out.push_back({kv.first, kv.second.size()});
+    }
+};
+
+static const char* DEF = R"({
+ "title_id": "0100000000ABC000", "name": "Glob test", "reader": "binary_le",
+ "save_files": ["*.d2s"],
+ "achievements": [
+  { "id": "level_10", "name": "a", "rule": { "type": "flag", "offset": 2, "size": 1, "target": 10 } },
+  { "id": "level_50", "name": "b", "rule": { "type": "flag", "offset": 2, "size": 1, "target": 50 } }
+ ]
+})";
+
+static double value(const Game& g, const char* id) {
+    for (const Achievement& a : g.achs) if (a.id == id) return a.value;
+    return -1;
+}
+
+int main() {
+    // ---- matching
+    check(globMatch("*.d2s", "Tuine/Tuine.d2s"), "* crosses folders");
+    check(globMatch("*.d2s", "testnecro.d2s"), "* matches a top-level file");
+    check(!globMatch("*.d2s", "Tuine/Tuine.d2s.bak"), "suffix must match");
+    check(globMatch("*/*.d2s", "Tuine/Tuine.d2s") && !globMatch("*/*.d2s", "testnecro.d2s"), "*/*.d2s needs a folder");
+    check(globMatch("save?.dat", "save1.dat") && !globMatch("save?.dat", "save.dat") && !globMatch("save?.dat", "save12.dat"), "? is one character");
+    check(globMatch("slot[0-9].sav", "slot7.sav") && !globMatch("slot[0-9].sav", "slotx.sav"), "[0-9] range");
+    check(globMatch("slot[!0-9].sav", "slotx.sav") && !globMatch("slot[!0-9].sav", "slot3.sav"), "[!0-9] negation");
+    check(!globMatch("slot[0-9", "slot1"), "unclosed [ never matches");
+    check(!globMatch("a[!x]", "a") && !globMatch("a[x]", "a"), "a class needs a character (no read past the end)");
+    check(globMatch("**a", "a") && globMatch("a*", "a") && globMatch("*", ""), "stars collapse and match nothing");
+    check(!globMatch("a.sav", "A.sav"), "case matters");
+    check(hasGlob("*.x") && hasGlob("a?") && hasGlob("a[b]") && !hasGlob("dir/file.dat"), "hasGlob");
+
+    // ---- expansion
+    std::vector<std::string> avail = {"a/a.d2s", "b.d2s", "c.txt", "a/a.d2s.bak"};
+    std::vector<std::string> r = expandGlobs({"*.d2s"}, avail);
+    check(r.size() == 2 && r[0] == "a/a.d2s" && r[1] == "b.d2s", "expands to the matching files in order");
+    r = expandGlobs({"c.txt", "*.d2s", "*/*.d2s", "c.txt"}, avail);
+    check(r.size() == 3 && r[0] == "c.txt" && r[1] == "a/a.d2s" && r[2] == "b.d2s", "plain names stay, no duplicates");
+    r = expandGlobs({"missing.dat"}, avail);
+    check(r.size() == 1 && r[0] == "missing.dat", "a plain name is kept even when absent (\"not present\" is reported later)");
+    check(expandGlobs({"*.zzz"}, avail).empty(), "no match = nothing");
+
+    // ---- a list with a wildcard, through the evaluator
+    GameDef def;
+    std::string err;
+    check(parseGameDef(DEF, def, err) && err.empty() && def.saveFiles.size() == 1, "definition parses");
+    MemSource src;
+    src.files["Hero/Hero.d2s"] = {0, 0, 12};     // level 12
+    src.files["zed.d2s"] = {0, 0, 60};           // level 60
+    src.files["notes.txt"] = {0, 0, 99};         // not a save
+    for (int stream = 0; stream < 2; stream++) {
+        src.stream = stream != 0;
+        Game g;
+        applyGameDef(g, def);
+        evaluateSave(g, src);
+        char what[96];
+        snprintf(what, sizeof(what), "%s: best level over every .d2s (60), notes.txt ignored", stream ? "streaming" : "whole file");
+        check(value(g, "level_10") == 60 && value(g, "level_50") == 60, what);
+    }
+    // a list without wildcards never lists the save
+    GameDef plain;
+    check(parseGameDef(R"({"title_id":"0100000000ABC001","name":"p","reader":"binary_le","save_files":["zed.d2s"],
+        "achievements":[{"id":"l","name":"l","rule":{"type":"flag","offset":2,"size":1,"target":10}}]})", plain, err), "plain definition parses");
+    src.lists = 0;
+    src.stream = false;
+    Game g2;
+    applyGameDef(g2, plain);
+    evaluateSave(g2, src);
+    check(src.lists == 0 && value(g2, "l") == 60, "no wildcard: the save is not listed");
+
+    if (fails) { printf("%d FAILED\n", fails); return 1; }
+    puts("glob: all tests passed");
+    return 0;
+}

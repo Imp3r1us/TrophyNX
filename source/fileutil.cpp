@@ -1,5 +1,6 @@
 #include "platform.h"
 #include <cstdio>
+#include <set>
 #include <dirent.h>
 #include <sys/stat.h>
 
@@ -124,4 +125,55 @@ std::string migrateLegacyDir(const std::string& oldDir, const std::string& newDi
     }
     makeDirs(newDir);
     return "Copied " + std::to_string(ok) + "/" + std::to_string(files.size()) + " files from " + oldDir + " to " + newDir + " (old folder kept).";
+}
+
+
+// ------------------------------------------------------------------ wildcards of "save_files"
+static bool globAt(const char* p, const char* s) {
+    for (;;) {
+        switch (*p) {
+            case '\0': return *s == '\0';
+            case '?': if (!*s) return false; p++; s++; break;
+            case '*':
+                while (*p == '*') p++;
+                if (!*p) return true;
+                for (;; s++) {
+                    if (globAt(p, s)) return true;
+                    if (!*s) return false;
+                }
+            case '[': {
+                if (!*s) return false;
+                const char* q = p + 1;
+                bool neg = false, hit = false, first = true;
+                if (*q == '!' || *q == '^') { neg = true; q++; }
+                while (*q && (*q != ']' || first)) {
+                    first = false;
+                    if (q[1] == '-' && q[2] && q[2] != ']') { if (*s >= q[0] && *s <= q[2]) hit = true; q += 3; }
+                    else { if (*s == *q) hit = true; q++; }
+                }
+                if (!*q) return false;   // no closing ]
+                if (hit == neg) return false;
+                p = q + 1; s++;
+                break;
+            }
+            default:
+                if (*p != *s) return false;
+                p++; s++;
+        }
+    }
+}
+
+bool globMatch(const std::string& pattern, const std::string& str) { return globAt(pattern.c_str(), str.c_str()); }
+
+bool hasGlob(const std::string& s) { return s.find_first_of("*?[") != std::string::npos; }
+
+std::vector<std::string> expandGlobs(const std::vector<std::string>& patterns, const std::vector<std::string>& available) {
+    std::vector<std::string> out;
+    std::set<std::string> seen;
+    for (const std::string& p : patterns) {
+        if (!hasGlob(p)) { if (seen.insert(p).second) out.push_back(p); continue; }
+        for (const std::string& f : available)
+            if (globMatch(p, f) && seen.insert(f).second) out.push_back(f);
+    }
+    return out;
 }
