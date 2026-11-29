@@ -15,6 +15,7 @@ const rows = [];
 for (const tid of fs.readdirSync(root).filter(x => /^[0-9A-F]{16}$/.test(x))) {
   const kinds = {};
   for (const f of walk(path.join(root, tid))) {
+    if (/^edizon_save_metadata\.json$/i.test(path.basename(f))) continue;   // a save manager's own sidecar file, not game data: counting it makes a binary-only game look "readable"
     const sz = fs.statSync(f).size;
     if (sz < 16 || sz > (20 << 20)) continue;
     let k = 'binary';
