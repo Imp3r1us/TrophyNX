@@ -1,12 +1,12 @@
 {
  "title_id": "0100CCE00A4F2000",
  "name": "Reigns: Kings & Queens",
- "min_app": "0.26.0",
+ "min_app": "0.27.0",
  "reader": "json",
  "save_files": [
   "Reigns"
  ],
- "_note": "From issue #83 (one Reigns save, then the same save with Her Majesty started). \"Reigns\" is JSON {m_itemList: [{key, value}]}; reigns_stat_save / reigns_save (Kings & Queens) and rhm_stat_save / rhm_save (Her Majesty) are base64 .NET BinaryFormatter data, read by paths that go into the value. stat_save: seenendcards (deaths and endings seen), seenbearers, seencards. save: reigns (every past reign: endCard, isDead, start, end), variables (var 7 = current year). Elder, Mummy, Crone and Great Crone use \"diff\": a reign's length is end - start (years), the longest one counts (needs app 0.26.0). Still out: Shooting star / Candle in the wind (under 3 years: the reign in progress also has length 0), All the cards / characters / Completionist (no known totals), Collector, Indefatigable, Duelist, Her Majesty (hidden ones on Steam).",
+ "_note": "From issue #83 (one Reigns save, then the same save with Her Majesty started). \"Reigns\" is JSON {m_itemList: [{key, value}]}; reigns_stat_save / reigns_save (Kings & Queens) and rhm_stat_save / rhm_save (Her Majesty) are base64 .NET BinaryFormatter data, read by paths that go into the value. stat_save: seenendcards (deaths and endings seen), seenbearers, seencards. save: reigns (every past reign: endCard, isDead, start, end), variables (var 7 = current year). Elder, Mummy, Crone and Great Crone use \"diff\": a reign's length is end - start (years), the longest one counts (needs app 0.26.0). Shooting star / Candle in the wind count the DEAD reigns shorter than 3 years (reigns[isDead=true], \"each_below\": 3; needs app 0.27.0). Still out: All the cards / characters / Completionist (no known totals), Collector, Indefatigable, Duelist, Her Majesty (hidden ones on Steam).",
  "achievements": [
   {
    "id": "t_launch",
@@ -219,6 +219,40 @@
     "target": 101
    },
    "steam": "Great Crone"
+  },
+  {
+   "id": "shooting_star",
+   "name": "Shooting star",
+   "desc": "Govern less than 3 years",
+   "points": 15,
+   "rule": {
+    "type": "count",
+    "paths": [
+     "m_itemList[key=reigns_save]/value/reigns[isDead=true]/end",
+     "m_itemList[key=reigns_save]/value/reigns[isDead=true]/start"
+    ],
+    "diff": true,
+    "each_below": 3,
+    "target": 1
+   },
+   "steam": "Shooting star"
+  },
+  {
+   "id": "candle_in_the_wind",
+   "name": "Candle in the wind",
+   "desc": "Survive less than 3 years (Her Majesty)",
+   "points": 15,
+   "rule": {
+    "type": "count",
+    "paths": [
+     "m_itemList[key=rhm_save]/value/reigns[isDead=true]/end",
+     "m_itemList[key=rhm_save]/value/reigns[isDead=true]/start"
+    ],
+    "diff": true,
+    "each_below": 3,
+    "target": 1
+   },
+   "steam": "Candle in the wind"
   }
  ]
 }

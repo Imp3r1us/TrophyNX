@@ -45,6 +45,28 @@ int main() {
     addSessionDays(d, 0, 0, 0);
     CHECK(d.empty());
 
+    // weekdays, weekends, span, games in one day
+    CHECK(weekdayOf(0) == 4);                                   // 1970-01-01: Thursday
+    CHECK(weekdayOf(dayNumber(2026, 11, 29)) == 0);             // Sunday
+    CHECK(weekdayOf(dayNumber(2026, 11, 28)) == 6);             // Saturday
+    CHECK(weekdayOf(-1) == 3);                                  // before the epoch: Wednesday
+    std::set<int32_t> w;
+    for (int dd = 23; dd <= 29; dd++) w.insert(dayNumber(2026, 11, dd));   // Mon 23 .. Sun 29
+    w.insert(dayNumber(2026, 12, 5));                                       // Saturday
+    DayStats ws = dayStats(w);
+    CHECK(ws.days == 8 && ws.weekendDays == 3 && ws.weekdaysCovered == 7);
+    CHECK(ws.spanDays == dayNumber(2026, 12, 5) - dayNumber(2026, 11, 23));
+    DayStats one = dayStats({dayNumber(2026, 11, 24)});
+    CHECK(one.weekendDays == 0 && one.weekdaysCovered == 1 && one.spanDays == 0);
+    std::map<uint64_t, std::set<int32_t>> byTitle;
+    byTitle[1] = {10, 11, 12};
+    byTitle[2] = {11, 12, 40};
+    byTitle[3] = {12};
+    CHECK(mostGamesInOneDay(byTitle) == 3);
+    byTitle.erase(3);
+    CHECK(mostGamesInOneDay(byTitle) == 2);
+    CHECK(mostGamesInOneDay({}) == 0);
+
     printf(fails ? "test_history: %d failures\n" : "test_history: all OK\n", fails);
     return fails ? 1 : 0;
 }

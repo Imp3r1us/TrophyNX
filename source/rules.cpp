@@ -178,6 +178,10 @@ static bool parseRule(cJSON* r, Rule& rule, std::string& err, HashFn fn) {
     else if (t == "days_played") rule.type = RuleType::DaysPlayed;
     else if (t == "streak_days") rule.type = RuleType::StreakDays;
     else if (t == "comeback_days") rule.type = RuleType::ComebackDays;
+    else if (t == "weekend_days") rule.type = RuleType::WeekendDays;
+    else if (t == "weekdays_covered") rule.type = RuleType::WeekdaysCovered;
+    else if (t == "span_days") rule.type = RuleType::SpanDays;
+    else if (t == "games_one_day") rule.type = RuleType::GamesOneDay;
     else if (t == "screenshots") rule.type = RuleType::Screenshots;
     else if (t == "videos") rule.type = RuleType::Videos;
     else if (t == "days_total") rule.type = RuleType::DaysTotal;
@@ -222,6 +226,8 @@ static bool parseRule(cJSON* r, Rule& rule, std::string& err, HashFn fn) {
     if (!path.empty()) rule.paths.push_back(path);
     cJSON* paths = cJSON_GetObjectItemCaseSensitive(r, "paths");
     if (cJSON_IsArray(paths)) { cJSON* pp; cJSON_ArrayForEach(pp, paths) if (cJSON_IsString(pp)) rule.paths.push_back(pp->valuestring); }
+    if (cJSON_IsNumber(cJSON_GetObjectItemCaseSensitive(r, "each_min"))) { rule.hasEachMin = true; rule.eachMin = jnum(r, "each_min", 0); }
+    if (cJSON_IsNumber(cJSON_GetObjectItemCaseSensitive(r, "each_below"))) { rule.hasEachBelow = true; rule.eachBelow = jnum(r, "each_below", 0); }
     rule.diff = jbool(r, "diff", false);
     if (rule.diff && rule.paths.size() != 2) { err = "\"diff\" needs exactly 2 paths (the two lists to subtract)"; return false; }
     rule.isFloat = jbool(r, "float", false);
@@ -619,7 +625,8 @@ double treeRuleValue(const Rule& rule, const Doc& doc, size_t& found) {
         found = (fa ? 1 : 0) + (fb ? 1 : 0);
         for (size_t i = 0; fa && fb && i < a.size() && i < b.size(); i++) {
             const double x = a[i].num - b[i].num;
-            if (rule.type == RuleType::Count) total += x != 0 ? 1 : 0;
+            if ((rule.hasEachMin && x < rule.eachMin) || (rule.hasEachBelow && !(x < rule.eachBelow))) continue;
+            if (rule.type == RuleType::Count) total += (rule.hasEachMin || rule.hasEachBelow) ? 1 : (x != 0 ? 1 : 0);
             else if (rule.type == RuleType::Sum) total += x;
             else if (!any || x > best) best = x;
             any = true;
@@ -643,7 +650,9 @@ double treeRuleValue(const Rule& rule, const Doc& doc, size_t& found) {
             } else {
                 x = v.kind == BymlValue::String ? (v.str.empty() ? 0 : 1) : v.num;
             }
-            if (rule.type == RuleType::Count) total += (rule.hasEqualsStr ? x : (v.truthy() ? 1 : 0));
+            const bool filtered = rule.hasEachMin || rule.hasEachBelow;
+            if ((rule.hasEachMin && x < rule.eachMin) || (rule.hasEachBelow && !(x < rule.eachBelow))) continue;
+            if (rule.type == RuleType::Count) total += filtered ? 1 : (rule.hasEqualsStr ? x : (v.truthy() ? 1 : 0));
             else if (rule.type == RuleType::Sum) total += x;
             else if (!any || x > best) best = x;
             any = true;

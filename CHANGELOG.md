@@ -10,6 +10,18 @@ How to write a section (see `tools/release/changelog.py`):
   written for players: what changed for them, and what they need to do, if anything.
 - A release without a section for its version fails in CI.
 
+## 0.27.0 (2026-11-29)
+
+New ways to unlock achievements: counting items above a threshold in a save, and five new play-habit achievements for every game.
+
+### New
+- Game lists can count the items that pass a test: `"each_min": N` keeps only the values of a list that are at least N, `"each_below": N` the ones under N (after `"diff"`). With `count` it is "3 party members at level 50 or more", or "a reign shorter than 3 years". The Save Lab does the same.
+- Reigns: Kings & Queens and Her Majesty: Shooting star and Candle in the wind (a reign that ended in under 3 years).
+- Every game now has Weekend Player (10 weekend days), Every Day of the Week (all 7 days) and Long-Term Relationship (play it a year after the first time). All games together: Channel Surfer and Genre Hopper (3 and 5 different games on the same day). They use the system play log, so they work for every game, even the ones whose save cannot be read.
+
+### Live module
+- 0.23.0: reads the `each_min` / `each_below` rules.
+
 ## 0.26.0 (2026-11-29)
 
 Reigns: Kings & Queens gets the reign-length achievements (Elder, Mummy), and Reigns: Her Majesty its own.

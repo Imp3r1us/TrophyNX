@@ -1,4 +1,5 @@
 #include "history.h"
+#include <algorithm>
 
 int32_t dayNumber(int y, int m, int d) {
     // Howard Hinnant's days_from_civil
@@ -15,9 +16,27 @@ int32_t dayFromPosix(uint64_t t, int64_t off) {
     return (int32_t)(s >= 0 ? s / 86400 : (s - 86399) / 86400);
 }
 
+int weekdayOf(int32_t day) { return (int)(((day + 4) % 7 + 7) % 7); }
+
+int mostGamesInOneDay(const std::map<uint64_t, std::set<int32_t>>& daysByTitle) {
+    std::map<int32_t, int> perDay;
+    int best = 0;
+    for (const auto& kv : daysByTitle)
+        for (int32_t d : kv.second) best = std::max(best, ++perDay[d]);
+    return best;
+}
+
 DayStats dayStats(const std::set<int32_t>& days) {
     DayStats st;
     st.days = (int)days.size();
+    unsigned seen = 0;
+    for (int32_t d : days) {
+        const int w = weekdayOf(d);
+        seen |= 1u << w;
+        if (w == 0 || w == 6) st.weekendDays++;
+    }
+    for (int w = 0; w < 7; w++) if (seen & (1u << w)) st.weekdaysCovered++;
+    if (!days.empty()) st.spanDays = (int)(*days.rbegin() - *days.begin());
     int run = 0;
     int32_t prev = 0;
     bool first = true;

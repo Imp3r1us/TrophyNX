@@ -23,7 +23,13 @@
     { "id": "u_shots_10", "name": "Photographer", "desc": "Take 10 screenshots of the game", "points": 10,
       "rule": { "type": "screenshots", "target": 10 } },
     { "id": "u_video", "name": "Director's Cut", "desc": "Record a video clip of the game", "points": 10,
-      "rule": { "type": "videos", "target": 1 } }
+      "rule": { "type": "videos", "target": 1 } },
+    { "id": "u_weekend_10", "name": "Weekend Player", "desc": "Play the game on 10 different weekend days", "points": 10,
+      "rule": { "type": "weekend_days", "target": 10 } },
+    { "id": "u_every_day", "name": "Every Day of the Week", "desc": "Play the game on all 7 days of the week", "points": 10,
+      "rule": { "type": "weekdays_covered", "target": 7 } },
+    { "id": "u_span_365", "name": "Long-Term Relationship", "desc": "Play the game a year after you first played it", "points": 25,
+      "rule": { "type": "span_days", "target": 365, "show_progress": false } }
   ],
   "global": [
     { "id": "g_games_5", "name": "Collector", "desc": "Play 5 different games", "points": 10,
@@ -49,6 +55,10 @@
     { "id": "g_streak_30", "name": "Every Single Day", "desc": "Play something 30 days in a row", "points": 50,
       "rule": { "type": "streak_total", "target": 30 } },
     { "id": "g_captures_100", "name": "Album Keeper", "desc": "Keep 100 screenshots or videos in the album", "points": 25,
-      "rule": { "type": "captures_total", "target": 100 } }
+      "rule": { "type": "captures_total", "target": 100 } },
+    { "id": "g_one_day_3", "name": "Channel Surfer", "desc": "Play 3 different games on the same day", "points": 10,
+      "rule": { "type": "games_one_day", "target": 3 } },
+    { "id": "g_one_day_5", "name": "Genre Hopper", "desc": "Play 5 different games on the same day", "points": 25,
+      "rule": { "type": "games_one_day", "target": 5 } }
   ]
 }
