@@ -127,6 +127,7 @@ struct Game {
     std::string xorKey;                 // tree readers: repeating-key XOR undone before parsing ("xor_key")
     std::vector<std::string> unwrap;    // tree readers: layers peeled after the XOR ("unwrap": gzip, zlib, deflate, auto)
     std::string decrypt;                // "decrypt": "aes-ecb": the save file is AES-ECB, the key is <key_file> (see aesSaveUnwrap)
+    uint32_t decryptSeed = 0;           // "decrypt_seed": seed of the "xorshift128" keystream
     int decryptSkip = 0;                // "decrypt_skip": header bytes dropped after decrypting
     bool decryptHeaderless = false;     // "decrypt_headerless": the plain save is a bare Unreal property list
     std::string keyFile;                // encrypted saves: password file in <data folder>/keys ("key_file")

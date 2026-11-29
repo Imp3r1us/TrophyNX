@@ -189,6 +189,9 @@ plain string of 16, 24 or 32 characters in the game's own code: when the key fil
 game's ExeFS `main` (or an nxdumptool dump of it copied to `keys/`), tries those strings on the save and writes the key file
 itself. The live module only reads saves with the key file the app made. Lists using `decrypt` need `"min_app": "0.30.0"`.
 The keys are never shipped (they come from your copy of the game). Check with `host/test/test_aes_save.cpp`.
+`"decrypt": "xorshift128"` with `"decrypt_seed": "0x0565545A"` is the other kind: the save is XORed with a keystream whose seed is a
+constant of the game's code (JoJo's All-Star Battle R, see [tools/jojo](../tools/jojo/README.md)), so there is no key file and the definition ships the seed.
+Both work with any reader, including `binary_le` (offsets then refer to the decrypted file).
 
 ### Saves on the SD card (ports, recompilations)
 

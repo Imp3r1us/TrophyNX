@@ -387,6 +387,11 @@ if (process.env.CPP_DUMP) {
       ok(k === key && k2 === key, 'aes: key found in the NSO strings (' + n + ')');
     }
     ok(F.aesSaveFindKey(load('aes/main_nokey.nso'), props, 20, true) === null, 'aes: no key in the NSO -> null');
+    // xorshift128 (JoJo): the keystream of the game's seed starts cd d2 57 1b ... (checked against a real save: plain 03 00 00 00 01 ...)
+    const xs = load('aes/xorshift.sav'), xp = F.xorshift128Crypt(xs, 0x0565545A), dv = new DataView(xp.buffer);
+    ok(toHex(F.xorshift128Crypt(new Uint8Array(16), 0x0565545A)) === 'cdd2571b88e2d2a1d90e93f32d83f9ae', 'xorshift128: keystream of the game seed');
+    ok(dv.getUint32(0, true) === 3 && dv.getUint32(12, true) === 2 && dv.getUint32(0x20, true) === 1234 && xp.length === 75 && xp[73] === 7 && xp[74] === 8, 'xorshift128: save decrypted, odd length kept');
+    ok(toHex(F.xorshift128Crypt(xp, 0x0565545A)) === toHex(xs), 'xorshift128: same call encrypts back');
     let notNso = false; try { F.nsoSegments(props); } catch (er) { notNso = true; }
     ok(notNso, 'aes: not an NSO file is refused');
   }

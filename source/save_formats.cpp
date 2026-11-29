@@ -3395,6 +3395,20 @@ bool aesSaveUnwrap(std::vector<uint8_t>& data, const std::string& key, size_t sk
     return true;
 }
 
+void xorshift128Crypt(uint8_t* data, size_t size, uint32_t seed) {
+    const uint32_t c = 0x1DA597;
+    uint32_t x = (seed * c) ^ (seed >> 5);
+    uint32_t y = (0x85C9C2 + (x >> 5)) ^ (x * c);
+    uint32_t z = (0x10B9384 + (y >> 5)) ^ (y * c);
+    uint32_t w = (0x1915D46 + (z >> 5)) ^ (z * c);
+    for (size_t i = 0; i < size; i += 4) {
+        uint32_t t = x ^ (x << 11);
+        x = y; y = z; z = w;
+        w = w ^ (w >> 19) ^ t ^ (t >> 8);
+        for (size_t k = 0; k < 4 && i + k < size; k++) data[i + k] ^= (uint8_t)(w >> (8 * k));
+    }
+}
+
 // The key is searched in the rodata and data segments of the game's NSO ("main"), LZ4-compressed on the console.
 bool aesSaveFindKeyIn(const ByteReader& main, uint64_t size, const uint8_t* save, size_t saveSize, size_t skip, bool headerless, std::string& key) {
     uint8_t h[0x100];

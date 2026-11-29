@@ -325,6 +325,10 @@ static bool gameDefFromJson(cJSON* root, GameDef& d, std::string& err) {
     d.keyFile = jstr(root, "key_file");
     d.decrypt = jstr(root, "decrypt");
     d.decryptSkip = (int)jnum(root, "decrypt_skip", 0);
+    {   // a number, or text such as "0x0565545A"
+        std::string sd = jstr(root, "decrypt_seed");
+        d.decryptSeed = sd.empty() ? (uint32_t)jnum(root, "decrypt_seed", 0) : (uint32_t)strtoul(sd.c_str(), nullptr, 0);
+    }
     d.decryptHeaderless = jbool(root, "decrypt_headerless", false);
     d.sdSaveDir = jstr(root, "sd_save_dir");
     d.bigEndian = jstr(root, "endian") == "big";
@@ -401,6 +405,7 @@ void applyGameDef(Game& g, const GameDef& d) {
     g.keyFile = d.keyFile;
     g.decrypt = d.decrypt;
     g.decryptSkip = d.decryptSkip;
+    g.decryptSeed = d.decryptSeed;
     g.decryptHeaderless = d.decryptHeaderless;
     g.sdSaveDir = d.sdSaveDir;
     g.bigEndian = d.bigEndian;
@@ -469,6 +474,9 @@ static std::string fmtd(double v) {
 }
 
 // Fixed-offset little-endian saves (Smash Ultimate system_data.bin, MK8D userdata.dat).
+static bool loadSaveKey(Game& g, SaveSource& src, std::string& key);   // defined below, after the key search
+static bool decryptSaveBuffer(const Game& g, std::vector<uint8_t>& buf, const std::string& key, std::string& error);
+
 static void evaluateBinary(Game& g, SaveSource& src) {
     if (!src.open(g.id)) {
         g.debug.push_back("Save " + src.lastError());
@@ -476,7 +484,10 @@ static void evaluateBinary(Game& g, SaveSource& src) {
         return;
     }
     g.debug.push_back("Save mounted (read-only).");
-    const bool stream = src.streaming();
+    std::string key;
+    if (!loadSaveKey(g, src, key)) return;
+    // an encrypted save ("decrypt") is read whole and decrypted in memory, in the module too (it grows its heap for it)
+    const bool stream = src.streaming() && g.decrypt.empty();
     // every recognised file (save slots): each achievement takes its best value over them, like the tree readers
     // A "slots" file gives one BinFile per valid slot: offsets are relative to `base`, limited to the slot's size.
     struct BinFile { std::string name, file; uint64_t base, size; int buf; };   // buf: index in bufs (app only)
@@ -492,8 +503,23 @@ static void evaluateBinary(Game& g, SaveSource& src) {
                 if (size < g.magic.size() || !src.readAt(f, 0, buf.data(), buf.size())) buf.clear();
             }
         } else {
+            if (src.streaming()) {   // module + decrypt: the whole file must fit
+                uint64_t sz = 0;
+                if (!src.fileSize(f, sz)) { g.debug.push_back("  " + f + ": not present"); continue; }
+                const uint64_t need = sz + sz / 4 + 128 * 1024;
+                if (need > src.memoryAvailable() && !src.reserveMemory((size_t)need)) {
+                    g.debug.push_back("  " + f + ": " + std::to_string(sz) + " bytes -> SKIPPED (needs ~" + std::to_string(need >> 10) + " KB, " +
+                                      std::to_string(src.memoryAvailable() >> 10) + " KB free even after trying to grow the memory; the app reads it)");
+                    continue;
+                }
+            }
             if (!src.readAll(f, buf)) { g.debug.push_back("  " + f + ": not present"); continue; }
             size = buf.size();
+            if (!g.decrypt.empty()) {
+                std::string de;
+                if (!decryptSaveBuffer(g, buf, key, de)) { g.debug.push_back("  " + f + ": " + std::to_string(size) + " bytes -> NOT RECOGNISED (decrypt: " + de + ")"); continue; }
+                size = buf.size();
+            }
         }
         std::string why;
         if (g.fileSize && size != g.fileSize)
@@ -873,15 +899,9 @@ static void reportValues(Game& g, const BestValues& bv, const char* header, cons
     }
 }
 
-template <class Doc>
-static void evaluateTree(Game& g, SaveSource& src) {
-    if (!src.open(g.id)) {
-        g.debug.push_back("Save " + src.lastError());
-        g.saveStatus = SaveStatus::NoSave;
-        return;
-    }
-    g.debug.push_back("Save mounted (read-only).");
-    std::string key;
+// Password / key of an encrypted save ("key_file"): the key file, else searched in the game. false (save closed, status
+// NeedsKey) when there is none. Games without "key_file" have nothing to give.
+static bool loadSaveKey(Game& g, SaveSource& src, std::string& key) {
     if (!g.keyFile.empty()) {   // encrypted save: the password is never shipped, the player provides it
         std::string kp = (g_keyDir.empty() ? std::string("keys") : g_keyDir) + "/" + g.keyFile;
         std::vector<uint8_t> kb;
@@ -903,10 +923,31 @@ static void evaluateTree(Game& g, SaveSource& src) {
             g.debug.push_back(std::string("  Else, on the Switch: dump the game's ") + (aesKey ? "ExeFS file " : "RomFS file ") + gameFile + " with nxdumptool,");
             g.debug.push_back("  then reopen TrophyNX: it finds the password in sdmc:/nxdumptool and writes the key file itself.");
             g.debug.push_back("  With a phone or PC: imp3r1us.github.io/TrophyNX/#key makes " + g.keyFile + " from that file and a save.");
-            return;
+            return false;
         }
         g.debug.push_back("Save password: " + kp + " (" + std::to_string(key.size()) + " bytes).");
     }
+    return true;
+}
+
+// "decrypt": the whole save file, decrypted in place (AES-ECB with the key, or the xorshift128 keystream).
+static bool decryptSaveBuffer(const Game& g, std::vector<uint8_t>& buf, const std::string& key, std::string& error) {
+    if (g.decrypt == "aes-ecb") return aesSaveUnwrap(buf, key, (size_t)std::max(g.decryptSkip, 0), g.decryptHeaderless, error);
+    if (g.decrypt == "xorshift128") { xorshift128Crypt(buf.data(), buf.size(), g.decryptSeed); return true; }
+    error = "unknown decrypt \"" + g.decrypt + "\"";
+    return false;
+}
+
+template <class Doc>
+static void evaluateTree(Game& g, SaveSource& src) {
+    if (!src.open(g.id)) {
+        g.debug.push_back("Save " + src.lastError());
+        g.saveStatus = SaveStatus::NoSave;
+        return;
+    }
+    g.debug.push_back("Save mounted (read-only).");
+    std::string key;
+    if (!loadSaveKey(g, src, key)) return;
     BestValues bv;
     bv.init(g.achs.size());
     std::vector<std::string> rulePaths;
@@ -983,9 +1024,9 @@ static void evaluateTree(Game& g, SaveSource& src) {
             std::vector<uint8_t> buf;
             if (!src.readAll(f, buf)) { present = false; break; }
             size = buf.size();
-            if (g.decrypt == "aes-ecb") {   // e.g. SMT V, Sifu: AES-ECB with a string of the game's code as the key
+            if (!g.decrypt.empty()) {   // e.g. SMT V, Sifu (AES-ECB), JoJo (xorshift128)
                 std::string ue;
-                if (!aesSaveUnwrap(buf, key, (size_t)std::max(g.decryptSkip, 0), g.decryptHeaderless, ue)) { d.error = "decrypt: " + ue; ok = false; break; }
+                if (!decryptSaveBuffer(g, buf, key, ue)) { d.error = "decrypt: " + ue; ok = false; break; }
             }
             if (!g.xorKey.empty()) {   // e.g. SIGNALIS: JSON XORed with a fixed phrase
                 const std::string& k = g.xorKey;

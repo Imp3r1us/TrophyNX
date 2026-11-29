@@ -157,6 +157,10 @@ bool aesSaveKeyOk(const uint8_t* save, size_t size, const std::string& key, size
 bool aesSaveUnwrap(std::vector<uint8_t>& data, const std::string& key, size_t skip, bool headerless, std::string& error);
 // Searches the strings of the NSO's rodata and data segments for the key of `save`. false if none decrypts it.
 bool aesSaveFindKeyIn(const ByteReader& nso, uint64_t size, const uint8_t* save, size_t saveSize, size_t skip, bool headerless, std::string& key);
+// "decrypt": "xorshift128": the save is XORed with the keystream of an xorshift128 generator seeded by a constant of the
+// game's code ("decrypt_seed"), 4 bytes (little-endian) per step: JoJo's Bizarre Adventure All-Star Battle R (seed 0x0565545A).
+// Same call to encrypt and decrypt. Mirror of xorshift128Crypt in formats.js.
+void xorshift128Crypt(uint8_t* data, size_t size, uint32_t seed);
 
 class Es3Doc : public JsonDoc {
 public:

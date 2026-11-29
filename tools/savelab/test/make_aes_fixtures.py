@@ -55,3 +55,17 @@ w('main_plain.nso', nso(strings(True), False))
 w('main_lz4.nso', nso(strings(True), True))
 w('main_nokey.nso', nso(strings(False), True))
 w('key.txt', KEY + b'\n')
+
+# xorshift128 (JoJo): plain = a few ints + the value 1234 at 0x20 + a 2-byte tail; seed = the game's constant
+def xorshift(data, seed=0x0565545A):
+    M = 0xffffffff; c = 0x1DA597
+    x = ((seed * c) & M) ^ (seed >> 5); y = ((0x85C9C2 + (x >> 5)) & M) ^ ((x * c) & M)
+    z = ((0x10B9384 + (y >> 5)) & M) ^ ((y * c) & M); w = ((0x1915D46 + (z >> 5)) & M) ^ ((z * c) & M)
+    ks = bytearray()
+    while len(ks) < len(data):
+        t = x ^ ((x << 11) & M); x, y, z = y, z, w
+        w = (w ^ (w >> 19) ^ t ^ (t >> 8)) & M
+        ks += struct.pack('<I', w)
+    return bytes(a ^ b for a, b in zip(data, ks))
+plain = struct.pack('<8I', 3, 1, 2, 2, 0, 0, 0, 0) + struct.pack('<I', 1234) + bytes(37) + b'\x07\x08'
+w('xorshift.sav', xorshift(plain))

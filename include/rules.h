@@ -45,6 +45,7 @@ struct GameDef {
     std::string name, reader, magic, xorKey;
     std::vector<std::string> unwrap;   // "unwrap": layers peeled before a tree reader ("gzip", "zlib", "deflate", "auto")
     std::string decrypt;     // "decrypt": "aes-ecb" -> the whole save file is AES-ECB, key = <key_file> (a string of the game's code)
+    uint32_t decryptSeed = 0;   // "decrypt_seed": seed of the "xorshift128" keystream (a constant of the game's code, not a secret)
     int decryptSkip = 0;     // "decrypt_skip": header bytes dropped after decrypting
     bool decryptHeaderless = false;   // "decrypt_headerless": the plain save is a bare Unreal property list (no GVAS header)
     std::string keyFile;     // "key_file": password of an encrypted save, read from <key dir>/<key_file> (never shipped)

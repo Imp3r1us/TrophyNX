@@ -2261,7 +2261,25 @@ function aesSaveFindKey(main, save, skip, headerless) {
   return null;
 }
 
-const api = { aesEcbDecrypt, aesSaveUnwrap, aesSaveKeyOk, aesSaveFindKey, nsoSegments, decryptEs3, parseEs3, es3FindPassword, Reader, parseRpgMaker, isRpgMaker, parseGameMaker, isGameMaker, lzStringDecompressB64, parseGvas, isGvas, parseNrbf, isNrbf, parseOdin, isOdin, parseSgb, isSgb, parseDeltarune, isDeltarune, parseDrifter, isDrifter, parseLua, isLua, parseXml, isXml, unwrapLayers, lz4Block, KNOWN_XOR_KEYS, xorBytes, looksXorText, guessXorKey, unwrapXor,
+// "decrypt": "xorshift128" (JoJo's Bizarre Adventure All-Star Battle R): XOR with the keystream of an xorshift128 generator
+// seeded by a constant of the game's code, 4 bytes (little-endian) per step. Same call to encrypt and decrypt.
+function xorshift128Crypt(data, seed) {
+  const c = 0x1DA597, mul = (a, b) => Math.imul(a, b) >>> 0;
+  let x = (mul(seed, c) ^ (seed >>> 5)) >>> 0;
+  let y = ((0x85C9C2 + (x >>> 5)) ^ mul(x, c)) >>> 0;
+  let z = ((0x10B9384 + (y >>> 5)) ^ mul(y, c)) >>> 0;
+  let w = ((0x1915D46 + (z >>> 5)) ^ mul(z, c)) >>> 0;
+  const out = Uint8Array.from(data);
+  for (let i = 0; i < out.length; i += 4) {
+    const t = (x ^ (x << 11)) >>> 0;
+    x = y; y = z; z = w;
+    w = (w ^ (w >>> 19) ^ t ^ (t >>> 8)) >>> 0;
+    for (let k = 0; k < 4 && i + k < out.length; k++) out[i + k] ^= (w >>> (8 * k)) & 0xff;
+  }
+  return out;
+}
+
+const api = { xorshift128Crypt, aesEcbDecrypt, aesSaveUnwrap, aesSaveKeyOk, aesSaveFindKey, nsoSegments, decryptEs3, parseEs3, es3FindPassword, Reader, parseRpgMaker, isRpgMaker, parseGameMaker, isGameMaker, lzStringDecompressB64, parseGvas, isGvas, parseNrbf, isNrbf, parseOdin, isOdin, parseSgb, isSgb, parseDeltarune, isDeltarune, parseDrifter, isDrifter, parseLua, isLua, parseXml, isXml, unwrapLayers, lz4Block, KNOWN_XOR_KEYS, xorBytes, looksXorText, guessXorKey, unwrapXor,
   parseMsgpack, inflateRawSync, sha1, pbkdf2Sha1, aes128CbcDecrypt, setPassword, isTheatrhythm, parseTheatrhythm, decryptTheatrhythm, theatrhythmFindPassword, TH_FILES };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else root.SaveFormats = api;

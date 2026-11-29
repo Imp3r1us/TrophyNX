@@ -185,6 +185,42 @@ int main() {
         evaluateSave(g, src);
         check(opens == 1 && g.saveStatus == SaveStatus::Ok && !g.achs.empty() && g.achs[0].value == 42, "module: reads the save with the key file");
     }
+    // ---- xorshift128 (JoJo): known keystream, then the whole flow with the binary_le reader, app and module
+    {
+        std::vector<uint8_t> z(16, 0);
+        xorshift128Crypt(z.data(), z.size(), 0x0565545A);
+        check(z == hexv("cdd2571b88e2d2a1d90e93f32d83f9ae"), "xorshift128: keystream of the game seed");
+        std::vector<uint8_t> xs = slurp(FX + "xorshift.sav"), p = xs;
+        xorshift128Crypt(p.data(), p.size(), 0x0565545A);
+        uint32_t v = 0;
+        memcpy(&v, &p[0x20], 4);
+        check(xs.size() == 75 && p[0] == 3 && v == 1234 && p[73] == 7 && p[74] == 8, "xorshift128: save decrypted, odd length kept");
+        xorshift128Crypt(p.data(), p.size(), 0x0565545A);
+        check(p == xs, "xorshift128: same call encrypts back");
+        const std::string xdef =
+            "{\"title_id\":\"010017A0128C4000\",\"name\":\"XS test\",\"reader\":\"binary_le\",\"file_size\":75,"
+            "\"decrypt\":\"xorshift128\",\"decrypt_seed\":\"0x0565545A\",\"save_files\":[\"xorshift.sav\"],"
+            "\"achievements\":[{\"id\":\"v\",\"name\":\"V\",\"desc\":\"\",\"points\":5,"
+            "\"rule\":{\"type\":\"flag\",\"offset\":\"0x20\",\"size\":4,\"target\":1000,\"max\":100000}}]}";
+        GameDef xd;
+        std::string xerr;
+        check(parseGameDef(xdef.c_str(), xd, xerr) && xd.decryptSeed == 0x0565545A && xd.keyFile.empty(), "definition with decrypt_seed (hex text)");
+        for (bool stream : {false, true}) {
+            src.stream = stream;
+            Game g;
+            g.id = xd.id;
+            applyGameDef(g, xd);
+            evaluateSave(g, src);
+            check(g.saveStatus == SaveStatus::Ok && !g.achs.empty() && g.achs[0].value == 1234, stream ? "module: binary_le save decrypted and read" : "app: binary_le save decrypted and read");
+        }
+        xd.fileSize = 76;   // the size check sees the decrypted file
+        Game g;
+        g.id = xd.id;
+        applyGameDef(g, xd);
+        src.stream = false;
+        evaluateSave(g, src);
+        check(g.saveStatus == SaveStatus::Unreadable, "binary_le: a wrong size is still refused after decrypting");
+    }
     remove((tmp + "/aestest.txt").c_str());
     rmdir(tmp.c_str());
     setSaveKeyDir("");
