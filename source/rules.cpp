@@ -298,6 +298,7 @@ static bool gameDefFromJson(cJSON* root, GameDef& d, std::string& err) {
     d.magic = jstr(root, "magic");
     d.xorKey = jstr(root, "xor_key");
     d.keyFile = jstr(root, "key_file");
+    d.sdSaveDir = jstr(root, "sd_save_dir");
     d.fileSize = (uint64_t)jnum(root, "file_size", 0);
     d.closeScan = jbool(root, "close_scan", true);
     d.liveSave = jbool(root, "live_save", d.closeScan);   // same reasons to be off: wrong offsets...
@@ -368,6 +369,7 @@ void applyGameDef(Game& g, const GameDef& d) {
     g.magic = d.magic;
     g.xorKey = d.xorKey;
     g.keyFile = d.keyFile;
+    g.sdSaveDir = d.sdSaveDir;
     g.saveFiles = d.saveFiles;
     g.slots = d.slots;
     g.achs = d.achs;
@@ -992,7 +994,67 @@ static void evaluateHashSave(Game& g, SaveSource& src) {
     reportValues(g, bv, "Achievement values (best slot):", "slot ", false);
 }
 
+// Save kept in a plain folder of the SD card ("sd_save_dir"): ports and recompilations write there, not into the
+// console's save data. The wrapped source only supplies the memory limits (the live module's small heap).
+class SdDirSource : public SaveSource {
+public:
+    SdDirSource(const std::string& dir, SaveSource& limits) : m_dir(dir), m_lim(limits) {
+        if (!m_dir.empty() && m_dir.back() != '/') m_dir += '/';
+    }
+    ~SdDirSource() override { close(); }
+    bool open(uint64_t) override {
+        std::vector<std::string> probe = listDir(m_dir.substr(0, m_dir.size() - 1));
+        if (probe.empty()) { m_err = "no save folder " + m_dir + " (or it is empty): play the game once"; return false; }
+        m_err.clear();
+        return true;
+    }
+    void close() override { if (m_file) { fclose(m_file); m_file = nullptr; m_rel.clear(); } }
+    std::string lastError() override { return m_err; }
+    bool readAll(const std::string& rel, std::vector<uint8_t>& out) override {
+        uint64_t size;
+        if (!fileSize(rel, size)) return false;
+        if (m_lim.streaming() && size + 64 * 1024 > m_lim.memoryAvailable()) return false;
+        return readFile(m_dir + rel, out);
+    }
+    bool streaming() const override { return m_lim.streaming(); }
+    bool fileSize(const std::string& rel, uint64_t& size) override {
+        FILE* f = fopen((m_dir + rel).c_str(), "rb");
+        if (!f) return false;
+        bool ok = fseek(f, 0, SEEK_END) == 0;
+        long n = ok ? ftell(f) : -1;
+        fclose(f);
+        if (n < 0) return false;
+        size = (uint64_t)n;
+        return true;
+    }
+    bool readAt(const std::string& rel, uint64_t off, void* buf, size_t len) override {
+        if (!m_file || m_rel != rel) {
+            close();
+            m_file = fopen((m_dir + rel).c_str(), "rb");
+            if (!m_file) return false;
+            m_rel = rel;
+        }
+        return fseek(m_file, (long)off, SEEK_SET) == 0 && fread(buf, 1, len, m_file) == len;
+    }
+    size_t memoryAvailable() override { return m_lim.memoryAvailable(); }
+    bool reserveMemory(size_t bytes) override { return m_lim.reserveMemory(bytes); }
+
+private:
+    std::string m_dir, m_err, m_rel;
+    SaveSource& m_lim;
+    FILE* m_file = nullptr;
+};
+
+static void evaluateSaveFrom(Game& g, SaveSource& src);
+
 void evaluateSave(Game& g, SaveSource& src) {
+    if (g.sdSaveDir.empty()) { evaluateSaveFrom(g, src); return; }
+    SdDirSource sd(g.sdSaveDir, src);
+    g.debug.push_back("Save folder on the SD card: " + g.sdSaveDir);
+    evaluateSaveFrom(g, sd);
+}
+
+static void evaluateSaveFrom(Game& g, SaveSource& src) {
     g.saveStatus = SaveStatus::None;
     if (g.reader.empty()) {
         g.debug.push_back(g.hasDefinition ? "Themed set based on the play log (this game's save format isn't supported yet)."

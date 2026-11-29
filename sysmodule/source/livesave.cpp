@@ -8,7 +8,9 @@
 #include "rules.h"
 #include "saveimage.h"
 #include "store.h"
+#include <sys/stat.h>
 #include <cstdio>
+#include <set>
 #include <cstring>
 #include <string>
 #include <vector>
@@ -154,6 +156,74 @@ bool readSave(const saveimg::ReadFn& rd, LiveLogFn log) {
     return true;
 }
 
+// Ports keep their save in a folder of the SD card ("sd_save_dir"): no NAND image to follow. A look at the files'
+// size and time every few seconds says when the game saved; the values are then read like any other save.
+class ModuleLimits : public SaveSource {
+public:
+    bool open(uint64_t) override { return true; }
+    void close() override {}
+    std::string lastError() override { return ""; }
+    bool readAll(const std::string&, std::vector<uint8_t>&) override { return false; }
+    bool streaming() const override { return true; }
+    size_t memoryAvailable() override { return moduleMemoryAvailable(); }
+    bool reserveMemory(size_t bytes) override { return moduleReserveMemory(bytes); }
+};
+
+std::string sdSignature() {
+    std::string dir = S.def.sdSaveDir;
+    if (!dir.empty() && dir.back() != '/') dir += '/';
+    std::string sig;
+    for (const std::string& f : S.def.saveFiles) {
+        struct stat st;
+        char b[64];
+        if (stat((dir + f).c_str(), &st) != 0) continue;
+        snprintf(b, sizeof(b), "%s:%lld:%lld;", f.c_str(), (long long)st.st_size, (long long)st.st_mtime);
+        sig += b;
+    }
+    return sig;
+}
+
+void sdTick(u64 now, bool canRead, LiveLogFn log) {
+    if (lastUser(&S.uid).empty()) return;
+    std::string sig = sdSignature();
+    if (sig.empty() || sig == S.lastCommit) { S.pending.clear(); return; }
+    if (sig != S.pending) {
+        S.pending = sig;
+        S.pendingSince = now;
+        if (!S.lastCommit.empty()) { S.nextAt = now + SETTLE; return; }
+    }
+    if (!S.lastCommit.empty() && now - S.pendingSince < SETTLE) return;
+    if (!canRead) { S.nextAt = now + 1; return; }
+    Game g;
+    g.id = S.tid;
+    g.name = S.def.name;
+    applyGameDef(g, S.def);
+    u64 t0 = armGetSystemTick();
+    {
+        ModuleLimits lim;
+        evaluateSave(g, lim);
+        heapUnreserve();
+    }
+    u64 ms = armTicksToNs(armGetSystemTick() - t0) / 1000000;
+    S.lastCommit = sig;
+    S.pending.clear();
+    if (g.saveStatus != SaveStatus::Ok) {
+        std::string why = g.debug.empty() ? "save not recognised" : g.debug.back();
+        log("live save: %s - %s", S.def.name.c_str(), why.c_str());
+        if (++S.failures >= 3) stopWith(log, "the SD save could not be read 3 times");
+        return;
+    }
+    S.failures = 0;
+    std::set<std::string> before;
+    char pre[24];
+    snprintf(pre, sizeof(pre), "%016llX/", (unsigned long long)S.tid);
+    for (const auto& kv : loadStore(userKeyOf(S.uid)))
+        if (kv.first.compare(0, 17, pre) == 0) before.insert(kv.first.substr(17));
+    unlockMet(g, S.def, S.defSource, S.uid, "live", ms, "live_save_log.txt", log);
+    std::vector<PopupRequest> extra = livePopups(S.follow, g, before, popupOptions(), ms);
+    for (const PopupRequest& pr : extra) popupEnqueue(pr);
+}
+
 }  // namespace
 
 void liveSaveStart(u64 tid, u64 now, LiveLogFn log) {
@@ -171,6 +241,7 @@ void liveSaveStop() { S = State(); }
 void liveSaveTick(u64 now, bool canRead, LiveLogFn log) {
     if (!S.active || now < S.nextAt) return;
     S.nextAt = now + POLL;
+    if (!S.def.sdSaveDir.empty()) { sdTick(now, canRead, log); return; }
     if (!S.saveId) {
         if (lastUser(&S.uid).empty()) return;   // no user yet: look again later
         if (!findSaveId(S.tid, S.uid, S.saveId)) { S.saveId = 0; S.nextAt = now + 30; return; }   // the game creates it later

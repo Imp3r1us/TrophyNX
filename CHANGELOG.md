@@ -10,6 +10,20 @@ How to write a section (see `tools/release/changelog.py`):
   written for players: what changed for them, and what they need to do, if anything.
 - A release without a section for its version fails in CI.
 
+## 0.22.0 (2026-11-29)
+
+Games that keep their save on the SD card (unofficial ports, recompilations) can now have achievements.
+
+### New
+- A game list can name `"sd_save_dir"`, a folder of the SD card (for example `sdmc:/switch/mygame`), instead of the console's save data. The app reads the save files there, with any reader.
+- Ports launched through an NSP forwarder (title ID starting with `05`) are now followed by the live module when their list has `sd_save_dir`: popups while you play and a scan when you close the game.
+
+### Live module
+- 0.18.0: reads SD-card saves (checked every few seconds, only when a file changed). Homebrew without such a list stays ignored.
+
+### Known issues
+- Ports started directly from hbmenu (no forwarder) are not listed yet. Big-endian saves (Xbox 360 recompilations) are not supported yet.
+
 ## 0.21.0 (2026-11-28)
 
 Nine new games from your idea issues, including Poppy Playtime: Chapter 2, Cuphead and Untitled Goose Game.

@@ -178,6 +178,14 @@ Save Lab's **🔑 Save password** tab (<https://imp3r1us.github.io/TrophyNX/#key
 from the game file and one save; see [the beginner guide](dumping-guide.md#encrypted-saves-in-short-theatrhythm-heavenly-bodies). The app tries the installed
 game first for THEATRHYTHM too (`global-metadata.dat`).
 
+### Saves on the SD card (ports, recompilations)
+
+Unofficial ports usually write their save to a folder of the SD card, not to the console's save data. Add
+`"sd_save_dir": "sdmc:/switch/<port>"` to the definition and put the files relative to that folder in `save_files`.
+Every reader works the same way. For the live module to follow the port (popups while you play), start it through
+an NSP forwarder and use the forwarder's title ID (`05...`) as `title_id`; a port started from hbmenu or by title takeover
+is not recognised.
+
 ### Point at a value (paths)
 
 The save is read as a tree; a path walks it with `/`:
