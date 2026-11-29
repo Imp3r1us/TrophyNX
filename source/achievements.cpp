@@ -300,7 +300,18 @@ static void evaluateAll(Library& lib, plat::ProgressFn progress, void* ctx) {
     writeOverlaySnapshots(lib);
 }
 
-void buildLibrary(Library& lib, plat::ProgressFn progress, void* ctx) {
+void buildLibrary(Library& lib, plat::ProgressFn progress, void* ctx, bool reuseListing) {
+    std::vector<GameInfo> infos;
+    if (reuseListing && lib.games.size() > 1) {   // the games are the same: take them from the library being replaced
+        for (size_t i = 1; i < lib.games.size(); i++) {
+            GameInfo gi;
+            gi.id = lib.games[i].id;
+            gi.name = lib.games[i].name;
+            gi.iconJpeg = std::move(lib.games[i].iconJpeg);
+            infos.push_back(std::move(gi));
+        }
+    }
+    const bool haveListing = !infos.empty();
     lib = Library();
     std::map<uint64_t, GameDef> defs;
     setSaveKeyDir(plat::dataDir() + "/keys");   // passwords of encrypted saves (keys/theatrhythm.txt...), never shipped
@@ -327,8 +338,10 @@ void buildLibrary(Library& lib, plat::ProgressFn progress, void* ctx) {
     overview.achs = global;
     lib.games.push_back(overview);
 
-    std::vector<GameInfo> infos;
-    plat::listGames(infos, progress, ctx);
+    if (!haveListing) {
+        lib.phase = "Loading games";
+        plat::listGames(infos, progress, ctx);
+    }
     for (GameInfo& gi : infos) {
         Game g;
         g.id = gi.id;
@@ -343,6 +356,7 @@ void buildLibrary(Library& lib, plat::ProgressFn progress, void* ctx) {
         lib.games.push_back(std::move(g));
     }
     plat::trace("library: reading saves");
+    lib.phase = "Checking saves";
     evaluateAll(lib, progress, ctx);
     plat::trace("library: done");
 }

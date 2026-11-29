@@ -10,6 +10,15 @@ How to write a section (see `tools/release/changelog.py`):
   written for players: what changed for them, and what they need to do, if anything.
 - A release without a section for its version fails in CI.
 
+## 0.29.1 (2026-11-29)
+
+Checking for updates with ZL no longer makes you wait before the result.
+
+### Changed
+- ZL (check for updates) now shows the update result first. When new achievement lists were downloaded, the app applies them after you close the panel, and says so ("Applying the new achievement lists"), instead of reading everything again before showing anything.
+- Applying new lists is faster: the games are not asked from the console again, only the lists and your saves are read.
+- The loading screen says which step it is on: "Loading games" and then "Checking saves", each with its own count, instead of "Reading your games" twice.
+
 ## 0.29.0 (2026-11-29)
 
 Five more games get achievements, and XML saves can be read.
