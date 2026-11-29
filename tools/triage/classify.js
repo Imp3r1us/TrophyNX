@@ -12,10 +12,10 @@ const outArg = process.argv.indexOf('--out');
 const titles = fs.existsSync(path.join(root, 'titles.json')) ? JSON.parse(fs.readFileSync(path.join(root, 'titles.json'), 'utf8')) : {};
 const walk = (d, o = []) => { for (const f of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, f.name); f.isDirectory() ? walk(p, o) : o.push(p); } return o; };
 const rows = [];
-for (const tid of fs.readdirSync(root).filter(x => /^[0-9A-F]{16}$/.test(x))) {
+for (const tid of fs.readdirSync(root, { withFileTypes: true }).filter(x => x.isDirectory()).map(x => x.name)) {
   const kinds = {};
   for (const f of walk(path.join(root, tid))) {
-    if (/^edizon_save_metadata\.json$/i.test(path.basename(f))) continue;   // a save manager's own sidecar file, not game data: counting it makes a binary-only game look "readable"
+    if (/^(edizon_save_metadata\.json|notes\.json)$/i.test(path.basename(f))) continue;   // a save manager's own sidecar file, not game data: counting it makes a binary-only game look "readable"
     const sz = fs.statSync(f).size;
     if (sz < 16 || sz > (20 << 20)) continue;
     let k = 'binary';

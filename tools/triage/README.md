@@ -24,6 +24,25 @@ whose description names a number. Always check a candidate on a second save, and
 know: how a game counts something (is "50 times" a total or per character?), units (seconds or minutes), and hidden achievements.
 Start from the games where the report says *readable*, then use the draft as a head start, not as the answer.
 
+## A console other than Switch: `fetch_apollo.py`
+
+Many of these games are also on PC, PlayStation or Xbox, often with the same engine and the same save file. A save from
+another console can still verify or help build a Switch list, or fill in for a Switch save nobody has shared yet.
+
+`node tools/triage/fetch_apollo.py ./ps4cache --platform PS4 --per-title 2` downloads from the
+[Apollo Save Tool's public online database](https://github.com/bucanero/apollo-saves) (PS1, PS2, PS3, PS4, PSP, PSV, DC; one
+GitHub API call lists the whole repository, no token needed), into the same `<id>/x<n>/...` shape `classify.js` reads — point it
+at the output the same way. Folders are named by the console's own title id (`CUSA01234` on PS4, a product code on the others),
+not a Switch title id, and each folder's `saves.txt` (saved as `notes.json`) describes what the save file has done, not the
+game's name — look inside the save itself, or the console's own game-id lists, to tell which Switch game a hit belongs to. A
+first PS4 pass found most titles encrypted by the game itself on top of the console's own encryption (`strong`/`ecb`, same
+meaning as in `classify.js`'s report); the readable minority is still worth checking, and overlapped with at least one game
+TrophyNX already reads (Five Nights at Freddy's, by its file names).
+
+This does not read a console's own save encryption: Apollo's database already stores the save decrypted (that is the tool's own
+purpose, so the save can be moved to a signed-in console). No PlayStation key, account, or jailbroken console is used or needed
+here — only the files that public database already serves.
+
 ## No achievement list anywhere: `auto_candidates.js`
 
 Some games have no achievement list to match against on any platform (Deltarune on Steam, for example). For those, the only
