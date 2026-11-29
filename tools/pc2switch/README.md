@@ -78,6 +78,50 @@ search with the workflow token, add a `SEARCH_TOKEN` secret (fine-grained token,
 Expect saves for part of the list only: XML (Stardew Valley, Celeste), encrypted or binary saves are not readable by the
 app yet, and many games have no save on GitHub at all.
 
+## Everything at once (`tools/batch.js`)
+
+One command runs the whole pipeline, each existing tool with its own options and caches (it adds no logic of its own):
+
+```
+node tools/batch.js                                   # the useful default, no per-game questions
+node tools/batch.js --max-schemas 5000
+node tools/batch.js --harvest --harvest-top 100       # also look for PC saves on GitHub (needs GITHUB_TOKEN)
+node tools/batch.js --install                         # bulk.js --install (see below)
+node tools/batch.js --dry-run                         # print the commands only
+```
+
+| step | runs | |
+|---|---|---|
+| tests | `test_pc2switch`, `test_import`, Save Lab `test_engine` / `test_formats`, `test_batch` | required |
+| catalog | `catalog.js --max-schemas N` | required |
+| memory | clone of switch-cheats-db into a temporary folder (removed afterwards), then `cheats2memory/import.js` | required |
+| harvest | `harvest.js --top N --max-minutes M` | only with `--harvest`; **optional**: a failure is reported and the rest goes on |
+| draft | `draft.js` | required |
+| bulk | `bulk.js --engines [--install]` | required |
+| savelab | `python3 tools/savelab/build.py` | required |
+
+A required step that fails stops the batch with exit code 1 and says which one. Options: `--max-schemas`, `--harvest`,
+`--harvest-top` (default 100), `--harvest-minutes` (default 50), `--install`, `--min-sure`, `--with-maybe`, `--allow-pc-only`
+(these three go to `bulk.js`), `--no-engines` (no PCGamingWiki requests), `--cache DIR`, `--cheats-db DIR` (use an existing
+clone), `--skip-tests`, `--skip-memory`, `--dry-run`. Environment: `STEAM_API_KEY` (optional; given to `catalog.js` and
+`harvest.js`), `GITHUB_TOKEN` or `SEARCH_TOKEN` (given to `harvest.js` only), `PYTHON` (default `python3`, `python` on Windows).
+
+- `--install` is `bulk.js --install` and nothing else (`--engines` only asks PCGamingWiki for engines): it copies drafts
+  confirmed on a Switch save with enough sure rules into `romfs/games/`, and never replaces a hand-made definition.
+  Memory drafts (`drafts/memory/`) are never installed by anything here.
+- Nothing is committed and no cache is deleted. The only thing removed is `drafts/memory/`, which step *memory* regenerates,
+  and only after the cheat codes were downloaded.
+- Generated: `data/pc2switch/` (catalogue, Steam lists), `drafts/memory/`, `drafts/` and `drafts/all/` (+ `coverage.md`),
+  `samples/pc/` (harvested saves), `romfs/games/` (only with `--install`), `tools/savelab/index.html`.
+- **GitHub:** Actions → **PC to Switch** → Run workflow (inputs `max_schemas`, `harvest`, `harvest_top`, `install`). It also runs
+  every Monday and when `samples/` changes on `main`. The workflow runs `node tools/batch.js`, then opens or updates the single
+  pull request `pc2switch/update`.
+- **Limits:** a catalogue match is not proof that a game has working achievements: drafts are `sure` / `maybe` and must be
+  reviewed. Games without a save in `samples/` get no draft; encrypted or XML saves are not read; harvested PC saves may not
+  match the Switch layout; memory drafts come from cheat codes and are **unverified** until tested on a console.
+  `harvest.js` and `catalog.js` need the network (and are rate limited), so a run may only fetch part of the list: the next run
+  continues from the cache.
+
 ## Verdicts
 
 | verdict | meaning |
