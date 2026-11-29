@@ -64,7 +64,8 @@ bool isLuaTable(const uint8_t* data, size_t size);
 cJSON* luaToJson(const uint8_t* data, size_t size, std::string& error, SaveFormatInfo* info = nullptr);
 
 // XML saves (Ittle Dew 2 and many XNA / Unity games). Tree: the root element's name is the only top-level key; an element becomes an
-// object whose fields are its attributes (a whole-string number becomes a number), its text (field "_text", when not blank) and,
+// object whose fields are its attributes (a whole-string "true"/"false" becomes a boolean, a whole-string number becomes a
+// number; "_text" gets the same typing), its text (field "_text", when not blank) and,
 // for every child tag, a LIST of those children (always a list, even for one child), so `Progress/p[k=ClearedFireTemple]/v` works.
 bool isXmlDoc(const uint8_t* data, size_t size);
 cJSON* xmlToJson(const uint8_t* data, size_t size, std::string& error, SaveFormatInfo* info = nullptr);
@@ -143,6 +144,19 @@ cJSON* es3ToJson(const uint8_t* data, size_t size, const std::string& password, 
 bool es3FindPassword(const uint8_t* asset, size_t assetSize, const uint8_t* save, size_t saveSize, std::string& password);
 // Same, reading resources.assets in pieces (256 KB at a time): the live module can search a file of any size.
 bool es3FindPasswordIn(const ByteReader& asset, uint64_t assetSize, const uint8_t* save, size_t saveSize, std::string& password);
+
+// AES-ECB wrapped saves ("decrypt": "aes-ecb", with "decrypt_skip" header bytes and "decrypt_headerless" for a bare
+// Unreal property list). The whole file is AES-ECB; the key (16 / 24 / 32 characters) is a plain string of the game's
+// own code, never built in: the app reads it from sdmc:/switch/TrophyNX/keys/<key_file>, or finds it in the installed
+// game's exefs "main" (NSO) with aesSaveFindKeyIn. Mirror of aesEcbDecrypt / aesSaveUnwrap / aesSaveFindKey in formats.js.
+bool aesEcbDecrypt(const uint8_t* key, size_t keyLen, const uint8_t* in, size_t len, uint8_t* out);   // in == out is fine
+// Does `key` decrypt what follows the first `skip` bytes into something that looks like an Unreal save?
+bool aesSaveKeyOk(const uint8_t* save, size_t size, const std::string& key, size_t skip, bool headerless);
+// Decrypts `data` in place and drops the header (plus a made-up GVAS header when headerless): ready for the gvas reader
+// (or any other reader, for games whose plain save is something else).
+bool aesSaveUnwrap(std::vector<uint8_t>& data, const std::string& key, size_t skip, bool headerless, std::string& error);
+// Searches the strings of the NSO's rodata and data segments for the key of `save`. false if none decrypts it.
+bool aesSaveFindKeyIn(const ByteReader& nso, uint64_t size, const uint8_t* save, size_t saveSize, size_t skip, bool headerless, std::string& key);
 
 class Es3Doc : public JsonDoc {
 public:

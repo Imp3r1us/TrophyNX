@@ -6,4 +6,5 @@
   <item name="second"/><item name="third"></item>
   <empty/>
   <?pi ignored?>
+  <Completed>true</Completed><Done>false</Done><Count>200</Count><Word>True</Word>
 </root>

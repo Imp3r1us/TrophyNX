@@ -44,6 +44,9 @@ struct GameDef {
     uint64_t id = 0;
     std::string name, reader, magic, xorKey;
     std::vector<std::string> unwrap;   // "unwrap": layers peeled before a tree reader ("gzip", "zlib", "deflate", "auto")
+    std::string decrypt;     // "decrypt": "aes-ecb" -> the whole save file is AES-ECB, key = <key_file> (a string of the game's code)
+    int decryptSkip = 0;     // "decrypt_skip": header bytes dropped after decrypting
+    bool decryptHeaderless = false;   // "decrypt_headerless": the plain save is a bare Unreal property list (no GVAS header)
     std::string keyFile;     // "key_file": password of an encrypted save, read from <key dir>/<key_file> (never shipped)
     bool bigEndian = false;  // "endian": "big" -> binary_le reads big-endian integers (Xbox 360 / PowerPC saves)
     std::string sdSaveDir;   // "sd_save_dir": the save is a folder of the SD card (ports, recompilations), e.g. "sdmc:/switch/re3"

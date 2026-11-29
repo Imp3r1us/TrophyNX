@@ -15,3 +15,6 @@ et l'app donnent exactement le même arbre.
 
 - `es3/` : sauvegarde Easy Save 3 chiffrée **synthétique** (`SaveFile.es3`, JSON de deux valeurs) avec un mot de passe
   factice (`password.txt`), pour `host/test/test_es3_key.cpp` (recherche du mot de passe par morceaux).
+
+- `aes/` : sauvegardes **synthétiques** chiffrées en AES-ECB (`props.sav`, `gvas.sav`) et faux fichiers NSO avec une clé
+  factice (`key.txt`), générés par `../make_aes_fixtures.py`, pour `host/test/test_aes_save.cpp` et `test_formats.js`.

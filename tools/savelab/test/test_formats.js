@@ -351,6 +351,7 @@ if (process.env.CPP_DUMP) {
     ok(Array.isArray(g.IttleSave.Acmnts) && Object.keys(g.IttleSave.Acmnts[0]).length === 0, 'xml: an empty element is an empty object in a list');
     const e = F.parseXml(edge).tree.root;
     ok(e.id === 7 && e.neg === -3.5 && e.lead === '007' && e.flag === 'True' && e.big === '123456789012345678901234567890', 'xml: 007 / True / long digit strings stay text');
+    ok(e.Completed[0]._text === true && e.Done[0]._text === false && e.Count[0]._text === 200 && e.Word[0]._text === 'True', 'xml: element text is typed the same as an attribute: true/false -> boolean, 200 -> number, True stays text');
     ok(e['x:item'][0].name === 'a & b <c> AB' && e['x:item'][0].n === 1000 && e['x:item'][0]._text === 'text "one" <raw> & ', 'xml: entities, 1e3, text and CDATA');
     ok(e.item.length === 2 && e.item[1].name === 'third' && e.empty.length === 1, 'xml: repeated tags, self-closing and empty tags');
     let bad = 0;
@@ -362,6 +363,32 @@ if (process.env.CPP_DUMP) {
     const def = JSON.parse(fs.readFileSync(path.join(__dirname, '../../../romfs/games/01005070088E0000.json'), 'utf8'));
     const ev = (names) => E.evaluate(def, names.map(n => ({ path: n, data: rd(n) }))).results.filter(r => r.met).length;
     ok(ev(['save1.ittlesave']) === 0 && ev(['global.ittlesave', 'save1.ittlesave']) === 2 && ev(['save2.ittlesave']) === 1 && ev(['global.ittlesave', 'save1.ittlesave', 'save2.ittlesave']) === 3, 'the built-in Ittle Dew list evaluates like the app');
+  }
+  // ---- AES-ECB wrapped saves (dummy key: tools/savelab/test/make_aes_fixtures.py)
+  {
+    const key = Buffer.from(fs.readFileSync(path.join(fx, 'aes/key.txt'))).toString('latin1').trim();
+    const props = load('aes/props.sav'), gv = load('aes/gvas.sav');
+    ok(F.aesSaveKeyOk(props, key, 20, true) && !F.aesSaveKeyOk(props, key.replace('DUMMY', 'dummy'), 20, true), 'aes: right key accepted, wrong key refused (headerless)');
+    ok(F.aesSaveKeyOk(gv, key, 64, false) && !F.aesSaveKeyOk(gv, key, 64, true) && !F.aesSaveKeyOk(props, key, 64, false), 'aes: GVAS and bare property list are told apart');
+    const t = F.parseGvas(F.aesSaveUnwrap(props, key, 20, true)).tree;
+    ok(t.bTutoFinished === true && t.KillCount === 42, 'aes: headerless save -> made-up GVAS header -> properties');
+    const t2 = F.parseGvas(F.aesSaveUnwrap(gv, key, 64, false)).tree;
+    ok(t2.bTutoFinished === true && t2.KillCount === 42, 'aes: GVAS save after a 64-byte header');
+    let refused = false; try { F.aesSaveUnwrap(props, 'x'.repeat(32), 20, true); } catch (er) { refused = true; }
+    ok(refused, 'aes: a wrong key throws');
+    // FIPS-197 known answers: the test vectors' ciphertexts decrypt to 00112233..ff
+    const hex = (h) => Uint8Array.from(h.match(/../g).map((x) => parseInt(x, 16)));
+    const pt = '00112233445566778899aabbccddeeff', toHex = (b) => Array.from(b).map((x) => x.toString(16).padStart(2, '0')).join('');
+    ok(toHex(F.aesEcbDecrypt(hex('000102030405060708090a0b0c0d0e0f'), hex('69c4e0d86a7b0430d8cdb78070b4c55a'))) === pt, 'aes: FIPS-197 AES-128');
+    ok(toHex(F.aesEcbDecrypt(hex('000102030405060708090a0b0c0d0e0f1011121314151617'), hex('dda97ca4864cdfe06eaf70a0ec0d7191'))) === pt, 'aes: FIPS-197 AES-192');
+    ok(toHex(F.aesEcbDecrypt(hex('000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f'), hex('8ea2b7ca516745bfeafc49904b496089'))) === pt, 'aes: FIPS-197 AES-256');
+    for (const n of ['main_plain.nso', 'main_lz4.nso']) {
+      const k = F.aesSaveFindKey(load('aes/' + n), props, 20, true), k2 = F.aesSaveFindKey(load('aes/' + n), gv, 64, false);
+      ok(k === key && k2 === key, 'aes: key found in the NSO strings (' + n + ')');
+    }
+    ok(F.aesSaveFindKey(load('aes/main_nokey.nso'), props, 20, true) === null, 'aes: no key in the NSO -> null');
+    let notNso = false; try { F.nsoSegments(props); } catch (er) { notNso = true; }
+    ok(notNso, 'aes: not an NSO file is refused');
   }
   console.log(fails ? fails + ' FAILED' : 'ALL PASSED');
   process.exit(fails ? 1 : 0);

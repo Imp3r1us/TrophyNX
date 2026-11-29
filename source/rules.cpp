@@ -323,6 +323,9 @@ static bool gameDefFromJson(cJSON* root, GameDef& d, std::string& err) {
         else if (cJSON_IsArray(uw)) { cJSON* u; cJSON_ArrayForEach(u, uw) if (cJSON_IsString(u)) d.unwrap.push_back(u->valuestring); }
     }
     d.keyFile = jstr(root, "key_file");
+    d.decrypt = jstr(root, "decrypt");
+    d.decryptSkip = (int)jnum(root, "decrypt_skip", 0);
+    d.decryptHeaderless = jbool(root, "decrypt_headerless", false);
     d.sdSaveDir = jstr(root, "sd_save_dir");
     d.bigEndian = jstr(root, "endian") == "big";
     d.fileSize = (uint64_t)jnum(root, "file_size", 0);
@@ -396,6 +399,9 @@ void applyGameDef(Game& g, const GameDef& d) {
     g.xorKey = d.xorKey;
     g.unwrap = d.unwrap;
     g.keyFile = d.keyFile;
+    g.decrypt = d.decrypt;
+    g.decryptSkip = d.decryptSkip;
+    g.decryptHeaderless = d.decryptHeaderless;
     g.sdSaveDir = d.sdSaveDir;
     g.bigEndian = d.bigEndian;
     g.saveFiles = d.saveFiles;
@@ -740,11 +746,12 @@ static std::set<uint64_t> g_keySearched;   // live module: each game's files are
 // ~11 MB to confirm a password) and each game once per boot.
 static std::string findKeyFromGame(Game& g, SaveSource& src, const std::string& keyPath) {
     const bool es3 = g.reader == "es3";
-    if (g.reader != "theatrhythm" && !es3) return "";
+    const bool aes = g.decrypt == "aes-ecb";   // the key is a string of the game's code (exefs "main"); the app only: the module reads the key file
+    if (g.reader != "theatrhythm" && !es3 && !aes) return "";
     if (src.streaming()) {
         if (!es3 || !g_keySearched.insert(g.id).second) return "";
     }
-    const char* fileName = es3 ? "resources.assets" : "global-metadata.dat";
+    const char* fileName = aes ? "main" : es3 ? "resources.assets" : "global-metadata.dat";
     std::vector<uint8_t> save;
     for (const std::string& f : expandSaveFiles(g.saveFiles, src)) {
         if (src.streaming()) {   // module: only a small save is read whole
@@ -757,7 +764,8 @@ static std::string findKeyFromGame(Game& g, SaveSource& src, const std::string& 
     auto tryFile = [&](const std::string& label, const ByteReader& rd, uint64_t size) -> std::string {
         std::string pw;
         int idx = -1;
-        bool found = es3 ? es3FindPasswordIn(rd, size, save.data(), save.size(), pw)
+        bool found = aes ? aesSaveFindKeyIn(rd, size, save.data(), save.size(), (size_t)std::max(g.decryptSkip, 0), g.decryptHeaderless, pw)
+                   : es3 ? es3FindPasswordIn(rd, size, save.data(), save.size(), pw)
                          : theatrhythmFindPasswordIn(rd, size, save.data(), save.size(), pw, &idx);
         if (!found) {
             g.debug.push_back("Password search: " + label + " -> no string decrypts this save (other game or version?)");
@@ -771,7 +779,7 @@ static std::string findKeyFromGame(Game& g, SaveSource& src, const std::string& 
     };
     // 1. the installed game itself: nothing to dump
     if (g_gameReader) {
-        std::string rel = es3 ? "Data/resources.assets" : "Data/Managed/Metadata/global-metadata.dat", why;
+        std::string rel = aes ? "exefs:main" : es3 ? "Data/resources.assets" : "Data/Managed/Metadata/global-metadata.dat", why;
         GameFile gf;
         if (g_gameReader(g.id, rel, gf, why)) {
             std::string pw = tryFile("the installed game (" + rel + ", " + std::to_string(gf.size) + " bytes)", gf.read, gf.size);
@@ -887,11 +895,12 @@ static void evaluateTree(Game& g, SaveSource& src) {
         if (key.empty()) {
             src.close();
             g.saveStatus = SaveStatus::NeedsKey;
-            const char* gameFile = g.reader == "es3" ? "Data/resources.assets" : "Data/Managed/Metadata/global-metadata.dat";
+            const bool aesKey = g.decrypt == "aes-ecb";
+            const char* gameFile = aesKey ? "exefs/main" : g.reader == "es3" ? "Data/resources.assets" : "Data/Managed/Metadata/global-metadata.dat";
             g.debug.push_back("Encrypted save: password file " + kp + " is missing or empty. Save skipped.");
             if (g.reader == "es3")
                 g.debug.push_back("  The live module (0.16.0+) looks for it in the installed game by itself: close the game once, then reopen TrophyNX.");
-            g.debug.push_back(std::string("  Else, on the Switch: dump the game's RomFS file ") + gameFile + " with nxdumptool,");
+            g.debug.push_back(std::string("  Else, on the Switch: dump the game's ") + (aesKey ? "ExeFS file " : "RomFS file ") + gameFile + " with nxdumptool,");
             g.debug.push_back("  then reopen TrophyNX: it finds the password in sdmc:/nxdumptool and writes the key file itself.");
             g.debug.push_back("  With a phone or PC: imp3r1us.github.io/TrophyNX/#key makes " + g.keyFile + " from that file and a save.");
             return;
@@ -924,7 +933,7 @@ static void evaluateTree(Game& g, SaveSource& src) {
         }
     };
     for (const std::string& f : expandSaveFiles(g.saveFiles, src)) {
-        if (src.streaming() && readsInPieces((const Doc*)nullptr) && g.unwrap.empty()) {
+        if (src.streaming() && readsInPieces((const Doc*)nullptr) && g.unwrap.empty() && g.decrypt.empty()) {
             uint64_t size = 0;
             if (!src.fileSize(f, size)) { g.debug.push_back("  " + f + ": not present"); continue; }
             const std::string& k = g.xorKey;   // e.g. SIGNALIS: undone as the pieces are read
@@ -974,6 +983,10 @@ static void evaluateTree(Game& g, SaveSource& src) {
             std::vector<uint8_t> buf;
             if (!src.readAll(f, buf)) { present = false; break; }
             size = buf.size();
+            if (g.decrypt == "aes-ecb") {   // e.g. SMT V, Sifu: AES-ECB with a string of the game's code as the key
+                std::string ue;
+                if (!aesSaveUnwrap(buf, key, (size_t)std::max(g.decryptSkip, 0), g.decryptHeaderless, ue)) { d.error = "decrypt: " + ue; ok = false; break; }
+            }
             if (!g.xorKey.empty()) {   // e.g. SIGNALIS: JSON XORed with a fixed phrase
                 const std::string& k = g.xorKey;
                 for (size_t i = 0; i < buf.size(); i++) buf[i] ^= (uint8_t)k[i % k.size()];

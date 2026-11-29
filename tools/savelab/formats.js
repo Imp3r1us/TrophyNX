@@ -877,6 +877,7 @@ function parseXml(buf) {
     return cp ? String.fromCodePoint(cp) : '';
   });
   const value = (s) => {
+    if (s === 'true' || s === 'false') return s === 'true';
     if (s.length && s.length < 24) {
       const c = s[0];
       const numeric = (/[0-9]/.test(c) || ((c === '-' || c === '.') && s.length > 1)) && !(c === '0' && s.length > 1 && /[0-9]/.test(s[1]));
@@ -922,7 +923,7 @@ function parseXml(buf) {
         ws();
         if (t[p] !== '>') err('XML: > expected');
         p++; depth--;
-        if (/[^ \t\r\n]/.test(text)) obj._text = text;
+        if (/[^ \t\r\n]/.test(text)) obj._text = value(text);   // same typing as an attribute (text was already unescaped as it was read)
         for (const [k, v] of kids) obj[k] = v;
         return [tag, obj];
       }
@@ -1796,7 +1797,108 @@ function es3FindPassword(asset, save) {
   return null;
 }
 
-const api = { decryptEs3, parseEs3, es3FindPassword, Reader, parseRpgMaker, isRpgMaker, parseGameMaker, isGameMaker, lzStringDecompressB64, parseGvas, isGvas, parseNrbf, isNrbf, parseOdin, isOdin, parseSgb, isSgb, parseDeltarune, isDeltarune, parseDrifter, isDrifter, parseLua, isLua, parseXml, isXml, unwrapLayers, lz4Block, KNOWN_XOR_KEYS, xorBytes, looksXorText, guessXorKey, unwrapXor,
+// ================================================================== AES-ECB wrapped saves ("decrypt": "aes-ecb")
+// Mirror of aesEcbDecrypt / aesSaveUnwrap / aesSaveKeyOk / nsoSegments / aesSaveFindKeyIn in source/save_formats.cpp.
+// The whole file is AES-ECB (key 16/24/32 bytes); after the first `skip` bytes comes a plain Unreal save: a normal GVAS
+// file, or (headerless) only its property list, for which a GVAS header is made up so the gvas reader takes it.
+// The key is a plain string in the game's own code (exefs "main"): aesSaveFindKey looks for it there.
+function aesEcbDecrypt(key, data) {
+  const { sbox, inv, m9, m11, m13, m14, xt } = AES;
+  const nk = key.length >> 2, rounds = nk + 6, total = 4 * (rounds + 1);
+  if (![4, 6, 8].includes(nk) || key.length % 4) throw new Error('AES key must be 16, 24 or 32 bytes');
+  const rk = new Uint8Array(total * 4); rk.set(key);
+  for (let i = nk, rcon = 1; i < total; i++) {
+    let t = rk.slice(4 * i - 4, 4 * i);
+    if (i % nk === 0) { t = Uint8Array.of(sbox[t[1]] ^ rcon, sbox[t[2]], sbox[t[3]], sbox[t[0]]); rcon = xt(rcon); }
+    else if (nk > 6 && i % nk === 4) t = t.map((v) => sbox[v]);
+    for (let j = 0; j < 4; j++) rk[4 * i + j] = rk[4 * (i - nk) + j] ^ t[j];
+  }
+  const out = Uint8Array.from(data), s = new Uint8Array(16), u = new Uint8Array(16);
+  for (let off = 0; off + 16 <= data.length; off += 16) {
+    for (let i = 0; i < 16; i++) s[i] = data[off + i] ^ rk[rounds * 16 + i];
+    for (let r = rounds - 1; r >= 0; r--) {
+      for (let c = 0; c < 4; c++) for (let w = 0; w < 4; w++) u[w + 4 * c] = inv[s[w + 4 * ((c - w + 4) % 4)]];
+      for (let i = 0; i < 16; i++) u[i] ^= rk[r * 16 + i];
+      if (r) for (let c = 0; c < 4; c++) {
+        const a0 = u[4 * c], a1 = u[4 * c + 1], a2 = u[4 * c + 2], a3 = u[4 * c + 3];
+        s[4 * c] = m14[a0] ^ m11[a1] ^ m13[a2] ^ m9[a3]; s[4 * c + 1] = m9[a0] ^ m14[a1] ^ m11[a2] ^ m13[a3];
+        s[4 * c + 2] = m13[a0] ^ m9[a1] ^ m14[a2] ^ m11[a3]; s[4 * c + 3] = m11[a0] ^ m13[a1] ^ m9[a2] ^ m14[a3];
+      } else s.set(u);
+    }
+    out.set(s, off);
+  }
+  return out;
+}
+// A GVAS header (UE 4.27) in front of a bare property list, so parseGvas reads it.
+function gvasMadeUpHeader() {
+  const str = (s) => { const b = new Uint8Array(4 + s.length + 1); new DataView(b.buffer).setInt32(0, s.length + 1, true); for (let i = 0; i < s.length; i++) b[4 + i] = s.charCodeAt(i); return b; };
+  const parts = [Uint8Array.from([0x47, 0x56, 0x41, 0x53, 2, 0, 0, 0, 0x0a, 0x02, 0, 0, 4, 0, 27, 0, 0, 0, 0, 0, 0, 0]), str('++UE4+Release-4.27'), Uint8Array.from([3, 0, 0, 0, 0, 0, 0, 0]), str('None')];
+  const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0)); let o = 0;
+  for (const p of parts) { out.set(p, o); o += p.length; }
+  return out;
+}
+// The plain text after the header looks like an Unreal save: "GVAS", or (headerless) an FString property name.
+// `p` = the decrypted bytes from the end of the header.
+function aesSavePlainOk(p, headerless) {
+  if (p.length < 32) return false;
+  if (!headerless) return p[0] === 0x47 && p[1] === 0x56 && p[2] === 0x41 && p[3] === 0x53;
+  const n = p[0] | (p[1] << 8) | (p[2] << 16) | (p[3] << 24);
+  if (n < 2 || n > 200) return false;
+  for (let i = 0; i < Math.min(n - 1, 28); i++) if (p[4 + i] < 0x20 || p[4 + i] > 0x7e) return false;
+  return n - 1 > 27 || p[4 + n - 1] === 0;
+}
+function aesSaveKeyOk(save, key, skip, headerless) {
+  if (typeof key === 'string') key = Uint8Array.from(key, (c) => c.charCodeAt(0));
+  const b0 = skip >> 4, end = Math.min(save.length, (b0 + 4) * 16);
+  if (end - b0 * 16 < 32 + (skip & 15)) return false;
+  let plain;
+  try { plain = aesEcbDecrypt(key, save.subarray(b0 * 16, end)); } catch (e) { return false; }
+  return aesSavePlainOk(plain.subarray(skip & 15), headerless);
+}
+function aesSaveUnwrap(data, key, skip, headerless) {
+  const k = typeof key === 'string' ? Uint8Array.from(key, (c) => c.charCodeAt(0)) : key;
+  if (data.length <= skip) throw new Error(T('file too short', 'fichier trop court'));
+  const plain = aesEcbDecrypt(k, data).subarray(skip);
+  if (!aesSavePlainOk(plain, headerless)) throw new Error(T('the key does not decrypt this save', 'la clé ne déchiffre pas cette sauvegarde'));
+  if (!headerless) return plain;
+  const h = gvasMadeUpHeader(), out = new Uint8Array(h.length + plain.length);
+  out.set(h); out.set(plain, h.length);
+  return out;
+}
+// NSO (exefs "main"): text/rodata/data segments, LZ4-compressed per the flags at 0x0c. Returns [{name, bytes}].
+function nsoSegments(nso) {
+  if (nso.length < 0x100 || nso[0] !== 0x4e || nso[1] !== 0x53 || nso[2] !== 0x4f || nso[3] !== 0x30) throw new Error(T('not an NSO file', 'pas un fichier NSO'));
+  const dv = new DataView(nso.buffer, nso.byteOffset, nso.byteLength), flags = dv.getUint32(0xc, true), names = ['text', 'rodata', 'data'], out = [];
+  for (let i = 0; i < 3; i++) {
+    const off = dv.getUint32(0x10 + i * 16, true), size = dv.getUint32(0x18 + i * 16, true), csz = dv.getUint32(0x60 + i * 4, true);
+    if (off + csz > nso.length || size > (96 << 20)) throw new Error(T('invalid NSO header', 'en-tête NSO invalide'));
+    const raw = nso.subarray(off, off + csz);
+    out.push({ name: names[i], bytes: flags & (1 << i) ? lz4Block(raw, size) : raw });
+  }
+  return out;
+}
+// Candidates: runs of printable ASCII of at least 16 characters, their first 32 / 24 / 16 characters as the key.
+function* aesKeyCandidates(seg) {
+  const pr = (c) => c >= 0x20 && c <= 0x7e;
+  let i = 0;
+  while (i < seg.length) {
+    if (!pr(seg[i])) { i++; continue; }
+    let j = i; while (j < seg.length && pr(seg[j])) j++;
+    const len = j - i;
+    for (const kl of [32, 24, 16]) if (len >= kl) yield seg.subarray(i, i + kl);
+    i = j;
+  }
+}
+// The string of the game's code that decrypts `save`, or null. `main` = the NSO file.
+function aesSaveFindKey(main, save, skip, headerless) {
+  for (const seg of nsoSegments(main)) {
+    if (seg.name === 'text') continue;
+    for (const k of aesKeyCandidates(seg.bytes)) if (aesSaveKeyOk(save, k, skip, headerless)) return String.fromCharCode(...k);
+  }
+  return null;
+}
+
+const api = { aesEcbDecrypt, aesSaveUnwrap, aesSaveKeyOk, aesSaveFindKey, nsoSegments, decryptEs3, parseEs3, es3FindPassword, Reader, parseRpgMaker, isRpgMaker, parseGameMaker, isGameMaker, lzStringDecompressB64, parseGvas, isGvas, parseNrbf, isNrbf, parseOdin, isOdin, parseSgb, isSgb, parseDeltarune, isDeltarune, parseDrifter, isDrifter, parseLua, isLua, parseXml, isXml, unwrapLayers, lz4Block, KNOWN_XOR_KEYS, xorBytes, looksXorText, guessXorKey, unwrapXor,
   parseMsgpack, inflateRawSync, sha1, pbkdf2Sha1, aes128CbcDecrypt, setPassword, isTheatrhythm, parseTheatrhythm, decryptTheatrhythm, theatrhythmFindPassword, TH_FILES };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else root.SaveFormats = api;

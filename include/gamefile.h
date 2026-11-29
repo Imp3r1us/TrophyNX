@@ -15,7 +15,7 @@ struct GameFile {
     std::function<void()> close;   // releases the file and its file system (always set when open succeeded)
 };
 
-// Opens <rel> ("Data/resources.assets") in the game's romfs. false + why (every attempt and its result) when
+// Opens <rel> ("Data/resources.assets") in the game's romfs, or "exefs:main" in its ExeFS. false + why (every attempt and its result) when
 // the system refuses or the file isn't there.
 typedef std::function<bool(uint64_t titleId, const std::string& rel, GameFile& out, std::string& why)> GameFileOpener;
 
