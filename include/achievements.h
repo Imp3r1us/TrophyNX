@@ -115,6 +115,7 @@ struct Game {
     std::map<std::string, SlotLayout> slots;   // binary_le: save file -> its slot layout ("slots")
     std::string xorKey;                 // tree readers: repeating-key XOR undone before parsing ("xor_key")
     std::string keyFile;                // encrypted saves: password file in <data folder>/keys ("key_file")
+    bool bigEndian = false;             // binary_le: integers are big-endian ("endian": "big")
     std::string sdSaveDir;              // save kept in a folder of the SD card instead of the console's save data ("sd_save_dir")
     std::vector<Achievement> achs;
     SaveStatus saveStatus = SaveStatus::None;

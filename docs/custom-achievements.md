@@ -186,6 +186,11 @@ Every reader works the same way. For the live module to follow the port (popups 
 an NSP forwarder and use the forwarder's title ID (`05...`) as `title_id`; a port started from hbmenu or by title takeover
 is not recognised.
 
+### Big-endian saves (Xbox 360 recompilations)
+
+Xbox 360 games store numbers big-endian. For a `binary_le` list add `"endian": "big"` at the top level: every
+offset value (and the `slots` check) is then read big-endian. Offsets, sizes and masks work as usual.
+
 ### Point at a value (paths)
 
 The save is read as a tree; a path walks it with `/`:

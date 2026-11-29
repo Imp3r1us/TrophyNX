@@ -299,6 +299,7 @@ static bool gameDefFromJson(cJSON* root, GameDef& d, std::string& err) {
     d.xorKey = jstr(root, "xor_key");
     d.keyFile = jstr(root, "key_file");
     d.sdSaveDir = jstr(root, "sd_save_dir");
+    d.bigEndian = jstr(root, "endian") == "big";
     d.fileSize = (uint64_t)jnum(root, "file_size", 0);
     d.closeScan = jbool(root, "close_scan", true);
     d.liveSave = jbool(root, "live_save", d.closeScan);   // same reasons to be off: wrong offsets...
@@ -370,6 +371,7 @@ void applyGameDef(Game& g, const GameDef& d) {
     g.xorKey = d.xorKey;
     g.keyFile = d.keyFile;
     g.sdSaveDir = d.sdSaveDir;
+    g.bigEndian = d.bigEndian;
     g.saveFiles = d.saveFiles;
     g.slots = d.slots;
     g.achs = d.achs;
@@ -495,7 +497,7 @@ static void evaluateBinary(Game& g, SaveSource& src) {
                 uint8_t b[4] = {0, 0, 0, 0};
                 if (!readSlot(L.checkOffset, b, L.checkSize)) continue;
                 uint32_t v = 0;
-                for (int k = 0; k < L.checkSize; k++) v |= (uint32_t)b[k] << (8 * k);
+                for (int k = 0; k < L.checkSize; k++) v |= (uint32_t)b[k] << (8 * (g.bigEndian ? L.checkSize - 1 - k : k));
                 if (v < L.checkMin || (L.checkMax > 0 && v > L.checkMax)) continue;
             }
             usable.push_back(BinFile{f + " slot " + std::to_string(i), f, start, len, bi});
@@ -533,7 +535,7 @@ static void evaluateBinary(Game& g, SaveSource& src) {
             if (mem) memcpy(b, mem + off, size);
             else if (!src.readAt(bf.file, bf.base + off, b, size)) return false;
             v = 0;
-            for (int i = 0; i < size; i++) v |= (uint32_t)b[i] << (8 * i);
+            for (int i = 0; i < size; i++) v |= (uint32_t)b[i] << (8 * (g.bigEndian ? size - 1 - i : i));
             return true;
         };
         for (size_t ai = 0; ai < g.achs.size(); ai++) {

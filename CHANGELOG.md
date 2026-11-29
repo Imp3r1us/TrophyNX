@@ -16,13 +16,14 @@ Games that keep their save on the SD card (unofficial ports, recompilations) can
 
 ### New
 - A game list can name `"sd_save_dir"`, a folder of the SD card (for example `sdmc:/switch/mygame`), instead of the console's save data. The app reads the save files there, with any reader.
+- `binary_le` lists can set `"endian": "big"` to read Xbox 360 / PowerPC saves (big-endian numbers), for recompilations such as Need for Speed: Most Wanted.
 - Ports launched through an NSP forwarder (title ID starting with `05`) are now followed by the live module when their list has `sd_save_dir`: popups while you play and a scan when you close the game.
 
 ### Live module
 - 0.18.0: reads SD-card saves (checked every few seconds, only when a file changed). Homebrew without such a list stays ignored.
 
 ### Known issues
-- Ports started directly from hbmenu (no forwarder) are not listed yet. Big-endian saves (Xbox 360 recompilations) are not supported yet.
+- Ports started directly from hbmenu (no forwarder) are not listed yet.
 
 ## 0.21.0 (2026-11-28)
 
