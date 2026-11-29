@@ -877,6 +877,7 @@ function parseXml(buf) {
     return cp ? String.fromCodePoint(cp) : '';
   });
   const value = (s) => {
+    if (s === 'true' || s === 'false') return s === 'true';
     if (s.length && s.length < 24) {
       const c = s[0];
       const numeric = (/[0-9]/.test(c) || ((c === '-' || c === '.') && s.length > 1)) && !(c === '0' && s.length > 1 && /[0-9]/.test(s[1]));
@@ -922,7 +923,7 @@ function parseXml(buf) {
         ws();
         if (t[p] !== '>') err('XML: > expected');
         p++; depth--;
-        if (/[^ \t\r\n]/.test(text)) obj._text = text;
+        if (/[^ \t\r\n]/.test(text)) obj._text = value(text);   // same typing as an attribute (text was already unescaped as it was read)
         for (const [k, v] of kids) obj[k] = v;
         return [tag, obj];
       }

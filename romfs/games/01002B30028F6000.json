@@ -1,0 +1,378 @@
+{
+ "title_id": "01002B30028F6000",
+ "name": "Celeste",
+ "reader": "xml",
+ "save_files": [
+  "0.celeste",
+  "?.celeste"
+ ],
+ "_note": "From the public NX_Saves save archive (one mid-run save, already far into the game). 0.celeste / 1.celeste... are per-slot plain XML (reader \"xml\"): SaveData/Areas[0]/AreaStats (one per area; ID 0 = Prologue, 1-9 = Chapters 1-9, the Farewell DLC chapter is 9) each with a single Modes[0] holding AreaModeStats[0..2] (A-Side, B-Side, C-Side): Completed, HeartGem (Cassette is on AreaStats itself). TotalStrawberries is the save's running total. CSIDES assumes C-Sides exist for chapters 1-7 only (not Core/Farewell); check once a save with every C-Side done is available. Not read: ONEUP (no matching field found), PICO8 and WOW (the moon berry's flag name in SaveData/Flags was not confirmed on a save that has it).",
+ "achievements": [
+  {
+   "id": "ch1",
+   "name": "Forsaken",
+   "desc": "Complete Chapter 1",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "SaveData/Areas[0]/AreaStats[ID=1]/Modes[0]/AreaModeStats[0]/Completed",
+    "target": 1
+   },
+   "steam": "Forsaken"
+  },
+  {
+   "id": "ch2",
+   "name": "Archaeology",
+   "desc": "Complete Chapter 2",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "SaveData/Areas[0]/AreaStats[ID=2]/Modes[0]/AreaModeStats[0]/Completed",
+    "target": 1
+   },
+   "steam": "Archaeology"
+  },
+  {
+   "id": "ch3",
+   "name": "Checking Out",
+   "desc": "Complete Chapter 3",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "SaveData/Areas[0]/AreaStats[ID=3]/Modes[0]/AreaModeStats[0]/Completed",
+    "target": 1
+   },
+   "steam": "Checking Out"
+  },
+  {
+   "id": "ch4",
+   "name": "Breathe",
+   "desc": "Complete Chapter 4",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "SaveData/Areas[0]/AreaStats[ID=4]/Modes[0]/AreaModeStats[0]/Completed",
+    "target": 1
+   },
+   "steam": "Breathe"
+  },
+  {
+   "id": "ch5",
+   "name": "In the Mirror",
+   "desc": "Complete Chapter 5",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "SaveData/Areas[0]/AreaStats[ID=5]/Modes[0]/AreaModeStats[0]/Completed",
+    "target": 1
+   },
+   "steam": "In the Mirror"
+  },
+  {
+   "id": "ch6",
+   "name": "Reflection",
+   "desc": "Complete Chapter 6",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "SaveData/Areas[0]/AreaStats[ID=6]/Modes[0]/AreaModeStats[0]/Completed",
+    "target": 1
+   },
+   "steam": "Reflection"
+  },
+  {
+   "id": "ch7",
+   "name": "Celeste",
+   "desc": "Climb Celeste Mountain",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "SaveData/Areas[0]/AreaStats[ID=7]/Modes[0]/AreaModeStats[0]/Completed",
+    "target": 1
+   },
+   "steam": "Celeste"
+  },
+  {
+   "id": "bside1",
+   "name": "Sever the Skyline",
+   "desc": "Complete Chapter 1 B-Side",
+   "points": 15,
+   "rule": {
+    "type": "flag",
+    "path": "SaveData/Areas[0]/AreaStats[ID=1]/Modes[0]/AreaModeStats[1]/Completed",
+    "target": 1
+   },
+   "steam": "Sever the Skyline"
+  },
+  {
+   "id": "bside2",
+   "name": "Black Moonrise",
+   "desc": "Complete Chapter 2 B-Side",
+   "points": 15,
+   "rule": {
+    "type": "flag",
+    "path": "SaveData/Areas[0]/AreaStats[ID=2]/Modes[0]/AreaModeStats[1]/Completed",
+    "target": 1
+   },
+   "steam": "Black Moonrise"
+  },
+  {
+   "id": "bside3",
+   "name": "Good Karma",
+   "desc": "Complete Chapter 3 B-Side",
+   "points": 15,
+   "rule": {
+    "type": "flag",
+    "path": "SaveData/Areas[0]/AreaStats[ID=3]/Modes[0]/AreaModeStats[1]/Completed",
+    "target": 1
+   },
+   "steam": "Good Karma"
+  },
+  {
+   "id": "bside4",
+   "name": "Golden Feather",
+   "desc": "Complete Chapter 4 B-Side",
+   "points": 15,
+   "rule": {
+    "type": "flag",
+    "path": "SaveData/Areas[0]/AreaStats[ID=4]/Modes[0]/AreaModeStats[1]/Completed",
+    "target": 1
+   },
+   "steam": "Golden Feather"
+  },
+  {
+   "id": "bside5",
+   "name": "Mirror Magic",
+   "desc": "Complete Chapter 5 B-Side",
+   "points": 15,
+   "rule": {
+    "type": "flag",
+    "path": "SaveData/Areas[0]/AreaStats[ID=5]/Modes[0]/AreaModeStats[1]/Completed",
+    "target": 1
+   },
+   "steam": "Mirror Magic"
+  },
+  {
+   "id": "bside6",
+   "name": "Center of the Earth",
+   "desc": "Complete Chapter 6 B-Side",
+   "points": 15,
+   "rule": {
+    "type": "flag",
+    "path": "SaveData/Areas[0]/AreaStats[ID=6]/Modes[0]/AreaModeStats[1]/Completed",
+    "target": 1
+   },
+   "steam": "Center of the Earth"
+  },
+  {
+   "id": "bside7",
+   "name": "No More Running",
+   "desc": "Complete Chapter 7 B-Side",
+   "points": 15,
+   "rule": {
+    "type": "flag",
+    "path": "SaveData/Areas[0]/AreaStats[ID=7]/Modes[0]/AreaModeStats[1]/Completed",
+    "target": 1
+   },
+   "steam": "No More Running"
+  },
+  {
+   "id": "bside8",
+   "name": "Say Goodbye",
+   "desc": "Complete Chapter 8 B-Side",
+   "points": 15,
+   "rule": {
+    "type": "flag",
+    "path": "SaveData/Areas[0]/AreaStats[ID=8]/Modes[0]/AreaModeStats[1]/Completed",
+    "target": 1
+   },
+   "steam": "Say Goodbye"
+  },
+  {
+   "id": "heart1",
+   "name": "Pointless Machines",
+   "desc": "Collect the Crystal Heart in Chapter 1",
+   "points": 10,
+   "rule": {
+    "type": "count",
+    "path": "SaveData/Areas[0]/AreaStats[ID=1]/Modes[0]/AreaModeStats[*]/HeartGem",
+    "target": 1,
+    "show_progress": false
+   },
+   "steam": "Pointless Machines"
+  },
+  {
+   "id": "heart2",
+   "name": "Resurrections",
+   "desc": "Collect the Crystal Heart in Chapter 2",
+   "points": 10,
+   "rule": {
+    "type": "count",
+    "path": "SaveData/Areas[0]/AreaStats[ID=2]/Modes[0]/AreaModeStats[*]/HeartGem",
+    "target": 1,
+    "show_progress": false
+   },
+   "steam": "Resurrections"
+  },
+  {
+   "id": "heart3",
+   "name": "Scattered and Lost",
+   "desc": "Collect the Crystal Heart in Chapter 3",
+   "points": 10,
+   "rule": {
+    "type": "count",
+    "path": "SaveData/Areas[0]/AreaStats[ID=3]/Modes[0]/AreaModeStats[*]/HeartGem",
+    "target": 1,
+    "show_progress": false
+   },
+   "steam": "Scattered and Lost"
+  },
+  {
+   "id": "heart4",
+   "name": "Eye of the Storm",
+   "desc": "Collect the Crystal Heart in Chapter 4",
+   "points": 10,
+   "rule": {
+    "type": "count",
+    "path": "SaveData/Areas[0]/AreaStats[ID=4]/Modes[0]/AreaModeStats[*]/HeartGem",
+    "target": 1,
+    "show_progress": false
+   },
+   "steam": "Eye of the Storm"
+  },
+  {
+   "id": "heart5",
+   "name": "Quiet and Falling",
+   "desc": "Collect the Crystal Heart in Chapter 5",
+   "points": 10,
+   "rule": {
+    "type": "count",
+    "path": "SaveData/Areas[0]/AreaStats[ID=5]/Modes[0]/AreaModeStats[*]/HeartGem",
+    "target": 1,
+    "show_progress": false
+   },
+   "steam": "Quiet and Falling"
+  },
+  {
+   "id": "heart6",
+   "name": "Heavy and Frail",
+   "desc": "Collect the Crystal Heart in Chapter 6",
+   "points": 10,
+   "rule": {
+    "type": "count",
+    "path": "SaveData/Areas[0]/AreaStats[ID=6]/Modes[0]/AreaModeStats[*]/HeartGem",
+    "target": 1,
+    "show_progress": false
+   },
+   "steam": "Heavy and Frail"
+  },
+  {
+   "id": "heart7",
+   "name": "Pink Sunrise",
+   "desc": "Collect the Crystal Heart in Chapter 7",
+   "points": 10,
+   "rule": {
+    "type": "count",
+    "path": "SaveData/Areas[0]/AreaStats[ID=7]/Modes[0]/AreaModeStats[*]/HeartGem",
+    "target": 1,
+    "show_progress": false
+   },
+   "steam": "Pink Sunrise"
+  },
+  {
+   "id": "heart8",
+   "name": "Heart of the Mountain",
+   "desc": "Collect the Crystal Heart in Chapter 8",
+   "points": 10,
+   "rule": {
+    "type": "count",
+    "path": "SaveData/Areas[0]/AreaStats[ID=8]/Modes[0]/AreaModeStats[*]/HeartGem",
+    "target": 1,
+    "show_progress": false
+   },
+   "steam": "Heart of the Mountain"
+  },
+  {
+   "id": "strb_30",
+   "name": "Strawberry Badge",
+   "desc": "Collect 30 Strawberries",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "SaveData/TotalStrawberries[0]/_text",
+    "target": 30
+   },
+   "steam": "Strawberry Badge"
+  },
+  {
+   "id": "strb_80",
+   "name": "Strawberry Medal",
+   "desc": "Collect 80 Strawberries",
+   "points": 15,
+   "rule": {
+    "type": "flag",
+    "path": "SaveData/TotalStrawberries[0]/_text",
+    "target": 80
+   },
+   "steam": "Strawberry Medal"
+  },
+  {
+   "id": "strb_175",
+   "name": "Impress Your Friends",
+   "desc": "Collect 175 Strawberries",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "SaveData/TotalStrawberries[0]/_text",
+    "target": 175
+   },
+   "steam": "Impress Your Friends"
+  },
+  {
+   "id": "cassette",
+   "name": "Gateway",
+   "desc": "Collect a Cassette",
+   "points": 10,
+   "rule": {
+    "type": "count",
+    "path": "SaveData/Areas[0]/AreaStats[*]/Cassette",
+    "target": 1,
+    "show_progress": false
+   },
+   "steam": "Gateway"
+  },
+  {
+   "id": "csides",
+   "name": "Thanks For Playing",
+   "desc": "Complete all C-Sides",
+   "points": 30,
+   "rule": {
+    "type": "count",
+    "paths": [
+     "SaveData/Areas[0]/AreaStats[ID=1]/Modes[0]/AreaModeStats[2]/Completed",
+     "SaveData/Areas[0]/AreaStats[ID=2]/Modes[0]/AreaModeStats[2]/Completed",
+     "SaveData/Areas[0]/AreaStats[ID=3]/Modes[0]/AreaModeStats[2]/Completed",
+     "SaveData/Areas[0]/AreaStats[ID=4]/Modes[0]/AreaModeStats[2]/Completed",
+     "SaveData/Areas[0]/AreaStats[ID=5]/Modes[0]/AreaModeStats[2]/Completed",
+     "SaveData/Areas[0]/AreaStats[ID=6]/Modes[0]/AreaModeStats[2]/Completed",
+     "SaveData/Areas[0]/AreaStats[ID=7]/Modes[0]/AreaModeStats[2]/Completed"
+    ],
+    "target": 7,
+    "show_progress": false
+   },
+   "steam": "Thanks For Playing"
+  },
+  {
+   "id": "farewell",
+   "name": "Farewell",
+   "desc": "Complete Chapter 9",
+   "points": 30,
+   "rule": {
+    "type": "flag",
+    "path": "SaveData/Areas[0]/AreaStats[ID=9]/Modes[0]/AreaModeStats[0]/Completed",
+    "target": 1
+   },
+   "steam": "Farewell"
+  }
+ ]
+}

@@ -64,7 +64,8 @@ bool isLuaTable(const uint8_t* data, size_t size);
 cJSON* luaToJson(const uint8_t* data, size_t size, std::string& error, SaveFormatInfo* info = nullptr);
 
 // XML saves (Ittle Dew 2 and many XNA / Unity games). Tree: the root element's name is the only top-level key; an element becomes an
-// object whose fields are its attributes (a whole-string number becomes a number), its text (field "_text", when not blank) and,
+// object whose fields are its attributes (a whole-string "true"/"false" becomes a boolean, a whole-string number becomes a
+// number; "_text" gets the same typing), its text (field "_text", when not blank) and,
 // for every child tag, a LIST of those children (always a list, even for one child), so `Progress/p[k=ClearedFireTemple]/v` works.
 bool isXmlDoc(const uint8_t* data, size_t size);
 cJSON* xmlToJson(const uint8_t* data, size_t size, std::string& error, SaveFormatInfo* info = nullptr);
