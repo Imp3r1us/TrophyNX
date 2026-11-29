@@ -14,3 +14,20 @@ Found by reading the game's code (`exefs/main`, version 1.0.0), not by guessing.
   0x14AC, then **per-character records of stride 0x1644 (5700 bytes) from 0x1CB4**, about 5.4 KB of data each. The two saves
   differ in about 6,500 bytes, mostly in those records. **Which offsets mean which achievement is not mapped yet** (needs saves
   with known states: win counts, story chapters, costumes...).
+
+## Mapping attempt (no achievements written, on purpose)
+
+The Steam list has 46 achievements: story-panel clears per part (All-Star Battle mode), purchasing 500 gallery items,
+10 wins in a row in Endless Battle, and a 100 % one. The Switch build has no achievement code to read (no Steam, no trophy
+strings in `main`), so the meaning of the save fields cannot be read from the game. A diff of two real saves (a partly
+played one and a 100 % one, decrypted) shows:
+
+- Outside the big record table only two spots differ: `0x830..0x838` (three words; 0,2,2 -> 1,1,1, probably per-part status
+  flags, 0/1/2 states) and `0x14F0..0x14FC` (four words 10,10,10,10 -> 0,0,0,0).
+- The rest sits in the record table from `0x1CB4` (0x1644 bytes per record fits the first records, but the table is not
+  uniform: 396 slots plus a 708-byte remainder), where the first word of record 0 is 13,600 -> 1,000,000 (a currency counter
+  capped at one million). The last 4 bytes of the file (0x2290A4) change as well: the checksum.
+- Writing rules from this would risk false unlocks (a rule that is wrong for one real save unlocks for everyone), so none
+  were written. What is needed: saves taken at **known states**, ideally one change at a time: a fresh save, then the same
+  save after (1) clearing one story panel of one part, (2) buying one gallery item, (3) winning one Endless Battle match.
+  Diffing consecutive saves pins down the exact bytes.
