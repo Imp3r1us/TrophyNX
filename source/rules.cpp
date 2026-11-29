@@ -668,6 +668,7 @@ static std::string describeDoc(const GvasDoc& d) {
 static std::string describeDoc(const NrbfDoc& d) { return "NRBF, " + d.info.summary; }
 static std::string describeDoc(const SgbDoc& d) { return d.info.summary; }
 static std::string describeDoc(const DeltaruneDoc& d) { return d.info.summary; }
+static std::string describeDoc(const DrifterDoc& d) { return d.info.summary; }
 static std::string describeDoc(const TheatrhythmDoc& d) { return d.info.summary; }
 static std::string describeDoc(const RpgMakerDoc& d) { return d.info.summary; }
 static std::string describeDoc(const GameMakerDoc& d) { return d.info.summary; }
@@ -680,6 +681,7 @@ static size_t memoryFactor(const JsonDoc*) { return 12; }
 static size_t memoryFactor(const GvasDoc*) { return 16; }
 static size_t memoryFactor(const NrbfDoc*) { return 16; }
 static size_t memoryFactor(const SgbDoc*) { return 160; }   // LZ4 (x4..x40) then a Lua state tree
+static size_t memoryFactor(const DrifterDoc*) { return 40; }   // gzip (~x4) of .NET streams, only the Global object is kept
 static size_t memoryFactor(const DeltaruneDoc*) { return 3; }   // parsed JSON text (~1x) + a small tree (flags kept sparse)
 static size_t memoryFactor(const RpgMakerDoc*) { return 48; }   // LZString / zlib (x3..x10) then a JSON tree
 static size_t memoryFactor(const GameMakerDoc*) { return 16; }
@@ -1086,6 +1088,7 @@ static void evaluateSaveFrom(Game& g, SaveSource& src) {
     else if (g.reader == "nrbf") evaluateTree<NrbfDoc>(g, src);
     else if (g.reader == "sgb") evaluateTree<SgbDoc>(g, src);
     else if (g.reader == "deltarune") evaluateTree<DeltaruneDoc>(g, src);
+    else if (g.reader == "drifter") evaluateTree<DrifterDoc>(g, src);
     else if (g.reader == "theatrhythm") evaluateTree<TheatrhythmDoc>(g, src);
     else if (g.reader == "es3") evaluateTree<Es3Doc>(g, src);
     else if (g.reader == "rpgmaker") evaluateTree<RpgMakerDoc>(g, src);

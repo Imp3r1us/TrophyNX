@@ -721,6 +721,51 @@ function parseSgb(buf) {
   return { sgb: true, tree, meta: { version, runs, location, luaBytes: raw.length } };
 }
 
+// ================================================================== The Drifter (Save<n>.sav)
+// Same tree as drifterToJson in source/save_formats.cpp (see include/save_formats.h): a few .NET streams (slot,
+// name, time, thumbnail), then a gzip block holding the game state: String key stream + byte[] stream + object stream
+// for each object. Only the "Global" object is kept.
+const NRBF_HEADER = Uint8Array.from([0, 1, 0, 0, 0, 0xFF, 0xFF, 0xFF, 0xFF, 1, 0, 0, 0, 0, 0, 0, 0]);
+function drifterGzipAt(buf) {
+  for (let i = 1; i + 4 <= buf.length; i++) if (buf[i] === 0x0B && buf[i + 1] === 0x1F && buf[i + 2] === 0x8B && buf[i + 3] === 8) return i + 1;
+  return 0;
+}
+function isDrifter(buf) {
+  if (buf.length <= 64) return false;
+  for (let i = 0; i < 17; i++) if (buf[i] !== NRBF_HEADER[i]) return false;
+  return drifterGzipAt(buf) !== 0;
+}
+function drifterStreams(buf) {
+  const out = [];
+  for (let i = 0; i + 17 <= buf.length; i++) {
+    if (buf[i] !== 0) continue;
+    let ok = true;
+    for (let j = 1; j < 17; j++) if (buf[i + j] !== NRBF_HEADER[j]) { ok = false; break; }
+    if (ok) out.push(i);
+  }
+  return out;
+}
+function parseDrifter(buf) {
+  if (!isDrifter(buf)) throw new Error('not a The Drifter save (Save<n>.sav)');
+  const at = drifterGzipAt(buf);
+  if (buf[at + 3] !== 0) throw new Error('unexpected gzip header flags');
+  const raw = inflateRawSync(buf.subarray(at + 10), 32 << 20);
+  const starts = drifterStreams(raw);
+  let global = null;
+  for (let k = 0; k + 2 < starts.length && !global; k++) {
+    const e = starts[k + 1];
+    if (e - starts[k] > 256) continue;   // a key is a short String stream
+    let key = null;
+    try { key = parseNrbf(raw.subarray(starts[k], e)).tree; } catch (err) { continue; }
+    if (!key || key.value !== 'Global') continue;
+    const oe = k + 3 < starts.length ? starts[k + 3] : raw.length;
+    global = parseNrbf(raw.subarray(starts[k + 2], oe)).tree;
+  }
+  if (!global) throw new Error('no Global object in the save');
+  const tree = { Global: global };
+  return { drifter: true, tree, meta: { chapter: typeof global.m_chapter === 'number' ? global.m_chapter : null } };
+}
+
 // ================================================================== DELTARUNE (deltarune.sav)
 // Same tree as deltaruneToJson in source/save_formats.cpp (see include/save_formats.h): a JSON object
 // {file name: file text}; "filechN_S" texts are the lines of scr_saveprocess (console branch), arrays as
@@ -1524,7 +1569,7 @@ function es3FindPassword(asset, save) {
   return null;
 }
 
-const api = { decryptEs3, parseEs3, es3FindPassword, Reader, parseRpgMaker, isRpgMaker, parseGameMaker, isGameMaker, lzStringDecompressB64, parseGvas, isGvas, parseNrbf, isNrbf, parseOdin, isOdin, parseSgb, isSgb, parseDeltarune, isDeltarune, lz4Block, KNOWN_XOR_KEYS, xorBytes, looksXorText, guessXorKey, unwrapXor,
+const api = { decryptEs3, parseEs3, es3FindPassword, Reader, parseRpgMaker, isRpgMaker, parseGameMaker, isGameMaker, lzStringDecompressB64, parseGvas, isGvas, parseNrbf, isNrbf, parseOdin, isOdin, parseSgb, isSgb, parseDeltarune, isDeltarune, parseDrifter, isDrifter, lz4Block, KNOWN_XOR_KEYS, xorBytes, looksXorText, guessXorKey, unwrapXor,
   parseMsgpack, inflateRawSync, sha1, pbkdf2Sha1, aes128CbcDecrypt, setPassword, isTheatrhythm, parseTheatrhythm, decryptTheatrhythm, theatrhythmFindPassword, TH_FILES };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else root.SaveFormats = api;

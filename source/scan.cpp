@@ -37,6 +37,11 @@ std::string scanFormat(const std::vector<uint8_t>& data, double* entropyOut) {
             }
         }
     }
+    if (isDrifter(data.data(), data.size())) {   // The Drifter Save<n>.sav (gzip of .NET streams), before the plain .NET reader
+        std::string err;
+        cJSON* t = drifterToJson(data.data(), data.size(), err);
+        if (t) { cJSON_Delete(t); return "drifter"; }
+    }
     if (isDeltarune(data.data(), data.size())) {   // DELTARUNE deltarune.sav (JSON of GameMaker text files)
         std::string err;
         cJSON* t = deltaruneToJson(data.data(), data.size(), err);
@@ -99,7 +104,7 @@ std::string scanVerdict(const std::vector<std::string>& formats, bool hasReader)
     if (formats.empty()) return "no-save";
     bool tree = false, text = false, binary = false;
     for (const std::string& f : formats) {
-        if (f == "json" || f == "json-xor" || f == "byml" || f == "gvas" || f == "nrbf" || f == "sgb" || f == "deltarune" ||
+        if (f == "json" || f == "json-xor" || f == "byml" || f == "gvas" || f == "nrbf" || f == "sgb" || f == "deltarune" || f == "drifter" ||
             f == "rpgmaker" || f == "gamemaker") tree = true;
         else if (f == "xml" || f == "text") text = true;
         else if (f == "binary") binary = true;
@@ -183,7 +188,7 @@ bool runCompatibilityScan(Library& lib, plat::ProgressFn progress, void* ctx, Sc
                 firstFile = false;
                 fputs("{\"path\":", f); jstr(f, e.first);
                 fprintf(f, ",\"size\":%llu,\"format\":\"%s\",\"entropy\":%.2f", (unsigned long long)e.second, fmt.c_str(), ent);
-                bool readable = fmt == "json" || fmt == "json-xor" || fmt == "byml" || fmt == "gvas" || fmt == "nrbf" || fmt == "sgb" || fmt == "deltarune" || fmt == "rpgmaker" || fmt == "gamemaker" || fmt == "xml" || fmt == "text";
+                bool readable = fmt == "json" || fmt == "json-xor" || fmt == "byml" || fmt == "gvas" || fmt == "nrbf" || fmt == "sgb" || fmt == "deltarune" || fmt == "drifter" || fmt == "rpgmaker" || fmt == "gamemaker" || fmt == "xml" || fmt == "text";
                 if (loaded && readable && data.size() <= MAX_FILE_COPY && out.bytesCopied + data.size() <= MAX_TOTAL_COPY) {
                     fputs(",\"data_b64\":\"", f); b64(f, data); fputc('"', f);
                     out.bytesCopied += data.size();

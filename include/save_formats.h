@@ -4,6 +4,7 @@
 //   "gvas" reader: Unreal Engine 4 / 5 SaveGame files (5.4+ complete type names too) (.sav starting with "GVAS")
 //   "nrbf" reader: .NET BinaryFormatter streams (Unity games)
 //   "sgb" reader: Supergiant Games saves (Hades: "SGB1" header + LZ4 block + luabins Lua state)
+//   "drifter" reader: The Drifter Save<n>.sav (gzip of .NET streams; see drifterToJson below)
 //   "deltarune" reader: DELTARUNE deltarune.sav (JSON of GameMaker text files; see deltaruneToJson below)
 //   "theatrhythm" reader: THEATRHYTHM FINAL BAR LINE (AES + raw DEFLATE + MessagePack; see theatrhythmToJson below)
 // Mapping, in short: properties / class members -> object keys; arrays, sets, List<T>, HashSet<T> -> lists;
@@ -51,6 +52,14 @@ cJSON* sgbToJson(const uint8_t* data, size_t size, std::string& error, SaveForma
 typedef std::function<bool(uint64_t offset, void* buf, size_t len)> ReadAtFn;
 cJSON* sgbToJsonStream(const ReadAtFn& read, uint64_t size, const std::vector<std::string>& keepPaths, size_t memoryBudget,
                        std::string& error, SaveFormatInfo* info = nullptr);
+// The Drifter (Powerhoof) "Save<n>.sav": a few .NET BinaryFormatter streams (slot number, name, time, thumbnail PNG),
+// then a gzip block (after the byte 0x0B that ends the last stream) holding the game state: for each object a
+// String key stream followed by a byte[] whose bytes are one more BinaryFormatter stream (the object). Tree:
+//   Global/...   the "Global" object (m_chapter, m_deathCount, story flags, m_achTea*, m_diedInCrypt, ...)
+//   (the other ~95 objects - characters, rooms, GUI, inventory - are not kept: they are ~1 MB of tree)
+bool isDrifter(const uint8_t* data, size_t size);
+cJSON* drifterToJson(const uint8_t* data, size_t size, std::string& error, SaveFormatInfo* info = nullptr);
+
 // DELTARUNE (Switch) "deltarune.sav": a JSON object {file name: file text} written by GameMaker. Tree:
 //   files[*]: one object per "filechN_S" text (chapter N, slot S; S >= 3 = the completion save of slot S - 3):
 //     name, chapter, slot, completion (0/1), route (chapter 5 "_b" files), truename, char[3], gold, xp, lv, darkzone,
@@ -141,6 +150,12 @@ class SgbDoc : public JsonDoc {
 public:
     bool parse(std::vector<uint8_t>&& data);
     bool parseStream(const ReadAtFn& read, uint64_t size, const std::vector<std::string>& keepPaths, size_t memoryBudget);
+    SaveFormatInfo info;
+};
+
+class DrifterDoc : public JsonDoc {
+public:
+    bool parse(std::vector<uint8_t>&& data);
     SaveFormatInfo info;
 };
 
