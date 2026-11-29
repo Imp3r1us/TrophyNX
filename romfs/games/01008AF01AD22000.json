@@ -5,7 +5,7 @@
  "save_files": [
   "game"
  ],
- "_note": "From issue #63 (one early save). \"game\" is JSON: missions by id with their tasks (completed), sandDollars, cvBools/cvInts story flags. Only the Steam achievements that match a whole mission are used; the other mission ids are not in this save yet.",
+ "_note": "From issues #63 (an early save, then a save well advanced). \"game\" is JSON: missions by id with their tasks (completed), sandDollars, cvBools/cvInts story flags, and \"feats\" (the list of the game's own feats earned). The Steam achievements that match a whole mission, a mission's last tier or a clearly named feat are used. Still missing (not identifiable in the saves yet): Double Jelly, Squirrel Appreciation Day, Employee of the Day, Chum Is Fum!, Moving Target, Water Blaster Master, 30 Second Knockdown!, Rainbow, Like the Pioneers Used To, Hall Monitor and 8 more Steam ones whose names are not known. The Rage Room and Krabby Cook-Off tiers are guessed from the task names (_Task_03 = gold, _1000 = top tier).",
  "achievements": [
   {
    "id": "t_launch",
@@ -105,6 +105,170 @@
     "path": "sandDollars",
     "target": 2000
    }
+  },
+  {
+   "id": "back_to_sleep",
+   "name": "Back to Sleep",
+   "desc": "Go back to sleep",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "feats[=ConchStreet_BackToSleep]"
+   },
+   "steam": "Back to Sleep"
+  },
+  {
+   "id": "cleaning_police",
+   "name": "Cleaning Police",
+   "desc": "Wash a police car at the Police Station",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "feats[=Downtown_CleaningPolice]"
+   },
+   "steam": "Cleaning Police"
+  },
+  {
+   "id": "unscheduled_destruction",
+   "name": "Unscheduled Destruction",
+   "desc": "Create a shortcut in the Boating School Race",
+   "points": 15,
+   "rule": {
+    "type": "flag",
+    "path": "feats[=BoatingSchool_UnscheduledDestruction]"
+   },
+   "steam": "Unscheduled Destruction"
+  },
+  {
+   "id": "sunday_x3",
+   "name": "Sunday, Sunday, Sunday",
+   "desc": "Bring a boatmobile to the Rage Room",
+   "points": 15,
+   "rule": {
+    "type": "flag",
+    "path": "feats[=DemolitionDerby_BringCar]"
+   },
+   "steam": "Sunday, Sunday, Sunday"
+  },
+  {
+   "id": "oh_no_my_hat",
+   "name": "Oh No, My Hat!",
+   "desc": "Take King Jellyfish's crown",
+   "points": 15,
+   "rule": {
+    "type": "flag",
+    "path": "feats[=JellyfishFields_StealKingJellysCrown]"
+   },
+   "steam": "Oh No, My Hat!"
+  },
+  {
+   "id": "sunbathing_sweep",
+   "name": "Sunbathing Sweep",
+   "desc": "Clear all of the Sunbathing spots for Squidward",
+   "points": 20,
+   "rule": {
+    "type": "count",
+    "paths": [
+     "missions[id=SunbathingSweep_A]/tasks[id=SunbathingSweep_A]/completed",
+     "missions[id=SunbathingSweep_B]/tasks[id=SunbathingSweep_B]/completed",
+     "missions[id=SunbathingSweep_C]/tasks[id=SunbathingSweep_C]/completed",
+     "missions[id=SunbathingSweep_D]/tasks[id=SunbathingSweep_D]/completed"
+    ],
+    "target": 4
+   },
+   "steam": "Sunbathing Sweep"
+  },
+  {
+   "id": "royal_roundup",
+   "name": "Royal Roundup",
+   "desc": "Return all of the Royal Babies to King Jellyfish",
+   "points": 20,
+   "rule": {
+    "type": "flag",
+    "path": "missions[id=Jellyfishing]/tasks[id=ReturnJellyToKingJelly_15]/completed"
+   },
+   "steam": "Royal Roundup"
+  },
+  {
+   "id": "glove_world_grab",
+   "name": "Glove World Grab",
+   "desc": "Return all of the Gloves to SpongeBob",
+   "points": 20,
+   "rule": {
+    "type": "flag",
+    "path": "missions[id=Gloveworld]/tasks[id=GlovesGiven_Tier3]/completed"
+   },
+   "steam": "Glove World Grab"
+  },
+  {
+   "id": "flyin_high",
+   "name": "Flyin' High Skydive",
+   "desc": "Earn Gold Medals in all Flyin' High Skydive Courses",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "paths": [
+     "missions[id=skydiving_parachute]/tasks[id=skydiving_parachute_03_gold]/completed",
+     "missions[id=skydiving_glider]/tasks[id=skydiving_glider_03_gold]/completed",
+     "missions[id=skydiving_parasol]/tasks[id=skydiving_parasol_03_gold]/completed"
+    ],
+    "target": 3
+   },
+   "steam": "Flyin' High Skydive"
+  },
+  {
+   "id": "boatmobile_safety",
+   "name": "Boatmobile Safety Courses",
+   "desc": "Earn 1st Place in all Boatmobile Safety Courses",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "paths": [
+     "missions[id=Racing_Downtown]/tasks[id=Dt_1stPlace]/completed",
+     "missions[id=Racing_JellyfishFields]/tasks[id=JF_1stPlace]/completed",
+     "missions[id=Racing_BoatingSchool]/tasks[id=Bs_1stPlace]/completed"
+    ],
+    "target": 3
+   },
+   "steam": "Boatmobile Safety Courses"
+  },
+  {
+   "id": "fry_cook_games",
+   "name": "The Fry Cook Games",
+   "desc": "Earn the Gold Medal in the Fry Cook Games",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "missions[id=fcg]/tasks[id=fcg_gold]/completed"
+   },
+   "steam": "The Fry Cook Games"
+  },
+  {
+   "id": "rage_room",
+   "name": "Rage Room",
+   "desc": "Earn the Gold Score in all Rage Room Courses",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "paths": [
+     "missions[id=RageRoom_Challenge_01]/tasks[id=RR_Challenge_01_Task_03]/completed",
+     "missions[id=RageRoom_Challenge_02]/tasks[id=RR_Challenge_02_Task_03]/completed",
+     "missions[id=RageRoom_Challenge_03]/tasks[id=RR_Challenge_03_Task_03]/completed"
+    ],
+    "target": 3
+   },
+   "steam": "Rage Room"
+  },
+  {
+   "id": "krabby_cook_off",
+   "name": "Krabby Cook-Off",
+   "desc": "Earn a high score in Krabby Cook-Off",
+   "points": 20,
+   "rule": {
+    "type": "flag",
+    "path": "missions[id=krustykrabcooking]/tasks[id=krustykrabcooking_1000]/completed"
+   },
+   "steam": "Krabby Cook-Off"
   }
  ]
 }
