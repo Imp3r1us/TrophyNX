@@ -662,7 +662,8 @@ function bymlRuleValue(rule, tree, eqStr) {
     found = (a.length ? 1 : 0) + (b.length ? 1 : 0);
     for (let i = 0; a.length && b.length && i < a.length && i < b.length; i++) {
       const x = leafNum(a[i]) - leafNum(b[i]);
-      if (rule.type === 'count') total += x !== 0 ? 1 : 0;
+      if ((rule.eachMin !== undefined && x < rule.eachMin) || (rule.eachBelow !== undefined && !(x < rule.eachBelow))) continue;
+      if (rule.type === 'count') total += (rule.eachMin !== undefined || rule.eachBelow !== undefined) ? 1 : (x !== 0 ? 1 : 0);
       else if (rule.type === 'sum') total += x;
       else if (!any || x > best) best = x;
       any = true;
@@ -678,7 +679,9 @@ function bymlRuleValue(rule, tree, eqStr) {
       if (eqStr !== undefined) {
         x = typeof v === 'string' ? (v === eqStr ? 1 : 0) : eqStr === 'true' ? (leafNum(v) === 1 ? 1 : 0) : eqStr === 'false' ? (leafNum(v) === 0 ? 1 : 0) : (leafNum(v) === +eqStr ? 1 : 0);
       } else x = leafNum(v);
-      if (rule.type === 'count') total += eqStr !== undefined ? x : (truthy(v) ? 1 : 0);
+      const filtered = rule.eachMin !== undefined || rule.eachBelow !== undefined;
+      if ((rule.eachMin !== undefined && x < rule.eachMin) || (rule.eachBelow !== undefined && !(x < rule.eachBelow))) continue;
+      if (rule.type === 'count') total += filtered ? 1 : (eqStr !== undefined ? x : (truthy(v) ? 1 : 0));
       else if (rule.type === 'sum') total += x;
       else if (!any || x > best) best = x;
       any = true;
@@ -1097,7 +1100,7 @@ function evaluate(def, files, opts = {}) {
       if (!SAVE_TYPES.includes(t)) { res.push({ id: a.id, skip: true }); continue; }
       if (!docs.length) { res.push({ id: a.id, value: 0, met: false, note: T('no readable ', 'aucun fichier ') + treeFormat(reader).label + T(' file', ' lisible') }); continue; }
       const r = a.rule;
-      const rule = { type: t, diff: r.diff === true, paths: [].concat(r.path ? [r.path] : [], Array.isArray(r.paths) ? r.paths : []) };
+      const rule = { type: t, diff: r.diff === true, eachMin: typeof r.each_min === 'number' ? r.each_min : undefined, eachBelow: typeof r.each_below === 'number' ? r.each_below : undefined, paths: [].concat(r.path ? [r.path] : [], Array.isArray(r.paths) ? r.paths : []) };
       const eq = r.equals === undefined ? undefined : typeof r.equals === 'boolean' ? String(r.equals) : String(r.equals);
       let best = -Infinity, foundMax = 0, blocked = null;
       const target = r.target ?? 1;
@@ -1358,7 +1361,7 @@ function validate(def) {
   const errs = [];
   if (!/^[0-9A-Fa-f]{16}$/.test(def.title_id || '')) errs.push(T('title_id must be 16 hexadecimal characters', 'title_id doit faire 16 caractères hexadécimaux'));
   const ids = new Set();
-  const types = ['flag', 'value', 'count', 'sum', 'playtime_hours', 'launches', 'days_played', 'streak_days', 'comeback_days', 'screenshots', 'videos', 'memory'];
+  const types = ['flag', 'value', 'count', 'sum', 'playtime_hours', 'launches', 'days_played', 'streak_days', 'comeback_days', 'weekend_days', 'weekdays_covered', 'span_days', 'games_one_day', 'screenshots', 'videos', 'memory'];
   for (const a of def.achievements || []) {
     if (!a.id) errs.push(T('an achievement has no id', 'un succès n\'a pas d\'id'));
     else if (ids.has(a.id)) errs.push(T('duplicate id: ', 'id en double : ') + a.id);
@@ -1370,6 +1373,7 @@ function validate(def) {
       const hasSrc = r.name || r.hash || (r.names && r.names.length) || r.pattern || r.offset !== undefined || (r.offsets && r.offsets.length) || r.path || (r.paths && r.paths.length);
       if (!hasSrc) errs.push(a.id + T(': needs an offset, a hash or a name', ' : il faut un offset, un hash ou un nom'));
       const hasPath = r.path || (r.paths && r.paths.length);
+      if ((r.each_min !== undefined || r.each_below !== undefined) && !hasPath) errs.push(a.id + T(': "each_min" / "each_below" are for path readers', ' : "each_min" / "each_below" sont pour les lecteurs à chemins'));
       if (r.diff === true && [].concat(r.path || [], r.paths || []).length !== 2) errs.push(a.id + T(': "diff" needs exactly 2 paths', ' : "diff" demande exactement 2 chemins'));
       const tree = TREE_READERS.includes(def.reader);
       if (tree && !hasPath) errs.push(a.id + T(': the ', ' : le lecteur ') + def.reader + T(' reader uses paths (path / paths)', ' utilise des chemins (path / paths)'));

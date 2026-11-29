@@ -218,6 +218,7 @@ The save is read as a tree; a path walks it with `/`:
 | `count` | at least `target` of the matched values are true / non-zero / non-empty | `{ "type": "count", "path": "ShineData[*]/IsGet", "target": 100 }` |
 | `sum` | the matched values add up to `target` | `{ "type": "sum", "paths": ["coins/a", "coins/b"], "target": 500 }` |
 | `playtime_hours` / `launches` | play statistics | section 4 |
+| `weekend_days` / `weekdays_covered` / `span_days` | different weekend days played, how many of the 7 weekdays played, days between the first and last play | `{ "type": "weekdays_covered", "target": 7 }` |
 | `days_played` / `streak_days` / `comeback_days` | days played, most days in a row, longest break before coming back (system play log) | `{ "type": "streak_days", "target": 7 }` |
 | `screenshots` / `videos` | captures of the game in the album | `{ "type": "screenshots", "target": 10 }` |
 | `memory` | a value in the game's memory, while you play | section 5b |
@@ -228,6 +229,10 @@ and `"divisor": 4` divides the shown value (e.g. quarter hearts shown as hearts)
 **Differences: `"diff": true`.** With exactly two `paths` that give lists of the same length, each value is the first list's item minus the second's, e.g.
 `{ "type": "flag", "paths": ["reigns[*]/end", "reigns[*]/start"], "diff": true, "target": 51 }` is "a reign lasted more than 50 years".
 `flag` takes the largest difference, `count` the non-zero ones, `sum` adds them. Needs `"min_app": "0.26.0"` in the list.
+
+**Items that pass a test: `"each_min"` / `"each_below"`.** On a path rule, only the matched values that are at least `each_min` and/or under `each_below`
+(after `"diff"`) take part. `count` then counts those items: `{ "type": "count", "path": "party[*]/level", "each_min": 50, "target": 3 }` is "3 party members
+at level 50 or more". A selector such as `reigns[isDead=true]/end` first keeps the list items you want. Needs `"min_app": "0.27.0"` in the list.
 
 **Wildcards in `save_files`.** One save file per character or profile? `"save_files": ["*.d2s"]` reads every matching file of the save,
 in any folder (`*` also crosses `/`, so `Name/Name.d2s` and `name.d2s` both match). `?` is one character, `[a-z]` or `[!0-9]` a set,

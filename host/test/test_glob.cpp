@@ -157,6 +157,26 @@ int main() {
     evaluateSave(dg, ds);
     check(value(dg, "long") == 35 && value(dg, "vlong") == 35 && value(dg, "many") == 3, "diff: longest reign 35 years, 3 non-empty reigns");
 
+    // ---- "each_min" / "each_below": only the items that pass take part (count counts them)
+    GameDef edef;
+    err.clear();
+    check(parseGameDef(R"({"title_id":"0100000000ABC005","name":"e","reader":"json","save_files":["s.json"],"achievements":[
+        {"id":"lv50","name":"lv50","rule":{"type":"count","path":"party[*]/level","each_min":50,"target":2}},
+        {"id":"lv50x3","name":"lv50x3","rule":{"type":"count","path":"party[*]/level","each_min":50,"target":3}},
+        {"id":"low","name":"low","rule":{"type":"count","path":"party[*]/level","each_below":10,"target":1}},
+        {"id":"mid","name":"mid","rule":{"type":"count","path":"party[*]/level","each_min":10,"each_below":50,"target":1}},
+        {"id":"sum50","name":"sum50","rule":{"type":"sum","path":"party[*]/level","each_min":50,"target":100}},
+        {"id":"short","name":"short","rule":{"type":"count","paths":["reigns[isDead=true]/end","reigns[isDead=true]/start"],"diff":true,"each_below":3,"target":1}},
+        {"id":"short2","name":"short2","rule":{"type":"count","paths":["reigns[isDead=true]/end","reigns[isDead=true]/start"],"diff":true,"each_below":3,"target":2}}]})", edef, err) && err.empty(), "each_min / each_below definition parses");
+    MemSource es;
+    const char* ej = R"({"party":[{"level":72},{"level":50},{"level":9},{"level":30}],"reigns":[{"start":1,"end":2,"isDead":true},{"start":2,"end":30,"isDead":true},{"start":30,"end":30,"isDead":false},{"start":30,"end":31,"isDead":true}]})";
+    es.files["s.json"] = std::vector<uint8_t>(ej, ej + strlen(ej));
+    Game eg;
+    applyGameDef(eg, edef);
+    evaluateSave(eg, es);
+    check(value(eg, "lv50") == 2 && value(eg, "lv50x3") == 2 && value(eg, "low") == 1 && value(eg, "mid") == 1 && value(eg, "sum50") == 122, "each_min / each_below: counts 2, 1, 1 and the sum of the items >= 50");
+    check(value(eg, "short") == 2 && value(eg, "short2") == 2, "diff + each_below: dead reigns shorter than 3 years (the one in progress is left out)");
+
     if (fails) { printf("%d FAILED\n", fails); return 1; }
     puts("glob: all tests passed");
     return 0;

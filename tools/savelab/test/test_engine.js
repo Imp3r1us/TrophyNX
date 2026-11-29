@@ -302,6 +302,23 @@ ok(E.pathMatches('Hero.d2s', 'JKSV/Hero.d2s') && E.pathMatches('*.d2s', 'x/y.d2s
     ok(r[0].value === 35 && r[0].met && r[1].value === 35 && !r[1].met && r[2].value === 3 && r[2].met, 'diff rule: longest span 35, count of non-empty spans 3');
     ok(E.validate(Object.assign({}, def, { achievements: [{ id: 'bad', name: 'x', rule: { type: 'flag', path: 'reigns[*]/end', diff: true } }] })).some(m => /diff/.test(m)), 'validate: diff needs 2 paths');
   }
+  // "each_min" / "each_below": only the items that pass take part, same as the app
+  {
+    const mk = (id, rule) => ({ id, name: id, rule });
+    const def = { title_id: '0100000000ABC005', name: 'E', reader: 'json', save_files: ['s.json'], achievements: [
+      mk('lv50', { type: 'count', path: 'party[*]/level', each_min: 50, target: 2 }),
+      mk('lv50x3', { type: 'count', path: 'party[*]/level', each_min: 50, target: 3 }),
+      mk('low', { type: 'count', path: 'party[*]/level', each_below: 10, target: 1 }),
+      mk('mid', { type: 'count', path: 'party[*]/level', each_min: 10, each_below: 50, target: 1 }),
+      mk('sum50', { type: 'sum', path: 'party[*]/level', each_min: 50, target: 100 }),
+      mk('short', { type: 'count', paths: ['reigns[isDead=true]/end', 'reigns[isDead=true]/start'], diff: true, each_below: 3, target: 1 }),
+      mk('short2', { type: 'count', paths: ['reigns[isDead=true]/end', 'reigns[isDead=true]/start'], diff: true, each_below: 3, target: 2 })] };
+    const data = new Uint8Array(Buffer.from(JSON.stringify({ party: [{ level: 72 }, { level: 50 }, { level: 9 }, { level: 30 }],
+      reigns: [{ start: 1, end: 2, isDead: true }, { start: 2, end: 30, isDead: true }, { start: 30, end: 30, isDead: false }, { start: 30, end: 31, isDead: true }] })));
+    const r = E.evaluate(def, [{ path: 's.json', data }]).results, v = Object.fromEntries(r.map(x => [x.id, x.value]));
+    ok(v.lv50 === 2 && v.lv50x3 === 2 && v.low === 1 && v.mid === 1 && v.sum50 === 122, 'each_min / each_below: counts 2, 1, 1 and the sum of the items >= 50');
+    ok(v.short === 2 && v.short2 === 2 && r.find(x => x.id === 'lv50').met && !r.find(x => x.id === 'lv50x3').met, 'diff + each_below: dead reigns shorter than 3 years');
+  }
   // perf: Smash-sized diff
   const big = [0, 1, 2].map(i => { const b = new Uint8Array(5982968); b[0x53FF40 + i * 8] = 1; b[1000] = i; return b; });
   const t = Date.now(); const bd = E.diffBinary(big); ok(bd.total >= 2 && Date.now() - t < 3000, 'diff 6 MB x3 in ' + (Date.now() - t) + ' ms');

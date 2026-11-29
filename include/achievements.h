@@ -21,6 +21,9 @@ enum class RuleType {
     DaysPlayed,    // distinct days the game was played
     StreakDays,    // most days in a row
     ComebackDays,  // most days away before playing again
+    WeekendDays,   // distinct Saturdays / Sundays the game was played
+    WeekdaysCovered,  // how many of the 7 days of the week the game was played on
+    SpanDays,      // days between the first and the last time the game was played
     Screenshots,   // album screenshots of the game
     Videos,        // album video clips of the game
     // Global (across all games)
@@ -30,6 +33,7 @@ enum class RuleType {
     DaysTotal,     // distinct days with any game played
     StreakTotal,   // most days in a row with any game played
     CapturesTotal, // album screenshots + videos, all games
+    GamesOneDay,   // most different games played on one day
     // Live: a value in the running game's memory (memrules.h), checked by the background module only
     Memory,
 };
@@ -63,6 +67,10 @@ struct Rule {
     // "diff": true (path readers, exactly 2 paths): each value is paths[0][i] - paths[1][i] (the lists line up), e.g. a reign's
     // end year minus its start year. flag takes the largest difference, count the non-zero ones, sum adds them up.
     bool diff = false;
+    // "each_min" / "each_below" (path readers): only the matched values >= each_min and/or < each_below take part (after "diff").
+    // With one of them, count counts those items ("3 characters at level 50 or more"), flag takes the largest of them, sum adds them.
+    bool hasEachMin = false, hasEachBelow = false;
+    double eachMin = 0, eachBelow = 0;
     bool hasEqualsStr = false;  // byml/json: matched values must equal this (string, number, true/false)
     std::string equalsStr;
     // "requires" (path readers): the rule only counts in a file where every condition holds. A condition

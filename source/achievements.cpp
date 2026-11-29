@@ -212,6 +212,9 @@ static void evaluateAll(Library& lib, plat::ProgressFn progress, void* ctx) {
                 case RuleType::DaysPlayed: a.value = ds.days; break;
                 case RuleType::StreakDays: a.value = ds.longestStreak; break;
                 case RuleType::ComebackDays: a.value = ds.longestGap; break;
+                case RuleType::WeekendDays: a.value = ds.weekendDays; break;
+                case RuleType::WeekdaysCovered: a.value = ds.weekdaysCovered; break;
+                case RuleType::SpanDays: a.value = ds.spanDays; break;
                 case RuleType::Screenshots: a.value = shots; break;
                 case RuleType::Videos: a.value = clips; break;
                 default: break;
@@ -257,6 +260,7 @@ static void evaluateAll(Library& lib, plat::ProgressFn progress, void* ctx) {
         else if (a.rule.type == RuleType::DaysTotal) a.value = allStats.days;
         else if (a.rule.type == RuleType::StreakTotal) a.value = allStats.longestStreak;
         else if (a.rule.type == RuleType::CapturesTotal) a.value = allCaptures;
+        else if (a.rule.type == RuleType::GamesOneDay) a.value = mostGamesInOneDay(hist.days);
     }
     applyUnlocksGame(ov, true, store, changed);
     if (changed) saveStore(store);
