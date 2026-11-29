@@ -3,7 +3,7 @@
 // evidence-graded candidate rules for the Switch port. Reads TrophyNX's own data; never touches game files, saves or romfs/.
 //
 //   node tools/discovery/discover.js [--steam] [--steam-appid N]... [--xdbf FILE=TITLEID]...
-//        [--scan-dir DIR]... [--game KEY --run A;B;C [--run ...] --achievement ID --unlocked-at N [--endian big|little] [--control N]...]
+//        [--xex FILE]... [--scan-dir DIR]... [--game KEY --run A;B;C [--run ...] --achievement ID --unlocked-at N [--endian big|little] [--control N]...]
 //        [--max N] [--refresh] [--dry-run] [--json]
 //   (a run lists its snapshots separated by the platform path delimiter: ';' on Windows, ':' elsewhere)
 //
@@ -15,11 +15,11 @@
 //          data/discovery/validations/<key>.json (attestations)
 'use strict';
 const fs = require('fs'), path = require('path');
-const IR = require('./ir.js'), SteamA = require('./adapters/steam.js'), Xdbf = require('./adapters/xdbf.js');
+const IR = require('./ir.js'), SteamA = require('./adapters/steam.js'), Xdbf = require('./adapters/xdbf.js'), Xex = require('./adapters/xex.js');
 const Saves = require('./saves.js'), An = require('./analyze.js'), Gen = require('./generate.js');
 
 const rootDir = () => process.env.DISCOVERY_ROOT ? path.resolve(process.env.DISCOVERY_ROOT) : process.env.PC2SWITCH_ROOT ? path.resolve(process.env.PC2SWITCH_ROOT) : path.resolve(__dirname, '..', '..');
-const REPEAT = ['steam-appid', 'xdbf', 'scan-dir', 'run', 'control'];
+const REPEAT = ['steam-appid', 'xdbf', 'xex', 'scan-dir', 'run', 'control'];
 const VALUE = ['game', 'achievement', 'unlocked-at', 'endian', 'max'].concat(REPEAT);
 const BOOL = ['steam', 'refresh', 'dry-run', 'json', 'help'];
 
@@ -91,12 +91,34 @@ function main(argv, out = console.log) {
   for (const spec of o.xdbf || []) {
     const eq = spec.lastIndexOf('=');
     const file = eq > 0 ? spec.slice(0, eq) : spec, titleId = eq > 0 ? spec.slice(eq + 1) : (path.basename(spec).match(/^([0-9A-Fa-f]{8})/) || [])[1];
-    let buf; try { buf = fs.readFileSync(file); } catch (e) { warn(file + ': cannot read (' + e.code + ')'); stats.failed++; continue; }
+    // a folder written by an extractor (XeXtractor: Bins/, Strings/) or one XDBF file
+    let buf, parts = null;
+    try {
+      if (fs.statSync(file).isDirectory()) { parts = Xdbf.readFolder(file); buf = Buffer.concat([parts.xach, parts.xstc || Buffer.alloc(0), ...Object.keys(parts.strings).sort().map(k => parts.strings[k])]); }
+      else buf = fs.readFileSync(file);
+    } catch (e) { warn(file + ': ' + (e.code ? 'cannot read (' + e.code + ')' : e.message)); stats.failed++; continue; }
     const ref = 'xdbf:' + path.basename(file), hash = IR.sha256(buf);
     if (!refresh && state.sources[ref] === hash) { stats.skipped++; continue; }
     const port = titleId && ports['xbox360-' + titleId.toUpperCase()];
     const cands = port && port.switch ? [{ id: port.switch, how: 'manual', confidence: 1, rationale: 'data/discovery/ports.json: ' + (port.port && port.port.repo || 'manual mapping') }] : [];
-    try { addGame(Xdbf.fromXdbf(buf, { titleId, name: port && port.name || '', ref, switchCandidates: cands }), ref, hash); }
+    try { addGame(Xdbf.fromXdbf(buf, { titleId, name: port && port.name || '', ref, switchCandidates: cands, parts }), ref, hash); }
+    catch (e) { warn(file + ': ' + e.message); stats.failed++; }
+  }
+
+  // an Xbox 360 executable: identified and its resource table read always; the title data is extracted only from an image readable as it is
+  for (const file of o.xex || []) {
+    let buf; try { buf = fs.readFileSync(file); } catch (e) { warn(file + ': cannot read (' + e.code + ')'); stats.failed++; continue; }
+    const ref = 'xex:' + path.basename(file), hash = IR.sha256(buf);
+    if (!refresh && state.sources[ref] === hash) { stats.skipped++; continue; }
+    const r = Xex.extract(buf);
+    if (r.info) log('xex', { msg: path.basename(file) + ': XEX2, title ' + (r.titleId || '?') + ', encryption ' + r.info.encryption + ', compression ' + r.info.compression + ', ' + r.info.resources.length + ' resource(s)' });
+    if (r.status !== 'ok') {
+      warn(path.basename(file) + ': step "' + r.step + '" unavailable: ' + r.diagnostic + (r.status === 'encrypted' || r.status === 'compressed' ? ' Extract the title data with a tool you trust (Xenia Manager, XeXtractor...) and read it with --xdbf FOLDER=' + (r.titleId || 'TITLEID') + '.' : ''));
+      stats.failed++; continue;
+    }
+    const port = ports['xbox360-' + r.titleId];
+    const cands = port && port.switch ? [{ id: port.switch, how: 'manual', confidence: 1, rationale: 'data/discovery/ports.json: ' + (port.port && port.port.repo || 'manual mapping') }] : [];
+    try { addGame(Xdbf.fromXdbf(r.xdbf, { titleId: r.titleId, name: port && port.name || '', ref, switchCandidates: cands }), ref, hash); }
     catch (e) { warn(file + ': ' + e.message); stats.failed++; }
   }
 

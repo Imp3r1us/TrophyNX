@@ -24,7 +24,7 @@ const ROOT = process.env.BATCH_ROOT ? path.resolve(process.env.BATCH_ROOT) : pat
 const CHEATS_DB_URL = 'https://github.com/HamletDuFromage/switch-cheats-db.git';
 const MIN = 60 * 1000;
 
-const REPEAT = ['scan-dir', 'xdbf', 'run', 'control'];   // may be given several times (tools/discovery)
+const REPEAT = ['scan-dir', 'xdbf', 'xex', 'run', 'control'];   // may be given several times (tools/discovery)
 const VALUE = ['max-schemas', 'harvest-top', 'harvest-minutes', 'cache', 'cheats-db', 'min-sure', 'discover-max', 'game', 'achievement', 'unlocked-at', 'endian'].concat(REPEAT);
 const BOOL = ['harvest', 'install', 'no-engines', 'with-maybe', 'allow-pc-only', 'skip-tests', 'skip-memory', 'discover', 'refresh-discovery', 'dry-run', 'help'];
 
@@ -56,7 +56,7 @@ const HELP = `usage: node tools/batch.js [options]
   --cache DIR          cache folder of catalog.js, harvest.js and bulk.js (default .pc2switch-cache)
   --cheats-db DIR      use this switch-cheats-db clone instead of cloning one into a temporary folder
   --discover           tools/discovery: refresh achievement metadata of the cached Steam lists (no network), write candidates + report
-  --xdbf FILE=TITLEID  also read an Xbox 360 XDBF/SPA file (repeatable); --scan-dir DIR  list and recognise saves in DIR (repeatable, read-only)
+  --xdbf FILE|FOLDER=TITLEID  also read an Xbox 360 XDBF/SPA file or extracted folder; --xex FILE  read a readable XEX (repeatable); --scan-dir DIR  list and recognise saves in DIR (repeatable, read-only)
   --game KEY --achievement ID --unlocked-at N --run A;B;C [--run ...] [--endian big|little] [--control N]
                        compare save snapshots (oldest first) for one achievement (see tools/discovery/README.md)
   --discover-max N     bound the Steam lists read per run (default 200)   --refresh-discovery  read unchanged sources again
@@ -87,11 +87,11 @@ function plan(o, cheatsDb) {
   if (o.harvest) steps.push({ name: 'harvest', required: false, timeout: 60 * MIN, run: [
     node('pc2switch/harvest.js', '--top', String(o['harvest-top'] || 100), '--max-minutes', String(o['harvest-minutes'] || 50), ...cache)] });
   // discovery (tools/discovery): only when asked for. Needs no token; never installs anything.
-  const dargs = [...(o.discover ? ['--steam'] : []), ...(o.xdbf || []).flatMap(x => ['--xdbf', x]), ...(o['scan-dir'] || []).flatMap(x => ['--scan-dir', x]),
+  const dargs = [...(o.discover ? ['--steam'] : []), ...(o.xdbf || []).flatMap(x => ['--xdbf', x]), ...(o.xex || []).flatMap(x => ['--xex', x]), ...(o['scan-dir'] || []).flatMap(x => ['--scan-dir', x]),
     ...(o.run || []).flatMap(x => ['--run', x]), ...(o.control || []).flatMap(x => ['--control', x]),
     ...['game', 'achievement', 'unlocked-at', 'endian'].flatMap(k => o[k] !== undefined ? ['--' + k, o[k]] : []),
     ...(o['discover-max'] !== undefined ? ['--max', o['discover-max']] : []), ...(o['refresh-discovery'] ? ['--refresh'] : [])];
-  if (o.discover || o.xdbf || o['scan-dir'] || o.run) steps.push({ name: 'discover', required: true, run: [node('discovery/discover.js', ...dargs)] });
+  if (o.discover || o.xdbf || o.xex || o['scan-dir'] || o.run) steps.push({ name: 'discover', required: true, run: [node('discovery/discover.js', ...dargs)] });
   steps.push({ name: 'draft', required: true, run: [node('pc2switch/draft.js')] });
   const bulk = [...(o['no-engines'] ? [] : ['--engines']), ...(o.install ? ['--install'] : []),
     ...(o['min-sure'] !== undefined ? ['--min-sure', o['min-sure']] : []), ...(o['with-maybe'] ? ['--with-maybe'] : []),

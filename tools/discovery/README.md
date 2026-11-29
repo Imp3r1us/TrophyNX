@@ -38,10 +38,29 @@ The discovery step is **off unless asked for**, runs before `draft.js`, and is r
 | adapter | reads | gives | does **not** give |
 |---|---|---|---|
 | Steam | `data/pc2switch/steam/<appid>.json` (catalog.js), or a raw Steam schema | id, title, description, hidden, Switch match from the catalogue | any unlock condition |
-| Xbox 360 XDBF | an `.xdbf` / SPA file (the title data of a 360 game), format of Free60 / Xenia (BSD), independent code | id, localized titles and descriptions, gamerscore, flags, image ids | conditions; the secret flag is not interpreted (`hidden: null`) |
+| Xbox 360 XDBF | an `.xdbf` / SPA file, **or the folder an extractor writes** (XeXtractor: `Bins/58414348.XACH`, `Strings/en-US.xstr`...; pass the folder as `FOLDER=TITLEID`), format of Free60 / Xenia (BSD), independent code | id, localized titles and descriptions, gamerscore, flags, image ids | conditions; the secret flag is not interpreted (`hidden: null`) |
 
-Not supported: reading the XDBF straight out of a `default.xex` (compressed and encrypted: extract the SPA with a tool, from your own game),
-STFS profile/save containers, icons. Nothing here bypasses DRM or touches signatures.
+Not supported: STFS profile/save containers, GPD profile files, icons. Nothing here bypasses DRM or touches signatures.
+
+### `--xex FILE`: what it can and cannot do
+
+Pipeline, step by step (each failure names its step):
+
+| step | `--xex` | notes |
+|---|---|---|
+| identify the container | yes | `XEX2` header; `XEX1` and non-XEX files are refused |
+| read the resource table | yes | title id (execution info) and the title-data resource: name, address, size. Checked on a real Most Wanted `default.xex`: `454107D9`, 237,124 bytes at `0x82C90000` |
+| extract the resource | **only unencrypted images** with no or basic compression | retail files are AES-encrypted (key unwrapped with a console key) and LZX-compressed: the step is reported as unavailable, with the resource's size and address |
+| parse the XDBF | yes | the same parser as `--xdbf` |
+| normalize, match the Switch id | yes | `data/discovery/ports.json` / the catalogue |
+
+Xenia and Xenia Manager (both BSD-3-Clause) extract the SPA by decrypting the image with built-in retail/devkit keys, then LZX. This tool does not copy that:
+for an encrypted file it stops and tells you to extract the title data yourself with a tool you trust (Xenia Manager shows achievements; XeXtractor writes the
+folder read by `--xdbf FOLDER=TITLEID`). The format description comes from Xenia's `xex2_info.h` (BSD-3-Clause); no code was copied.
+
+**Public metadata as a fallback:** none was found that is both keyless and verified (Steam-style public lists do not exist for the Xbox 360; community sites have no
+documented free API, and scraping them is not done here). If you have a trusted list, add the achievements as a record by hand under `data/discovery/games/` with
+`source.adapter` naming where it came from; such records stay `metadata-only` like all others. Conditions are never taken from any source: only from save evidence.
 
 **Switch match.** Steam: the catalogue's title match. Several Switch games for one app, or a short generic title, stay *unresolved*
 (listed in the report, never assigned). Ports have no Switch title id of their own (a forwarder's `05...` id is yours): put it in
@@ -88,7 +107,7 @@ No network. Source files are opened read-only; records keep hashes, file base na
 ## What has been checked
 
 - Hollow Knight (Steam 367520, real schema): 63 achievements -> records, matched to Switch `0100633007D48000` (catalogue `exact`). All `metadata-only`: its Switch list already exists by hand.
-- Need for Speed: Most Wanted (Xbox 360 2005, title `454107D9`, port `StevensND/nfsmw-nx`): a real save from a Switch is recognised as `ea-mc02` (size field = file size), its `actual` and `anterior` copies are identical (nothing to analyse). **No XDBF of the game was available**, so its achievements are not listed, and one early save cannot show where progress lives: it needs snapshots around a milestone.
+- Need for Speed: Most Wanted (Xbox 360 2005, title `454107D9`, port `StevensND/nfsmw-nx`): the achievement table extracted from the user's own copy (XeXtractor folder) gives **15 achievements, 1000 gamerscore, 8 languages**: defeating each of the 15 Blacklist rivals (record `data/discovery/games/xbox360-454107d9.json`, all metadata-only). A real Switch save is recognised as `ea-mc02` (size field = file size); its `actual` and `anterior` copies are identical, and one early save cannot show where progress lives: it needs snapshots around a rival's defeat.
 - Candidate -> definition -> the real C++ rule engine (parse, `endian: big`, SD folder): synthetic before/after saves give "not met" then "met". Synthetic data only; **no console test, no real game condition has been found**.
 
 Tests: `node tools/discovery/test/test_discovery.js` (synthetic fixtures, plus the real Hollow Knight schema; `NFSMW_SAMPLE=<path to a real MC02 save>` adds a check on a real file).

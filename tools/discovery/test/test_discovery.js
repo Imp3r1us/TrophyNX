@@ -3,7 +3,7 @@
 const fs = require('fs'), os = require('os'), path = require('path');
 const IR = require('../ir.js'), SteamA = require('../adapters/steam.js'), Xdbf = require('../adapters/xdbf.js');
 const Saves = require('../saves.js'), An = require('../analyze.js'), Gen = require('../generate.js'), Disc = require('../discover.js');
-const E = require('../../savelab/engine.js');
+const E = require('../../savelab/engine.js'), Xex = require('../adapters/xex.js');
 let fails = 0;
 const ok = (c, m) => { if (!c) { fails++; console.log('FAIL', m); } else console.log('ok  ', m); };
 const throws = (f, re) => { try { f(); return false; } catch (e) { return e instanceof Error && (!re || re.test(e.message)); } };
@@ -32,6 +32,19 @@ function buildXdbf(achs, { cap = 8, free = 1, langs = { 1: {} } } = {}) {
 const ACHS = [{ id: 1, label: 1, desc: 2, locked: 3, image: 10, gs: 25 }, { id: 2, label: 4, desc: 5, locked: 3, image: 11, gs: 50, flags: 0x20 }];
 const LANGS = { 1: { 1: 'First Win', 2: 'Win a race', 3: 'Keep playing', 4: 'Blacklist 15', 5: 'Defeat Razor' }, 3: { 1: 'Erster Sieg', 2: 'Gewinne ein Rennen' } };
 const xbuf = buildXdbf(ACHS, { langs: LANGS });
+// the same blocks as separate files (what XeXtractor writes: Bins/58414348.XACH, Strings/<locale>.xstr)
+function writeParts(dir, achs, langs, names) {
+  const x = Buffer.from(buildXdbf(achs, { langs }));
+  const base = 24 + 8 * 18 + 8; let o = 24;
+  const ents = []; for (let i = 0; i < x.readUInt32BE(12); i++, o += 18) ents.push({ sec: x.readUInt16BE(o), id: Number(x.readBigUInt64BE(o + 2)), off: x.readUInt32BE(o + 10), len: x.readUInt32BE(o + 14) });
+  fs.mkdirSync(path.join(dir, 'Bins'), { recursive: true }); fs.mkdirSync(path.join(dir, 'Strings'), { recursive: true });
+  for (const e of ents) {
+    const data = x.subarray(base + e.off, base + e.off + e.len);
+    if (e.sec === 1 && e.id === 0x58414348) fs.writeFileSync(path.join(dir, 'Bins', '58414348.XACH'), data);
+    else if (e.sec === 1 && e.id === 0x58535443) fs.writeFileSync(path.join(dir, 'Bins', '58535443.XSTC'), data);
+    else if (e.sec === 3) fs.writeFileSync(path.join(dir, 'Strings', names[e.id] + '.xstr'), data);
+  }
+}
 
 // ---- IR
 ok(throws(() => IR.normGame({ platform: 'gog', game_id: '1' }), /platform/), 'unknown platform refused');
@@ -80,6 +93,64 @@ ok(allErr, 'XDBF: every truncation fails with a clear Error');
 const lie = Buffer.from(xbuf); lie.writeUInt32BE(1000, 12);
 ok(throws(() => Xdbf.parse(lie), /more entries/), 'XDBF: inconsistent header');
 ok(throws(() => Xdbf.fromXdbf(xbuf, {}), /title id/), 'XDBF: a title id is required');
+
+// extracted folder
+const pdir = path.join(tmp, 'extracted title');
+writeParts(pdir, ACHS, LANGS, { 1: 'en-US', 3: 'de-DE' });
+const pg = Xdbf.fromXdbf(Buffer.alloc(0), { titleId: '454107D9', ref: 'folder', parts: Xdbf.readFolder(pdir) });
+ok(pg.achievements.length === 2 && pg.achievements[0].title === 'First Win' && pg.achievements[0].localized.de.title === 'Erster Sieg' && pg.achievements[1].points === 50, 'XDBF folder: same achievements as the single file');
+ok(throws(() => Xdbf.readFolder(path.join(tmp, 'nothing here')), /no Bins/), 'XDBF folder: not an extracted folder');
+fs.writeFileSync(path.join(pdir, 'Bins', '58414348.XACH'), fs.readFileSync(path.join(pdir, 'Bins', '58414348.XACH')).subarray(0, 30));
+ok(throws(() => Xdbf.fromXdbf(Buffer.alloc(0), { titleId: '454107D9', parts: Xdbf.readFolder(pdir) }), /truncated/), 'XDBF folder: truncated achievement table');
+const realDir = process.env.NFSMW_XDBF_DIR;   // optional: a real extracted folder (not distributed)
+if (realDir && fs.existsSync(realDir)) { const rg = Xdbf.fromXdbf(Buffer.alloc(0), { titleId: '454107D9', parts: Xdbf.readFolder(realDir) }); ok(rg.achievements.length === 15 && rg.achievements.reduce((n, a) => n + a.points, 0) === 1000, 'real NFSMW XDBF folder: 15 achievements, 1000 gamerscore'); }
+
+
+// ---- XEX2 (synthetic images: header and resource table as Xenia documents them; nothing proprietary)
+function buildXex({ enc = 0, comp = 0, titleId = 0x00AB0001, resName = '00AB0001', base = 0x82000000, resAt = 0x3000, resSize, basic = false, noResources = false, magic = 'XEX2' }) {
+  const L = xbuf.length, rs = resSize === undefined ? L : resSize;
+  const image = basic ? Buffer.concat([Buffer.alloc(0x1000, 0x41), Buffer.alloc(0x2000), xbuf]) : Buffer.concat([Buffer.alloc(resAt, 0x41), xbuf]);
+  const stored = basic ? Buffer.concat([Buffer.alloc(0x1000, 0x41), xbuf]) : image;
+  const ff = Buffer.alloc(basic ? 8 + 16 : 8); ff.writeUInt32BE(ff.length, 0); ff.writeUInt16BE(enc, 4); ff.writeUInt16BE(basic ? 1 : comp, 6);
+  if (basic) { ff.writeUInt32BE(0x1000, 8); ff.writeUInt32BE(0x2000, 12); ff.writeUInt32BE(L, 16); ff.writeUInt32BE(0, 20); }
+  const res = Buffer.alloc(4 + (noResources ? 0 : 16)); res.writeUInt32BE(res.length, 0);
+  if (!noResources) { res.write(resName, 4, 'latin1'); res.writeUInt32BE(base + (basic ? 0x3000 : resAt), 12); res.writeUInt32BE(rs, 16); }
+  const ex = Buffer.alloc(24); ex.writeUInt32BE(titleId, 12);
+  const heads = [[0x10201, base], [0x40006, 'ex'], [0x2ff, 'res'], [0x3ff, 'ff']];
+  let off = 0x18 + heads.length * 8;
+  const blocks = { ex, res, ff }, pos = {};
+  for (const k of Object.keys(blocks)) { pos[k] = off; off += blocks[k].length; }
+  const peOff = Math.ceil((off + 0x100) / 0x1000) * 0x1000;
+  const h = Buffer.alloc(peOff); h.write(magic, 0, 'latin1'); h.writeUInt32BE(1, 4); h.writeUInt32BE(peOff, 8); h.writeUInt32BE(0x40, 16); h.writeUInt32BE(heads.length, 20);
+  heads.forEach(([id, v], i) => { h.writeUInt32BE(id, 0x18 + i * 8); h.writeUInt32BE(typeof v === 'number' ? v : pos[v], 0x1c + i * 8); });
+  for (const k of Object.keys(blocks)) blocks[k].copy(h, pos[k]);
+  return Buffer.concat([h, stored]);
+}
+let xr = Xex.extract(buildXex({}));
+ok(xr.status === 'ok' && xr.titleId === '00AB0001' && xr.resource.name === '00AB0001' && Xdbf.parse(xr.xdbf).achievements.length === 2, 'XEX: unencrypted image -> resource found -> XDBF parsed');
+xr = Xex.extract(buildXex({ basic: true }));
+ok(xr.status === 'ok' && Xdbf.parse(xr.xdbf).achievements[0].gamerscore === 25, 'XEX: basic compression (zero blocks) rebuilt');
+xr = Xex.extract(buildXex({ enc: 1 }));
+ok(xr.status === 'encrypted' && xr.step === 'extraction' && /00AB0001/.test(xr.diagnostic) && /console keys/.test(xr.diagnostic) && !xr.xdbf, 'XEX: encrypted image -> diagnostic naming the unavailable step, no data');
+xr = Xex.extract(buildXex({ comp: 2 }));
+ok(xr.status === 'compressed' && /LZX/.test(xr.diagnostic), 'XEX: LZX-compressed image -> diagnostic');
+xr = Xex.extract(buildXex({ noResources: true }));
+ok(xr.status === 'no-resource' && xr.step === 'resource table', 'XEX: no title-data resource');
+ok(Xex.extract(buildXex({ resSize: 100000000 })).status === 'invalid', 'XEX: resource outside the image');
+ok(Xex.extract(buildXex({ resSize: 10 })).step === 'XDBF parsing', 'XEX: a resource that is not a valid XDBF is refused');
+ok(Xex.extract(buildXex({ magic: 'XEX1' })).diagnostic.includes('XEX1') && Xex.extract(Buffer.from('MZ not an xex file at all......')).step === 'identification', 'XEX: wrong magic');
+const xfull = buildXex({});
+let xclean = true;
+for (let n = 0; n < 0x180 && n < xfull.length; n++) { try { const r = Xex.extract(xfull.subarray(0, n)); if (r.status === 'ok') { xclean = false; console.log('  prefix', n, 'accepted'); break; } } catch (e) { xclean = false; console.log('  prefix', n, 'threw', e.message); break; } }
+ok(xclean, 'XEX: truncated headers never throw and are never accepted');
+const evil = Buffer.from(xfull); evil.writeUInt32BE(100000, 20);
+ok(Xex.extract(evil).status === 'invalid', 'XEX: absurd optional header count refused');
+const realXex = process.env.NFSMW_XEX;   // optional: the real default.xex of a Most Wanted copy (not distributed)
+if (realXex && fs.existsSync(realXex)) {
+  const rr = Xex.extract(fs.readFileSync(realXex));
+  ok(rr.titleId === '454107D9' && rr.resource.name === '454107D9' && rr.resource.address === 0x82C90000 && rr.resource.size === 237124, 'real NFSMW default.xex: title and resource table identified');
+  ok(rr.status === 'encrypted' && !rr.xdbf, 'real NFSMW default.xex: encrypted, extraction reported unavailable (no key used)');
+}
 
 // ---- save recognition (read-only)
 const mc = (n, words = {}) => { const b = Buffer.alloc(n); b.write('MC02', 0, 'latin1'); b.writeUInt32BE(n, 4); for (const [o, v] of Object.entries(words)) b.writeUInt32BE(v, +o); return b; };
@@ -187,6 +258,15 @@ ok(res.stats.failed === 1, 'missing XDBF file: counted as failed, the run goes o
 const badx = w('x/BAD.xdbf', xbuf.subarray(0, 100));
 res = run(['--xdbf', badx + '=BAD00001']);
 ok(res.stats.failed === 1 && logs.some(l => /truncated XDBF/.test(l)), 'truncated XDBF file: reported, the run goes on');
+
+const xplain = w('x/plain.xex', buildXex({ titleId: 0x00AB0002, resName: '00AB0002' }));
+const xenc = w('x/enc.xex', buildXex({ enc: 1 }));
+res = run(['--xex', xplain]);
+ok(res.stats.sources === 1 && fs.existsSync(path.join(root, 'data/discovery/games/xbox360-00ab0002.json')), '--xex: a readable image gives a record');
+const nl = logs.length; res = run(['--xex', xenc]);
+ok(res.stats.failed === 1 && logs.slice(nl).some(l => /step "extraction" unavailable.*--xdbf FOLDER=00AB0001/.test(l)), '--xex: an encrypted image explains what to do instead');
+res = run(['--xex', path.join(root, 'x', 'absent.xex')]);
+ok(res.stats.failed === 1, '--xex: missing file counted as failed');
 // analysis through the command: two snapshot runs for achievement "1" of the synthetic game
 const mk = (name, words) => { const d = path.join(tmp, name); fs.mkdirSync(d, { recursive: true }); fs.writeFileSync(path.join(d, 'profile'), mc(256, words)); return d; };
 const A0 = mk('r1 s0', { 0x40: 0, 0x44: 0 }), A1 = mk('r1 s1', { 0x40: 1, 0x44: 1 }), A2 = mk('r1 s2', { 0x40: 1, 0x44: 1 });
