@@ -21,6 +21,16 @@ Games whose save is encrypted with a key kept in the game itself can now be read
 ### Live module
 - 0.26.0: reads saves with `decrypt` once the key file exists. The key search itself is done by the app.
 
+## 0.29.2 (2026-11-29)
+
+Celeste gets achievements, and a bug in reading XML saves is fixed.
+
+### New
+- Celeste: 27 achievements (chapters, B-Sides, Crystal Hearts, strawberry totals, a cassette, all C-Sides, Farewell), read from your save. Not read yet: 1UP!, Real Gamer (PICO-8) and Wow (the moon berry).
+
+### Fixed
+- The `xml` reader read an element's own text (for example `<Total>200</Total>`) as a plain string, even when it was really a number or `true`/`false`: a rule comparing it to a number, or checking it as a flag, could be wrong (a `false` text was read as "true" because it is not empty). It is now typed the same way an XML attribute already was. This did not affect Ittle Dew's list (its XML uses `0`/`1`, not `true`/`false`).
+
 ## 0.29.1 (2026-11-29)
 
 Checking for updates with ZL no longer makes you wait before the result.

@@ -351,6 +351,7 @@ if (process.env.CPP_DUMP) {
     ok(Array.isArray(g.IttleSave.Acmnts) && Object.keys(g.IttleSave.Acmnts[0]).length === 0, 'xml: an empty element is an empty object in a list');
     const e = F.parseXml(edge).tree.root;
     ok(e.id === 7 && e.neg === -3.5 && e.lead === '007' && e.flag === 'True' && e.big === '123456789012345678901234567890', 'xml: 007 / True / long digit strings stay text');
+    ok(e.Completed[0]._text === true && e.Done[0]._text === false && e.Count[0]._text === 200 && e.Word[0]._text === 'True', 'xml: element text is typed the same as an attribute: true/false -> boolean, 200 -> number, True stays text');
     ok(e['x:item'][0].name === 'a & b <c> AB' && e['x:item'][0].n === 1000 && e['x:item'][0]._text === 'text "one" <raw> & ', 'xml: entities, 1e3, text and CDATA');
     ok(e.item.length === 2 && e.item[1].name === 'third' && e.empty.length === 1, 'xml: repeated tags, self-closing and empty tags');
     let bad = 0;

@@ -67,6 +67,7 @@ int main(int argc, char** argv) {
 
     check(e.parse(std::vector<uint8_t>(edge)), "edge.xml parses (BOM, comment, DOCTYPE, CDATA, entities, single quotes)");
     check(num(e, "root/id") == 7 && num(e, "root/neg") == -3.5 && str(e, "root/lead") == "007" && str(e, "root/flag") == "True" && str(e, "root/big") == "123456789012345678901234567890", "numbers are numbers, 007 / True / long digits stay text");
+    check(num(e, "root/Completed[0]/_text") == 1 && num(e, "root/Done[0]/_text") == 0 && num(e, "root/Count[0]/_text") == 200 && str(e, "root/Word[0]/_text") == "True", "element text is typed the same as an attribute: true/false -> boolean, 200 -> number, True stays text");
     check(str(e, "root/x:item[0]/name") == "a & b <c> AB" && num(e, "root/x:item[0]/n") == 1000, "entities (named, decimal, hex) and 1e3");
     check(str(e, "root/x:item[0]/_text") == "text \"one\" <raw> & ", "text and CDATA end up in _text");
     check(count(e, "root/item[*]") == 2 && str(e, "root/item[1]/name") == "third" && count(e, "root/empty[*]") == 1, "repeated tags give a list; self-closing and empty tags work");

@@ -1279,8 +1279,9 @@ struct XmlParser {
         }
         return o;
     }
-    // A whole-string number ("200", "-3.5", "1e3") becomes a number, anything else stays text.
+    // "true" / "false" becomes a boolean, a whole-string number ("200", "-3.5", "1e3") a number, anything else stays text.
     static cJSON* value(const std::string& s) {
+        if (s == "true" || s == "false") return cJSON_CreateBool(s == "true");
         if (!s.empty() && s.size() < 24) {
             char* e = nullptr;
             const char* c = s.c_str();
@@ -1349,7 +1350,7 @@ struct XmlParser {
                 depth--;
                 bool nonSpace = false;
                 for (char c : text) if (c != ' ' && c != '\t' && c != '\r' && c != '\n') nonSpace = true;
-                if (nonSpace) cJSON_AddItemToObject(obj, "_text", cJSON_CreateString(text.c_str()));
+                if (nonSpace) cJSON_AddItemToObject(obj, "_text", value(text));
                 for (const std::string& k : order) {
                     cJSON_DeleteItemFromObject(obj, k.c_str());
                     cJSON_AddItemToObject(obj, k.c_str(), kids[k]);

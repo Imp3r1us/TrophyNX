@@ -14,7 +14,8 @@ SAVE2 = SAVE1.replace('<p k="CompletedMaster" t="0" v="0" />', '<p k="CompletedM
 EDGE = ("﻿<?xml version='1.0' encoding='utf-8'?>\n<!-- a comment <with> markup -->\n<!DOCTYPE root>\n"
         "<root xmlns:x=\"urn:x\" id='7' big=\"123456789012345678901234567890\" neg=\"-3.5\" lead=\"007\" flag=\"True\">\n"
         "  <x:item name=\"a &amp; b &lt;c&gt; &#65;&#x42;\" n=\"1e3\">text &quot;one&quot;<![CDATA[ <raw> & ]]></x:item>\n"
-        "  <item name=\"second\"/><item name=\"third\"></item>\n  <empty/>\n  <?pi ignored?>\n</root>\n")
+        "  <item name=\"second\"/><item name=\"third\"></item>\n  <empty/>\n  <?pi ignored?>\n"
+        "  <Completed>true</Completed><Done>false</Done><Count>200</Count><Word>True</Word>\n</root>\n")
 if __name__ == '__main__':
     out = sys.argv[1] if len(sys.argv) > 1 else '.'
     os.makedirs(out, exist_ok=True)
