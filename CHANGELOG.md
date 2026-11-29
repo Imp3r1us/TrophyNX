@@ -10,6 +10,17 @@ How to write a section (see `tools/release/changelog.py`):
   written for players: what changed for them, and what they need to do, if anything.
 - A release without a section for its version fails in CI.
 
+## 0.25.0 (2026-11-29)
+
+The Drifter now has achievements: the 8 chapter ones, read from your save.
+
+### New
+- The Drifter: Welcoming Party, Deceased Estate, From Out The Grave, The Hunter Hunted, Chains That Bind, Best Laid Plans, Rogue Hypothesis and A Lesson In History unlock from the chapter your save has reached (best of all the save slots and the autosave). The other ones (final chapter, caretaker, food, tea, squeeze, crypt, 9 lives) need more saves to be found. Request and saves by rafaelkai (issue #57).
+- New `drifter` reader for The Drifter's `Save<n>.sav` (a compressed block of .NET data after the thumbnail). The Save Lab reads these saves too.
+
+### Live module
+- 0.21.0: reads The Drifter's saves.
+
 ## 0.24.0 (2026-11-29)
 
 Games with one save file per character, such as Diablo II: Resurrected, can have achievements.

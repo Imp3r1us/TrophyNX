@@ -295,6 +295,19 @@ if (process.env.CPP_DUMP) {
     const t0 = Date.now(), rr = await F.theatrhythmFindPassword(new Uint8Array(fs.readFileSync(process.env.TH_META)), new Uint8Array(fs.readFileSync(process.env.TH_SAVE)));
     console.log('     real global-metadata.dat: ' + (rr ? 'found #' + rr.index + ', ' + rr.password.length + ' characters' : 'not found') + ' in ' + (Date.now() - t0) + ' ms');
   }
+  // The Drifter: gzip block of .NET streams after the thumbnail; only the Global object is kept (same tree as the app)
+  {
+    const dd = path.join(fx, 'drifter');
+    const slot = (n) => new Uint8Array(fs.readFileSync(path.join(dd, n)));
+    ok(F.isDrifter(slot('Save1.sav')) && !F.isDrifter(slot('Settings.sav')), 'drifter: slot recognised, Settings.sav is not');
+    const g = (n) => F.parseDrifter(slot(n)).tree.Global;
+    ok(g('Save1.sav').m_chapter === 1 && g('Save2.sav').m_chapter === 5 && g('Save3.sav').m_chapter === 9, 'drifter: Global/m_chapter');
+    ok(g('Save2.sav').m_deathCount === 12 && g('Save3.sav').m_diedInCrypt === true && g('Save1.sav').m_diedInCrypt === false && g('Save1.sav').m_version === 'v1.0.1', 'drifter: deaths, crypt flag, version string');
+    ok(Object.keys(F.parseDrifter(slot('Save1.sav')).tree).join() === 'Global', 'drifter: only Global is kept');
+    let refused = false;
+    try { F.parseDrifter(slot('Settings.sav')); } catch (e) { refused = true; }
+    ok(refused, 'drifter: a non-slot file is refused');
+  }
   console.log(fails ? fails + ' FAILED' : 'ALL PASSED');
   process.exit(fails ? 1 : 0);
 })();

@@ -1,0 +1,116 @@
+{
+ "title_id": "010073202069A000",
+ "name": "The Drifter",
+ "min_app": "0.25.0",
+ "reader": "drifter",
+ "save_files": [
+  "Save*.sav"
+ ],
+ "_note": "Steam achievements (app 1170570) that the save shows: the chapter reached (Global/m_chapter) tells which chapters are complete, best over the save slots. The other achievements (final chapter, caretaker, food, tea, squeeze, crypt, 9 lives) need saves made right after each one.",
+ "achievements": [
+  {
+   "id": "welcoming_party",
+   "name": "Welcoming Party",
+   "desc": "Complete chapter 1",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "Global/m_chapter",
+    "target": 2,
+    "show_progress": false
+   },
+   "steam": "Welcoming Party"
+  },
+  {
+   "id": "deceased_estate",
+   "name": "Deceased Estate",
+   "desc": "Complete chapter 2",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "Global/m_chapter",
+    "target": 3,
+    "show_progress": false
+   },
+   "steam": "Deceased Estate"
+  },
+  {
+   "id": "from_out_the_grave",
+   "name": "From Out The Grave",
+   "desc": "Complete chapter 3",
+   "points": 15,
+   "rule": {
+    "type": "flag",
+    "path": "Global/m_chapter",
+    "target": 4,
+    "show_progress": false
+   },
+   "steam": "From Out The Grave"
+  },
+  {
+   "id": "the_hunter_hunted",
+   "name": "The Hunter Hunted",
+   "desc": "Complete chapter 4",
+   "points": 15,
+   "rule": {
+    "type": "flag",
+    "path": "Global/m_chapter",
+    "target": 5,
+    "show_progress": false
+   },
+   "steam": "The Hunter Hunted"
+  },
+  {
+   "id": "chains_that_bind",
+   "name": "Chains That Bind",
+   "desc": "Complete chapter 5",
+   "points": 20,
+   "rule": {
+    "type": "flag",
+    "path": "Global/m_chapter",
+    "target": 6,
+    "show_progress": false
+   },
+   "steam": "Chains That Bind"
+  },
+  {
+   "id": "best_laid_plans",
+   "name": "Best Laid Plans",
+   "desc": "Complete chapter 6",
+   "points": 20,
+   "rule": {
+    "type": "flag",
+    "path": "Global/m_chapter",
+    "target": 7,
+    "show_progress": false
+   },
+   "steam": "Best Laid Plans"
+  },
+  {
+   "id": "rogue_hypothesis",
+   "name": "Rogue Hypothesis",
+   "desc": "Complete chapter 7",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "Global/m_chapter",
+    "target": 8,
+    "show_progress": false
+   },
+   "steam": "Rogue Hypothesis"
+  },
+  {
+   "id": "a_lesson_in_history",
+   "name": "A Lesson In History",
+   "desc": "Complete chapter 8",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "Global/m_chapter",
+    "target": 9,
+    "show_progress": false
+   },
+   "steam": "A Lesson In History"
+  }
+ ]
+}

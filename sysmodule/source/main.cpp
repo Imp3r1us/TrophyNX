@@ -33,7 +33,7 @@
 #include "overlay_data.h"
 #include "playlog.h"
 
-#define MODULE_VERSION "0.20.0"
+#define MODULE_VERSION "0.21.0"
 static const u64 BOTW_ID = 0x01007EF00011E000ULL;
 
 extern "C" {

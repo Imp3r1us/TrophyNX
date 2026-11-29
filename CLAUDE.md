@@ -22,7 +22,7 @@ need to change the code safely.
 A game JSON has `title_id`, `name`, `reader`, `save_files` and `achievements[]`, each with a `rule`. Readers (see
 `README.md`'s reader table and `docs/custom-achievements.md`) include `json`, `gamemaker` (lines), `binary_le` (fixed
 offsets: `mask` for bit flags, `needs` to check the table size, best value across all `save_files` = save slots),
-`es3` (Easy Save 3, encrypted), `theatrhythm`, `byml`, `gamedata_hash` / `totk_progress` (Zelda), `gvas`, `nrbf`, `rpgmaker`, `sgb`, `deltarune`. Tree readers use
+`es3` (Easy Save 3, encrypted), `theatrhythm`, `byml`, `gamedata_hash` / `totk_progress` (Zelda), `gvas`, `nrbf`, `rpgmaker`, `sgb`, `deltarune`, `drifter`. Tree readers use
 `path` (`a/b[0]`, `list[=value]`). Lists generated from Steam carry each achievement's `"steam"` name.
 
 To add a reader: a C++ reader in `save_formats.cpp` plus a line in `evaluateSave`, its JS twin in `formats.js`

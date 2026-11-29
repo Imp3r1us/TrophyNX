@@ -273,7 +273,15 @@ function identify(buf, path = '') {
     r.format = 'Document BYML v' + bh.ver + (bh.le ? ' (little-endian)' : ' (big-endian)') + (bh.base ? T(' after a 0x', ' après un en-tête de 0x') + bh.base.toString(16) + T('-byte header (Super Mario Odyssey layout)', ' octets (format Super Mario Odyssey)') : '');
     notes.push(T('Nintendo data tree: values are identified by their path (e.g. ShineData[*]/IsGet), not by their position. App reader “byml”.', 'Arbre de données Nintendo : les valeurs sont identifiées par leur chemin (ex. ShineData[*]/IsGet), pas par leur position. Lecteur « byml » de l\'app.'));
   }
-  if (!bh && F.isDeltarune(buf)) {   // a JSON object of GameMaker text files: before the plain JSON reader
+  if (!bh && F.isDrifter(buf)) {   // gzip of .NET streams after a thumbnail: before the plain .NET reader (which sees the first value only)
+    try {
+      const d = F.parseDrifter(buf);
+      r.known = r.reader = 'drifter'; r.meta = d.meta;
+      r.format = T('The Drifter save (chapter ', 'Sauvegarde The Drifter (chapitre ') + d.meta.chapter + ')';
+      notes.push(T('The Drifter Save<n>.sav: the game state is a gzip block of .NET streams after the thumbnail; the Global object (m_chapter, m_deathCount, story flags…) is decoded. Use save_files "Save*.sav". App reader “drifter”.', 'Save<n>.sav de The Drifter : l\'état du jeu est un bloc gzip de flux .NET après la miniature ; l\'objet Global (m_chapter, m_deathCount, drapeaux d\'histoire…) est décodé. Utilisez save_files « Save*.sav ». Lecteur « drifter » de l\'app.'));
+    } catch (e) { r.treeError = e.message; }
+  }
+  if (!bh && !r.known && F.isDeltarune(buf)) {   // a JSON object of GameMaker text files: before the plain JSON reader
     try {
       const d = F.parseDeltarune(buf);
       r.known = r.reader = 'deltarune'; r.meta = d.meta;
@@ -529,6 +537,7 @@ function looksJson(buf) {
 const TREE_FORMATS = [
   { reader: 'byml', label: 'BYML', parse: parseByml },
   { reader: 'gvas', label: 'GVAS (Unreal)', parse: (b) => F.parseGvas(b) },
+  { reader: 'drifter', label: 'The Drifter (Save<n>.sav)', parse: (b, explicit) => { if (!explicit && !F.isDrifter(b)) return null; return F.parseDrifter(b); } },
   { reader: 'nrbf', label: 'NRBF (.NET / Unity)', parse: (b) => F.parseNrbf(b) },
   { reader: 'sgb', label: 'Supergiant SGB1 (Hades)', parse: (b) => F.parseSgb(b) },
   { reader: 'deltarune', label: 'DELTARUNE (deltarune.sav)', parse: (b) => F.parseDeltarune(b) },
