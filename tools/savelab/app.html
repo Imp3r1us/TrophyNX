@@ -1082,7 +1082,7 @@ function renderAch() {
   $('#dSizeOn').checked = !!d.file_size;
   $('#loadBuiltin').style.display = BUILTIN[d.title_id] ? '' : 'none';
   const evals = S.caps.map(cap => E.evaluate(d, cap.files, { fallback: targetFile(cap) }).results);
-  const named = S.caps.every(c => { const f = targetFile(c); return !f || (d.save_files || []).some(p => f.path === p || f.path.endsWith('/' + p)); });
+  const named = S.caps.every(c => { const f = targetFile(c); return !f || (d.save_files || []).some(p => E.pathMatches(p, f.path)); });
   $('#fileWarn').innerHTML = d.reader && S.target && !named && (d.save_files || []).length
     ? `<div class="note">${T('Your captures were renamed (e.g. “', 'Vos captures ont été renommées (ex. « ')}${esc(S.target)}${T('”) but the app will read ', ' ») mais l\'app lira ')}${d.save_files.map(esc).join(', ')}${T('. For the tests here, each capture\'s file is used instead. Keep the real save file names in the list.', '. Pour les tests ici, le fichier de chaque capture est utilisé à la place. Gardez les vrais noms de la sauvegarde dans la liste.')}</div>` : '';
   $('#achCount').textContent = '(' + d.achievements.length + ')';

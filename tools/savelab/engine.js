@@ -162,6 +162,45 @@ function stripCommonPrefix(files) {
   return files.map((f, i) => ({ path: parts[i].slice(common).join('/'), data: f.data }));
 }
 
+// Wildcards of "save_files" (same rules as globMatch in source/fileutil.cpp): * (any characters, "/" included),
+// ? (one character), [a-z] / [abc], [!abc]. Case matters.
+function hasGlob(s) { return /[*?[]/.test(s); }
+function globMatch(pat, str) {
+  const m = pat.length, n = str.length;
+  const at = (pi, si) => {
+    for (;;) {
+      if (pi === m) return si === n;
+      const c = pat[pi];
+      if (c === '?') { if (si === n) return false; pi++; si++; continue; }
+      if (c === '*') {
+        while (pat[pi] === '*') pi++;
+        if (pi === m) return true;
+        for (let s = si; ; s++) { if (at(pi, s)) return true; if (s === n) return false; }
+      }
+      if (c === '[') {
+        if (si === n) return false;
+        let q = pi + 1, neg = false, hit = false, first = true;
+        if (pat[q] === '!' || pat[q] === '^') { neg = true; q++; }
+        while (q < m && (pat[q] !== ']' || first)) {
+          first = false;
+          if (pat[q + 1] === '-' && q + 2 < m && pat[q + 2] !== ']') { if (str[si] >= pat[q] && str[si] <= pat[q + 2]) hit = true; q += 3; }
+          else { if (str[si] === pat[q]) hit = true; q++; }
+        }
+        if (q >= m) return false;   // no closing ]
+        if (hit === neg) return false;
+        pi = q + 1; si++;
+        continue;
+      }
+      if (c !== str[si]) return false;
+      pi++; si++;
+    }
+  };
+  return at(0, 0);
+}
+// A save_files entry names this captured file: same name, a name that ends with it (folders kept by the capture),
+// or a wildcard that matches.
+function pathMatches(p, path) { return path === p || path.endsWith('/' + p) || (hasGlob(p) && globMatch(p, path)); }
+
 // ------------------------------------------------------------------ identification
 const MAGICS = [
   [[0x78, 0x01], T('zlib (compressed)', 'zlib (compressé)')], [[0x78, 0x9C], T('zlib (compressed)', 'zlib (compressé)')], [[0x78, 0xDA], T('zlib (compressed)', 'zlib (compressé)')],
@@ -953,20 +992,28 @@ function evaluate(def, files, opts = {}) {
   const fn = reader === 'totk_progress' ? murmur3 : crc32;
   const res = [];
   // opts.fallback: the analysed file, used when no save_files name matches (renamed captures)
-  const anyNamed = (def.save_files || []).some(p => files.some(x => x.path === p || x.path.endsWith('/' + p)));
+  const anyNamed = (def.save_files || []).some(p => files.some(x => pathMatches(p, x.path)));
   const pick = (paths) => {
-    for (const p of paths || []) { const f = files.find(x => x.path === p || x.path.endsWith('/' + p)); if (f) return f; }
+    for (const p of paths || []) { const f = files.find(x => pathMatches(p, x.path)); if (f) return f; }
     if (!anyNamed && opts.fallback && paths && paths.length && paths[0] === (def.save_files || [])[0]) return opts.fallback;
     return null;
+  };
+  // save_files with its wildcards expanded: [{p: name, f: captured file}] (each file once, in order)
+  const expandNames = () => {
+    const out = [], seen = new Set();
+    for (const p of def.save_files || []) {
+      if (!hasGlob(p)) { const f = pick([p]); if (f) out.push({ p, f }); continue; }
+      for (const x of files) if (globMatch(p, x.path) && !seen.has(x.path)) { seen.add(x.path); out.push({ p: x.path, f: x }); }
+    }
+    return out;
   };
   if (reader === 'binary_le') {
     const be = def.endian === 'big';   // Xbox 360 / PowerPC saves
     // every recognised file (save slots) counts: each achievement takes its best value over them (same as the app)
     const files = [];
     let why = '';
-    for (const p of def.save_files || []) {
-      const f = pick([p]);
-      if (!f || files.some(x => x.data === f.data)) continue;
+    for (const { p, f } of expandNames()) {
+      if (files.some(x => x.data === f.data)) continue;
       if (def.file_size && f.data.length !== def.file_size) { why = p + T(': size ', ' : taille ') + f.data.length + ' ≠ ' + def.file_size; continue; }
       if (def.magic && asciiAt(f.data, 0, def.magic.length) !== def.magic) { why = p + T(': header differs from “', ' : en-tête différent de « ') + def.magic + T('”', ' »'); continue; }
       const L = def.slots && def.slots[p];
@@ -1020,7 +1067,7 @@ function evaluate(def, files, opts = {}) {
   }
   if (TREE_READERS.includes(reader)) {
     const docs = [];
-    for (const p of def.save_files || []) { const f = pick([p]); if (!f) continue; try { const d = parseTree(f.data, reader, { xorKey: def.xor_key || '', guess: false }); if (d) docs.push({ tree: d.tree, file: p }); } catch (e) { } }
+    for (const { p, f } of expandNames()) { try { const d = parseTree(f.data, reader, { xorKey: def.xor_key || '', guess: false }); if (d) docs.push({ tree: d.tree, file: p }); } catch (e) { } }
     for (const a of def.achievements || []) {
       const t = a.rule && a.rule.type;
       if (!SAVE_TYPES.includes(t)) { res.push({ id: a.id, skip: true }); continue; }
@@ -1048,7 +1095,7 @@ function evaluate(def, files, opts = {}) {
   }
   if (reader === 'gamedata_hash' || reader === 'totk_progress') {
     const slots = [];
-    for (const p of def.save_files || []) { const f = pick([p]); if (f) { const t = parseHashTable(f.data, reader); if (t) slots.push({ p, t }); } }
+    for (const { p, f } of expandNames()) { const t = parseHashTable(f.data, reader); if (t) slots.push({ p, t }); }
     for (const a of def.achievements || []) {
       const t = a.rule && a.rule.type;
       if (!SAVE_TYPES.includes(t)) { res.push({ id: a.id, skip: true }); continue; }
@@ -1319,7 +1366,7 @@ function validate(def) {
   return errs;
 }
 
-const api = { crc32, murmur3, fnv1a, HASHES, hex, hexOff, rd, rdF32, entropy, unzip, zipStore, stripCommonPrefix, identify,
+const api = { crc32, murmur3, fnv1a, HASHES, hex, hexOff, rd, rdF32, entropy, unzip, zipStore, stripCommonPrefix, globMatch, hasGlob, pathMatches, identify,
   parseHashTable, classify, KIND_LABEL, diffBinary, diffHash, searchValue, searchValueHash, extendSeries,
   matchDictionary, evaluate, validate, parseMemAddress, formatMemAddress, MEM_TYPES, autoAchievements, findByml, parseByml, parseJson, parseTree, TREE_READERS, TREE_FORMATS, treeFormat, parseGvas: F.parseGvas, parseNrbf: F.parseNrbf, flattenByml, queryByml, diffByml, searchValueByml, bymlGroupRule, bymlRuleValue, patternOf, findFlagGroups, findHashGroups, niceNum, niceBelow, compileRule, cFormat, extractStrings, detectHashTable };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;

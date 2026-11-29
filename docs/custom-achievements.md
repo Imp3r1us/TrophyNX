@@ -226,7 +226,7 @@ and `"divisor": 4` divides the shown value (e.g. quarter hearts shown as hearts)
 
 **Wildcards in `save_files`.** One save file per character or profile? `"save_files": ["*.d2s"]` reads every matching file of the save,
 in any folder (`*` also crosses `/`, so `Name/Name.d2s` and `name.d2s` both match). `?` is one character, `[a-z]` or `[!0-9]` a set,
-case matters. Each rule takes the best value over all the matches. The Save Lab website does not understand them yet.
+case matters. Each rule takes the best value over all the matches. The Save Lab website tests them the same way.
 
 **One file only: `file`.** When `save_files` lists several files, `"file": "KatanaAch.zero"` makes the rule read only
 that file (any reader). Use it when the same path means different things in different files.
