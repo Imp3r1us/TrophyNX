@@ -162,6 +162,45 @@ function stripCommonPrefix(files) {
   return files.map((f, i) => ({ path: parts[i].slice(common).join('/'), data: f.data }));
 }
 
+// Wildcards of "save_files" (same rules as globMatch in source/fileutil.cpp): * (any characters, "/" included),
+// ? (one character), [a-z] / [abc], [!abc]. Case matters.
+function hasGlob(s) { return /[*?[]/.test(s); }
+function globMatch(pat, str) {
+  const m = pat.length, n = str.length;
+  const at = (pi, si) => {
+    for (;;) {
+      if (pi === m) return si === n;
+      const c = pat[pi];
+      if (c === '?') { if (si === n) return false; pi++; si++; continue; }
+      if (c === '*') {
+        while (pat[pi] === '*') pi++;
+        if (pi === m) return true;
+        for (let s = si; ; s++) { if (at(pi, s)) return true; if (s === n) return false; }
+      }
+      if (c === '[') {
+        if (si === n) return false;
+        let q = pi + 1, neg = false, hit = false, first = true;
+        if (pat[q] === '!' || pat[q] === '^') { neg = true; q++; }
+        while (q < m && (pat[q] !== ']' || first)) {
+          first = false;
+          if (pat[q + 1] === '-' && q + 2 < m && pat[q + 2] !== ']') { if (str[si] >= pat[q] && str[si] <= pat[q + 2]) hit = true; q += 3; }
+          else { if (str[si] === pat[q]) hit = true; q++; }
+        }
+        if (q >= m) return false;   // no closing ]
+        if (hit === neg) return false;
+        pi = q + 1; si++;
+        continue;
+      }
+      if (c !== str[si]) return false;
+      pi++; si++;
+    }
+  };
+  return at(0, 0);
+}
+// A save_files entry names this captured file: same name, a name that ends with it (folders kept by the capture),
+// or a wildcard that matches.
+function pathMatches(p, path) { return path === p || path.endsWith('/' + p) || (hasGlob(p) && globMatch(p, path)); }
+
 // ------------------------------------------------------------------ identification
 const MAGICS = [
   [[0x78, 0x01], T('zlib (compressed)', 'zlib (compressé)')], [[0x78, 0x9C], T('zlib (compressed)', 'zlib (compressé)')], [[0x78, 0xDA], T('zlib (compressed)', 'zlib (compressé)')],
@@ -169,7 +208,7 @@ const MAGICS = [
   [[0x04, 0x22, 0x4D, 0x18], T('LZ4 frame (compressed)', 'LZ4 frame (compressé)')], [[0x59, 0x61, 0x7A, 0x30], T('Yaz0 (Nintendo compression)', 'Yaz0 (compressé Nintendo)')],
   [[0x53, 0x41, 0x52, 0x43], T('SARC (Nintendo archive)', 'SARC (archive Nintendo)')], [[0x42, 0x59], 'BYML big-endian'], [[0x59, 0x42], 'BYML little-endian'],
   [[0x41, 0x41, 0x4D, 0x50], T('AAMP (Nintendo parameters)', 'AAMP (paramètres Nintendo)')], [[0x4D, 0x73, 0x67, 0x53, 0x74, 0x64, 0x42, 0x6E], T('MSBT (texts)', 'MSBT (textes)')],
-  [[0x50, 0x4B, 0x03, 0x04], 'ZIP'], [[0x53, 0x51, 0x4C, 0x69, 0x74, 0x65], 'SQLite'],
+  [[0x55, 0xAA, 0x55, 0xAA], T('Diablo II character (.d2s)', 'personnage Diablo II (.d2s)')], [[0x50, 0x4B, 0x03, 0x04], 'ZIP'], [[0x53, 0x51, 0x4C, 0x69, 0x74, 0x65], 'SQLite'],
   [[0x7B], T('JSON / text', 'JSON / texte')], [[0x3C], T('XML / text', 'XML / texte')],
 ];
 
@@ -953,20 +992,28 @@ function evaluate(def, files, opts = {}) {
   const fn = reader === 'totk_progress' ? murmur3 : crc32;
   const res = [];
   // opts.fallback: the analysed file, used when no save_files name matches (renamed captures)
-  const anyNamed = (def.save_files || []).some(p => files.some(x => x.path === p || x.path.endsWith('/' + p)));
+  const anyNamed = (def.save_files || []).some(p => files.some(x => pathMatches(p, x.path)));
   const pick = (paths) => {
-    for (const p of paths || []) { const f = files.find(x => x.path === p || x.path.endsWith('/' + p)); if (f) return f; }
+    for (const p of paths || []) { const f = files.find(x => pathMatches(p, x.path)); if (f) return f; }
     if (!anyNamed && opts.fallback && paths && paths.length && paths[0] === (def.save_files || [])[0]) return opts.fallback;
     return null;
+  };
+  // save_files with its wildcards expanded: [{p: name, f: captured file}] (each file once, in order)
+  const expandNames = () => {
+    const out = [], seen = new Set();
+    for (const p of def.save_files || []) {
+      if (!hasGlob(p)) { const f = pick([p]); if (f) out.push({ p, f }); continue; }
+      for (const x of files) if (globMatch(p, x.path) && !seen.has(x.path)) { seen.add(x.path); out.push({ p: x.path, f: x }); }
+    }
+    return out;
   };
   if (reader === 'binary_le') {
     const be = def.endian === 'big';   // Xbox 360 / PowerPC saves
     // every recognised file (save slots) counts: each achievement takes its best value over them (same as the app)
     const files = [];
     let why = '';
-    for (const p of def.save_files || []) {
-      const f = pick([p]);
-      if (!f || files.some(x => x.data === f.data)) continue;
+    for (const { p, f } of expandNames()) {
+      if (files.some(x => x.data === f.data)) continue;
       if (def.file_size && f.data.length !== def.file_size) { why = p + T(': size ', ' : taille ') + f.data.length + ' ≠ ' + def.file_size; continue; }
       if (def.magic && asciiAt(f.data, 0, def.magic.length) !== def.magic) { why = p + T(': header differs from “', ' : en-tête différent de « ') + def.magic + T('”', ' »'); continue; }
       const L = def.slots && def.slots[p];
@@ -992,7 +1039,7 @@ function evaluate(def, files, opts = {}) {
       if (!SAVE_TYPES.includes(t)) { res.push({ id: a.id, skip: true }); continue; }
       if (!files.length) { res.push({ id: a.id, value: 0, met: false, note: why || T('none of the save_files was found', 'aucun fichier de save_files trouvé') }); continue; }
       const r = compileRule(a.rule, fn);
-      let best = 0, bestFile = null, anyBad = false, skipNote = '', allSkipped = true;
+      let best = 0, bestFile = null, anyBad = false, skipNote = '', allSkipped = true, bestRaw = '';
       for (const file of files) {
         if (r.file && r.file !== file.file) continue;
         if (r.needs) {
@@ -1001,26 +1048,29 @@ function evaluate(def, files, opts = {}) {
         }
         allSkipped = false;
         let total = 0, bad = false;
+        const raws = [];   // what is really at each offset, to check a list against a real save
         for (let oi = 0; oi < r.offsets.length; oi++) {
           const o = r.offsets[oi], mask = oi < r.masks.length ? r.masks[oi] : r.mask;
           if (o + r.size > file.size) { bad = true; continue; }
           let v = rd(file.data, file.base + o, r.size, !be);
+          if (raws.length < 4) raws.push('0x' + o.toString(16) + '=' + v);
           if (r.max > 0 && v > r.max) { bad = true; continue; }
-          if (r.bits) { let x = (mask ? v & mask : v) >>> 0, c = 0; while (x) { c += x & 1; x >>>= 1; } v = c; }
+          if (r.hasEquals) v = ((mask ? v & mask : v) >>> 0) === r.equals ? 1 : 0;   // "equals": 1 when the value is exactly that, same as the app
+          else if (r.bits) { let x = (mask ? v & mask : v) >>> 0, c = 0; while (x) { c += x & 1; x >>>= 1; } v = c; }
           else if (mask) v = (v & mask) ? 1 : 0;
           if (t === 'count') total += v ? 1 : 0; else total += v;
         }
         if (bad) { anyBad = true; continue; }
-        if (!bestFile || total > best) { best = total; bestFile = file; }
+        if (!bestFile || total > best) { best = total; bestFile = file; bestRaw = raws.join(' ') + (files.length > 1 ? ' @ ' + file.path : ''); }
       }
       const note = anyBad ? T('value out of range (offset moved?)', 'valeur hors limites (offset déplacé ?)') : allSkipped ? skipNote : '';
-      res.push({ id: a.id, value: best, met: best + 1e-9 >= r.target, note, file: bestFile && files.length > 1 ? bestFile.path : undefined });
+      res.push({ id: a.id, value: best, met: best + 1e-9 >= r.target, note, raw: bestRaw || undefined, file: bestFile && files.length > 1 ? bestFile.path : undefined });
     }
     return { file: files.length ? files.map(f => f.path).join(', ') : null, results: res };
   }
   if (TREE_READERS.includes(reader)) {
     const docs = [];
-    for (const p of def.save_files || []) { const f = pick([p]); if (!f) continue; try { const d = parseTree(f.data, reader, { xorKey: def.xor_key || '', guess: false }); if (d) docs.push({ tree: d.tree, file: p }); } catch (e) { } }
+    for (const { p, f } of expandNames()) { try { const d = parseTree(f.data, reader, { xorKey: def.xor_key || '', guess: false }); if (d) docs.push({ tree: d.tree, file: p }); } catch (e) { } }
     for (const a of def.achievements || []) {
       const t = a.rule && a.rule.type;
       if (!SAVE_TYPES.includes(t)) { res.push({ id: a.id, skip: true }); continue; }
@@ -1048,7 +1098,7 @@ function evaluate(def, files, opts = {}) {
   }
   if (reader === 'gamedata_hash' || reader === 'totk_progress') {
     const slots = [];
-    for (const p of def.save_files || []) { const f = pick([p]); if (f) { const t = parseHashTable(f.data, reader); if (t) slots.push({ p, t }); } }
+    for (const { p, f } of expandNames()) { const t = parseHashTable(f.data, reader); if (t) slots.push({ p, t }); }
     for (const a of def.achievements || []) {
       const t = a.rule && a.rule.type;
       if (!SAVE_TYPES.includes(t)) { res.push({ id: a.id, skip: true }); continue; }
@@ -1319,7 +1369,7 @@ function validate(def) {
   return errs;
 }
 
-const api = { crc32, murmur3, fnv1a, HASHES, hex, hexOff, rd, rdF32, entropy, unzip, zipStore, stripCommonPrefix, identify,
+const api = { crc32, murmur3, fnv1a, HASHES, hex, hexOff, rd, rdF32, entropy, unzip, zipStore, stripCommonPrefix, globMatch, hasGlob, pathMatches, identify,
   parseHashTable, classify, KIND_LABEL, diffBinary, diffHash, searchValue, searchValueHash, extendSeries,
   matchDictionary, evaluate, validate, parseMemAddress, formatMemAddress, MEM_TYPES, autoAchievements, findByml, parseByml, parseJson, parseTree, TREE_READERS, TREE_FORMATS, treeFormat, parseGvas: F.parseGvas, parseNrbf: F.parseNrbf, flattenByml, queryByml, diffByml, searchValueByml, bymlGroupRule, bymlRuleValue, patternOf, findFlagGroups, findHashGroups, niceNum, niceBelow, compileRule, cFormat, extractStrings, detectHashTable };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;

@@ -10,6 +10,20 @@ How to write a section (see `tools/release/changelog.py`):
   written for players: what changed for them, and what they need to do, if anything.
 - A release without a section for its version fails in CI.
 
+## 0.24.0 (2026-11-29)
+
+Games with one save file per character, such as Diablo II: Resurrected, can have achievements.
+
+### New
+- A game list can use wildcards in `"save_files"`: `"*.d2s"` reads every matching file of the save, in any folder. Each achievement takes its best value over all of them. Idea and first version by tuineDias (issue #118).
+- The Save Lab website understands them too: your captures are matched and tested like the app does.
+- `binary_le` rules can use `"equals": N`: the value counts as 1 only when it is exactly N (a character class, a game mode). The Save Lab does the same.
+- Diablo II: Resurrected: character class, level, gold and experience achievements (offsets from tuineDias's list, tested on one account only: tell us if a value looks wrong).
+
+### Live module
+- 0.20.0: wildcards in `save_files` also work for live save popups, the scan when a game closes and SD-card saves.
+
+
 ## 0.23.0 (2026-11-29)
 
 Games that keep their save on the SD card (unofficial ports, recompilations) can now have achievements.

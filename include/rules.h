@@ -32,7 +32,13 @@ public:
     // Streaming sources (live module): try to make memoryAvailable() >= `bytes` (grows the module heap if the
     // system has room). Lets every reader read a save file too big for the module's usual heap.
     virtual bool reserveMemory(size_t /*bytes*/) { return false; }
+    // Every file of the save (relative paths with "/", sizes): what the wildcards of "save_files" are matched against.
+    virtual void listSaveFiles(std::vector<std::pair<std::string, uint64_t>>& out) { out.clear(); }
 };
+
+// "save_files" of a definition with its wildcards (*.d2s) replaced by the matching files of the save.
+// A list without wildcards comes back unchanged, and the save is not listed.
+std::vector<std::string> expandSaveFiles(const std::vector<std::string>& patterns, SaveSource& src);
 
 struct GameDef {
     uint64_t id = 0;

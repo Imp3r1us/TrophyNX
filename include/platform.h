@@ -93,6 +93,13 @@ namespace plat {
 
 bool readFile(const std::string& path, std::vector<uint8_t>& out);
 void listFilesRecursive(const std::string& root, const std::string& rel, std::vector<std::pair<std::string, uint64_t>>& out, int depth = 0);
+// Wildcards for "save_files": * (any characters, "/" included, so "*.d2s" finds "Name/Name.d2s" and "name.d2s"),
+// ? (one character), [abc] / [a-z] (one of), [!abc] (none of). Case matters.
+bool globMatch(const std::string& pattern, const std::string& str);
+bool hasGlob(const std::string& s);
+// Patterns without a wildcard stay as they are (in order); the others are replaced by the files of `available`
+// that match them (each file once).
+std::vector<std::string> expandGlobs(const std::vector<std::string>& patterns, const std::vector<std::string>& available);
 // Full paths of the files called `name` under dir (up to 16 folders deep, at most 16 results).
 void findFilesNamed(const std::string& dir, const std::string& name, std::vector<std::string>& out, int depth = 0);
 bool isCleanText(const std::string& s);   // valid UTF-8, no control characters

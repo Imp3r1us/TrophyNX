@@ -21,6 +21,7 @@ public:
     void close() override { plat::closeSave(); }
     std::string lastError() override { return plat::lastError(); }
     bool readAll(const std::string& rel, std::vector<uint8_t>& out) override { return plat::readSaveFile(rel, out); }
+    void listSaveFiles(std::vector<std::pair<std::string, uint64_t>>& out) override { plat::listSaveFiles(out); }
 };
 
 static std::string fmtd(double v) {

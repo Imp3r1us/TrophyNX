@@ -399,6 +399,12 @@ bool ImageSaveSource::open(uint64_t) {
     return m_open;
 }
 
+void ImageSaveSource::listSaveFiles(std::vector<std::pair<std::string, uint64_t>>& out) {
+    out.clear();
+    if (!m_open) return;
+    for (const FileInfo& f : m_img.files()) out.push_back({f.path, f.size});
+}
+
 bool ImageSaveSource::fileSize(const std::string& rel, uint64_t& size) {
     const FileInfo* f = m_open ? m_img.find(rel) : nullptr;
     if (!f) return false;

@@ -91,6 +91,7 @@ public:
     bool readAt(const std::string& rel, uint64_t off, void* buf, size_t len) override;
     size_t memoryAvailable() override { return m_memory ? m_memory() : (size_t)-1; }
     bool reserveMemory(size_t bytes) override { return m_reserve && m_reserve(bytes); }
+    void listSaveFiles(std::vector<std::pair<std::string, uint64_t>>& out) override;
     // commitId() of the state that was read (to check that the game didn't save meanwhile). Kept after
     // close(): every reader closes its source when done, and Image::close() clears the image's own copy, which
     // made live save see "" after each read and never finish one.
