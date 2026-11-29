@@ -1,0 +1,258 @@
+{
+ "title_id": "01003D90058FC000",
+ "name": "CrossCode",
+ "reader": "json",
+ "save_files": [
+  "cc.save"
+ ],
+ "_note": "From a community save (NX_Saves; an early one). cc.save is JSON whose \"globals\" and \"slots\" values are JSON text: globals/feats is {feat id: true}. The boss and Apollo feats are named like the Steam achievements (kill-boss-crab = Real History, kill-boss-turret = Master of Turrets); only these were read. Not read yet: the chapter ones (it is not clear that story-0N means chapter N complete), the counters in each slot's stats, and the collection ones.",
+ "achievements": [
+  {
+   "id": "boss_crab",
+   "name": "Real History",
+   "desc": "Defeat the Huge Hostile Crab on the Cargo Ship.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "globals/feats/kill-boss-crab",
+    "target": 1,
+    "show_progress": false
+   },
+   "steam": "Real History"
+  },
+  {
+   "id": "boss_turret",
+   "name": "Master of Turrets",
+   "desc": "Defeat the Rhombus Heavy Turret 2.0 in the Rhombus Dungeon.",
+   "points": 15,
+   "rule": {
+    "type": "flag",
+    "path": "globals/feats/kill-boss-turret",
+    "target": 1,
+    "show_progress": false
+   },
+   "steam": "Master of Turrets"
+  },
+  {
+   "id": "boss_driller",
+   "name": "The bigger they are...",
+   "desc": "Defeat the X01 Driller H.F.S. in the Temple Mine.",
+   "points": 15,
+   "rule": {
+    "type": "flag",
+    "path": "globals/feats/kill-boss-driller",
+    "target": 1,
+    "show_progress": false
+   },
+   "steam": "The bigger they are..."
+  },
+  {
+   "id": "boss_sandworm",
+   "name": "They have 5 Hearts",
+   "desc": "Defeat Ti'im below the Maroon Tree in Maroon Valley.",
+   "points": 15,
+   "rule": {
+    "type": "flag",
+    "path": "globals/feats/kill-boss-sandworm",
+    "target": 1,
+    "show_progress": false
+   },
+   "steam": "They have 5 Hearts"
+  },
+  {
+   "id": "boss_moth",
+   "name": "Kill it with Fire!",
+   "desc": "Defeat Master Magmoth in the Faj'ro Temple.",
+   "points": 15,
+   "rule": {
+    "type": "flag",
+    "path": "globals/feats/kill-boss-moth",
+    "target": 1,
+    "show_progress": false
+   },
+   "steam": "Kill it with Fire!"
+  },
+  {
+   "id": "boss_frobbit",
+   "name": "The Trickster",
+   "desc": "Defeat Hologram Frobbit in Autumn's Fall.",
+   "points": 15,
+   "rule": {
+    "type": "flag",
+    "path": "globals/feats/kill-boss-frobbit",
+    "target": 1,
+    "show_progress": false
+   },
+   "steam": "The Trickster"
+  },
+  {
+   "id": "boss_slug",
+   "name": "Ultimate Power",
+   "desc": "Defeat Gastropolis in Vermillion Wasteland.",
+   "points": 15,
+   "rule": {
+    "type": "flag",
+    "path": "globals/feats/kill-boss-slug",
+    "target": 1,
+    "show_progress": false
+   },
+   "steam": "Ultimate Power"
+  },
+  {
+   "id": "boss_phantom",
+   "name": "A Shadow from the Past",
+   "desc": "Defeat the Plasma Phantom in the Zir'vitar Temple.",
+   "points": 15,
+   "rule": {
+    "type": "flag",
+    "path": "globals/feats/kill-boss-phantom",
+    "target": 1,
+    "show_progress": false
+   },
+   "steam": "A Shadow from the Past"
+  },
+  {
+   "id": "boss_blob",
+   "name": "The Canonical Enemy",
+   "desc": "Defeat the Sir Blobus Starnikus in the So'najiz Temple.",
+   "points": 15,
+   "rule": {
+    "type": "flag",
+    "path": "globals/feats/kill-boss-blob",
+    "target": 1,
+    "show_progress": false
+   },
+   "steam": "The Canonical Enemy"
+  },
+  {
+   "id": "boss_ape-sloth",
+   "name": "The None-Winged Devil",
+   "desc": "Defeat the Sephisloth in Gaia's Garden.",
+   "points": 20,
+   "rule": {
+    "type": "flag",
+    "path": "globals/feats/kill-boss-ape-sloth",
+    "target": 1,
+    "show_progress": false
+   },
+   "steam": "The None-Winged Devil"
+  },
+  {
+   "id": "boss_ape",
+   "name": "A Test of Power",
+   "desc": "Defeat the Son of the East in the Grand Krys'kajo.",
+   "points": 20,
+   "rule": {
+    "type": "flag",
+    "path": "globals/feats/kill-boss-ape",
+    "target": 1,
+    "show_progress": false
+   },
+   "steam": "A Test of Power"
+  },
+  {
+   "id": "boss_ape-whale",
+   "name": "Battle on the Crown",
+   "desc": "Defeat the Son of the East & the Ancient Guardian in the Grand Krys'kajo.",
+   "points": 20,
+   "rule": {
+    "type": "flag",
+    "path": "globals/feats/kill-boss-ape-whale",
+    "target": 1,
+    "show_progress": false
+   },
+   "steam": "Battle on the Crown"
+  },
+  {
+   "id": "boss_samurai",
+   "name": "The Dawn's Blade",
+   "desc": "Defeat the Twilight Master in Sapphire Ridge.",
+   "points": 20,
+   "rule": {
+    "type": "flag",
+    "path": "globals/feats/kill-boss-samurai",
+    "target": 1,
+    "show_progress": false
+   },
+   "steam": "The Dawn's Blade"
+  },
+  {
+   "id": "boss_shizuka",
+   "name": "Restless Frustration",
+   "desc": "Defeat Shizuka in Old Hideout at least once.",
+   "points": 15,
+   "rule": {
+    "type": "flag",
+    "path": "globals/feats/kill-boss-shizuka",
+    "target": 1,
+    "show_progress": false
+   },
+   "steam": "Restless Frustration"
+  },
+  {
+   "id": "boss_designer",
+   "name": "The Experience",
+   "desc": "Defeat the Designer in Vermillion Tower.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "globals/feats/kill-boss-designer",
+    "target": 1,
+    "show_progress": false
+   },
+   "steam": "The Experience"
+  },
+  {
+   "id": "boss_elephant",
+   "name": "The Ultimate Experience",
+   "desc": "Defeat The Creator in the Vermillion Tower.",
+   "points": 40,
+   "rule": {
+    "type": "flag",
+    "path": "globals/feats/kill-boss-elephant",
+    "target": 1,
+    "show_progress": false
+   },
+   "steam": "The Ultimate Experience"
+  },
+  {
+   "id": "apollo_01",
+   "name": "Showdown at Bergen",
+   "desc": "Win the PvP Battle against Apollo.",
+   "points": 15,
+   "rule": {
+    "type": "flag",
+    "path": "globals/feats/kill-apollo-01",
+    "target": 1,
+    "show_progress": false
+   },
+   "steam": "Showdown at Bergen"
+  },
+  {
+   "id": "apollo_02",
+   "name": "Showdown at Faj'ro",
+   "desc": "Win the second PvP Battle against Apollo.",
+   "points": 15,
+   "rule": {
+    "type": "flag",
+    "path": "globals/feats/kill-apollo-02",
+    "target": 1,
+    "show_progress": false
+   },
+   "steam": "Showdown at Faj'ro"
+  },
+  {
+   "id": "apollo_03",
+   "name": "Showdown at Gaia's Garden",
+   "desc": "Win the third PvP Battle against Apollo.",
+   "points": 15,
+   "rule": {
+    "type": "flag",
+    "path": "globals/feats/kill-apollo-03",
+    "target": 1,
+    "show_progress": false
+   },
+   "steam": "Showdown at Gaia's Garden"
+  }
+ ]
+}

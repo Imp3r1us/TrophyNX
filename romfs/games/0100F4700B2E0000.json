@@ -1,0 +1,71 @@
+{
+ "title_id": "0100F4700B2E0000",
+ "name": "Moonlighter",
+ "reader": "json",
+ "save_files": [
+  "gameslot"
+ ],
+ "_note": "From a community save (NX_Saves). gameslot is JSON: gameSlots[] (5 slots, empty ones are null) with willGold, achievements/crazyPeteNotesRead and its own stats. The best value over the slots counts. Not read yet: the shop upgrades (shopLevel starts at an unknown value), the kill and craft counters (the save keeps only some of them) and the bosses.",
+ "achievements": [
+  {
+   "id": "archeologist",
+   "name": "Archeologist",
+   "desc": "Read All Crazy Pete Notes",
+   "points": 15,
+   "rule": {
+    "type": "flag",
+    "path": "gameSlots[*]/achievements/stats/CRAZY_PETE_READ_NOTES",
+    "target": 12
+   },
+   "steam": "Archeologist"
+  },
+  {
+   "id": "gold_5k",
+   "name": "Saver",
+   "desc": "Have a quantity of gold bigger than 5000",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "gameSlots[*]/willGold",
+    "target": 5001
+   },
+   "steam": "Saver"
+  },
+  {
+   "id": "gold_50k",
+   "name": "Saver+",
+   "desc": "Have a quantity of gold bigger than 50000",
+   "points": 15,
+   "rule": {
+    "type": "flag",
+    "path": "gameSlots[*]/willGold",
+    "target": 50001
+   },
+   "steam": "Saver+"
+  },
+  {
+   "id": "gold_100k",
+   "name": "Saver++",
+   "desc": "Have a quantity of gold bigger than 100000",
+   "points": 20,
+   "rule": {
+    "type": "flag",
+    "path": "gameSlots[*]/willGold",
+    "target": 100001
+   },
+   "steam": "Saver++"
+  },
+  {
+   "id": "gold_1m",
+   "name": "Greedy",
+   "desc": "Have a quantity of gold bigger than 1000000",
+   "points": 30,
+   "rule": {
+    "type": "flag",
+    "path": "gameSlots[*]/willGold",
+    "target": 1000001
+   },
+   "steam": "Greedy"
+  }
+ ]
+}

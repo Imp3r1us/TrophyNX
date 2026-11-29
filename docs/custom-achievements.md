@@ -140,6 +140,7 @@ When several save files are listed (slots), **the best one counts**.
 | starts with `SGB1` (Supergiant Games: Hades) | `sgb` |
 | DELTARUNE `deltarune.sav` (JSON of the game's text files) | `deltarune` |
 | Balatro `profile.jkr` / `meta.jkr` (a Lua table `return {["key"]=...}`, raw DEFLATE compressed) | `lua` |
+| XML saves (Ittle Dew `global.ittlesave`, `save1.ittlesave`): attributes become fields, every child tag a list, so `<p k="Name" v="1"/>` is `Progress[0]/p[k=Name]/v` | `xml` |
 | The Drifter `Save<n>.sav` (.NET streams, then a gzip block; list them with `"save_files": ["Save*.sav"]`) | `drifter` (tree: `Global/m_chapter`, `Global/m_deathCount`, …) |
 | RPG Maker MV / MZ `fileN.rpgsave` / `fileN.rmmzsave` (LZString base64 or zlib) | `rpgmaker` |
 | GameMaker text save: INI (`[Section]` / `key="value"`, also base64), or one value per line | `gamemaker` |

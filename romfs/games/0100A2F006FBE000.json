@@ -1,0 +1,47 @@
+{
+ "title_id": "0100A2F006FBE000",
+ "name": "Cat Quest",
+ "reader": "json",
+ "save_files": [
+  "save.dat"
+ ],
+ "_note": "From a community save (NX_Saves; a modified one: level 999). save.dat is JSON: level, cavesCompleted (the dungeons), skillsObtained (7 skills), equipmentObtained, questsCompleted. Not read: the main quest, the side quests, the armours and weapons (the ids go past the 66 that count) and the Mew Game ones.",
+ "achievements": [
+  {
+   "id": "level_99",
+   "name": "Super Catventurer",
+   "desc": "Reached level 99",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "level",
+    "target": 99
+   },
+   "steam": "Super Catventurer"
+  },
+  {
+   "id": "dungeons",
+   "name": "Dungeon Master",
+   "desc": "Cleared all 52 dungeons",
+   "points": 40,
+   "rule": {
+    "type": "count",
+    "path": "cavesCompleted[*]",
+    "target": 52
+   },
+   "steam": "Dungeon Master"
+  },
+  {
+   "id": "skills",
+   "name": "Power of the Arcane",
+   "desc": "Obtained all seven skills",
+   "points": 20,
+   "rule": {
+    "type": "count",
+    "path": "skillsObtained[*]",
+    "target": 7
+   },
+   "steam": "Power of the Arcane"
+  }
+ ]
+}

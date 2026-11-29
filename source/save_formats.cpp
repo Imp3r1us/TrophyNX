@@ -1244,6 +1244,201 @@ bool LuaDoc::parse(std::vector<uint8_t>&& data) {
     return true;
 }
 
+// ================================================================== XML saves ("xml" reader)
+// Mirror of parseXml in tools/savelab/formats.js (same tree, see include/save_formats.h).
+namespace {
+struct XmlParser {
+    const char* p;
+    const char* end;
+    std::string err;
+    int depth = 0;
+    size_t nodes = 0;
+
+    bool fail(const char* m) { if (err.empty()) err = m; return false; }
+    void ws() { while (p < end && (*p == ' ' || *p == '\t' || *p == '\r' || *p == '\n')) p++; }
+    static bool nameChar(char c) { return isalnum((unsigned char)c) || c == '_' || c == '-' || c == '.' || c == ':'; }
+    static void utf8(std::string& o, unsigned cp) {
+        if (cp < 0x80) o += (char)cp;
+        else if (cp < 0x800) { o += (char)(0xC0 | (cp >> 6)); o += (char)(0x80 | (cp & 63)); }
+        else if (cp < 0x10000) { o += (char)(0xE0 | (cp >> 12)); o += (char)(0x80 | ((cp >> 6) & 63)); o += (char)(0x80 | (cp & 63)); }
+        else { o += (char)(0xF0 | (cp >> 18)); o += (char)(0x80 | ((cp >> 12) & 63)); o += (char)(0x80 | ((cp >> 6) & 63)); o += (char)(0x80 | (cp & 63)); }
+    }
+    static std::string unescape(const char* a, const char* b) {
+        std::string o;
+        for (const char* q = a; q < b;) {
+            if (*q != '&') { o += *q++; continue; }
+            const char* semi = (const char*)memchr(q, ';', (size_t)(b - q));
+            if (!semi || semi - q > 10) { o += *q++; continue; }
+            std::string e(q + 1, semi);
+            if (e == "lt") o += '<'; else if (e == "gt") o += '>'; else if (e == "amp") o += '&'; else if (e == "quot") o += '"'; else if (e == "apos") o += '\'';
+            else if (e.size() > 1 && e[0] == '#') {
+                unsigned cp = (e[1] == 'x' || e[1] == 'X') ? (unsigned)strtoul(e.c_str() + 2, nullptr, 16) : (unsigned)strtoul(e.c_str() + 1, nullptr, 10);
+                if (cp) utf8(o, cp);
+            } else { o.append(q, semi + 1); }
+            q = semi + 1;
+        }
+        return o;
+    }
+    // A whole-string number ("200", "-3.5", "1e3") becomes a number, anything else stays text.
+    static cJSON* value(const std::string& s) {
+        if (!s.empty() && s.size() < 24) {
+            char* e = nullptr;
+            const char* c = s.c_str();
+            bool numeric = (isdigit((unsigned char)c[0]) || ((c[0] == '-' || c[0] == '.') && s.size() > 1)) && !(c[0] == '0' && s.size() > 1 && isdigit((unsigned char)c[1]));
+            for (char ch : s) if (!(isdigit((unsigned char)ch) || ch == '-' || ch == '+' || ch == '.' || ch == 'e' || ch == 'E')) numeric = false;   // no hex / inf / nan
+            if (numeric) {
+                double d = strtod(c, &e);
+                if (e && !*e && std::isfinite(d)) return cJSON_CreateNumber(d);
+            }
+        }
+        return cJSON_CreateString(s.c_str());
+    }
+    // After "<": a tag name, attributes, then "/>" or ">" content "</name>". Returns the element's object.
+    cJSON* element(std::string& tag) {
+        if (++depth > 200 || ++nodes > 2000000) { fail("XML too deep or too large"); return nullptr; }
+        const char* a = p;
+        while (p < end && nameChar(*p)) p++;
+        if (p == a) { fail("XML: tag name expected"); return nullptr; }
+        tag.assign(a, p);
+        cJSON* obj = cJSON_CreateObject();
+        for (;;) {
+            ws();
+            if (p >= end) { fail("XML: unterminated tag"); cJSON_Delete(obj); return nullptr; }
+            if (*p == '/') {
+                if (p + 1 < end && p[1] == '>') { p += 2; depth--; return obj; }
+                fail("XML: stray /"); cJSON_Delete(obj); return nullptr;
+            }
+            if (*p == '>') { p++; break; }
+            const char* n0 = p;
+            while (p < end && nameChar(*p)) p++;
+            if (p == n0) { fail("XML: attribute name expected"); cJSON_Delete(obj); return nullptr; }
+            std::string an(n0, p);
+            ws();
+            if (p >= end || *p != '=') { fail("XML: = expected"); cJSON_Delete(obj); return nullptr; }
+            p++;
+            ws();
+            if (p >= end || (*p != '"' && *p != '\'')) { fail("XML: quoted attribute value expected"); cJSON_Delete(obj); return nullptr; }
+            char q = *p++;
+            const char* v0 = p;
+            while (p < end && *p != q) p++;
+            if (p >= end) { fail("XML: unterminated attribute"); cJSON_Delete(obj); return nullptr; }
+            std::string av = unescape(v0, p);
+            p++;
+            cJSON_DeleteItemFromObject(obj, an.c_str());
+            cJSON_AddItemToObject(obj, an.c_str(), value(av));
+        }
+        std::string text;
+        std::vector<std::string> order;
+        std::map<std::string, cJSON*> kids;
+        for (;;) {
+            if (p >= end) { fail("XML: unterminated element"); break; }
+            if (*p != '<') {
+                const char* t0 = p;
+                while (p < end && *p != '<') p++;
+                text += unescape(t0, p);
+                continue;
+            }
+            if (p + 1 < end && p[1] == '/') {
+                p += 2;
+                const char* c0 = p;
+                while (p < end && nameChar(*p)) p++;
+                if (std::string(c0, p) != tag) { fail("XML: closing tag does not match"); break; }
+                ws();
+                if (p >= end || *p != '>') { fail("XML: > expected"); break; }
+                p++;
+                depth--;
+                bool nonSpace = false;
+                for (char c : text) if (c != ' ' && c != '\t' && c != '\r' && c != '\n') nonSpace = true;
+                if (nonSpace) cJSON_AddItemToObject(obj, "_text", cJSON_CreateString(text.c_str()));
+                for (const std::string& k : order) {
+                    cJSON_DeleteItemFromObject(obj, k.c_str());
+                    cJSON_AddItemToObject(obj, k.c_str(), kids[k]);
+                }
+                return obj;
+            }
+            if (p + 3 < end && !memcmp(p, "<!--", 4)) {
+                const char* e = p + 4;
+                while (e + 2 < end && memcmp(e, "-->", 3)) e++;
+                if (e + 2 >= end) { fail("XML: unterminated comment"); break; }
+                p = e + 3;
+                continue;
+            }
+            if (p + 8 < end && !memcmp(p, "<![CDATA[", 9)) {
+                const char* e = p + 9;
+                while (e + 2 < end && memcmp(e, "]]>", 3)) e++;
+                if (e + 2 >= end) { fail("XML: unterminated CDATA"); break; }
+                text.append(p + 9, e);
+                p = e + 3;
+                continue;
+            }
+            if (p + 1 < end && (p[1] == '?' || p[1] == '!')) {
+                while (p < end && *p != '>') p++;
+                if (p < end) p++;
+                continue;
+            }
+            p++;
+            std::string ct;
+            cJSON* child = element(ct);
+            if (!child) break;
+            cJSON*& list = kids[ct];
+            if (!list) { list = cJSON_CreateArray(); order.push_back(ct); }
+            cJSON_AddItemToArray(list, child);
+        }
+        for (auto& kv : kids) cJSON_Delete(kv.second);
+        cJSON_Delete(obj);
+        return nullptr;
+    }
+};
+}  // namespace
+
+bool isXmlDoc(const uint8_t* d, size_t n) {
+    size_t s = 0;
+    if (n >= 3 && d[0] == 0xEF && d[1] == 0xBB && d[2] == 0xBF) s = 3;
+    while (s < n && (d[s] == ' ' || d[s] == '\t' || d[s] == '\r' || d[s] == '\n')) s++;
+    if (n - s < 4 || d[s] != '<') return false;
+    if (!memcmp(d + s, "<?xml", 5)) return true;
+    return isalpha(d[s + 1]) && memchr(d + s, '>', std::min<size_t>(n - s, 4096)) != nullptr;
+}
+
+cJSON* xmlToJson(const uint8_t* data, size_t size, std::string& error, SaveFormatInfo* info) {
+    if (!isXmlDoc(data, size)) { error = "not an XML document"; return nullptr; }
+    XmlParser xp;
+    xp.p = (const char*)data;
+    xp.end = xp.p + size;
+    for (;;) {   // the prolog: BOM, <?xml ?>, comments, <!DOCTYPE>
+        if (xp.end - xp.p >= 3 && (uint8_t)xp.p[0] == 0xEF && (uint8_t)xp.p[1] == 0xBB && (uint8_t)xp.p[2] == 0xBF) xp.p += 3;
+        xp.ws();
+        if (xp.p + 1 < xp.end && xp.p[0] == '<' && (xp.p[1] == '?' || xp.p[1] == '!')) {
+            if (xp.end - xp.p >= 4 && !memcmp(xp.p, "<!--", 4)) {
+                const char* e = xp.p + 4;
+                while (e + 2 < xp.end && memcmp(e, "-->", 3)) e++;
+                xp.p = e + 3 <= xp.end ? e + 3 : xp.end;
+            } else {
+                while (xp.p < xp.end && *xp.p != '>') xp.p++;
+                if (xp.p < xp.end) xp.p++;
+            }
+            continue;
+        }
+        break;
+    }
+    if (xp.p >= xp.end || *xp.p != '<') { error = "XML: root element expected"; return nullptr; }
+    xp.p++;
+    std::string tag;
+    cJSON* root = xp.element(tag);
+    if (!root) { error = xp.err.empty() ? "XML syntax error" : xp.err; return nullptr; }
+    cJSON* top = cJSON_CreateObject();
+    cJSON_AddItemToObject(top, tag.c_str(), root);
+    if (info) info->summary = "XML document, root <" + tag + ">";
+    return top;
+}
+
+bool XmlDoc::parse(std::vector<uint8_t>&& data) {
+    cJSON* t = xmlToJson(data.data(), data.size(), error, &info);
+    if (!t) return false;
+    adopt(t, false);
+    return true;
+}
+
 // ================================================================== The Drifter (Save<n>.sav)
 // Mirror of parseDrifter in tools/savelab/formats.js (same tree, see include/save_formats.h).
 namespace {

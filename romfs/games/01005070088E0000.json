@@ -1,0 +1,78 @@
+{
+ "title_id": "01005070088E0000",
+ "name": "Ittle Dew",
+ "min_app": "0.29.0",
+ "reader": "xml",
+ "save_files": [
+  "global.ittlesave",
+  "save?.ittlesave"
+ ],
+ "_note": "From issue #131 (an early save, after the Fire Sword). The saves are XML (reader \"xml\": attributes become fields, every child tag a list, so p[k=Name]/v picks <p k=\"Name\" v=\"...\">). global.ittlesave keeps the fastest completion time for each item combination (0 = never done): the four \"Complete the game with ...\" achievements. saveN.ittlesave holds Progress (CompletedMaster = Master Cave). Not read yet: the speed-run ones (the unit of the times is not known), Number One Fan / Crayon Pumping (the totals are not known), Keepin It Jenny and the one-off feats.",
+ "achievements": [
+  {
+   "id": "tool_assisted",
+   "name": "Tool Assisted",
+   "desc": "Complete the game with all three items",
+   "points": 20,
+   "rule": {
+    "type": "flag",
+    "path": "IttleSave/Data[0]/f[k=FastestAllItems]/v",
+    "target": 0.001,
+    "show_progress": false
+   },
+   "steam": "Tool Assisted"
+  },
+  {
+   "id": "elementary",
+   "name": "Elementary",
+   "desc": "Complete the game with only Fire sword and Ice wand",
+   "points": 20,
+   "rule": {
+    "type": "flag",
+    "path": "IttleSave/Data[0]/f[k=FastestFireIce]/v",
+    "target": 0.001,
+    "show_progress": false
+   },
+   "steam": "Elementary"
+  },
+  {
+   "id": "wanderer",
+   "name": "Wanderer",
+   "desc": "Complete the game with only Portal wand and Ice wand",
+   "points": 20,
+   "rule": {
+    "type": "flag",
+    "path": "IttleSave/Data[0]/f[k=FastestPortalIce]/v",
+    "target": 0.001,
+    "show_progress": false
+   },
+   "steam": "Wanderer"
+  },
+  {
+   "id": "keep_your_cool",
+   "name": "Keep Your Cool",
+   "desc": "Complete the game with only Fire sword and Portal wand",
+   "points": 20,
+   "rule": {
+    "type": "flag",
+    "path": "IttleSave/Data[0]/f[k=FastestFirePortal]/v",
+    "target": 0.001,
+    "show_progress": false
+   },
+   "steam": "Keep Your Cool"
+  },
+  {
+   "id": "my_brain_is_large",
+   "name": "My Brain Is Large",
+   "desc": "Complete the Master Cave",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "IttleSave/Progress[0]/p[k=CompletedMaster]/v",
+    "target": 1,
+    "show_progress": false
+   },
+   "steam": "My Brain Is Large"
+  }
+ ]
+}

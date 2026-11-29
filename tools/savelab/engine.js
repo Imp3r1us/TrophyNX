@@ -306,6 +306,14 @@ function identify(buf, path = '') {
       notes.push(T('RPG Maker MV/MZ save: switches/_data[n], variables/_data[n], party/_gold, party/_items/<id>, actors/_data[n]/_level, system/_battleCount… App reader “rpgmaker”.', 'Sauvegarde RPG Maker MV/MZ : switches/_data[n], variables/_data[n], party/_gold, party/_items/<id>, actors/_data[n]/_level, system/_battleCount… Lecteur « rpgmaker » de l\'app.'));
     } catch (e) { r.treeError = e.message; }
   }
+  if (!bh && !r.known && buf.length < (32 << 20) && F.isXml(buf)) {   // XML saves (Ittle Dew): attributes are fields, each child tag a list
+    try {
+      const d = F.parseXml(buf);
+      r.known = r.reader = 'xml'; r.meta = d.meta;
+      r.format = T('XML document (root <', 'Document XML (racine <') + d.meta.root + '>)';
+      notes.push(T('XML save: attributes become fields and every child tag is a list, so <p k="Name" v="1"/> is read with p[k=Name]/v. App reader “xml”.', 'Sauvegarde XML : les attributs deviennent des champs et chaque balise enfant une liste, donc <p k="Nom" v="1"/> se lit avec p[k=Nom]/v. Reader « xml » de l’app.'));
+    } catch (e) { r.treeError = e.message; }
+  }
   if (!bh && !r.known && looksJson(buf)) {
     let ok = false; try { ok = !!parseJson(buf); } catch (e) { r.jsonError = e.message; }
     if (ok) {
@@ -565,6 +573,7 @@ const TREE_FORMATS = [
   { reader: 'byml', label: 'BYML', parse: parseByml },
   { reader: 'gvas', label: 'GVAS (Unreal)', parse: (b) => F.parseGvas(b) },
   { reader: 'lua', label: 'Lua table (LOVE games: Balatro .jkr)', parse: (b, explicit) => { if (!explicit && !F.isLua(b)) return null; return F.parseLua(b); } },
+  { reader: 'xml', label: 'XML (Ittle Dew 2, XNA / Unity games)', parse: (b, explicit) => { if (!explicit && !F.isXml(b)) return null; return F.parseXml(b); } },
   { reader: 'drifter', label: 'The Drifter (Save<n>.sav)', parse: (b, explicit) => { if (!explicit && !F.isDrifter(b)) return null; return F.parseDrifter(b); } },
   { reader: 'nrbf', label: 'NRBF (.NET / Unity)', parse: (b) => F.parseNrbf(b) },
   { reader: 'sgb', label: 'Supergiant SGB1 (Hades)', parse: (b) => F.parseSgb(b) },
