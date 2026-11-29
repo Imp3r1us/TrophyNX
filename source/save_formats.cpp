@@ -1057,6 +1057,193 @@ bool NrbfDoc::parse(std::vector<uint8_t>&& data) {
     return true;
 }
 
+// ================================================================== generic layers + Lua tables (Balatro .jkr)
+// Mirror of unwrapLayers / parseLua in tools/savelab/formats.js (same tree, see include/save_formats.h).
+namespace {
+size_t gzipHeaderLen(const uint8_t* d, size_t n) {   // 0 = not a gzip header
+    if (n < 18 || d[0] != 0x1F || d[1] != 0x8B || d[2] != 8) return 0;
+    uint8_t fl = d[3];
+    size_t p = 10;
+    if (fl & 4) { if (p + 2 > n) return 0; p += 2 + (d[p] | d[p + 1] << 8); }
+    if (fl & 8) { while (p < n && d[p]) p++; p++; }
+    if (fl & 16) { while (p < n && d[p]) p++; p++; }
+    if (fl & 2) p += 2;
+    return p < n ? p : 0;
+}
+bool zlibHeader(const uint8_t* d, size_t n) { return n > 6 && (d[0] & 0x0F) == 8 && (d[0] >> 4) <= 7 && ((d[0] << 8) | d[1]) % 31 == 0 && !(d[1] & 0x20); }
+}  // namespace
+
+bool unwrapLayers(const std::vector<std::string>& steps, std::vector<uint8_t>& buf, std::string& error) {
+    for (const std::string& st : steps) {
+        const int rounds = st == "auto" ? 4 : 1;
+        for (int r = 0; r < rounds; r++) {
+            size_t skip = 0;
+            if (st == "gzip") { skip = gzipHeaderLen(buf.data(), buf.size()); if (!skip) { error = "not gzip data"; return false; } }
+            else if (st == "zlib") { if (!zlibHeader(buf.data(), buf.size())) { error = "not zlib data"; return false; } skip = 2; }
+            else if (st == "deflate") skip = 0;
+            else if (st == "auto") {
+                if ((skip = gzipHeaderLen(buf.data(), buf.size())) == 0) { if (zlibHeader(buf.data(), buf.size())) skip = 2; else break; }
+            } else { error = "unknown unwrap step '" + st + "'"; return false; }
+            std::vector<uint8_t> out;
+            std::string e;
+            if (!inflateRaw(buf.data() + skip, buf.size() - skip, out, 64u << 20, &e)) { error = st + ": " + e; return false; }
+            buf.swap(out);
+        }
+    }
+    return true;
+}
+
+namespace {
+struct LuaParser {
+    const char* base;
+    const char* p;
+    const char* end;
+    std::string err;
+    int depth = 0;
+    void ws() { for (;;) { while (p < end && (*p == ' ' || *p == '\t' || *p == '\r' || *p == '\n')) p++; if (p + 1 < end && p[0] == '-' && p[1] == '-') { while (p < end && *p != '\n') p++; } else break; } }
+    bool fail(const char* m) { if (err.empty()) err = std::string(m) + " at byte " + std::to_string((long)(p - base)); return false; }
+    bool word(const char* w) { size_t n = strlen(w); if ((size_t)(end - p) >= n && !strncmp(p, w, n) && (p + n == end || !(isalnum((unsigned char)p[n]) || p[n] == '_'))) { p += n; return true; } return false; }
+    bool str(std::string& out) {
+        char q = *p++;
+        while (p < end && *p != q) {
+            if (*p == '\\' && p + 1 < end) {
+                p++;
+                switch (*p) {
+                    case 'n': out += '\n'; p++; break;
+                    case 't': out += '\t'; p++; break;
+                    case 'r': out += '\r'; p++; break;
+                    case 'a': out += '\a'; p++; break;
+                    case 'b': out += '\b'; p++; break;
+                    case 'f': out += '\f'; p++; break;
+                    case 'v': out += '\v'; p++; break;
+                    case '\n': out += '\n'; p++; break;
+                    default:
+                        if (isdigit((unsigned char)*p)) { int v = 0, k = 0; while (k < 3 && p < end && isdigit((unsigned char)*p)) { v = v * 10 + (*p - '0'); p++; k++; } out += (char)v; }
+                        else { out += *p; p++; }
+                }
+            } else out += *p++;
+        }
+        if (p >= end) return fail("unterminated string");
+        p++;
+        return true;
+    }
+    bool number(double& v) {
+        char* e = nullptr;
+        std::string tmp(p, std::min<size_t>(64, (size_t)(end - p)));
+        v = strtod(tmp.c_str(), &e);
+        if (e == tmp.c_str()) return false;
+        p += e - tmp.c_str();
+        return true;
+    }
+    cJSON* value() {
+        ws();
+        if (p >= end) { fail("unexpected end"); return nullptr; }
+        if (*p == '{') return table();
+        if (*p == '"' || *p == '\'') { std::string s; if (!str(s)) return nullptr; return cJSON_CreateString(s.c_str()); }
+        if (word("true")) return cJSON_CreateTrue();
+        if (word("false")) return cJSON_CreateFalse();
+        if (word("nil")) return cJSON_CreateNull();
+        bool neg = false;
+        const char* save = p;
+        if (*p == '-') { neg = true; p++; }
+        if (word("inf") || word("math.huge")) return cJSON_CreateNumber(neg ? -1e308 : 1e308);
+        if (word("nan")) return cJSON_CreateNumber(0);
+        if (*p == '-' || *p == '+' || *p == '.' || isdigit((unsigned char)*p)) { p = save; double v; if (number(v)) return cJSON_CreateNumber(v); }
+        p = save;
+        fail("unexpected character");
+        return nullptr;
+    }
+    cJSON* table() {
+        if (++depth > 64) { fail("tables nested too deeply"); return nullptr; }
+        p++;   // {
+        std::vector<std::pair<std::string, cJSON*>> items;
+        bool allIndex = true;
+        long nextIndex = 1;
+        std::vector<long> indexes;
+        auto cleanup = [&]() { for (auto& it : items) cJSON_Delete(it.second); };
+        for (;;) {
+            ws();
+            if (p >= end) { fail("unterminated table"); cleanup(); return nullptr; }
+            if (*p == '}') { p++; break; }
+            std::string key;
+            bool keyed = false, isIndex = false;
+            long idx = 0;
+            if (*p == '[') {
+                const char* kstart = p;
+                p++; ws();
+                if (*p == '"' || *p == '\'') { if (!str(key)) { cleanup(); return nullptr; } }
+                else { double v; if (!number(v)) { p = kstart; fail("bad key"); cleanup(); return nullptr; } char b[40]; if (v == (long long)v) { snprintf(b, sizeof(b), "%lld", (long long)v); idx = (long)v; isIndex = true; } else snprintf(b, sizeof(b), "%.17g", v); key = b; }
+                ws();
+                if (p >= end || *p != ']') { fail("expected ]"); cleanup(); return nullptr; }
+                p++; ws();
+                if (p >= end || *p != '=') { fail("expected ="); cleanup(); return nullptr; }
+                p++;
+                keyed = true;
+            } else if (isalpha((unsigned char)*p) || *p == '_') {
+                const char* s = p;
+                while (p < end && (isalnum((unsigned char)*p) || *p == '_')) p++;
+                const char* after = p;
+                const char* q = p;
+                while (q < end && (*q == ' ' || *q == '\t')) q++;
+                if (q < end && *q == '=' && !(q + 1 < end && q[1] == '=')) { key.assign(s, after - s); p = q + 1; keyed = true; }
+                else p = s;   // a value such as true / nil / inf
+            }
+            cJSON* v = value();
+            if (!v) { cleanup(); return nullptr; }
+            if (!keyed) { isIndex = true; idx = nextIndex; key = std::to_string(idx); }
+            if (isIndex) { if (idx == nextIndex) nextIndex++; indexes.push_back(idx); } else allIndex = false;
+            items.push_back({key, v});
+            ws();
+            if (p < end && (*p == ',' || *p == ';')) p++;
+        }
+        depth--;
+        // keys 1..n in order -> list
+        bool list = allIndex;
+        for (size_t i = 0; list && i < indexes.size(); i++) if (indexes[i] != (long)i + 1) list = false;
+        cJSON* t = list ? cJSON_CreateArray() : cJSON_CreateObject();
+        for (auto& it : items) {
+            if (list) cJSON_AddItemToArray(t, it.second);
+            else cJSON_AddItemToObject(t, it.first.c_str(), it.second);
+        }
+        return t;
+    }
+};
+}  // namespace
+
+bool isLuaTable(const uint8_t* d, size_t n) {
+    size_t s = 0;
+    if (n >= 3 && d[0] == 0xEF && d[1] == 0xBB && d[2] == 0xBF) s = 3;
+    while (s < n && (d[s] == ' ' || d[s] == '\t' || d[s] == '\r' || d[s] == '\n')) s++;
+    return n - s > 8 && !memcmp(d + s, "return", 6) && (d[s + 6] == ' ' || d[s + 6] == '{' || d[s + 6] == '\n' || d[s + 6] == '\r' || d[s + 6] == '\t');
+}
+
+cJSON* luaToJson(const uint8_t* data, size_t size, std::string& error, SaveFormatInfo* info) {
+    std::vector<uint8_t> raw;
+    if (!isLuaTable(data, size)) {   // Balatro: raw DEFLATE
+        if (!inflateRaw(data, size, raw, 64u << 20) || !isLuaTable(raw.data(), raw.size())) { error = "not a Lua table (plain or raw-DEFLATE compressed)"; return nullptr; }
+        data = raw.data();
+        size = raw.size();
+    }
+    LuaParser lp;
+    lp.base = lp.p = (const char*)data;
+    lp.end = lp.p + size;
+    lp.ws();
+    lp.p += 6;   // return
+    lp.ws();
+    if (lp.p >= lp.end || *lp.p != '{') { error = "expected { after return"; return nullptr; }
+    cJSON* t = lp.table();
+    if (!t) { error = "Lua table syntax: " + lp.err; return nullptr; }
+    if (info) info->summary = "Lua table, " + std::to_string(cJSON_GetArraySize(t)) + " top-level entries";
+    return t;
+}
+
+bool LuaDoc::parse(std::vector<uint8_t>&& data) {
+    cJSON* t = luaToJson(data.data(), data.size(), error, &info);
+    if (!t) return false;
+    adopt(t, false);
+    return true;
+}
+
 // ================================================================== The Drifter (Save<n>.sav)
 // Mirror of parseDrifter in tools/savelab/formats.js (same tree, see include/save_formats.h).
 namespace {

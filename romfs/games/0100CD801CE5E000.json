@@ -1,0 +1,159 @@
+{
+ "title_id": "0100CD801CE5E000",
+ "name": "Balatro",
+ "min_app": "0.28.0",
+ "reader": "lua",
+ "save_files": [
+  "*profile.jkr",
+  "*meta.jkr"
+ ],
+ "_note": "From issue #102 (one early save). The .jkr files are Lua tables compressed with raw DEFLATE (reader \"lua\"). profile.jkr: career_stats (c_wins, c_cards_played, ...), high_scores (furthest_ante, hand = best hand, most_money). meta.jkr: discovered / unlocked card ids. The Steam achievements that these counters give are read; the best value over the 3 profile slots counts. Not read yet: the discover-every-card ones (the ids are not told apart by name), the stake wins (the wins table is a list or an object depending on its keys), and the run-state ones (Royale, Retrograde, Shattered, Big Hands, Tiny Hands, ROI, Speedrunner, You Get What You Get).",
+ "achievements": [
+  {
+   "id": "ante_up",
+   "name": "Ante Up!",
+   "desc": "Reach Ante 4",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "high_scores/furthest_ante/amt",
+    "target": 4,
+    "show_progress": false
+   },
+   "steam": "Ante Up!"
+  },
+  {
+   "id": "ante_upper",
+   "name": "Ante Upper!",
+   "desc": "Reach Ante 8",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "high_scores/furthest_ante/amt",
+    "target": 8,
+    "show_progress": false
+   },
+   "steam": "Ante Upper!"
+  },
+  {
+   "id": "heads_up",
+   "name": "Heads Up",
+   "desc": "Win a Run",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "career_stats/c_wins",
+    "target": 1
+   },
+   "steam": "Heads Up"
+  },
+  {
+   "id": "card_player",
+   "name": "Card Player",
+   "desc": "Play at least 2500 Cards",
+   "points": 15,
+   "rule": {
+    "type": "flag",
+    "path": "career_stats/c_cards_played",
+    "target": 2500
+   },
+   "steam": "Card Player"
+  },
+  {
+   "id": "card_discarder",
+   "name": "Card Discarder",
+   "desc": "Discard at least 2500 Cards",
+   "points": 15,
+   "rule": {
+    "type": "flag",
+    "path": "career_stats/c_cards_discarded",
+    "target": 2500
+   },
+   "steam": "Card Discarder"
+  },
+  {
+   "id": "score_10k",
+   "name": "10K",
+   "desc": "Score 10,000 Chips in a single hand",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "high_scores/hand/amt",
+    "target": 10000,
+    "show_progress": false
+   },
+   "steam": "10K"
+  },
+  {
+   "id": "score_1000k",
+   "name": "1,000K",
+   "desc": "Score 1,000,000 Chips in a single hand",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "high_scores/hand/amt",
+    "target": 1000000,
+    "show_progress": false
+   },
+   "steam": "1,000K"
+  },
+  {
+   "id": "score_100000k",
+   "name": "100,000K",
+   "desc": "Score 100,000,000 Chips in a single hand",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "high_scores/hand/amt",
+    "target": 100000000,
+    "show_progress": false
+   },
+   "steam": "100,000K"
+  },
+  {
+   "id": "nest_egg",
+   "name": "Nest Egg",
+   "desc": "Have $400 or more during a single run",
+   "points": 20,
+   "rule": {
+    "type": "flag",
+    "path": "high_scores/most_money/amt",
+    "target": 400,
+    "show_progress": false
+   },
+   "steam": "Nest Egg"
+  },
+  {
+   "id": "legendary",
+   "name": "Legendary",
+   "desc": "Discover a Legendary Joker",
+   "points": 20,
+   "rule": {
+    "type": "count",
+    "paths": [
+     "discovered/j_caino",
+     "discovered/j_triboulet",
+     "discovered/j_yorick",
+     "discovered/j_chicot",
+     "discovered/j_perkeo"
+    ],
+    "target": 1,
+    "show_progress": false
+   },
+   "steam": "Legendary"
+  },
+  {
+   "id": "rule_bender",
+   "name": "Rule Bender",
+   "desc": "Complete any challenge run",
+   "points": 20,
+   "rule": {
+    "type": "count",
+    "path": "challenge_progress/completed[*]",
+    "target": 1,
+    "show_progress": false
+   },
+   "steam": "Rule Bender"
+  }
+ ]
+}

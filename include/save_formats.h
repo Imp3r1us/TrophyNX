@@ -4,6 +4,7 @@
 //   "gvas" reader: Unreal Engine 4 / 5 SaveGame files (5.4+ complete type names too) (.sav starting with "GVAS")
 //   "nrbf" reader: .NET BinaryFormatter streams (Unity games)
 //   "sgb" reader: Supergiant Games saves (Hades: "SGB1" header + LZ4 block + luabins Lua state)
+//   "lua" reader: LOVE / Lua table saves (Balatro .jkr), see luaToJson below
 //   "drifter" reader: The Drifter Save<n>.sav (gzip of .NET streams; see drifterToJson below)
 //   "deltarune" reader: DELTARUNE deltarune.sav (JSON of GameMaker text files; see deltaruneToJson below)
 //   "theatrhythm" reader: THEATRHYTHM FINAL BAR LINE (AES + raw DEFLATE + MessagePack; see theatrhythmToJson below)
@@ -52,6 +53,15 @@ cJSON* sgbToJson(const uint8_t* data, size_t size, std::string& error, SaveForma
 typedef std::function<bool(uint64_t offset, void* buf, size_t len)> ReadAtFn;
 cJSON* sgbToJsonStream(const ReadAtFn& read, uint64_t size, const std::vector<std::string>& keepPaths, size_t memoryBudget,
                        std::string& error, SaveFormatInfo* info = nullptr);
+// Generic layers peeled off a save before a tree reader sees it (definition field "unwrap": "gzip", "zlib", "deflate" = raw DEFLATE,
+// "auto" = gzip / zlib as long as the bytes start like one; a list applies them in order). Not encryption: no key is involved.
+bool unwrapLayers(const std::vector<std::string>& steps, std::vector<uint8_t>& buf, std::string& error);
+
+// Lua table text "return {["key"]=value, [1]=...}" (LOVE games such as Balatro: .jkr files, plain or raw-DEFLATE compressed).
+// Tables whose keys are 1..n become lists, the others objects (number keys as text). inf / nan become 1e308 / 0.
+bool isLuaTable(const uint8_t* data, size_t size);
+cJSON* luaToJson(const uint8_t* data, size_t size, std::string& error, SaveFormatInfo* info = nullptr);
+
 // The Drifter (Powerhoof) "Save<n>.sav": a few .NET BinaryFormatter streams (slot number, name, time, thumbnail PNG),
 // then a gzip block (after the byte 0x0B that ends the last stream) holding the game state: for each object a
 // String key stream followed by a byte[] whose bytes are one more BinaryFormatter stream (the object). Tree:
@@ -150,6 +160,12 @@ class SgbDoc : public JsonDoc {
 public:
     bool parse(std::vector<uint8_t>&& data);
     bool parseStream(const ReadAtFn& read, uint64_t size, const std::vector<std::string>& keepPaths, size_t memoryBudget);
+    SaveFormatInfo info;
+};
+
+class LuaDoc : public JsonDoc {
+public:
+    bool parse(std::vector<uint8_t>&& data);
     SaveFormatInfo info;
 };
 

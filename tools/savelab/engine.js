@@ -273,7 +273,16 @@ function identify(buf, path = '') {
     r.format = 'Document BYML v' + bh.ver + (bh.le ? ' (little-endian)' : ' (big-endian)') + (bh.base ? T(' after a 0x', ' après un en-tête de 0x') + bh.base.toString(16) + T('-byte header (Super Mario Odyssey layout)', ' octets (format Super Mario Odyssey)') : '');
     notes.push(T('Nintendo data tree: values are identified by their path (e.g. ShineData[*]/IsGet), not by their position. App reader “byml”.', 'Arbre de données Nintendo : les valeurs sont identifiées par leur chemin (ex. ShineData[*]/IsGet), pas par leur position. Lecteur « byml » de l\'app.'));
   }
-  if (!bh && F.isDrifter(buf)) {   // gzip of .NET streams after a thumbnail: before the plain .NET reader (which sees the first value only)
+  if (!bh && !r.known) {   // Lua table text, plain or raw DEFLATE (Balatro .jkr): before the plain JSON reader
+    let lua = null;
+    try { lua = buf.length < (8 << 20) && (F.isLua(buf) || F.isLua(F.unwrapLayers(buf, ['deflate']))) ? F.parseLua(buf) : null; } catch (e) { }
+    if (lua) {
+      r.known = r.reader = 'lua'; r.meta = lua.meta;
+      r.format = T('Lua table (', 'Table Lua (') + lua.meta.entries + T(' entries, LOVE game such as Balatro', ' entrées, jeu LOVE comme Balatro') + ')';
+      notes.push(T('Lua table text, compressed with raw DEFLATE when it looks like random data. Read with paths such as career_stats/c_wins. App reader “lua”.', 'Texte de table Lua, compressé en DEFLATE brut quand il ressemble à des données aléatoires. Lu par chemins comme career_stats/c_wins. Lecteur « lua » de l\'app.'));
+    }
+  }
+  if (!bh && !r.known && F.isDrifter(buf)) {   // gzip of .NET streams after a thumbnail: before the plain .NET reader (which sees the first value only)
     try {
       const d = F.parseDrifter(buf);
       r.known = r.reader = 'drifter'; r.meta = d.meta;
@@ -353,6 +362,17 @@ function identify(buf, path = '') {
       notes.push(T('Enter the save password (Theatrhythm field, step 1) to decode it: it is not bundled with the Save Lab.', 'Saisissez le mot de passe des sauvegardes (champ Theatrhythm, étape 1) pour la décoder : il n\'est pas fourni avec le Save Lab.'));
     }
   }
+  if (!bh && !r.known && buf.length < (16 << 20) && (gzipOrZlib(buf))) {   // a gzip / zlib layer around a known format: the definition gets "unwrap"
+    try {
+      const inner = F.unwrapLayers(buf, ['auto']);
+      const d = parseTree(inner, '', { guess: false });
+      if (d) {
+        r.known = r.reader = d.reader; r.unwrap = ['auto'];
+        r.format = treeFormat(d.reader).label + T(' inside a gzip / zlib layer', ' dans une couche gzip / zlib');
+        notes.push(T('The file is wrapped in gzip / zlib. It is added to the definition as "unwrap": "auto": the app peels the layer before reading it.', 'Le fichier est enveloppé dans du gzip / zlib. Le champ "unwrap": "auto" est ajouté à la définition : l\'app retire la couche avant de le lire.'));
+      }
+    } catch (e) { }
+  }
   if (!bh && !r.known && F.looksXorText(buf)) {
     let d = null;
     try { d = parseTree(buf); } catch (e) { d = null; }
@@ -397,6 +417,13 @@ function identify(buf, path = '') {
   } else if (r.highBlocks > 0.85 && r.entropy > Math.min(7.8, 8 - 255 / (2 * buf.length * Math.LN2) - 0.2)) {
     r.analyzable = false;
     r.format = r.known ? r.format : T('Encrypted or compressed (entropy ', 'Chiffré ou compressé (entropie ') + r.entropy.toFixed(2) + T(' bits/byte)', ' bits/octet)');
+    const ch = cipherHint(buf);
+    if (ch) {
+      r.cipher = ch;
+      notes.push(ch.kind === 'ecb'
+        ? Math.round(ch.ratio * 100) + T('% of the 16-byte blocks repeat: a block cipher (AES) in ECB mode, where equal plaintext blocks give equal encrypted blocks (typical of long runs of zeros). It is encrypted, not compressed: TrophyNX needs the game\'s key, which it never ships (a key_file on the SD card, or one found in the game\'s own files for the games that support it).', ' % des blocs de 16 octets se répètent : un chiffrement par blocs (AES) en mode ECB, où deux blocs identiques donnent deux blocs chiffrés identiques (typique de longues suites de zéros). C\'est chiffré, pas compressé : TrophyNX a besoin de la clé du jeu, qu\'il ne fournit jamais (un key_file sur la carte SD, ou une clé trouvée dans les fichiers du jeu pour les jeux pris en charge).')
+        : T('No repeated 16-byte block and a flat byte histogram: strong encryption (or compression we do not recognise). It will not open without the game\'s key.', 'Aucun bloc de 16 octets répété et un histogramme plat : chiffrement fort (ou compression non reconnue). Impossible à ouvrir sans la clé du jeu.'));
+    }
     notes.push(T('Almost the whole file looks like random noise: it is probably encrypted (e.g. Pokémon, Animal Crossing) or compressed. Comparing offsets will give nothing until it is decrypted.', 'Presque tout le fichier ressemble à du bruit aléatoire : il est sans doute chiffré (ex. Pokémon, Animal Crossing) ou compressé. La comparaison d\'offsets ne donnera rien tant qu\'il n\'est pas déchiffré.'));
   } else if (r.highBlocks > 0.3) {
     notes.push(Math.round(r.highBlocks * 100) + T('% of the file has very high entropy (compressed or encrypted areas); the rest may be usable.', ' % du fichier a une entropie très élevée (zones compressées ou chiffrées) ; le reste peut être exploitable.'));
@@ -537,6 +564,7 @@ function looksJson(buf) {
 const TREE_FORMATS = [
   { reader: 'byml', label: 'BYML', parse: parseByml },
   { reader: 'gvas', label: 'GVAS (Unreal)', parse: (b) => F.parseGvas(b) },
+  { reader: 'lua', label: 'Lua table (LOVE games: Balatro .jkr)', parse: (b, explicit) => { if (!explicit && !F.isLua(b)) return null; return F.parseLua(b); } },
   { reader: 'drifter', label: 'The Drifter (Save<n>.sav)', parse: (b, explicit) => { if (!explicit && !F.isDrifter(b)) return null; return F.parseDrifter(b); } },
   { reader: 'nrbf', label: 'NRBF (.NET / Unity)', parse: (b) => F.parseNrbf(b) },
   { reader: 'sgb', label: 'Supergiant SGB1 (Hades)', parse: (b) => F.parseSgb(b) },
@@ -551,8 +579,23 @@ const TREE_READERS = TREE_FORMATS.map(f => f.reader);
 function treeFormat(reader) { return TREE_FORMATS.find(f => f.reader === reader) || null; }
 // opts.xorKey: undo a repeating-key XOR first (definition field "xor_key", as the app does);
 // opts.guess (default true): if nothing matches, try known / recovered XOR keys (Save Lab only).
+const gzipOrZlib = (b) => (b.length > 18 && b[0] === 0x1F && b[1] === 0x8B && b[2] === 8) || (b.length > 6 && (b[0] & 0x0F) === 8 && (b[0] >> 4) <= 7 && ((b[0] << 8) | b[1]) % 31 === 0 && !(b[1] & 0x20));
+// What kind of "random-looking" file is it? Share of repeated 16-byte blocks (a block cipher in ECB mode repeats the encrypted
+// block of every repeated plaintext block: runs of zeros show up), and how flat the byte histogram is. Never breaks anything: a hint.
+function cipherHint(buf) {
+  if (buf.length < 256) return null;
+  const seen = new Set(); let blocks = 0, dup = 0;
+  for (let i = 0; i + 16 <= buf.length && blocks < 400000; i += 16, blocks++) {
+    let k = ''; for (let j = 0; j < 16; j += 4) k += ((buf[i + j] | buf[i + j + 1] << 8 | buf[i + j + 2] << 16 | buf[i + j + 3] << 24) >>> 0).toString(16) + '.';
+    if (seen.has(k)) dup++; else seen.add(k);
+  }
+  const ratio = blocks ? dup / blocks : 0;
+  if (ratio > 0.05) return { kind: 'ecb', ratio };
+  return { kind: 'strong', ratio };
+}
 function parseTree(buf, reader, opts = {}) {
   if (opts.xorKey) buf = F.xorBytes(buf, opts.xorKey);
+  if (opts.unwrap && opts.unwrap.length) buf = F.unwrapLayers(buf, opts.unwrap);   // "unwrap": gzip / zlib / deflate / auto
   for (const f of TREE_FORMATS) {
     if (reader && f.reader !== reader) continue;
     const d = f.parse(buf, !!reader);
@@ -1094,7 +1137,7 @@ function evaluate(def, files, opts = {}) {
   }
   if (TREE_READERS.includes(reader)) {
     const docs = [];
-    for (const { p, f } of expandNames()) { try { const d = parseTree(f.data, reader, { xorKey: def.xor_key || '', guess: false }); if (d) docs.push({ tree: d.tree, file: p }); } catch (e) { } }
+    for (const { p, f } of expandNames()) { try { const d = parseTree(f.data, reader, { xorKey: def.xor_key || '', unwrap: def.unwrap, guess: false }); if (d) docs.push({ tree: d.tree, file: p }); } catch (e) { } }
     for (const a of def.achievements || []) {
       const t = a.rule && a.rule.type;
       if (!SAVE_TYPES.includes(t)) { res.push({ id: a.id, skip: true }); continue; }
@@ -1395,7 +1438,7 @@ function validate(def) {
   return errs;
 }
 
-const api = { crc32, murmur3, fnv1a, HASHES, hex, hexOff, rd, rdF32, entropy, unzip, zipStore, stripCommonPrefix, globMatch, hasGlob, pathMatches, identify,
+const api = { crc32, murmur3, fnv1a, HASHES, hex, hexOff, rd, rdF32, entropy, unzip, zipStore, stripCommonPrefix, cipherHint, globMatch, hasGlob, pathMatches, identify,
   parseHashTable, classify, KIND_LABEL, diffBinary, diffHash, searchValue, searchValueHash, extendSeries,
   matchDictionary, evaluate, validate, parseMemAddress, formatMemAddress, MEM_TYPES, autoAchievements, findByml, parseByml, parseJson, parseTree, TREE_READERS, TREE_FORMATS, treeFormat, parseGvas: F.parseGvas, parseNrbf: F.parseNrbf, flattenByml, queryByml, diffByml, searchValueByml, bymlGroupRule, bymlRuleValue, patternOf, findFlagGroups, findHashGroups, niceNum, niceBelow, compileRule, cFormat, extractStrings, detectHashTable };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;

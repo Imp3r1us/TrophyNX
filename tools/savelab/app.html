@@ -998,6 +998,7 @@ function ensureDef() {
   const base = { title_id: S.game.title_id, name: S.game.name, reader: id ? id.reader : '', save_files: files, achievements: [] };
   if (id && id.magic) base.magic = id.magic;
   if (id && id.xorKey) base.xor_key = id.xorKey;
+  if (id && id.unwrap) base.unwrap = id.unwrap.slice();
   S.def = base;
   return base;
 }
@@ -1005,7 +1006,7 @@ function slug(s) { return (s || 'ach').toLowerCase().normalize('NFD').replace(/[
 function uniqueId(base) { const d = ensureDef(); let id = base, n = 2; while (d.achievements.some(a => a.id === id)) id = base + '_' + n++; return id; }
 function nice(v) { if (v <= 1) return 1; const p = Math.pow(10, Math.floor(Math.log10(v))); for (const m of [1, 2, 2.5, 5, 10]) if (m * p >= v) return m * p; return 10 * p; }
 // XOR-obfuscated saves: the definition keeps the key so that the app can read the file.
-function keepXor(d) { const id = currentIdent(); if (id && id.xorKey) d.xor_key = id.xorKey; }
+function keepXor(d) { const id = currentIdent(); if (id && id.xorKey) d.xor_key = id.xorKey; if (id && id.unwrap) d.unwrap = id.unwrap.slice(); }
 function addBymlRule(rule, name, desc) {
   const d = ensureDef();
   d.reader = treeReader();
@@ -1564,7 +1565,7 @@ $('#auRun').addEventListener('click', async () => {
   }
   // 3. play time, always works
   for (const a of auPlaytime(g.name)) if (!d.achievements.some(x => x.rule.type === a.rule.type && x.rule.target === a.rule.target)) d.achievements.push(Object.assign({}, a, { id: uniqueId(a.id) }));
-  if (!d.achievements.some(a => ['flag', 'count', 'sum', 'value'].includes(a.rule.type))) { d.reader = ''; d.save_files = []; delete d.xor_key; delete d.magic; }
+  if (!d.achievements.some(a => ['flag', 'count', 'sum', 'value'].includes(a.rule.type))) { d.reader = ''; d.save_files = []; delete d.xor_key; delete d.unwrap; delete d.magic; }
   const errs = E.validate(d);
   const saveAch = d.achievements.filter(a => ['flag', 'count', 'sum', 'value'].includes(a.rule.type)).length;
   // the same check as tab 5 on the advanced save
