@@ -32,7 +32,7 @@ ok(names({ discover: true }) === 'tests,catalog,memory,discover,draft,bulk,savel
 ok(names({ harvest: true, 'scan-dir': ['a'] }) === 'tests,catalog,memory,harvest,discover,draft,bulk,savelab', 'discover after harvest');
 const dargs = o => B.plan(B.parseArgs(o), 'DB').find(s => s.name === 'discover').run[0].args.slice(1);
 ok(dargs(['--discover', '--discover-max', '5', '--refresh-discovery']).join(' ') === '--steam --max 5 --refresh', '--discover options reach discover.js');
-ok(JSON.stringify(dargs(['--scan-dir', 'a b', '--scan-dir', 'c', '--xdbf', 'f=1'])) === JSON.stringify(['--xdbf', 'f=1', '--scan-dir', 'a b', '--scan-dir', 'c']), 'repeatable options keep their values (spaces too)');
+ok(JSON.stringify(dargs(['--scan-dir', 'a b', '--scan-dir', 'c', '--xdbf', 'f=1', '--xex', 'g.xex'])) === JSON.stringify(['--xdbf', 'f=1', '--xex', 'g.xex', '--scan-dir', 'a b', '--scan-dir', 'c']), 'repeatable options keep their values (spaces too)');
 ok(dargs(['--game', 'g', '--achievement', 'A', '--unlocked-at', '2', '--run', 'x;y', '--run', 'z', '--control', '1', '--endian', 'big']).join(' ') === '--run x;y --run z --control 1 --game g --achievement A --unlocked-at 2 --endian big', 'snapshot options reach discover.js');
 ok(B.plan(B.parseArgs(['--discover']), 'DB').find(s => s.name === 'discover').required === true, 'a requested discovery step is required');
 ok(!B.envFor('discover').GITHUB_TOKEN && !B.envFor('discover').STEAM_API_KEY, 'discovery gets no tokens');
