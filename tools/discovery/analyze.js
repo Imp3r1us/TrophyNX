@@ -70,7 +70,9 @@ function analyzeRun(snaps, opts = {}) {
         const words = dvs.map(d => d.getUint32(w, !be));
         if (words.every(v => v === words[0])) continue;
         const bytesChanged = [0, 1, 2, 3].filter(b => fl.some(f => f.data[w + b] !== fl[0].data[w + b]));
-        const units = bytesChanged.length === 1 ? [{ off: w + bytesChanged[0], size: 1, vals: fl.map(f => f.data[w + bytesChanged[0]]) }] : [{ off: w, size: 4, vals: words }];
+        // one byte changed: a 1-byte field, unless it is the low byte of a word whose other bytes are all zero (a small 32-bit value)
+        const lowByte = be ? 3 : 0, wordLike = bytesChanged.length === 1 && bytesChanged[0] === lowByte && words.every(v => v <= 0xff);
+        const units = bytesChanged.length === 1 && !wordLike ? [{ off: w + bytesChanged[0], size: 1, vals: fl.map(f => f.data[w + bytesChanged[0]]) }] : [{ off: w, size: 4, vals: words }];
         for (const u of units) {
           if (u.size === 4 && u.vals.some(v => v > 0x7fffffff)) continue;   // hashes, floats, timestamps: not a progression value
           const cls = E.classify(u.vals, controls);

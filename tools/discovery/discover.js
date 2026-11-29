@@ -18,7 +18,7 @@ const fs = require('fs'), path = require('path');
 const IR = require('./ir.js'), SteamA = require('./adapters/steam.js'), Xdbf = require('./adapters/xdbf.js');
 const Saves = require('./saves.js'), An = require('./analyze.js'), Gen = require('./generate.js');
 
-const ROOT = process.env.DISCOVERY_ROOT ? path.resolve(process.env.DISCOVERY_ROOT) : process.env.PC2SWITCH_ROOT ? path.resolve(process.env.PC2SWITCH_ROOT) : path.resolve(__dirname, '..', '..');
+const rootDir = () => process.env.DISCOVERY_ROOT ? path.resolve(process.env.DISCOVERY_ROOT) : process.env.PC2SWITCH_ROOT ? path.resolve(process.env.PC2SWITCH_ROOT) : path.resolve(__dirname, '..', '..');
 const REPEAT = ['steam-appid', 'xdbf', 'scan-dir', 'run', 'control'];
 const VALUE = ['game', 'achievement', 'unlocked-at', 'endian', 'max'].concat(REPEAT);
 const BOOL = ['steam', 'refresh', 'dry-run', 'json', 'help'];
@@ -45,6 +45,7 @@ function parseArgs(argv) {
 
 function main(argv, out = console.log) {
   const o = parseArgs(argv);
+  const ROOT = rootDir();
   const logs = [];
   const log = (event, data) => { logs.push({ event, ...data }); out(o.json ? JSON.stringify({ event, ...data }) : '[discovery] ' + event + (data && data.msg ? ': ' + data.msg : '')); };
   const warn = m => log('warning', { msg: m });

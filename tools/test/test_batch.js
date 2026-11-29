@@ -27,6 +27,16 @@ ok(B.envFor('harvest').GITHUB_TOKEN === 'g' && B.envFor('harvest').STEAM_API_KEY
 ok(!B.envFor('bulk').GITHUB_TOKEN && !B.envFor('draft').STEAM_API_KEY && B.envFor('catalog').STEAM_API_KEY === 's', 'tokens are not handed to the other steps');
 for (const k of Object.keys(env)) { if (keep[k] === undefined) delete process.env[k]; else process.env[k] = keep[k]; }
 
+// ---- discovery step (only when asked for)
+ok(names({ discover: true }) === 'tests,catalog,memory,discover,draft,bulk,savelab', 'discover sits before draft and is off by default');
+ok(names({ harvest: true, 'scan-dir': ['a'] }) === 'tests,catalog,memory,harvest,discover,draft,bulk,savelab', 'discover after harvest');
+const dargs = o => B.plan(B.parseArgs(o), 'DB').find(s => s.name === 'discover').run[0].args.slice(1);
+ok(dargs(['--discover', '--discover-max', '5', '--refresh-discovery']).join(' ') === '--steam --max 5 --refresh', '--discover options reach discover.js');
+ok(JSON.stringify(dargs(['--scan-dir', 'a b', '--scan-dir', 'c', '--xdbf', 'f=1'])) === JSON.stringify(['--xdbf', 'f=1', '--scan-dir', 'a b', '--scan-dir', 'c']), 'repeatable options keep their values (spaces too)');
+ok(dargs(['--game', 'g', '--achievement', 'A', '--unlocked-at', '2', '--run', 'x;y', '--run', 'z', '--control', '1', '--endian', 'big']).join(' ') === '--run x;y --run z --control 1 --game g --achievement A --unlocked-at 2 --endian big', 'snapshot options reach discover.js');
+ok(B.plan(B.parseArgs(['--discover']), 'DB').find(s => s.name === 'discover').required === true, 'a requested discovery step is required');
+ok(!B.envFor('discover').GITHUB_TOKEN && !B.envFor('discover').STEAM_API_KEY, 'discovery gets no tokens');
+
 // ---- real runs against stub tools. Every stub records its arguments and exits with 3 when STUB_FAIL names it.
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'batch-test-'));
 const stub = "const fs=require('fs'),path=require('path');" +
@@ -34,8 +44,8 @@ const stub = "const fs=require('fs'),path=require('path');" +
   "if(process.env.STUB_FAIL===path.basename(process.argv[1]))process.exit(3);";
 function fresh() {
   const root = path.join(tmp, 'r' + Math.random().toString(36).slice(2));
-  const files = ['pc2switch/test/test_pc2switch.js', 'cheats2memory/test/test_import.js', 'savelab/test/test_engine.js', 'savelab/test/test_formats.js', 'test/test_batch.js',
-    'pc2switch/catalog.js', 'pc2switch/harvest.js', 'pc2switch/draft.js', 'pc2switch/bulk.js', 'cheats2memory/import.js', 'savelab/build.py'];
+  const files = ['pc2switch/test/test_pc2switch.js', 'cheats2memory/test/test_import.js', 'savelab/test/test_engine.js', 'savelab/test/test_formats.js', 'discovery/test/test_discovery.js', 'test/test_batch.js',
+    'discovery/discover.js', 'pc2switch/catalog.js', 'pc2switch/harvest.js', 'pc2switch/draft.js', 'pc2switch/bulk.js', 'cheats2memory/import.js', 'savelab/build.py'];
   for (const f of files) { const p = path.join(root, 'tools', f); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, stub); }
   fs.mkdirSync(path.join(root, 'drafts', 'memory'), { recursive: true });
   fs.writeFileSync(path.join(root, 'drafts', 'memory', 'old.json'), '{}');
@@ -55,7 +65,7 @@ const call = (x, n) => x.calls.find(c => c.name === n);
 
 let r = fresh(), x = run(r, []);
 ok(x.status === 0, 'default run succeeds: ' + x.status);
-ok(ns(x) === 'test_pc2switch.js,test_import.js,test_engine.js,test_formats.js,test_batch.js,catalog.js,import.js,draft.js,bulk.js,build.py', 'default run: tests, catalog, memory, draft, bulk, Save Lab, in order: ' + ns(x));
+ok(ns(x) === 'test_pc2switch.js,test_import.js,test_engine.js,test_formats.js,test_discovery.js,test_batch.js,catalog.js,import.js,draft.js,bulk.js,build.py', 'default run: tests, catalog, memory, draft, bulk, Save Lab, in order: ' + ns(x));
 ok(x.out.includes('batch summary') && !x.out.includes('FAILED'), 'summary printed');
 ok(fs.realpathSync(x.calls[0].cwd) === fs.realpathSync(r.root), 'tools run from the repository root');
 ok(!fs.existsSync(path.join(r.root, 'drafts', 'memory', 'old.json')), 'drafts/memory is regenerated');
@@ -84,6 +94,12 @@ r = fresh(); run(r, []); fs.writeFileSync(r.log, ''); x = run(r, []);
 ok(x.status === 0 && fs.readFileSync(path.join(r.root, 'romfs', 'games', 'HAND.json'), 'utf8') === 'hand-made', 'second run: succeeds, nothing hand-made touched');
 r = fresh(); x = run(r, ['--dry-run']);
 ok(x.status === 0 && x.calls.length === 0 && /bulk\.js --engines/.test(x.out), '--dry-run prints and runs nothing');
+r = fresh(); x = run(r, ['--skip-tests', '--discover', '--scan-dir', path.join(r.root, 'a folder')]);
+ok(x.status === 0 && call(x, 'discover.js') && call(x, 'discover.js').a.join('|') === '--steam|--scan-dir|' + path.join(r.root, 'a folder') && ns(x).indexOf('discover.js') < ns(x).indexOf('draft.js'), 'discover runs before draft with its arguments');
+r = fresh(); x = run(r, ['--skip-tests', '--discover'], { STUB_FAIL: 'discover.js' });
+ok(x.status === 1 && !call(x, 'draft.js'), 'a failing discovery step stops the batch');
+r = fresh(); x = run(r, ['--skip-tests']);
+ok(!call(x, 'discover.js'), 'no discovery without a discovery option (backward compatible)');
 r = fresh(); x = run(r, ['--bogus']);
 ok(x.status === 2, 'unknown option: exit code 2');
 
