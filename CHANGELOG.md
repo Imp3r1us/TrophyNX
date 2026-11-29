@@ -10,6 +10,19 @@ How to write a section (see `tools/release/changelog.py`):
   written for players: what changed for them, and what they need to do, if anything.
 - A release without a section for its version fails in CI.
 
+## 0.29.0 (2026-11-29)
+
+Five more games get achievements, and XML saves can be read.
+
+### New
+- Enter the Gungeon: 43 achievements (bosses, the six Pasts, chamber clears, shortcuts, challenge modes and more), read from your save.
+- CrossCode: the 16 boss achievements and the three Apollo duels. Cat Quest: Super Catventurer, Dungeon Master and Power of the Arcane. Moonlighter: Archeologist and the four gold achievements. Saves from the Switch archive that Viren070 keeps were used to build these lists.
+- Ittle Dew: Tool Assisted, Elementary, Wanderer, Keep Your Cool and My Brain Is Large. Request and save by rafaelkai (issue #131).
+- New `xml` reader for games that keep their save as XML. The Save Lab recognises those files and reads them with paths such as `Progress[0]/p[k=CompletedMaster]/v`.
+
+### Live module
+- 0.25.0: reads the `xml` reader.
+
 ## 0.28.0 (2026-11-29)
 
 Balatro now has achievements, and saves wrapped in a compression layer can be read.

@@ -5,6 +5,7 @@
 //   "nrbf" reader: .NET BinaryFormatter streams (Unity games)
 //   "sgb" reader: Supergiant Games saves (Hades: "SGB1" header + LZ4 block + luabins Lua state)
 //   "lua" reader: LOVE / Lua table saves (Balatro .jkr), see luaToJson below
+//   "xml" reader: XML saves (Ittle Dew 2), see xmlToJson below
 //   "drifter" reader: The Drifter Save<n>.sav (gzip of .NET streams; see drifterToJson below)
 //   "deltarune" reader: DELTARUNE deltarune.sav (JSON of GameMaker text files; see deltaruneToJson below)
 //   "theatrhythm" reader: THEATRHYTHM FINAL BAR LINE (AES + raw DEFLATE + MessagePack; see theatrhythmToJson below)
@@ -61,6 +62,12 @@ bool unwrapLayers(const std::vector<std::string>& steps, std::vector<uint8_t>& b
 // Tables whose keys are 1..n become lists, the others objects (number keys as text). inf / nan become 1e308 / 0.
 bool isLuaTable(const uint8_t* data, size_t size);
 cJSON* luaToJson(const uint8_t* data, size_t size, std::string& error, SaveFormatInfo* info = nullptr);
+
+// XML saves (Ittle Dew 2 and many XNA / Unity games). Tree: the root element's name is the only top-level key; an element becomes an
+// object whose fields are its attributes (a whole-string number becomes a number), its text (field "_text", when not blank) and,
+// for every child tag, a LIST of those children (always a list, even for one child), so `Progress/p[k=ClearedFireTemple]/v` works.
+bool isXmlDoc(const uint8_t* data, size_t size);
+cJSON* xmlToJson(const uint8_t* data, size_t size, std::string& error, SaveFormatInfo* info = nullptr);
 
 // The Drifter (Powerhoof) "Save<n>.sav": a few .NET BinaryFormatter streams (slot number, name, time, thumbnail PNG),
 // then a gzip block (after the byte 0x0B that ends the last stream) holding the game state: for each object a
@@ -164,6 +171,12 @@ public:
 };
 
 class LuaDoc : public JsonDoc {
+public:
+    bool parse(std::vector<uint8_t>&& data);
+    SaveFormatInfo info;
+};
+
+class XmlDoc : public JsonDoc {
 public:
     bool parse(std::vector<uint8_t>&& data);
     SaveFormatInfo info;

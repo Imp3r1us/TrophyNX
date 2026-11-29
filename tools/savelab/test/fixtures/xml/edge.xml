@@ -1,0 +1,9 @@
+﻿<?xml version='1.0' encoding='utf-8'?>
+<!-- a comment <with> markup -->
+<!DOCTYPE root>
+<root xmlns:x="urn:x" id='7' big="123456789012345678901234567890" neg="-3.5" lead="007" flag="True">
+  <x:item name="a &amp; b &lt;c&gt; &#65;&#x42;" n="1e3">text &quot;one&quot;<![CDATA[ <raw> & ]]></x:item>
+  <item name="second"/><item name="third"></item>
+  <empty/>
+  <?pi ignored?>
+</root>

@@ -340,6 +340,29 @@ if (process.env.CPP_DUMP) {
     const rnd = new Uint8Array(4096); let seed = 12345; for (let i = 0; i < rnd.length; i++) { seed = (seed * 1103515245 + 12345) >>> 0; rnd[i] = seed >>> 24; }
     ok(E.cipherHint(ecb).kind === 'ecb' && E.cipherHint(rnd).kind === 'strong' && E.cipherHint(new Uint8Array(10)) === null, 'cipherHint: repeated blocks = ECB-like, flat random = strong');
   }
+  // XML saves (Ittle Dew): same tree as the app's "xml" reader
+  {
+    const xd = path.join(fx, 'xml');
+    const rd = (n) => new Uint8Array(fs.readFileSync(path.join(xd, n)));
+    const glob = rd('global.ittlesave'), edge = rd('edge.xml');
+    ok(F.isXml(glob) && F.isXml(edge) && !F.isXml(new Uint8Array(Buffer.from('{"a":1}'))), 'xml: recognised (XML yes, JSON no)');
+    const g = F.parseXml(glob).tree;
+    ok(g.IttleSave.version === 2 && g.IttleSave.Data[0].f.find(x => x.k === 'FastestFireIce').v === 2701.5 && g.IttleSave.Cards[0].i.length === 2, 'xml: attributes become fields (numbers as numbers), every child tag is a list');
+    ok(Array.isArray(g.IttleSave.Acmnts) && Object.keys(g.IttleSave.Acmnts[0]).length === 0, 'xml: an empty element is an empty object in a list');
+    const e = F.parseXml(edge).tree.root;
+    ok(e.id === 7 && e.neg === -3.5 && e.lead === '007' && e.flag === 'True' && e.big === '123456789012345678901234567890', 'xml: 007 / True / long digit strings stay text');
+    ok(e['x:item'][0].name === 'a & b <c> AB' && e['x:item'][0].n === 1000 && e['x:item'][0]._text === 'text "one" <raw> & ', 'xml: entities, 1e3, text and CDATA');
+    ok(e.item.length === 2 && e.item[1].name === 'third' && e.empty.length === 1, 'xml: repeated tags, self-closing and empty tags');
+    let bad = 0;
+    for (const b of ['<a><b></a>', '<a><b k="1"', '<'.repeat(1) + 'a '.repeat(3), '<d>'.repeat(400)]) { try { F.parseXml(new Uint8Array(Buffer.from(b))); } catch (er) { bad++; } }
+    ok(bad === 4, 'xml: mismatched, truncated, malformed and too deep documents are refused');
+    const E = require('../engine.js');
+    const id = E.identify(glob, 'global.ittlesave');
+    ok(id.reader === 'xml', 'identify: an XML save is recognised (reader xml)');
+    const def = JSON.parse(fs.readFileSync(path.join(__dirname, '../../../romfs/games/01005070088E0000.json'), 'utf8'));
+    const ev = (names) => E.evaluate(def, names.map(n => ({ path: n, data: rd(n) }))).results.filter(r => r.met).length;
+    ok(ev(['save1.ittlesave']) === 0 && ev(['global.ittlesave', 'save1.ittlesave']) === 2 && ev(['save2.ittlesave']) === 1 && ev(['global.ittlesave', 'save1.ittlesave', 'save2.ittlesave']) === 3, 'the built-in Ittle Dew list evaluates like the app');
+  }
   console.log(fails ? fails + ' FAILED' : 'ALL PASSED');
   process.exit(fails ? 1 : 0);
 })();

@@ -1,0 +1,566 @@
+{
+ "title_id": "01009D60076F6000",
+ "name": "Enter the Gungeon",
+ "reader": "json",
+ "save_files": [
+  "Slot?.save"
+ ],
+ "_note": "From a community save (NX_Saves). SlotA.save is JSON: m_flags (list of every story / boss / unlock flag), m_characterStats[Character]/stats (counters per character) and /maxima. Flag names were matched to the Steam achievements by their names; the multi-clear ones (Castle Crasher ...) use the game's own ACHIEVEMENT_*_MANYTIMES flags. Not read: Patron, Case Closed, Beep, The Password, Demolition Man, Day Ruiner, Lion Leap, Rider, Time Paradox (no flag or counter was found in the save).",
+ "achievements": [
+  {
+   "id": "lead_god",
+   "name": "Lead God",
+   "desc": "Collect five Master Rounds in one run",
+   "points": 15,
+   "rule": {
+    "type": "count",
+    "path": "m_flags[=ACHIEVEMENT_LEAD_GOD]",
+    "target": 1,
+    "show_progress": false
+   },
+   "steam": "Lead God"
+  },
+  {
+   "id": "gun_game",
+   "name": "Gun Game",
+   "desc": "Complete the game with the Sorceress's Enchanted Gun",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "m_flags[=ACHIEVEMENT_GUNGAME_COMPLETE]",
+    "target": 1,
+    "show_progress": false
+   },
+   "steam": "Gun Game"
+  },
+  {
+   "id": "gungeon_master",
+   "name": "Gungeon Master",
+   "desc": "Clear the Sixth Chamber",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "m_flags[=BOSSKILLED_LICH]",
+    "target": 1,
+    "show_progress": false
+   },
+   "steam": "Gungeon Master"
+  },
+  {
+   "id": "gunsmith",
+   "name": "Gunsmith",
+   "desc": "Construct the Bullet that can kill the Past",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "m_flags[=ACHIEVEMENT_CONSTRUCT_BULLET]",
+    "target": 1,
+    "show_progress": false
+   },
+   "steam": "Gunsmith"
+  },
+  {
+   "id": "historian",
+   "name": "Historian",
+   "desc": "Complete all 4 main character Pasts",
+   "points": 40,
+   "rule": {
+    "type": "count",
+    "path": "m_flags[=ACHIEVEMENT_COMPLETE_FOUR_PASTS]",
+    "target": 1,
+    "show_progress": false
+   },
+   "steam": "Historian"
+  },
+  {
+   "id": "past_pilot",
+   "name": "Wingman",
+   "desc": "Kill the Pilot's Past",
+   "points": 15,
+   "rule": {
+    "type": "count",
+    "path": "m_flags[=BOSSKILLED_ROGUE_PAST]",
+    "target": 1,
+    "show_progress": false
+   },
+   "steam": "Wingman"
+  },
+  {
+   "id": "past_convict",
+   "name": "Double Jeopardy",
+   "desc": "Kill the Convict's Past",
+   "points": 15,
+   "rule": {
+    "type": "count",
+    "path": "m_flags[=BOSSKILLED_CONVICT_PAST]",
+    "target": 1,
+    "show_progress": false
+   },
+   "steam": "Double Jeopardy"
+  },
+  {
+   "id": "past_marine",
+   "name": "Squad Captain",
+   "desc": "Kill the Marine's Past",
+   "points": 15,
+   "rule": {
+    "type": "count",
+    "path": "m_flags[=BOSSKILLED_SOLDIER_PAST]",
+    "target": 1,
+    "show_progress": false
+   },
+   "steam": "Squad Captain"
+  },
+  {
+   "id": "past_hunter",
+   "name": "Deadliest Game",
+   "desc": "Kill the Hunter's Past",
+   "points": 15,
+   "rule": {
+    "type": "count",
+    "path": "m_flags[=BOSSKILLED_GUIDE_PAST]",
+    "target": 1,
+    "show_progress": false
+   },
+   "steam": "Deadliest Game"
+  },
+  {
+   "id": "past_robot",
+   "name": "Terminated",
+   "desc": "Kill the Robot's Past",
+   "points": 15,
+   "rule": {
+    "type": "count",
+    "path": "m_flags[=BOSSKILLED_ROBOT_PAST]",
+    "target": 1,
+    "show_progress": false
+   },
+   "steam": "Terminated"
+  },
+  {
+   "id": "past_bullet",
+   "name": "Hero of Gun",
+   "desc": "Kill the Bullet's Past",
+   "points": 15,
+   "rule": {
+    "type": "count",
+    "path": "m_flags[=BOSSKILLED_BULLET_PAST]",
+    "target": 1,
+    "show_progress": false
+   },
+   "steam": "Hero of Gun"
+  },
+  {
+   "id": "slayer",
+   "name": "Slayer",
+   "desc": "Defeat the Boss of the Fifth Chamber",
+   "points": 20,
+   "rule": {
+    "type": "count",
+    "path": "m_flags[=BOSSKILLED_DRAGUN]",
+    "target": 1,
+    "show_progress": false
+   },
+   "steam": "Slayer"
+  },
+  {
+   "id": "castle_crasher",
+   "name": "Castle Crasher",
+   "desc": "Clear the First Chamber 50 Times",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "m_flags[=ACHIEVEMENT_CASTLE_MANYTIMES]",
+    "target": 1,
+    "show_progress": false
+   },
+   "steam": "Castle Crasher"
+  },
+  {
+   "id": "dungeon_diver",
+   "name": "Dungeon Diver",
+   "desc": "Clear the Second Chamber 40 Times",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "m_flags[=ACHIEVEMENT_GUNGEON_MANYTIMES]",
+    "target": 1,
+    "show_progress": false
+   },
+   "steam": "Dungeon Diver"
+  },
+  {
+   "id": "mine_master",
+   "name": "Mine Master",
+   "desc": "Clear the Third Chamber 30 Times",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "m_flags[=ACHIEVEMENT_MINES_MANYTIMES]",
+    "target": 1,
+    "show_progress": false
+   },
+   "steam": "Mine Master"
+  },
+  {
+   "id": "hollowed_out",
+   "name": "Hollowed Out",
+   "desc": "Clear the Fourth Chamber 20 Times",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "m_flags[=ACHIEVEMENT_HOLLOW_MANYTIMES]",
+    "target": 1,
+    "show_progress": false
+   },
+   "steam": "Hollowed Out"
+  },
+  {
+   "id": "forger",
+   "name": "Forger",
+   "desc": "Clear the Fifth Chamber 10 Times",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "m_flags[=ACHIEVEMENT_FORGE_MANYTIMES]",
+    "target": 1,
+    "show_progress": false
+   },
+   "steam": "Forger"
+  },
+  {
+   "id": "biggest_wallet",
+   "name": "Biggest Wallet",
+   "desc": "Carry a large amount of money at once",
+   "points": 15,
+   "rule": {
+    "type": "count",
+    "path": "m_flags[=ACHIEVEMENT_BIGGEST_WALLET]",
+    "target": 1,
+    "show_progress": false
+   },
+   "steam": "Biggest Wallet"
+  },
+  {
+   "id": "grate_hall",
+   "name": "Grate Hall",
+   "desc": "Access the Oubliette",
+   "points": 10,
+   "rule": {
+    "type": "count",
+    "path": "m_flags[=ACHIEVEMENT_ACCESS_OUBLIETTE]",
+    "target": 1,
+    "show_progress": false
+   },
+   "steam": "Grate Hall"
+  },
+  {
+   "id": "reverence",
+   "name": "Reverence for the Dead",
+   "desc": "Access the Temple",
+   "points": 10,
+   "rule": {
+    "type": "count",
+    "path": "m_flags[=ACHIEVEMENT_ACCESS_ABBEY]",
+    "target": 1,
+    "show_progress": false
+   },
+   "steam": "Reverence for the Dead"
+  },
+  {
+   "id": "re_armed",
+   "name": "Re-Armed",
+   "desc": "Deliver the Golem's replacement arm",
+   "points": 15,
+   "rule": {
+    "type": "count",
+    "path": "m_flags[=META_SHOP_DELIVERED_ROBOT_ARM]",
+    "target": 1,
+    "show_progress": false
+   },
+   "steam": "Re-Armed"
+  },
+  {
+   "id": "trickshot",
+   "name": "Trickshot",
+   "desc": "Ace Winchester's game 3 times",
+   "points": 15,
+   "rule": {
+    "type": "sum",
+    "path": "m_characterStats[*]/stats/WINCHESTER_GAMES_ACED",
+    "target": 3
+   },
+   "steam": "Trickshot"
+  },
+  {
+   "id": "hedge_slinger",
+   "name": "Hedge Slinger",
+   "desc": "Win a wager against the Gunsling King 5 times",
+   "points": 20,
+   "rule": {
+    "type": "sum",
+    "path": "m_characterStats[*]/stats/GUNSLING_KING_CHALLENGES_COMPLETED",
+    "target": 5
+   },
+   "steam": "Hedge Slinger"
+  },
+  {
+   "id": "going_down",
+   "name": "Going Down",
+   "desc": "Open the shortcut to the Second Chamber",
+   "points": 10,
+   "rule": {
+    "type": "count",
+    "path": "m_flags[=SHERPA_UNLOCK1_COMPLETE]",
+    "target": 1,
+    "show_progress": false
+   },
+   "steam": "Going Down"
+  },
+  {
+   "id": "going_downer",
+   "name": "Going Downer",
+   "desc": "Open the shortcut to the Third Chamber",
+   "points": 10,
+   "rule": {
+    "type": "count",
+    "path": "m_flags[=SHERPA_UNLOCK2_COMPLETE]",
+    "target": 1,
+    "show_progress": false
+   },
+   "steam": "Going Downer"
+  },
+  {
+   "id": "going_downest",
+   "name": "Going Downest",
+   "desc": "Open the shortcut to the Fourth Chamber",
+   "points": 10,
+   "rule": {
+    "type": "count",
+    "path": "m_flags[=SHERPA_UNLOCK3_COMPLETE]",
+    "target": 1,
+    "show_progress": false
+   },
+   "steam": "Going Downest"
+  },
+  {
+   "id": "last_stop",
+   "name": "Last Stop",
+   "desc": "Open the shortcut to the Fifth Chamber",
+   "points": 10,
+   "rule": {
+    "type": "count",
+    "path": "m_flags[=SHERPA_UNLOCK4_COMPLETE]",
+    "target": 1,
+    "show_progress": false
+   },
+   "steam": "Last Stop"
+  },
+  {
+   "id": "sworn_gun",
+   "name": "Sworn Gun",
+   "desc": "Avenge Manuel",
+   "points": 10,
+   "rule": {
+    "type": "count",
+    "path": "m_flags[=TUTORIAL_KILLED_MANFREDS_RIVAL]",
+    "target": 1,
+    "show_progress": false
+   },
+   "steam": "Sworn Gun"
+  },
+  {
+   "id": "acolyte",
+   "name": "Gungeon Acolyte",
+   "desc": "Complete the Tutorial",
+   "points": 5,
+   "rule": {
+    "type": "count",
+    "path": "m_flags[=TUTORIAL_COMPLETED]",
+    "target": 1,
+    "show_progress": false
+   },
+   "steam": "Gungeon Acolyte"
+  },
+  {
+   "id": "great_hall",
+   "name": "Great Hall",
+   "desc": "Populate the Breach",
+   "points": 20,
+   "rule": {
+    "type": "count",
+    "path": "m_flags[=ACHIEVEMENT_BREACH_POPULATED]",
+    "target": 1,
+    "show_progress": false
+   },
+   "steam": "Great Hall"
+  },
+  {
+   "id": "not_just_a_box",
+   "name": "Not Just A Box",
+   "desc": "Get the jump on a Mimic",
+   "points": 10,
+   "rule": {
+    "type": "count",
+    "path": "m_flags[=ACHIEVEMENT_SURPRISE_MIMIC]",
+    "target": 1,
+    "show_progress": false
+   },
+   "steam": "Not Just A Box"
+  },
+  {
+   "id": "table_pit",
+   "name": "I Knew Someone Would Do It",
+   "desc": "Why",
+   "points": 10,
+   "rule": {
+    "type": "count",
+    "path": "m_flags[=ACHIEVEMENT_TABLE_PIT]",
+    "target": 1,
+    "show_progress": false
+   },
+   "steam": "I Knew Someone Would Do It"
+  },
+  {
+   "id": "woodsie_lord",
+   "name": "Woodsie Lord",
+   "desc": "Steal 10 things",
+   "points": 15,
+   "rule": {
+    "type": "count",
+    "path": "m_flags[=ACHIEVEMENT_STEAL_THINGS]",
+    "target": 1,
+    "show_progress": false
+   },
+   "steam": "Woodsie Lord"
+  },
+  {
+   "id": "money_pit",
+   "name": "Money Pit",
+   "desc": "Kill 100 enemies by dropping chandeliers",
+   "points": 15,
+   "rule": {
+    "type": "sum",
+    "path": "m_characterStats[*]/stats/ENEMIES_KILLED_WITH_CHANDELIERS",
+    "target": 100
+   },
+   "steam": "Money Pit"
+  },
+  {
+   "id": "pit_lord",
+   "name": "Pit Lord",
+   "desc": "Kill 100 enemies by knocking them into pits",
+   "points": 15,
+   "rule": {
+    "type": "count",
+    "path": "m_flags[=ACHIEVEMENT_PIT_LORD]",
+    "target": 1,
+    "show_progress": false
+   },
+   "steam": "Pit Lord"
+  },
+  {
+   "id": "exorcist",
+   "name": "Exorcist",
+   "desc": "Kill a Jammed Boss",
+   "points": 20,
+   "rule": {
+    "type": "count",
+    "path": "m_flags[=ACHIEVEMENT_KILL_JAMMED_BOSS]",
+    "target": 1,
+    "show_progress": false
+   },
+   "steam": "Exorcist"
+  },
+  {
+   "id": "rage_mode",
+   "name": "Rage Mode",
+   "desc": "Always be flipping. Guns are for flippers",
+   "points": 15,
+   "rule": {
+    "type": "count",
+    "path": "m_flags[=ACHIEVEMENT_TABLES_FLIPPED]",
+    "target": 1,
+    "show_progress": false
+   },
+   "steam": "Rage Mode"
+  },
+  {
+   "id": "jammed",
+   "name": "Jammed",
+   "desc": "You've met with a terrible fate, haven't you",
+   "points": 15,
+   "rule": {
+    "type": "flag",
+    "path": "m_characterStats[*]/maxima/HIGHEST_CURSE_LEVEL",
+    "target": 10
+   },
+   "steam": "Jammed"
+  },
+  {
+   "id": "beast_master",
+   "name": "Beast Master",
+   "desc": "Complete the game with Beast Mode on",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "m_flags[=ACHIEVEMENT_BEASTMODE]",
+    "target": 1,
+    "show_progress": false
+   },
+   "steam": "Beast Master"
+  },
+  {
+   "id": "challenger",
+   "name": "Challenger",
+   "desc": "Complete Daisuke's trial",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "m_flags[=ACHIEVEMENT_CHALLENGE_MODE_COMPLETE]",
+    "target": 1,
+    "show_progress": false
+   },
+   "steam": "Challenger"
+  },
+  {
+   "id": "advanced_slayer",
+   "name": "Advanced Slayer",
+   "desc": "Defeat an Advanced Boss",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "m_flags[=BOSSKILLED_HIGHDRAGUN]",
+    "target": 1,
+    "show_progress": false
+   },
+   "steam": "Advanced Slayer"
+  },
+  {
+   "id": "resourceful",
+   "name": "Resourceful",
+   "desc": "Take Revenge",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "m_flags[=BOSSKILLED_RESOURCEFULRAT]",
+    "target": 1,
+    "show_progress": false
+   },
+   "steam": "Resourceful"
+  },
+  {
+   "id": "sledge_dog",
+   "name": "Sledge-Dog",
+   "desc": "Complete Tonic's Challenge",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "m_flags[=TONIC_TURBO_MODE_COMPLETE]",
+    "target": 1,
+    "show_progress": false
+   },
+   "steam": "Sledge-Dog"
+  }
+ ]
+}

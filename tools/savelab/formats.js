@@ -851,6 +851,104 @@ function parseLua(buf) {
 }
 
 // ================================================================== The Drifter (Save<n>.sav)
+// XML saves -> tree (mirror of xmlToJson in source/save_formats.cpp): the root element's name is the only top-level key; an element
+// is an object of its attributes (a whole-string number becomes a number), "_text" (when not blank) and, per child tag, a LIST of children.
+function isXml(buf) {
+  let s = 0;
+  if (buf.length >= 3 && buf[0] === 0xEF && buf[1] === 0xBB && buf[2] === 0xBF) s = 3;
+  while (s < buf.length && [0x20, 0x09, 0x0D, 0x0A].includes(buf[s])) s++;
+  if (buf.length - s < 4 || buf[s] !== 0x3C) return false;
+  if (buf[s + 1] === 0x3F && buf[s + 2] === 0x78 && buf[s + 3] === 0x6D && buf[s + 4] === 0x6C) return true;
+  const c = buf[s + 1];
+  if (!((c >= 65 && c <= 90) || (c >= 97 && c <= 122))) return false;
+  for (let i = s; i < Math.min(buf.length, s + 4096); i++) if (buf[i] === 0x3E) return true;
+  return false;
+}
+function parseXml(buf) {
+  if (!isXml(buf)) throw new Error('not an XML document');
+  const t = new TextDecoder('utf-8').decode(buf).replace(/^\uFEFF/, ''), n = t.length;
+  let p = 0, depth = 0, nodes = 0;
+  const err = (m) => { throw new Error(m); };
+  const ws = () => { while (p < n && ' \t\r\n'.includes(t[p])) p++; };
+  const nameChar = (c) => c !== undefined && /[A-Za-z0-9_.:-]/.test(c);
+  const unesc = (s) => s.replace(/&(#x[0-9A-Fa-f]+|#[0-9]+|lt|gt|amp|quot|apos);/g, (m, e) => {
+    if (e === 'lt') return '<'; if (e === 'gt') return '>'; if (e === 'amp') return '&'; if (e === 'quot') return '"'; if (e === 'apos') return "'";
+    const cp = e[1] === 'x' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
+    return cp ? String.fromCodePoint(cp) : '';
+  });
+  const value = (s) => {
+    if (s.length && s.length < 24) {
+      const c = s[0];
+      const numeric = (/[0-9]/.test(c) || ((c === '-' || c === '.') && s.length > 1)) && !(c === '0' && s.length > 1 && /[0-9]/.test(s[1]));
+      if (numeric && /^[-+]?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?$/.test(s)) { const d = Number(s); if (Number.isFinite(d)) return d; }
+    }
+    return s;
+  };
+  const element = () => {   // after "<"
+    if (++depth > 200 || ++nodes > 2000000) err('XML too deep or too large');
+    const a = p;
+    while (p < n && nameChar(t[p])) p++;
+    if (p === a) err('XML: tag name expected');
+    const tag = t.slice(a, p), obj = {};
+    for (;;) {
+      ws();
+      if (p >= n) err('XML: unterminated tag');
+      if (t[p] === '/') { if (t[p + 1] === '>') { p += 2; depth--; return [tag, obj]; } err('XML: stray /'); }
+      if (t[p] === '>') { p++; break; }
+      const n0 = p;
+      while (p < n && nameChar(t[p])) p++;
+      if (p === n0) err('XML: attribute name expected');
+      const an = t.slice(n0, p);
+      ws();
+      if (t[p] !== '=') err('XML: = expected');
+      p++; ws();
+      if (t[p] !== '"' && t[p] !== "'") err('XML: quoted attribute value expected');
+      const q = t[p++], v0 = p;
+      while (p < n && t[p] !== q) p++;
+      if (p >= n) err('XML: unterminated attribute');
+      obj[an] = value(unesc(t.slice(v0, p)));
+      p++;
+    }
+    let text = '';
+    const kids = new Map();
+    for (;;) {
+      if (p >= n) err('XML: unterminated element');
+      if (t[p] !== '<') { const t0 = p; while (p < n && t[p] !== '<') p++; text += unesc(t.slice(t0, p)); continue; }
+      if (t[p + 1] === '/') {
+        p += 2;
+        const c0 = p;
+        while (p < n && nameChar(t[p])) p++;
+        if (t.slice(c0, p) !== tag) err('XML: closing tag does not match');
+        ws();
+        if (t[p] !== '>') err('XML: > expected');
+        p++; depth--;
+        if (/[^ \t\r\n]/.test(text)) obj._text = text;
+        for (const [k, v] of kids) obj[k] = v;
+        return [tag, obj];
+      }
+      if (t.startsWith('<!--', p)) { const e = t.indexOf('-->', p + 4); if (e < 0) err('XML: unterminated comment'); p = e + 3; continue; }
+      if (t.startsWith('<![CDATA[', p)) { const e = t.indexOf(']]>', p + 9); if (e < 0) err('XML: unterminated CDATA'); text += t.slice(p + 9, e); p = e + 3; continue; }
+      if (t[p + 1] === '?' || t[p + 1] === '!') { const e = t.indexOf('>', p); p = e < 0 ? n : e + 1; continue; }
+      p++;
+      const [ct, child] = element();
+      if (!kids.has(ct)) kids.set(ct, []);
+      kids.get(ct).push(child);
+    }
+  };
+  for (;;) {   // prolog
+    ws();
+    if (t[p] === '<' && (t[p + 1] === '?' || t[p + 1] === '!')) {
+      if (t.startsWith('<!--', p)) { const e = t.indexOf('-->', p + 4); p = e < 0 ? n : e + 3; }
+      else { const e = t.indexOf('>', p); p = e < 0 ? n : e + 1; }
+      continue;
+    }
+    break;
+  }
+  if (t[p] !== '<') err('XML: root element expected');
+  p++;
+  const [tag, root] = element();
+  return { tree: { [tag]: root }, meta: { root: tag } };
+}
 // Same tree as drifterToJson in source/save_formats.cpp (see include/save_formats.h): a few .NET streams (slot,
 // name, time, thumbnail), then a gzip block holding the game state: String key stream + byte[] stream + object stream
 // for each object. Only the "Global" object is kept.
@@ -1698,7 +1796,7 @@ function es3FindPassword(asset, save) {
   return null;
 }
 
-const api = { decryptEs3, parseEs3, es3FindPassword, Reader, parseRpgMaker, isRpgMaker, parseGameMaker, isGameMaker, lzStringDecompressB64, parseGvas, isGvas, parseNrbf, isNrbf, parseOdin, isOdin, parseSgb, isSgb, parseDeltarune, isDeltarune, parseDrifter, isDrifter, parseLua, isLua, unwrapLayers, lz4Block, KNOWN_XOR_KEYS, xorBytes, looksXorText, guessXorKey, unwrapXor,
+const api = { decryptEs3, parseEs3, es3FindPassword, Reader, parseRpgMaker, isRpgMaker, parseGameMaker, isGameMaker, lzStringDecompressB64, parseGvas, isGvas, parseNrbf, isNrbf, parseOdin, isOdin, parseSgb, isSgb, parseDeltarune, isDeltarune, parseDrifter, isDrifter, parseLua, isLua, parseXml, isXml, unwrapLayers, lz4Block, KNOWN_XOR_KEYS, xorBytes, looksXorText, guessXorKey, unwrapXor,
   parseMsgpack, inflateRawSync, sha1, pbkdf2Sha1, aes128CbcDecrypt, setPassword, isTheatrhythm, parseTheatrhythm, decryptTheatrhythm, theatrhythmFindPassword, TH_FILES };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else root.SaveFormats = api;
