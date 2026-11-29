@@ -91,12 +91,17 @@ function main(argv, out = console.log) {
   for (const spec of o.xdbf || []) {
     const eq = spec.lastIndexOf('=');
     const file = eq > 0 ? spec.slice(0, eq) : spec, titleId = eq > 0 ? spec.slice(eq + 1) : (path.basename(spec).match(/^([0-9A-Fa-f]{8})/) || [])[1];
-    let buf; try { buf = fs.readFileSync(file); } catch (e) { warn(file + ': cannot read (' + e.code + ')'); stats.failed++; continue; }
+    // a folder written by an extractor (XeXtractor: Bins/, Strings/) or one XDBF file
+    let buf, parts = null;
+    try {
+      if (fs.statSync(file).isDirectory()) { parts = Xdbf.readFolder(file); buf = Buffer.concat([parts.xach, parts.xstc || Buffer.alloc(0), ...Object.keys(parts.strings).sort().map(k => parts.strings[k])]); }
+      else buf = fs.readFileSync(file);
+    } catch (e) { warn(file + ': ' + (e.code ? 'cannot read (' + e.code + ')' : e.message)); stats.failed++; continue; }
     const ref = 'xdbf:' + path.basename(file), hash = IR.sha256(buf);
     if (!refresh && state.sources[ref] === hash) { stats.skipped++; continue; }
     const port = titleId && ports['xbox360-' + titleId.toUpperCase()];
     const cands = port && port.switch ? [{ id: port.switch, how: 'manual', confidence: 1, rationale: 'data/discovery/ports.json: ' + (port.port && port.port.repo || 'manual mapping') }] : [];
-    try { addGame(Xdbf.fromXdbf(buf, { titleId, name: port && port.name || '', ref, switchCandidates: cands }), ref, hash); }
+    try { addGame(Xdbf.fromXdbf(buf, { titleId, name: port && port.name || '', ref, switchCandidates: cands, parts }), ref, hash); }
     catch (e) { warn(file + ': ' + e.message); stats.failed++; }
   }
 

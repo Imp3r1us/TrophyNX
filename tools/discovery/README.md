@@ -38,7 +38,7 @@ The discovery step is **off unless asked for**, runs before `draft.js`, and is r
 | adapter | reads | gives | does **not** give |
 |---|---|---|---|
 | Steam | `data/pc2switch/steam/<appid>.json` (catalog.js), or a raw Steam schema | id, title, description, hidden, Switch match from the catalogue | any unlock condition |
-| Xbox 360 XDBF | an `.xdbf` / SPA file (the title data of a 360 game), format of Free60 / Xenia (BSD), independent code | id, localized titles and descriptions, gamerscore, flags, image ids | conditions; the secret flag is not interpreted (`hidden: null`) |
+| Xbox 360 XDBF | an `.xdbf` / SPA file, **or the folder an extractor writes** (XeXtractor: `Bins/58414348.XACH`, `Strings/en-US.xstr`...; pass the folder as `FOLDER=TITLEID`), format of Free60 / Xenia (BSD), independent code | id, localized titles and descriptions, gamerscore, flags, image ids | conditions; the secret flag is not interpreted (`hidden: null`) |
 
 Not supported: reading the XDBF straight out of a `default.xex` (compressed and encrypted: extract the SPA with a tool, from your own game),
 STFS profile/save containers, icons. Nothing here bypasses DRM or touches signatures.
@@ -88,7 +88,7 @@ No network. Source files are opened read-only; records keep hashes, file base na
 ## What has been checked
 
 - Hollow Knight (Steam 367520, real schema): 63 achievements -> records, matched to Switch `0100633007D48000` (catalogue `exact`). All `metadata-only`: its Switch list already exists by hand.
-- Need for Speed: Most Wanted (Xbox 360 2005, title `454107D9`, port `StevensND/nfsmw-nx`): a real save from a Switch is recognised as `ea-mc02` (size field = file size), its `actual` and `anterior` copies are identical (nothing to analyse). **No XDBF of the game was available**, so its achievements are not listed, and one early save cannot show where progress lives: it needs snapshots around a milestone.
+- Need for Speed: Most Wanted (Xbox 360 2005, title `454107D9`, port `StevensND/nfsmw-nx`): the achievement table extracted from the user's own copy (XeXtractor folder) gives **15 achievements, 1000 gamerscore, 8 languages**: defeating each of the 15 Blacklist rivals (record `data/discovery/games/xbox360-454107d9.json`, all metadata-only). A real Switch save is recognised as `ea-mc02` (size field = file size); its `actual` and `anterior` copies are identical, and one early save cannot show where progress lives: it needs snapshots around a rival's defeat.
 - Candidate -> definition -> the real C++ rule engine (parse, `endian: big`, SD folder): synthetic before/after saves give "not met" then "met". Synthetic data only; **no console test, no real game condition has been found**.
 
 Tests: `node tools/discovery/test/test_discovery.js` (synthetic fixtures, plus the real Hollow Knight schema; `NFSMW_SAMPLE=<path to a real MC02 save>` adds a check on a real file).

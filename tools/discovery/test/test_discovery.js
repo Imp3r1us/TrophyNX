@@ -32,6 +32,19 @@ function buildXdbf(achs, { cap = 8, free = 1, langs = { 1: {} } } = {}) {
 const ACHS = [{ id: 1, label: 1, desc: 2, locked: 3, image: 10, gs: 25 }, { id: 2, label: 4, desc: 5, locked: 3, image: 11, gs: 50, flags: 0x20 }];
 const LANGS = { 1: { 1: 'First Win', 2: 'Win a race', 3: 'Keep playing', 4: 'Blacklist 15', 5: 'Defeat Razor' }, 3: { 1: 'Erster Sieg', 2: 'Gewinne ein Rennen' } };
 const xbuf = buildXdbf(ACHS, { langs: LANGS });
+// the same blocks as separate files (what XeXtractor writes: Bins/58414348.XACH, Strings/<locale>.xstr)
+function writeParts(dir, achs, langs, names) {
+  const x = Buffer.from(buildXdbf(achs, { langs }));
+  const base = 24 + 8 * 18 + 8; let o = 24;
+  const ents = []; for (let i = 0; i < x.readUInt32BE(12); i++, o += 18) ents.push({ sec: x.readUInt16BE(o), id: Number(x.readBigUInt64BE(o + 2)), off: x.readUInt32BE(o + 10), len: x.readUInt32BE(o + 14) });
+  fs.mkdirSync(path.join(dir, 'Bins'), { recursive: true }); fs.mkdirSync(path.join(dir, 'Strings'), { recursive: true });
+  for (const e of ents) {
+    const data = x.subarray(base + e.off, base + e.off + e.len);
+    if (e.sec === 1 && e.id === 0x58414348) fs.writeFileSync(path.join(dir, 'Bins', '58414348.XACH'), data);
+    else if (e.sec === 1 && e.id === 0x58535443) fs.writeFileSync(path.join(dir, 'Bins', '58535443.XSTC'), data);
+    else if (e.sec === 3) fs.writeFileSync(path.join(dir, 'Strings', names[e.id] + '.xstr'), data);
+  }
+}
 
 // ---- IR
 ok(throws(() => IR.normGame({ platform: 'gog', game_id: '1' }), /platform/), 'unknown platform refused');
@@ -80,6 +93,17 @@ ok(allErr, 'XDBF: every truncation fails with a clear Error');
 const lie = Buffer.from(xbuf); lie.writeUInt32BE(1000, 12);
 ok(throws(() => Xdbf.parse(lie), /more entries/), 'XDBF: inconsistent header');
 ok(throws(() => Xdbf.fromXdbf(xbuf, {}), /title id/), 'XDBF: a title id is required');
+
+// extracted folder
+const pdir = path.join(tmp, 'extracted title');
+writeParts(pdir, ACHS, LANGS, { 1: 'en-US', 3: 'de-DE' });
+const pg = Xdbf.fromXdbf(Buffer.alloc(0), { titleId: '454107D9', ref: 'folder', parts: Xdbf.readFolder(pdir) });
+ok(pg.achievements.length === 2 && pg.achievements[0].title === 'First Win' && pg.achievements[0].localized.de.title === 'Erster Sieg' && pg.achievements[1].points === 50, 'XDBF folder: same achievements as the single file');
+ok(throws(() => Xdbf.readFolder(path.join(tmp, 'nothing here')), /no Bins/), 'XDBF folder: not an extracted folder');
+fs.writeFileSync(path.join(pdir, 'Bins', '58414348.XACH'), fs.readFileSync(path.join(pdir, 'Bins', '58414348.XACH')).subarray(0, 30));
+ok(throws(() => Xdbf.fromXdbf(Buffer.alloc(0), { titleId: '454107D9', parts: Xdbf.readFolder(pdir) }), /truncated/), 'XDBF folder: truncated achievement table');
+const realDir = process.env.NFSMW_XDBF_DIR;   // optional: a real extracted folder (not distributed)
+if (realDir && fs.existsSync(realDir)) { const rg = Xdbf.fromXdbf(Buffer.alloc(0), { titleId: '454107D9', parts: Xdbf.readFolder(realDir) }); ok(rg.achievements.length === 15 && rg.achievements.reduce((n, a) => n + a.points, 0) === 1000, 'real NFSMW XDBF folder: 15 achievements, 1000 gamerscore'); }
 
 // ---- save recognition (read-only)
 const mc = (n, words = {}) => { const b = Buffer.alloc(n); b.write('MC02', 0, 'latin1'); b.writeUInt32BE(n, 4); for (const [o, v] of Object.entries(words)) b.writeUInt32BE(v, +o); return b; };

@@ -1,0 +1,866 @@
+{
+ "achievements": [
+  {
+   "condition": {
+    "status": "metadata-only"
+   },
+   "description": "Defeated Ho Seun and took the 15th spot on the Blacklist 15.",
+   "hidden": null,
+   "icon": "xdbf:image:1",
+   "id": "1",
+   "localized": {
+    "de": {
+     "description": "Ho Seun geschlagen und auf Rang 15 der Blacklist 15 geklettert.",
+     "lockedDescription": "Schlage Ho Seun und hol dir seinen Platz in der Blacklist 15.",
+     "title": "Schlage Ho “Sonny” Seun "
+    },
+    "en": {
+     "description": "Defeated Ho Seun and took the 15th spot on the Blacklist 15.",
+     "lockedDescription": "Race and defeat Ho Seun and take his spot on the Blacklist 15.",
+     "title": "Defeat Ho Seun “Sonny”"
+    },
+    "es": {
+     "description": "Has derrotado a Ho Seun y te has hecho con el 15º puesto en la Blacklist 15",
+     "lockedDescription": "Corre contra Ho Seun, derrótalo y ocupa su lugar en la Blacklist 15.",
+     "title": "Derrota a Ho Seun “Sonny”"
+    },
+    "fr": {
+     "description": "Victoire face à Ho Seun et accession à la 15ème place du Top 15 Liste Noire.",
+     "lockedDescription": "Il faut battre Ho Seun pour prendre sa place dans le Top 15 Liste Noire.",
+     "title": "Battre Sonny (Ho Seun)"
+    },
+    "it": {
+     "description": "Hai battuto Ho Seun e hai ottenuto il 15° posto nella Blacklist 15",
+     "lockedDescription": "Batti Ho Seun e prendi il suo posto nella Blacklist 15",
+     "title": "Batti Ho Seun \"Sonny\""
+    },
+    "ja": {
+     "description": "ホー・セウンに勝った",
+     "lockedDescription": "ホー・セウンを倒せ",
+     "title": "ホー・セウンを倒せ"
+    },
+    "ko": {
+     "description": "Ho Seun을 이기고 블랙리스트 15에서 15위 차지함.",
+     "lockedDescription": "레이스에서 Ho Seun을 이기고 블랙리스트 15에서 그의 위치에 올라서십시오.",
+     "title": "Ho Seun “Sonny”를 이기십시오"
+    },
+    "zh-TW": {
+     "description": "已擊敗何孫並奪下黑名單15的第15位置。",
+     "lockedDescription": "競速並擊敗何孫，奪下他在黑名單15上的位置。",
+     "title": "擊敗何孫“桑尼”"
+    }
+   },
+   "points": 10,
+   "source": {
+    "adapter": "xdbf",
+    "ref": "xdbf:NFSMW"
+   },
+   "title": "Defeat Ho Seun “Sonny”"
+  },
+  {
+   "condition": {
+    "status": "metadata-only"
+   },
+   "description": "Defeated  Hector Domingo and took the 6th spot on the Blacklist 15.",
+   "hidden": null,
+   "icon": "xdbf:image:10",
+   "id": "10",
+   "localized": {
+    "de": {
+     "description": "Hector Domingo geschlagen und auf Rang 6 der Blacklist 15 geklettert.",
+     "lockedDescription": "Schlage Hector Domingo und hol dir seinen Platz in der Blacklist 15.",
+     "title": "Schlage Hector “Ming” Domingo"
+    },
+    "en": {
+     "description": "Defeated  Hector Domingo and took the 6th spot on the Blacklist 15.",
+     "lockedDescription": "Race and defeat Hector Domingo and take his spot on the Blacklist 15.",
+     "title": "Defeat Hector Domingo “Ming”"
+    },
+    "es": {
+     "description": "Derrota a Héctor Domingo y consigue el 6º puesto en la Blacklist 15.",
+     "lockedDescription": "Corre contra Héctor Domingo, derrótalo y ocupa su lugar en la Blacklist 15.",
+     "title": "Derrota a Héctor Domingo “Ming”"
+    },
+    "fr": {
+     "description": "Victoire face à Hector Domingo et accession à la 6ème place du Top 15 Liste Noire.",
+     "lockedDescription": "Il faut battre Hector Domingo pour prendre sa place dans le Top 15 Liste Noire.",
+     "title": "Battre Ming (Hector Domingo)"
+    },
+    "it": {
+     "description": "Hai battuto Hector Domingo e hai preso il suo posto nella Blacklist 15",
+     "lockedDescription": "Batti Hector Domingo e prendi il suo posto nella Blacklist 15",
+     "title": "Batti Hector Domingo \"Ming\""
+    },
+    "ja": {
+     "description": "ヘクター・ドミンゴに勝った",
+     "lockedDescription": "ヘクター・ドミンゴを倒せ",
+     "title": "ヘクター・ドミンゴを倒せ"
+    },
+    "ko": {
+     "description": "Hector Domingo를 이기고 블랙리스트 15에서 6위 차지함.",
+     "lockedDescription": "레이스에서 Hector Domingo를 이기고 블랙리스트 15에서 그의 위치에 올라서십시오.",
+     "title": "Hector Domingo “Ming”을 이기십시오"
+    },
+    "zh-TW": {
+     "description": "已擊敗奇拉並奪下黑名單15的第7位置。",
+     "lockedDescription": "競速並擊敗赫克特．多明哥，奪下他在黑名單15上的位置。",
+     "title": "擊敗赫克特．多明哥“老明”"
+    }
+   },
+   "points": 25,
+   "source": {
+    "adapter": "xdbf",
+    "ref": "xdbf:NFSMW"
+   },
+   "title": "Defeat Hector Domingo “Ming”"
+  },
+  {
+   "condition": {
+    "status": "metadata-only"
+   },
+   "description": "Defeated  Wes Allen and took the 5th spot on the Blacklist 15.",
+   "hidden": null,
+   "icon": "xdbf:image:11",
+   "id": "11",
+   "localized": {
+    "de": {
+     "description": "Wes Allen geschlagen und auf Rang 5 der Blacklist 15 geklettert.",
+     "lockedDescription": "Schlage Wes Allen und hol dir seinen Platz in der Blacklist 15.",
+     "title": "Schlage Wes “Webster” Allen"
+    },
+    "en": {
+     "description": "Defeated  Wes Allen and took the 5th spot on the Blacklist 15.",
+     "lockedDescription": "Race and defeat Wes Allen and take his spot on the Blacklist 15.",
+     "title": "Defeat Wes Allen “Webster”"
+    },
+    "es": {
+     "description": "Has derrotado a Wes Allen y te has hecho con el 5º lugar en la Blacklist 15.",
+     "lockedDescription": "Corre contra Wes Allen, derrótalo y ocupa su lugar en la Blacklist 15.",
+     "title": "Derrota a Wes Allen “Webster”"
+    },
+    "fr": {
+     "description": "Victoire face à Wes Allen et accession à la 5ème place du Top 15 Liste Noire.",
+     "lockedDescription": "Il faut battre Wes Allen pour prendre sa place dans le Top 15 Liste Noire.",
+     "title": "Battre Webster (Wes Allen)"
+    },
+    "it": {
+     "description": "Hai battuto Wes Allen e hai ottenuto il 5° posto nella Blacklist 15",
+     "lockedDescription": "Batti Wes Allen e prendi il suo posto nella Blacklist 15",
+     "title": "Batti Wes Allen \"Webster\""
+    },
+    "ja": {
+     "description": "ウェス・アレンに勝った",
+     "lockedDescription": "ウェス・アレンを倒せ",
+     "title": "ウェス・アレンを倒せ"
+    },
+    "ko": {
+     "description": "Wes Allen을 이기고 블랙리스트 15에서 5위 차지함.",
+     "lockedDescription": "레이스에서 Wes Allen을 이기고 블랙리스트 15에서 그의 위치에 올라서십시오.",
+     "title": "Wes Allen “Webster”를 이기십시오"
+    },
+    "zh-TW": {
+     "description": "已擊敗威斯．艾倫並奪下黑名單15的第5位置。",
+     "lockedDescription": "競速並擊敗威斯．艾倫 ，奪下他在黑名單15上的位置。",
+     "title": "擊敗威斯．艾倫“韋伯斯特”"
+    }
+   },
+   "points": 75,
+   "source": {
+    "adapter": "xdbf",
+    "ref": "xdbf:NFSMW"
+   },
+   "title": "Defeat Wes Allen “Webster”"
+  },
+  {
+   "condition": {
+    "status": "metadata-only"
+   },
+   "description": "Defeated  Joe Vega and took the 4th spot on the Blacklist 15.",
+   "hidden": null,
+   "icon": "xdbf:image:12",
+   "id": "12",
+   "localized": {
+    "de": {
+     "description": "Joe Vega geschlagen und auf Rang 4 der Blacklist 15 geklettert.",
+     "lockedDescription": "Schlage Joe Vega und hol dir seinen Platz in der Blacklist 15.",
+     "title": "Schlage Joe “JV” Vega "
+    },
+    "en": {
+     "description": "Defeated  Joe Vega and took the 4th spot on the Blacklist 15.",
+     "lockedDescription": "Race and defeat Joe Vega and take his spot on the Blacklist 15.",
+     "title": "Defeat Joe Vega “JV”"
+    },
+    "es": {
+     "description": "Has derrotado a Joe Vega y te has hecho con el 4º lugar en la Blacklist 15.",
+     "lockedDescription": "Corre contra Joe Vega, derrótalo y ocupa su lugar en la Blacklist 15.",
+     "title": "Derrota a Joe Vega “JV”"
+    },
+    "fr": {
+     "description": "Victoire face à Joe Vega et accession à la 4ème du Top 15 Liste Noire.",
+     "lockedDescription": "Il faut battre Joe Vega pour prendre sa place dans le Top 15 Liste Noire.",
+     "title": "Battre JV (Joe Vega)"
+    },
+    "it": {
+     "description": "Hai battuto Joe Vega e hai ottenuto il 4° posto nella Blacklist 15",
+     "lockedDescription": "Batti Joe Vega e prendi il suo posto nella Blacklist 15",
+     "title": "Batti Joe Vega \"JV\""
+    },
+    "ja": {
+     "description": "ジョー・ベガに勝った",
+     "lockedDescription": "ジョー・ベガを倒せ",
+     "title": "ジョー・ベガを倒せ"
+    },
+    "ko": {
+     "description": "Joe Vega를 이기고 블랙리스트 15에서 4위 차지함.",
+     "lockedDescription": "레이스에서 Joe Vega를 이기고 블랙리스트 15에서 그의 위치에 올라서십시오.",
+     "title": "Joe Vega “JV”를 이기십시오"
+    },
+    "zh-TW": {
+     "description": "已擊敗喬．維加並奪下黑名單15的第4位置。",
+     "lockedDescription": "競速並擊敗喬．維加 ，奪下他在黑名單15上的位置。",
+     "title": "擊敗喬．維加“JV”"
+    }
+   },
+   "points": 85,
+   "source": {
+    "adapter": "xdbf",
+    "ref": "xdbf:NFSMW"
+   },
+   "title": "Defeat Joe Vega “JV”"
+  },
+  {
+   "condition": {
+    "status": "metadata-only"
+   },
+   "description": "Defeated  Ronald McCrea and took the 3rd spot on the Blacklist 15.",
+   "hidden": null,
+   "icon": "xdbf:image:13",
+   "id": "13",
+   "localized": {
+    "de": {
+     "description": "Ronald McCrea geschlagen und auf Rang 3 der Blacklist 15 geklettert.",
+     "lockedDescription": "Schlage Ronald McCrea und hol dir seinen Platz in der Blacklist 15.",
+     "title": "Schlage Ronald “Ronnie” McCrea"
+    },
+    "en": {
+     "description": "Defeated  Ronald McCrea and took the 3rd spot on the Blacklist 15.",
+     "lockedDescription": "Race and defeat Ronald McCrea and take his spot on the Blacklist 15.",
+     "title": "Defeat Ronald McCrea “Ronnie”"
+    },
+    "es": {
+     "description": "Has derrotado a Ronald McCrea y te has hecho con el 3er lugar en la Blacklist 15.",
+     "lockedDescription": "Corre contra Ronald McCrea, derrótalo y ocupa su lugar en la Blacklist 15.",
+     "title": "Derrota a Ronald McCrea “Ronnie”"
+    },
+    "fr": {
+     "description": "Ronald McCrea a été battu. Vous prenez sa 3ème place du Top 15 Liste Noire.",
+     "lockedDescription": "Il faut battre Ronald McCrea pour prendre sa place dans le Top 15 Liste Noire.",
+     "title": "Battre Ronnie (Ronald McCrea)"
+    },
+    "it": {
+     "description": "Hai battuto Ronald McCrea e hai ottenuto il 3° posto nella Blacklist 15",
+     "lockedDescription": "Batti Ronald McCrea e prendi il suo posto nella Blacklist 15",
+     "title": "Batti Ronald McCrea \"Ronnie\""
+    },
+    "ja": {
+     "description": "ロナルド・マクリーに勝った",
+     "lockedDescription": "ロナルド・マクリーを倒せ",
+     "title": "ロナルド・マクリーを倒せ"
+    },
+    "ko": {
+     "description": "Ronald McCrea를 이기고 블랙리스트 15에서 3위 차지함.",
+     "lockedDescription": "레이스에서 Ronald McCrea를 이기고 블랙리스트 15에서 그의 위치에 올라서십시오.",
+     "title": "Ronald McCrea “Ronnie”를 이기십시오"
+    },
+    "zh-TW": {
+     "description": "已擊敗隆納德．麥克雷並奪下黑名單15的第3位置。",
+     "lockedDescription": "競速並擊敗隆納德．麥克雷 ，奪下他在黑名單15上的位置。",
+     "title": "擊敗隆納德．麥克雷“朗尼”"
+    }
+   },
+   "points": 100,
+   "source": {
+    "adapter": "xdbf",
+    "ref": "xdbf:NFSMW"
+   },
+   "title": "Defeat Ronald McCrea “Ronnie”"
+  },
+  {
+   "condition": {
+    "status": "metadata-only"
+   },
+   "description": "Defeated  Toru Sato and took the 2nd spot on the Blacklist 15.",
+   "hidden": null,
+   "icon": "xdbf:image:14",
+   "id": "14",
+   "localized": {
+    "de": {
+     "description": "Toru Sato geschlagen und auf Rang 2 der Blacklist 15 geklettert.",
+     "lockedDescription": "Schlage Toru Sato und hol dir seinen Platz in der Blacklist 15.",
+     "title": "Schlage Toru \"Bull\" Sato"
+    },
+    "en": {
+     "description": "Defeated  Toru Sato and took the 2nd spot on the Blacklist 15.",
+     "lockedDescription": "Race and defeat Toru Sato and take his spot on the Blacklist 15.",
+     "title": "Defeat Toru Sato \"Bull\""
+    },
+    "es": {
+     "description": "Has derrotado a Toru Sato y te has hecho con el 2º lugar en la Blacklist 15.",
+     "lockedDescription": "Corre contra Toru Sato, derrótalo y ocupa su lugar en la Blacklist 15.",
+     "title": "Derrota a Toru Sato \"Bull\""
+    },
+    "fr": {
+     "description": "Victoire face à Toru Sato et accession à la 2ème place du Top 15 Liste Noire.",
+     "lockedDescription": "Il faut battre Toru Sato pour prendre sa place dans le Top 15 Liste Noire.",
+     "title": "Battre Bull (Toru Sato)"
+    },
+    "it": {
+     "description": "Hai battuto Toru Sato e hai ottenuto il 2° posto nella Blacklist 15",
+     "lockedDescription": "Batti Toru Sato e prendi il suo posto nella Blacklist 15",
+     "title": "Batti Toru Sato \"Bull\""
+    },
+    "ja": {
+     "description": "トオル・サトウに勝った",
+     "lockedDescription": "トオル・サトウを倒せ",
+     "title": "トオル・サトウを倒せ"
+    },
+    "ko": {
+     "description": "Toru Sato를 이기고 블랙리스트 15에서 2위 차지함.",
+     "lockedDescription": "레이스에서 Toru Sato를 이기고 블랙리스트 15에서 그의 위치에 올라서십시오.",
+     "title": "Toru Sato \"Bull\"을 이기십시오"
+    },
+    "zh-TW": {
+     "description": "已擊敗佐藤徹並奪下黑名單15的第2位置。",
+     "lockedDescription": "競速並擊敗佐藤徹 ，奪下他在黑名單15上的位置。",
+     "title": "擊敗佐藤徹\"蠻牛\""
+    }
+   },
+   "points": 200,
+   "source": {
+    "adapter": "xdbf",
+    "ref": "xdbf:NFSMW"
+   },
+   "title": "Defeat Toru Sato \"Bull\""
+  },
+  {
+   "condition": {
+    "status": "metadata-only"
+   },
+   "description": "Defeated Razor and took the top spot on the Blacklist 15, becoming the most notorious racer around.",
+   "hidden": null,
+   "icon": "xdbf:image:15",
+   "id": "15",
+   "localized": {
+    "de": {
+     "description": "Razor geschlagen und als berüchtigster Fahrer auf Rang 1 der Blacklist 15 geklettert.",
+     "lockedDescription": "Schlage Clarence Callahan und hol dir seinen Platz in der Blacklist 15.",
+     "title": "Schlage “Razor”"
+    },
+    "en": {
+     "description": "Defeated Razor and took the top spot on the Blacklist 15, becoming the most notorious racer around.",
+     "lockedDescription": "Race and defeat Clarence Callahan and take his spot on the Blacklist 15.",
+     "title": "Defeat Clarence Callahan “Razor”"
+    },
+    "es": {
+     "description": "Has derrotado a Razor y el nº 1 en la Blacklist 15 es tuyo; eres el corredor más famoso.",
+     "lockedDescription": "Corre contra Clarence Callahan, derrótalo y ocupa su lugar en la Blacklist 15.",
+     "title": "Derrota a “Razor”"
+    },
+    "fr": {
+     "description": "En battant Razor, vous êtes devenu n°1 de la Liste Noire et le plus recherché de tous.",
+     "lockedDescription": "Il faut battre Clarence Callahan pour prendre sa place dans le Top 15 Liste Noire.",
+     "title": "Battre Razor (Clarence Callahan)"
+    },
+    "it": {
+     "description": "Batti Razor, conquista il 1° posto nella Blacklist 15 e diventa il pilota più famoso.",
+     "lockedDescription": "Batti Clarence Callahan e prendi il suo posto nella Blacklist 15",
+     "title": "Batti Clarence Callahan \"Razor\""
+    },
+    "ja": {
+     "description": "クラランス・カラハンを倒し、ブラックリストのトップになった",
+     "lockedDescription": "クラランス・カラハンを倒せ",
+     "title": "クラランス・カラハンを倒せ"
+    },
+    "ko": {
+     "description": "Razor를 이기고 블랙리스트 15에서 1위에 올라, 가장 악명높은 레이서로 등극함.",
+     "lockedDescription": "레이스에서 Clarence Callahan을 이기고 블랙리스트 15에서 그의 위치에 올라서십시오.",
+     "title": "Clarence Callahan “Razor”를 이기십시오"
+    },
+    "zh-TW": {
+     "description": "已擊敗剃刀並奪下黑名單15的至尊位置，成為惡名昭彰的車手。",
+     "lockedDescription": "競速並擊敗克萊倫斯．卡拉漢，奪下他在黑名單15上的位置。",
+     "title": "擊敗“剃刀”"
+    }
+   },
+   "points": 350,
+   "source": {
+    "adapter": "xdbf",
+    "ref": "xdbf:NFSMW"
+   },
+   "title": "Defeat Clarence Callahan “Razor”"
+  },
+  {
+   "condition": {
+    "status": "metadata-only"
+   },
+   "description": "Defeated  Vince Kilic and took the 14th spot on the Blacklist 15.",
+   "hidden": null,
+   "icon": "xdbf:image:3",
+   "id": "2",
+   "localized": {
+    "de": {
+     "description": "Vince Kilic geschlagen und auf Rang 14 der Blacklist 15 geklettert.",
+     "lockedDescription": "Schlage Vince Kilic und hol dir seinen Platz in der Blacklist 15.",
+     "title": "Schlage Vince “Taz” Kilic"
+    },
+    "en": {
+     "description": "Defeated  Vince Kilic and took the 14th spot on the Blacklist 15.",
+     "lockedDescription": "Race and defeat Vince Kilic and take his spot on the Blacklist 15.",
+     "title": "Defeat Vince Kilic “Taz”"
+    },
+    "es": {
+     "description": "Has derrotado a Vince Kilic y te has hecho con el 14º lugar en la Blacklist 15.",
+     "lockedDescription": "Corre contra Vince Kilic, derrótalo y ocupa su lugar en la Blacklist 15.",
+     "title": "Derrota a Vince Kilic “Taz”"
+    },
+    "fr": {
+     "description": "Victoire face à Vince Kilic et accession à la 14ème place du Top 15 Liste Noire.",
+     "lockedDescription": "Il faut battre Vince Kilic pour prendre sa place dans le Top 15 Liste Noire.",
+     "title": "Battre Taz (Vince Kilic)"
+    },
+    "it": {
+     "description": "Hai battuto Vince Kilic e hai ottenuto il 14° posto nella Blacklist 15",
+     "lockedDescription": "Batti Vince Kilic e prendi il suo posto nella Blacklist 15",
+     "title": "Vind over Vince Kilic \"Taz\""
+    },
+    "ja": {
+     "description": "ビンス・キリックに勝った",
+     "lockedDescription": "ビンス・キリックを倒せ",
+     "title": "ビンス・キリックを倒せ"
+    },
+    "ko": {
+     "description": "Vince Kilic을 이기고 블랙리스트 15에서 14위 차지함.",
+     "lockedDescription": "레이스에서 Vince Kilic을 이기고 블랙리스트 15에서 그의 위치에 올라서십시오.",
+     "title": "Vince Kilic “Taz”를 이기십시오"
+    },
+    "zh-TW": {
+     "description": "已擊敗  文斯．奇里克並奪下黑名單15的第14位置。",
+     "lockedDescription": "競速並擊敗文斯．奇里克 ，奪下他在黑名單15上的位置。",
+     "title": "擊敗文斯．奇里克“塔茲”"
+    }
+   },
+   "points": 10,
+   "source": {
+    "adapter": "xdbf",
+    "ref": "xdbf:NFSMW"
+   },
+   "title": "Defeat Vince Kilic “Taz”"
+  },
+  {
+   "condition": {
+    "status": "metadata-only"
+   },
+   "description": "Defeated  Victor Vasquez and took the 13th spot on the Blacklist 15.",
+   "hidden": null,
+   "icon": "xdbf:image:4",
+   "id": "3",
+   "localized": {
+    "de": {
+     "description": "Victor Vasquez geschlagen und auf Rang 13 der Blacklist 15 geklettert.",
+     "lockedDescription": "Schlage Victor Vasquez und hol dir seinen Platz in der Blacklist 15.",
+     "title": "Schlage Victor “Vic” Vasquez"
+    },
+    "en": {
+     "description": "Defeated  Victor Vasquez and took the 13th spot on the Blacklist 15.",
+     "lockedDescription": "Race and defeat Victor Vasquez and take his spot on the Blacklist 15.",
+     "title": "Defeat Victor Vasquez “Vic”"
+    },
+    "es": {
+     "description": "Has derrotado a Víctor Vásquez y te has hecho con el 13er lugar en la Blacklist 15.",
+     "lockedDescription": "Corre contra Toru Sato, derrótalo y ocupa su lugar en la Blacklist 15.",
+     "title": "Derrota a Víctor Vásquez “Vic”"
+    },
+    "fr": {
+     "description": "Victoire face à Victor Vasquez et accession à la 13ème place du Top 15 Liste Noire.",
+     "lockedDescription": "Il faut battre Victor Vasquez pour prendre sa place dans le Top 15 Liste Noire.",
+     "title": "Battre Victor Vasquez"
+    },
+    "it": {
+     "description": "Hai battuto Victor Vasquez e hai ottenuto il 13° posto nella Blacklist 15",
+     "lockedDescription": "Batti Victor Vasquez e prendi il suo posto nella Blacklist 15",
+     "title": "Batti Victor Vasquez \"Vic\""
+    },
+    "ja": {
+     "description": "ビクター・バスケスに勝った",
+     "lockedDescription": "ビクター・バスケスを倒せ",
+     "title": "イザベル・ディアスに勝った"
+    },
+    "ko": {
+     "description": "Victor Vasquez를 이기고 블랙리스트 15에서 13위 차지함.",
+     "lockedDescription": "레이스에서 Victor Vasquez를 이기고 블랙리스트 15에서 그의 위치에 올라서십시오.",
+     "title": "Victor Vasquez “Vic”을 이기십시오"
+    },
+    "zh-TW": {
+     "description": "已擊敗維克特．瓦茲逵斯並奪下黑名單15的第13位置。",
+     "lockedDescription": "競速並擊敗維克特．瓦茲逵斯 ，奪下他在黑名單15上的位置。",
+     "title": "擊敗伊莎貝爾．戴絲“伊齊”"
+    }
+   },
+   "points": 10,
+   "source": {
+    "adapter": "xdbf",
+    "ref": "xdbf:NFSMW"
+   },
+   "title": "Defeat Victor Vasquez “Vic”"
+  },
+  {
+   "condition": {
+    "status": "metadata-only"
+   },
+   "description": "Defeated  Isabel Diaz and took the 12th spot on the Blacklist 15.",
+   "hidden": null,
+   "icon": "xdbf:image:5",
+   "id": "4",
+   "localized": {
+    "de": {
+     "description": "Isabel Diaz geschlagen und auf Rang 12 der Blacklist 15 geklettert.",
+     "lockedDescription": "Schlage Isabel Diaz und hol dir ihren Platz in der Blacklist 15.",
+     "title": "Schlage Isabel “Izzy” Diaz "
+    },
+    "en": {
+     "description": "Defeated  Isabel Diaz and took the 12th spot on the Blacklist 15.",
+     "lockedDescription": "Race and defeat Isabel Diaz and take her spot on the Blacklist 15.",
+     "title": "Defeat Isabel Diaz “Izzy”"
+    },
+    "es": {
+     "description": "Has derrotado a Isabel Díaz y te has hecho con el 12º lugar de la Blacklist 15.",
+     "lockedDescription": "Corre contra Isabel Díaz, derrótala y ocupa su lugar en la Blacklist 15.",
+     "title": "Derrota a Isabel Díaz “Izzy”"
+    },
+    "fr": {
+     "description": "Victoire face à Isabel Diaz et accession à la 12ème place du Top 15 Liste Noire.",
+     "lockedDescription": "Il faut battre Isabel Diaz pour prendre sa place dans le Top 15 Liste Noire.",
+     "title": "Battre Izzy (Isabel Diaz)"
+    },
+    "it": {
+     "description": "Hai battuto Isabel Diaz e hai ottenuto il 12° posto nella Blacklist 15",
+     "lockedDescription": "Batti Isabel Diaz e prendi il suo posto nella Blacklist 15",
+     "title": "Batti Isabel Diaz \"Izzy\""
+    },
+    "ja": {
+     "description": "イザベル・ディアスに勝った",
+     "lockedDescription": "イザベル・ディアスを倒せ",
+     "title": "イザベル・ディアスを倒せ"
+    },
+    "ko": {
+     "description": "Isabel Diaz를 이기고 블랙리스트 15에서 12위 차지함.",
+     "lockedDescription": "레이스에서 Isabel Diaz를 이기고 블랙리스트 15에서 그의 위치에 올라서십시오.",
+     "title": "Isabel Diaz “Izzy”를 이기십시오"
+    },
+    "zh-TW": {
+     "description": "已擊敗伊莎貝爾．戴絲並奪下黑名單15的第12位置。",
+     "lockedDescription": "競速並擊敗伊莎貝爾．戴絲，奪下她在黑名單15上的位置。",
+     "title": "擊敗伊莎貝爾．戴絲“伊齊”"
+    }
+   },
+   "points": 10,
+   "source": {
+    "adapter": "xdbf",
+    "ref": "xdbf:NFSMW"
+   },
+   "title": "Defeat Isabel Diaz “Izzy”"
+  },
+  {
+   "condition": {
+    "status": "metadata-only"
+   },
+   "description": "Defeated  Lou Park and took the 11th spot on the Blacklist 15.",
+   "hidden": null,
+   "icon": "xdbf:image:6",
+   "id": "5",
+   "localized": {
+    "de": {
+     "description": "Lou Park geschlagen und auf Rang 11 der Blacklist 15 geklettert.",
+     "lockedDescription": "Schlage Lou Park und hol dir seinen Platz in der Blacklist 15.",
+     "title": "Schlage Lou “Big Lou” Park "
+    },
+    "en": {
+     "description": "Defeated  Lou Park and took the 11th spot on the Blacklist 15.",
+     "lockedDescription": "Race and defeat Lou Park and take his spot on the Blacklist 15.",
+     "title": "Defeat Lou Park “Big Lou”"
+    },
+    "es": {
+     "description": "Has derrotado a Lou Park y te has hecho con el 11º lugar en la Blacklist 15.",
+     "lockedDescription": "Corre contra Lou Park, derrótalo y ocupa su lugar en la Blacklist 15.",
+     "title": "Derrota a Lou Park “Big Lou”"
+    },
+    "fr": {
+     "description": "Victoire face à Lou Park et accession à la 11ème place du Top 15 Liste Noire.",
+     "lockedDescription": "Il faut battre Lou Park pour prendre sa place dans le Top 15 Liste Noire.",
+     "title": "Battre Big Lou (Lou Park)"
+    },
+    "it": {
+     "description": "Hai battuto Lou Park e hai ottenuto l'11° posto nella Blacklist 15",
+     "lockedDescription": "Batti Lou Park e prendi il suo posto nella Blacklist 15",
+     "title": "Batti Lou Park \"Big Lou\""
+    },
+    "ja": {
+     "description": "ルー・パークに勝った",
+     "lockedDescription": "ルー・パークを倒せ",
+     "title": "ルー・パークを倒せ"
+    },
+    "ko": {
+     "description": "Lou Park을 이기고 블랙리스트 15에서 11위 차지함.",
+     "lockedDescription": "에서 Lou Park을 이기고 블랙리스트 15에서 그의 위치에 올라서십시오.",
+     "title": "Lou Park “Big Lou”를 이기십시오"
+    },
+    "zh-TW": {
+     "description": "已擊敗魯．帕克並奪下黑名單15的第11位置。",
+     "lockedDescription": "競速並擊敗魯．帕克 ，奪下他在黑名單15上的位置。",
+     "title": "擊敗魯．帕克“魯霸”"
+    }
+   },
+   "points": 25,
+   "source": {
+    "adapter": "xdbf",
+    "ref": "xdbf:NFSMW"
+   },
+   "title": "Defeat Lou Park “Big Lou”"
+  },
+  {
+   "condition": {
+    "status": "metadata-only"
+   },
+   "description": "Defeated  Karl Smit and took the 10th spot on the Blacklist 15.",
+   "hidden": null,
+   "icon": "xdbf:image:2",
+   "id": "6",
+   "localized": {
+    "de": {
+     "description": "Karl Smit geschlagen und auf Rang 10 der Blacklist 15 geklettert.",
+     "lockedDescription": "Schlage Karl Smit und hol dir seinen Platz in der Blacklist 15.",
+     "title": "Schlage Karl “Baron” Smit "
+    },
+    "en": {
+     "description": "Defeated  Karl Smit and took the 10th spot on the Blacklist 15.",
+     "lockedDescription": "Race and defeat Karl Smit and take his spot on the Blacklist 15.",
+     "title": "Defeat Karl Smit “Baron”"
+    },
+    "es": {
+     "description": "Has derrotado a Karl Smit y el 10º lugar en la Blacklist 15 es tuyo.",
+     "lockedDescription": "Corre contra Karl Smit, derrótalo y ocupa su lugar en la Blacklist 15.",
+     "title": "Derrota a Karl Smit “Baron”"
+    },
+    "fr": {
+     "description": "Victoire face à Karl Smit et accession à la 10ème place du Top 15 Liste Noire.",
+     "lockedDescription": "Il faut battre Karl Smit pour prendre sa place dans le Top 15 Liste Noire.",
+     "title": "Battre Baron (Karl Smit)"
+    },
+    "it": {
+     "description": "Hai battuto Karl Smit e hai ottenuto il 10° posto nella Blacklist 15",
+     "lockedDescription": "Batti Karl Smit e prendi il suo posto nella Blacklist 15",
+     "title": "Batti Karl Smit \"Baron\""
+    },
+    "ja": {
+     "description": "カール・スミットに勝った",
+     "lockedDescription": "カール・スミットを倒せ",
+     "title": "カール・スミットを倒せ"
+    },
+    "ko": {
+     "description": "Karl Smit을 이기고 블랙리스트 15에서 10위 차지함.",
+     "lockedDescription": "레이스에서 Karl Smit을 이기고 블랙리스트 15에서 그의 위치에 올라서십시오.",
+     "title": "Karl Smit “Baron”을 이기십시오"
+    },
+    "zh-TW": {
+     "description": "已擊敗卡爾．史密特並奪下黑名單15的第10位置。",
+     "lockedDescription": "競速並擊敗卡爾．史密特，奪下他在黑名單15上的位置。",
+     "title": "擊敗卡爾．史密特“男爵”"
+    }
+   },
+   "points": 25,
+   "source": {
+    "adapter": "xdbf",
+    "ref": "xdbf:NFSMW"
+   },
+   "title": "Defeat Karl Smit “Baron”"
+  },
+  {
+   "condition": {
+    "status": "metadata-only"
+   },
+   "description": "Defeated Eugene James and took the 9th spot on the Blacklist 15.",
+   "hidden": null,
+   "icon": "xdbf:image:7",
+   "id": "7",
+   "localized": {
+    "de": {
+     "description": "Eugene James geschlagen und auf Rang 9 der Blacklist 15 geklettert.",
+     "lockedDescription": "Schlage Eugene James und hol dir seinen Platz in der Blacklist 15.",
+     "title": "Schlage Eugene “Earl” James"
+    },
+    "en": {
+     "description": "Defeated Eugene James and took the 9th spot on the Blacklist 15.",
+     "lockedDescription": "Race and defeat Eugene James and take his spot on the Blacklist 15.",
+     "title": "Defeat Eugene James “Earl”"
+    },
+    "es": {
+     "description": "Has derrotado a Eugene James y el 9º lugar en la Blacklist 15 es tuyo.",
+     "lockedDescription": "Corre contra Eugene James, derrótalo y ocupa su lugar en la Blacklist 15.",
+     "title": "Derrota a Eugene James “Earl”"
+    },
+    "fr": {
+     "description": "Victoire face à Eugene James et accession à la 9ème place du Top 15 Liste Noire.",
+     "lockedDescription": "Il faut battre Eugene James pour prendre sa place dans le Top 15 Liste Noire.",
+     "title": "Battre Earl (Eugene James)"
+    },
+    "it": {
+     "description": "Hai battuto Eugene James e hai ottenuto il 9° posto nella Blacklist 15",
+     "lockedDescription": "Batti Eugene James \"Earl\" e prendi il suo posto nella Blacklist 15",
+     "title": "Batti Eugene James \"Earl\""
+    },
+    "ja": {
+     "description": "ユジーン・ジェームスに勝った",
+     "lockedDescription": "ユジーン・ジェームスを倒せ",
+     "title": "ユジーン・ジェームスを倒せ"
+    },
+    "ko": {
+     "description": "Eugene James를 이기고 블랙리스트 15에서 9위 차지함.",
+     "lockedDescription": "레이스에서 Eugene James를 이기고 블랙리스트 15에서 그의 위치에 올라서십시오.",
+     "title": "Eugene James “Earl”을 이기십시오"
+    },
+    "zh-TW": {
+     "description": "已擊敗猶吉尼．詹姆斯並奪下黑名單15的第9位置。",
+     "lockedDescription": "競速並擊敗猶吉尼．詹姆斯 ，奪下他在黑名單15上的位置。",
+     "title": "擊敗猶吉尼．詹姆斯“伊爾”"
+    }
+   },
+   "points": 25,
+   "source": {
+    "adapter": "xdbf",
+    "ref": "xdbf:NFSMW"
+   },
+   "title": "Defeat Eugene James “Earl”"
+  },
+  {
+   "condition": {
+    "status": "metadata-only"
+   },
+   "description": "Defeated  Jade Barrett and took the 8th spot on the Blacklist 15.",
+   "hidden": null,
+   "icon": "xdbf:image:8",
+   "id": "8",
+   "localized": {
+    "de": {
+     "description": "Jade Barrett geschlagen und auf Rang 8 der Blacklist 15 geklettert.",
+     "lockedDescription": "Schlage Jade Barrett und hol dir ihren Platz in der Blacklist 15.",
+     "title": "Schlage Jade “Jewels” Barrett "
+    },
+    "en": {
+     "description": "Defeated  Jade Barrett and took the 8th spot on the Blacklist 15.",
+     "lockedDescription": "Race and defeat Jade Barrett and take her spot on the Blacklist 15.",
+     "title": "Defeat Jade Barrett “Jewels”"
+    },
+    "es": {
+     "description": "Has derrotado a Jade Barrett y el 8º lugar en la Blacklist 15 es tuyo.",
+     "lockedDescription": "Corre contra Jade Barret, derrótala y ocupa su lugar en la Blacklist 15.",
+     "title": "Derrota a Jade Barrett “Jewels”"
+    },
+    "fr": {
+     "description": "Victoire face à Jade Barrett et accession à la 8ème place du Top 15 Liste Noire.",
+     "lockedDescription": "Il faut battre Jade Barrett pour prendre sa place dans le Top 15 Liste Noire.",
+     "title": "Battre Jewels (Jade Barrett)"
+    },
+    "it": {
+     "description": "Hai battuto Jade Barrett e hai ottenuto l'8° posto nella Blacklist 15",
+     "lockedDescription": "Batti Jade Barrett e prendi il suo posto nella Blacklist 15",
+     "title": "Batti Jade Barrett \"Jewels\""
+    },
+    "ja": {
+     "description": "ジェード・バレットに勝った",
+     "lockedDescription": "ジェード・バレットを倒せ",
+     "title": "ジェード・バレットを倒せ"
+    },
+    "ko": {
+     "description": "Jade Barrett을 이기고 블랙리스트 15에서 8위 차지함.",
+     "lockedDescription": "레이스에서 Jade Barrett을 이기고 블랙리스트 15에서 그의 위치에 올라서십시오.",
+     "title": "Jade Barrett “Jewels”를 이기십시오"
+    },
+    "zh-TW": {
+     "description": "已擊敗翡翠．巴瑞特並奪下黑名單15的第8位置。",
+     "lockedDescription": "競速並擊敗翡翠．巴瑞特，奪下他在黑名單15上的位置。",
+     "title": "擊敗翡翠．巴瑞特“珠兒”"
+    }
+   },
+   "points": 25,
+   "source": {
+    "adapter": "xdbf",
+    "ref": "xdbf:NFSMW"
+   },
+   "title": "Defeat Jade Barrett “Jewels”"
+  },
+  {
+   "condition": {
+    "status": "metadata-only"
+   },
+   "description": "Defeated  Kira and took the 7th spot on the Blacklist 15.",
+   "hidden": null,
+   "icon": "xdbf:image:9",
+   "id": "9",
+   "localized": {
+    "de": {
+     "description": "Kira Nakazato geschlagen und auf Rang 7 der Blacklist 15 geklettert.",
+     "lockedDescription": "Schlage Kira und hol dir ihren Platz in der Blacklist 15.",
+     "title": "Schlage Kira \"Kaze\" Nakazato"
+    },
+    "en": {
+     "description": "Defeated  Kira and took the 7th spot on the Blacklist 15.",
+     "lockedDescription": "Race and defeat Kira and take her spot on the Blacklist 15.",
+     "title": "Defeat Kira “Kaze” Nakazato"
+    },
+    "es": {
+     "description": "Has derrotado a Kira y el 7º lugar en la Blacklist 15 es tuyo.",
+     "lockedDescription": "Corre contra Kira, derrótala y ocupa su lugar en la Blacklist 15.",
+     "title": "Derrota a Kira “Kaze” Nakazato"
+    },
+    "fr": {
+     "description": "Victoire face à Kira Nakazato et accession à la 7ème place du Top 15 Liste Noire.",
+     "lockedDescription": "Il faut battre Kira pour prendre sa place dans le Top 15 Liste Noire.",
+     "title": "Battre Kaze (Kira Nakazato)"
+    },
+    "it": {
+     "description": "Hai battuto Kira e hai ottenuto il 7° posto nella Blacklist 15",
+     "lockedDescription": "Batti Kira e prendi il suo posto nella Blacklist 15",
+     "title": "Batti Kira Nakazato \"Kaze\""
+    },
+    "ja": {
+     "description": "キラ・ナカザトに勝った",
+     "lockedDescription": "キラ・ナカザトを倒せ",
+     "title": "キラ・ナカザトを倒せ"
+    },
+    "ko": {
+     "description": "Kira를 이기고 블랙리스트 15에서 7위 차지함.",
+     "lockedDescription": "레이스에서 Kira를 이기고 블랙리스트 15에서 그의 위치에 올라서십시오.",
+     "title": "Kira “Kaze” Nakazato를 이기십시오"
+    },
+    "zh-TW": {
+     "description": "NEED TRANSLATION",
+     "lockedDescription": "競速並擊敗奇拉，奪下她在黑名單15上的位置。",
+     "title": "擊敗奇拉．中里"
+    }
+   },
+   "points": 25,
+   "source": {
+    "adapter": "xdbf",
+    "ref": "xdbf:NFSMW"
+   },
+   "title": "Defeat Kira “Kaze” Nakazato"
+  }
+ ],
+ "game_id": "454107D9",
+ "name": "Need for Speed: Most Wanted (2005, Xbox 360)",
+ "platform": "xbox360",
+ "switch": {
+  "candidates": [],
+  "resolved": null
+ }
+}
