@@ -12,6 +12,7 @@
 #include "update.h"
 #include "lists.h"
 #include "captures.h"
+#include "prefs.h"
 #include "share_server.h"
 
 // ---------------------------------------------------------------- theme
@@ -89,6 +90,8 @@ struct UI {
     int psSel = 0, psKind = 0;   // selected row, preview kind (unlock / progress / live check / already unlocked)
     PopupSettings ps;
     bool psChanged = false;
+    Prefs prefs;              // prefs.json, edited in the same panel
+    bool prefsChanged = false;
     std::string psWarn, psKey;   // psKey: what the cached preview images show
     Image psBig, psMini;
     int psMiniX = 0, psMiniY = 0;
@@ -1049,8 +1052,9 @@ static void drawUpdate(UI& ui) {
             if (f.changed) ch += (ch.empty() ? "" : ", ") + fileLabel(f.path) + " (" + fmtSize(f.size) + ")";
         lines.push_back({"Changes: " + ch, C_SUB});
         if (u.moduleChanged) lines.push_back({"The live module is restarted after the update.", C_SUB});
-        btns.push_back({"A", "Download and install"});
-        btns.push_back({"B", "Later"});
+        lines.push_back({"Achievement lists are updated separately: B keeps this version and only applies new lists.", C_SUB});
+        btns.push_back({"A", "Update the app"});
+        btns.push_back({"B", "Achievement lists only"});
     }
     if (ui.upd == 1 && !ui.listsMsg.empty()) lines.push_back({ui.listsMsg, C_SUB});
     c.fillRound(x, y, w, 6, 3, accent);
@@ -1152,16 +1156,16 @@ static void drawCaptures(UI& ui) {
 // Edits popup.json, which the live module reads before every popup. The preview is drawn by the module's own
 // renderer (source/popup_draw.cpp), so it is exactly what appears in game.
 enum { PS_CARD, PS_SHOW, PS_DURATION, PS_LIVE, PS_PROGRESS, PS_POSITION, PS_CTHEME, PS_ACCENT, PS_OPACITY, PS_BORDER,
-       PS_ICON, PS_LABEL, PS_THEME, PS_ICONSIDE, PS_SIZE, PS_SOUND, PS_VOLUME };
+       PS_ICON, PS_LABEL, PS_THEME, PS_ICONSIDE, PS_SIZE, PS_SOUND, PS_VOLUME, PS_HIDEGEN, PS_GAMEOFF };
 static const char* PS_STYLES[] = {"custom", "both", "ultrahand", "off"};
 static const char* PS_KINDS[] = {"Unlock", "Progress", "Live save check", "Already unlocked"};
-static const int PS_GENERAL = 7;                          // rows before the card's own section
+static const int PS_GENERAL = 9;                          // rows before the card's own section
 static const int MINI_W = 512, MINI_H = 288;              // the TV in the preview (1920x1080 scaled down)
 
 static std::string popupJsonPath() { return plat::dataDir() + "/popup.json"; }
 
 static std::vector<int> psRows(const PopupSettings& s) {
-    std::vector<int> r = {PS_CARD, PS_SHOW, PS_DURATION, PS_LIVE, PS_PROGRESS, PS_SOUND, PS_VOLUME};
+    std::vector<int> r = {PS_CARD, PS_SHOW, PS_DURATION, PS_LIVE, PS_PROGRESS, PS_SOUND, PS_VOLUME, PS_HIDEGEN, PS_GAMEOFF};
     if (s.compact) r.insert(r.end(), {PS_SIZE, PS_POSITION, PS_CTHEME, PS_ACCENT, PS_OPACITY, PS_BORDER, PS_ICON, PS_LABEL});
     else r.insert(r.end(), {PS_THEME, PS_ICONSIDE});
     return r;
@@ -1176,6 +1180,8 @@ static const char* psLabel(int row) {
         case PS_PROGRESS: return "Progress popups";
         case PS_SOUND: return "Unlock sound";
         case PS_VOLUME: return "Sound volume";
+        case PS_HIDEGEN: return "Play-time achievements";
+        case PS_GAMEOFF: return "TrophyNX in the selected game";
         case PS_POSITION: return "Position";
         case PS_SIZE: return "Size";
         case PS_CTHEME: return "Theme";
@@ -1198,6 +1204,8 @@ static const char* psHelp(int row) {
         case PS_PROGRESS: return "Off: a popup only when an achievement unlocks. On: also when a counter goes up (5 / 10).";
         case PS_SOUND: return "Played with each unlock. My sound: a PCM .wav in switch/TrophyNX/sounds/unlock.wav (3 s max).";
         case PS_VOLUME: return "Loudness of the unlock sound.";
+        case PS_HIDEGEN: return "Hidden: no play-time / play-days / come-back sets, only each game's own achievements. The overview keeps its totals.";
+        case PS_GAMEOFF: return "Off: no save reading, no live check, no popups for the game picked in the list (its unlocks are kept).";
         case PS_POSITION: return "Where the card shows, 24 px from the edges. Centered cards drop in from the edge.";
         case PS_SIZE: return "How big the card is. Large is 1.5x the original small card.";
         case PS_CTHEME: return "Colours of the card and its text.";
@@ -1420,6 +1428,8 @@ static void openPopupSettings(UI& ui) {
     }
     ui.psSel = 0;
     ui.psChanged = false;
+    ui.prefs = loadPrefs(plat::dataDir());
+    ui.prefsChanged = false;
     ui.psKey.clear();
     ui.pset = true;
 }
@@ -1431,13 +1441,13 @@ static void drawPopupSettings(UI& ui) {
     const int x = 40, y = 26, w = 1200, h = 636;
     c.fillRound(x, y, w, h, 18, C_PANEL);
     c.fillRound(x, y, w, 6, 3, 0xFF38BDF8);
-    ui.font.draw(c, x + 32, y + 24, 26, "Popup settings", C_TEXT);
+    ui.font.draw(c, x + 32, y + 24, 26, "Settings", C_TEXT);
     ui.font.draw(c, x + 32, y + 62, 16, "What the live module shows in game. Used from the next popup.", C_SUB, 560);
 
     // settings list
     std::vector<int> rows = psRows(ui.ps);
     int ry = y + 104;
-    const int step = rows.size() > 13 ? 26 : 30;   // compact card: 15 rows must end above the help line
+    const int step = rows.size() > 15 ? 22 : rows.size() > 13 ? 26 : 30;   // compact card: 15 rows must end above the help line
     for (size_t i = 0; i < rows.size(); i++) {
         if ((int)i == PS_GENERAL) {   // the card's own section
             ry += 8;
@@ -1447,7 +1457,9 @@ static void drawPopupSettings(UI& ui) {
         bool sel = (int)i == ui.psSel;
         if (sel) c.fillRound(x + 22, ry - 5, 588, step - 1, 8, C_PANEL_HI);
         ui.font.draw(c, x + 36, ry, 17, psLabel(rows[i]), sel ? C_TEXT : C_SUB);
-        std::string v = psValue(ui.ps, rows[i]);
+        std::string v = rows[i] == PS_HIDEGEN ? (ui.prefs.hideGeneric ? "Hidden" : "Shown")
+                      : rows[i] == PS_GAMEOFF ? (ui.sel == 0 ? "Pick a game first" : ui.lib.games[ui.sel].off ? "Off" : "On")
+                      : psValue(ui.ps, rows[i]);
         int vx = x + 596 - ui.font.measure(17, v) - (sel ? 22 : 0);
         if (rows[i] == PS_ACCENT || rows[i] == PS_CTHEME) {   // colour swatch
             uint32_t col = rows[i] == PS_ACCENT ? popupAccent(ui.ps, TIER_GOLD, false) : 0;
@@ -1487,7 +1499,7 @@ static void drawPopupSettings(UI& ui) {
     buttonHint(ui, bx, y + h - 46, "Y", "Next preview");
     buttonHint(ui, bx, y + h - 46, "X", "Defaults");
     buttonHint(ui, bx, y + h - 46, "-", "Cancel");
-    buttonHint(ui, bx, y + h - 46, "B", ui.psChanged ? "Save & close" : "Close");
+    buttonHint(ui, bx, y + h - 46, "B", (ui.psChanged || ui.prefsChanged) ? "Save & close" : "Close");
 }
 
 static void drawAll(UI& ui) {
@@ -1682,20 +1694,36 @@ int main(int argc, char** argv) {
             if (down & plat::BTN_UP) ui.psSel = (ui.psSel + n - 1) % n;
             if (down & plat::BTN_DOWN) ui.psSel = (ui.psSel + 1) % n;
             int dir = (down & (plat::BTN_RIGHT | plat::BTN_A)) ? 1 : (down & plat::BTN_LEFT) ? -1 : 0;
-            if (dir) {
+            if (dir && (rows[ui.psSel] == PS_HIDEGEN || rows[ui.psSel] == PS_GAMEOFF)) {
+                if (rows[ui.psSel] == PS_HIDEGEN) { ui.prefs.hideGeneric = !ui.prefs.hideGeneric; ui.prefsChanged = true; }
+                else if (ui.sel != 0) {
+                    uint64_t id = ui.lib.games[ui.sel].id;
+                    setGameOff(ui.prefs, id, !gameOff(ui.prefs, id));
+                    ui.lib.games[ui.sel].off = gameOff(ui.prefs, id);
+                    ui.prefsChanged = true;
+                }
+            } else if (dir) {
                 psChange(ui.ps, rows[ui.psSel], dir);
                 ui.psChanged = true;
                 ui.psSel = std::min(ui.psSel, (int)psRows(ui.ps).size() - 1);   // the card's section changed size
             }
             if (down & plat::BTN_Y) ui.psKind = (ui.psKind + 1) % 4;
             if (down & plat::BTN_X) { ui.ps = PopupSettings(); ui.psChanged = true; ui.psSel = 0; ui.toast = "Defaults restored: B to save."; }
-            if (down & plat::BTN_MINUS) { ui.pset = false; ui.toast = "Popup settings unchanged."; }
+            if (down & plat::BTN_MINUS) {
+                ui.pset = false;
+                ui.toast = "Settings unchanged.";
+                if (ui.prefsChanged) { Prefs old = loadPrefs(plat::dataDir()); for (Game& g : ui.lib.games) g.off = gameOff(old, g.id); }
+            }
             else if (down & plat::BTN_B) {
                 ui.pset = false;
                 if (ui.psChanged) {
                     makeDirs(plat::dataDir());
                     ui.toast = writeFile(popupJsonPath(), popupSettingsJson(ui.ps)) ? "Popup settings saved: the next popup uses them."
                                                                                      : "Could not write popup.json";
+                }
+                if (ui.prefsChanged) {
+                    if (savePrefs(plat::dataDir(), ui.prefs)) { applyNewLists(ui); ui.toast = "Settings saved."; }
+                    else ui.toast = "Could not write prefs.json";
                 }
             }
         } else if (ui.cap == 2) {
@@ -1727,6 +1755,7 @@ int main(int argc, char** argv) {
                 ui.lastProgress = -1;
                 drawLoading(ui, 0, 0);
                 ui.updOk = applyUpdate(ui.updInfo, onProgress, &ui, ui.updResult);
+                if (ui.updOk && ui.updInfo.appChanged) ui.listsRebuild = false;   // the app restarts and reads everything once: no scan now
                 ui.upd = 2;
                 dirty = true;
             } else if (ui.upd == 2 && ui.updInfo.appChanged && (down & plat::BTN_A)) {

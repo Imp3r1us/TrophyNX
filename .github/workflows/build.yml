@@ -129,6 +129,8 @@ jobs:
           apt-get install -y -qq curl >/dev/null || true
           g++ -std=gnu++17 -fno-exceptions -Iinclude host/test/test_captures.cpp source/captures.cpp source/share_server.cpp source/fileutil.cpp -x c source/cJSON.c -o /tmp/test_captures -lpthread
           /tmp/test_captures
+          g++ -std=gnu++17 -fno-exceptions -Iinclude host/test/test_prefs.cpp source/prefs.cpp source/fileutil.cpp -x c source/cJSON.c -o /tmp/test_prefs
+          /tmp/test_prefs
       - name: Host test (play history)
         run: |
           g++ -std=gnu++17 -Iinclude host/test/test_history.cpp source/history.cpp -o /tmp/test_history
