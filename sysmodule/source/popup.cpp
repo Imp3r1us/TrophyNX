@@ -53,9 +53,9 @@ static volatile int g_layersOpen = 0;
 static volatile bool g_safe = false;
 static volatile bool g_hold = false;
 static const size_t POPUP_MIN_HEAP = 1400 * 1024;   // card peak ~1 MB + icon decode, with some slack
-// A display layer (vi, nvnflinger) and the sound (audio) make system modules allocate in the memory they share with
-// us: below this much free, a toast only, and no sound.
-static const long long POPUP_MIN_SYSTEM_FREE = 3LL * 1024 * 1024;
+// The card and the sound live in our own heap; the display layer (vi) and the audio renderer only add a little to the
+// system modules' memory. Only in a real emergency (below this much free in the memory they share) a toast instead.
+static const long long POPUP_MIN_SYSTEM_FREE = 1LL * 1024 * 1024;
 
 // ---------------------------------------------------------------- config
 struct PopupConfig {
@@ -405,7 +405,7 @@ static void worker(void*) {
         g_queue.pop_front();
         g_busy = true;
         mutexUnlock(&g_mtx);
-        for (int i = 0; g_hold && i < 240; i++) svcSleepThread(250000000ULL);   // launch/boot window (at most 60 s)
+        for (int i = 0; g_hold && i < 120; i++) svcSleepThread(250000000ULL);   // launch/boot window (at most 30 s)
 
         PopupConfig cfg = loadConfig();
         PLOG("popup: %s (style %s, %s card, kind %d)", r.achId.c_str(), cfg.style.c_str(), cfg.compact ? "compact" : "classic", r.kind);
