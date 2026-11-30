@@ -33,8 +33,9 @@
 #include "memrules.h"
 #include "overlay_data.h"
 #include "playlog.h"
+#include "prefs.h"
 
-#define MODULE_VERSION "0.26.3"
+#define MODULE_VERSION "0.27.0"
 static const u64 BOTW_ID = 0x01007EF00011E000ULL;
 
 extern "C" {
@@ -611,6 +612,7 @@ int main(int, char**) {
             bool hbl = isHomebrewProcess(pid);
             const bool port = isSdPort(tid);
             curReal = port || (isRealGameId(tid) && !hbl);
+            if (curReal && gameOff(loadPrefs(dataDir()), tid)) { curReal = false; logf("game started: %016llX (off in Settings: ignored)", (unsigned long long)tid); }
             watching = curReal && (tid == BOTW_ID) && dmnt && !achs.empty();
             ready = false; attempts = 0; seenAt = now; lastScan = 0;
             if (prog != tid) logf("program %016llX = program %u of application %016llX", (unsigned long long)prog,

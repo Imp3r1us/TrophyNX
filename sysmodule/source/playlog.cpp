@@ -6,6 +6,7 @@
 #include "popup_draw.h"
 #include "rules.h"
 #include "store.h"
+#include "prefs.h"
 #include "universal_json.h"
 #include <switch.h>
 #include <sys/stat.h>
@@ -81,7 +82,7 @@ void playlogStart(uint64_t tid, uint64_t now) {
     bool hasDef = findDef(tid, def, src, g_log);
     for (const Achievement& a : def.achs) if (isPlayStatsRule(a.rule.type)) S.achs.push_back(a);
     std::vector<Achievement> universal;
-    loadUniversalPerGame(universal);
+    if (!loadPrefs(dataDir()).hideGeneric) loadUniversalPerGame(universal);
     for (const Achievement& a : universal) if (isPlayStatsRule(a.rule.type)) S.achs.push_back(a);
     if (S.achs.empty()) return;
     std::string user = lastUser();

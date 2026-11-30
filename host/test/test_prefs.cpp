@@ -1,0 +1,32 @@
+// prefs.json (prefs.cpp), on a PC.
+//   g++ -std=gnu++17 -fno-exceptions -Iinclude host/test/test_prefs.cpp source/prefs.cpp source/fileutil.cpp -x c source/cJSON.c -o /tmp/test_prefs && /tmp/test_prefs
+#include "prefs.h"
+#include "platform.h"
+#include <cstdio>
+#include <cstdlib>
+
+static int fails = 0;
+#define CHECK(c) do { if (!(c)) { printf("FAIL line %d: %s\n", __LINE__, #c); fails++; } } while (0)
+
+int main() {
+    std::string dir = "/tmp/trophynx_prefs_test";
+    makeDirs(dir);
+    remove((dir + "/prefs.json").c_str());
+    Prefs p = loadPrefs(dir);
+    CHECK(!p.hideGeneric && p.offGames.empty());
+    p.hideGeneric = true;
+    setGameOff(p, 0x0100ABCD00012000ULL, true);
+    setGameOff(p, 0x0100ABCD00012000ULL, true);   // twice: still one entry
+    setGameOff(p, 0x01000000000AA000ULL, true);
+    CHECK(p.offGames.size() == 2);
+    CHECK(savePrefs(dir, p));
+    Prefs q = loadPrefs(dir);
+    CHECK(q.hideGeneric);
+    CHECK(gameOff(q, 0x0100ABCD00012000ULL) && gameOff(q, 0x01000000000AA000ULL) && !gameOff(q, 1));
+    setGameOff(q, 0x0100ABCD00012000ULL, false);
+    CHECK(!gameOff(q, 0x0100ABCD00012000ULL) && q.offGames.size() == 1);
+    writeFile(dir + "/prefs.json", "not json");
+    CHECK(!loadPrefs(dir).hideGeneric);
+    printf(fails ? "%d failures\n" : "prefs: ok\n", fails);
+    return fails ? 1 : 0;
+}

@@ -10,6 +10,21 @@ How to write a section (see `tools/release/changelog.py`):
   written for players: what changed for them, and what they need to do, if anything.
 - A release without a section for its version fails in CI.
 
+## 0.31.0 (2026-12-01)
+
+Settings: hide the play-time achievements, switch TrophyNX off for chosen games, and update only the achievement lists.
+
+### New
+- **Hide the play-time achievements.** Right stick > Settings > "Play-time achievements": Hidden removes the play-time, play-days and come-back sets from every game, so you only see each game's own achievements. The Overview keeps its totals.
+- **TrophyNX off per game.** In the same Settings page, pick a game in the list, then "TrophyNX in the selected game" > Off. TrophyNX no longer reads that game's save, and the live module shows no popups for it. Your unlocks are kept. This also makes scans faster.
+- Settings are saved in `switch/TrophyNX/prefs.json`.
+
+### Changed
+- The update panel (ZL) now says what each button does: A updates the app, B applies only the new achievement lists. After an app update the app restarts and scans once, instead of scanning before and after.
+
+### Live module
+- Live module 0.27.0: follows the new settings (games switched off, play-time sets hidden).
+
 ## 0.30.3 (2026-11-30)
 
 Popups are back to normal: the live module's memory safety no longer turns them into toasts.

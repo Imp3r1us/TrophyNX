@@ -1,4 +1,5 @@
 #include "achievements.h"
+#include "prefs.h"
 #include "lists.h"
 #include "rules.h"
 #include "history.h"
@@ -220,6 +221,7 @@ static void evaluateAll(Library& lib, plat::ProgressFn progress, void* ctx) {
                 default: break;
             }
         }
+        if (g.off) { g.debug.push_back("TrophyNX is off for this game (Settings: right stick). Save not read."); continue; }
         plat::trace(std::string("save ") + idb + ": reading");
         PlatSaveSource src;
         evaluateSave(g, src);
@@ -329,6 +331,8 @@ void buildLibrary(Library& lib, plat::ProgressFn progress, void* ctx, bool reuse
     std::vector<Achievement> perGame, global;
     loadUniversal(plat::romfsDir() + "/universal.json", perGame, global, lib.loadErrors);
     loadUniversal(plat::dataDir() + "/universal.json", perGame, global, lib.loadErrors);
+    const Prefs prefs = loadPrefs(plat::dataDir());
+    if (prefs.hideGeneric) perGame.clear();   // only each game's own achievements
 
     plat::trace("library: live module status");
     lib.liveStatus = plat::liveModuleStatus();
@@ -353,6 +357,7 @@ void buildLibrary(Library& lib, plat::ProgressFn progress, void* ctx, bool reuse
             g.name = it->second.name;   // console gave no usable name
         if (it != defs.end()) applyGameDef(g, it->second);
         g.achs.insert(g.achs.end(), perGame.begin(), perGame.end());
+        g.off = gameOff(prefs, g.id);
         lib.games.push_back(std::move(g));
     }
     plat::trace("library: reading saves");

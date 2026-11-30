@@ -135,6 +135,7 @@ struct Game {
     std::vector<Achievement> achs;
     SaveStatus saveStatus = SaveStatus::None;
     bool hasDefinition = false;
+    bool off = false;                   // prefs.json "off_games": TrophyNX does not read this game's save
     int unlocked = 0, points = 0, maxPoints = 0;
     std::vector<std::string> debug;     // what happened during the last scan (shown with X)
 };
