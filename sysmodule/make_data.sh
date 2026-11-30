@@ -11,10 +11,4 @@ mkdir -p data
 cp ../romfs/games/01007EF00011E000.json data/botw.json
 cp ../icon.jpg data/icon.jpg
 cp ../romfs/universal.json data/universal.json
-: > data/games.bin
-for f in ../romfs/games/*.json; do
-    printf '%s\n' "$(basename "$f")" >> data/games.bin
-    cat "$f" >> data/games.bin
-    printf '\000' >> data/games.bin
-done
-echo "data/games.bin: $(ls ../romfs/games/*.json | wc -l) definitions, $(wc -c < data/games.bin) bytes"
+python3 pack_games.py ../romfs/games data/games.bin

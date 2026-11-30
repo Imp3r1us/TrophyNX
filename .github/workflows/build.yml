@@ -194,6 +194,7 @@ jobs:
       - name: Build live module
         run: |
           # the Makefile lists data/ files before its rule creates them: prepare it first
+          if ! command -v python3 >/dev/null; then apt-get update -qq && apt-get install -y -qq python3 >/dev/null; fi
           sh sysmodule/make_data.sh
           make -C sysmodule -j"$(nproc)"
       - name: Build Tesla overlay
