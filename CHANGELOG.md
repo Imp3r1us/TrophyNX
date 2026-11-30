@@ -10,6 +10,21 @@ How to write a section (see `tools/release/changelog.py`):
   written for players: what changed for them, and what they need to do, if anything.
 - A release without a section for its version fails in CI.
 
+## 0.30.2 (2026-11-30)
+
+The live module now protects your console when system memory runs short, and steps back by itself after a 2001-0132 crash.
+
+### Fixed
+- Error 2001-0132 means the memory that all background modules share ran out. The live module (sys-trophynx) now watches that memory every 10 seconds instead of every minute, and below 3 MB free it stops everything that makes the system allocate more: popup cards (an Ultrahand toast instead), the unlock sound, live save reads and scans on close. It resumes from 4 MB free.
+- Nothing that needs system memory runs in the first minute after boot or in the first 15 seconds after a game starts, when the console's own modules need it most. Popups wait until then.
+
+### New
+- Crash guard: if the console stopped with error 2001-0132, the live module runs in low-memory mode for the next 10 boots: its memory never grows, popups are toasts, no live save or memory achievements, and scans on close only with 8 MB free. Achievements still unlock when you open the app.
+- If the console stops with 2001-0132 again during those boots, the live module pauses itself: it no longer runs at all, and the app won't restart it. The app's status line says so. To turn it back on, delete `switch/TrophyNX/module_paused.txt` and restart.
+
+### Live module
+- 0.26.2: memory safety checks, crash guard. Update `exefs.nsp` and restart the console.
+
 ## 0.30.1 (2026-11-30)
 
 Fixes the console shutting down with error 2001-0132 on consoles with little free system memory.

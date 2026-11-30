@@ -29,6 +29,9 @@ static Mutex g_mtx;   // zero-initialised = unlocked
 static int g_leases = 0;
 static size_t g_size = HEAP_IDLE_SIZE;
 static void (*g_log)(const char*, ...) = nullptr;
+static bool g_lowMem = false;
+
+void heapSetLowMemory(bool on) { g_lowMem = on; }
 
 void heapSetLog(void (*logFn)(const char*, ...)) { g_log = logFn; }
 size_t heapSize() { return g_size; }
@@ -50,6 +53,13 @@ static bool systemFree(s64& freeBytes) {
     return ok;
 }
 
+bool heapSystemFree(long long& freeBytes) {
+    s64 f = 0;
+    if (!systemFree(f)) return false;
+    freeBytes = f;
+    return true;
+}
+
 // Resizes the heap region; the caller holds the malloc lock (nothing else can be in sbrk).
 static bool resize(size_t size) {
     void* addr = nullptr;
@@ -67,6 +77,11 @@ static bool resize(size_t size) {
 bool heapAcquire(const char* why) {
     mutexLock(&g_mtx);
     if (g_leases > 0 || g_size >= HEAP_BIG_SIZE) { g_leases++; mutexUnlock(&g_mtx); return true; }
+    if (g_lowMem) {
+        mutexUnlock(&g_mtx);
+        if (g_log) g_log("memory: %s in the %u KB heap (low-memory mode: the heap never grows)", why, (unsigned)(g_size >> 10));
+        return false;
+    }
     s64 freeBytes = 0;
     size_t grow = HEAP_BIG_SIZE - g_size;
     if (systemFree(freeBytes) && freeBytes - (s64)grow < MIN_FREE_AFTER) {
@@ -92,6 +107,11 @@ bool heapReserve(size_t freeBytes, const char* why) {
     size_t have = heapFree();
     if (have >= freeBytes) { mutexUnlock(&g_mtx); return true; }
     size_t target = (g_size + (freeBytes - have) + GRANULE - 1) / GRANULE * GRANULE;
+    if (g_lowMem) {
+        mutexUnlock(&g_mtx);
+        if (g_log) g_log("memory: %s needs %u KB free - skipped (low-memory mode: the heap never grows)", why, (unsigned)(freeBytes >> 10));
+        return false;
+    }
     if (target > HEAP_MAX_SIZE) {
         mutexUnlock(&g_mtx);
         if (g_log) g_log("memory: %s needs %u KB free, more than the %u KB heap limit", why, (unsigned)(freeBytes >> 10), (unsigned)(HEAP_MAX_SIZE >> 10));
