@@ -22,6 +22,10 @@ void heapRelease();
 // the save readers call when they are done (scan on close, live save). False (logged): not enough room.
 bool heapReserve(size_t freeBytes, const char* why);
 void heapUnreserve();
+// Low-memory mode (crash guard, guard.h): the heap never grows past HEAP_IDLE_SIZE; heapAcquire/heapReserve say no.
+void heapSetLowMemory(bool on);
+// Free bytes of the memory every background module shares (false if unreadable).
+bool heapSystemFree(long long& freeBytes);
 // Current heap size, and what malloc can still hand out in it.
 size_t heapSize();
 size_t heapFree();

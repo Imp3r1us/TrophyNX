@@ -51,7 +51,11 @@ static void stage(const char* s) { g_stageTick = armGetSystemTick(); g_stage = s
 // no display layer at all, Ultrahand toast only), set by the main loop's health check.
 static volatile int g_layersOpen = 0;
 static volatile bool g_safe = false;
+static volatile bool g_hold = false;
 static const size_t POPUP_MIN_HEAP = 1400 * 1024;   // card peak ~1 MB + icon decode, with some slack
+// A display layer (vi, nvnflinger) and the sound (audio) make system modules allocate in the memory they share with
+// us: below this much free, a toast only, and no sound.
+static const long long POPUP_MIN_SYSTEM_FREE = 3LL * 1024 * 1024;
 
 // ---------------------------------------------------------------- config
 struct PopupConfig {
@@ -401,15 +405,19 @@ static void worker(void*) {
         g_queue.pop_front();
         g_busy = true;
         mutexUnlock(&g_mtx);
+        for (int i = 0; g_hold && i < 240; i++) svcSleepThread(250000000ULL);   // launch/boot window (at most 60 s)
 
         PopupConfig cfg = loadConfig();
         PLOG("popup: %s (style %s, %s card, kind %d)", r.achId.c_str(), cfg.style.c_str(), cfg.compact ? "compact" : "classic", r.kind);
         if (cfg.style == "off") { g_busy = false; continue; }
         // The unlock sound plays on its own thread while the card or toast is shown (achievements only, not the
         // progress / live check popups). It must leave room for the card: started after the heap is taken.
-        const bool sound = r.kind == POPUP_UNLOCK && cfg.s.sound != "off";
+        long long sysFree = 0;
+        const bool lowSystem = g_safe || (heapSystemFree(sysFree) && sysFree < POPUP_MIN_SYSTEM_FREE);   // fresh: safe mode lags up to 10 s
+        if (lowSystem && !g_safe) PLOG("popup: only %lld KB of shared system memory free - toast, no display layer or sound", sysFree >> 10);
+        const bool sound = r.kind == POPUP_UNLOCK && cfg.s.sound != "off" && !lowSystem;
         bool big = false;
-        bool toastOnly = cfg.style == "ultrahand" || g_safe;
+        bool toastOnly = cfg.style == "ultrahand" || lowSystem;
         if (!toastOnly) {
             // The card (~1 MB: 720x150 render, 16-bit copy, 2 buffers + linear) fits in the idle heap; the big
             // heap is only a bonus. Toast only if even the idle heap is too full.
@@ -473,6 +481,7 @@ bool popupIdle() {
 int popupLayersOpen() { return g_layersOpen; }
 PopupOptions popupOptions() { return loadConfig().opts; }
 void popupSetSafeMode(bool on) { g_safe = on; }
+void popupSetHold(bool on) { g_hold = on; }
 
 void popupEnqueue(const PopupRequest& r) {
     if (!g_threadOk || g_stuck) { ultrahandToast(r); return; }

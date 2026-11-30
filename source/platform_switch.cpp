@@ -3,6 +3,7 @@
 #include "platform.h"
 #include "history.h"
 #include <switch.h>
+#include <cstdlib>
 #include <cstring>
 #include <cstdio>
 #include <ctime>
@@ -372,6 +373,18 @@ static bool liveModuleEnabled() {
     return true;
 }
 
+// Crash guard of the live module (sysmodule/include/guard.h): "low_boots N" in memory_guard.txt while it runs in
+// low-memory mode after a 2001-0132; module_paused.txt when it turned itself off after a second one.
+static int liveLowMemoryBoots() {
+    FILE* f = fopen((plat::dataDir() + "/memory_guard.txt").c_str(), "rb");
+    if (!f) return 0;
+    char t[256] = {0};
+    fread(t, 1, sizeof(t) - 1, f);
+    fclose(f);
+    const char* l = strstr(t, "low_boots ");
+    return l ? atoi(l + 10) : 0;
+}
+
 std::string plat::liveModuleStatus() {
     const u64 LIVE_ID = 0x420000000000AC01ULL;
     char b[200];
@@ -379,7 +392,10 @@ std::string plat::liveModuleStatus() {
     bool pmd = R_SUCCEEDED(pmdmntInitialize());
     if (pmd && R_SUCCEEDED(pmdmntGetProcessId(&pid, LIVE_ID)) && pid) {
         pmdmntExit();
-        snprintf(b, sizeof(b), "running (pid %llu)", (unsigned long long)pid);
+        int low = liveLowMemoryBoots();
+        if (low > 0) snprintf(b, sizeof(b), "running (pid %llu), low-memory mode after a 2001-0132 crash (%d more boots)",
+                              (unsigned long long)pid, low);
+        else snprintf(b, sizeof(b), "running (pid %llu)", (unsigned long long)pid);
         return b;
     }
     if (pmd) pmdmntExit();
@@ -388,6 +404,12 @@ std::string plat::liveModuleStatus() {
     fclose(f);
     // No boot2.flag = the player turned the module off (Ultrahand or by renaming it): never start it from here.
     if (!liveModuleEnabled()) return "turned off (no flags/boot2.flag): not started";
+    // Never restart a module that paused itself for the console's safety.
+    if (FILE* p = fopen((plat::dataDir() + "/module_paused.txt").c_str(), "rb")) {
+        fclose(p);
+        return "paused for safety: the console stopped twice with error 2001-0132 (out of system memory). "
+               "Delete switch/TrophyNX/module_paused.txt and restart the console to turn it back on.";
+    }
     Result rc = pmshellInitialize();
     if (R_FAILED(rc)) {
         snprintf(b, sizeof(b), "not running; pm:shell unavailable rc=0x%X", rc);

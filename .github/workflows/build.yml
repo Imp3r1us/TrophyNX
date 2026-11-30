@@ -151,6 +151,8 @@ jobs:
           # live save follow-up popups (live check, already unlocked, progress)
           g++ -std=gnu++17 -fno-exceptions -Isysmodule/include -Iinclude sysmodule/test/test_livepopups.cpp sysmodule/source/livepopups.cpp -DPOPUP_DRAW_STB_IMPL source/popup_draw.cpp source/overlay_data.cpp source/rules.cpp source/memrules.cpp source/fileutil.cpp source/save_formats.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_livepopups
           /tmp/test_livepopups
+          g++ -std=gnu++17 -fno-exceptions -Isysmodule/include sysmodule/test/test_guard.cpp sysmodule/source/guard.cpp -o /tmp/test_guard
+          rm -rf /tmp/guardtest && mkdir /tmp/guardtest && (cd /tmp/guardtest && /tmp/test_guard)
   build:
     runs-on: ubuntu-latest
     container: devkitpro/devkita64:latest

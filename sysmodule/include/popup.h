@@ -33,3 +33,6 @@ bool popupIdle();
 int popupLayersOpen();
 // Safe mode: the system is close to its limits -> no display layer, Ultrahand toast only.
 void popupSetSafeMode(bool on);
+// Hold: queued popups wait (nothing opens a display layer) while on: the first seconds after boot or a game launch,
+// when the system modules need their shared memory most.
+void popupSetHold(bool on);
