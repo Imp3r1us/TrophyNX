@@ -34,7 +34,7 @@
 #include "overlay_data.h"
 #include "playlog.h"
 
-#define MODULE_VERSION "0.26.2"
+#define MODULE_VERSION "0.26.3"
 static const u64 BOTW_ID = 0x01007EF00011E000ULL;
 
 extern "C" {
@@ -334,12 +334,15 @@ static bool readUsage(s64 cur[5], s64 lim[5]) {
 // sessions, events, transfer memory (popup layer: vi/nv; save reads: fs). Threads are logged but don't
 // count: after start the module creates none (the popup thread exists from boot). Memory is checked by
 // heapAcquire() right before each task that needs more of it.
-// Shared memory: safe mode below SAFE_FREE_ON free (popup layers, save mounts and dmnt all make other system
-// modules allocate), back to normal from SAFE_FREE_OFF. Low-memory mode (crash guard) asks for much more room.
-static const s64 SAFE_FREE_ON = 3 * 1024 * 1024, SAFE_FREE_OFF = 4 * 1024 * 1024;
-static const s64 LOWMEM_FREE_ON = 8 * 1024 * 1024, LOWMEM_FREE_OFF = 9 * 1024 * 1024;
+// Shared memory: below SAFE_FREE_ON free the heavy work waits (live save reads, scans on close, new memory watches:
+// save mounts, NAND reads and dmnt make other system modules allocate), back from SAFE_FREE_OFF. Low-memory mode
+// (crash guard) asks for more room. Popups are not part of it: a card lives in our own 2 MB heap and costs the
+// system modules very little, so it only gives way in a real emergency (popup.cpp, POPUP_MIN_SYSTEM_FREE).
+static const s64 SAFE_FREE_ON = 2 * 1024 * 1024, SAFE_FREE_OFF = 3 * 1024 * 1024;
+static const s64 LOWMEM_FREE_ON = 6 * 1024 * 1024, LOWMEM_FREE_OFF = 7 * 1024 * 1024;
 static bool g_lowMemMode = false;   // crash guard (guard.h)
 static bool g_memTight = false;
+static bool g_resTight = false;     // sessions / events / transfer memory near their limit: popups as toasts too
 
 static bool healthCheck(const char* why, bool log) {
     s64 cur[5] = {}, lim[5] = {};
@@ -358,10 +361,11 @@ static bool healthCheck(const char* why, bool log) {
         }
     }
     if (ok) {
+        g_resTight = false;
         for (int i = 1; i < 5; i++) {
             if (lim[i] > 0 && cur[i] * 10 >= lim[i] * 9) {
                 worst += std::string(" ") + RES_NAMES[i];
-                if (i != 1) tight = true;   // 1 = threads: high, but the module never adds any
+                if (i != 1) tight = g_resTight = true;   // 1 = threads: high, but the module never adds any
             }
         }
     }
@@ -386,8 +390,8 @@ int main(int, char**) {
     if (guardMode == guard::Mode::Paused) return 0;   // exits: all of its memory goes back to the system
     g_lowMemMode = guardMode == guard::Mode::LowMemory;
     heapSetLowMemory(g_lowMemMode);
-    if (g_lowMemMode) logf("LOW-MEMORY MODE: no heap growth, toasts instead of popup cards, no live save or memory watches; "
-                           "scans on close only with %lld MB free", (long long)(LOWMEM_FREE_ON >> 20));
+    if (g_lowMemMode) logf("LOW-MEMORY MODE: the heap never grows (popups and saves in the 2 MB heap), no memory watches; "
+                           "live save and scans on close only with %lld MB free", (long long)(LOWMEM_FREE_ON >> 20));
     // passwords of encrypted saves (keys/<key_file>, written by the app the first time it finds one): without this,
     // encrypted saves (Easy Save 3, THEATRHYTHM) were only read by the app, never live
     setSaveKeyDir(dataDir() + "/keys");
@@ -417,11 +421,11 @@ int main(int, char**) {
     DmntReader mem;
 
     bool safe = healthCheck("start", true);
-    popupSetSafeMode(safe || g_lowMemMode);
+    popupSetSafeMode(g_resTight);
     u64 lastHealth = (u64)time(NULL);
     // Quiet window: nothing that makes the system modules allocate (popup layer, save mount, NAND read) during the
-    // first minute after boot, nor in the first seconds of a game launch: that's when they need their memory.
-    u64 quietUntil = lastHealth + 60;
+    // first 30 s after boot, nor in the first seconds of a game launch: that's when they need their memory.
+    u64 quietUntil = lastHealth + 30;
     bool curReal = false;
 
     u64 curPid = 0, curTid = 0;
@@ -538,9 +542,9 @@ int main(int, char**) {
             bool log = (++checks % 180) == 0;
             lastHealth = now;
             bool s = healthCheck("periodic", log);
+            popupSetSafeMode(g_resTight);
             if (s != safe) {
                 safe = s;
-                popupSetSafeMode(safe || g_lowMemMode);
                 healthCheck(safe ? "safe mode on" : "safe mode off", true);
                 logf(safe ? "SAFE MODE: system resources low - no popup layers, scans, live save or new memory watches until it recovers"
                           : "safe mode off: system resources back to normal");
@@ -624,7 +628,7 @@ int main(int, char**) {
         }
         // Live save (every game with a save reader): reads the save image each time the game saves.
         // Paused in safe mode: each look opens the raw NAND storage (an fs session) and reads the save in our heap.
-        if (!safe && !g_lowMemMode) liveSaveTick(now, popupIdle() && !closedTid && !quiet, logf);
+        if (!safe) liveSaveTick(now, popupIdle() && !closedTid && !quiet, logf);
         playlogTick(now);   // play time / launches: popups while playing (every minute)
         if (memMode) {
             // 1) attach (dmnt:cht, read-only) and learn the build ID and region bases

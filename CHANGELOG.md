@@ -10,6 +10,19 @@ How to write a section (see `tools/release/changelog.py`):
   written for players: what changed for them, and what they need to do, if anything.
 - A release without a section for its version fails in CI.
 
+## 0.30.3 (2026-11-30)
+
+Popups are back to normal: the live module's memory safety no longer turns them into toasts.
+
+### Changed
+- 0.30.2 replaced popup cards with Ultrahand toasts as soon as the console had less than 3 MB of shared system memory free, and for 10 boots after a 2001-0132 crash. That was too strict: a card lives in the module's own memory and costs the system almost nothing. Cards and the unlock sound now only give way in a real emergency (under 1 MB free), or when the system runs out of sessions or events, like before 0.30.2.
+- The heavy work (live save reads, scans on close) now waits only below 2 MB free (it was 3 MB).
+- Low-memory mode after a 2001-0132 crash keeps popup cards and live save. It still never grows its memory, skips memory achievements, and reads saves only with 6 MB free.
+- Popups wait 30 seconds after boot instead of a minute, and still 15 seconds after a game starts.
+
+### Live module
+- 0.26.3. Update `exefs.nsp` and restart the console.
+
 ## 0.30.2 (2026-11-30)
 
 The live module now protects your console when system memory runs short, and steps back by itself after a 2001-0132 crash.
