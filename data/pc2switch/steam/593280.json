@@ -1,0 +1,90 @@
+{
+ "appid": 593280,
+ "name": "Cat Quest",
+ "achievements": [
+  {
+   "name": "com.thegentlebros.catquest.level_03",
+   "displayName": "Super Catventurer",
+   "description": "Reached level 99",
+   "hidden": 0,
+   "percent": 17.2
+  },
+  {
+   "name": "com.thegentlebros.catquest.dungeon_03",
+   "displayName": "Dungeon Master",
+   "description": "Cleared all 52 dungeons",
+   "hidden": 0,
+   "percent": 18.6
+  },
+  {
+   "name": "com.thegentlebros.catquest.mainquest_02",
+   "displayName": "Felingard Loremaster",
+   "description": "Completed the main quest",
+   "hidden": 0,
+   "percent": 45
+  },
+  {
+   "name": "com.thegentlebros.catquest.sidequest_03",
+   "displayName": "Saviour of the Cats",
+   "description": "Completed all 62 side quests",
+   "hidden": 0,
+   "percent": 32.9
+  },
+  {
+   "name": "com.thegentlebros.catquest.skill_01",
+   "displayName": "Power of the Arcane",
+   "description": "Obtained all seven skills",
+   "hidden": 0,
+   "percent": 42.6
+  },
+  {
+   "name": "com.thegentlebros.catquest.equipment_01",
+   "displayName": "Fashionista Lion",
+   "description": "Obtained all 66 armors and weapons",
+   "hidden": 0,
+   "percent": 23.8
+  },
+  {
+   "name": "com.thegentlebros.catquest.mew_00",
+   "displayName": "Furry Armored",
+   "description": "Beat Mew Game with the Furry Armored modifier",
+   "hidden": 0,
+   "percent": 7.2
+  },
+  {
+   "name": "com.thegentlebros.catquest.mew_01",
+   "displayName": "Level One",
+   "description": "Beat Mew Game with the Level One modifier",
+   "hidden": 0,
+   "percent": 5.5
+  },
+  {
+   "name": "com.thegentlebros.catquest.mew_02",
+   "displayName": "Naked Cat",
+   "description": "Beat Mew Game with the Naked Cat modifier",
+   "hidden": 0,
+   "percent": 5.5
+  },
+  {
+   "name": "com.thegentlebros.catquest.mew_03",
+   "displayName": "Nine Lives",
+   "description": "Beat Mew Game with the Nine Lives modifier",
+   "hidden": 0,
+   "percent": 5.9
+  },
+  {
+   "name": "com.thegentlebros.catquest.mew_04",
+   "displayName": "Stronger Enemies",
+   "description": "Beat Mew Game with the Stronger Enemies modifier",
+   "hidden": 0,
+   "percent": 6.3
+  },
+  {
+   "name": "com.thegentlebros.catquest.mew_05",
+   "displayName": "The Old Master",
+   "description": "Obtain the complete Old Master Set",
+   "hidden": 0,
+   "percent": 4.8
+  }
+ ]
+}

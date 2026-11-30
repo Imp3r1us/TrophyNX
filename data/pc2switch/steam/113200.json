@@ -1,0 +1,699 @@
+{
+ "appid": 113200,
+ "name": "The Binding of Isaac",
+ "achievements": [
+  {
+   "name": "The_Noose",
+   "displayName": "The Noose",
+   "description": "Complete the full game 2 times",
+   "hidden": 0,
+   "percent": 19.1
+  },
+  {
+   "name": "The_Nail",
+   "displayName": "The Nail",
+   "description": "Complete the full game 3 times",
+   "hidden": 0,
+   "percent": 17.4
+  },
+  {
+   "name": "The_Quarter",
+   "displayName": "The Quarter",
+   "description": "Complete the full game 4 times",
+   "hidden": 0,
+   "percent": 16.3
+  },
+  {
+   "name": "The_Fetus",
+   "displayName": "The Fetus",
+   "description": "Complete the full game 5 times",
+   "hidden": 0,
+   "percent": 15.4
+  },
+  {
+   "name": "Terrible",
+   "displayName": "Everythings Terrible!",
+   "description": "Complete the full game 6 times",
+   "hidden": 0,
+   "percent": 14.8
+  },
+  {
+   "name": "The_Wafer",
+   "displayName": "The Wafer",
+   "description": "Complete the full game 7 times",
+   "hidden": 0,
+   "percent": 14.2
+  },
+  {
+   "name": "Money_Power",
+   "displayName": "Money = Power",
+   "description": "Complete the full game 8 times",
+   "hidden": 0,
+   "percent": 13.7
+  },
+  {
+   "name": "It_Lives",
+   "displayName": "It Lives!",
+   "description": "Complete the full game 9 times",
+   "hidden": 0,
+   "percent": 13.3
+  },
+  {
+   "name": "The_Spider",
+   "displayName": "The Radioactive Spider",
+   "description": "Complete the basement",
+   "hidden": 0,
+   "percent": 67.6
+  },
+  {
+   "name": "Monstros_Tooth",
+   "displayName": "Monstros Tooth",
+   "description": "Defeat all bosses in the basement",
+   "hidden": 0,
+   "percent": 52.4
+  },
+  {
+   "name": "The_Spelunker",
+   "displayName": "The Spelunker",
+   "description": "Complete the Caves",
+   "hidden": 0,
+   "percent": 44.8
+  },
+  {
+   "name": "Lil_Chubby",
+   "displayName": "Lil Chubby",
+   "description": "Defeat all bosses in the caves",
+   "hidden": 0,
+   "percent": 32.3
+  },
+  {
+   "name": "Killed_Mom",
+   "displayName": "I Killed Mom!",
+   "description": "kill mom...",
+   "hidden": 0,
+   "percent": 30.3
+  },
+  {
+   "name": "Lokis_Horns",
+   "displayName": "Lokis Horns",
+   "description": "Defeat all bosses in the depths",
+   "hidden": 0,
+   "percent": 22.3
+  },
+  {
+   "name": "The_Bag",
+   "displayName": "The Bag",
+   "description": "Complete the full game with Cain",
+   "hidden": 0,
+   "percent": 17.1
+  },
+  {
+   "name": "The_Robo-Baby",
+   "displayName": "The Robo-Baby",
+   "description": "Complete the full game with Judas",
+   "hidden": 0,
+   "percent": 13.2
+  },
+  {
+   "name": "The_Cross",
+   "displayName": "The Cross",
+   "description": "Complete the full game with Maggy",
+   "hidden": 0,
+   "percent": 13.7
+  },
+  {
+   "name": "The_D6",
+   "displayName": "The D6",
+   "description": "",
+   "hidden": 1,
+   "percent": 11.1
+  },
+  {
+   "name": "Golden_God",
+   "displayName": "Golden God!",
+   "description": "100% the game",
+   "hidden": 0,
+   "percent": 5.4
+  },
+  {
+   "name": "Pill_Bottle",
+   "displayName": "Moms Pill Bottle",
+   "description": "mom needs her pills! donate blood.",
+   "hidden": 0,
+   "percent": 22.9
+  },
+  {
+   "name": "Common_Cold",
+   "displayName": "The Common Cold",
+   "description": "Dirty needles... eww",
+   "hidden": 0,
+   "percent": 23.9
+  },
+  {
+   "name": "The_Parasite",
+   "displayName": "The Parasite",
+   "description": "Kids shouldnt play with dead things...",
+   "hidden": 0,
+   "percent": 43
+  },
+  {
+   "name": "Mr_Mega",
+   "displayName": "Mr. Mega!",
+   "description": "Kids shouldnt play with matches...",
+   "hidden": 0,
+   "percent": 37.1
+  },
+  {
+   "name": "Moms_Contact",
+   "displayName": "Moms Contact",
+   "description": "stay out of moms things!",
+   "hidden": 0,
+   "percent": 22.7
+  },
+  {
+   "name": "The_Bean",
+   "displayName": "The Bean",
+   "description": "you dont wanna know where this bean has been...",
+   "hidden": 0,
+   "percent": 55.9
+  },
+  {
+   "name": "The_Halo",
+   "displayName": "The Halo",
+   "description": "Give mom a taste of her own medicine! ",
+   "hidden": 0,
+   "percent": 14
+  },
+  {
+   "name": "The_Bandage",
+   "displayName": "The Bandage",
+   "description": "Make a Super Meat Boy!",
+   "hidden": 0,
+   "percent": 10.2
+  },
+  {
+   "name": "The_Rock",
+   "displayName": "The Rock",
+   "description": "i like to break things... ",
+   "hidden": 0,
+   "percent": 58.8
+  },
+  {
+   "name": "The_Necronomicon",
+   "displayName": "The Necronomicon",
+   "description": "Call death upon all of them!",
+   "hidden": 0,
+   "percent": 18.1
+  },
+  {
+   "name": "The_Gamekid",
+   "displayName": "The Gamekid",
+   "description": "i lost mine in the arcade...",
+   "hidden": 0,
+   "percent": 21.4
+  },
+  {
+   "name": "Book_of_Sin",
+   "displayName": "The Book of Sin",
+   "description": "Destroy the 7 Sins! ",
+   "hidden": 0,
+   "percent": 30.4
+  },
+  {
+   "name": "The_Shears",
+   "displayName": "The Shears",
+   "description": "ive lost my head one too many times...",
+   "hidden": 0,
+   "percent": 19.3
+  },
+  {
+   "name": "Steven",
+   "displayName": "My head hurts...",
+   "description": "",
+   "hidden": 1,
+   "percent": 25
+  },
+  {
+   "name": "Chad",
+   "displayName": "I need a hug...",
+   "description": "",
+   "hidden": 1,
+   "percent": 21.8
+  },
+  {
+   "name": "Gish",
+   "displayName": "I have sticker fingers...",
+   "description": "",
+   "hidden": 1,
+   "percent": 12
+  },
+  {
+   "name": "Cain",
+   "displayName": "Cains Eyepatch",
+   "description": "Collect 50+ pennies in one play through",
+   "hidden": 0,
+   "percent": 30.8
+  },
+  {
+   "name": "Maggy",
+   "displayName": "Maggys Wig",
+   "description": "Collect 7+ container hearts in one play through",
+   "hidden": 0,
+   "percent": 40.7
+  },
+  {
+   "name": "Judas",
+   "displayName": "Judas's Fez",
+   "description": "Complete the full game ",
+   "hidden": 0,
+   "percent": 22.1
+  },
+  {
+   "name": "Baby",
+   "displayName": "???",
+   "description": "",
+   "hidden": 1,
+   "percent": 13
+  },
+  {
+   "name": "Basement_Boy",
+   "displayName": "Basement Boy",
+   "description": "Complete the basement without taking damage",
+   "hidden": 0,
+   "percent": 18.5
+  },
+  {
+   "name": "Cave_Boy",
+   "displayName": "Spelunker Boy",
+   "description": "Complete the caves without taking damage",
+   "hidden": 0,
+   "percent": 8
+  },
+  {
+   "name": "Depths_Boy",
+   "displayName": "Dark Boy",
+   "description": "Complete the depths without taking damage",
+   "hidden": 0,
+   "percent": 6.2
+  },
+  {
+   "name": "Womb_Boy",
+   "displayName": "Mamas Boy",
+   "description": "Complete the womb without taking damage",
+   "hidden": 0,
+   "percent": 6.8
+  },
+  {
+   "name": "The_Monster_Manual",
+   "displayName": "The Monster Manual",
+   "description": "Complete Sheol with Judas",
+   "hidden": 0,
+   "percent": 7.6
+  },
+  {
+   "name": "The_Razor_Blade",
+   "displayName": "The Razor Blade",
+   "description": "Complete the womb with Eve",
+   "hidden": 0,
+   "percent": 10.5
+  },
+  {
+   "name": "The_Guardian_Angel",
+   "displayName": "The Guardian Angel",
+   "description": "Complete Sheol with Maggy",
+   "hidden": 0,
+   "percent": 7.3
+  },
+  {
+   "name": "The_Demon_Baby",
+   "displayName": "The Demon Baby",
+   "description": "Complete Sheol with Eve",
+   "hidden": 0,
+   "percent": 6.6
+  },
+  {
+   "name": "Moms_Knife",
+   "displayName": "Moms Knife",
+   "description": "Complete Sheol with Isaac",
+   "hidden": 0,
+   "percent": 11.5
+  },
+  {
+   "name": "Forget_Me_Now",
+   "displayName": "Forget Me Now",
+   "description": "",
+   "hidden": 1,
+   "percent": 6.1
+  },
+  {
+   "name": "Eve",
+   "displayName": "Eve's Dead Bird",
+   "description": "Make 2 deals with the devil in one play through",
+   "hidden": 0,
+   "percent": 44.8
+  },
+  {
+   "name": "bombs",
+   "displayName": "The Bomb Bag",
+   "description": "Complete Sheol with Cain",
+   "hidden": 0,
+   "percent": 9.9
+  },
+  {
+   "name": "a_gift_from_krampus",
+   "displayName": "A Gift From Krampus",
+   "description": "",
+   "hidden": 1,
+   "percent": 29.9
+  },
+  {
+   "name": "_abel",
+   "displayName": "Abel",
+   "description": "Complete the final chapter with Cain",
+   "hidden": 0,
+   "percent": 8.4
+  },
+  {
+   "name": "_bloodlust",
+   "displayName": "Blood Lust",
+   "description": "Kill moms heart with Samson",
+   "hidden": 0,
+   "percent": 8.4
+  },
+  {
+   "name": "_d20",
+   "displayName": "The D20",
+   "description": "Complete the final chapter with Isaac",
+   "hidden": 0,
+   "percent": 9.4
+  },
+  {
+   "name": "_cross",
+   "displayName": "The Cross",
+   "description": "Complete the final chapter with Maggy",
+   "hidden": 0,
+   "percent": 6.8
+  },
+  {
+   "name": "_horn",
+   "displayName": "The Curved Horn",
+   "description": "Complete the final chapter with Judas",
+   "hidden": 0,
+   "percent": 7.1
+  },
+  {
+   "name": "_knife2",
+   "displayName": "The Sacrificial Knife",
+   "description": "Complete the final chapter with Eve",
+   "hidden": 0,
+   "percent": 6.2
+  },
+  {
+   "name": "_rainbow",
+   "displayName": "The Rainbow Baby",
+   "description": "Complete the final chapter with ???",
+   "hidden": 0,
+   "percent": 7
+  },
+  {
+   "name": "_bloodpenny",
+   "displayName": "The Bloody Penny",
+   "description": "Complete the final chapter with Samson",
+   "hidden": 0,
+   "percent": 6
+  },
+  {
+   "name": "_bloodrights",
+   "displayName": "Blood Rights",
+   "description": "Kill Satan with Samson",
+   "hidden": 0,
+   "percent": 5.7
+  },
+  {
+   "name": "_platinum",
+   "displayName": "Platinum God!",
+   "description": "100% the game",
+   "hidden": 0,
+   "percent": 3.3
+  },
+  {
+   "name": "_samson",
+   "displayName": "Samson",
+   "description": "Kill mom but pass on 2 treasure room items",
+   "hidden": 0,
+   "percent": 16.4
+  },
+  {
+   "name": "_candle",
+   "displayName": "The Burnt Penny",
+   "description": "Complete Challenge 3",
+   "hidden": 0,
+   "percent": 8.6
+  },
+  {
+   "name": "_toe",
+   "displayName": "The Candle",
+   "description": "Complete Challenge 1",
+   "hidden": 0,
+   "percent": 9.5
+  },
+  {
+   "name": "_burntpenny",
+   "displayName": "The Lucky Toe",
+   "description": "Complete Challenge 2",
+   "hidden": 0,
+   "percent": 8.4
+  },
+  {
+   "name": "_tail",
+   "displayName": "Guppys Tail",
+   "description": "Complete Challenge 4",
+   "hidden": 0,
+   "percent": 7.9
+  },
+  {
+   "name": "_megafetus",
+   "displayName": "Mega Fetus",
+   "description": "Complete Challenge 6",
+   "hidden": 0,
+   "percent": 10.5
+  },
+  {
+   "name": "_fish",
+   "displayName": "The Fish Head",
+   "description": "Complete Challenge 5",
+   "hidden": 0,
+   "percent": 7.7
+  },
+  {
+   "name": "_superfan",
+   "displayName": "Super SMB Fan",
+   "description": "Complete Challenge 7",
+   "hidden": 0,
+   "percent": 9.2
+  },
+  {
+   "name": "_spiderbutt",
+   "displayName": "The Spider Butt",
+   "description": "Complete Challenge 8",
+   "hidden": 0,
+   "percent": 8.5
+  },
+  {
+   "name": "_counterfeit",
+   "displayName": "The Counterfeit Coin",
+   "description": "Complete Challenge 9",
+   "hidden": 0,
+   "percent": 6.7
+  },
+  {
+   "name": "_hairball",
+   "displayName": "Guppys Hairball",
+   "description": "",
+   "hidden": 1,
+   "percent": 10
+  },
+  {
+   "name": "_eggsack",
+   "displayName": "Daddys love",
+   "description": "",
+   "hidden": 1,
+   "percent": 5.5
+  },
+  {
+   "name": "_dadskey",
+   "displayName": "Dads Key",
+   "description": "",
+   "hidden": 1,
+   "percent": 7.7
+  },
+  {
+   "name": "_polaroid",
+   "displayName": "The Polaroid",
+   "description": "",
+   "hidden": 1,
+   "percent": 7.7
+  },
+  {
+   "name": "_head",
+   "displayName": "Isaacs Head",
+   "description": "",
+   "hidden": 1,
+   "percent": 6.9
+  },
+  {
+   "name": "_faith",
+   "displayName": "Maggys Faith",
+   "description": "",
+   "hidden": 1,
+   "percent": 5
+  },
+  {
+   "name": "_eye",
+   "displayName": "Cains Eye",
+   "description": "",
+   "hidden": 1,
+   "percent": 5.2
+  },
+  {
+   "name": "_tongue",
+   "displayName": "Judas' Tongue ",
+   "description": "",
+   "hidden": 1,
+   "percent": 4.8
+  },
+  {
+   "name": "_birdfoot",
+   "displayName": "Eves Bird Foot",
+   "description": "",
+   "hidden": 1,
+   "percent": 4.2
+  },
+  {
+   "name": "_soul",
+   "displayName": "???s Soul",
+   "description": "",
+   "hidden": 1,
+   "percent": 5.2
+  },
+  {
+   "name": "_lock",
+   "displayName": "Samsons Lock",
+   "description": "",
+   "hidden": 1,
+   "percent": 4.6
+  },
+  {
+   "name": "_hand",
+   "displayName": "The Left Hand",
+   "description": "",
+   "hidden": 1,
+   "percent": 15.9
+  },
+  {
+   "name": "emom",
+   "displayName": "Eternal Mom",
+   "description": "Beat Mom in Hardmode",
+   "hidden": 0,
+   "percent": 3.7
+  },
+  {
+   "name": "eheart",
+   "displayName": "Eternal Heart",
+   "description": "Beat Moms Heart in Hardmode",
+   "hidden": 0,
+   "percent": 3.2
+  },
+  {
+   "name": "esatan",
+   "displayName": "Eternal Satan",
+   "description": "Beat Satan in Hardmode",
+   "hidden": 0,
+   "percent": 2.3
+  },
+  {
+   "name": "eisaac",
+   "displayName": "Eternal Cathedral",
+   "description": "Beat the boss in the Cathedral in Hardmode",
+   "hidden": 0,
+   "percent": 2.4
+  },
+  {
+   "name": "hardgame",
+   "displayName": "Hard Game",
+   "description": "Beat the Game in Hardmode!",
+   "hidden": 0,
+   "percent": 2.1
+  },
+  {
+   "name": "elife",
+   "displayName": "Eternal Life",
+   "description": "Gain 7 Health upgrades from Eternal Hearts",
+   "hidden": 0,
+   "percent": 2.8
+  },
+  {
+   "name": "pisaac",
+   "displayName": "Eternal Isaac",
+   "description": "Beat the game as Isaac in Hardmode",
+   "hidden": 0,
+   "percent": 2
+  },
+  {
+   "name": "pcain",
+   "displayName": "Eternal Cain",
+   "description": "Beat the game as Cain in Hardmode",
+   "hidden": 0,
+   "percent": 1.9
+  },
+  {
+   "name": "pmaggy",
+   "displayName": "Eternal Maggy",
+   "description": "Beat the game as Magdalen in Hardmode",
+   "hidden": 0,
+   "percent": 1.8
+  },
+  {
+   "name": "pjudas",
+   "displayName": "Eternal Judas",
+   "description": "Beat the game as Judas in Hardmode",
+   "hidden": 0,
+   "percent": 1.8
+  },
+  {
+   "name": "psam",
+   "displayName": "Eternal Samson",
+   "description": "Beat the game as Samson in Hardmode",
+   "hidden": 0,
+   "percent": 1.8
+  },
+  {
+   "name": "peve",
+   "displayName": "Eternal Eve",
+   "description": "Beat the game as Eve in Hardmode",
+   "hidden": 0,
+   "percent": 1.8
+  },
+  {
+   "name": "pblue",
+   "displayName": "Eternal ???",
+   "description": "Beat the game as ??? in Hardmode, and good luck!",
+   "hidden": 0,
+   "percent": 1.8
+  },
+  {
+   "name": "ppers",
+   "displayName": "Eternal Personalities",
+   "description": "Beat the game as all characters in Hardmode.",
+   "hidden": 0,
+   "percent": 1.7
+  },
+  {
+   "name": "egod",
+   "displayName": "Eternal God",
+   "description": "100% the game and hardmode (get all the achievements)",
+   "hidden": 0,
+   "percent": 1.6
+  }
+ ]
+}

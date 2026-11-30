@@ -1,0 +1,111 @@
+{
+ "appid": 241320,
+ "name": "Ittle Dew",
+ "achievements": [
+  {
+   "name": "ToolAssisted",
+   "displayName": "Tool Assisted",
+   "description": "Complete the game with all three items",
+   "hidden": 0,
+   "percent": 22.3
+  },
+  {
+   "name": "Elementary",
+   "displayName": "Elementary",
+   "description": "Complete the game with only Fire sword and Ice wand",
+   "hidden": 0,
+   "percent": 4.6
+  },
+  {
+   "name": "Wanderer",
+   "displayName": "Wanderer",
+   "description": "Complete the game with only Portal wand and Ice wand",
+   "hidden": 0,
+   "percent": 3.8
+  },
+  {
+   "name": "KeepYourCool",
+   "displayName": "Keep Your Cool",
+   "description": "Complete the game with only Fire sword and Portal wand",
+   "hidden": 0,
+   "percent": 4.8
+  },
+  {
+   "name": "StratosphericPicnic",
+   "displayName": "Stratospheric Picnic",
+   "description": "Launch a Pancake enemy into the air",
+   "hidden": 0,
+   "percent": 16.2
+  },
+  {
+   "name": "JustDewIt",
+   "displayName": "Just Dew It",
+   "description": "Complete the game in less than 15 minutes",
+   "hidden": 0,
+   "percent": 2.6
+  },
+  {
+   "name": "ThreeHoursDungeon",
+   "displayName": "Three Hours Dungeon",
+   "description": "Complete the game in less than three hours",
+   "hidden": 0,
+   "percent": 11.5
+  },
+  {
+   "name": "KeepinItJenny",
+   "displayName": "Keepin It Jenny",
+   "description": "Complete the game without harming any Frog, Fox, Berry or Deer Jennys",
+   "hidden": 0,
+   "percent": 3.6
+  },
+  {
+   "name": "NumberOneFan",
+   "displayName": "Number One Fan",
+   "description": "Find every card",
+   "hidden": 0,
+   "percent": 8.4
+  },
+  {
+   "name": "CrayonPumping",
+   "displayName": "Crayon Pumping",
+   "description": "Find every piece of paper",
+   "hidden": 0,
+   "percent": 13.3
+  },
+  {
+   "name": "TechnicalPacifist",
+   "displayName": "Technical Pacifist",
+   "description": "Defeat an off-screen enemy",
+   "hidden": 0,
+   "percent": 44.5
+  },
+  {
+   "name": "TheHardWay",
+   "displayName": "The Hard Way",
+   "description": "Discover a shortcut in an item dungeon",
+   "hidden": 0,
+   "percent": 19.7
+  },
+  {
+   "name": "MasterfullyExecutedFailure",
+   "displayName": "Masterfully Executed Failure",
+   "description": "Teleport a flying axe so that it hits you anyway",
+   "hidden": 0,
+   "percent": 11.4
+  },
+  {
+   "name": "MyBrainIsLarge",
+   "displayName": "My Brain Is Large",
+   "description": "Complete the Master Cave",
+   "hidden": 0,
+   "percent": 9.5
+  },
+  {
+   "name": "SpookyCaveCompleted",
+   "displayName": "Compost Crypt Completed",
+   "description": "Complete the Compost Crypt",
+   "hidden": 0,
+   "percent": 16.9
+  }
+ ]
+}

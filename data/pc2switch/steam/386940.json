@@ -6,187 +6,218 @@
    "name": "Gettin_the_Hang_of_It",
    "displayName": "Gettin' the Hang of It",
    "description": "Play 10 games",
-   "hidden": 0
+   "hidden": 0,
+   "percent": 51
   },
   {
    "name": "Seasoned_Vet",
    "displayName": "Seasoned Vet",
    "description": "Play 30 games",
-   "hidden": 0
+   "hidden": 0,
+   "percent": 22.2
   },
   {
    "name": "Ultimate_Expert",
    "displayName": "Ultimate Expert",
    "description": "Play 100 games",
-   "hidden": 0
+   "hidden": 0,
+   "percent": 4.1
   },
   {
    "name": "Techie",
    "displayName": "Techie",
    "description": "Play 10 games online",
-   "hidden": 0
+   "hidden": 0,
+   "percent": 45.2
   },
   {
    "name": "Showoff",
    "displayName": "Showoff",
    "description": "Play 50 games online",
-   "hidden": 0
+   "hidden": 0,
+   "percent": 9.9
   },
   {
    "name": "Takin_On_the_World",
    "displayName": "Takin' On the World!",
    "description": "Play online with a local friend",
-   "hidden": 0
+   "hidden": 0,
+   "percent": 5.6
   },
   {
    "name": "Trappist",
    "displayName": "Trappist",
    "description": "Place 200 traps",
-   "hidden": 0
+   "hidden": 0,
+   "percent": 18.7
   },
   {
    "name": "Threat_to_Public_Security",
    "displayName": "Threat to Public Security",
    "description": "Place 1000 traps",
-   "hidden": 0
+   "hidden": 0,
+   "percent": 2.4
   },
   {
    "name": "Young_Explorer",
    "displayName": "Young Explorer",
    "description": "Unlock a level",
-   "hidden": 0
+   "hidden": 0,
+   "percent": 62
   },
   {
    "name": "Magellan",
    "displayName": "Magellan",
    "description": "Unlock all levels",
-   "hidden": 0
+   "hidden": 0,
+   "percent": 5.7
   },
   {
    "name": "A_New_Friend_Appears",
    "displayName": "A New Friend Appears",
    "description": "Unlock a character",
-   "hidden": 0
+   "hidden": 0,
+   "percent": 32.3
   },
   {
    "name": "Building_A_Community",
    "displayName": "Building A Community",
    "description": "Unlock all characters",
-   "hidden": 0
+   "hidden": 0,
+   "percent": 7.4
   },
   {
    "name": "Gettin_Fancy",
    "displayName": "Gettin' Fancy",
    "description": "Unlock an outfit",
-   "hidden": 0
+   "hidden": 0,
+   "percent": 52.7
   },
   {
    "name": "Full_Wardrobe",
    "displayName": "Full Wardrobe",
    "description": "Unlock all outfits",
-   "hidden": 0
+   "hidden": 0,
+   "percent": 2.2
   },
   {
    "name": "Wilhelm_Audition",
    "displayName": "Wilhelm Audition",
    "description": "Fall into the void 100 times",
-   "hidden": 0
+   "hidden": 0,
+   "percent": 40.9
   },
   {
    "name": "Animal_Cruelty",
    "displayName": "Animal Cruelty",
    "description": "Kill people with traps 100 times",
-   "hidden": 0
+   "hidden": 0,
+   "percent": 60.7
   },
   {
    "name": "Archer",
    "displayName": "Archer",
    "description": "Kill someone with an arrow 100 times",
-   "hidden": 0
+   "hidden": 0,
+   "percent": 11.6
   },
   {
    "name": "Goon",
    "displayName": "Goon",
    "description": "Kill someone with a hockey puck shooter 100 times",
-   "hidden": 0
+   "hidden": 0,
+   "percent": 4.7
   },
   {
    "name": "Not_So_Sharp",
    "displayName": "Not So Sharp",
    "description": "Die on barbed wire 10 times",
-   "hidden": 0
+   "hidden": 0,
+   "percent": 63.2
   },
   {
    "name": "Neat_and_Nimble",
    "displayName": "Neat and Nimble",
    "description": "Wall jump 1000 times",
-   "hidden": 0
+   "hidden": 0,
+   "percent": 28
   },
   {
    "name": "Craftsperson",
    "displayName": "Craftsperson",
    "description": "Attach two blocks together with glue",
-   "hidden": 0
+   "hidden": 0,
+   "percent": 76.9
   },
   {
    "name": "Engineer",
    "displayName": "Engineer",
    "description": "Glue four blocks together",
-   "hidden": 0
+   "hidden": 0,
+   "percent": 69.4
   },
   {
    "name": "Necromancer_Dancer",
    "displayName": "Necromancer Dancer",
    "description": "Get 10 post-mortem points",
-   "hidden": 0
+   "hidden": 0,
+   "percent": 5.8
   },
   {
    "name": "Space_Time_Cadet",
    "displayName": "Space-Time Cadet",
    "description": "Teleport 50 times",
-   "hidden": 0
+   "hidden": 0,
+   "percent": 7.8
   },
   {
    "name": "Clutch_Performer",
    "displayName": "Clutch Performer",
    "description": "Enter sudden death 20 times",
-   "hidden": 0
+   "hidden": 0,
+   "percent": 1.7
   },
   {
    "name": "Greedy_McGreedster",
    "displayName": "Greedy McGreedster",
    "description": "Get 50 coins",
-   "hidden": 0
+   "hidden": 0,
+   "percent": 8.6
   },
   {
    "name": "Droppin_Bills",
    "displayName": "Droppin' Bills",
    "description": "Die with the coin 10 times",
-   "hidden": 0
+   "hidden": 0,
+   "percent": 36
   },
   {
    "name": "Comeback_Kid",
    "displayName": "Comeback Kid",
    "description": "Score 50 comeback points",
-   "hidden": 0
+   "hidden": 0,
+   "percent": 1
   },
   {
    "name": "Solo_Master",
    "displayName": "Solo Master",
    "description": "Score 100 solo points",
-   "hidden": 0
+   "hidden": 0,
+   "percent": 4.5
   },
   {
    "name": "Spaghetti_Award",
    "displayName": "Spaghetti Award",
    "description": "Die 50 times in a black hole",
-   "hidden": 0
+   "hidden": 0,
+   "percent": 13.5
   },
   {
    "name": "Back_to_the_Basics",
    "displayName": "Back to the Basics",
    "description": "Win without any special points",
-   "hidden": 0
+   "hidden": 0,
+   "percent": 20.2
   }
  ]
 }

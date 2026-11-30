@@ -1,0 +1,252 @@
+{
+ "title_id": "0100E65002BB8000",
+ "name": "Stardew Valley",
+ "reader": "xml",
+ "save_files": [
+  "SaveGameInfo",
+  "SaveGameInfo_old"
+ ],
+ "_steam_appid": 413150,
+ "_generated": "pc2switch (review before use)",
+ "achievements": [
+  {
+   "id": "a0",
+   "name": "Greenhorn",
+   "desc": "Earn 15,000g",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "Farmer/pantsColor[0]/G[0]/_text",
+    "target": 124
+   },
+   "_draft": "maybe",
+   "_api": "a0",
+   "_steam_percent": 62.7
+  },
+  {
+   "id": "1",
+   "name": "Cowpoke",
+   "desc": "Earn 50,000g",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "Farmer/pantsColor[0]/G[0]/_text",
+    "target": 124
+   },
+   "_draft": "maybe",
+   "_api": "1",
+   "_steam_percent": 55.4
+  },
+  {
+   "id": "2",
+   "name": "Homesteader",
+   "desc": "Earn 250,000g",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "Farmer/pantsColor[0]/G[0]/_text",
+    "target": 124
+   },
+   "_draft": "maybe",
+   "_api": "2",
+   "_steam_percent": 44.4
+  },
+  {
+   "id": "3",
+   "name": "Millionaire",
+   "desc": "Earn 1,000,000g",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "Farmer/pantsColor[0]/G[0]/_text",
+    "target": 124
+   },
+   "_draft": "maybe",
+   "_api": "3",
+   "_steam_percent": 32.5
+  },
+  {
+   "id": "18",
+   "name": "Moving Up",
+   "desc": "Upgrade your house.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "Farmer/daysUntilHouseUpgrade[0]/_text",
+    "target": -1
+   },
+   "_draft": "maybe",
+   "_api": "18",
+   "_steam_percent": 42.7
+  },
+  {
+   "id": "19",
+   "name": "Living Large",
+   "desc": "Upgrade your house to the maximum size.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "Farmer/daysUntilHouseUpgrade[0]/_text",
+    "target": -1
+   },
+   "_draft": "maybe",
+   "_api": "19",
+   "_steam_percent": 26.9
+  },
+  {
+   "id": "20",
+   "name": "D.I.Y.",
+   "desc": "Craft 15 different items.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "Farmer/stats[0]/itemsCrafted[0]/_text",
+    "target": 15
+   },
+   "_draft": "maybe",
+   "_api": "20",
+   "_steam_percent": 37.7
+  },
+  {
+   "id": "21",
+   "name": "Artisan",
+   "desc": "Craft 30 different items.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "Farmer/stats[0]/itemsCrafted[0]/_text",
+    "target": 30
+   },
+   "_draft": "maybe",
+   "_api": "21",
+   "_steam_percent": 22.8
+  },
+  {
+   "id": "22",
+   "name": "Craft Master",
+   "desc": "Craft every item.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "Farmer/stats[0]/itemsCrafted[0]/_text",
+    "target": 2
+   },
+   "_draft": "maybe",
+   "_api": "22",
+   "_steam_percent": 2.5
+  },
+  {
+   "id": "26",
+   "name": "Master Angler",
+   "desc": "Catch every fish.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "Farmer/stats[0]/timesFished[0]/_text",
+    "target": 17
+   },
+   "_draft": "maybe",
+   "_api": "26",
+   "_steam_percent": 4.8
+  },
+  {
+   "id": "31",
+   "name": "Polyculture",
+   "desc": "Ship 15 of each crop.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "Farmer/stats[0]/cropsShipped[0]/_text",
+    "target": 15
+   },
+   "_draft": "maybe",
+   "_api": "31",
+   "_steam_percent": 3.3
+  },
+  {
+   "id": "32",
+   "name": "Monoculture",
+   "desc": "Ship 300 of one crop.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "Farmer/stats[0]/cropsShipped[0]/_text",
+    "target": 300
+   },
+   "_draft": "maybe",
+   "_api": "32",
+   "_steam_percent": 33.3
+  },
+  {
+   "id": "34",
+   "name": "Full Shipment",
+   "desc": "Ship every item.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "Farmer/stats[0]/itemsShipped[0]/_text",
+    "target": 325
+   },
+   "_draft": "maybe",
+   "_api": "34",
+   "_steam_percent": 4.1
+  },
+  {
+   "id": "achievement_thebottom",
+   "name": "The Bottom",
+   "desc": "Reach the lowest level of the mines.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "Farmer/timesReachedMineBottom[0]/_text",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "Achievement_TheBottom",
+   "_steam_percent": 43.1
+  },
+  {
+   "id": "achievement_fullhouse",
+   "name": "Full House",
+   "desc": "Get married and have two kids.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "Farmer/daysUntilHouseUpgrade[0]/_text",
+    "target": -1
+   },
+   "_draft": "maybe",
+   "_api": "Achievement_FullHouse",
+   "_steam_percent": 7.6
+  },
+  {
+   "id": "36",
+   "name": "Two Thumbs Up",
+   "desc": "See a movie.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "Farmer/lastSeenMovieWeek[0]/_text",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "36",
+   "_steam_percent": 9.8
+  },
+  {
+   "id": "41",
+   "name": "Danger In The Deep",
+   "desc": "Reach the bottom of the 'dangerous' mines.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "Farmer/timesReachedMineBottom[0]/_text",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "41",
+   "_steam_percent": 6.2
+  }
+ ],
+ "_compat": "pc-only"
+}

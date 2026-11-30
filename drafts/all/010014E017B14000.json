@@ -1,0 +1,121 @@
+{
+ "title_id": "010014E017B14000",
+ "name": "OMORI",
+ "reader": "rpgmaker",
+ "save_files": [
+  "file4.rpgsave",
+  "file6.rpgsave",
+  "file5.rpgsave",
+  "file3.rpgsave",
+  "file9.rpgsave",
+  "file2.rpgsave",
+  "file1.rpgsave",
+  "file7.rpgsave",
+  "file8.rpgsave",
+  "global.rpgsave",
+  "config.rpgsave"
+ ],
+ "_steam_appid": 1150690,
+ "_generated": "pc2switch (review before use)",
+ "achievements": [
+  {
+   "id": "alt_f4",
+   "name": "Alt+F4",
+   "desc": "Alt+F4",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "selfSwitches/_data/4,7,A",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "ALT_F4",
+   "hidden": true
+  },
+  {
+   "id": "one_more_day",
+   "name": "One more day...",
+   "desc": "One more day...",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "system/_dailyConsumption/lastConsumptionDay",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "ONE_MORE_DAY",
+   "hidden": true
+  },
+  {
+   "id": "xd",
+   "name": "xD",
+   "desc": "xD",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "selfSwitches/_data/5,8,D",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "XD",
+   "hidden": true
+  },
+  {
+   "id": "ghost_party",
+   "name": "Ghost Party!",
+   "desc": "Ghost Party!",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "party/_steps",
+    "target": 553.375
+   },
+   "_draft": "maybe",
+   "_api": "GHOST_PARTY",
+   "hidden": true
+  },
+  {
+   "id": "good_dog_2",
+   "name": "Good Dog?",
+   "desc": "Good Dog?",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "system/_absKeys/2/rebind",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "GOOD_DOG_2",
+   "hidden": true
+  },
+  {
+   "id": "power_of_friendship",
+   "name": "Power of Friendship!",
+   "desc": "Power of Friendship!",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "screen/_shakePower",
+    "target": 5
+   },
+   "_draft": "maybe",
+   "_api": "POWER_OF_FRIENDSHIP",
+   "hidden": true
+  },
+  {
+   "id": "it_is_honest_work",
+   "name": "It's honest work.",
+   "desc": "It's honest work.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "timer/_working",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "IT_IS_HONEST_WORK",
+   "hidden": true
+  }
+ ],
+ "_compat": "pc-only"
+}

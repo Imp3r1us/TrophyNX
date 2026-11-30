@@ -1,0 +1,223 @@
+{
+ "appid": 2379780,
+ "name": "Balatro",
+ "achievements": [
+  {
+   "name": "BAL_01",
+   "displayName": "Ante Up!",
+   "description": "Reach Ante 4",
+   "hidden": 0,
+   "percent": 89.7
+  },
+  {
+   "name": "BAL_02",
+   "displayName": "Ante Upper!",
+   "description": "Reach Ante 8",
+   "hidden": 0,
+   "percent": 74.4
+  },
+  {
+   "name": "BAL_03",
+   "displayName": "Heads Up",
+   "description": "Win a Run",
+   "hidden": 0,
+   "percent": 71.4
+  },
+  {
+   "name": "BAL_04",
+   "displayName": "Low Stakes",
+   "description": "Win a run on at least Red Stake difficulty",
+   "hidden": 0,
+   "percent": 43.6
+  },
+  {
+   "name": "BAL_05",
+   "displayName": "Mid Stakes",
+   "description": "Win a run on at least Black Stake difficulty",
+   "hidden": 0,
+   "percent": 30.2
+  },
+  {
+   "name": "BAL_06",
+   "displayName": "High Stakes",
+   "description": "Win a run on at least Gold Stake difficulty",
+   "hidden": 0,
+   "percent": 12.2
+  },
+  {
+   "name": "BAL_07",
+   "displayName": "Card Player",
+   "description": "Play at least 2500 Cards",
+   "hidden": 0,
+   "percent": 58.1
+  },
+  {
+   "name": "BAL_08",
+   "displayName": "Card Discarder",
+   "description": "Discard at least 2500 Cards",
+   "hidden": 0,
+   "percent": 48.4
+  },
+  {
+   "name": "BAL_09",
+   "displayName": "Nest Egg",
+   "description": "Have $400 or more during a single run",
+   "hidden": 0,
+   "percent": 16.6
+  },
+  {
+   "name": "BAL_10",
+   "displayName": "Flushed",
+   "description": "Play a Flush with 5 Wild Cards",
+   "hidden": 0,
+   "percent": 3.9
+  },
+  {
+   "name": "BAL_11",
+   "displayName": "Speedrunner",
+   "description": "Win a run in 12 or fewer rounds",
+   "hidden": 0,
+   "percent": 20.1
+  },
+  {
+   "name": "BAL_12",
+   "displayName": "ROI",
+   "description": "Buy 5 Vouchers by the end of Ante 4",
+   "hidden": 0,
+   "percent": 15.6
+  },
+  {
+   "name": "BAL_13",
+   "displayName": "Shattered",
+   "description": "Break 2 Glass Cards in a single hand",
+   "hidden": 0,
+   "percent": 17.9
+  },
+  {
+   "name": "BAL_14",
+   "displayName": "Royale",
+   "description": "Play a Royal Flush",
+   "hidden": 0,
+   "percent": 62.9
+  },
+  {
+   "name": "BAL_15",
+   "displayName": "Retrograde",
+   "description": "Get any poker hand to level 10",
+   "hidden": 0,
+   "percent": 64.7
+  },
+  {
+   "name": "BAL_16",
+   "displayName": "10K",
+   "description": "Score 10,000 Chips in a single hand",
+   "hidden": 0,
+   "percent": 84.3
+  },
+  {
+   "name": "BAL_17",
+   "displayName": "1,000K",
+   "description": "Score 1,000,000 Chips in a single hand",
+   "hidden": 0,
+   "percent": 47.7
+  },
+  {
+   "name": "BAL_18",
+   "displayName": "100,000K",
+   "description": "Score 100,000,000 Chips in a single hand",
+   "hidden": 0,
+   "percent": 22.4
+  },
+  {
+   "name": "BAL_19",
+   "displayName": "Tiny Hands",
+   "description": "Thin your deck down to 20 or fewer cards",
+   "hidden": 0,
+   "percent": 6.9
+  },
+  {
+   "name": "BAL_20",
+   "displayName": "Big Hands",
+   "description": "Have 80 or more cards in your deck",
+   "hidden": 0,
+   "percent": 19.7
+  },
+  {
+   "name": "BAL_21",
+   "displayName": "You Get What You Get",
+   "description": "Win a run without rerolling the shop",
+   "hidden": 0,
+   "percent": 33.3
+  },
+  {
+   "name": "BAL_22",
+   "displayName": "Rule Bender",
+   "description": "Complete any challenge run",
+   "hidden": 0,
+   "percent": 14
+  },
+  {
+   "name": "BAL_23",
+   "displayName": "Rule Breaker",
+   "description": "Complete every challenge run",
+   "hidden": 0,
+   "percent": 2.2
+  },
+  {
+   "name": "BAL_24",
+   "displayName": "Legendary",
+   "description": "Discover a Legendary Joker",
+   "hidden": 0,
+   "percent": 57.2
+  },
+  {
+   "name": "BAL_25",
+   "displayName": "Astronomy",
+   "description": "Discover every Planet card",
+   "hidden": 0,
+   "percent": 21.2
+  },
+  {
+   "name": "BAL_26",
+   "displayName": "Cartomancy",
+   "description": "Discover every Tarot card",
+   "hidden": 0,
+   "percent": 60.8
+  },
+  {
+   "name": "BAL_27",
+   "displayName": "Clairvoyance",
+   "description": "Discover every Spectral card",
+   "hidden": 0,
+   "percent": 29.5
+  },
+  {
+   "name": "BAL_28",
+   "displayName": "Extreme Couponer",
+   "description": "Discover every Voucher",
+   "hidden": 0,
+   "percent": 6.1
+  },
+  {
+   "name": "BAL_29",
+   "displayName": "Completionist",
+   "description": "Discover 100% of your collection",
+   "hidden": 0,
+   "percent": 4.3
+  },
+  {
+   "name": "BAL_30",
+   "displayName": "Completionist+",
+   "description": "Win with every deck on Gold Stake difficulty",
+   "hidden": 0,
+   "percent": 1.7
+  },
+  {
+   "name": "BAL_31",
+   "displayName": "Completionist++",
+   "description": "Earn a Gold Sticker on every Joker",
+   "hidden": 0,
+   "percent": 0.9
+  }
+ ]
+}
