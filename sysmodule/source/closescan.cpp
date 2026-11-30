@@ -2,6 +2,7 @@
 #include "popup.h"
 #include "popup_draw.h"
 #include "rules.h"
+#include "save_formats.h"
 #include "store.h"
 #include "games_bin.h"
 #include "overlay_data.h"
@@ -94,20 +95,29 @@ private:
 };
 
 // ---------------------------------------------------------------- definitions
-// games.bin = for each romfs/games file: "<file name>\n<JSON text>\0"
+// games.bin = for each romfs/games file: "<file name>\n" u32 raw size, u32 packed size, LZ4 block of the minified JSON
+// (sysmodule/pack_games.py). Kept packed: it sits in the memory every background module shares. Only the entry
+// asked for is unpacked.
 static bool builtinDef(uint64_t tid, GameDef& out, std::string& err) {
     char want[24];
     snprintf(want, sizeof(want), "%016llX.json", (unsigned long long)tid);
-    const char* p = (const char*)games_bin;
-    const char* end = p + games_bin_size;
+    const uint8_t* p = (const uint8_t*)games_bin;
+    const uint8_t* end = p + games_bin_size;
     while (p < end) {
-        const char* nl = (const char*)memchr(p, '\n', end - p);
-        if (!nl) break;
-        const char* text = nl + 1;
-        const char* z = (const char*)memchr(text, '\0', end - text);
-        if (!z) break;
-        if ((size_t)(nl - p) == strlen(want) && strncasecmp(p, want, nl - p) == 0) return parseGameDef(text, out, err);
-        p = z + 1;
+        const uint8_t* nl = (const uint8_t*)memchr(p, '\n', end - p);
+        if (!nl || end - nl < 9) break;
+        const uint8_t* h = nl + 1;
+        uint32_t raw = h[0] | (h[1] << 8) | (h[2] << 16) | ((uint32_t)h[3] << 24);
+        uint32_t packed = h[4] | (h[5] << 8) | (h[6] << 16) | ((uint32_t)h[7] << 24);
+        const uint8_t* data = h + 8;
+        if (packed > (size_t)(end - data)) break;
+        if ((size_t)(nl - p) == strlen(want) && strncasecmp((const char*)p, want, nl - p) == 0) {
+            std::vector<uint8_t> text;
+            if (!lz4BlockDecompress(data, packed, text, raw) || text.size() != raw) return false;
+            text.push_back(0);
+            return parseGameDef((const char*)text.data(), out, err);
+        }
+        p = data + packed;
     }
     return false;
 }

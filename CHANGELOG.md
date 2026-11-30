@@ -10,6 +10,16 @@ How to write a section (see `tools/release/changelog.py`):
   written for players: what changed for them, and what they need to do, if anything.
 - A release without a section for its version fails in CI.
 
+## 0.30.1 (2026-11-30)
+
+Fixes the console shutting down with error 2001-0132 on consoles with little free system memory.
+
+### Fixed
+- The live module (sys-trophynx) kept every built-in achievement list in memory, about 1 MB of the memory the console's own background modules share. With each new game it grew, and on consoles that already run several modules it could leave the system too little room: error 2001-0132 and a shutdown, often when starting a game. The lists are now stored packed (about 190 KB) and only the one for the game being read is opened.
+
+### Live module
+- 0.26.1: about 880 KB less memory used, less than the 0.18 module. Update `exefs.nsp` and restart the console.
+
 ## 0.30.0 (2026-11-29)
 
 Games whose save is encrypted with a key kept in the game itself can now be read without any key file.
