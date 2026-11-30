@@ -1,0 +1,42 @@
+{
+ "title_id": "01007B5017A12000",
+ "name": "Sifu",
+ "reader": "gvas",
+ "decrypt": "aes-ecb",
+ "decrypt_skip": 20,
+ "decrypt_headerless": true,
+ "key_file": "sifu.txt",
+ "min_app": "0.30.0",
+ "save_files": [
+  "SifuSaveGame0",
+  "SifuSaveGame1",
+  "SifuSaveGame2"
+ ],
+ "_note": "DRAFT, not shipped: only the two trophies whose progress was seen in a real save (Achievements/Progressive_* and ItemList_* maps, keyed by the trophy ids of Content/DB/Trophies/TrophiesDT; thresholds from that table). The other 58 keep their unlock somewhere else (probably m_SCSavedData/m_UnlockedAchievements tags) and need saves with unlocks to map. Names: Steam 'Stuntmaster' (climbing / traversal) and 'The 36th Chamber of Kung-Fu' (each takedown once).",
+ "achievements": [
+  {
+   "id": "traversal",
+   "name": "Stuntmaster",
+   "desc": "Climbing and going across the environment allows you to control the flow of the fight.",
+   "points": 10,
+   "steam": "Stuntmaster",
+   "rule": {
+    "type": "flag",
+    "path": "Achievements/Progressive_4_74C9E5504B873F8AD9DE76892F44C743[Key=Traversal_Trophy]/Value",
+    "target": 30
+   }
+  },
+  {
+   "id": "takedowns",
+   "name": "The 36th Chamber of Kung-Fu",
+   "desc": "Perform each takedown type at least once.",
+   "points": 25,
+   "steam": "The 36th Chamber of Kung-Fu",
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ItemList_10_35591AF74D7F23755B16D7AFF515C984[Key=Takedown_Trophy]/Value/ItemList_4_DEBD57584534F977C69872A07E41D1FF[*]",
+    "target": 16
+   }
+  }
+ ]
+}
