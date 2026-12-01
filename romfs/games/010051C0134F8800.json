@@ -1,0 +1,372 @@
+{
+ "title_id": "010051C0134F8800",
+ "name": "DRAGON BALL Z: KAKAROT",
+ "reader": "gvas",
+ "decrypt": "aes-ecb",
+ "key_file": "kakarot.txt",
+ "min_app": "0.30.0",
+ "save_files": [
+  "AutoSave0",
+  "ManualSave0",
+  "ManualSave1",
+  "ManualSave2",
+  "ManualSave3",
+  "ManualSave4",
+  "ManualSave5",
+  "ManualSave6",
+  "ManualSave7",
+  "ManualSave8",
+  "ManualSave9"
+ ],
+ "_note": "Saves are AES-256-ECB (key = a string of the game's main, found by the app) around a plain UE 4.24 GVAS. Trophy/AchievementCount is a map NEW_ACHIEVEMENT_1_<n> (= the Steam internal name) -> progress counter shared by the tiers of one family (e.g. 1_8/1_9/1_10 all hold the villainous parties beaten); an achievement is unlocked when its counter reaches the Steam target. Only the 29 counters seen in real saves are listed; Dragon Ball Master (1_0) and the ones never seen (1_11, 1_14-16, 1_18-20, 1_28-32) are left out until a save contains them.",
+ "achievements": [
+  {
+   "id": "a1",
+   "name": "Former Foe",
+   "desc": "Win the simulation battle against Piccolo.",
+   "points": 10,
+   "steam": "Former Foe",
+   "rule": {
+    "type": "flag",
+    "path": "Trophy/AchievementCount[Key=NEW_ACHIEVEMENT_1_1]/Value",
+    "target": 1
+   }
+  },
+  {
+   "id": "a2",
+   "name": "Worse For Wear",
+   "desc": "Complete the Saiyan Saga.",
+   "points": 10,
+   "steam": "Worse For Wear",
+   "rule": {
+    "type": "flag",
+    "path": "Trophy/AchievementCount[Key=NEW_ACHIEVEMENT_1_2]/Value",
+    "target": 1
+   }
+  },
+  {
+   "id": "a3",
+   "name": "Emperor No More",
+   "desc": "Complete the Frieza Saga.",
+   "points": 10,
+   "steam": "Emperor No More",
+   "rule": {
+    "type": "flag",
+    "path": "Trophy/AchievementCount[Key=NEW_ACHIEVEMENT_1_3]/Value",
+    "target": 1
+   }
+  },
+  {
+   "id": "a4",
+   "name": "Earth's New Champion",
+   "desc": "Complete the Cell Saga.",
+   "points": 25,
+   "steam": "Earth's New Champion",
+   "rule": {
+    "type": "flag",
+    "path": "Trophy/AchievementCount[Key=NEW_ACHIEVEMENT_1_4]/Value",
+    "target": 1
+   }
+  },
+  {
+   "id": "a5",
+   "name": "Bye-Bye, Buu",
+   "desc": "Complete the Majin Buu Saga.",
+   "points": 25,
+   "steam": "Bye-Bye, Buu",
+   "rule": {
+    "type": "flag",
+    "path": "Trophy/AchievementCount[Key=NEW_ACHIEVEMENT_1_5]/Value",
+    "target": 1
+   }
+  },
+  {
+   "id": "a6",
+   "name": "Helping Hand",
+   "desc": "Complete a sub story.",
+   "points": 10,
+   "steam": "Helping Hand",
+   "rule": {
+    "type": "flag",
+    "path": "Trophy/AchievementCount[Key=NEW_ACHIEVEMENT_1_6]/Value",
+    "target": 1
+   }
+  },
+  {
+   "id": "a7",
+   "name": "Do-Gooder",
+   "desc": "Complete 10 sub stories.",
+   "points": 10,
+   "steam": "Do-Gooder",
+   "rule": {
+    "type": "flag",
+    "path": "Trophy/AchievementCount[Key=NEW_ACHIEVEMENT_1_7]/Value",
+    "target": 10
+   }
+  },
+  {
+   "id": "a8",
+   "name": "A Dark Omen",
+   "desc": "Defeat your first Villainous party.",
+   "points": 10,
+   "steam": "A Dark Omen",
+   "rule": {
+    "type": "flag",
+    "path": "Trophy/AchievementCount[Key=NEW_ACHIEVEMENT_1_8]/Value",
+    "target": 1
+   }
+  },
+  {
+   "id": "a9",
+   "name": "Evil All Around",
+   "desc": "Defeat 20 Villainous parties.",
+   "points": 50,
+   "steam": "Evil All Around",
+   "rule": {
+    "type": "flag",
+    "path": "Trophy/AchievementCount[Key=NEW_ACHIEVEMENT_1_9]/Value",
+    "target": 20
+   }
+  },
+  {
+   "id": "a10",
+   "name": "Purging the Plague",
+   "desc": "Defeat 30 Villainous parties.",
+   "points": 50,
+   "steam": "Purging the Plague",
+   "rule": {
+    "type": "flag",
+    "path": "Trophy/AchievementCount[Key=NEW_ACHIEVEMENT_1_10]/Value",
+    "target": 30
+   }
+  },
+  {
+   "id": "a12",
+   "name": "The Voice in My Head",
+   "desc": "Receive a telepathic message from King Kai.",
+   "points": 10,
+   "steam": "The Voice in My Head",
+   "rule": {
+    "type": "flag",
+    "path": "Trophy/AchievementCount[Key=NEW_ACHIEVEMENT_1_12]/Value",
+    "target": 1
+   }
+  },
+  {
+   "id": "a13",
+   "name": "Who Needs a Phone?",
+   "desc": "Receive 20 telepathic messages from King Kai.",
+   "points": 50,
+   "steam": "Who Needs a Phone?",
+   "rule": {
+    "type": "flag",
+    "path": "Trophy/AchievementCount[Key=NEW_ACHIEVEMENT_1_13]/Value",
+    "target": 20
+   }
+  },
+  {
+   "id": "a17",
+   "name": "Push It to the Limit",
+   "desc": "Complete 10 challenges at a Training Grounds location with any character.",
+   "points": 25,
+   "steam": "Push It to the Limit",
+   "rule": {
+    "type": "flag",
+    "path": "Trophy/AchievementCount[Key=NEW_ACHIEVEMENT_1_17]/Value",
+    "target": 10
+   }
+  },
+  {
+   "id": "a21",
+   "name": "There's Nothing Like a Home-Cooked Meal!",
+   "desc": "Make a full-course meal.",
+   "points": 10,
+   "steam": "There's Nothing Like a Home-Cooked Meal!",
+   "rule": {
+    "type": "flag",
+    "path": "Trophy/AchievementCount[Key=NEW_ACHIEVEMENT_1_21]/Value",
+    "target": 1
+   }
+  },
+  {
+   "id": "a22",
+   "name": "Only the Finest",
+   "desc": "Make 5 full-course meals.",
+   "points": 50,
+   "steam": "Only the Finest",
+   "rule": {
+    "type": "flag",
+    "path": "Trophy/AchievementCount[Key=NEW_ACHIEVEMENT_1_22]/Value",
+    "target": 5
+   }
+  },
+  {
+   "id": "a23",
+   "name": "Medal Madness",
+   "desc": "Collect 10 D Medals.",
+   "points": 10,
+   "steam": "Medal Madness",
+   "rule": {
+    "type": "flag",
+    "path": "Trophy/AchievementCount[Key=NEW_ACHIEVEMENT_1_23]/Value",
+    "target": 10
+   }
+  },
+  {
+   "id": "a24",
+   "name": "Heavy Medal",
+   "desc": "Collect 100 D Medals.",
+   "points": 25,
+   "steam": "Heavy Medal",
+   "rule": {
+    "type": "flag",
+    "path": "Trophy/AchievementCount[Key=NEW_ACHIEVEMENT_1_24]/Value",
+    "target": 100
+   }
+  },
+  {
+   "id": "a25",
+   "name": "Newfound Power",
+   "desc": "Acquire a Super Attack or Mastery in the Super Attack Skill Tree.",
+   "points": 10,
+   "steam": "Newfound Power",
+   "rule": {
+    "type": "flag",
+    "path": "Trophy/AchievementCount[Key=NEW_ACHIEVEMENT_1_25]/Value",
+    "target": 1
+   }
+  },
+  {
+   "id": "a26",
+   "name": "Highly Skilled",
+   "desc": "Acquire 50 Super Attacks or Masteries in the Super Attack Skill Tree.",
+   "points": 10,
+   "steam": "Highly Skilled",
+   "rule": {
+    "type": "flag",
+    "path": "Trophy/AchievementCount[Key=NEW_ACHIEVEMENT_1_26]/Value",
+    "target": 50
+   }
+  },
+  {
+   "id": "a27",
+   "name": "A Super Warrior Is Born",
+   "desc": "Acquire 100 Super Attacks or Masteries in the Super Attack Skill Tree.",
+   "points": 25,
+   "steam": "A Super Warrior Is Born",
+   "rule": {
+    "type": "flag",
+    "path": "Trophy/AchievementCount[Key=NEW_ACHIEVEMENT_1_27]/Value",
+    "target": 100
+   }
+  },
+  {
+   "id": "a33",
+   "name": "Tell Me More",
+   "desc": "Unlock an entry in the Z Encyclopedia.",
+   "points": 10,
+   "steam": "Tell Me More",
+   "rule": {
+    "type": "flag",
+    "path": "Trophy/AchievementCount[Key=NEW_ACHIEVEMENT_1_33]/Value",
+    "target": 1
+   }
+  },
+  {
+   "id": "a34",
+   "name": "Thirsty for Knowledge",
+   "desc": "Unlock 200 entries in the Z Encyclopedia.",
+   "points": 10,
+   "steam": "Thirsty for Knowledge",
+   "rule": {
+    "type": "flag",
+    "path": "Trophy/AchievementCount[Key=NEW_ACHIEVEMENT_1_34]/Value",
+    "target": 200
+   }
+  },
+  {
+   "id": "a35",
+   "name": "Fountain of Knowledge",
+   "desc": "Unlock 400 entries in the Z Encyclopedia.",
+   "points": 10,
+   "steam": "Fountain of Knowledge",
+   "rule": {
+    "type": "flag",
+    "path": "Trophy/AchievementCount[Key=NEW_ACHIEVEMENT_1_35]/Value",
+    "target": 400
+   }
+  },
+  {
+   "id": "a36",
+   "name": "Turtle School Trainee",
+   "desc": "Complete a Turtle School training challenge and report to Master Roshi.",
+   "points": 25,
+   "steam": "Turtle School Trainee",
+   "rule": {
+    "type": "flag",
+    "path": "Trophy/AchievementCount[Key=NEW_ACHIEVEMENT_1_36]/Value",
+    "target": 1
+   }
+  },
+  {
+   "id": "a37",
+   "name": "Turtle School Master",
+   "desc": "Complete 20 Turtle School training challenges and report to Master Roshi.",
+   "points": 25,
+   "steam": "Turtle School Master",
+   "rule": {
+    "type": "flag",
+    "path": "Trophy/AchievementCount[Key=NEW_ACHIEVEMENT_1_37]/Value",
+    "target": 20
+   }
+  },
+  {
+   "id": "a38",
+   "name": "Turtle School Legend",
+   "desc": "Complete 50 Turtle School training challenges and report to Master Roshi.",
+   "points": 25,
+   "steam": "Turtle School Legend",
+   "rule": {
+    "type": "flag",
+    "path": "Trophy/AchievementCount[Key=NEW_ACHIEVEMENT_1_38]/Value",
+    "target": 50
+   }
+  },
+  {
+   "id": "a39",
+   "name": "The Power of Friendship",
+   "desc": "Use 10 Super Attack Assists.",
+   "points": 10,
+   "steam": "The Power of Friendship",
+   "rule": {
+    "type": "flag",
+    "path": "Trophy/AchievementCount[Key=NEW_ACHIEVEMENT_1_39]/Value",
+    "target": 10
+   }
+  },
+  {
+   "id": "a40",
+   "name": "Z Combo Zealot",
+   "desc": "Perform 10 Z Combos.",
+   "points": 50,
+   "steam": "Z Combo Zealot",
+   "rule": {
+    "type": "flag",
+    "path": "Trophy/AchievementCount[Key=NEW_ACHIEVEMENT_1_40]/Value",
+    "target": 10
+   }
+  },
+  {
+   "id": "a41",
+   "name": "Flashy Finish",
+   "desc": "Win a battle with a Super Finish.",
+   "points": 10,
+   "steam": "Flashy Finish",
+   "rule": {
+    "type": "flag",
+    "path": "Trophy/AchievementCount[Key=NEW_ACHIEVEMENT_1_41]/Value",
+    "target": 1
+   }
+  }
+ ]
+}
