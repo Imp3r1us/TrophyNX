@@ -7,6 +7,7 @@
 #include "rules.h"
 #include "store.h"
 #include "prefs.h"
+#include "universal_i18n.h"
 #include "universal_json.h"
 #include <switch.h>
 #include <sys/stat.h>
@@ -41,10 +42,11 @@ void loadUniversalPerGame(std::vector<Achievement>& out) {
     std::vector<uint8_t> buf;
     if (readFile(dataDir() + "/universal.json", buf)) {
         buf.push_back(0);
-        if (parseUniversal((const char*)buf.data(), out, global, err)) return;
+        if (parseUniversal((const char*)buf.data(), out, global, err)) { localizeUniversal(out); return; }
     }
     std::string text((const char*)universal_json, universal_json_size);
     parseUniversal(text.c_str(), out, global, err);
+    localizeUniversal(out);
 }
 
 bool readStats(uint64_t tid, PdmPlayStatistics& st) {

@@ -2,6 +2,7 @@
 #include "livepopups.h"
 #include "overlay_data.h"
 #include "popup_draw.h"
+#include "i18n.h"
 #include <algorithm>
 #include <cstdio>
 
@@ -45,9 +46,7 @@ std::vector<PopupRequest> livePopups(LiveFollow& st, const Game& g, const std::s
             pr.achId = "_live_check";
             pr.game = g.name;
             pr.kind = POPUP_LIVE_CHECK;
-            char line[96];
-            snprintf(line, sizeof(line), "%d/%d met \xC2\xB7 read in %llu ms", met, (int)save.size(), readMs);
-            pr.line = line;
+            pr.line = i18n::fmt("pop.live_line", {{"met", std::to_string(met)}, {"total", std::to_string(save.size())}, {"ms", std::to_string(readMs)}});
             out.push_back(pr);
             // proof it reads the save: achievements already unlocked that this save meets, highest points first
             std::vector<const Achievement*> known;
@@ -55,7 +54,7 @@ std::vector<PopupRequest> livePopups(LiveFollow& st, const Game& g, const std::s
             std::stable_sort(known.begin(), known.end(), [](const Achievement* x, const Achievement* y) { return x->points > y->points; });
             for (size_t i = 0; i < known.size() && i < 3; i++) {
                 PopupRequest k = requestFor(g, *known[i], POPUP_KNOWN);
-                k.line = "met in your save";
+                k.line = TR("pop.met_in_save");
                 out.push_back(k);
             }
         }
@@ -80,8 +79,8 @@ std::vector<PopupRequest> livePopups(LiveFollow& st, const Game& g, const std::s
             more.achId = "_progress_more";
             more.game = g.name;
             more.kind = POPUP_PROGRESS;
-            more.title = "+" + std::to_string(up.size() - 3) + " more achievements";
-            more.line = "progressed";
+            more.title = i18n::fmt("pop.more_achs", {{"n", std::to_string(up.size() - 3)}});
+            more.line = TR("pop.progressed");
             out.push_back(more);
         }
     }

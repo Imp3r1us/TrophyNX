@@ -147,6 +147,7 @@ struct Library {
     std::string loadErrors;
     std::vector<std::string> defsLoaded; // "romfs:/games/X.json (33 achievements)"
     std::string liveStatus;
+    int liveTone = 0;   // of liveStatus: 1 running, -1 a problem, 0 neutral (not installed)
     std::string phase;   // what buildLibrary is doing now ("Loading games", "Checking saves"): shown on the loading screen
 };
 

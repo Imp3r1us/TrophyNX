@@ -50,7 +50,7 @@ namespace plat {
     // Startup trace: one line per step in startup_log.txt, flushed and closed each time, so the last
     // line still shows where the app stopped if it freezes or the console turns off.
     void trace(const std::string& step);
-    std::string liveModuleStatus();   // human-readable reason for the last failed openSave
+    std::string liveModuleStatus(int* tone = nullptr);   // live module state in words; tone: 1 running, -1 a problem, 0 neutral
 
     // Updates (update.cpp)
     // HTTPS GET into memory. Returns the HTTP status, or 0 on a network/TLS error (err says why).

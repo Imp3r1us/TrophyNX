@@ -1,7 +1,8 @@
-// g++ -std=gnu++17 -fno-exceptions -Iinclude host/test/test_lists.cpp source/lists.cpp source/sha256.cpp source/fileutil.cpp source/rules.cpp
+// g++ -std=gnu++17 -fno-exceptions -Iinclude host/test/test_lists.cpp source/lists.cpp source/i18n.cpp source/sha256.cpp source/fileutil.cpp source/rules.cpp
 //     source/memrules.cpp source/save_formats.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_lists && /tmp/test_lists
 // Achievement list updater (source/lists.cpp) against a fake "builds" branch: download, verify, skip, prune.
 #include "lists.h"
+#include "i18n.h"
 #include "cJSON.h"
 #include "platform.h"
 #include "sha256.h"
@@ -58,6 +59,8 @@ struct FakeBranch {
 static std::string readText(const std::string& p) { std::vector<uint8_t> b; if (!readFile(p, b)) return ""; return std::string(b.begin(), b.end()); }
 
 int main(int argc, char** argv) {
+    i18n::setBuiltinDir("romfs/lang");   // run from the repository root
+    i18n::load("en");
     check(compareVersions("0.22.0", "0.21.9") > 0 && compareVersions("0.9.0", "0.10.0") < 0 && compareVersions("1.0", "1.0.0") == 0 &&
           compareVersions("0.22.0", "0.22.0") == 0, "version compare");
     std::string data = "/tmp/trophynx_lists_test";

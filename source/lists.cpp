@@ -1,5 +1,6 @@
 #include "lists.h"
 #include "cJSON.h"
+#include "i18n.h"
 #include "platform.h"
 #include "rules.h"
 #include "sha256.h"
@@ -95,7 +96,7 @@ ListsResult updateLists(const ListsFetch& fetch, const std::string& dataDir, int
     std::vector<uint8_t> body;
     int st = fetch("lists.json", body, err);
     if (st != 200) {
-        r.message = st == 0 ? "Achievement lists: no connection." : "Achievement lists: not available (HTTP " + std::to_string(st) + ").";
+        r.message = st == 0 ? std::string(TR("lists.no_connection")) : i18n::fmt("lists.not_available", {{"status", std::to_string(st)}});
         return r;
     }
     body.push_back(0);
@@ -104,7 +105,7 @@ ListsResult updateLists(const ListsFetch& fetch, const std::string& dataDir, int
     cJSON* revv = index ? cJSON_GetObjectItemCaseSensitive(index, "rev") : nullptr;
     if (!cJSON_IsObject(files) || !cJSON_IsNumber(revv)) {
         cJSON_Delete(index);
-        r.message = "Achievement lists: the index is not valid.";
+        r.message = TR("lists.bad_index");
         return r;
     }
     int64_t rev = (int64_t)revv->valuedouble;
@@ -115,7 +116,7 @@ ListsResult updateLists(const ListsFetch& fetch, const std::string& dataDir, int
         r.ok = true;
         writeLocalIndex(dataDir, index, now);
         cJSON_Delete(index);
-        r.message = "Achievement lists: up to date (built into this version).";
+        r.message = TR("lists.builtin");
         return r;
     }
     // which lists this app can use, and which of them differ from what is on the SD card
@@ -136,7 +137,7 @@ ListsResult updateLists(const ListsFetch& fetch, const std::string& dataDir, int
         st = fetch("lists_bundle.json", bundle, err);
         if (st != 200) {
             cJSON_Delete(index);
-            r.message = st == 0 ? "Achievement lists: no connection." : "Achievement lists: download failed (HTTP " + std::to_string(st) + ").";
+            r.message = st == 0 ? std::string(TR("lists.no_connection")) : i18n::fmt("lists.download_failed", {{"status", std::to_string(st)}});
             return r;
         }
         bundle.push_back(0);
@@ -169,9 +170,9 @@ ListsResult updateLists(const ListsFetch& fetch, const std::string& dataDir, int
     cJSON_Delete(index);
     r.ok = true;
     r.changed = r.updated > 0 || r.removed > 0;
-    if (r.updated) r.message = "Achievement lists: " + std::to_string(r.updated) + " updated.";
-    else r.message = "Achievement lists: up to date.";
-    if (newer) r.message += " " + std::to_string(newer) + " need a newer TrophyNX.";
-    if (r.skipped > newer) r.message += " " + std::to_string(r.skipped - newer) + " could not be read.";
+    if (r.updated) r.message = i18n::fmt("lists.updated", {{"n", std::to_string(r.updated)}});
+    else r.message = TR("lists.uptodate");
+    if (newer) r.message += " " + i18n::fmt("lists.need_newer", {{"n", std::to_string(newer)}});
+    if (r.skipped > newer) r.message += " " + i18n::fmt("lists.unreadable", {{"n", std::to_string(r.skipped - newer)}});
     return r;
 }

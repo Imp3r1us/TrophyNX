@@ -4,6 +4,7 @@
 #include "rules.h"
 #include "save_formats.h"
 #include "store.h"
+#include "i18n.h"
 #include "games_bin.h"
 #include "overlay_data.h"
 #include "heap.h"
@@ -212,9 +213,8 @@ int unlockMet(const Game& g, const GameDef& def, const std::string& defSource, c
         PopupRequest pr;
         int pts = 0;
         for (size_t i = SHOW; i < fresh.size(); i++) pts += fresh[i]->points;
-        char t[64];
-        snprintf(t, sizeof(t), "+%u more achievements", (unsigned)(fresh.size() - SHOW));
-        pr.titleId = g.id; pr.achId = "_summary"; pr.title = t; pr.desc = "Open TrophyNX to see them all";
+        pr.titleId = g.id; pr.achId = "_summary"; pr.title = i18n::fmt("pop.more_achs", {{"n", std::to_string(fresh.size() - SHOW)}});
+        pr.desc = TR("mod.summary_desc");
         pr.game = def.name; pr.points = pts; pr.tier = popupTierFor(nullptr, 0);
         popupEnqueue(pr);
     }

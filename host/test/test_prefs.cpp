@@ -13,7 +13,8 @@ int main() {
     makeDirs(dir);
     remove((dir + "/prefs.json").c_str());
     Prefs p = loadPrefs(dir);
-    CHECK(!p.hideGeneric && p.offGames.empty());
+    CHECK(!p.hideGeneric && p.offGames.empty() && p.language.empty());   // no language chosen = automatic
+    p.language = "fr";
     p.hideGeneric = true;
     setGameOff(p, 0x0100ABCD00012000ULL, true);
     setGameOff(p, 0x0100ABCD00012000ULL, true);   // twice: still one entry
@@ -21,7 +22,10 @@ int main() {
     CHECK(p.offGames.size() == 2);
     CHECK(savePrefs(dir, p));
     Prefs q = loadPrefs(dir);
-    CHECK(q.hideGeneric);
+    CHECK(q.hideGeneric && q.language == "fr");
+    writeFile(dir + "/prefs.json", "{\"language\": \"auto\"}");
+    CHECK(loadPrefs(dir).language.empty());   // "auto" and "" both mean automatic
+    CHECK(savePrefs(dir, p));
     CHECK(gameOff(q, 0x0100ABCD00012000ULL) && gameOff(q, 0x01000000000AA000ULL) && !gameOff(q, 1));
     setGameOff(q, 0x0100ABCD00012000ULL, false);
     CHECK(!gameOff(q, 0x0100ABCD00012000ULL) && q.offGames.size() == 1);

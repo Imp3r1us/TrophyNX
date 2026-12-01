@@ -131,13 +131,19 @@ jobs:
           /tmp/test_captures
           g++ -std=gnu++17 -fno-exceptions -Iinclude host/test/test_prefs.cpp source/prefs.cpp source/fileutil.cpp -x c source/cJSON.c -o /tmp/test_prefs
           /tmp/test_prefs
+      - name: Host test (languages)
+        run: |
+          # romfs/lang/*.json: fr and es have exactly the keys and {placeholders} of en; the string tables (include/i18n.h)
+          g++ -std=gnu++17 -fno-exceptions -Iinclude host/test/test_i18n.cpp source/i18n.cpp source/fileutil.cpp -x c source/cJSON.c -o /tmp/test_i18n
+          /tmp/test_i18n
+          python3 tools/release/check_lang.py
       - name: Host test (play history)
         run: |
           g++ -std=gnu++17 -Iinclude host/test/test_history.cpp source/history.cpp -o /tmp/test_history
           /tmp/test_history
       - name: Host test (achievement lists updater)
         run: |
-          g++ -std=gnu++17 -fno-exceptions -Iinclude host/test/test_lists.cpp source/lists.cpp source/sha256.cpp source/fileutil.cpp source/rules.cpp source/memrules.cpp source/save_formats.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_lists
+          g++ -std=gnu++17 -fno-exceptions -Iinclude host/test/test_lists.cpp source/lists.cpp source/i18n.cpp source/sha256.cpp source/fileutil.cpp source/rules.cpp source/memrules.cpp source/save_formats.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_lists
           python3 tools/release/make_lists.py romfs/games 1 test /tmp/lists_out
           /tmp/test_lists /tmp/lists_out
       - name: Host test (updater SHA-256)
@@ -150,14 +156,14 @@ jobs:
           g++ -std=gnu++17 -Isysmodule/include -Iinclude sysmodule/test/test_popup.cpp -DPOPUP_DRAW_STB_IMPL source/popup_draw.cpp -o /tmp/test_popup
           /tmp/test_popup /tmp
           # popup settings (popup.json: parse, save, themes, accents, texts of each kind)
-          g++ -std=gnu++17 -DPOPUP_DRAW_STB_IMPL -Iinclude host/test/test_popup_config.cpp source/popup_config.cpp source/popup_draw.cpp -x c source/cJSON.c -o /tmp/test_popup_config
+          g++ -std=gnu++17 -DPOPUP_DRAW_STB_IMPL -Iinclude host/test/test_popup_config.cpp source/popup_config.cpp source/i18n.cpp source/fileutil.cpp source/popup_draw.cpp -x c source/cJSON.c -o /tmp/test_popup_config
           /tmp/test_popup_config /tmp /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf
           g++ -std=gnu++17 -Iinclude host/test/test_jingle.cpp source/jingle.cpp -o /tmp/test_jingle
           /tmp/test_jingle
           g++ -std=gnu++17 -fno-exceptions -Iinclude host/test/test_playstats.cpp source/overlay_data.cpp source/rules.cpp source/memrules.cpp source/fileutil.cpp source/save_formats.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_playstats
           /tmp/test_playstats
           # live save follow-up popups (live check, already unlocked, progress)
-          g++ -std=gnu++17 -fno-exceptions -Isysmodule/include -Iinclude sysmodule/test/test_livepopups.cpp sysmodule/source/livepopups.cpp -DPOPUP_DRAW_STB_IMPL source/popup_draw.cpp source/overlay_data.cpp source/rules.cpp source/memrules.cpp source/fileutil.cpp source/save_formats.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_livepopups
+          g++ -std=gnu++17 -fno-exceptions -Isysmodule/include -Iinclude sysmodule/test/test_livepopups.cpp sysmodule/source/livepopups.cpp source/i18n.cpp -DPOPUP_DRAW_STB_IMPL source/popup_draw.cpp source/overlay_data.cpp source/rules.cpp source/memrules.cpp source/fileutil.cpp source/save_formats.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_livepopups
           /tmp/test_livepopups
           g++ -std=gnu++17 -fno-exceptions -Isysmodule/include sysmodule/test/test_guard.cpp sysmodule/source/guard.cpp -o /tmp/test_guard
           rm -rf /tmp/guardtest && mkdir /tmp/guardtest && (cd /tmp/guardtest && /tmp/test_guard)

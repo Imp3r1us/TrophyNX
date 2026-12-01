@@ -1,5 +1,7 @@
 #include "store.h"
 #include "cJSON.h"
+#include "i18n.h"
+#include "prefs.h"
 #include <cstdio>
 #include <sys/stat.h>
 #include <vector>
@@ -12,6 +14,8 @@ std::string dataDir() {
     if (stat(OLD_DIR, &st) == 0) return OLD_DIR;
     return NEW_DIR;
 }
+
+void langSync() { i18n::select(loadPrefs(dataDir()).language); }
 
 std::string userKeyOf(const AccountUid& uid) {
     char b[40];

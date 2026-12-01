@@ -1,9 +1,10 @@
 // Host test of the popup settings (include/popup_config.h): popup.json parsing (old files included), saving,
 // themes, accents and the texts of each popup kind. With an output folder and a font, also renders every
 // compact theme with every accent to <out>/popup_themes.png.
-//   g++ -std=gnu++17 -DPOPUP_DRAW_STB_IMPL -Iinclude host/test/test_popup_config.cpp source/popup_config.cpp source/popup_draw.cpp -x c source/cJSON.c -o /tmp/test_popup_config
+//   g++ -std=gnu++17 -DPOPUP_DRAW_STB_IMPL -Iinclude host/test/test_popup_config.cpp source/popup_config.cpp source/i18n.cpp source/fileutil.cpp source/popup_draw.cpp -x c source/cJSON.c -o /tmp/test_popup_config
 //   /tmp/test_popup_config [out_dir font.ttf]   (also renders popup_sizes.png)
 #include "popup_config.h"
+#include "i18n.h"
 #include <algorithm>
 #include <cstdio>
 #include <cstring>
@@ -29,6 +30,8 @@ static std::vector<uint8_t> readAll(const char* p) {
 }
 
 int main(int argc, char** argv) {
+    i18n::setBuiltinDir("romfs/lang");   // run from the repository root
+    i18n::load("en");
     // --- defaults: the classic card as before
     PopupSettings d;
     ok(d.style == "custom" && !d.compact && d.durationMs == 0 && d.liveCheck && !d.progress && d.classicDark && !d.classicIconLeft &&

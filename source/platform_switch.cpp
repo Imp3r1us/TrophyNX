@@ -2,6 +2,7 @@
 #include "title_id.h"
 #include "platform.h"
 #include "history.h"
+#include "i18n.h"
 #include <switch.h>
 #include <cstdlib>
 #include <cstring>
@@ -385,35 +386,36 @@ static int liveLowMemoryBoots() {
     return l ? atoi(l + 10) : 0;
 }
 
-std::string plat::liveModuleStatus() {
+std::string plat::liveModuleStatus(int* toneOut) {
     const u64 LIVE_ID = 0x420000000000AC01ULL;
-    char b[200];
+    int dummy = 0, &tone = toneOut ? *toneOut : dummy;
+    tone = -1;
+    char hex[16];
     u64 pid = 0;
     bool pmd = R_SUCCEEDED(pmdmntInitialize());
     if (pmd && R_SUCCEEDED(pmdmntGetProcessId(&pid, LIVE_ID)) && pid) {
         pmdmntExit();
         int low = liveLowMemoryBoots();
-        if (low > 0) snprintf(b, sizeof(b), "running (pid %llu), low-memory mode after a 2001-0132 crash (%d more boots)",
-                              (unsigned long long)pid, low);
-        else snprintf(b, sizeof(b), "running (pid %llu)", (unsigned long long)pid);
-        return b;
+        tone = 1;
+        std::string pidText = std::to_string((unsigned long long)pid);
+        if (low > 0) return i18n::fmt("live.low_memory", {{"pid", pidText}, {"n", std::to_string(low)}});
+        return i18n::fmt("live.running", {{"pid", pidText}});
     }
     if (pmd) pmdmntExit();
     FILE* f = fopen("sdmc:/atmosphere/contents/420000000000AC01/exefs.nsp", "rb");
-    if (!f) return "not installed (atmosphere/contents/420000000000AC01/exefs.nsp missing)";
+    if (!f) { tone = 0; return i18n::tr("live.not_installed"); }
     fclose(f);
     // No boot2.flag = the player turned the module off (Ultrahand or by renaming it): never start it from here.
-    if (!liveModuleEnabled()) return "turned off (no flags/boot2.flag): not started";
+    if (!liveModuleEnabled()) return i18n::tr("live.off");
     // Never restart a module that paused itself for the console's safety.
     if (FILE* p = fopen((plat::dataDir() + "/module_paused.txt").c_str(), "rb")) {
         fclose(p);
-        return "paused for safety: the console stopped twice with error 2001-0132 (out of system memory). "
-               "Delete switch/TrophyNX/module_paused.txt and restart the console to turn it back on.";
+        return i18n::tr("live.paused");
     }
     Result rc = pmshellInitialize();
     if (R_FAILED(rc)) {
-        snprintf(b, sizeof(b), "not running; pm:shell unavailable rc=0x%X", rc);
-        return b;
+        snprintf(hex, sizeof(hex), "%X", rc);
+        return i18n::fmt("live.no_pm", {{"rc", hex}});
     }
     NcmProgramLocation loc;
     memset(&loc, 0, sizeof(loc));
@@ -421,10 +423,9 @@ std::string plat::liveModuleStatus() {
     loc.storageID = NcmStorageId_None;
     rc = pmshellLaunchProgram(0, &loc, &pid);
     pmshellExit();
-    if (R_SUCCEEDED(rc)) snprintf(b, sizeof(b), "was not running -> started now (pid %llu)", (unsigned long long)pid);
-    else snprintf(b, sizeof(b), "not running and could not start: rc=0x%X (module %u, desc %u)", rc, R_MODULE(rc),
-                  R_DESCRIPTION(rc));
-    return b;
+    if (R_SUCCEEDED(rc)) { tone = 1; return i18n::fmt("live.started", {{"pid", std::to_string((unsigned long long)pid)}}); }
+    snprintf(hex, sizeof(hex), "%X", rc);
+    return i18n::fmt("live.start_fail", {{"rc", hex}, {"module", std::to_string(R_MODULE(rc))}, {"desc", std::to_string(R_DESCRIPTION(rc))}});
 }
 
 // ---------------------------------------------------------------- updates
@@ -506,21 +507,19 @@ std::string plat::sdRoot() { return "sdmc:/"; }
 bool plat::restartLiveModule(std::string& msg) {
     const u64 LIVE_ID = 0x420000000000AC01ULL;
     Result rc = pmshellInitialize();
-    if (R_FAILED(rc)) { char b[80]; snprintf(b, sizeof(b), "pm:shell unavailable (rc=0x%X)", rc); msg = b; return false; }
+    if (R_FAILED(rc)) { char b[16]; snprintf(b, sizeof(b), "%X", rc); msg = i18n::fmt("live.restart_no_pm", {{"rc", b}}); return false; }
     u64 oldPid = liveModulePid();
     pmshellTerminateProgram(LIVE_ID);   // fails harmlessly if it wasn't running
     // termination is asynchronous: launching again while the old process still exists fails
     for (int i = 0; i < 50 && liveModulePid() != 0; i++) svcSleepThread(100000000ULL);
     if (liveModulePid() != 0) {
         pmshellExit();
-        char b[120];
-        snprintf(b, sizeof(b), "the old live module (pid %llu) did not stop: reboot to use the new one", (unsigned long long)oldPid);
-        msg = b;
+        msg = i18n::fmt("live.restart_stuck", {{"pid", std::to_string((unsigned long long)oldPid)}});
         return false;
     }
     if (!liveModuleEnabled()) {   // turned off: the new file is installed, but it is not started
         pmshellExit();
-        msg = "live module updated, not started (turned off: no boot2.flag)";
+        msg = i18n::tr("live.restart_off");
         return true;
     }
     NcmProgramLocation loc;
@@ -530,10 +529,10 @@ bool plat::restartLiveModule(std::string& msg) {
     u64 pid = 0;
     rc = pmshellLaunchProgram(0, &loc, &pid);
     pmshellExit();
-    char b[80];
-    if (R_SUCCEEDED(rc)) { snprintf(b, sizeof(b), "live module restarted (pid %llu)", (unsigned long long)pid); msg = b; return true; }
-    snprintf(b, sizeof(b), "live module not restarted (rc=0x%X): reboot to use the new one", rc);
-    msg = b;
+    if (R_SUCCEEDED(rc)) { msg = i18n::fmt("live.restarted", {{"pid", std::to_string((unsigned long long)pid)}}); return true; }
+    char b[16];
+    snprintf(b, sizeof(b), "%X", rc);
+    msg = i18n::fmt("live.restart_fail", {{"rc", b}});
     return false;
 }
 

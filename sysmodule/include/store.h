@@ -9,6 +9,8 @@
 // sdmc:/switch/TrophyNX, or the folder of the app's old name (sdmc:/switch/SwitchAchievements) until the
 // app has moved it: checked on each call, so the module never creates the new folder before the move.
 std::string dataDir();
+// Switches the texts to the language chosen in the app (prefs.json), see i18n.h. Cheap: call it now and then.
+void langSync();
 
 // Hex key of a user, same format as the app's unlock files.
 std::string userKeyOf(const AccountUid& uid);
