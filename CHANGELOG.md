@@ -10,6 +10,17 @@ How to write a section (see `tools/release/changelog.py`):
   written for players: what changed for them, and what they need to do, if anything.
 - A release without a section for its version fails in CI.
 
+## 0.32.1 (2026-12-01)
+
+The achievements of a game can now be translated too, starting with Breath of the Wild in Spanish.
+
+### New
+- **Game achievements in your language.** The names and descriptions of a game's achievements follow the language chosen in Settings, in the app and in the popups while you play. Breath of the Wild is available in Spanish (thanks to the community translator); a game or an achievement without a translation keeps its English text.
+- **Anyone can translate a game.** One small file per game and language, no programming: see `docs/translating.md` ("Translating a game's achievements"). You can try it on the console by putting the file in `switch/TrophyNX/lang/games/<code>/`.
+
+### Live module
+- The live module (0.29.0) shows the translated achievement names and descriptions in its popups.
+
 ## 0.32.0 (2026-12-01)
 
 TrophyNX speaks French and Spanish: pick the language in Settings, and the popups in game follow.

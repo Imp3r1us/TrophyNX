@@ -5,6 +5,7 @@
 #include "save_formats.h"
 #include "store.h"
 #include "i18n.h"
+#include "game_i18n.h"
 #include "games_bin.h"
 #include "overlay_data.h"
 #include "heap.h"
@@ -233,6 +234,7 @@ CloseScanResult closeScan(uint64_t tid, const AccountUid& uid, void (*logf)(cons
     g.id = tid;
     g.name = def.name;
     applyGameDef(g, def);
+    localizeGame(g);
     u64 t0 = armGetSystemTick();
     {
         SysSaveSource src(uid);

@@ -21,6 +21,7 @@
 #include "dmntcht.h"
 #include "flagscan.h"
 #include "popup.h"
+#include "game_i18n.h"
 #include "popup_draw.h"
 #include "botw_json.h"
 #include "saveprobe.h"
@@ -37,7 +38,7 @@
 #include "i18n.h"
 #include "lang_json.h"
 
-#define MODULE_VERSION "0.28.0"
+#define MODULE_VERSION "0.29.0"
 static const u64 BOTW_ID = 0x01007EF00011E000ULL;
 
 extern "C" {
@@ -726,6 +727,7 @@ int main(int, char**) {
                              a->rule.mem.all.size() > 1 ? ", all conditions" : "");
                         PopupRequest pr;
                         pr.titleId = curTid; pr.achId = id; pr.title = a->name; pr.desc = a->desc; pr.game = memDef.name;
+                        localizeText(curTid, id, pr.title, pr.desc);
                         pr.points = a->points; pr.tier = popupTierFor(a->tier.empty() ? nullptr : a->tier.c_str(), a->points);
                         pr.hidden = a->hidden;
                         popupEnqueue(pr);
@@ -826,6 +828,7 @@ int main(int, char**) {
                 logf("UNLOCKED %s (%s) value %g >= %g", a.id.c_str(), a.name.c_str(), total, a.target);
                 PopupRequest pr;
                 pr.titleId = BOTW_ID; pr.achId = a.id; pr.title = a.name; pr.desc = a.desc;
+                localizeText(BOTW_ID, a.id, pr.title, pr.desc);
                 pr.game = gameName; pr.points = a.points; pr.tier = a.tier;
                 popupEnqueue(pr);
             }

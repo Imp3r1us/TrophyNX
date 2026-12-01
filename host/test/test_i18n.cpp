@@ -122,6 +122,24 @@ int main() {
     ok(i18n::load("en") && std::string(i18n::tr("a")) == "A", "bundle: English");
     ok(i18n::available().size() == 2, "bundle: available()");
 
+    // game achievement texts (romfs/lang/games/<code>/<TITLEID>.json)
+    const std::string botw = "01007EF00011E000";
+    i18n::setBuiltinDir("romfs/lang");
+    ok(i18n::load("es") && i18n::gameText(botw, "shrine_1", false) != nullptr, "gameText(): Spanish BotW name found");
+    ok(i18n::gameText(botw, "no_such_id", false) == nullptr, "gameText(): unknown id -> nullptr (English kept)");
+    ok(i18n::gameText("0000000000000000", "shrine_1", false) == nullptr, "gameText(): game without a file -> nullptr");
+    ok(i18n::load("fr") && i18n::gameText(botw, "shrine_1", false) == nullptr, "gameText(): language without a file -> nullptr");
+    ok(i18n::load("en") && i18n::gameText(botw, "shrine_1", false) == nullptr, "gameText(): English -> nullptr");
+    makeDirs(std::string(tmpdir) + "/games/es");
+    ok(writeFile(std::string(tmpdir) + "/games/es/" + botw + ".json", "{\"shrine_1\": {\"name\": \"Mi nombre\"}}"), "write a user game file");
+    i18n::setUserDir(tmpdir);
+    ok(i18n::load("es") && std::string(i18n::gameText(botw, "shrine_1", false)) == "Mi nombre", "gameText(): SD card file wins");
+    ok(i18n::gameText(botw, "shrine_1", true) != nullptr, "gameText(): a text the SD file lacks comes from the built-in file");
+    i18n::setUserDir("");
+    std::string gb = "{\"en\":{},\"es\":{\"g." + botw + ".shrine_1.name\":\"Packed\"}}";
+    i18n::setBuiltinBundle(gb.data(), gb.size());
+    ok(i18n::load("es") && std::string(i18n::gameText(botw, "shrine_1", false)) == "Packed", "gameText(): from the module's bundle");
+
     printf("%d failure(s)\n", fails);
     return fails ? 1 : 0;
 }
