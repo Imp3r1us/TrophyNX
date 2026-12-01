@@ -1,6 +1,7 @@
 // Popup settings (popup.json), see include/popup_config.h.
 #include "popup_config.h"
 #include "cJSON.h"
+#include "i18n.h"
 #include <algorithm>
 #include <cstdio>
 #include <cstring>
@@ -16,24 +17,24 @@ static const ThemeColors THEMES[] = {
 
 const std::vector<NamedColor>& popupToastThemes() {
     static const std::vector<NamedColor> v = {
-        {"dark", "Dark", 0x181A20}, {"light", "Light", 0xF5F6F8}, {"midnight", "Midnight", 0x0F1A2E},
-        {"oled", "OLED black", 0x000000}, {"warm", "Warm", 0x2A2118},
+        {"dark", "color.dark", 0x181A20}, {"light", "color.light", 0xF5F6F8}, {"midnight", "color.midnight", 0x0F1A2E},
+        {"oled", "color.oled", 0x000000}, {"warm", "color.warm", 0x2A2118},
     };
     return v;
 }
 
 const std::vector<NamedColor>& popupAccents() {
     static const std::vector<NamedColor> v = {
-        {"tier", "By tier", ACCENT_CYAN},     {"cyan", "Cyan", ACCENT_CYAN},     {"gold", "Gold", ACCENT_GOLD},
-        {"violet", "Violet", ACCENT_VIOLET},  {"green", "Green", 0x4ADE80},      {"pink", "Pink", 0xF472B6},
-        {"orange", "Orange", 0xFB923C},       {"red", "Red", 0xF87171},          {"white", "White", 0xF3F4F6},
+        {"tier", "color.tier", ACCENT_CYAN},     {"cyan", "color.cyan", ACCENT_CYAN},     {"gold", "color.gold", ACCENT_GOLD},
+        {"violet", "color.violet", ACCENT_VIOLET},  {"green", "color.green", 0x4ADE80},      {"pink", "color.pink", 0xF472B6},
+        {"orange", "color.orange", 0xFB923C},       {"red", "color.red", 0xF87171},          {"white", "color.white", 0xF3F4F6},
     };
     return v;
 }
 
 const std::vector<NamedSize>& popupToastSizes() {
     static const std::vector<NamedSize> v = {
-        {"small", "Small", 1.0f}, {"medium", "Medium", 1.25f}, {"large", "Large", 1.5f}, {"xl", "Extra large", 1.75f},
+        {"small", "size.small", 1.0f}, {"medium", "size.medium", 1.25f}, {"large", "size.large", 1.5f}, {"xl", "size.xl", 1.75f},
     };
     return v;
 }
@@ -44,10 +45,10 @@ const std::vector<int>& popupDurations() {
 }
 
 const char* popupStyleLabel(const std::string& s) {
-    if (s == "both") return "On screen + Ultrahand";
-    if (s == "ultrahand") return "Ultrahand only";
-    if (s == "off") return "Off";
-    return "On screen";
+    if (s == "both") return TR("set.style.both");
+    if (s == "ultrahand") return TR("set.style.ultrahand");
+    if (s == "off") return TR("common.off");
+    return TR("set.style.screen");
 }
 
 const char* popupCornerName(int c) {
@@ -56,8 +57,8 @@ const char* popupCornerName(int c) {
 }
 
 const char* popupCornerLabel(int c) {
-    static const char* N[] = {"Top left", "Top right", "Bottom left", "Bottom right", "Top center", "Bottom center"};
-    return N[std::min(std::max(c, 0), CORNER_COUNT - 1)];
+    static const char* N[] = {"set.pos.top_left", "set.pos.top_right", "set.pos.bottom_left", "set.pos.bottom_right", "set.pos.top_center", "set.pos.bottom_center"};
+    return TR(N[std::min(std::max(c, 0), CORNER_COUNT - 1)]);
 }
 
 static const ThemeColors& themeOf(const std::string& name) {
@@ -161,7 +162,7 @@ std::string popupSettingsJson(const PopupSettings& s) {
 
 const std::vector<NamedOption>& popupSounds() {
     static const std::vector<NamedOption> v = {
-        {"chime", "Chime"}, {"fanfare", "Fanfare"}, {"custom", "My sound (sounds/unlock.wav)"}, {"off", "Off"}};
+        {"chime", "sound.chime"}, {"fanfare", "sound.fanfare"}, {"custom", "sound.custom"}, {"off", "common.off"}};
     return v;
 }
 
@@ -192,10 +193,10 @@ ToastInfo popupToastTexts(const PopupText& r, const PopupSettings& s) {
     t.accent = popupAccent(s, r.tier, r.hidden);
     const uint32_t plain = popupAccent(s, TIER_BRONZE, false);   // progress / live check: the base accent
     switch (r.kind) {
-        case POPUP_PROGRESS: t.label = "PROGRESS"; t.line = r.line; t.accent = plain; break;
-        case POPUP_LIVE_CHECK: t.label = "LIVE SAVE"; t.title = "Working: " + r.game; t.line = r.line; t.accent = plain; break;
-        case POPUP_KNOWN: t.label = "ALREADY UNLOCKED"; t.line = r.line; break;
-        default: t.label = "ACHIEVEMENT UNLOCKED"; t.line = "+" + std::to_string(r.points) + " pts"; break;
+        case POPUP_PROGRESS: t.label = TR("pop.label.progress"); t.line = r.line; t.accent = plain; break;
+        case POPUP_LIVE_CHECK: t.label = TR("pop.label.live"); t.title = i18n::fmt("pop.working", {{"game", r.game}}); t.line = r.line; t.accent = plain; break;
+        case POPUP_KNOWN: t.label = TR("pop.label.known"); t.line = r.line; break;
+        default: t.label = TR("pop.label.unlock"); t.line = i18n::fmt("pop.pts", {{"points", std::to_string(r.points)}}); break;
     }
     return t;
 }
@@ -203,9 +204,9 @@ ToastInfo popupToastTexts(const PopupText& r, const PopupSettings& s) {
 void popupClassicTexts(const PopupText& r, std::string& title, std::string& desc) {
     title = r.title;
     desc = r.desc;
-    if (r.kind == POPUP_PROGRESS) desc = "Progress " + r.line + (r.desc.empty() ? "" : " - " + r.desc);
-    else if (r.kind == POPUP_LIVE_CHECK) { title = "Live save working - " + r.game; desc = r.line; }
-    else if (r.kind == POPUP_KNOWN) desc = "Already unlocked - " + r.line;
+    if (r.kind == POPUP_PROGRESS) desc = i18n::fmt(r.desc.empty() ? "pop.classic.progress" : "pop.classic.progress_desc", {{"line", r.line}, {"desc", r.desc}});
+    else if (r.kind == POPUP_LIVE_CHECK) { title = i18n::fmt("pop.classic.live", {{"game", r.game}}); desc = r.line; }
+    else if (r.kind == POPUP_KNOWN) desc = i18n::fmt("pop.classic.known", {{"line", r.line}});
 }
 
 uint32_t popupAccent(const PopupSettings& s, int tier, bool hidden) {

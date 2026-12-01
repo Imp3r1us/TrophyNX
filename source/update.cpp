@@ -3,6 +3,7 @@
 #include "lists.h"
 #include "version.h"
 #include "sha256.h"
+#include "i18n.h"
 #include <cstdio>
 #include <cstring>
 #include <map>
@@ -37,7 +38,7 @@ static bool loadConfig(UpdateConfig& c, std::string& err, std::string& path) {
     if (!root) {
         // a file that only holds the token is fine too
         c.token = trim((const char*)buf.data());
-        if (c.token.empty() || c.token.find_first_of("{}\" \n") != std::string::npos) { err = "update.json is not valid JSON"; return false; }
+        if (c.token.empty() || c.token.find_first_of("{}\" \n") != std::string::npos) { err = TR("upd.err.config_json"); return false; }
     } else {
         c.token = trim(jstr(root, "token"));
         c.repo = trim(jstr(root, "repo"));
@@ -62,12 +63,14 @@ static std::string contentsUrl(const UpdateConfig& c, const std::string& path) {
 }
 
 static std::string httpError(int status, const std::string& err, const UpdateConfig& c) {
-    if (status == 0) return "No connection to GitHub (is the Switch online?)\n" + err;
-    if (status == 401) return "GitHub refused the token in update.json (HTTP 401): it is wrong or expired.";
-    if (status == 403 || status == 429) return "GitHub refused the request (HTTP " + std::to_string(status) + "): too many checks in the last hour\n(60 per hour without a token), try again later.";
-    if (status == 404) return "Not found (HTTP 404): " + c.repo + " has no " + (c.channel == "builds" ? "\"" + c.branch + "\" branch with version.json" : std::string("release")) +
-                              " yet\n(it appears after the next CI build)" + (c.token.empty() ? "." : ", or the token can't read it.");
-    return "GitHub answered HTTP " + std::to_string(status) + (err.empty() ? "" : ": " + err);
+    if (status == 0) return i18n::fmt("upd.err.no_connection", {{"error", err}});
+    if (status == 401) return TR("upd.err.token");
+    if (status == 403 || status == 429) return i18n::fmt("upd.err.rate", {{"status", std::to_string(status)}});
+    if (status == 404)
+        return i18n::fmt(c.channel == "builds" ? "upd.err.not_found_branch" : "upd.err.not_found_release",
+                         {{"repo", c.repo}, {"branch", c.branch}, {"end", c.token.empty() ? std::string(".") : std::string(TR("upd.err.token_cant_read"))}});
+    return err.empty() ? i18n::fmt("upd.err.http", {{"status", std::to_string(status)}})
+                       : i18n::fmt("upd.err.http_detail", {{"status", std::to_string(status)}, {"error", err}});
 }
 
 // Installed location of a build file: the running .nro for the app, else the same path on the SD.
@@ -93,7 +96,7 @@ static bool fetchRelease(const UpdateConfig& cfg, UpdateInfo& info, std::vector<
     if (status != 200) return false;
     body.push_back(0);
     cJSON* root = cJSON_Parse((const char*)body.data());
-    if (!root) { err = "invalid answer from GitHub (release)"; status = -1; return false; }
+    if (!root) { err = TR("upd.err.bad_release"); status = -1; return false; }
     info.source = "release " + jstr(root, "tag_name");
     cJSON* list = cJSON_GetObjectItemCaseSensitive(root, "assets");
     cJSON* a;
@@ -103,7 +106,7 @@ static bool fetchRelease(const UpdateConfig& cfg, UpdateInfo& info, std::vector<
     }
     cJSON_Delete(root);
     auto it = assets.find("version.json");
-    if (it == assets.end()) { err = "the latest release has no version.json"; status = -1; return false; }
+    if (it == assets.end()) { err = TR("upd.err.no_manifest"); status = -1; return false; }
     status = plat::httpGet(it->second, headers(cfg, "application/octet-stream"), manifest, nullptr, nullptr, err);
     return status == 200;
 }
@@ -129,7 +132,7 @@ UpdateInfo checkForUpdate() {
     }
     body.push_back(0);
     cJSON* root = cJSON_Parse((const char*)body.data());
-    if (!root) { info.error = "version.json (" + info.source + ") is not valid JSON"; return info; }
+    if (!root) { info.error = i18n::fmt("upd.err.bad_manifest", {{"source", info.source}}); return info; }
     info.commit = jstr(root, "commit");
     info.date = jstr(root, "date");
     info.message = jstr(root, "message");
@@ -165,8 +168,8 @@ UpdateInfo checkForUpdate() {
         info.files.push_back(u);
     }
     cJSON_Delete(root);
-    if (!missing.empty()) { info.error = "The " + info.source + " is incomplete (no asset for " + missing + ")."; return info; }
-    if (info.files.empty()) { info.error = "version.json lists no files"; return info; }
+    if (!missing.empty()) { info.error = i18n::fmt("upd.err.incomplete", {{"source", info.source}, {"missing", missing}}); return info; }
+    if (info.files.empty()) { info.error = TR("upd.err.no_files"); return info; }
     bool any = false;
     for (const UpdateFile& u : info.files) any |= u.changed;
     info.state = any ? UpdateInfo::Available : UpdateInfo::UpToDate;
@@ -191,7 +194,7 @@ static void dlProgress(int done, int, void* c) {
 bool applyUpdate(const UpdateInfo& info, plat::ProgressFn progress, void* ctx, std::string& summary) {
     UpdateConfig cfg;
     std::string err, cfgPath;
-    if (!loadConfig(cfg, err, cfgPath)) { summary = "update.json: " + err; return false; }
+    if (!loadConfig(cfg, err, cfgPath)) { summary = i18n::fmt("upd.config_error", {{"error", err}}); return false; }
     DlProgress dp = {progress, ctx, 0, (info.downloadBytes >> 10) + 1};
     std::vector<const UpdateFile*> todo;
     for (const UpdateFile& u : info.files) if (u.changed) todo.push_back(&u);
@@ -206,12 +209,12 @@ bool applyUpdate(const UpdateInfo& info, plat::ProgressFn progress, void* ctx, s
             makeDirs(dirOf(u->local));
             std::string data((const char*)body.data(), body.size());
             ok = writeFile(u->local + ".new", data);
-            if (!ok) err = "Could not write " + u->local + ".new\n(SD card full or read-only?)";
-        } else if (st == 200) err = "The download of " + u->path + " was corrupted\n(size or SHA-256 differs from version.json): try again.";
+            if (!ok) err = i18n::fmt("upd.err.write", {{"path", u->local + ".new"}});
+        } else if (st == 200) err = i18n::fmt("upd.err.corrupt", {{"path", u->path}});
         else err = httpError(st, err, cfg);
         if (!ok) {
             for (const UpdateFile* v : todo) remove((v->local + ".new").c_str());
-            summary = "Nothing was changed.\n" + err;
+            summary = i18n::fmt("upd.nothing_changed", {{"error", err}});
             return false;
         }
         dp.doneKb += u->size >> 10;
@@ -249,11 +252,10 @@ bool applyUpdate(const UpdateInfo& info, plat::ProgressFn progress, void* ctx, s
     }
     writeFile(plat::dataDir() + "/update_log.txt", "Update from " + info.source + " (app " + info.appVersion + ", module " + info.moduleVersion + ")\n" + log);
     if (!failed.empty()) {
-        summary = "Could not replace " + failed + "\n(a new version left as .new is installed by the live module at the next reboot)." +
-                  (modMsg.empty() ? "" : "\n" + modMsg);
+        summary = i18n::fmt("upd.err.replace", {{"files", failed}}) + (modMsg.empty() ? "" : "\n" + modMsg);
         return false;
     }
-    summary = std::to_string(todo.size()) + (todo.size() == 1 ? " file" : " files") + " updated";
+    summary = i18n::plural("upd.done", (long long)todo.size());
     if (!modMsg.empty()) summary += "; " + modMsg;
     summary += ".";
     return true;
@@ -263,7 +265,7 @@ bool applyUpdate(const UpdateInfo& info, plat::ProgressFn progress, void* ctx, s
 ListsResult updateAchievementLists() {
     UpdateConfig cfg;
     std::string err, path;
-    if (!loadConfig(cfg, err, path)) { ListsResult r; r.message = "Achievement lists: " + err; return r; }
+    if (!loadConfig(cfg, err, path)) { ListsResult r; r.message = i18n::fmt("lists.config_error", {{"error", err}}); return r; }
     ListsFetch fetch = [&cfg](const std::string& file, std::vector<uint8_t>& out, std::string& e) {
         out.clear();
         return plat::httpGet(contentsUrl(cfg, file), headers(cfg), out, nullptr, nullptr, e);

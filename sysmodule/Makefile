@@ -162,7 +162,7 @@ endif
 all: data/games.bin $(BUILD)
 
 # botw.json, icon.jpg and games.bin (run ./make_data.sh once before the first build: see its header)
-data/games.bin: ../romfs/games/*.json ../icon.jpg make_data.sh pack_games.py
+data/games.bin: ../romfs/games/*.json ../romfs/lang/*.json ../icon.jpg make_data.sh pack_games.py pack_lang.py
 	@sh make_data.sh
 
 $(BUILD):

@@ -9,6 +9,7 @@
 // otherwise the game's own icon, otherwise the app's trophy icon.
 #include "popup.h"
 #include "store.h"
+#include "i18n.h"
 #include "popup_draw.h"
 #include "popup_config.h"
 #include "heap.h"
@@ -111,10 +112,10 @@ static void ultrahandToast(const PopupRequest& r) {
     mkdir(NOTIFY_DIR, 0777);
     char path[160];
     snprintf(path, sizeof(path), "%s/TrophyNX-%llu.notify", NOTIFY_DIR, (unsigned long long)armGetSystemTick());
-    std::string title = r.kind == POPUP_PROGRESS ? "Achievement progress" : r.kind == POPUP_LIVE_CHECK ? "TrophyNX live save"
-                        : r.kind == POPUP_KNOWN ? "Already unlocked" : "Achievement unlocked!";
-    std::string text = r.kind == POPUP_UNLOCK ? r.title + "  (+" + std::to_string(r.points) + " pts)  " + r.game
-                                              : r.title + "  " + r.line;
+    std::string title = jsonEscape(r.kind == POPUP_PROGRESS ? TR("mod.uh.progress") : r.kind == POPUP_LIVE_CHECK ? TR("mod.uh.live")
+                        : r.kind == POPUP_KNOWN ? TR("mod.uh.known") : TR("mod.uh.unlock"));
+    std::string text = r.kind == POPUP_UNLOCK ? i18n::fmt("mod.uh.unlock_text", {{"title", r.title}, {"points", std::to_string(r.points)}, {"game", r.game}})
+                                              : i18n::fmt("mod.uh.line_text", {{"title", r.title}, {"line", r.line}});
     std::string body = "{\"title\":\"" + title + "\",\"text\":\"" + jsonEscape(text) + "\",\"duration\":6000,\"priority\":30}";
     FILE* f = fopen(path, "wb");
     if (!f) { PLOG("popup: cannot write %s", path); return; }

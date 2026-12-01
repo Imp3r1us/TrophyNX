@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 
 Prefs loadPrefs(const std::string& dataDir) {
     Prefs p;
@@ -14,6 +15,8 @@ Prefs loadPrefs(const std::string& dataDir) {
     if (!root) return p;
     cJSON* h = cJSON_GetObjectItem(root, "hide_generic");
     if (cJSON_IsBool(h)) p.hideGeneric = cJSON_IsTrue(h);
+    cJSON* lg = cJSON_GetObjectItem(root, "language");
+    if (cJSON_IsString(lg) && lg->valuestring && strcmp(lg->valuestring, "auto") != 0) p.language = lg->valuestring;
     cJSON* e;
     cJSON_ArrayForEach(e, cJSON_GetObjectItem(root, "off_games")) {
         if (!cJSON_IsString(e)) continue;
@@ -27,6 +30,7 @@ Prefs loadPrefs(const std::string& dataDir) {
 bool savePrefs(const std::string& dataDir, const Prefs& p) {
     cJSON* root = cJSON_CreateObject();
     cJSON_AddBoolToObject(root, "hide_generic", p.hideGeneric);
+    cJSON_AddStringToObject(root, "language", p.language.c_str());
     cJSON* g = cJSON_AddArrayToObject(root, "off_games");
     for (uint64_t id : p.offGames) {
         char b[24];

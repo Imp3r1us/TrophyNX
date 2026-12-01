@@ -2,6 +2,7 @@
 #ifndef __SWITCH__
 #include "gamefile.h"
 #include "platform.h"
+#include "i18n.h"
 #include "history.h"
 #include <cstdio>
 #include <cstdlib>
@@ -122,7 +123,10 @@ void plat::listSaveFiles(std::vector<std::pair<std::string, uint64_t>>& out) {
 void plat::closeSave() { g_mounted = 0; }
 std::string plat::lastError() { return "no save folder (host)"; }
 void plat::trace(const std::string& step) { fprintf(stderr, "[trace] %s\n", step.c_str()); }
-std::string plat::liveModuleStatus() { return "not available on PC"; }
+std::string plat::liveModuleStatus(int* tone) {
+    if (tone) *tone = 0;
+    return i18n::tr("live.host");
+}
 // Updates on PC: https://api.github.com/repos/<repo>/contents/<path>?ref=<branch> is read from
 // $ACH_UPDATE_DIR/<path> (a copy of the "builds" branch). A token "bad" in update.json -> 401.
 int plat::httpGet(const std::string& url, const std::vector<std::string>& headers, std::vector<uint8_t>& out,
@@ -157,7 +161,7 @@ bool openGameFile(uint64_t, const std::string&, GameFile&, std::string& why) {
     why = "not on a Switch";
     return false;
 }
-bool plat::restartLiveModule(std::string& msg) { msg = "live module restarted (PC: nothing to do)"; return true; }
+bool plat::restartLiveModule(std::string& msg) { msg = i18n::tr("live.restart_host"); return true; }
 void plat::relaunchSelf() {}
 
 std::string plat::dataDir() { return g_root + "/sd/switch/TrophyNX"; }

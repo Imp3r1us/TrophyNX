@@ -207,7 +207,7 @@ The module draws the popup itself, on its own small display layer above the game
 overlays do; it also shows in screenshots and recordings). If that layer can't be created, it falls back
 to an **Ultrahand Overlay 2.1+** toast (notifications enabled); without Ultrahand it unlocks silently.
 
-**Popup settings in the app:** press the **right stick** (the *RS* chip in the header). Up / Down picks a
+**Settings in the app:** press the **right stick** (the *RS* chip in the header). Up / Down picks a
 setting, Left / Right or A changes it, Y switches the preview (Unlock, Progress, Live save check, Already
 unlocked), X restores the defaults, B saves, - leaves without saving. The preview is drawn by the live module's
 own renderer, with the selected game's icon and achievements: a small TV shows where the popup appears, and a
@@ -313,7 +313,7 @@ they are mounted with the system's read-only save API.
 | X | Debug view for the selected game (what was read, values, errors) |
 | − | Re-lock: the selected achievement (on a game page), the whole game (in the library) or everything (Overview in the library), with confirmation |
 | Press the left stick (LS) | Switch between the new look and the classic look (remembered in `theme.txt`) |
-| Press the right stick (RS) | **Popup settings**: card, colours, position, what is shown, with a live preview |
+| Press the right stick (RS) | **Settings**: popup card, colours, position, what is shown (with a live preview), sound, **language**, play-time achievements, TrophyNX off per game |
 | + | Exit |
 
 In the classic look, Up / Down move, A or Right opens the achievement list, B or Left goes back and L / R page up / down.
@@ -328,6 +328,8 @@ sdmc:/switch/TrophyNX/
   games/<TITLEID>.json          optional: your own achievement sets (override the built-in ones)
   universal.json                optional: replace the play-time achievements
   theme.txt                     the look you picked with a stick press ("new" or "classic")
+  prefs.json                    the Settings page: language ("" = automatic, "en", "fr", "es"), play-time sets hidden, games switched off
+  lang/<code>.json              optional: a language file that wins over the built-in one, or adds a language (docs/translating.md)
   definition_errors.txt         written only if one of your JSON files has a problem
   log.txt                       full report of the last scan (same content as the X debug view)
   overlay/<TITLEID>.json        the game's achievements for the Tesla overlay (written by the app at each scan)

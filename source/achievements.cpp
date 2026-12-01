@@ -1,5 +1,7 @@
 #include "achievements.h"
 #include "prefs.h"
+#include "i18n.h"
+#include "universal_i18n.h"
 #include "lists.h"
 #include "rules.h"
 #include "history.h"
@@ -331,19 +333,21 @@ void buildLibrary(Library& lib, plat::ProgressFn progress, void* ctx, bool reuse
     std::vector<Achievement> perGame, global;
     loadUniversal(plat::romfsDir() + "/universal.json", perGame, global, lib.loadErrors);
     loadUniversal(plat::dataDir() + "/universal.json", perGame, global, lib.loadErrors);
+    localizeUniversal(perGame);
+    localizeUniversal(global);
     const Prefs prefs = loadPrefs(plat::dataDir());
     if (prefs.hideGeneric) perGame.clear();   // only each game's own achievements
 
     plat::trace("library: live module status");
-    lib.liveStatus = plat::liveModuleStatus();
+    lib.liveStatus = plat::liveModuleStatus(&lib.liveTone);
     plat::trace("library: live module: " + lib.liveStatus);   // check/start early so it has time to boot before we read its log
     Game overview;
-    overview.name = "Overview";
+    overview.name = TR("overview");
     overview.achs = global;
     lib.games.push_back(overview);
 
     if (!haveListing) {
-        lib.phase = "Loading games";
+        lib.phase = TR("loading.games");
         plat::listGames(infos, progress, ctx);
     }
     for (GameInfo& gi : infos) {
@@ -361,7 +365,7 @@ void buildLibrary(Library& lib, plat::ProgressFn progress, void* ctx, bool reuse
         lib.games.push_back(std::move(g));
     }
     plat::trace("library: reading saves");
-    lib.phase = "Checking saves";
+    lib.phase = TR("loading.saves");
     evaluateAll(lib, progress, ctx);
     plat::trace("library: done");
 }

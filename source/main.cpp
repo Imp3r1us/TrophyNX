@@ -1,6 +1,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <cstring>
 #include <ctime>
 #include "achievements.h"
 #include "platform.h"
@@ -13,6 +14,7 @@
 #include "lists.h"
 #include "captures.h"
 #include "prefs.h"
+#include "i18n.h"
 #include "share_server.h"
 
 // ---------------------------------------------------------------- theme
@@ -21,7 +23,7 @@ static const uint32_t C_TEXT = 0xFFEDEFF4, C_SUB = 0xFF9BA1AF, C_DIM = 0xFF5B617
 static const uint32_t C_GOLD = 0xFFF2C14E, C_GREEN = 0xFF4CD08A, C_RED = 0xFFE5676B, C_TRACK = 0xFF2C303B;
 
 static const uint32_t TIER_COLORS[4] = {0xFFCD8B4E, 0xFFC3CAD4, 0xFFF2C14E, 0xFF8FE3F5};
-static const char* TIER_NAMES[4] = {"Bronze", "Silver", "Gold", "Platinum"};
+static const char* TIER_KEYS[4] = {"tier.bronze", "tier.silver", "tier.gold", "tier.platinum"};
 
 // 0 bronze .. 3 platinum: the definition's "tier" if it has one, else from the points (same as the popup medal)
 static int tierOf(const Achievement& a) {
@@ -43,7 +45,7 @@ static uint32_t mixColor(uint32_t a, uint32_t b, float t) {   // t = 0 -> a, 1 -
 
 enum { SCR_LIBRARY = 0, SCR_GAME = 1 };
 enum { SORT_FEATURED, SORT_RECENT, SORT_PROGRESS, SORT_PLAYTIME, SORT_NAME, SORT_COUNT };
-static const char* SORT_NAMES[SORT_COUNT] = {"Featured", "Recent", "Progress", "Playtime", "A-Z"};
+static const char* SORT_KEYS[SORT_COUNT] = {"sort.featured", "sort.recent", "sort.progress", "sort.playtime", "sort.name"};
 enum { FILT_ALL, FILT_UNLOCKED, FILT_LOCKED, FILT_COUNT };
 
 struct UI {
@@ -73,7 +75,7 @@ struct UI {
     std::string toast;        // short message shown at the bottom after an action
     int debugScroll = 0;
     int lastProgress = -1;
-    const char* loadingLabel = "Reading your games";
+    const char* loadingKey = "loading.reading";   // i18n key of the text under the logo while loading
     int upd = 0;              // update panel: 0 none, 1 check result, 2 install result
     UpdateInfo updInfo;
     std::string listsMsg;   // result of the achievement lists update (lists.h)
@@ -91,6 +93,8 @@ struct UI {
     PopupSettings ps;
     bool psChanged = false;
     Prefs prefs;              // prefs.json, edited in the same panel
+    std::vector<i18n::LangInfo> langs;   // languages with a file (Settings: Language row)
+    std::string langBefore;   // prefs.language when Settings was opened (restored by Cancel)
     bool prefsChanged = false;
     std::string psWarn, psKey;   // psKey: what the cached preview images show
     Image psBig, psMini;
@@ -118,14 +122,17 @@ static std::string fmtNum(double v) {
     return b;
 }
 
+static const char* MONTH_KEYS[12] = {"date.month.1", "date.month.2", "date.month.3", "date.month.4", "date.month.5", "date.month.6",
+                                     "date.month.7", "date.month.8", "date.month.9", "date.month.10", "date.month.11", "date.month.12"};
+
 static std::string fmtDate(uint64_t t) {
     if (!t) return "";
     time_t tt = (time_t)t;
     struct tm* tmv = gmtime(&tt);
     if (!tmv) return "";
-    char b[32];
-    strftime(b, sizeof(b), "%d %b %Y", tmv);
-    return b;
+    char d[8];
+    snprintf(d, sizeof(d), "%02d", tmv->tm_mday);
+    return i18n::fmt("date.format", {{"day", d}, {"month", TR(MONTH_KEYS[tmv->tm_mon % 12])}, {"year", std::to_string(1900 + tmv->tm_year)}});
 }
 
 // ---------------------------------------------------------------- drawing helpers
@@ -190,9 +197,9 @@ static void progressRing(Canvas& c, float cx, float cy, float r, float thick, do
 
 static std::string fmtHours(uint64_t ns) {
     double h = ns / 3.6e12;
-    if (h < 1) return std::to_string((int)(ns / 6e10)) + " min";
-    if (h < 10) return fmtNum(floor(h * 10) / 10) + " h";
-    return fmtInt((long long)h) + " h";
+    if (h < 1) return i18n::fmt("fmt.minutes", {{"n", std::to_string((int)(ns / 6e10))}});
+    if (h < 10) return i18n::fmt("fmt.hours", {{"n", fmtNum(floor(h * 10) / 10)}});
+    return i18n::fmt("fmt.hours", {{"n", fmtInt((long long)h)}});
 }
 
 static const int ICON = 68;   // game icon size in the library grid
@@ -338,8 +345,8 @@ static int chip(UI& ui, int x, int y, const char* btn, const char* label) {
 }
 
 static void themeChip(UI& ui, int x, int y) {
-    int w = chip(ui, x, y, "LS", ui.classic ? "New look" : "Classic look");
-    chip(ui, x + w + 10, y, "RS", "Popup settings");
+    int w = chip(ui, x, y, "LS", ui.classic ? TR("look.new") : TR("look.classic"));
+    chip(ui, x + w + 10, y, "RS", TR("chip.settings"));
 }
 
 // ---------------------------------------------------------------- screens
@@ -383,6 +390,27 @@ static void drawTabs(UI& ui, int x, int y, const std::vector<std::string>& tabs,
     shoulder("R");
 }
 
+// Status line under the game name (also in the classic look).
+static std::string overviewStatus(const Library& lib, uint32_t& scol) {
+    if (!lib.loadErrors.empty()) { scol = C_RED; return TR("status.errors"); }
+    scol = lib.liveTone > 0 ? C_GREEN : lib.liveTone < 0 ? C_RED : C_SUB;
+    return i18n::fmt("status.live", {{"status", lib.liveStatus}});
+}
+
+static std::string gameStatus(const Game& g, uint32_t& scol) {
+    if (g.hasDefinition && g.reader.empty()) return TR("status.themed");
+    if (g.hasDefinition) {
+        switch (g.saveStatus) {
+            case SaveStatus::Ok: scol = C_GREEN; return TR("status.save_ok");
+            case SaveStatus::NoSave: scol = C_GOLD; return TR("status.no_save");
+            case SaveStatus::Unreadable: scol = C_RED; return TR("status.unreadable");
+            case SaveStatus::NeedsKey: scol = C_GOLD; return TR("status.needs_key");
+            default: return "";
+        }
+    }
+    return TR("status.playtime_only");
+}
+
 static const int GRID_X = 24, GRID_Y = 256, COLS = 3, CARD_W = 402, CARD_H = 92, GAP_X = 13, GAP_Y = 10, GRID_ROWS = 4;
 
 static void drawProfile(UI& ui) {
@@ -393,9 +421,9 @@ static void drawProfile(UI& ui) {
 
     // points and overall completion
     int pw = ui.font.draw(c, x + 24, y + 10, 40, fmtInt(lib.totalPoints), C_GOLD);
-    ui.font.draw(c, x + 24 + pw + 8, y + 30, 18, "points", C_SUB);
+    ui.font.draw(c, x + 24 + pw + 8, y + 30, 18, TR("profile.points"), C_SUB);
     double frac = lib.totalCount ? (double)lib.totalUnlocked / lib.totalCount : 0;
-    ui.font.draw(c, x + 24, y + 62, 16, fmtInt(lib.totalUnlocked) + " / " + fmtInt(lib.totalCount) + " achievements", C_SUB);
+    ui.font.draw(c, x + 24, y + 62, 16, i18n::fmt("profile.achievements", {{"unlocked", fmtInt(lib.totalUnlocked)}, {"total", fmtInt(lib.totalCount)}}), C_SUB);
     std::string pct = std::to_string((int)floor(frac * 100)) + "%";
     ui.font.draw(c, x + 354 - ui.font.measure(16, pct), y + 62, 16, pct, C_TEXT);
     progressBar(c, x + 24, y + 88, 330, 6, frac, C_GOLD);
@@ -410,13 +438,13 @@ static void drawProfile(UI& ui) {
         c.fillCircle(mx, my, 18, C_PANEL);
         drawTrophy(c, mx, my + 2, 22, TIER_COLORS[k]);
         ui.font.draw(c, (int)mx + 30, y + 28, 24, fmtInt(t.got[k]), C_TEXT);
-        ui.font.draw(c, (int)mx + 30, y + 60, 14, TIER_NAMES[k], C_SUB);
+        ui.font.draw(c, (int)mx + 30, y + 60, 14, TR(TIER_KEYS[k]), C_SUB);
     }
 
     // latest unlocks
     int lx = x + 846;
     c.fillRect(lx - 20, y + 20, 1, h - 40, C_LINE);
-    ui.font.draw(c, lx, y + 12, 14, "LATEST UNLOCKS", C_DIM);
+    ui.font.draw(c, lx, y + 12, 14, TR("profile.latest"), C_DIM);
     std::vector<std::pair<uint64_t, std::pair<int, int>>> rec;
     for (int gi = 0; gi < (int)lib.games.size(); gi++)
         for (int ai = 0; ai < (int)lib.games[gi].achs.size(); ai++) {
@@ -425,7 +453,7 @@ static void drawProfile(UI& ui) {
         }
     size_t shown = std::min<size_t>(2, rec.size());
     std::partial_sort(rec.begin(), rec.begin() + shown, rec.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
-    if (!shown) ui.font.draw(c, lx, y + 46, 17, "Nothing yet - keep playing!", C_SUB);
+    if (!shown) ui.font.draw(c, lx, y + 46, 17, TR("profile.nothing"), C_SUB);
     for (size_t i = 0; i < shown; i++) {
         const Game& g = lib.games[rec[i].second.first];
         const Achievement& a = g.achs[rec[i].second.second];
@@ -443,7 +471,9 @@ static void drawLibrary(UI& ui) {
     Canvas& c = ui.cv;
     Library& lib = ui.lib;
     drawProfile(ui);
-    drawTabs(ui, GRID_X, 208, std::vector<std::string>(SORT_NAMES, SORT_NAMES + SORT_COUNT), ui.sortMode);
+    std::vector<std::string> sortTabs;
+    for (int i = 0; i < SORT_COUNT; i++) sortTabs.push_back(TR(SORT_KEYS[i]));
+    drawTabs(ui, GRID_X, 208, sortTabs, ui.sortMode);
     int played = 0, completed = 0;
     uint64_t ns = 0;
     for (size_t i = 1; i < lib.games.size(); i++) {
@@ -451,8 +481,8 @@ static void drawLibrary(UI& ui) {
         if (isComplete(lib.games[i])) completed++;
         ns += lib.games[i].stats.playtimeNs;
     }
-    std::string st = std::to_string(lib.games.size() - 1) + " games  \xC2\xB7  " + std::to_string(played) + " played  \xC2\xB7  " +
-                     fmtHours(ns) + "  \xC2\xB7  " + std::to_string(completed) + " completed";
+    std::string st = i18n::fmt("lib.stats", {{"games", std::to_string(lib.games.size() - 1)}, {"played", std::to_string(played)},
+                                             {"time", fmtHours(ns)}, {"completed", std::to_string(completed)}});
     ui.font.draw(c, 1256 - ui.font.measure(16, st), 216, 16, st, C_SUB);
 
     int n = (int)ui.order.size();
@@ -485,9 +515,9 @@ static void drawLibrary(UI& ui) {
             drawTrophy(c, bx, by + 1, 13, C_GOLD);
         }
         std::string sub;
-        if (gi == 0) sub = "Your whole library";
-        else if (!g.stats.valid || g.stats.launches == 0) sub = "Not played yet";
-        else sub = fmtHours(g.stats.playtimeNs) + " played" + (g.stats.lastPlayed ? "  \xC2\xB7  " + fmtDate(g.stats.lastPlayed) : "");
+        if (gi == 0) sub = TR("lib.overview_sub");
+        else if (!g.stats.valid || g.stats.launches == 0) sub = TR("game.not_played");
+        else sub = i18n::fmt("game.played_time", {{"time", fmtHours(g.stats.playtimeNs)}}) + (g.stats.lastPlayed ? "  \xC2\xB7  " + fmtDate(g.stats.lastPlayed) : "");
         ui.font.draw(c, tx, y + 38, 15, sub, C_SUB, tw);
         double frac = g.achs.empty() ? 0 : (double)g.unlocked / g.achs.size();
         std::string cnt = std::to_string(g.unlocked) + " / " + std::to_string(g.achs.size());
@@ -532,33 +562,21 @@ static void drawGamePage(UI& ui) {
             if (isComplete(lib.games[i])) completed++;
             ns += lib.games[i].stats.playtimeNs;
         }
-        meta = std::to_string(played) + " games played" + dot + fmtHours(ns) + dot + std::to_string(completed) + " completed";
+        meta = i18n::fmt("game.overview_meta", {{"played", std::to_string(played)}, {"time", fmtHours(ns)}, {"completed", std::to_string(completed)}});
     } else if (!g.stats.valid || g.stats.launches == 0) {
-        meta = "Not played yet";
+        meta = TR("game.not_played");
     } else {
-        meta = fmtHours(g.stats.playtimeNs) + " played" + dot + std::to_string(g.stats.launches) + (g.stats.launches == 1 ? " launch" : " launches");
-        if (g.stats.lastPlayed) meta += dot + "last played " + fmtDate(g.stats.lastPlayed);
+        meta = i18n::fmt("game.played_time", {{"time", fmtHours(g.stats.playtimeNs)}}) + dot + i18n::plural("game.launches", g.stats.launches);
+        if (g.stats.lastPlayed) meta += dot + i18n::fmt("game.last_played", {{"date", fmtDate(g.stats.lastPlayed)}});
     }
     ui.font.draw(c, tx, y + 56, 17, meta, C_SUB, textW);
 
     std::string status;
     uint32_t scol = C_SUB;
     if (ui.sel == 0) {
-        if (!lib.loadErrors.empty()) { status = "Some definition files have errors (press X)"; scol = C_RED; }
-        else if (lib.liveStatus.find("running") == 0 || lib.liveStatus.find("started now") != std::string::npos) { status = "Live module: " + lib.liveStatus; scol = C_GREEN; }
-        else { status = "Live module: " + lib.liveStatus; scol = lib.liveStatus.find("not installed") == 0 ? C_SUB : C_RED; }
-    } else if (g.hasDefinition && g.reader.empty()) {
-        status = "Themed play-time set (save format not supported yet)";
-    } else if (g.hasDefinition) {
-        switch (g.saveStatus) {
-            case SaveStatus::Ok: status = "Save data read"; scol = C_GREEN; break;
-            case SaveStatus::NoSave: status = "No save data for this user yet (if the game is suspended, close it and press Y)"; scol = C_GOLD; break;
-            case SaveStatus::Unreadable: status = "Save found but not readable (unsupported version?)"; scol = C_RED; break;
-            case SaveStatus::NeedsKey: status = "Encrypted save: needs its password once (X for how, or imp3r1us.github.io/TrophyNX/#key)"; scol = C_GOLD; break;
-            default: break;
-        }
+        status = overviewStatus(lib, scol);
     } else {
-        status = "Play-time achievements only (no game-specific set yet)";
+        status = gameStatus(g, scol);
     }
     ui.font.draw(c, tx, y + 84, 16, status, scol, textW);
 
@@ -574,7 +592,7 @@ static void drawGamePage(UI& ui) {
         std::string s = std::to_string(t.got[k]) + "/" + std::to_string(t.all[k]);
         px += 32 + ui.font.draw(c, px + 32, y + 125, 17, s, t.got[k] == t.all[k] ? TIER_COLORS[k] : C_TEXT) + 22;
     }
-    ui.font.draw(c, px + 6, y + 126, 16, fmtInt(g.points) + " / " + fmtInt(g.maxPoints) + " pts", C_GOLD);
+    ui.font.draw(c, px + 6, y + 126, 16, i18n::fmt("game.points", {{"points", fmtInt(g.points)}, {"max", fmtInt(g.maxPoints)}}), C_GOLD);
 
     float rcx = x + w - 96, rcy = y + h / 2.f;
     uint32_t rc = complete ? C_GREEN : C_GOLD;
@@ -586,14 +604,15 @@ static void drawGamePage(UI& ui) {
 
     // filter tabs
     int nu = g.unlocked, na = (int)g.achs.size();
-    std::vector<std::string> tabs = {"All  " + std::to_string(na), "Unlocked  " + std::to_string(nu), "Locked  " + std::to_string(na - nu)};
+    std::vector<std::string> tabs = {i18n::fmt("filter.all", {{"n", std::to_string(na)}}), i18n::fmt("filter.unlocked", {{"n", std::to_string(nu)}}),
+                                     i18n::fmt("filter.locked", {{"n", std::to_string(na - nu)}})};
     drawTabs(ui, ACH_X, 272, tabs, ui.achFilter);
-    if (ui.achFilter == FILT_UNLOCKED && nu) ui.font.draw(c, 1256 - ui.font.measure(15, "most recent first"), 281, 15, "most recent first", C_DIM);
+    if (ui.achFilter == FILT_UNLOCKED && nu) ui.font.draw(c, 1256 - ui.font.measure(15, TR("game.recent_first")), 281, 15, TR("game.recent_first"), C_DIM);
 
     // achievement list
     c.fillRound(ACH_X, ACH_Y - 6, ACH_W, ACH_H * ACH_ROWS + 12, 14, C_PANEL);
     if (ui.achView.empty()) {
-        const char* e = na == 0 ? "No achievements here." : ui.achFilter == FILT_UNLOCKED ? "Nothing unlocked yet - keep playing!" : "Everything is unlocked. Well done!";
+        const char* e = na == 0 ? TR("empty.none") : ui.achFilter == FILT_UNLOCKED ? TR("empty.unlocked") : TR("empty.all");
         ui.font.draw(c, 640 - ui.font.measure(19, e) / 2, ACH_Y + ACH_H * ACH_ROWS / 2 - 12, 19, e, C_SUB);
         return;
     }
@@ -642,16 +661,16 @@ static void drawGamePage(UI& ui) {
             ui.font.draw(c, rx2 - ui.font.measure(15, p), ry + 12, 15, p, C_TEXT);
             progressBar(c, rx2 - 170, ry + 40, 170, 6, a.value / rl.target, tc);
         } else {
-            ui.font.draw(c, rx2 - ui.font.measure(16, "Locked"), (int)by - 11, 16, "Locked", C_DIM);
+            ui.font.draw(c, rx2 - ui.font.measure(16, TR("ach.locked")), (int)by - 11, 16, TR("ach.locked"), C_DIM);
         }
 
         int ax = ACH_X + 90, aw = rx - ptw - rightW - ax;
-        std::string desc = (a.hidden && !a.unlocked) ? "Hidden achievement - keep playing!" : a.desc;
-        int nw = ui.font.draw(c, ax, ry + 9, 19, a.name, a.unlocked ? C_TEXT : 0xFFC4C8D2, aw - (a.isNew ? 56 : 0));
+        std::string desc = (a.hidden && !a.unlocked) ? TR("ach.hidden") : a.desc;
+        int nw = ui.font.draw(c, ax, ry + 9, 19, a.name, a.unlocked ? C_TEXT : 0xFFC4C8D2, aw - (a.isNew ? ui.font.measure(15, TR("ach.new")) + 26 : 0));
         if (a.isNew) {
-            int nx = ax + nw + 10;
-            c.fillRound(nx, ry + 10, 46, 22, 11, C_GOLD);
-            ui.font.draw(c, nx + 8, ry + 12, 15, "NEW", C_BG);
+            int nx = ax + nw + 10, bw = ui.font.measure(15, TR("ach.new")) + 16;
+            c.fillRound(nx, ry + 10, bw, 22, 11, C_GOLD);
+            ui.font.draw(c, nx + 8, ry + 12, 15, TR("ach.new"), C_BG);
         }
         ui.font.draw(c, ax, ry + 36, 16, desc, C_SUB, aw);
     }
@@ -669,19 +688,19 @@ static void drawFooter(UI& ui) {
     Canvas& c = ui.cv;
     c.fillRect(0, 668, 1280, 1, C_LINE);
     int x = 28;
-    if (ui.debug) { buttonHint(ui, x, 680, "B", "Close debug"); buttonHint(ui, x, 680, "+", "Exit"); return; }
-    if (ui.upd || ui.cap || ui.pset) { buttonHint(ui, x, 680, "+", "Exit"); return; }
+    if (ui.debug) { buttonHint(ui, x, 680, "B", TR("hint.close_debug")); buttonHint(ui, x, 680, "+", TR("hint.exit")); return; }
+    if (ui.upd || ui.cap || ui.pset) { buttonHint(ui, x, 680, "+", TR("hint.exit")); return; }
     bool game = ui.screen == SCR_GAME;
-    if (ui.popup) buttonHint(ui, x, 680, "A", "Close");
-    else if (game) { buttonHint(ui, x, 680, "B", "Back"); buttonHint(ui, x, 680, "L/R", "Filter"); }
-    else { buttonHint(ui, x, 680, "A", "Open"); buttonHint(ui, x, 680, "L/R", "Sort"); }
-    buttonHint(ui, x, 680, "Y", "Rescan");
-    if (ui.sel != 0) buttonHint(ui, x, 680, "ZR", "Save captures");
-    else if (!game) buttonHint(ui, x, 680, "ZR", "Compatibility scan");
-    buttonHint(ui, x, 680, "X", "Debug");
-    buttonHint(ui, x, 680, "-", game ? "Re-lock" : (ui.sel == 0 ? "Re-lock all" : "Re-lock game"));
-    buttonHint(ui, x, 680, "ZL", "Update");
-    buttonHint(ui, x, 680, "+", "Exit");
+    if (ui.popup) buttonHint(ui, x, 680, "A", TR("hint.close"));
+    else if (game) { buttonHint(ui, x, 680, "B", TR("hint.back")); buttonHint(ui, x, 680, "L/R", TR("hint.filter")); }
+    else { buttonHint(ui, x, 680, "A", TR("hint.open")); buttonHint(ui, x, 680, "L/R", TR("hint.sort")); }
+    buttonHint(ui, x, 680, "Y", TR("hint.rescan"));
+    if (ui.sel != 0) buttonHint(ui, x, 680, "ZR", TR("hint.captures"));
+    else if (!game) buttonHint(ui, x, 680, "ZR", TR("hint.compat"));
+    buttonHint(ui, x, 680, "X", TR("hint.debug"));
+    buttonHint(ui, x, 680, "-", game ? TR("hint.relock") : (ui.sel == 0 ? TR("hint.relock_all") : TR("hint.relock_game")));
+    buttonHint(ui, x, 680, "ZL", TR("hint.update"));
+    buttonHint(ui, x, 680, "+", TR("hint.exit"));
     std::string v = "v" APP_VERSION;
     ui.font.draw(c, 1256 - ui.font.measure(16, v), 684, 16, v, C_DIM);
 }
@@ -697,7 +716,7 @@ static void classicHeader(UI& ui) {
     std::string user = ui.font.ellipsize(22, plat::userName(), 300);
     int uw = ui.font.measure(22, user);
     ui.font.draw(c, 1256 - uw, 16, 22, user, C_TEXT);
-    std::string stats = fmtInt(ui.lib.totalUnlocked) + " / " + fmtInt(ui.lib.totalCount) + " unlocked   " + fmtInt(ui.lib.totalPoints) + " pts";
+    std::string stats = i18n::fmt("classic.stats", {{"unlocked", fmtInt(ui.lib.totalUnlocked)}, {"total", fmtInt(ui.lib.totalCount)}, {"points", fmtInt(ui.lib.totalPoints)}});
     int sw = ui.font.measure(18, stats);
     ui.font.draw(c, 1256 - sw, 46, 18, stats, C_GOLD);
     c.fillRect(0, 84, 1280, 1, C_LINE);
@@ -762,10 +781,11 @@ static void classicDetails(UI& ui) {
     c.fillRound(DET_X, LIST_Y - 4, DET_W, ROW_H * LIST_ROWS + 8, 14, C_PANEL);
 
     int x = DET_X + 24;
-    std::string title = ui.sel == 0 ? "Overview" : g.name;
+    std::string title = ui.sel == 0 ? TR("overview") : g.name;
     ui.font.draw(c, x, LIST_Y + 12, 26, title, C_TEXT, DET_W - 200);
 
-    std::string line = std::to_string(g.unlocked) + " of " + std::to_string(g.achs.size()) + " unlocked   " + fmtInt(g.points) + " / " + fmtInt(g.maxPoints) + " pts";
+    std::string line = i18n::fmt("classic.of", {{"unlocked", std::to_string(g.unlocked)}, {"total", std::to_string(g.achs.size())},
+                                                {"points", fmtInt(g.points)}, {"max", fmtInt(g.maxPoints)}});
     if (ui.sel == 0) {
         int played = 0;
         double hours = 0;
@@ -773,9 +793,9 @@ static void classicDetails(UI& ui) {
             if (lib.games[i].stats.launches > 0) played++;
             hours += lib.games[i].stats.playtimeNs / 3.6e12;
         }
-        line += "   " + std::to_string(played) + " games played   " + fmtInt((long long)hours) + " h";
+        line += "   " + i18n::fmt("classic.games_played", {{"played", std::to_string(played)}, {"hours", fmtInt((long long)hours)}});
     } else if (g.stats.valid) {
-        line += "   " + fmtNum(floor(g.stats.playtimeNs / 3.6e11) / 10.0) + " h played";
+        line += "   " + i18n::fmt("classic.hours_played", {{"hours", fmtNum(floor(g.stats.playtimeNs / 3.6e11) / 10.0)}});
     }
     ui.font.draw(c, x, LIST_Y + 50, 18, line, C_SUB, DET_W - 200);
 
@@ -789,21 +809,9 @@ static void classicDetails(UI& ui) {
     std::string status;
     uint32_t scol = C_SUB;
     if (ui.sel == 0) {
-        if (!lib.loadErrors.empty()) { status = "Some definition files have errors (press X)"; scol = C_RED; }
-        else if (lib.liveStatus.find("running") == 0 || lib.liveStatus.find("started now") != std::string::npos) { status = "Live module: " + lib.liveStatus; scol = C_GREEN; }
-        else { status = "Live module: " + lib.liveStatus; scol = lib.liveStatus.find("not installed") == 0 ? C_SUB : C_RED; }
-    } else if (g.hasDefinition && g.reader.empty()) {
-        status = "Themed play-time set (save format not supported yet)";
-    } else if (g.hasDefinition) {
-        switch (g.saveStatus) {
-            case SaveStatus::Ok: status = "Save data read"; scol = C_GREEN; break;
-            case SaveStatus::NoSave: status = "No save data for this user yet (if the game is suspended, close it and press Y)"; scol = C_GOLD; break;
-            case SaveStatus::Unreadable: status = "Save found but not readable (unsupported version?)"; scol = C_RED; break;
-            case SaveStatus::NeedsKey: status = "Encrypted save: needs its password once (X for how, or imp3r1us.github.io/TrophyNX/#key)"; scol = C_GOLD; break;
-            default: break;
-        }
+        status = overviewStatus(lib, scol);
     } else {
-        status = "Play-time achievements only (no game-specific set yet)";
+        status = gameStatus(g, scol);
     }
     ui.font.draw(c, x, LIST_Y + 104, 16, status, scol, DET_W - 48);
     c.fillRect(DET_X + 16, CL_ACH_Y - 8, DET_W - 32, 1, C_LINE);
@@ -831,17 +839,17 @@ static void classicDetails(UI& ui) {
         int tx = DET_X + 96;
         int rightW = 230;
         std::string name = a.name;
-        std::string desc = (a.hidden && !a.unlocked) ? "Hidden achievement - keep playing!" : a.desc;
+        std::string desc = (a.hidden && !a.unlocked) ? TR("ach.hidden") : a.desc;
         int nw = ui.font.draw(c, tx, y + 12, 21, name, a.unlocked ? C_TEXT : 0xFFC4C8D2, DET_W - (tx - DET_X) - rightW - 70);
         if (a.isNew) {
-            int px = tx + nw + 10;
-            c.fillRound(px, y + 13, 46, 22, 11, C_GOLD);
-            ui.font.draw(c, px + 8, y + 15, 15, "NEW", C_BG);
+            int px = tx + nw + 10, bw = ui.font.measure(15, TR("ach.new")) + 16;
+            c.fillRound(px, y + 13, bw, 22, 11, C_GOLD);
+            ui.font.draw(c, px + 8, y + 15, 15, TR("ach.new"), C_BG);
         }
         ui.font.draw(c, tx, y + 44, 17, desc, C_SUB, DET_W - (tx - DET_X) - rightW - 10);
 
         int rx = DET_X + DET_W - 24;
-        std::string pts = std::to_string(a.points) + " pts";
+        std::string pts = i18n::fmt("pts", {{"n", std::to_string(a.points)}});
         int ptw = ui.font.measure(16, pts);
         if (a.unlocked) {
             std::string d = fmtDate(a.unlockTime);
@@ -859,7 +867,7 @@ static void classicDetails(UI& ui) {
                 ui.font.draw(c, rx - pw2, y + 12, 17, p, C_TEXT);
                 progressBar(c, rx - 170, y + 38, 170, 6, rl.target > 0 ? a.value / rl.target : 0, tc);
             } else {
-                ui.font.draw(c, rx - ui.font.measure(17, "Locked"), y + 12, 17, "Locked", C_DIM);
+                ui.font.draw(c, rx - ui.font.measure(17, TR("ach.locked")), y + 12, 17, TR("ach.locked"), C_DIM);
             }
             ui.font.draw(c, rx - ptw, y + 52, 16, pts, C_DIM);
         }
@@ -878,18 +886,18 @@ static void classicFooter(UI& ui) {
     Canvas& c = ui.cv;
     c.fillRect(0, 668, 1280, 1, C_LINE);
     int x = 28;
-    if (ui.debug) { buttonHint(ui, x, 680, "B", "Close debug"); buttonHint(ui, x, 680, "+", "Exit"); return; }
-    if (ui.upd || ui.cap || ui.pset) { buttonHint(ui, x, 680, "+", "Exit"); return; }
-    if (ui.popup) buttonHint(ui, x, 680, "A", "Close");
-    else if (ui.screen == SCR_GAME) buttonHint(ui, x, 680, "B", "Back to games");
-    else buttonHint(ui, x, 680, "A", "Open");
-    buttonHint(ui, x, 680, "Y", "Rescan saves");
-    if (ui.sel == 0 && !(ui.screen == SCR_GAME)) buttonHint(ui, x, 680, "ZR", "Compatibility scan");
-    if (ui.sel != 0) buttonHint(ui, x, 680, "ZR", "Save captures");
-    buttonHint(ui, x, 680, "X", "Debug");
-    buttonHint(ui, x, 680, "-", (ui.screen == SCR_GAME) ? "Re-lock" : (ui.sel == 0 ? "Re-lock all" : "Re-lock game"));
-    buttonHint(ui, x, 680, "ZL", "Update");
-    buttonHint(ui, x, 680, "+", "Exit");
+    if (ui.debug) { buttonHint(ui, x, 680, "B", TR("hint.close_debug")); buttonHint(ui, x, 680, "+", TR("hint.exit")); return; }
+    if (ui.upd || ui.cap || ui.pset) { buttonHint(ui, x, 680, "+", TR("hint.exit")); return; }
+    if (ui.popup) buttonHint(ui, x, 680, "A", TR("hint.close"));
+    else if (ui.screen == SCR_GAME) buttonHint(ui, x, 680, "B", TR("hint.back_games"));
+    else buttonHint(ui, x, 680, "A", TR("hint.open"));
+    buttonHint(ui, x, 680, "Y", TR("hint.rescan_saves"));
+    if (ui.sel == 0 && !(ui.screen == SCR_GAME)) buttonHint(ui, x, 680, "ZR", TR("hint.compat"));
+    if (ui.sel != 0) buttonHint(ui, x, 680, "ZR", TR("hint.captures"));
+    buttonHint(ui, x, 680, "X", TR("hint.debug"));
+    buttonHint(ui, x, 680, "-", (ui.screen == SCR_GAME) ? TR("hint.relock") : (ui.sel == 0 ? TR("hint.relock_all") : TR("hint.relock_game")));
+    buttonHint(ui, x, 680, "ZL", TR("hint.update"));
+    buttonHint(ui, x, 680, "+", TR("hint.exit"));
     std::string v = "v" APP_VERSION;
     ui.font.draw(c, 1256 - ui.font.measure(16, v), 684, 16, v, C_DIM);
 }
@@ -905,7 +913,7 @@ static void drawPopup(UI& ui) {
     c.fillRound(x, y, w, h, 18, C_PANEL);
     c.fillRound(x, y, w, 6, 3, C_GOLD);
     drawTrophy(c, x + 48, y + 52, 40, C_GOLD);
-    std::string t = n == 1 ? "Achievement unlocked!" : std::to_string(n) + " achievements unlocked!";
+    std::string t = i18n::plural("popup.title", n);
     ui.font.draw(c, x + 84, y + 30, 28, t, C_TEXT);
     for (int i = 0; i < shown; i++) {
         const Game& g = lib.games[lib.newlyUnlocked[i].first];
@@ -916,11 +924,11 @@ static void drawPopup(UI& ui) {
         c.fillCircle(x + 48, ry + 24, 16, C_PANEL);
         drawTrophy(c, x + 48, ry + 26, 19, tc);
         ui.font.draw(c, x + 84, ry + 4, 20, a.name, C_TEXT, w - 220);
-        ui.font.draw(c, x + 84, ry + 30, 16, lib.newlyUnlocked[i].first == 0 ? "Overview" : g.name, C_SUB, w - 220);
+        ui.font.draw(c, x + 84, ry + 30, 16, lib.newlyUnlocked[i].first == 0 ? TR("overview") : g.name, C_SUB, w - 220);
         std::string p = "+" + std::to_string(a.points);
         ui.font.draw(c, x + w - 36 - ui.font.measure(20, p), ry + 12, 20, p, tc);
     }
-    if (n > shown) ui.font.draw(c, x + 84, y + 96 + shown * 62, 17, "...and " + std::to_string(n - shown) + " more", C_SUB);
+    if (n > shown) ui.font.draw(c, x + 84, y + 96 + shown * 62, 17, i18n::fmt("popup.more", {{"n", std::to_string(n - shown)}}), C_SUB);
 }
 
 static const int DBG_LINES = 22;
@@ -932,8 +940,8 @@ static void drawDebug(UI& ui) {
     int x = 60, y = 40, w = 1160, h = 616;
     c.fillRound(x, y, w, h, 16, C_PANEL);
     c.fillRound(x, y, w, 5, 2, 0xFF8FE3F5);
-    ui.font.draw(c, x + 24, y + 18, 24, "Debug - " + (ui.sel == 0 ? std::string("Overview") : g.name), C_TEXT, w - 260);
-    std::string hint = "also in /switch/TrophyNX/log.txt";
+    ui.font.draw(c, x + 24, y + 18, 24, i18n::fmt("debug.title", {{"name", ui.sel == 0 ? std::string(TR("overview")) : g.name}}), C_TEXT, w - 260);
+    std::string hint = TR("debug.hint");
     ui.font.draw(c, x + w - 24 - ui.font.measure(15, hint), y + 26, 15, hint, C_SUB);
     c.fillRect(x + 16, y + 60, w - 32, 1, C_LINE);
     int n = (int)g.debug.size();
@@ -966,22 +974,22 @@ static void drawConfirm(UI& ui) {
     c.fillRound(x, y, w, 6, 3, C_RED);
     std::string title, line1, line2;
     if (ui.confirm == 1) {
-        title = "Re-lock this achievement?";
-        line1 = g.achs[ui.relockAch].name + "  (" + (ui.sel == 0 ? std::string("Overview") : g.name) + ")";
+        title = TR("confirm.single");
+        line1 = g.achs[ui.relockAch].name + "  (" + (ui.sel == 0 ? std::string(TR("overview")) : g.name) + ")";
     } else if (ui.confirm == 2) {
-        title = "Re-lock every achievement of this game?";
-        line1 = g.name + "  (" + std::to_string(g.unlocked) + " unlocked)";
+        title = TR("confirm.game");
+        line1 = i18n::fmt("confirm.game_line", {{"name", g.name}, {"n", std::to_string(g.unlocked)}});
     } else {
-        title = "Re-lock ALL achievements for this user?";
-        line1 = std::to_string(ui.lib.totalUnlocked) + " unlocked achievements will be cleared";
+        title = TR("confirm.all");
+        line1 = i18n::fmt("confirm.all_line", {{"n", std::to_string(ui.lib.totalUnlocked)}});
     }
-    line2 = "They unlock again at the next scan (Y) if the save still qualifies.";
+    line2 = TR("confirm.note");
     ui.font.draw(c, x + 32, y + 32, 26, title, C_TEXT, w - 64);
     ui.font.draw(c, x + 32, y + 82, 19, line1, C_GOLD, w - 64);
     ui.font.draw(c, x + 32, y + 116, 17, line2, C_SUB, w - 64);
     int bx = x + 32;
-    buttonHint(ui, bx, y + 170, "A", "Re-lock");
-    buttonHint(ui, bx, y + 170, "B", "Cancel");
+    buttonHint(ui, bx, y + 170, "A", TR("hint.relock"));
+    buttonHint(ui, bx, y + 170, "B", TR("hint.cancel"));
 }
 
 static std::string fmtSize(uint64_t b) {
@@ -992,8 +1000,8 @@ static std::string fmtSize(uint64_t b) {
 }
 
 static std::string fileLabel(const std::string& path) {
-    if (path == "switch/TrophyNX.nro") return "app";
-    if (path.find("/exefs.nsp") != std::string::npos) return "live module";
+    if (path == "switch/TrophyNX.nro") return TR("update.file_app");
+    if (path.find("/exefs.nsp") != std::string::npos) return TR("update.file_module");
     size_t s = path.find_last_of('/');
     return s == std::string::npos ? path : path.substr(s + 1);
 }
@@ -1013,48 +1021,49 @@ static void drawUpdate(UI& ui) {
     uint32_t accent = C_GOLD;
     std::vector<std::pair<std::string, uint32_t>> lines;   // text, colour ('\n' splits)
     std::vector<std::pair<const char*, const char*>> btns;
-    std::string build = (u.fromRelease ? "Release " + u.source.substr(u.source.find(' ') + 1) : (u.commit.empty() ? std::string("") : "Test build " + u.commit.substr(0, 7))) +
+    std::string build = (u.fromRelease ? i18n::fmt("update.release", {{"version", u.source.substr(u.source.find(' ') + 1)}})
+                                       : (u.commit.empty() ? std::string("") : i18n::fmt("update.test_build", {{"commit", u.commit.substr(0, 7)}}))) +
                         (u.date.empty() ? "" : "  ·  " + u.date);
     if (ui.upd == 2) {
-        title = ui.updOk ? "Update installed" : "Update failed";
+        title = ui.updOk ? TR("update.installed") : TR("update.failed");
         accent = ui.updOk ? C_GREEN : C_RED;
         lines.push_back({ui.updResult, C_TEXT});
         if (u.appChanged) {   // the app released its own file to replace it: it has to restart
-            lines.push_back({ui.updOk ? "Restart the app to use the new version." : "Restart the app (or reboot) to finish.", C_SUB});
-            btns.push_back({"A", "Restart the app"});
-            btns.push_back({"+", "Exit"});
-        } else btns.push_back({"B", "Close"});
+            lines.push_back({ui.updOk ? TR("update.restart_ok") : TR("update.restart_fail"), C_SUB});
+            btns.push_back({"A", TR("update.btn_restart")});
+            btns.push_back({"+", TR("hint.exit")});
+        } else btns.push_back({"B", TR("hint.close")});
     } else if (u.state == UpdateInfo::Error) {
-        title = "Update check failed";
+        title = TR("update.check_failed");
         accent = C_RED;
         lines.push_back({u.error, C_TEXT});
-        btns.push_back({"B", "Close"});
+        btns.push_back({"B", TR("hint.close")});
     } else if (u.state == UpdateInfo::UpToDate) {
-        title = "You're up to date";
+        title = TR("update.uptodate");
         accent = C_GREEN;
         lines.push_back({build, C_SUB});
         if (!u.message.empty()) lines.push_back({u.message, C_SUB});
-        btns.push_back({"B", "Close"});
+        btns.push_back({"B", TR("hint.close")});
     } else {
-        title = "Update available";
+        title = TR("update.available");
         lines.push_back({build, C_GOLD});
         if (!u.message.empty()) lines.push_back({u.message, C_TEXT});
         std::string vers;
-        if (!u.appVersion.empty()) vers = "App " + u.appVersion;
-        if (!u.moduleVersion.empty()) vers += (vers.empty() ? "" : "  ·  ") + std::string("Live module ") + u.moduleVersion;
+        if (!u.appVersion.empty()) vers = i18n::fmt("update.ver_app", {{"version", u.appVersion}});
+        if (!u.moduleVersion.empty()) vers += (vers.empty() ? "" : "  ·  ") + i18n::fmt("update.ver_module", {{"version", u.moduleVersion}});
         if (!vers.empty()) lines.push_back({vers, C_SUB});
         if (notes) {
-            lines.push_back({"What's new:", C_GOLD});
+            lines.push_back({TR("update.whats_new"), C_GOLD});
             for (size_t i = 0; i < notes; i++) lines.push_back({"\xC2\xB7 " + u.notes[i], C_TEXT});
         }
         std::string ch;
         for (const UpdateFile& f : u.files)
             if (f.changed) ch += (ch.empty() ? "" : ", ") + fileLabel(f.path) + " (" + fmtSize(f.size) + ")";
-        lines.push_back({"Changes: " + ch, C_SUB});
-        if (u.moduleChanged) lines.push_back({"The live module is restarted after the update.", C_SUB});
-        lines.push_back({"Achievement lists are updated separately: B keeps this version and only applies new lists.", C_SUB});
-        btns.push_back({"A", "Update the app"});
-        btns.push_back({"B", "Achievement lists only"});
+        lines.push_back({i18n::fmt("update.changes", {{"list", ch}}), C_SUB});
+        if (u.moduleChanged) lines.push_back({TR("update.module_restart"), C_SUB});
+        lines.push_back({TR("update.lists_note"), C_SUB});
+        btns.push_back({"A", TR("update.btn_update")});
+        btns.push_back({"B", TR("update.btn_lists")});
     }
     if (ui.upd == 1 && !ui.listsMsg.empty()) lines.push_back({ui.listsMsg, C_SUB});
     c.fillRound(x, y, w, 6, 3, accent);
@@ -1089,7 +1098,7 @@ static void startSharing(UI& ui) {
     std::string err;
     if (!plat::netInit(err)) { ui.shareErr = err; ui.cap = 2; return; }
     ui.shareIp = plat::localIp();
-    if (ui.shareIp.empty()) { ui.shareErr = "The console is not connected to a network. Connect it to Wi-Fi first."; ui.cap = 2; return; }
+    if (ui.shareIp.empty()) { ui.shareErr = TR("cap.no_network"); ui.cap = 2; return; }
     ui.server.dataDir = plat::dataDir();
     ui.server.pagePath = plat::romfsDir() + "/savelab.html";
     ui.server.names.clear();
@@ -1097,7 +1106,7 @@ static void startSharing(UI& ui) {
     ui.server.requests = 0;
     ui.server.bytesSent = 0;
     ui.server.lastPath.clear();
-    if (!ui.server.start(SHARE_PORT, err)) ui.shareErr = "Could not start the server: " + err;
+    if (!ui.server.start(SHARE_PORT, err)) ui.shareErr = i18n::fmt("cap.server_fail", {{"error", err}});
     else plat::keepAwake(true);
     ui.cap = 2;
 }
@@ -1112,60 +1121,55 @@ static void drawCaptures(UI& ui) {
     if (ui.cap == 2) {
         bool ok = ui.shareErr.empty();
         c.fillRound(x, y, w, 6, 3, ok ? C_GREEN : C_RED);
-        ui.font.draw(c, x + 32, y + 30, 26, ok ? "Sharing over Wi-Fi" : "Wi-Fi sharing unavailable", C_TEXT, w - 64);
+        ui.font.draw(c, x + 32, y + 30, 26, ok ? TR("cap.sharing") : TR("cap.unavailable"), C_TEXT, w - 64);
         if (!ok) {
             ui.font.draw(c, x + 32, y + 90, 19, ui.shareErr, C_RED, w - 64);
         } else {
-            ui.font.draw(c, x + 32, y + 88, 19, "On your phone or computer, connected to the same Wi-Fi, open:", C_SUB, w - 64);
+            ui.font.draw(c, x + 32, y + 88, 19, TR("cap.open_on"), C_SUB, w - 64);
             std::string url = "http://" + ui.shareIp + ":" + std::to_string(SHARE_PORT);
             ui.font.draw(c, x + 32, y + 126, 40, url, C_GOLD, w - 64);
-            ui.font.draw(c, x + 32, y + 196, 18, "The Save Lab opens with your captures: \"From your Switch\" at the top of the page.", C_TEXT, w - 64);
-            ui.font.draw(c, x + 32, y + 226, 18, "Type the address exactly (http, not https). Keep this screen open while it loads.", C_SUB, w - 64);
-            std::string st = std::to_string(ui.server.requests) + " file(s) sent, " + fmtSize(ui.server.bytesSent);
+            ui.font.draw(c, x + 32, y + 196, 18, TR("cap.savelab"), C_TEXT, w - 64);
+            ui.font.draw(c, x + 32, y + 226, 18, TR("cap.type_exact"), C_SUB, w - 64);
+            std::string st = i18n::fmt("cap.files_sent", {{"n", std::to_string(ui.server.requests)}, {"size", fmtSize(ui.server.bytesSent)}});
             ui.font.draw(c, x + 32, y + 290, 18, st, C_GREEN, w - 64);
-            if (!ui.server.lastPath.empty()) ui.font.draw(c, x + 32, y + 318, 15, "last: " + ui.server.lastPath, C_DIM, w - 64);
+            if (!ui.server.lastPath.empty()) ui.font.draw(c, x + 32, y + 318, 15, i18n::fmt("cap.last_file", {{"path", ui.server.lastPath}}), C_DIM, w - 64);
         }
-        buttonHint(ui, bx, y + h - 50, "B", ok ? "Stop sharing" : "Back");
+        buttonHint(ui, bx, y + h - 50, "B", ok ? TR("cap.stop_sharing") : TR("hint.back"));
         return;
     }
     bool on = captureEnabled(ui.capSet, g.id);
     c.fillRound(x, y, w, 6, 3, on ? C_GREEN : 0xFF8FE3F5);
-    ui.font.draw(c, x + 32, y + 30, 26, "Save captures - " + g.name, C_TEXT, w - 64);
-    ui.font.draw(c, x + 32, y + 84, 21, on ? "Recording: ON" : "Recording: off", on ? C_GREEN : C_SUB);
+    ui.font.draw(c, x + 32, y + 30, 26, i18n::fmt("cap.title", {{"game", g.name}}), C_TEXT, w - 64);
+    ui.font.draw(c, x + 32, y + 84, 21, on ? TR("cap.rec_on") : TR("cap.rec_off"), on ? C_GREEN : C_SUB);
     uint64_t bytes = 0;
     for (const CaptureInfo& ci : ui.capList) bytes += ci.bytes;
-    std::string n = ui.capList.empty() ? std::string("No capture yet.")
-                                        : std::to_string(ui.capList.size()) + (ui.capList.size() == 1 ? " capture, " : " captures, ") + fmtSize(bytes) +
-                                              "  ·  last: " + fmtDate(ui.capList.back().time) + "  ·  keeps the last " + std::to_string(ui.capSet.keep);
+    std::string n = ui.capList.empty() ? std::string(TR("cap.none"))
+                                        : i18n::plural("cap.summary", (long long)ui.capList.size(),
+                                                       {{"size", fmtSize(bytes)}, {"date", fmtDate(ui.capList.back().time)}, {"keep", std::to_string(ui.capSet.keep)}});
     ui.font.draw(c, x + 32, y + 120, 18, n, C_TEXT, w - 64);
-    const char* lines[] = {
-        "When recording is on, the live module copies this game's save each time you CLOSE the game.",
-        "A game keeps its save locked while it runs, so closing it is when a copy can be taken:",
-        "close it (HOME, then X) after each step worth comparing (a boss, a new item, a chapter...).",
-        "Unchanged saves are not kept twice. Then share them over Wi-Fi to the Save Lab (Y).",
-    };
+    const char* lines[] = {TR("cap.help.1"), TR("cap.help.2"), TR("cap.help.3"), TR("cap.help.4")};
     for (int i = 0; i < 4; i++) ui.font.draw(c, x + 32, y + 168 + i * 28, 17, lines[i], C_SUB, w - 64);
-    if (ui.capDelete) ui.font.draw(c, x + 32, y + 300, 18, "Press - again to delete every capture of this game.", C_RED, w - 64);
-    buttonHint(ui, bx, y + h - 50, "A", on ? "Stop recording" : "Start recording");
-    buttonHint(ui, bx, y + h - 50, "Y", "Share over Wi-Fi");
-    if (!ui.capList.empty()) buttonHint(ui, bx, y + h - 50, "-", "Delete captures");
-    buttonHint(ui, bx, y + h - 50, "B", "Close");
+    if (ui.capDelete) ui.font.draw(c, x + 32, y + 300, 18, TR("cap.delete_confirm"), C_RED, w - 64);
+    buttonHint(ui, bx, y + h - 50, "A", on ? TR("cap.btn_stop") : TR("cap.btn_start"));
+    buttonHint(ui, bx, y + h - 50, "Y", TR("cap.btn_share"));
+    if (!ui.capList.empty()) buttonHint(ui, bx, y + h - 50, "-", TR("cap.btn_delete"));
+    buttonHint(ui, bx, y + h - 50, "B", TR("hint.close"));
 }
 
 // ---------------------------------------------------------------- popup settings (right stick)
 // Edits popup.json, which the live module reads before every popup. The preview is drawn by the module's own
 // renderer (source/popup_draw.cpp), so it is exactly what appears in game.
 enum { PS_CARD, PS_SHOW, PS_DURATION, PS_LIVE, PS_PROGRESS, PS_POSITION, PS_CTHEME, PS_ACCENT, PS_OPACITY, PS_BORDER,
-       PS_ICON, PS_LABEL, PS_THEME, PS_ICONSIDE, PS_SIZE, PS_SOUND, PS_VOLUME, PS_HIDEGEN, PS_GAMEOFF };
+       PS_ICON, PS_LABEL, PS_THEME, PS_ICONSIDE, PS_SIZE, PS_SOUND, PS_VOLUME, PS_HIDEGEN, PS_GAMEOFF, PS_LANGUAGE };
 static const char* PS_STYLES[] = {"custom", "both", "ultrahand", "off"};
-static const char* PS_KINDS[] = {"Unlock", "Progress", "Live save check", "Already unlocked"};
-static const int PS_GENERAL = 9;                          // rows before the card's own section
+static const char* PS_KINDS[] = {"set.kind.unlock", "set.kind.progress", "set.kind.live", "set.kind.known"};
+static const int PS_GENERAL = 10;                          // rows before the card's own section
 static const int MINI_W = 512, MINI_H = 288;              // the TV in the preview (1920x1080 scaled down)
 
 static std::string popupJsonPath() { return plat::dataDir() + "/popup.json"; }
 
 static std::vector<int> psRows(const PopupSettings& s) {
-    std::vector<int> r = {PS_CARD, PS_SHOW, PS_DURATION, PS_LIVE, PS_PROGRESS, PS_SOUND, PS_VOLUME, PS_HIDEGEN, PS_GAMEOFF};
+    std::vector<int> r = {PS_CARD, PS_SHOW, PS_DURATION, PS_LIVE, PS_PROGRESS, PS_SOUND, PS_VOLUME, PS_HIDEGEN, PS_GAMEOFF, PS_LANGUAGE};
     if (s.compact) r.insert(r.end(), {PS_SIZE, PS_POSITION, PS_CTHEME, PS_ACCENT, PS_OPACITY, PS_BORDER, PS_ICON, PS_LABEL});
     else r.insert(r.end(), {PS_THEME, PS_ICONSIDE});
     return r;
@@ -1173,87 +1177,109 @@ static std::vector<int> psRows(const PopupSettings& s) {
 
 static const char* psLabel(int row) {
     switch (row) {
-        case PS_CARD: return "Card";
-        case PS_SHOW: return "Show popups";
-        case PS_DURATION: return "Duration";
-        case PS_LIVE: return "Live save check";
-        case PS_PROGRESS: return "Progress popups";
-        case PS_SOUND: return "Unlock sound";
-        case PS_VOLUME: return "Sound volume";
-        case PS_HIDEGEN: return "Play-time achievements";
-        case PS_GAMEOFF: return "TrophyNX in the selected game";
-        case PS_POSITION: return "Position";
-        case PS_SIZE: return "Size";
-        case PS_CTHEME: return "Theme";
-        case PS_ACCENT: return "Accent colour";
-        case PS_OPACITY: return "Background opacity";
-        case PS_BORDER: return "Border";
-        case PS_ICON: return "Icon";
-        case PS_LABEL: return "Label line";
-        case PS_THEME: return "Theme";
-        default: return "Icon side";
+        case PS_CARD: return TR("set.row.card");
+        case PS_SHOW: return TR("set.row.show");
+        case PS_DURATION: return TR("set.row.duration");
+        case PS_LIVE: return TR("set.row.live");
+        case PS_PROGRESS: return TR("set.row.progress");
+        case PS_SOUND: return TR("set.row.sound");
+        case PS_VOLUME: return TR("set.row.volume");
+        case PS_HIDEGEN: return TR("set.row.hidegen");
+        case PS_GAMEOFF: return TR("set.row.gameoff");
+        case PS_POSITION: return TR("set.row.position");
+        case PS_SIZE: return TR("set.row.size");
+        case PS_CTHEME: return TR("set.row.ctheme");
+        case PS_ACCENT: return TR("set.row.accent");
+        case PS_OPACITY: return TR("set.row.opacity");
+        case PS_BORDER: return TR("set.row.border");
+        case PS_ICON: return TR("set.row.icon");
+        case PS_LABEL: return TR("set.row.label");
+        case PS_THEME: return TR("set.row.theme");
+        case PS_LANGUAGE: return TR("set.row.language");
+        default: return TR("set.row.iconside");
     }
 }
 
 static const char* psHelp(int row) {
     switch (row) {
-        case PS_CARD: return "Classic: text bar + tier medal. Compact: small card in a corner.";
-        case PS_SHOW: return "Ultrahand: also (or only) as an Ultrahand notification.";
-        case PS_DURATION: return "Time on screen. Shorter when several popups wait.";
-        case PS_LIVE: return "First read of a session: what live save read + achievements you have.";
-        case PS_PROGRESS: return "Off: a popup only when an achievement unlocks. On: also when a counter goes up (5 / 10).";
-        case PS_SOUND: return "Played with each unlock. My sound: a PCM .wav in switch/TrophyNX/sounds/unlock.wav (3 s max).";
-        case PS_VOLUME: return "Loudness of the unlock sound.";
-        case PS_HIDEGEN: return "Hidden: no play-time / play-days / come-back sets, only each game's own achievements. The overview keeps its totals.";
-        case PS_GAMEOFF: return "Off: no save reading, no live check, no popups for the game picked in the list (its unlocks are kept).";
-        case PS_POSITION: return "Where the card shows, 24 px from the edges. Centered cards drop in from the edge.";
-        case PS_SIZE: return "How big the card is. Large is 1.5x the original small card.";
-        case PS_CTHEME: return "Colours of the card and its text.";
-        case PS_ACCENT: return "Colour of the label. By tier: cyan, gold for gold or secret, violet for platinum.";
-        case PS_OPACITY: return "How much of the game shows through the card.";
-        case PS_BORDER: return "The thin light line around the card.";
-        case PS_ICON: return "The achievement's art or the game icon on the left.";
-        case PS_LABEL: return "The small coloured line above the title (ACHIEVEMENT UNLOCKED...).";
-        case PS_THEME: return "Dark: black bar, white text. Light: white bar, dark text.";
-        default: return "Icon after the text, or at the screen edge.";
+        case PS_CARD: return TR("set.help.card");
+        case PS_SHOW: return TR("set.help.show");
+        case PS_DURATION: return TR("set.help.duration");
+        case PS_LIVE: return TR("set.help.live");
+        case PS_PROGRESS: return TR("set.help.progress");
+        case PS_SOUND: return TR("set.help.sound");
+        case PS_VOLUME: return TR("set.help.volume");
+        case PS_HIDEGEN: return TR("set.help.hidegen");
+        case PS_GAMEOFF: return TR("set.help.gameoff");
+        case PS_POSITION: return TR("set.help.position");
+        case PS_SIZE: return TR("set.help.size");
+        case PS_CTHEME: return TR("set.help.ctheme");
+        case PS_ACCENT: return TR("set.help.accent");
+        case PS_OPACITY: return TR("set.help.opacity");
+        case PS_BORDER: return TR("set.help.border");
+        case PS_ICON: return TR("set.help.icon");
+        case PS_LABEL: return TR("set.help.label");
+        case PS_THEME: return TR("set.help.theme");
+        case PS_LANGUAGE: return TR("set.help.language");
+        default: return TR("set.help.iconside");
     }
 }
 
-static std::string psOnOff(bool b) { return b ? "On" : "Off"; }
+static std::string psOnOff(bool b) { return b ? TR("common.on") : TR("common.off"); }
 
 static std::string psValue(const PopupSettings& s, int row) {
     switch (row) {
-        case PS_CARD: return s.compact ? "Compact" : "Classic";
+        case PS_CARD: return s.compact ? TR("set.val.compact") : TR("set.val.classic");
         case PS_SHOW: return popupStyleLabel(s.style);
         case PS_DURATION:
-            if (!s.durationMs) return s.compact ? "Auto (3.3 s)" : "Auto (4 s)";
-            return fmtNum(s.durationMs / 1000.0) + " s";
+            if (!s.durationMs) return i18n::fmt("set.val.auto", {{"s", s.compact ? "3.3" : "4"}});
+            return i18n::fmt("set.val.seconds", {{"s", fmtNum(s.durationMs / 1000.0)}});
         case PS_LIVE: return psOnOff(s.liveCheck);
-        case PS_PROGRESS: return s.progress ? "Every progress" : "Unlocks only";
+        case PS_PROGRESS: return s.progress ? TR("set.val.every") : TR("set.val.unlocks_only");
         case PS_SOUND:
-            for (const NamedOption& o : popupSounds()) if (s.sound == o.name) return o.label;
+            for (const NamedOption& o : popupSounds()) if (s.sound == o.name) return TR(o.label);
             return s.sound;
-        case PS_VOLUME: return std::to_string(s.volume) + " %";
+        case PS_VOLUME: return i18n::fmt("set.val.percent", {{"n", std::to_string(s.volume)}});
         case PS_POSITION: return popupCornerLabel(s.corner);
         case PS_SIZE:
-            for (const NamedSize& z : popupToastSizes()) if (s.size == z.name) return z.label;
+            for (const NamedSize& z : popupToastSizes()) if (s.size == z.name) return TR(z.label);
             return s.size;
         case PS_CTHEME:
-            for (const NamedColor& t : popupToastThemes()) if (s.toastTheme == t.name) return t.label;
+            for (const NamedColor& t : popupToastThemes()) if (s.toastTheme == t.name) return TR(t.label);
             return s.toastTheme;
         case PS_ACCENT:
-            for (const NamedColor& a : popupAccents()) if (s.accent == a.name) return a.label;
+            for (const NamedColor& a : popupAccents()) if (s.accent == a.name) return TR(a.label);
             return s.accent;
-        case PS_OPACITY: return std::to_string(s.opacity) + " %";
+        case PS_OPACITY: return i18n::fmt("set.val.percent", {{"n", std::to_string(s.opacity)}});
         case PS_BORDER: return psOnOff(s.border);
         case PS_ICON: return psOnOff(s.icon);
         case PS_LABEL: return psOnOff(s.label);
-        case PS_THEME: return s.classicDark ? "Dark" : "Light";
-        default: return s.classicIconLeft ? "Left" : "Right";
+        case PS_THEME: return s.classicDark ? TR("color.dark") : TR("color.light");
+        default: return s.classicIconLeft ? TR("set.val.left") : TR("set.val.right");
     }
 }
 
 static int psCycle(int i, int n, int dir) { return ((i + dir) % n + n) % n; }
+
+// "Auto (Français)" or the language's own name.
+static std::string languageLabel(const UI& ui) {
+    std::string pref = ui.prefs.language;
+    std::string shown = pref.empty() ? i18n::resolve("") : pref;
+    for (const i18n::LangInfo& l : ui.langs) if (l.code == shown) shown = l.name;
+    return pref.empty() ? i18n::fmt("set.val.auto_lang", {{"name", shown}}) : shown;
+}
+
+// Cycles Auto, then each language file, and switches the app to it at once.
+static void changeLanguage(UI& ui, int dir) {
+    std::vector<std::string> opts = {""};
+    for (const i18n::LangInfo& l : ui.langs) opts.push_back(l.code);
+    int i = 0;
+    for (size_t k = 0; k < opts.size(); k++) if (opts[k] == ui.prefs.language) i = (int)k;
+    ui.prefs.language = opts[psCycle(i, (int)opts.size(), dir)];
+    i18n::select(ui.prefs.language);
+    ui.psKey.clear();   // the preview texts are drawn again in the new language
+    ui.prefsChanged = true;
+}
 
 static void psChange(PopupSettings& s, int row, int dir) {
     switch (row) {
@@ -1367,8 +1393,8 @@ static PopupText psSample(UI& ui, int kind) {
         } else t.line = "5 / 10";
     } else if (kind == POPUP_LIVE_CHECK) {
         int n = g ? (int)g->achs.size() : 41, met = g ? g->unlocked : 3;
-        t.line = std::to_string(met) + "/" + std::to_string(n) + " met \xC2\xB7 read in 80 ms";
-    } else if (kind == POPUP_KNOWN) t.line = "met in your save";
+        t.line = i18n::fmt("pop.live_line", {{"met", std::to_string(met)}, {"total", std::to_string(n)}, {"ms", "80"}});
+    } else if (kind == POPUP_KNOWN) t.line = TR("pop.met_in_save");
     return t;
 }
 
@@ -1423,12 +1449,14 @@ static void openPopupSettings(UI& ui) {
         b.push_back(0);
         if (!popupSettingsParse((const char*)b.data(), ui.ps, &ui.psWarn)) {
             ui.ps = PopupSettings();
-            ui.psWarn = "popup.json is not valid JSON: these are the defaults.";
+            ui.psWarn = TR("set.warn_invalid");
         }
     }
     ui.psSel = 0;
     ui.psChanged = false;
     ui.prefs = loadPrefs(plat::dataDir());
+    ui.langBefore = ui.prefs.language;
+    ui.langs = i18n::available();
     ui.prefsChanged = false;
     ui.psKey.clear();
     ui.pset = true;
@@ -1441,8 +1469,8 @@ static void drawPopupSettings(UI& ui) {
     const int x = 40, y = 26, w = 1200, h = 636;
     c.fillRound(x, y, w, h, 18, C_PANEL);
     c.fillRound(x, y, w, 6, 3, 0xFF38BDF8);
-    ui.font.draw(c, x + 32, y + 24, 26, "Settings", C_TEXT);
-    ui.font.draw(c, x + 32, y + 62, 16, "What the live module shows in game. Used from the next popup.", C_SUB, 560);
+    ui.font.draw(c, x + 32, y + 24, 26, TR("set.title"), C_TEXT);
+    ui.font.draw(c, x + 32, y + 62, 16, TR("set.subtitle"), C_SUB, 560);
 
     // settings list
     std::vector<int> rows = psRows(ui.ps);
@@ -1451,14 +1479,15 @@ static void drawPopupSettings(UI& ui) {
     for (size_t i = 0; i < rows.size(); i++) {
         if ((int)i == PS_GENERAL) {   // the card's own section
             ry += 8;
-            ui.font.draw(c, x + 36, ry, 14, ui.ps.compact ? "COMPACT CARD" : "CLASSIC CARD", C_DIM);
+            ui.font.draw(c, x + 36, ry, 14, ui.ps.compact ? TR("set.compact_card") : TR("set.classic_card"), C_DIM);
             ry += 24;
         }
         bool sel = (int)i == ui.psSel;
         if (sel) c.fillRound(x + 22, ry - 5, 588, step - 1, 8, C_PANEL_HI);
         ui.font.draw(c, x + 36, ry, 17, psLabel(rows[i]), sel ? C_TEXT : C_SUB);
-        std::string v = rows[i] == PS_HIDEGEN ? (ui.prefs.hideGeneric ? "Hidden" : "Shown")
-                      : rows[i] == PS_GAMEOFF ? (ui.sel == 0 ? "Pick a game first" : ui.lib.games[ui.sel].off ? "Off" : "On")
+        std::string v = rows[i] == PS_HIDEGEN ? std::string(ui.prefs.hideGeneric ? TR("set.val.hidden") : TR("set.val.shown"))
+                      : rows[i] == PS_GAMEOFF ? std::string(ui.sel == 0 ? TR("set.val.pick_game") : ui.lib.games[ui.sel].off ? TR("common.off") : TR("common.on"))
+                      : rows[i] == PS_LANGUAGE ? languageLabel(ui)
                       : psValue(ui.ps, rows[i]);
         int vx = x + 596 - ui.font.measure(17, v) - (sel ? 22 : 0);
         if (rows[i] == PS_ACCENT || rows[i] == PS_CTHEME) {   // colour swatch
@@ -1482,24 +1511,24 @@ static void drawPopupSettings(UI& ui) {
 
     // preview: the TV with the card where it appears, then the card itself
     const int px = x + 648, py = y + 104;
-    ui.font.draw(c, px, py - 34, 17, std::string("Preview: ") + PS_KINDS[ui.psKind], C_TEXT);
+    ui.font.draw(c, px, py - 34, 17, i18n::fmt("set.preview", {{"kind", TR(PS_KINDS[ui.psKind])}}), C_TEXT);
     c.fillRound(px - 6, py - 6, MINI_W + 12, MINI_H + 12, 10, 0xFF0B0C10);
     c.gradientV(px, py, MINI_W, MINI_H, 0xFF3B6EA5, 0xFF7FB07A);   // a bright game scene
     c.fillRect(px, py + MINI_H - 70, MINI_W, 70, 0xFF4F7A3E);
     c.fillCircle(px + 400, py + 70, 26, 0xFFF6E7A6);
     c.blitAlpha(ui.psMini, px + ui.psMiniX, py + ui.psMiniY);
     int cy = py + MINI_H + 28;
-    ui.font.draw(c, px, cy, 14, "Real size", C_DIM);
+    ui.font.draw(c, px, cy, 14, TR("set.real_size"), C_DIM);
     cy += 24;
     c.gradientV(px - 6, cy - 6, MINI_W + 12, ui.psBig.h + 12, 0xFF2B3A55, 0xFF41573C);
     c.blitAlpha(ui.psBig, px, cy);
 
     int bx = x + 32;
-    buttonHint(ui, bx, y + h - 46, "A", "Change");
-    buttonHint(ui, bx, y + h - 46, "Y", "Next preview");
-    buttonHint(ui, bx, y + h - 46, "X", "Defaults");
-    buttonHint(ui, bx, y + h - 46, "-", "Cancel");
-    buttonHint(ui, bx, y + h - 46, "B", (ui.psChanged || ui.prefsChanged) ? "Save & close" : "Close");
+    buttonHint(ui, bx, y + h - 46, "A", TR("hint.change"));
+    buttonHint(ui, bx, y + h - 46, "Y", TR("hint.next_preview"));
+    buttonHint(ui, bx, y + h - 46, "X", TR("hint.defaults"));
+    buttonHint(ui, bx, y + h - 46, "-", TR("hint.cancel"));
+    buttonHint(ui, bx, y + h - 46, "B", (ui.psChanged || ui.prefsChanged) ? TR("hint.save_close") : TR("hint.close"));
 }
 
 static void drawAll(UI& ui) {
@@ -1541,8 +1570,8 @@ static void drawLoading(UI& ui, int done, int total) {
     drawTrophy(c, 640, 286, 68, C_GOLD);
     std::string t = "TrophyNX";
     ui.font.draw(c, 640 - ui.font.measure(34, t) / 2, 360, 34, t, C_TEXT);
-    std::string label = ui.loadingLabel;
-    if (label == "Reading your games" && !ui.lib.phase.empty()) label = ui.lib.phase;   // "Loading games" then "Checking saves"
+    std::string label = TR(ui.loadingKey);
+    if (!strcmp(ui.loadingKey, "loading.reading") && !ui.lib.phase.empty()) label = ui.lib.phase;   // "Loading games" then "Checking saves"
     std::string s = label + (total > 0 ? "  " + std::to_string(done) + " / " + std::to_string(total) : "");
     ui.font.draw(c, 640 - ui.font.measure(19, s) / 2, 412, 19, s, C_SUB);
     progressBar(c, 440, 450, 400, 8, total > 0 ? (double)done / total : 0, C_GOLD);
@@ -1562,7 +1591,7 @@ static void clampScroll(UI& ui);
 // New achievement lists arrived: read the library again with them. The games are the same, so only lists and saves are read.
 static void applyNewLists(UI& ui) {
     ui.listsRebuild = false;
-    ui.loadingLabel = "Applying the new achievement lists";
+    ui.loadingKey = "loading.lists_apply";
     ui.lastProgress = -1;
     drawLoading(ui, 0, 0);
     uint64_t keepId = ui.sel >= 0 && ui.sel < (int)ui.lib.games.size() ? ui.lib.games[ui.sel].id : 0;
@@ -1575,7 +1604,13 @@ static void applyNewLists(UI& ui) {
     buildAchView(ui);
     clampScroll(ui);
     ui.popup = !ui.lib.newlyUnlocked.empty();
-    ui.loadingLabel = "Reading your games";
+    ui.loadingKey = "loading.reading";
+}
+
+// The language files may not be readable when the app fails to start: fall back to the English text.
+static const char* trOr(const char* key, const char* en) {
+    const char* t = TR(key);
+    return strcmp(t, key) ? t : en;
 }
 
 static void showFatal(UI& ui, const std::string& msg) {
@@ -1586,9 +1621,9 @@ static void showFatal(UI& ui, const std::string& msg) {
         ui.cv.stride = stride;
         ui.cv.resetClip();
         ui.cv.clear(C_BG);
-        ui.font.draw(ui.cv, 80, 300, 28, "TrophyNX could not start", C_TEXT);
+        ui.font.draw(ui.cv, 80, 300, 28, trOr("fatal.title", "TrophyNX could not start"), C_TEXT);
         ui.font.draw(ui.cv, 80, 350, 20, msg, C_RED);
-        ui.font.draw(ui.cv, 80, 400, 18, "Press + to exit", C_SUB);
+        ui.font.draw(ui.cv, 80, 400, 18, trOr("fatal.exit", "Press + to exit"), C_SUB);
         plat::endDraw();
         if (plat::buttonsDown() & (plat::BTN_PLUS | plat::BTN_B)) break;
         plat::sleepMs(16);
@@ -1636,6 +1671,9 @@ int main(int argc, char** argv) {
     plat::fontData(1, &f1, &s1);
     if (f0) ui.font.load(f0, s0, f1, s1);
     if (f0) popupFontInit(f0);   // the popup settings preview uses the live module's renderer
+    i18n::setBuiltinDir(plat::romfsDir() + "/lang");
+    i18n::setUserDir(plat::dataDir() + "/lang");
+    i18n::select(loadPrefs(plat::dataDir()).language);
     if (!ok) {
         if (err != "No user selected.") showFatal(ui, err);
         plat::exit();
@@ -1654,16 +1692,16 @@ int main(int argc, char** argv) {
         std::string nerr;
         if (listsCheckDue(plat::dataDir(), plat::now()) && plat::netInit(nerr) && !plat::localIp().empty()) {
             plat::trace("achievement lists");
-            ui.loadingLabel = "Checking achievement lists";
+            ui.loadingKey = "loading.lists_check";
             drawLoading(ui, 0, 0);
             ListsResult lr = updateAchievementLists();
             if (lr.updated) listsToast = lr.message;
-            ui.loadingLabel = "Reading your games";
+            ui.loadingKey = "loading.reading";
         }
     }
     buildLibrary(ui.lib, onProgress, &ui);
     plat::trace("main screen");
-    if (!moved.empty()) ui.toast = "Renamed to TrophyNX: your achievements were kept.";
+    if (!moved.empty()) ui.toast = TR("toast.renamed");
     else if (!listsToast.empty()) ui.toast = listsToast;
     ui.popup = !ui.lib.newlyUnlocked.empty();
     loadLook(ui);
@@ -1694,8 +1732,9 @@ int main(int argc, char** argv) {
             if (down & plat::BTN_UP) ui.psSel = (ui.psSel + n - 1) % n;
             if (down & plat::BTN_DOWN) ui.psSel = (ui.psSel + 1) % n;
             int dir = (down & (plat::BTN_RIGHT | plat::BTN_A)) ? 1 : (down & plat::BTN_LEFT) ? -1 : 0;
-            if (dir && (rows[ui.psSel] == PS_HIDEGEN || rows[ui.psSel] == PS_GAMEOFF)) {
-                if (rows[ui.psSel] == PS_HIDEGEN) { ui.prefs.hideGeneric = !ui.prefs.hideGeneric; ui.prefsChanged = true; }
+            if (dir && (rows[ui.psSel] == PS_HIDEGEN || rows[ui.psSel] == PS_GAMEOFF || rows[ui.psSel] == PS_LANGUAGE)) {
+                if (rows[ui.psSel] == PS_LANGUAGE) changeLanguage(ui, dir);
+                else if (rows[ui.psSel] == PS_HIDEGEN) { ui.prefs.hideGeneric = !ui.prefs.hideGeneric; ui.prefsChanged = true; }
                 else if (ui.sel != 0) {
                     uint64_t id = ui.lib.games[ui.sel].id;
                     setGameOff(ui.prefs, id, !gameOff(ui.prefs, id));
@@ -1708,22 +1747,22 @@ int main(int argc, char** argv) {
                 ui.psSel = std::min(ui.psSel, (int)psRows(ui.ps).size() - 1);   // the card's section changed size
             }
             if (down & plat::BTN_Y) ui.psKind = (ui.psKind + 1) % 4;
-            if (down & plat::BTN_X) { ui.ps = PopupSettings(); ui.psChanged = true; ui.psSel = 0; ui.toast = "Defaults restored: B to save."; }
+            if (down & plat::BTN_X) { ui.ps = PopupSettings(); ui.psChanged = true; ui.psSel = 0; ui.toast = TR("toast.defaults"); }
             if (down & plat::BTN_MINUS) {
                 ui.pset = false;
-                ui.toast = "Settings unchanged.";
+                if (ui.prefs.language != ui.langBefore) i18n::select(ui.langBefore);
+                ui.toast = TR("toast.unchanged");
                 if (ui.prefsChanged) { Prefs old = loadPrefs(plat::dataDir()); for (Game& g : ui.lib.games) g.off = gameOff(old, g.id); }
             }
             else if (down & plat::BTN_B) {
                 ui.pset = false;
                 if (ui.psChanged) {
                     makeDirs(plat::dataDir());
-                    ui.toast = writeFile(popupJsonPath(), popupSettingsJson(ui.ps)) ? "Popup settings saved: the next popup uses them."
-                                                                                     : "Could not write popup.json";
+                    ui.toast = writeFile(popupJsonPath(), popupSettingsJson(ui.ps)) ? TR("toast.popup_saved") : TR("toast.popup_write_fail");
                 }
                 if (ui.prefsChanged) {
-                    if (savePrefs(plat::dataDir(), ui.prefs)) { applyNewLists(ui); ui.toast = "Settings saved."; }
-                    else ui.toast = "Could not write prefs.json";
+                    if (savePrefs(plat::dataDir(), ui.prefs)) { applyNewLists(ui); ui.toast = TR("toast.saved"); }
+                    else ui.toast = TR("toast.prefs_write_fail");
                 }
             }
         } else if (ui.cap == 2) {
@@ -1738,20 +1777,20 @@ int main(int argc, char** argv) {
                     int n = deleteCaptures(plat::dataDir(), g.id);
                     ui.capList.clear();
                     ui.capDelete = 0;
-                    ui.toast = std::to_string(n) + " capture(s) deleted.";
+                    ui.toast = i18n::fmt("toast.captures_deleted", {{"n", std::to_string(n)}});
                 } else ui.capDelete = 1;
             } else if (down) ui.capDelete = 0;
             if (down & plat::BTN_A) {
                 bool on = !captureEnabled(ui.capSet, g.id);
                 setCaptureEnabled(ui.capSet, g.id, on);
-                if (!saveCaptureSettings(plat::dataDir(), ui.capSet)) ui.toast = "Could not write captures/settings.json";
-                else ui.toast = on ? "Recording on: close the game to take a capture." : "Recording off (captures are kept).";
+                if (!saveCaptureSettings(plat::dataDir(), ui.capSet)) ui.toast = TR("toast.cap_write_fail");
+                else ui.toast = on ? TR("toast.rec_on") : TR("toast.rec_off");
             }
             if (down & plat::BTN_Y) startSharing(ui);
             else if (down & plat::BTN_B) ui.cap = 0;
         } else if (ui.upd) {
             if (ui.upd == 1 && ui.updInfo.state == UpdateInfo::Available && (down & plat::BTN_A)) {
-                ui.loadingLabel = "Downloading the update (KB)";
+                ui.loadingKey = "loading.update_download";
                 ui.lastProgress = -1;
                 drawLoading(ui, 0, 0);
                 ui.updOk = applyUpdate(ui.updInfo, onProgress, &ui, ui.updResult);
@@ -1772,7 +1811,7 @@ int main(int argc, char** argv) {
                 if (ui.confirm == 1) n = relockAchievements(ui.lib, ui.sel, ui.relockAch);
                 else if (ui.confirm == 2) n = relockAchievements(ui.lib, ui.sel, -1);
                 else n = relockAchievements(ui.lib, -1, -1);
-                ui.toast = std::to_string(n) + (n == 1 ? " achievement" : " achievements") + " re-locked. Press Y to rescan.";
+                ui.toast = i18n::plural("toast.relocked", n);
                 ui.confirm = 0;
                 buildAchView(ui);
                 clampScroll(ui);
@@ -1795,7 +1834,7 @@ int main(int argc, char** argv) {
             dirty = true;
             if (down & plat::BTN_RSTICK) openPopupSettings(ui);
             if (down & plat::BTN_Y) {
-                ui.loadingLabel = "Rescanning saves";
+                ui.loadingKey = "loading.rescan";
                 ui.lastProgress = -1;
                 uint64_t keepId = ui.lib.games[ui.sel].id;
                 rescanLibrary(ui.lib, onProgress, &ui);
@@ -1809,40 +1848,40 @@ int main(int argc, char** argv) {
             if (down & plat::BTN_ZR) {
                 if (ui.sel != 0) openCaptures(ui);
                 else if (ui.screen == SCR_LIBRARY) {
-                    ui.loadingLabel = "Checking every save";
+                    ui.loadingKey = "loading.compat";
                     ui.lastProgress = -1;
                     ScanSummary sum;
                     if (runCompatibilityScan(ui.lib, onProgress, &ui, sum)) {
-                        ui.toast = std::to_string(sum.withSave) + " saves checked: " + std::to_string(sum.draftable) + " draftable, " +
-                                   std::to_string(sum.text) + " text, " + std::to_string(sum.binary) + " binary. Upload scan_bundle.json.";
-                    } else ui.toast = "Scan failed: " + sum.error;
+                        ui.toast = i18n::fmt("toast.compat", {{"checked", std::to_string(sum.withSave)}, {"draftable", std::to_string(sum.draftable)},
+                                                              {"text", std::to_string(sum.text)}, {"binary", std::to_string(sum.binary)}});
+                    } else ui.toast = i18n::fmt("toast.scan_failed", {{"error", sum.error}});
                 }
             }
             if (down & plat::BTN_ZL) {
-                ui.loadingLabel = "Checking for updates";
+                ui.loadingKey = "loading.update_check";
                 drawLoading(ui, 0, 0);
                 ui.updInfo = checkForUpdate();
-                ui.loadingLabel = "Checking achievement lists";
+                ui.loadingKey = "loading.lists_check";
                 drawLoading(ui, 0, 0);
                 ListsResult lr = updateAchievementLists();
                 ui.listsMsg = lr.message;
                 ui.listsRebuild = lr.changed;   // new or removed lists: the library is read again when the panel is closed
-                ui.loadingLabel = "Reading your games";
+                ui.loadingKey = "loading.reading";
                 ui.upd = 1;
             }
             if (down & plat::BTN_MINUS) {
                 const Game& g = ui.lib.games[ui.sel];
                 if (ui.screen == SCR_GAME) {
-                    if (ui.achView.empty()) ui.toast = "Nothing to re-lock here.";
-                    else if (!g.achs[ui.achView[ui.achSel]].unlocked) ui.toast = "This achievement is still locked.";
+                    if (ui.achView.empty()) ui.toast = TR("toast.nothing_relock");
+                    else if (!g.achs[ui.achView[ui.achSel]].unlocked) ui.toast = TR("toast.still_locked");
                     else { ui.relockAch = ui.achView[ui.achSel]; ui.confirm = 1; }
                 } else ui.confirm = ui.sel == 0 ? 3 : 2;
             } else if (down & plat::BTN_X) { ui.debug = true; ui.debugScroll = 0; }
             else if (down & plat::BTN_STICK) {
                 setLook(ui, !ui.classic);
                 ui.screen = SCR_LIBRARY;
-                ui.toast = std::string(ui.classic ? "Classic look" : "New look") + " (press a stick to switch back).";
-                if (!saveLook(ui)) ui.toast = "Could not write theme.txt (the look resets at the next launch).";
+                ui.toast = i18n::fmt("toast.look", {{"look", ui.classic ? TR("look.classic") : TR("look.new")}});
+                if (!saveLook(ui)) ui.toast = TR("toast.theme_fail");
             } else if (ui.classic) {
                 bool moved = false;
                 if (ui.screen != SCR_GAME) {

@@ -10,6 +10,20 @@ How to write a section (see `tools/release/changelog.py`):
   written for players: what changed for them, and what they need to do, if anything.
 - A release without a section for its version fails in CI.
 
+## 0.32.0 (2026-12-01)
+
+TrophyNX speaks French and Spanish: pick the language in Settings, and the popups in game follow.
+
+### New
+- **Languages: English, French (Français) and Spanish (Español).** Right stick > Settings > "Language". Auto (the default) follows the console's language when it is French or Spanish, and uses English otherwise. The whole app switches at once, and the live module's popups, Ultrahand toasts and "Working: ..." lines follow within ten seconds.
+- The play-time achievements (Press Start, Collector, Hundred Hours Club...) are translated too. The achievements of each game keep their English names and descriptions for now.
+- **Translating is now just a text file.** Every text lives in `lang/<code>.json`. To add a language or fix a translation, see `docs/translating.md`. You can try a file on the console by putting it in `switch/TrophyNX/lang/`.
+- The Settings chip in the header (right stick) is now called "Settings".
+- Dates follow the language ("01 déc. 2026").
+
+### Live module
+- Live module 0.28.0: popup texts in the chosen language. Update `exefs.nsp` and restart the console.
+
 ## 0.31.0 (2026-12-01)
 
 Settings: hide the play-time achievements, switch TrophyNX off for chosen games, and update only the achievement lists.

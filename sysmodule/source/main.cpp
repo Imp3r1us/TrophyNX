@@ -34,8 +34,10 @@
 #include "overlay_data.h"
 #include "playlog.h"
 #include "prefs.h"
+#include "i18n.h"
+#include "lang_json.h"
 
-#define MODULE_VERSION "0.27.0"
+#define MODULE_VERSION "0.28.0"
 static const u64 BOTW_ID = 0x01007EF00011E000ULL;
 
 extern "C" {
@@ -386,6 +388,10 @@ static bool healthCheck(const char* why, bool log) {
 int main(int, char**) {
     mkdir(dataDir().c_str(), 0777);
     logf("sys-trophynx " MODULE_VERSION " started");
+    i18n::setBuiltinBundle((const char*)lang_json, lang_json_size);   // popup texts: the same language files as the app
+    i18n::setUserDir(dataDir() + "/lang");
+    langSync();
+    logf("language: %s", i18n::current().c_str());
     // Crash guard: after a 2001-0132 (shared memory exhausted) the module steps back, or stays off (guard.h).
     const guard::Mode guardMode = guard::atBoot(dataDir(), logf);
     if (guardMode == guard::Mode::Paused) return 0;   // exits: all of its memory goes back to the system
@@ -542,6 +548,7 @@ int main(int, char**) {
             static int checks = 0;
             bool log = (++checks % 180) == 0;
             lastHealth = now;
+            langSync();   // the player may have changed it in the app
             bool s = healthCheck("periodic", log);
             popupSetSafeMode(g_resTight);
             if (s != safe) {
