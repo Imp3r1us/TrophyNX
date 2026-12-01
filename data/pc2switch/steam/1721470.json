@@ -1,0 +1,706 @@
+{
+ "appid": 1721470,
+ "name": "Poppy Playtime",
+ "achievements": [
+  {
+   "name": "CH1_YOUR_FRIEND_HUGGY",
+   "displayName": "(Chapter 1) Your Friend Huggy",
+   "description": "Listen to Huggy Wuggy's theme",
+   "hidden": 0,
+   "percent": 0.1
+  },
+  {
+   "name": "CH1_USE_RESPONSIBLY",
+   "displayName": "(Chapter 1) Use Responsibly",
+   "description": "",
+   "hidden": 1,
+   "percent": 0.1
+  },
+  {
+   "name": "CH1_MADE_A_FRIEND",
+   "displayName": "(Chapter 1) Made-A-Friend",
+   "description": "",
+   "hidden": 1,
+   "percent": 0.1
+  },
+  {
+   "name": "CH1_NARROW_ESCAPE",
+   "displayName": "(Chapter 1) Narrow Escape",
+   "description": "",
+   "hidden": 1,
+   "percent": 0.1
+  },
+  {
+   "name": "CH1_TIME_TO_PLAY",
+   "displayName": "(Chapter 1) Time to Play",
+   "description": "",
+   "hidden": 1,
+   "percent": 0.1
+  },
+  {
+   "name": "CH1_AVID_LISTENER",
+   "displayName": "(Chapter 1) Avid Listener",
+   "description": "Play every VHS tape",
+   "hidden": 0,
+   "percent": 0.1
+  },
+  {
+   "name": "CH2_DISMEMBERED",
+   "displayName": "(Chapter 2) Dismembered",
+   "description": "",
+   "hidden": 1,
+   "percent": 0.1
+  },
+  {
+   "name": "CH2_TAKING_CHARGE",
+   "displayName": "(Chapter 2) Taking Charge",
+   "description": "",
+   "hidden": 1,
+   "percent": 0.1
+  },
+  {
+   "name": "CH2_MUSICAL_MEMORY",
+   "displayName": "(Chapter 2) Musical Memory",
+   "description": "",
+   "hidden": 1,
+   "percent": 0.1
+  },
+  {
+   "name": "CH2_WHACK_A_WUGGY",
+   "displayName": "(Chapter 2) Whack-A-Wuggy",
+   "description": "",
+   "hidden": 1,
+   "percent": 0.1
+  },
+  {
+   "name": "CH2_STATUES",
+   "displayName": "(Chapter 2) Statues",
+   "description": "",
+   "hidden": 1,
+   "percent": 0.1
+  },
+  {
+   "name": "CH2_WHAT_HAVE_YOU_DONE",
+   "displayName": "(Chapter 2) What Have You Done?",
+   "description": "",
+   "hidden": 1,
+   "percent": 0.1
+  },
+  {
+   "name": "CH2_ESCAPE",
+   "displayName": "(Chapter 2) Escape",
+   "description": "",
+   "hidden": 1,
+   "percent": 0.1
+  },
+  {
+   "name": "CH2_MEMORY_MASTER",
+   "displayName": "(Chapter 2) Memory Master",
+   "description": "Beat Musical Memory without making any errors",
+   "hidden": 0,
+   "percent": 0.1
+  },
+  {
+   "name": "CH2_SHOT_IN_THE_DARK",
+   "displayName": "(Chapter 2) Shot in the Dark",
+   "description": "Beat Whack-A-Wuggy without using the flashlight",
+   "hidden": 0,
+   "percent": 0.1
+  },
+  {
+   "name": "CH2_ABRIDGED",
+   "displayName": "(Chapter 2) Abridged",
+   "description": "Complete the Water Treatment puzzle in the least possible moves",
+   "hidden": 0,
+   "percent": 0.1
+  },
+  {
+   "name": "CH2_AHEAD_OF_SCHEDULE",
+   "displayName": "(Chapter 2) Ahead of Schedule",
+   "description": "Complete the full game in under 45 minutes",
+   "hidden": 0,
+   "percent": 0.1
+  },
+  {
+   "name": "CH2_UNDEFEATED",
+   "displayName": "(Chapter 2) Undefeated",
+   "description": "Complete the game without dying",
+   "hidden": 0,
+   "percent": 0.1
+  },
+  {
+   "name": "CH2_AVID_READER",
+   "displayName": "(Chapter 2) Avid Reader",
+   "description": "Collect all hidden documents",
+   "hidden": 0,
+   "percent": 0.1
+  },
+  {
+   "name": "CH2_AVID_LISTENER",
+   "displayName": "(Chapter 2) Avid Listener",
+   "description": "Play every VHS Tape",
+   "hidden": 0,
+   "percent": 0.1
+  },
+  {
+   "name": "CH2_DAISY_TROPHY",
+   "displayName": "(Chapter 2) Daisy Trophy",
+   "description": "Pick up the Daisy trophy",
+   "hidden": 0,
+   "percent": 0.1
+  },
+  {
+   "name": "CH2_TRAIN_TROPHY",
+   "displayName": "(Chapter 2) Train Trophy",
+   "description": "Pick up the Train trophy",
+   "hidden": 0,
+   "percent": 0.1
+  },
+  {
+   "name": "CH2_GREEN_HAND_TROPHY",
+   "displayName": "(Chapter 2) Green Hand Trophy",
+   "description": "Pick up the Green Hand trophy",
+   "hidden": 0,
+   "percent": 0.1
+  },
+  {
+   "name": "CH2_BUNZO_BUNNY_TROPHY",
+   "displayName": "(Chapter 2) Bunzo Bunny Trophy",
+   "description": "Pick up the Bunzo Bunny trophy",
+   "hidden": 0,
+   "percent": 0.1
+  },
+  {
+   "name": "CH2_KISSY_MISSY_TROPHY",
+   "displayName": "(Chapter 2) Kissy Missy Trophy",
+   "description": "Pick up the Kissy Missy trophy",
+   "hidden": 0,
+   "percent": 0.1
+  },
+  {
+   "name": "CH2_PJ_PUG_A_PILLAR_TROPHY",
+   "displayName": "(Chapter 2) PJ Pug-A-Pillar Trophy",
+   "description": "Pick up the PJ Pug-A-Pillar trophy",
+   "hidden": 0,
+   "percent": 0.1
+  },
+  {
+   "name": "CH2_BARRY_CART_TROPHY",
+   "displayName": "(Chapter 2) Barry Cart Trophy",
+   "description": "Pick up the Barry Cart trophy",
+   "hidden": 0,
+   "percent": 0.1
+  },
+  {
+   "name": "CH2_MOMMY_LONG_LEGS_TROPHY",
+   "displayName": "(Chapter 2) Mommy Long Legs Trophy",
+   "description": "Pick up the Mommy Long Legs trophy",
+   "hidden": 0,
+   "percent": 0.1
+  },
+  {
+   "name": "CH2_CLAW_TROPHY",
+   "displayName": "(Chapter 2) Claw Trophy",
+   "description": "Pick up the Claw trophy",
+   "hidden": 0,
+   "percent": 0.1
+  },
+  {
+   "name": "CH2_SWEET_REVENGE",
+   "displayName": "(Chapter 2) Sweet Revenge",
+   "description": "Knock over Huggy’s cardboard cutout",
+   "hidden": 0,
+   "percent": 0.1
+  },
+  {
+   "name": "CH2_BAD_LISTENER",
+   "displayName": "(Chapter 2) Bad Listener",
+   "description": "Make Poppy sad",
+   "hidden": 0,
+   "percent": 0.1
+  },
+  {
+   "name": "CH2_TALK_TO_THE_HAND",
+   "displayName": "(Chapter 2) Talk to the Hand",
+   "description": "Smack Mommy in the face",
+   "hidden": 0,
+   "percent": 0.1
+  },
+  {
+   "name": "CH2_THE_SCARIEST_DINOSAUR",
+   "displayName": "(Chapter 2) The Scariest Dinosaur",
+   "description": "Listen to all of Bron’s jokes",
+   "hidden": 0,
+   "percent": 0.1
+  },
+  {
+   "name": "CH2_SUGAR_RUSH",
+   "displayName": "(Chapter 2) Sugar Rush",
+   "description": "Overfeed CandyCat",
+   "hidden": 0,
+   "percent": 0.1
+  },
+  {
+   "name": "CH2_BAD_HIDING_SPOT",
+   "displayName": "(Chapter 2) Bad Hiding Spot",
+   "description": "Were you even trying?",
+   "hidden": 0,
+   "percent": 0.1
+  },
+  {
+   "name": "CH2_IS_SHE_GONE_YET",
+   "displayName": "(Chapter 2) Is She Gone Yet?",
+   "description": "You can drop down now",
+   "hidden": 0,
+   "percent": 0.1
+  },
+  {
+   "name": "CH2_YOURE_FIRED",
+   "displayName": "(Chapter 2) You're Fired",
+   "description": "Go out in a blaze of glory",
+   "hidden": 0,
+   "percent": 0.1
+  },
+  {
+   "name": "CH2_WHISTLEBLOWER",
+   "displayName": "(Chapter 2) Whistleblower",
+   "description": "Choo choo!",
+   "hidden": 0,
+   "percent": 0.1
+  },
+  {
+   "name": "CH3_WELCOME_TO_PLAYCARE",
+   "displayName": "(Chapter 3) Welcome to Playcare!",
+   "description": "",
+   "hidden": 1,
+   "percent": 0.1
+  },
+  {
+   "name": "CH3_WELL_ARMED",
+   "displayName": "(Chapter 3) Well-Armed",
+   "description": "",
+   "hidden": 1,
+   "percent": 0.1
+  },
+  {
+   "name": "CH3_BAD_DREAM",
+   "displayName": "(Chapter 3) Bad Dream",
+   "description": "",
+   "hidden": 1,
+   "percent": 0.1
+  },
+  {
+   "name": "CH3_CLASS_DISMISSED",
+   "displayName": "(Chapter 3) Class Dismissed",
+   "description": "",
+   "hidden": 1,
+   "percent": 0.1
+  },
+  {
+   "name": "CH3_LAST_OF_THE_SMILING_CRITTERS",
+   "displayName": "(Chapter 3) Last of the Smiling Critters",
+   "description": "",
+   "hidden": 1,
+   "percent": 0.1
+  },
+  {
+   "name": "CH3_REMEMBER",
+   "displayName": "(Chapter 3) Remember...",
+   "description": "",
+   "hidden": 1,
+   "percent": 0.1
+  },
+  {
+   "name": "CH3_THE_NIGHTMARE_ENDS",
+   "displayName": "(Chapter 3) The Nightmare Ends",
+   "description": "",
+   "hidden": 1,
+   "percent": 0.1
+  },
+  {
+   "name": "CH3_DELVING_DEEPER",
+   "displayName": "(Chapter 3) Delving Deeper",
+   "description": "",
+   "hidden": 1,
+   "percent": 0.1
+  },
+  {
+   "name": "CH3_EXPERT_NAVIGATOR",
+   "displayName": "(Chapter 3) Expert Navigator",
+   "description": "Escape the first dream without taking a wrong turn",
+   "hidden": 0,
+   "percent": 0.1
+  },
+  {
+   "name": "CH3_SNEAK_ATTACK",
+   "displayName": "(Chapter 3) Sneak Attack",
+   "description": "Remove Bobby BearHug's battery without being noticed",
+   "hidden": 0,
+   "percent": 0.1
+  },
+  {
+   "name": "CH3_QUICK_LEARNER",
+   "displayName": "(Chapter 3) Quick Learner",
+   "description": "Defeat Miss Delight in under two minutes",
+   "hidden": 0,
+   "percent": 0.1
+  },
+  {
+   "name": "CH3_ECO_FRIENDLY",
+   "displayName": "(Chapter 3) Eco-Friendly",
+   "description": "Defeat CatNap without using extra batteries",
+   "hidden": 0,
+   "percent": 0.1
+  },
+  {
+   "name": "CH3_SCREAMING_CRITTERS",
+   "displayName": "(Chapter 3) Screaming Critters",
+   "description": "Listen to all of the Smiling Critter cardboard cutouts",
+   "hidden": 0,
+   "percent": 0.1
+  },
+  {
+   "name": "CH3_THRILL_SEEKER",
+   "displayName": "(Chapter 3) Thrill Seeker",
+   "description": "Experience every jumpscare",
+   "hidden": 0,
+   "percent": 0.1
+  },
+  {
+   "name": "CH3_SELF_RESTRAINT",
+   "displayName": "(Chapter 3) Self Restraint",
+   "description": "Reach the Safe Room without launching your GrabPack hands more than 200 times",
+   "hidden": 0,
+   "percent": 0.1
+  },
+  {
+   "name": "CH3_POPPYS_ANGEL",
+   "displayName": "(Chapter 3) Poppy's Angel",
+   "description": "Complete the game without dying",
+   "hidden": 0,
+   "percent": 0.1
+  },
+  {
+   "name": "CH3_STUDIOUS",
+   "displayName": "(Chapter 3) Studious",
+   "description": "Collect all notes in the school ",
+   "hidden": 0,
+   "percent": 0.1
+  },
+  {
+   "name": "CH3_AVID_LISTENER",
+   "displayName": "(Chapter 3) Avid Listener",
+   "description": "Play every VHS Tape",
+   "hidden": 0,
+   "percent": 0.1
+  },
+  {
+   "name": "CH3_TIGHT_SQUEEZE",
+   "displayName": "(Chapter 3) Tight Squeeze",
+   "description": "Get crushed in the trash compactor",
+   "hidden": 0,
+   "percent": 0.1
+  },
+  {
+   "name": "CH3_HURRY_UP",
+   "displayName": "(Chapter 3) Hurry Up!",
+   "description": "Get scolded by Ollie",
+   "hidden": 0,
+   "percent": 0.1
+  },
+  {
+   "name": "CH3_SLEEP_WELL",
+   "displayName": "(Chapter 3) Sleep Well",
+   "description": "Listen to a secret song with CatNap",
+   "hidden": 0,
+   "percent": 0.1
+  },
+  {
+   "name": "CH3_AIRTIME",
+   "displayName": "(Chapter 3) Airtime",
+   "description": "Stay in the air for 30 seconds using the Purple Hand",
+   "hidden": 0,
+   "percent": 0.1
+  },
+  {
+   "name": "CH3_MEMORY_LANE",
+   "displayName": "(Chapter 3) Memory Lane",
+   "description": "Find Kissy Missy in Home Sweet Home",
+   "hidden": 0,
+   "percent": 0.1
+  },
+  {
+   "name": "CH3_SPEED_DEMON",
+   "displayName": "(Chapter 3) Speed Demon",
+   "description": "Ride a race car in Home Sweet Home",
+   "hidden": 0,
+   "percent": 0.1
+  },
+  {
+   "name": "CH3_STOP_HITTING_YOURSELF",
+   "displayName": "(Chapter 3) Stop Hitting Yourself",
+   "description": "Shoot yourself with a Grab Turret five times",
+   "hidden": 0,
+   "percent": 0.1
+  },
+  {
+   "name": "CH3_BYE_KISSY",
+   "displayName": "(Chapter 3) Bye Kissy!",
+   "description": "Wave goodbye to Kissy Missy",
+   "hidden": 0,
+   "percent": 0.1
+  },
+  {
+   "name": "CH3_WORSHIP",
+   "displayName": "(Chapter 3) Worship",
+   "description": "Witness CatNap worshiping the Prototype",
+   "hidden": 0,
+   "percent": 0.1
+  },
+  {
+   "name": "CH3_EXTERMINATOR",
+   "displayName": "(Chapter 3) Exterminator",
+   "description": "Shoot a flare at every Smiling Critter variant",
+   "hidden": 0,
+   "percent": 0.1
+  },
+  {
+   "name": "CH3_LIONS_DEN",
+   "displayName": "(Chapter 3) Lion's Den",
+   "description": "Discover CatNap’s secret lair",
+   "hidden": 0,
+   "percent": 0.1
+  },
+  {
+   "name": "CH3_PREDATION",
+   "displayName": "(Chapter 3) Predation",
+   "description": "It's the circle of life!",
+   "hidden": 0,
+   "percent": 0.1
+  },
+  {
+   "name": "CH3_CANT_CATCH_ME",
+   "displayName": "(Chapter 3) Can't Catch Me!",
+   "description": "Run with CatNap for one minute",
+   "hidden": 0,
+   "percent": 0.1
+  },
+  {
+   "name": "CH4_DONT_LOSE_IT_THIS_TIME",
+   "displayName": "(Chapter 4) Don't Lose It This Time",
+   "description": "",
+   "hidden": 1,
+   "percent": 0.1
+  },
+  {
+   "name": "CH4_SANCTUARY",
+   "displayName": "(Chapter 4) Sanctuary",
+   "description": "",
+   "hidden": 1,
+   "percent": 0.1
+  },
+  {
+   "name": "CH4_HOOK_LION_AND_SINKER",
+   "displayName": "(Chapter 4) Hook, Lion, and Sinker",
+   "description": "",
+   "hidden": 1,
+   "percent": 0.1
+  },
+  {
+   "name": "CH4_AN_APPLE_A_DAY",
+   "displayName": "(Chapter 4) An Apple a Day",
+   "description": "",
+   "hidden": 1,
+   "percent": 0.1
+  },
+  {
+   "name": "CH4_SAVIOR_OF_SAFE_HAVEN",
+   "displayName": "(Chapter 4) Savior of Safe Haven",
+   "description": "",
+   "hidden": 1,
+   "percent": 0.1
+  },
+  {
+   "name": "CH4_COLD_BLOODED",
+   "displayName": "(Chapter 4) Cold Blooded",
+   "description": "",
+   "hidden": 1,
+   "percent": 0.1
+  },
+  {
+   "name": "CH4_START_RUNNING",
+   "displayName": "(Chapter 4) Start Running",
+   "description": "",
+   "hidden": 1,
+   "percent": 0.1
+  },
+  {
+   "name": "CH4_UNTOUCHABLE",
+   "displayName": "(Chapter 4) Untouchable",
+   "description": "Survive the Horde without taking damage",
+   "hidden": 0,
+   "percent": 0.1
+  },
+  {
+   "name": "CH4_YOU_CAN_RUN",
+   "displayName": "(Chapter 4) You Can Run...",
+   "description": "Defeat Yarnaby without using any hiding spots",
+   "hidden": 0,
+   "percent": 0.1
+  },
+  {
+   "name": "CH4_HOLD_YOUR_BREATH",
+   "displayName": "(Chapter 4) Hold Your Breath",
+   "description": "Complete the gas maze puzzle without any oxygen tank refills",
+   "hidden": 0,
+   "percent": 0.1
+  },
+  {
+   "name": "CH4_PIPING_HOTSHOT",
+   "displayName": "(Chapter 4) Piping Hotshot",
+   "description": "Reroute the gas in the Foundation in the least possible moves",
+   "hidden": 0,
+   "percent": 0.1
+  },
+  {
+   "name": "CH4_EFFICNCY",
+   "displayName": "(Chapter 4) Effic'N'cy",
+   "description": "",
+   "hidden": 1,
+   "percent": 0.1
+  },
+  {
+   "name": "CH4_MANE_ATTRACTION",
+   "displayName": "(Chapter 4) Mane Attraction",
+   "description": "Listen to Yarnaby’s cardboard cutout",
+   "hidden": 0,
+   "percent": 0.1
+  },
+  {
+   "name": "CH4_JOIN_THE_CHORUS",
+   "displayName": "(Chapter 4) Join the Chorus",
+   "description": "Listen to Pianosaurus’s cardboard cutout",
+   "hidden": 0,
+   "percent": 0.1
+  },
+  {
+   "name": "CH4_TRIPLE_TIMES_THE_FUN",
+   "displayName": "(Chapter 4) Triple Times the Fun",
+   "description": "Listen to Doey’s cardboard cutout",
+   "hidden": 0,
+   "percent": 0.1
+  },
+  {
+   "name": "CH4_DEAR_DIARY",
+   "displayName": "(Chapter 4) Dear Diary",
+   "description": "Collect all hidden journals",
+   "hidden": 0,
+   "percent": 0.1
+  },
+  {
+   "name": "CH4_AVID_READER",
+   "displayName": "(Chapter 4) Avid Reader",
+   "description": "Collect all hidden documents",
+   "hidden": 0,
+   "percent": 0.1
+  },
+  {
+   "name": "CH4_AVID_LISTENER",
+   "displayName": "(Chapter 4) Avid Listener",
+   "description": "Play every VHS tape",
+   "hidden": 0,
+   "percent": 0.1
+  },
+  {
+   "name": "CH4_FEARLESS",
+   "displayName": "(Chapter 4) Fearless",
+   "description": "Complete the game without dying",
+   "hidden": 0,
+   "percent": 0.1
+  },
+  {
+   "name": "CH4_SELF_RESTRAINT",
+   "displayName": "(Chapter 4) Self Restraint",
+   "description": "Complete the game without launching your GrabPack hands more than 200 times",
+   "hidden": 0,
+   "percent": 0.1
+  },
+  {
+   "name": "CH4_ACCESS_DENIED",
+   "displayName": "(Chapter 4) Access Denied",
+   "description": ":(",
+   "hidden": 0,
+   "percent": 0.1
+  },
+  {
+   "name": "CH4_D_O_E_Y",
+   "displayName": "(Chapter 4) D-O-E-Y",
+   "description": "",
+   "hidden": 1,
+   "percent": 0.1
+  },
+  {
+   "name": "CH4_PERSISTENT_PETS",
+   "displayName": "(Chapter 4) Persistent Pets",
+   "description": "Please do not pet the Yarnaby",
+   "hidden": 0,
+   "percent": 0.1
+  },
+  {
+   "name": "CH4_RESCUE_MISSION",
+   "displayName": "(Chapter 4) Rescue Mission",
+   "description": "",
+   "hidden": 1,
+   "percent": 0.1
+  },
+  {
+   "name": "CH4_HAT_TRICK",
+   "displayName": "(Chapter 4) Hat Trick",
+   "description": "Score three goals on an active CraftyCorn",
+   "hidden": 0,
+   "percent": 0.1
+  },
+  {
+   "name": "CH4_MOMENT_OF_SILENCE",
+   "displayName": "(Chapter 4) Moment of Silence",
+   "description": "Pay tribute to the fallen toys",
+   "hidden": 0,
+   "percent": 0.1
+  },
+  {
+   "name": "CH4_BOO",
+   "displayName": "(Chapter 4) Boo!",
+   "description": "You found me!",
+   "hidden": 0,
+   "percent": 0.1
+  },
+  {
+   "name": "CH4_EAVESDROPPING",
+   "displayName": "(Chapter 4) Eavesdropping",
+   "description": "Listen in on a private conversation",
+   "hidden": 0,
+   "percent": 0.1
+  },
+  {
+   "name": "CH4_MUSCLE_MEMORY",
+   "displayName": "(Chapter 4) Muscle Memory",
+   "description": "",
+   "hidden": 1,
+   "percent": 0.1
+  },
+  {
+   "name": "CH4_HEART_OF_GOLD",
+   "displayName": "(Chapter 4) Heart of Gold",
+   "description": "",
+   "hidden": 1,
+   "percent": 0.1
+  },
+  {
+   "name": "CH4_UNCOVERING_THE_PAST",
+   "displayName": "(Chapter 4) Uncovering the Past",
+   "description": "",
+   "hidden": 1,
+   "percent": 0.1
+  }
+ ]
+}

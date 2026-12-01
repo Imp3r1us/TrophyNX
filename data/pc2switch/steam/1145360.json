@@ -1,0 +1,349 @@
+{
+ "appid": 1145360,
+ "name": "Hades",
+ "achievements": [
+  {
+   "name": "AchClearTartarus",
+   "displayName": "Escaped Tartarus",
+   "description": "Clear Tartarus",
+   "hidden": 0,
+   "percent": 81.8
+  },
+  {
+   "name": "AchClearAsphodel",
+   "displayName": "Escaped Asphodel",
+   "description": "Clear Asphodel",
+   "hidden": 0,
+   "percent": 72.2
+  },
+  {
+   "name": "AchClearElysium",
+   "displayName": "Escaped Elysium",
+   "description": "Clear Elysium",
+   "hidden": 0,
+   "percent": 58.8
+  },
+  {
+   "name": "AchClearElysiumEM",
+   "displayName": "Champion of Elysium",
+   "description": "Clear Elysium with the 'Extreme Measures' Condition",
+   "hidden": 0,
+   "percent": 13.4
+  },
+  {
+   "name": "AchClearHeatGate",
+   "displayName": "Hold the Onions",
+   "description": "Clear an Infernal Gate without taking damage",
+   "hidden": 0,
+   "percent": 17.2
+  },
+  {
+   "name": "AchClearAnyRun",
+   "displayName": "Is There No Escape?",
+   "description": "Clear an escape attempt",
+   "hidden": 0,
+   "percent": 46.7
+  },
+  {
+   "name": "AchClearRun4thAspect",
+   "displayName": "Weapon of Fate",
+   "description": "Clear an escape attempt with a hidden Weapon Aspect",
+   "hidden": 0,
+   "percent": 18.9
+  },
+  {
+   "name": "AchBeatCharon",
+   "displayName": "To Charon's Credit",
+   "description": "Earn a Loyalty Card",
+   "hidden": 0,
+   "percent": 22.1
+  },
+  {
+   "name": "AchBronzeSkellyTrophy",
+   "displayName": "The Useless Trinket",
+   "description": "Earn the first of Skelly's prizes",
+   "hidden": 0,
+   "percent": 12.4
+  },
+  {
+   "name": "AchSilverSkellyTrophy",
+   "displayName": "Skelly's Last Lamentations",
+   "description": "Earn the second of Skelly's prizes",
+   "hidden": 0,
+   "percent": 7.3
+  },
+  {
+   "name": "AchFoundKeepsakes",
+   "displayName": "Something From Everyone",
+   "description": "Unlock each standard Keepsake",
+   "hidden": 0,
+   "percent": 17.4
+  },
+  {
+   "name": "AchLeveledKeepsakes",
+   "displayName": "Friends Forever",
+   "description": "Max-rank each standard Keepsake",
+   "hidden": 0,
+   "percent": 5.9
+  },
+  {
+   "name": "AchFoundSummon",
+   "displayName": "Rare Collectible",
+   "description": "Equip a Chthonic Companion",
+   "hidden": 0,
+   "percent": 19.9
+  },
+  {
+   "name": "AchFoundAllSummons",
+   "displayName": "Complete Set",
+   "description": "Earn all Chthonic Companions",
+   "hidden": 0,
+   "percent": 6.7
+  },
+  {
+   "name": "AchMaxedAnyAspect",
+   "displayName": "Blood Bound",
+   "description": "Max any Weapon Aspect",
+   "hidden": 0,
+   "percent": 31.6
+  },
+  {
+   "name": "ActUnlockedAllAspects",
+   "displayName": "Infernal Arms",
+   "description": "Unlock all Weapon Aspects",
+   "hidden": 0,
+   "percent": 9.2
+  },
+  {
+   "name": "AchPickedManyBoons",
+   "displayName": "Blessed by the Gods",
+   "description": "Choose 100 different Olympian Boon effects",
+   "hidden": 0,
+   "percent": 33
+  },
+  {
+   "name": "AchPurgedLegendBoon",
+   "displayName": "Thanks, But No Thanks",
+   "description": "Purge a Legendary Boon",
+   "hidden": 0,
+   "percent": 12.1
+  },
+  {
+   "name": "AchPickedManyHammers",
+   "displayName": "Tools of the Architect",
+   "description": "Choose 50 different Daedalus Hammer enchantments",
+   "hidden": 0,
+   "percent": 20.2
+  },
+  {
+   "name": "AchUnlockedAllWeapons",
+   "displayName": "Arms Collector",
+   "description": "Unlock each of the Infernal Arms",
+   "hidden": 0,
+   "percent": 62.2
+  },
+  {
+   "name": "AchForgedBond",
+   "displayName": "Grown Close",
+   "description": "Forge a bond with any character",
+   "hidden": 0,
+   "percent": 26.2
+  },
+  {
+   "name": "AchOlympiansCodex",
+   "displayName": "Well Versed",
+   "description": "Fully Unlock the Olympians' Codex entries",
+   "hidden": 0,
+   "percent": 15.6
+  },
+  {
+   "name": "AchManyBrokerTrades",
+   "displayName": "Day-or-Night Trader",
+   "description": "Trade 20 times with the Wretched Broker",
+   "hidden": 0,
+   "percent": 34.8
+  },
+  {
+   "name": "AchManyCosmetics",
+   "displayName": "Home Makeover",
+   "description": "Pay for 50 jobs from the House Contractor",
+   "hidden": 0,
+   "percent": 23.7
+  },
+  {
+   "name": "AchManyQuests",
+   "displayName": "Had to Happen",
+   "description": "Fulfill any 15 Prophecies",
+   "hidden": 0,
+   "percent": 22.1
+  },
+  {
+   "name": "AchFishFromEachBiome",
+   "displayName": "River Denizens",
+   "description": "Catch a fish from each region",
+   "hidden": 0,
+   "percent": 25.2
+  },
+  {
+   "name": "AchOrpheusSingsAgain",
+   "displayName": "Urge to Sing",
+   "description": "Compel Orpheus to sing again",
+   "hidden": 0,
+   "percent": 31.5
+  },
+  {
+   "name": "AchMirrorAllUnlocked",
+   "displayName": "Nyx's Mirror",
+   "description": "Have at least one rank in each Mirror of Night Talent",
+   "hidden": 0,
+   "percent": 11.7
+  },
+  {
+   "name": "AchNyxChaosReunion",
+   "displayName": "Night and Darkness",
+   "description": "Fulfill the 'Night and Darkness' Prophecy",
+   "hidden": 0,
+   "percent": 10.4
+  },
+  {
+   "name": "AchMeetChthonicGods",
+   "displayName": "Chthonic Colleagues",
+   "description": "Fulfill the 'Chthonic Colleagues' Prophecy",
+   "hidden": 0,
+   "percent": 55.9
+  },
+  {
+   "name": "AchAresKills",
+   "displayName": "War-God's Bloodlust",
+   "description": "Fulfill the 'War-God's Bloodlust' Prophecy",
+   "hidden": 0,
+   "percent": 14.6
+  },
+  {
+   "name": "AchSisyphusLiberation",
+   "displayName": "End to Torment",
+   "description": "Fulfill the 'End to Torment' Prophecy",
+   "hidden": 0,
+   "percent": 9.9
+  },
+  {
+   "name": "AchSingersReunion",
+   "displayName": "Musician and Muse",
+   "description": "Fulfill the 'Musician and Muse' Prophecy",
+   "hidden": 0,
+   "percent": 13.3
+  },
+  {
+   "name": "AchMyrmidonReunion",
+   "displayName": "Divided by Death",
+   "description": "Fulfill the 'Divided by Death' Prophecy",
+   "hidden": 0,
+   "percent": 8.4
+  },
+  {
+   "name": "AchMirrorUpgradeClears",
+   "displayName": "Dark Reflections",
+   "description": "Fulfill the 'Dark Reflections' Prophecy",
+   "hidden": 0,
+   "percent": 8.9
+  },
+  {
+   "name": "AchPactUpgradesClears",
+   "displayName": "Harsh Conditions",
+   "description": "Fulfill the 'Harsh Conditions' Prophecy",
+   "hidden": 0,
+   "percent": 7.7
+  },
+  {
+   "name": "AchWeaponClears",
+   "displayName": "Master of Arms",
+   "description": "Fulfill the 'Master of Arms' Prophecy",
+   "hidden": 0,
+   "percent": 19.5
+  },
+  {
+   "name": "AchEliteAttributeKills",
+   "displayName": "Slashed Benefits",
+   "description": "Fulfill the 'Slashed Benefits' Prophecy",
+   "hidden": 0,
+   "percent": 11.9
+  },
+  {
+   "name": "AchAccessAdminChamber",
+   "displayName": "Back to Work",
+   "description": "Earn access to and enter the Administrative Chamber",
+   "hidden": 0,
+   "percent": 34.4
+  },
+  {
+   "name": "AchReachedEnding",
+   "displayName": "The Family Secret",
+   "description": "Complete the main quest in the story",
+   "hidden": 0,
+   "percent": 23.3
+  },
+  {
+   "name": "AchReachedEpilogue",
+   "displayName": "One for the Ages",
+   "description": "Reach the epilogue of the story",
+   "hidden": 0,
+   "percent": 8.4
+  },
+  {
+   "name": "AchWellShopItems",
+   "displayName": "Well Stocked",
+   "description": "Buy 9 'Well of Charon' items in one escape attempt",
+   "hidden": 0,
+   "percent": 39.7
+  },
+  {
+   "name": "AchBuffedButterfly",
+   "displayName": "Thorn of Thanatos",
+   "description": "Get 30% bonus damage with the Pierced Butterfly",
+   "hidden": 0,
+   "percent": 7.3
+  },
+  {
+   "name": "AchBuffedPlume",
+   "displayName": "Haste of Hermes",
+   "description": "Get 20% dodge chance with the Lambent Plume",
+   "hidden": 0,
+   "percent": 12.9
+  },
+  {
+   "name": "AchCrushedThanatos",
+   "displayName": "Death Dealer",
+   "description": "Beat Thanatos by 15 kills or more",
+   "hidden": 0,
+   "percent": 42.7
+  },
+  {
+   "name": "AchGreaterCall",
+   "displayName": "Friends in High Places",
+   "description": "Use Greater Call to invoke an Olympian's aid",
+   "hidden": 0,
+   "percent": 62.1
+  },
+  {
+   "name": "AchGreaterCallSpurned",
+   "displayName": "Bad Call",
+   "description": "Use an Olympian's Greater Call against them in a Trial",
+   "hidden": 0,
+   "percent": 12.7
+  },
+  {
+   "name": "AchSkellyKills",
+   "displayName": "Skelly Slayer",
+   "description": "Slay Skelly 15 times",
+   "hidden": 0,
+   "percent": 40.3
+  },
+  {
+   "name": "AchCerberusPets",
+   "displayName": "Three-Headed Boy",
+   "description": "Pet Cerberus 10 times",
+   "hidden": 0,
+   "percent": 35.2
+  }
+ ]
+}
