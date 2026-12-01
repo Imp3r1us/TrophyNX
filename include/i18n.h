@@ -48,6 +48,12 @@ struct LangInfo { std::string code, name; };
 // Languages with a file (built-in or on the SD card), "en" first, then by code. `name` is the language's own name.
 std::vector<LangInfo> available();
 
+// Names and descriptions of one game's achievements in the current language (romfs/lang/games/<code>/<TITLEID>.json,
+// SD card: switch/TrophyNX/lang/games/<code>/<TITLEID>.json, which wins; the live module gets them packed in its
+// bundle as "g.<TITLEID>.<achievement id>.name|desc" keys). `titleId` is 16 upper-case hex digits. nullptr when the
+// language has no text for it: the caller keeps the list's own (English) text. See docs/translating.md.
+const char* gameText(const std::string& titleId, const std::string& achId, bool desc);
+
 // Parses one language file / bundle entry. Exposed for the tests.
 bool parseFlat(const std::string& json, std::vector<std::pair<std::string, std::string>>& out);
 // The {name} placeholders of a text, in order of appearance without duplicates (the tests compare them across languages).

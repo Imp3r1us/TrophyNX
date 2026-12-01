@@ -2,6 +2,7 @@
 #include "prefs.h"
 #include "i18n.h"
 #include "universal_i18n.h"
+#include "game_i18n.h"
 #include "lists.h"
 #include "rules.h"
 #include "history.h"
@@ -359,7 +360,7 @@ void buildLibrary(Library& lib, plat::ProgressFn progress, void* ctx, bool reuse
         if (it != defs.end() && !it->second.name.empty() &&
             (!isCleanText(g.name) || (g.name.size() == 16 && g.name.find_first_not_of("0123456789ABCDEF") == std::string::npos)))
             g.name = it->second.name;   // console gave no usable name
-        if (it != defs.end()) applyGameDef(g, it->second);
+        if (it != defs.end()) { applyGameDef(g, it->second); localizeGame(g); }
         g.achs.insert(g.achs.end(), perGame.begin(), perGame.end());
         g.off = gameOff(prefs, g.id);
         lib.games.push_back(std::move(g));

@@ -22,6 +22,8 @@ bool g_haveBundle = false;
 std::deque<std::unique_ptr<Table>> g_tables;
 const Table* g_en = nullptr;
 const Table* g_lang = nullptr;
+Table g_gameTexts;                 // "<TITLEID>.<id>.name|desc" of the games read so far, in the current language
+std::vector<std::string> g_gameLoaded;   // title ids already read (found or not)
 bool g_pluralZero = false;   // 0 takes the singular (French)
 
 bool readText(const std::string& path, std::string& out) {
@@ -112,7 +114,7 @@ std::vector<std::string> placeholders(const std::string& text) {
 }
 
 // Changing where the files are drops the loaded tables (the next load() reads them again).
-static void sourcesChanged() { g_en = nullptr; g_lang = nullptr; g_cur = "en"; g_pluralZero = false; }
+static void sourcesChanged() { g_gameTexts.clear(); g_gameLoaded.clear(); g_en = nullptr; g_lang = nullptr; g_cur = "en"; g_pluralZero = false; }
 
 void setBuiltinDir(const std::string& dir) { g_dir = dir; g_haveBundle = false; sourcesChanged(); }
 void setBuiltinBundle(const char* json, size_t size) { g_bundle.assign(json, size); g_haveBundle = true; sourcesChanged(); }
@@ -132,6 +134,36 @@ std::string plural(const char* key, long long n, Args args) {
     std::string k = std::string(key) + (one ? ".one" : ".other");
     const char* t = lookup(k);
     return substitute(t ? t : k.c_str(), args, "n", std::to_string(n));
+}
+
+// Reads <dir>/games/<code>/<TITLEID>.json: {"<achievement id>": {"name": "...", "desc": "..."}, ...}
+static void loadGameFile(const std::string& dir, const std::string& code, const std::string& tid) {
+    if (dir.empty()) return;
+    std::string text;
+    if (!readText(dir + "/games/" + code + "/" + tid + ".json", text)) return;
+    cJSON* root = cJSON_Parse(text.c_str());
+    if (!root || !cJSON_IsObject(root)) { cJSON_Delete(root); return; }
+    for (cJSON* a = root->child; a; a = a->next) {
+        if (!a->string || !cJSON_IsObject(a)) continue;
+        for (const char* f : {"name", "desc"}) {
+            cJSON* v = cJSON_GetObjectItemCaseSensitive(a, f);
+            if (cJSON_IsString(v) && v->valuestring[0]) g_gameTexts[tid + "." + a->string + "." + f] = v->valuestring;
+        }
+    }
+    cJSON_Delete(root);
+}
+
+const char* gameText(const std::string& titleId, const std::string& achId, bool desc) {
+    if (g_cur == "en" || !validCode(g_cur)) return nullptr;
+    const std::string key = titleId + "." + achId + (desc ? ".desc" : ".name");
+    if (!g_haveBundle && std::find(g_gameLoaded.begin(), g_gameLoaded.end(), titleId) == g_gameLoaded.end()) {
+        g_gameLoaded.push_back(titleId);
+        loadGameFile(g_dir, g_cur, titleId);       // built-in first, the SD card's file overrides it key by key
+        loadGameFile(g_userDir, g_cur, titleId);
+    }
+    auto it = g_gameTexts.find(key);
+    if (it != g_gameTexts.end()) return it->second.c_str();
+    return lookup("g." + key);   // the live module: packed into the bundle
 }
 
 std::string systemLanguage() {
@@ -165,6 +197,8 @@ bool load(const std::string& code) {
     if (!g_en) g_en = build("en");
     const Table* t = code == "en" ? nullptr : build(code);
     g_lang = t;
+    g_gameTexts.clear();
+    g_gameLoaded.clear();
     g_cur = (t || code == "en") ? code : "en";
     g_pluralZero = false;
     if (g_lang) { auto it = g_lang->find("lang.plural"); g_pluralZero = it != g_lang->end() && it->second == "n01"; }
