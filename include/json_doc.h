@@ -17,6 +17,14 @@
 
 struct cJSON;
 
+struct PathTrie;
+struct PathSet;
+// JSON text (read through `read`, 16 KB at a time) as a tree built only where the trie's paths reach, starting at
+// `at` (the place of the text inside a bigger document). nullptr + `error`: not JSON ("JSON syntax error", "not a
+// JSON document") or "not enough memory" (memoryBudget > 0). Used by readers that find JSON inside a binary save.
+cJSON* jsonPrunedTree(const std::function<bool(uint64_t, void*, size_t)>& read, uint64_t size, const PathTrie& trie,
+                      const PathSet& at, size_t memoryBudget, std::string& error);
+
 class JsonDoc {
 public:
     JsonDoc() = default;

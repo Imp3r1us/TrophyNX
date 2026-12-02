@@ -335,6 +335,7 @@
   "mod.uh.unlock": "¡Logro desbloqueado!",
   "mod.uh.unlock_text": "{title}  (+{points} pts)  {game}",
   "mod.uh.line_text": "{title}  {line}",
+  "mod.uh.safe_mode": "Poca memoria del sistema: los avisos de TrophyNX están limitados y algunos logros solo aparecerán al abrir la app.",
   "mod.summary_desc": "Abre TrophyNX para verlos todos",
   "univ.u_first_launch.name": "Pulsa Start",
   "univ.u_first_launch.desc": "Inicia el juego por primera vez",

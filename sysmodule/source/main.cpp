@@ -37,7 +37,7 @@
 #include "i18n.h"
 #include "lang_json.h"
 
-#define MODULE_VERSION "0.28.0"
+#define MODULE_VERSION "0.28.1"
 static const u64 BOTW_ID = 0x01007EF00011E000ULL;
 
 extern "C" {
@@ -388,13 +388,14 @@ static bool healthCheck(const char* why, bool log) {
 int main(int, char**) {
     mkdir(dataDir().c_str(), 0777);
     logf("sys-trophynx " MODULE_VERSION " started");
+    // Crash guard, before anything else is opened: after a 2001-0132 (shared memory exhausted) the module does not run
+    // at boot (it exits at once; the app starts it later) or stays off (guard.h).
+    const guard::Mode guardMode = guard::atBoot(dataDir(), logf);
+    if (guardMode == guard::Mode::Paused || guardMode == guard::Mode::Deferred) return 0;   // all of its memory goes back to the system
     i18n::setBuiltinBundle((const char*)lang_json, lang_json_size);   // popup texts: the same language files as the app
     i18n::setUserDir(dataDir() + "/lang");
     langSync();
     logf("language: %s", i18n::current().c_str());
-    // Crash guard: after a 2001-0132 (shared memory exhausted) the module steps back, or stays off (guard.h).
-    const guard::Mode guardMode = guard::atBoot(dataDir(), logf);
-    if (guardMode == guard::Mode::Paused) return 0;   // exits: all of its memory goes back to the system
     g_lowMemMode = guardMode == guard::Mode::LowMemory;
     heapSetLowMemory(g_lowMemMode);
     if (g_lowMemMode) logf("LOW-MEMORY MODE: the heap never grows (popups and saves in the 2 MB heap), no memory watches; "
@@ -428,6 +429,8 @@ int main(int, char**) {
     DmntReader mem;
 
     bool safe = healthCheck("start", true);
+    bool safeNoticed = false;   // the Ultrahand notice "popups are limited" is shown once per run of the module
+    if (safe) { popupNotice("mod.uh.safe_mode"); safeNoticed = true; }
     popupSetSafeMode(g_resTight);
     u64 lastHealth = (u64)time(NULL);
     // Quiet window: nothing that makes the system modules allocate (popup layer, save mount, NAND read) during the
@@ -556,6 +559,7 @@ int main(int, char**) {
                 healthCheck(safe ? "safe mode on" : "safe mode off", true);
                 logf(safe ? "SAFE MODE: system resources low - no popup layers, scans, live save or new memory watches until it recovers"
                           : "safe mode off: system resources back to normal");
+                if (safe && !safeNoticed) { popupNotice("mod.uh.safe_mode"); safeNoticed = true; }
             }
         }
         if (quietUntil > now + 120) quietUntil = now;   // clock set back: don't wait for hours
@@ -637,7 +641,8 @@ int main(int, char**) {
         }
         // Live save (every game with a save reader): reads the save image each time the game saves.
         // Paused in safe mode: each look opens the raw NAND storage (an fs session) and reads the save in our heap.
-        if (!safe) liveSaveTick(now, popupIdle() && !closedTid && !quiet, logf);
+        // Safe mode from low memory only: the live save still looks at SD folder ports (light). Other resources tight: nothing.
+        if (!safe || !g_resTight) liveSaveTick(now, popupIdle() && !closedTid && !quiet, logf, safe);
         playlogTick(now);   // play time / launches: popups while playing (every minute)
         if (memMode) {
             // 1) attach (dmnt:cht, read-only) and learn the build ID and region bases

@@ -135,9 +135,11 @@ static bool readInfo(const std::string& jsonPath, CaptureInfo* info, std::vector
     return true;
 }
 
-// Streamed copy (small fixed buffer: the module has a 4 MB heap) computing the CRC32 on the way.
+// Streamed copy (a 64 KB buffer, allocated for the copy only: a static one would sit in the live module's memory from
+// boot) computing the CRC32 on the way.
 static bool copyFile(const std::string& from, const std::string& to, uint64_t& size, uint32_t& crc) {
-    static uint8_t buf[64 * 1024];
+    std::vector<uint8_t> bufv(64 * 1024);
+    uint8_t* buf = bufv.data();
     FILE* in = fopen(from.c_str(), "rb");
     if (!in) return false;
     FILE* out = fopen(to.c_str(), "wb");
@@ -146,7 +148,7 @@ static bool copyFile(const std::string& from, const std::string& to, uint64_t& s
     size = 0;
     uint32_t c = 0xFFFFFFFFu;
     for (;;) {
-        size_t n = fread(buf, 1, sizeof(buf), in);
+        size_t n = fread(buf, 1, bufv.size(), in);
         if (n == 0) { ok = !ferror(in); break; }
         c = crcUpdate(c, buf, n);
         if (fwrite(buf, 1, n, out) != n) { ok = false; break; }

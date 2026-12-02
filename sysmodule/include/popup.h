@@ -24,6 +24,9 @@ PopupOptions popupOptions();
 void popupStart(void (*logFn)(const char* fmt, ...));
 // Queues a popup; returns immediately. Several unlocks at once are shown one after another.
 void popupEnqueue(const PopupRequest& r);
+// One plain Ultrahand notification (nothing else is opened: no popup thread, no layer, no memory) with the language
+// string `textKey`. For "TrophyNX is limited now" notices. Nothing if Ultrahand is missing or the popup style is "off".
+void popupNotice(const char* textKey);
 // Call about once a second from the main loop: logs (once) if the popup thread is stuck and
 // switches to Ultrahand toasts so unlocks are still announced.
 void popupWatchdog();

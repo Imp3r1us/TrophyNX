@@ -335,6 +335,7 @@
   "mod.uh.unlock": "Succès débloqué !",
   "mod.uh.unlock_text": "{title}  (+{points} pts)  {game}",
   "mod.uh.line_text": "{title}  {line}",
+  "mod.uh.safe_mode": "Mémoire système faible : les popups TrophyNX sont limités et certains succès n'apparaîtront qu'à l'ouverture de l'app.",
   "mod.summary_desc": "Ouvrez TrophyNX pour tous les voir",
   "univ.u_first_launch.name": "Appuyez sur Start",
   "univ.u_first_launch.desc": "Lancer le jeu pour la première fois",

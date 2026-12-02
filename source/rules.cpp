@@ -717,11 +717,11 @@ static std::string describeDoc(const Es3Doc& d) { return d.info.summary; }
 static size_t memoryFactor(const BymlDoc*) { return 1; }
 static size_t memoryFactor(const JsonDoc*) { return 12; }
 static size_t memoryFactor(const GvasDoc*) { return 16; }
-static size_t memoryFactor(const NrbfDoc*) { return 16; }
+static size_t memoryFactor(const NrbfDoc*) { return 1; }   // streaming (live module): pruned, and it fails cleanly past its budget
 static size_t memoryFactor(const SgbDoc*) { return 160; }   // LZ4 (x4..x40) then a Lua state tree
-static size_t memoryFactor(const XmlDoc*) { return 40; }   // every element and attribute is a tree node
-static size_t memoryFactor(const LuaDoc*) { return 30; }   // raw DEFLATE (~x3..x10) then a JSON tree
-static size_t memoryFactor(const DrifterDoc*) { return 40; }   // gzip (~x4) of .NET streams, only the Global object is kept
+static size_t memoryFactor(const XmlDoc*) { return 2; }   // streaming (live module): only the rule values are built, and it fails cleanly past its budget
+static size_t memoryFactor(const LuaDoc*) { return 12; }   // raw DEFLATE (~x3..x10) then only the rule values (the text is kept whole)
+static size_t memoryFactor(const DrifterDoc*) { return 6; }   // gzip (~x4) of .NET streams, only the rule values of the Global object are kept
 static size_t memoryFactor(const DeltaruneDoc*) { return 3; }   // parsed JSON text (~1x) + a small tree (flags kept sparse)
 static size_t memoryFactor(const RpgMakerDoc*) { return 48; }   // LZString / zlib (x3..x10) then a JSON tree
 static size_t memoryFactor(const GameMakerDoc*) { return 16; }
@@ -812,16 +812,33 @@ static void giveKey(Es3Doc& d, const std::string& k) { d.password = k; }
 // Live module (small heap): readers that can, build only what the rule paths reach, within `budget` bytes.
 template <class Doc> static void givePruning(Doc&, const std::vector<std::string>&, size_t) {}
 static void givePruning(TheatrhythmDoc& d, const std::vector<std::string>& paths, size_t budget) { d.keepPaths = paths; d.memoryBudget = budget; }
+static void givePruning(NrbfDoc& d, const std::vector<std::string>& paths, size_t budget) { d.keepPaths = paths; d.memoryBudget = budget; }
+static void givePruning(GvasDoc& d, const std::vector<std::string>& paths, size_t budget) { d.keepPaths = paths; d.memoryBudget = budget; }
+static void givePruning(XmlDoc& d, const std::vector<std::string>& paths, size_t budget) { d.keepPaths = paths; d.memoryBudget = budget; }
+static void givePruning(LuaDoc& d, const std::vector<std::string>& paths, size_t budget) { d.keepPaths = paths; d.memoryBudget = budget; }
+static void givePruning(DrifterDoc& d, const std::vector<std::string>& paths, size_t budget) { d.keepPaths = paths; d.memoryBudget = budget; }
 // Live module: readers that read a file in pieces and keep only the rule values, so any save size fits.
 // The others read the whole file; when it doesn't fit, the module heap is grown for it (SaveSource::reserveMemory).
 typedef std::function<bool(uint64_t, void*, size_t)> ReadFn;
 template <class Doc> static bool readsInPieces(const Doc*) { return false; }
 static bool readsInPieces(const SgbDoc*) { return true; }
 static bool readsInPieces(const BymlDoc*) { return true; }
+static bool readsInPieces(const DeltaruneDoc*) { return true; }   // the derived values only, from a window over the file
+static bool readsInPieces(const GvasDoc*) { return true; }   // Unreal: a window over the file, only the rule values built
 static bool readsInPieces(const JsonDoc*) { return true; }   // only plain JSON (GVAS, NRBF... derive from JsonDoc)
 template <class Doc> static bool parseInPieces(Doc&, const ReadFn&, uint64_t, const std::vector<std::string>&, size_t) { return false; }
 static bool parseInPieces(SgbDoc& d, const ReadFn& rd, uint64_t size, const std::vector<std::string>& paths, size_t avail) {
     size_t budget = avail > 160 * 1024 ? avail - 160 * 1024 : 1;   // the reader itself takes ~100 KB
+    return d.parseStream(rd, size, paths, budget);
+}
+// DELTARUNE: a window over the file; the trophies are derived from the facts of each chapter file as it is read.
+static bool parseInPieces(DeltaruneDoc& d, const ReadFn& rd, uint64_t size, const std::vector<std::string>& paths, size_t avail) {
+    size_t budget = avail > 32 * 1024 ? avail - 32 * 1024 : 1;
+    return d.parseStream(rd, size, paths, budget);
+}
+// Unreal GVAS (OCTOPATH, Poppy Playtime...): a 64 KB window, properties nobody needs are skipped with a seek.
+static bool parseInPieces(GvasDoc& d, const ReadFn& rd, uint64_t size, const std::vector<std::string>& paths, size_t avail) {
+    size_t budget = avail > 32 * 1024 ? avail - 32 * 1024 : 1;
     return d.parseStream(rd, size, paths, budget);
 }
 // Plain JSON (Hollow Knight, Unity games...): read 16 KB at a time, only the rule values are built.
@@ -1001,7 +1018,7 @@ static void evaluateTree(Game& g, SaveSource& src) {
             ok = d.parse(std::move(buf));
             // the reader found it needs more memory than estimated (any reader): grow the heap once and read again
             if (ok || attempt || !src.streaming() || d.error.find("not enough memory") == std::string::npos) break;
-            size_t want = std::max<size_t>(src.memoryAvailable() * 2, (size_t)4 << 20);
+            size_t want = std::max<size_t>(src.memoryAvailable() * 2, (size_t)6 << 20);
             if (!src.reserveMemory(want)) break;
             g.debug.push_back("  " + f + ": " + d.error + " - memory grown to " + std::to_string(src.memoryAvailable() >> 10) + " KB, read again");
         }

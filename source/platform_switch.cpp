@@ -386,6 +386,13 @@ static int liveLowMemoryBoots() {
     return l ? atoi(l + 10) : 0;
 }
 
+// The crash guard (sysmodule/include/guard.h) keeps the module out of the boot after a 2001-0132; a start from here
+// is not a boot start, and the flag says so (the module ignores it after 5 minutes).
+static void markLateStart() {
+    if (FILE* f = fopen((plat::dataDir() + "/late_start.flag").c_str(), "wb")) { fputs("1\n", f); fclose(f); }
+}
+static void clearLateStart() { remove((plat::dataDir() + "/late_start.flag").c_str()); }
+
 std::string plat::liveModuleStatus(int* toneOut) {
     const u64 LIVE_ID = 0x420000000000AC01ULL;
     int dummy = 0, &tone = toneOut ? *toneOut : dummy;
@@ -421,8 +428,10 @@ std::string plat::liveModuleStatus(int* toneOut) {
     memset(&loc, 0, sizeof(loc));
     loc.program_id = LIVE_ID;
     loc.storageID = NcmStorageId_None;
+    markLateStart();   // tells the crash guard this is not a boot start
     rc = pmshellLaunchProgram(0, &loc, &pid);
     pmshellExit();
+    if (R_FAILED(rc)) clearLateStart();
     if (R_SUCCEEDED(rc)) { tone = 1; return i18n::fmt("live.started", {{"pid", std::to_string((unsigned long long)pid)}}); }
     snprintf(hex, sizeof(hex), "%X", rc);
     return i18n::fmt("live.start_fail", {{"rc", hex}, {"module", std::to_string(R_MODULE(rc))}, {"desc", std::to_string(R_DESCRIPTION(rc))}});
@@ -527,8 +536,10 @@ bool plat::restartLiveModule(std::string& msg) {
     loc.program_id = LIVE_ID;
     loc.storageID = NcmStorageId_None;
     u64 pid = 0;
+    markLateStart();
     rc = pmshellLaunchProgram(0, &loc, &pid);
     pmshellExit();
+    if (R_FAILED(rc)) clearLateStart();
     if (R_SUCCEEDED(rc)) { msg = i18n::fmt("live.restarted", {{"pid", std::to_string((unsigned long long)pid)}}); return true; }
     char b[16];
     snprintf(b, sizeof(b), "%X", rc);

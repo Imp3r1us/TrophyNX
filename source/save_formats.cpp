@@ -25,10 +25,28 @@ struct Reader {
     bool bad = false;
     std::string err;
     Reader(const uint8_t* d, size_t s) : b(d), n(s) {}
+    // Streaming (live module, small heap): the file is read through `src` in a sliding window; `b` is rebased so that
+    // b[o] works for any absolute offset inside the window. need(k) makes sure [o, o + k) is in it, so the readers
+    // work unchanged on a file of any size (`o` may jump anywhere: a skipped property is just a seek).
+    const std::function<bool(uint64_t, void*, size_t)>* src = nullptr;
+    std::vector<uint8_t> win;
+    size_t winStart = 0, winLen = 0, winMin = 65536;
     void fail(const std::string& e) { if (!bad) { bad = true; err = e; } }
+    bool refill(size_t k) {
+        size_t want = std::max<size_t>(k, winMin);
+        if (want > n - o) want = n - o;
+        if (win.capacity() > 262144 && want <= winMin) std::vector<uint8_t>().swap(win);   // a long string once: give it back
+        win.resize(want);
+        if (!(*src)(o, win.data(), want)) { fail("read error"); return false; }
+        winStart = o;
+        winLen = want;
+        b = (const uint8_t*)((uintptr_t)win.data() - winStart);
+        return true;
+    }
     bool need(size_t k) {
         if (bad) return false;
         if (k > n - o) { char m[64]; snprintf(m, sizeof m, "unexpected end of file at 0x%zX", o); fail(m); return false; }
+        if (src && (o < winStart || o + k > winStart + winLen)) return refill(k);
         return true;
     }
     void skip(size_t k) { if (need(k)) o += k; }
@@ -95,6 +113,23 @@ struct GvasCtx {
     bool tags54 = false;   // UE 5.4+ property tags (complete type names)
     int skipped = 0;
     long budget = 2000000;
+    // Pruned build (live module): `trie` set = only the values the rule paths reach are built and a property
+    // nobody needs is skipped with a seek. Without a trie every place is "full": the whole tree, as before.
+    // A property that repeats under one name (array dimension > 1) is read with the place of its first occurrence.
+    const PathTrie* trie = nullptr;
+    size_t memBudget = 0, used = 0;
+    bool oom = false;   // out of memory: not an "undecodable value", the whole read fails
+    static PathSet fullSet() { PathSet p; p.full = true; return p; }
+    PathSet kid(const PathSet& ps, const std::string& key) const { return trie ? childOf(*trie, ps, key) : fullSet(); }
+    PathSet elem(const PathSet& ps, long i) const { return trie ? elemOf(*trie, ps, i) : fullSet(); }
+    bool keeps(const PathSet& ps, long i) const { return trie && keepsPlace(*trie, ps, i); }
+    bool uniform(const PathSet& ps) const { return !trie || uniformElems(*trie, ps); }
+    bool charge(Reader& r, size_t n) {   // bytes a kept node takes: "not enough memory" past the budget
+        if (!memBudget) return true;
+        used += n + sizeof(cJSON) + 48;
+        if (used > memBudget) { oom = true; r.fail("not enough memory"); return false; }
+        return true;
+    }
 };
 
 // Strings end at the first NUL (same as the Save Lab).
@@ -152,8 +187,8 @@ struct Tag {
     uint8_t boolVal = 0;
 };
 
-cJSON* readProps(Reader& r, GvasCtx& c, int depth);
-cJSON* readStruct(Reader& r, const std::string& name, GvasCtx& c, int depth, double size);
+cJSON* readProps(Reader& r, GvasCtx& c, int depth, const PathSet& ps);
+cJSON* readStruct(Reader& r, const std::string& name, GvasCtx& c, int depth, double size, const PathSet& ps);
 
 // UE 5.4+ type name tree: name, parameter count, parameters (see formats.js readTypeName)
 struct TypeName { std::string name; std::vector<TypeName> params; };
@@ -291,19 +326,23 @@ cJSON* readText(Reader& r, long end, GvasCtx& c, int depth) {
     return nullptr;
 }
 
-cJSON* guessStruct(Reader& r, GvasCtx& c, int depth) {
+cJSON* guessStruct(Reader& r, GvasCtx& c, int depth, const PathSet& ps) {
     size_t at = r.o;
     int skipped = c.skipped;
     long budget = c.budget;
-    cJSON* v = readProps(r, c, depth + 1);
+    size_t used = c.used;
+    cJSON* v = readProps(r, c, depth + 1, ps);
     if (!r.bad) return v;
     if (v) cJSON_Delete(v);
-    r.bad = false; r.err.clear(); r.o = at; c.skipped = skipped; c.budget = budget;
+    if (c.oom) return nullptr;   // out of memory is not "this is not a struct"
+    r.bad = false; r.err.clear(); r.o = at; c.skipped = skipped; c.budget = budget; c.used = used;
     std::string g = guid(r);
-    return r.bad ? nullptr : cJSON_CreateString(g.c_str());
+    return r.bad || ps.dead() ? nullptr : cJSON_CreateString(g.c_str());
 }
 
-cJSON* readElem(Reader& r, const std::string& type, GvasCtx& c, int depth, const std::string* structName = nullptr) {
+// One value of a container (array element, set / map key or value). Always read (the next one follows it); nullptr
+// when its place is dead (nobody needs it).
+cJSON* readElem(Reader& r, const std::string& type, GvasCtx& c, int depth, const PathSet& ps, const std::string* structName = nullptr) {
     cJSON* v = nullptr;
     if (type == "BoolProperty") { bool b = r.u8() != 0; v = cJSON_CreateBool(b); }
     else if (type == "ByteProperty") v = num(r.u8());
@@ -321,21 +360,30 @@ cJSON* readElem(Reader& r, const std::string& type, GvasCtx& c, int depth, const
         std::string s = fstr(r);
         v = cJSON_CreateString(s.c_str());
     } else if (type == "SoftObjectProperty" || type == "SoftClassProperty") { std::string s = softPath(r, c); v = cJSON_CreateString(s.c_str()); }
-    else if (type == "TextProperty") return readText(r, -1, c, 0);
-    else if (type == "StructProperty") return structName ? readStruct(r, *structName, c, depth, 0) : guessStruct(r, c, depth);
+    else if (type == "TextProperty") { v = readText(r, -1, c, 0); }
+    else if (type == "StructProperty") return structName ? readStruct(r, *structName, c, depth, 0, ps) : guessStruct(r, c, depth, ps);
     else { r.fail("unsupported type " + type); return nullptr; }
-    if (r.bad) { cJSON_Delete(v); return nullptr; }
-    return v;
+    if (r.bad) { if (v) cJSON_Delete(v); return nullptr; }
+    if (v && ps.dead()) { cJSON_Delete(v); return nullptr; }
+    return v;   // charged by whoever attaches it
 }
 
-cJSON* readArray(Reader& r, const std::string& inner, int32_t size, GvasCtx& c, int depth, const std::string& innerStruct) {
+cJSON* readArray(Reader& r, const std::string& inner, int32_t size, GvasCtx& c, int depth, const std::string& innerStruct, const PathSet& ps) {
     int32_t n = r.i32();
     if (r.bad) return nullptr;
     if (n < 0 || n > size) { r.fail("invalid array"); return nullptr; }
     cJSON* out = cJSON_CreateArray();
+    const bool same = c.uniform(ps);
+    const PathSet es0 = c.elem(ps, 0);
+    if (same && es0.dead()) return out;   // no element is needed: the caller moves on to the end of the property
+    auto place = [&](int32_t i) { return same ? es0 : c.elem(ps, i); };
+    auto put = [&](cJSON* e, int32_t i) {   // an element nobody needs keeps its place only for [index] paths
+        if (e) { if (!c.charge(r, 0)) { cJSON_Delete(e); return; } cJSON_AddItemToArray(out, e); }
+        else if (c.keeps(ps, i) && !r.bad && c.charge(r, 0)) cJSON_AddItemToArray(out, cJSON_CreateNull());
+    };
     if (inner == "StructProperty" && c.tags54) {   // 5.4+: no inner tag, the struct name is in the type
         double each = n ? (double)(size - 4) / n : 0;
-        for (int32_t i = 0; i < n && !r.bad; i++) { cJSON* e = readStruct(r, innerStruct, c, depth, each); if (e) cJSON_AddItemToArray(out, e); }
+        for (int32_t i = 0; i < n && !r.bad; i++) put(readStruct(r, innerStruct, c, depth, each, place(i)), i);
     } else if (inner == "StructProperty") {
         fstr(r); fstr(r);
         double total = r.i64();
@@ -343,17 +391,22 @@ cJSON* readArray(Reader& r, const std::string& inner, int32_t size, GvasCtx& c, 
         r.skip(16);
         if (r.u8()) r.skip(16);
         double each = n ? total / n : 0;
-        for (int32_t i = 0; i < n && !r.bad; i++) { cJSON* e = readStruct(r, sname, c, depth, each); if (e) cJSON_AddItemToArray(out, e); }
+        for (int32_t i = 0; i < n && !r.bad; i++) put(readStruct(r, sname, c, depth, each, place(i)), i);
     } else if (inner == "ByteProperty" && size - 4 != n) {
-        for (int32_t i = 0; i < n && !r.bad; i++) { std::string s = fstr(r); if (!r.bad) cJSON_AddItemToArray(out, cJSON_CreateString(s.c_str())); }
+        for (int32_t i = 0; i < n && !r.bad; i++) {
+            std::string s = fstr(r);
+            if (r.bad) break;
+            PathSet es = place(i);
+            put(es.dead() ? nullptr : cJSON_CreateString(s.c_str()), i);
+        }
     } else {
-        for (int32_t i = 0; i < n && !r.bad; i++) { cJSON* e = readElem(r, inner, c, depth); if (e) cJSON_AddItemToArray(out, e); }
+        for (int32_t i = 0; i < n && !r.bad; i++) put(readElem(r, inner, c, depth, place(i)), i);
     }
     if (r.bad) { cJSON_Delete(out); return nullptr; }
     return out;
 }
 
-cJSON* readStruct(Reader& r, const std::string& name, GvasCtx& c, int depth, double size) {
+cJSON* readStruct(Reader& r, const std::string& name, GvasCtx& c, int depth, double size, const PathSet& ps) {
     auto dbl = [&](int k) { return size ? size == k * 8 : c.lwc; };
     auto obj = [&](std::initializer_list<const char*> keys, bool d) {
         cJSON* o = cJSON_CreateObject();
@@ -384,41 +437,58 @@ cJSON* readStruct(Reader& r, const std::string& name, GvasCtx& c, int depth, dou
         cJSON_AddItemToObject(v, "Min", obj({"X", "Y", "Z"}, d));
         cJSON_AddItemToObject(v, "Max", obj({"X", "Y", "Z"}, d));
         cJSON_AddItemToObject(v, "IsValid", cJSON_CreateBool(r.u8() != 0));
-    } else return readProps(r, c, depth + 1);
+    } else return readProps(r, c, depth + 1, ps);
     if (r.bad) { cJSON_Delete(v); return nullptr; }
-    return v;
+    if (ps.dead()) { cJSON_Delete(v); return nullptr; }   // a small known struct nobody needs
+    return v;   // charged by whoever attaches it (its few members: a small constant per struct)
 }
 
-cJSON* readValue(Reader& r, const Tag& t, GvasCtx& c, int depth, long end) {
+// `ps` is alive here: a property nobody needs never gets this far (readProps skips it with a seek).
+cJSON* readValue(Reader& r, const Tag& t, GvasCtx& c, int depth, long end, const PathSet& ps) {
     if (t.type == "ByteProperty") {
         if (t.enumName == "None" || t.size == 1) return num(r.u8());
         std::string s = fstr(r);
         return r.bad ? nullptr : cJSON_CreateString(s.c_str());
     }
-    if (t.type == "StructProperty") return readStruct(r, t.structName, c, depth, t.size);
-    if (t.type == "ArrayProperty") return readArray(r, t.inner, t.size, c, depth, t.innerStruct);
+    if (t.type == "StructProperty") return readStruct(r, t.structName, c, depth, t.size, ps);
+    if (t.type == "ArrayProperty") return readArray(r, t.inner, t.size, c, depth, t.innerStruct, ps);
     if (t.type == "SetProperty" || t.type == "MapProperty") {
         bool map = t.type == "MapProperty";
         const std::string& kt = map ? t.key : t.inner;
         const std::string& ks = map ? t.keyStruct : t.innerStruct;
         const std::string* kS = ks.empty() ? nullptr : &ks;
         const std::string* vS = t.valueStruct.empty() ? nullptr : &t.valueStruct;
+        const bool same = c.uniform(ps);
+        const PathSet es0 = c.elem(ps, 0);
+        if (same && es0.dead()) return cJSON_CreateArray();   // no entry is needed: the caller moves on to the end of the property
+        auto place = [&](int32_t i) { return same ? es0 : c.elem(ps, i); };
         int32_t rm = r.i32();
         if (r.bad) return nullptr;
         if (rm < 0 || rm > t.size) { r.fail("invalid set/map"); return nullptr; }
-        for (int32_t i = 0; i < rm && !r.bad; i++) { cJSON* x = readElem(r, kt, c, depth, kS); if (x) cJSON_Delete(x); }
+        PathSet none;   // removed entries: read and dropped
+        for (int32_t i = 0; i < rm && !r.bad; i++) { cJSON* x = readElem(r, kt, c, depth, none, kS); if (x) cJSON_Delete(x); }
         int32_t n = r.i32();
         if (r.bad) return nullptr;
         if (n < 0 || n > t.size) { r.fail("invalid set/map"); return nullptr; }
         cJSON* out = cJSON_CreateArray();
         for (int32_t i = 0; i < n && !r.bad; i++) {
-            cJSON* k = readElem(r, kt, c, depth, kS);
-            if (!map) { if (k) cJSON_AddItemToArray(out, k); continue; }
-            cJSON* v = r.bad ? nullptr : readElem(r, t.value, c, depth, vS);
+            PathSet es = place(i);
+            if (!map) {
+                cJSON* k = readElem(r, kt, c, depth, es, kS);
+                if (k && !c.charge(r, 0)) { cJSON_Delete(k); break; }
+                if (k) cJSON_AddItemToArray(out, k);
+                else if (c.keeps(ps, i) && !r.bad && c.charge(r, 0)) cJSON_AddItemToArray(out, cJSON_CreateNull());
+                continue;
+            }
+            PathSet ksPlace = c.kid(es, "Key"), vsPlace = c.kid(es, "Value");
+            cJSON* k = readElem(r, kt, c, depth, ksPlace, kS);
+            cJSON* v = r.bad ? nullptr : readElem(r, t.value, c, depth, vsPlace, vS);
             if (r.bad) { if (k) cJSON_Delete(k); if (v) cJSON_Delete(v); break; }
+            if (es.dead()) { if (k) cJSON_Delete(k); if (v) cJSON_Delete(v); if (c.keeps(ps, i) && c.charge(r, 0)) cJSON_AddItemToArray(out, cJSON_CreateNull()); continue; }
+            if (!c.charge(r, 0) || !c.charge(r, 0) || (k && !c.charge(r, 0)) || (v && !c.charge(r, 0))) { if (k) cJSON_Delete(k); if (v) cJSON_Delete(v); break; }
             cJSON* kv = cJSON_CreateObject();
-            cJSON_AddItemToObject(kv, "Key", k);
-            cJSON_AddItemToObject(kv, "Value", v);
+            if (k) cJSON_AddItemToObject(kv, "Key", k);
+            if (v) cJSON_AddItemToObject(kv, "Value", v);
             cJSON_AddItemToArray(out, kv);
         }
         if (r.bad) { cJSON_Delete(out); return nullptr; }
@@ -428,22 +498,26 @@ cJSON* readValue(Reader& r, const Tag& t, GvasCtx& c, int depth, long end) {
     if (t.type == "DelegateProperty" || t.type == "MulticastInlineDelegateProperty" || t.type == "MulticastSparseDelegateProperty" ||
         t.type == "FieldPathProperty")
         return cJSON_CreateNull();   // engine bindings, never game progress
-    return readElem(r, t.type, c, depth);
+    return readElem(r, t.type, c, depth, ps);
 }
 
-cJSON* readProps(Reader& r, GvasCtx& c, int depth) {
+cJSON* readProps(Reader& r, GvasCtx& c, int depth, const PathSet& ps) {
     if (depth > 48) { r.fail("structure nested too deeply"); return nullptr; }
-    cJSON* obj = cJSON_CreateObject();
+    const bool dead = ps.dead();
+    cJSON* obj = dead ? nullptr : cJSON_CreateObject();
     std::set<std::string> multi;
     for (;;) {
         Tag t;
         if (!readTag(r, t, c)) break;
         if (t.size < 0 || (size_t)t.size > r.n - r.o) { r.fail("invalid size for " + t.name); break; }
         size_t start = r.o, end = start + t.size;
+        const PathSet cs = dead ? ps : c.kid(ps, t.name);
+        if (cs.dead()) { r.o = end; continue; }   // nobody needs it: a seek, never read
         cJSON* v = nullptr;
         if (t.type == "BoolProperty") v = cJSON_CreateBool(t.boolVal != 0);
         else {
-            v = readValue(r, t, c, depth, (long)end);
+            v = readValue(r, t, c, depth, (long)end, cs);
+            if (c.oom) { if (v) cJSON_Delete(v); break; }   // out of memory fails the read (r.bad stays set)
             if (r.bad || r.o > end) {   // undecodable value: null, continue after it
                 if (v) cJSON_Delete(v);
                 v = cJSON_CreateNull();
@@ -454,9 +528,10 @@ cJSON* readProps(Reader& r, GvasCtx& c, int depth) {
         }
         r.o = end;
         if (--c.budget < 0) { cJSON_Delete(v); r.fail("document too large"); break; }
+        if (!c.charge(r, t.name.size())) { cJSON_Delete(v); break; }
         addProp(obj, multi, t.name, v, t.index);
     }
-    if (r.bad) { cJSON_Delete(obj); return nullptr; }
+    if (r.bad) { if (obj) cJSON_Delete(obj); return nullptr; }
     return obj;
 }
 
@@ -472,6 +547,20 @@ struct Odin {
     std::string pendingType;   // type of the node whose entries are being read (for primitive arrays)
     long budget = 2000000;
     Odin(const uint8_t* d, size_t n) : r(d, n) {}
+    // Pruned build (live module): `trie` set = only the values the rule paths reach are built, the rest is read and
+    // dropped without allocating. Without a trie every place is "full": the whole tree, as before.
+    const PathTrie* trie = nullptr;
+    size_t memBudget = 0, used = 0;
+    static PathSet fullSet() { PathSet p; p.full = true; return p; }
+    PathSet kid(const PathSet& ps, const std::string& key) const { return trie ? childOf(*trie, ps, key) : fullSet(); }
+    PathSet elem(const PathSet& ps, long i) const { return trie ? elemOf(*trie, ps, i) : fullSet(); }
+    bool keeps(const PathSet& ps, long i) const { return trie && keepsPlace(*trie, ps, i); }
+    bool charge(size_t n) {   // bytes of kept nodes: "not enough memory" past the budget
+        if (!memBudget) return true;
+        used += n + sizeof(cJSON) + 48;
+        if (used > memBudget) { if (!r.bad) r.fail("not enough memory"); return false; }
+        return true;
+    }
 
     static void putChar(std::string& s, uint32_t c) { putUtf8(s, c >= 0xD800 && c < 0xE000 ? 0xFFFD : c); }
     std::string str() {
@@ -513,9 +602,14 @@ struct Odin {
         std::string e = t.substr(0, t.find(','));
         return e.substr(0, e.find('['));
     }
-    cJSON* primArray(const std::string& type, int32_t n, int32_t size) {
+    cJSON* primArray(const std::string& type, int32_t n, int32_t size, bool skip = false) {
         if (n < 0 || size < 1 || size > 16 || (size_t)n * (size_t)size > r.n - r.o) { r.fail("invalid Odin primitive array"); return nullptr; }
         if ((budget -= n) < 0) { r.fail("document too large"); return nullptr; }
+        if (skip) { r.o += (size_t)n * (size_t)size; return nullptr; }
+        if (memBudget) {
+            used += (size_t)n * (sizeof(cJSON) + 48);
+            if (used > memBudget) { r.fail("not enough memory"); return nullptr; }
+        }
         std::string e = elemType(type);
         cJSON* a = cJSON_CreateArray();
         for (int32_t i = 0; i < n; i++) {
@@ -539,8 +633,11 @@ struct Odin {
         }
         return a;
     }
-    // One entry: kValue (name empty = unnamed) / kArray with *out set, or an end marker.
-    int entry(std::string& name, cJSON** out, int depth) {
+    // One entry of a container at place `parent`: kValue (name empty = unnamed) / kArray with *out set, or an end
+    // marker. `fixed` (the root only): the entry's own place. `nodeCtx`: the entry is read by node(): an unnamed array
+    // there IS the node's value (same place), not one of its children. *out stays null for a value the paths don't reach.
+    int entry(std::string& name, cJSON** out, int depth, const PathSet& parent, const PathSet* fixed = nullptr, bool nodeCtx = false,
+              long elemIdx = 0) {
         *out = nullptr;
         name.clear();
         if (--budget < 0) { r.fail("document too large"); return kEndStream; }
@@ -549,27 +646,47 @@ struct Odin {
         bool named = (t <= 0x2D && (t & 1) && t != 0x05 && t != 0x07) || t == 0x32;
         if (named) name = str();
         if (r.bad) return kEndStream;
+        const bool nodeArray = nodeCtx && !named && (t == 0x06 || t == 0x08);
+        const PathSet cs = fixed ? *fixed : nodeArray ? parent : named ? kid(parent, name) : elem(parent, elemIdx);
+        const bool skip = cs.dead();
+        if (skip) {   // read it and drop it: no allocation
+            switch (t) {
+                case 0x09: case 0x0A: case 0x0B: case 0x0C: r.i32(); return kValue;
+                case 0x0D: case 0x0E: case 0x23: case 0x24: case 0x29: case 0x2A: r.skip(16); return kValue;
+                case 0x32: case 0x33: case 0x27: case 0x28: str(); return kValue;
+                case 0x0F: case 0x10: case 0x11: case 0x12: case 0x2B: case 0x2C: r.skip(1); return kValue;
+                case 0x13: case 0x14: case 0x15: case 0x16: case 0x25: case 0x26: r.skip(2); return kValue;
+                case 0x17: case 0x18: case 0x19: case 0x1A: case 0x1F: case 0x20: r.skip(4); return kValue;
+                case 0x1B: case 0x1C: case 0x1D: case 0x1E: case 0x21: case 0x22: r.skip(8); return kValue;
+                case 0x2D: case 0x2E: return kValue;
+                default: break;   // containers and markers below
+            }
+        }
         switch (t) {
-            case 0x01: case 0x02: { std::string ty = typeEntry(); r.i32(); if (!r.bad) *out = node(ty, depth + 1); return kValue; }
-            case 0x03: case 0x04: { std::string ty = typeEntry(); if (!r.bad) *out = node(ty, depth + 1); return kValue; }
+            case 0x01: case 0x02: { std::string ty = typeEntry(); r.i32(); if (!r.bad) *out = node(ty, depth + 1, cs); return kValue; }
+            case 0x03: case 0x04: { std::string ty = typeEntry(); if (!r.bad) *out = node(ty, depth + 1, cs); return kValue; }
             case 0x05: return kEndNode;
             case 0x06: {
                 r.skip(8);   // int64 length: the entries are read up to EndOfArray
-                cJSON* a = cJSON_CreateArray();
+                cJSON* a = skip ? nullptr : cJSON_CreateArray();
+                long ai = 0;
                 while (!r.bad) {
                     std::string n;
                     cJSON* v;
-                    int k = entry(n, &v, depth + 1);
+                    int k = entry(n, &v, depth + 1, cs, nullptr, false, ai++);
                     if (k == kEndArray) break;
                     if (k != kValue) { if (v) cJSON_Delete(v); r.fail("invalid Odin array"); break; }
+                    if (!a) { if (v) cJSON_Delete(v); continue; }
+                    if (!v && trie) { if (keeps(cs, ai - 1) && charge(0)) cJSON_AddItemToArray(a, cJSON_CreateNull()); continue; }   // not reached by the paths
+                    if (!charge(0)) { if (v) cJSON_Delete(v); break; }
                     cJSON_AddItemToArray(a, v ? v : cJSON_CreateNull());
                 }
-                if (r.bad) { cJSON_Delete(a); return kEndStream; }
+                if (r.bad) { if (a) cJSON_Delete(a); return kEndStream; }
                 *out = a;
                 return kArray;
             }
             case 0x07: return kEndArray;
-            case 0x08: { int32_t n = r.i32(), size = r.i32(); if (!r.bad) *out = primArray(pendingType, n, size); return r.bad ? kEndStream : kArray; }
+            case 0x08: { int32_t n = r.i32(), size = r.i32(); if (!r.bad) *out = primArray(pendingType, n, size, skip); return r.bad ? kEndStream : kArray; }
             case 0x09: case 0x0A: case 0x0B: case 0x0C: r.i32(); *out = cJSON_CreateNull(); return kValue;
             case 0x0D: case 0x0E: case 0x23: case 0x24: case 0x29: case 0x2A: r.skip(16); *out = cJSON_CreateNull(); return kValue;
             case 0x32: case 0x33: str(); *out = cJSON_CreateNull(); return kValue;
@@ -592,26 +709,36 @@ struct Odin {
         r.fail("unknown Odin entry");
         return kEndStream;
     }
-    cJSON* node(const std::string& type, int depth) {
+    cJSON* node(const std::string& type, int depth, const PathSet& ps) {
         if (depth > 64) { r.fail("too deep"); return nullptr; }
-        cJSON* obj = cJSON_CreateObject();
-        cJSON* items = cJSON_CreateArray();
+        const bool skip = ps.dead();
+        cJSON* obj = skip ? nullptr : cJSON_CreateObject();
+        cJSON* items = skip ? nullptr : cJSON_CreateArray();
         cJSON* arr = nullptr;
+        long ui = 0;   // index among the unnamed entries
         while (!r.bad) {
             std::string n;
             cJSON* v;
             pendingType = type;
-            int k = entry(n, &v, depth);
+            int k = entry(n, &v, depth, ps, nullptr, true, ui);
             if (k == kEndNode) break;
             if (k != kValue && k != kArray) { if (v) cJSON_Delete(v); r.fail("invalid Odin node"); break; }
             if (r.bad) { if (v) cJSON_Delete(v); break; }
+            if (skip) { if (v) cJSON_Delete(v); continue; }
             if (k == kArray) { if (arr) cJSON_Delete(arr); arr = v; continue; }
+            if (n.empty()) ui++;
+            if (!v && trie) {   // a value the paths don't reach (an unnamed one keeps its place for [index] paths)
+                if (n.empty() && keeps(ps, ui - 1) && charge(0)) cJSON_AddItemToArray(items, cJSON_CreateNull());
+                continue;
+            }
             if (!v) v = cJSON_CreateNull();
+            if (!charge(n.size())) { cJSON_Delete(v); break; }
             if (n.empty()) cJSON_AddItemToArray(items, v);
             else if (cJSON_GetObjectItemCaseSensitive(obj, n.c_str())) cJSON_ReplaceItemInObjectCaseSensitive(obj, n.c_str(), v);
             else cJSON_AddItemToObject(obj, n.c_str(), v);
         }
-        if (r.bad) { cJSON_Delete(obj); cJSON_Delete(items); if (arr) cJSON_Delete(arr); return nullptr; }
+        if (r.bad) { if (obj) cJSON_Delete(obj); if (items) cJSON_Delete(items); if (arr) cJSON_Delete(arr); return nullptr; }
+        if (skip) return nullptr;
         if (arr) { cJSON_Delete(obj); cJSON_Delete(items); return arr; }
         if (!obj->child && items->child) { cJSON_Delete(obj); return items; }
         cJSON_Delete(items);
@@ -623,13 +750,36 @@ cJSON* odinTree(const uint8_t* data, size_t size, std::string& error) {
     Odin p(data, size);
     std::string name;
     cJSON* v = nullptr;
-    int k = p.entry(name, &v, 0);
+    PathSet full;
+    full.full = true;
+    int k = p.entry(name, &v, 0, full);
     while (!p.r.bad && p.r.o < p.r.n && p.r.b[p.r.o] == 0x31) p.r.o++;   // EndOfStream
     if (p.r.bad || k != Odin::kValue || !v || p.r.o != p.r.n) {
         error = p.r.err.empty() ? "invalid Odin data" : p.r.err;
         if (v) cJSON_Delete(v);
         return nullptr;
     }
+    if (!cJSON_IsObject(v) && !cJSON_IsArray(v)) { cJSON* w = cJSON_CreateObject(); cJSON_AddItemToObject(w, "value", v); v = w; }
+    return v;
+}
+
+// The same tree, built only where the trie's paths reach (`at` = the place of this data in the document). `used`
+// (bytes the kept nodes take) starts at `usedBefore`; error "not enough memory" past `memoryBudget` (> 0).
+cJSON* odinTreePruned(const uint8_t* data, size_t size, std::string& error, const PathTrie& trie, const PathSet& at,
+                      size_t memoryBudget) {
+    Odin p(data, size);
+    p.trie = &trie;
+    p.memBudget = memoryBudget;
+    std::string name;
+    cJSON* v = nullptr;
+    int k = p.entry(name, &v, 0, at, &at);
+    while (!p.r.bad && p.r.o < p.r.n && p.r.b[p.r.o] == 0x31) p.r.o++;   // EndOfStream
+    if (p.r.bad || k != Odin::kValue || p.r.o != p.r.n) {
+        error = p.r.err.empty() ? "invalid Odin data" : p.r.err;
+        if (v) cJSON_Delete(v);
+        return nullptr;
+    }
+    if (!v) v = cJSON_CreateObject();   // nothing the paths reach
     if (!cJSON_IsObject(v) && !cJSON_IsArray(v)) { cJSON* w = cJSON_CreateObject(); cJSON_AddItemToObject(w, "value", v); v = w; }
     return v;
 }
@@ -646,7 +796,8 @@ struct NObj {
     std::string s;             // String value / class name
     std::vector<std::string> names;
     std::vector<NVal> vals;    // Array elements / class member values
-    std::vector<uint8_t> bytes;   // byte[] kept as is (an Odin save inside becomes its tree)
+    const uint8_t* bytes = nullptr;   // byte[] as it is in the input (not copied: the input outlives the parse);
+    size_t nbytes = 0;                // an Odin save inside becomes its tree
 };
 struct NMeta {
     std::string name;
@@ -661,6 +812,30 @@ struct Nrbf {
     std::unordered_map<int32_t, NMeta> metas;
     long budget = 2000000;
     Nrbf(const uint8_t* d, size_t n) : r(d, n) {}
+    // Pruned build (live module, small heap): `trie` set = only the values the rule paths reach are built (also inside
+    // Odin data and JSON text held in byte[] values). `memBudget` > 0: "not enough memory" instead of going past it.
+    // Without a trie every place is "full": the whole tree, as before.
+    const PathTrie* trie = nullptr;
+    size_t memBudget = 0, used = 0;
+    static PathSet fullSet() { PathSet p; p.full = true; return p; }
+    PathSet kid(const PathSet& ps, const std::string& key) const { return trie ? childOf(*trie, ps, key) : fullSet(); }
+    PathSet elem(const PathSet& ps, long i) const { return trie ? elemOf(*trie, ps, i) : fullSet(); }
+    bool keeps(const PathSet& ps, long i) const { return trie && keepsPlace(*trie, ps, i); }
+    bool uniform(const PathSet& ps) const { return !trie || uniformElems(*trie, ps); }
+    bool charge(size_t n) {   // bytes the kept data takes: records while parsing, nodes while building
+        if (!memBudget) return true;
+        used += n;
+        if (used > memBudget) { if (!r.bad) r.fail("not enough memory"); return false; }
+        return true;
+    }
+    void store(int32_t id, NObj&& o) {   // the elements / members were charged one by one
+        if (memBudget) {
+            size_t n = sizeof(NObj) + 96 + o.s.size();
+            for (const std::string& nm : o.names) n += sizeof(std::string) + nm.size();
+            charge(n);
+        }
+        objs[id] = std::move(o);
+    }
 
     std::string lps() {
         uint32_t len = 0;
@@ -725,10 +900,12 @@ struct Nrbf {
     }
     void members(const NMeta& m, std::vector<NVal>& vals) {
         for (size_t i = 0; i < m.names.size() && !r.bad; i++) {
+            if (!charge(sizeof(NVal))) return;
             if (m.typed && m.bt[i] == 0) vals.push_back(prim(m.extra[i]));
             else {
                 NVal v = record();
                 if (v.k == NVal::Nulls) { r.fail("multiple nulls in a class"); return; }
+                if (v.s.size() > 15) charge(v.s.size());
                 vals.push_back(v);
             }
         }
@@ -736,12 +913,14 @@ struct Nrbf {
     void elements(size_t n, int prim_t, std::vector<NVal>& out) {
         while (out.size() < n && !r.bad) {
             if (--budget < 0) { r.fail("document too large"); return; }
-            if (prim_t >= 0) { out.push_back(prim((uint8_t)prim_t)); continue; }
+            if (!charge(sizeof(NVal))) return;
+            if (prim_t >= 0) { NVal pv = prim((uint8_t)prim_t); if (pv.s.size() > 15) charge(pv.s.size()); out.push_back(std::move(pv)); continue; }
             NVal v = record();
             if (v.k == NVal::Nulls) {
                 if (v.id < 0 || out.size() + (size_t)v.id > n) { r.fail("invalid array"); return; }
+                if (!charge((size_t)v.id * sizeof(NVal))) return;
                 for (int32_t k = 0; k < v.id; k++) out.push_back(NVal());
-            } else out.push_back(v);
+            } else { if (v.s.size() > 15) charge(v.s.size()); out.push_back(v); }
         }
     }
     NVal record() {
@@ -758,7 +937,7 @@ struct Nrbf {
                     NMeta m = it->second;
                     NObj o; o.k = NObj::Class; o.s = m.name; o.names = m.names;
                     members(m, o.vals);
-                    objs[id] = std::move(o);
+                    store(id, std::move(o));
                     return ref(id);
                 }
                 case 2: case 3: case 4: case 5: {
@@ -776,13 +955,14 @@ struct Nrbf {
                     }
                     if (t == 3 || t == 5) r.i32();
                     if (r.bad) return NVal();
+                    if (!charge(sizeof(NMeta) + 96 + m.names.size() * 48 + m.bt.size() * 2)) return NVal();
                     metas[id] = m;
                     NObj o; o.k = NObj::Class; o.s = m.name; o.names = m.names;
                     members(m, o.vals);
-                    objs[id] = std::move(o);
+                    store(id, std::move(o));
                     return ref(id);
                 }
-                case 6: { int32_t id = r.i32(); NObj o; o.k = NObj::String; o.s = lps(); objs[id] = std::move(o); return ref(id); }
+                case 6: { int32_t id = r.i32(); NObj o; o.k = NObj::String; o.s = lps(); store(id, std::move(o)); return ref(id); }
                 case 7: {
                     int32_t id = r.i32();
                     uint8_t at = r.u8();
@@ -798,7 +978,7 @@ struct Nrbf {
                     if (n > (double)r.n) { r.fail("array too large"); return NVal(); }
                     NObj o; o.k = NObj::Array;
                     elements((size_t)n, bt == 0 ? ex : -1, o.vals);
-                    objs[id] = std::move(o);
+                    store(id, std::move(o));
                     return ref(id);
                 }
                 case 8: return prim(r.u8());
@@ -817,14 +997,14 @@ struct Nrbf {
                         if ((budget -= n) < 0) { r.fail("document too large"); return NVal(); }
                         if (!r.need((size_t)n)) return NVal();
                         NObj o; o.k = NObj::Bytes;
-                        o.bytes.assign(r.b + r.o, r.b + r.o + n);
+                        o.bytes = r.b + r.o; o.nbytes = (size_t)n;
                         r.o += n;
-                        objs[id] = std::move(o);
+                        store(id, std::move(o));
                         return ref(id);
                     }
                     NObj o; o.k = NObj::Array;
                     elements((size_t)n, p, o.vals);
-                    objs[id] = std::move(o);
+                    store(id, std::move(o));
                     return ref(id);
                 }
             }
@@ -839,8 +1019,12 @@ struct Nrbf {
     long buildBudget = 2000000;
     std::set<int32_t> stack;
     bool tooBig = false;
-    cJSON* conv(const NVal& v, int depth) {
+    // `ps`: where the value sits among the rule paths (trie). A value no path reaches is not built (nullptr).
+    // `limit` >= 0: an array keeps only its first `limit` elements (List<T>._size).
+    cJSON* conv(const NVal& v, int depth, const PathSet& ps, double limit = -1) {
+        if (ps.dead()) return nullptr;
         if (--buildBudget < 0) { tooBig = true; return cJSON_CreateNull(); }
+        if (!charge(sizeof(cJSON) + 48 + (v.s.size() > 15 ? v.s.size() : 0))) { tooBig = true; return cJSON_CreateNull(); }
         switch (v.k) {
             case NVal::Bool: return cJSON_CreateBool(v.d != 0);
             case NVal::Num: return cJSON_CreateNumber(v.d);
@@ -849,7 +1033,7 @@ struct Nrbf {
                 auto it = objs.find(v.id);
                 if (stack.count(v.id) || depth > 64 || it == objs.end()) return cJSON_CreateNull();
                 stack.insert(v.id);
-                cJSON* x = node(it->second, depth);
+                cJSON* x = node(it->second, depth, ps, limit);
                 stack.erase(v.id);
                 return x;
             }
@@ -861,46 +1045,100 @@ struct Nrbf {
         for (size_t i = 0; i < o.names.size(); i++) if (o.names[i] == name) return &o.vals[i];
         return nullptr;
     }
-    cJSON* list(const NVal* v, int depth, double limit = -1) {
-        cJSON* x = v ? conv(*v, depth + 1) : nullptr;
+    cJSON* list(const NVal* v, int depth, const PathSet& ps, double limit = -1) {
+        cJSON* x = v ? conv(*v, depth + 1, ps, limit) : nullptr;
         if (!x || !cJSON_IsArray(x)) { if (x) cJSON_Delete(x); return cJSON_CreateArray(); }
-        if (limit >= 0) while (cJSON_GetArraySize(x) > limit) cJSON_DeleteItemFromArray(x, cJSON_GetArraySize(x) - 1);
         return x;
     }
-    cJSON* node(const NObj& o, int depth) {
-        if (o.k == NObj::String) return cJSON_CreateString(o.s.c_str());
-        if (o.k == NObj::Bytes) {
-            if (isOdin(o.bytes.data(), o.bytes.size())) {
-                std::string e;
-                if (cJSON* t = odinTree(o.bytes.data(), o.bytes.size(), e)) return t;
+    // JSON text (bytes of a byte[]) as a tree built only where the paths reach. nullptr: not JSON (or out of memory:
+    // r.bad is set then).
+    cJSON* jsonBytes(const uint8_t* d, size_t n, const PathSet& ps) {
+        if (!trie || n < 2 || (d[0] != '{' && d[0] != '[')) return nullptr;
+        ReadAtFn rd = [d, n](uint64_t off, void* buf, size_t len) {
+            if (off + len > n) return false;
+            memcpy(buf, d + off, len);
+            return true;
+        };
+        std::string e;
+        size_t left = memBudget ? (memBudget > used ? memBudget - used : 1) : 0;
+        cJSON* j = jsonPrunedTree(rd, n, *trie, ps, left, e);
+        if (!j && e == "not enough memory") r.fail(e);
+        if (j) charge(0);
+        return j;
+    }
+    cJSON* bytesNode(const NObj& o, const PathSet& ps) {
+        if (isOdin(o.bytes, o.nbytes)) {
+            std::string e;
+            size_t left = memBudget ? (memBudget > used ? memBudget - used : 1) : 0;
+            cJSON* t = trie ? odinTreePruned(o.bytes, o.nbytes, e, *trie, ps, left) : odinTree(o.bytes, o.nbytes, e);
+            if (t) return t;
+            if (e == "not enough memory") { r.fail(e); tooBig = true; return cJSON_CreateNull(); }
+        }
+        if (trie) {   // JSON text in the bytes: read it pruned, never as one number per byte
+            if (cJSON* j = jsonBytes(o.bytes, o.nbytes, ps)) return j;
+            if (r.bad) { tooBig = true; return cJSON_CreateNull(); }
+        }
+        cJSON* a = cJSON_CreateArray();
+        PathSet cs = elem(ps, 0);
+        if (uniform(ps) && cs.dead()) return a;
+        buildBudget -= (long)o.nbytes;
+        if (buildBudget < 0) { cJSON_Delete(a); tooBig = true; return cJSON_CreateNull(); }
+        if (!charge(o.nbytes * (sizeof(cJSON) + 48))) { cJSON_Delete(a); tooBig = true; return cJSON_CreateNull(); }
+        for (size_t i = 0; i < o.nbytes; i++) cJSON_AddItemToArray(a, cJSON_CreateNumber(o.bytes[i]));
+        return a;
+    }
+    cJSON* arrayNode(const NObj& o, int depth, const PathSet& ps, double limit) {
+        if (trie && o.vals.size() >= 2 && o.vals[0].k == NVal::Num && (o.vals[0].d == 91 || o.vals[0].d == 123)) {
+            std::string bytes;   // numbers that are the bytes of JSON text (what decodeJsonByteArrays finds afterwards)
+            bytes.reserve(o.vals.size());
+            bool ok = true;
+            for (const NVal& e : o.vals) {
+                if (e.k != NVal::Num || e.d < 0 || e.d > 255 || e.d != (int)e.d) { ok = false; break; }
+                bytes.push_back((char)(int)e.d);
             }
-            buildBudget -= (long)o.bytes.size();
-            if (buildBudget < 0) { tooBig = true; return cJSON_CreateNull(); }
-            cJSON* a = cJSON_CreateArray();
-            for (uint8_t b : o.bytes) cJSON_AddItemToArray(a, cJSON_CreateNumber(b));
-            return a;
+            if (ok) {
+                if (cJSON* j = jsonBytes((const uint8_t*)bytes.data(), bytes.size(), ps)) return j;
+                if (r.bad) { tooBig = true; return cJSON_CreateNull(); }
+            }
         }
-        if (o.k == NObj::Array) {
-            cJSON* a = cJSON_CreateArray();
-            for (const NVal& e : o.vals) cJSON_AddItemToArray(a, conv(e, depth + 1));
-            return a;
+        cJSON* a = cJSON_CreateArray();
+        const bool same = uniform(ps);
+        PathSet cs = elem(ps, 0);
+        if (same && cs.dead()) return a;
+        size_t n = limit >= 0 ? std::min(o.vals.size(), (size_t)limit) : o.vals.size();
+        for (size_t i = 0; i < n; i++) {
+            PathSet es = same ? cs : elem(ps, (long)i);
+            cJSON* c = es.dead() ? nullptr : conv(o.vals[i], depth + 1, es);
+            if (c) cJSON_AddItemToArray(a, c);
+            else if (keeps(ps, (long)i)) cJSON_AddItemToArray(a, cJSON_CreateNull());   // keeps its place for [index] paths
+            if (tooBig) break;
         }
-        if (o.names.size() == 1 && o.names[0] == "value__") return conv(o.vals[0], depth + 1);
+        return a;
+    }
+    cJSON* node(const NObj& o, int depth, const PathSet& ps, double limit = -1) {
+        if (ps.dead()) return nullptr;
+        if (o.k == NObj::String) return cJSON_CreateString(o.s.c_str());
+        if (o.k == NObj::Bytes) return bytesNode(o, ps);
+        if (o.k == NObj::Array) return arrayNode(o, depth, ps, limit);
+        if (o.names.size() == 1 && o.names[0] == "value__") return conv(o.vals[0], depth + 1, ps);
         const std::string& cls = o.s;
         if (startsWith(cls, "System.Collections.Generic.List`1") && member(o, "_items")) {
             const NVal* sz = member(o, "_size");
             double size = sz && sz->k == NVal::Num ? sz->d : 0;
-            return list(member(o, "_items"), depth, size < 0 ? 0 : size);
+            return list(member(o, "_items"), depth, ps, size < 0 ? 0 : size);
         }
-        if (startsWith(cls, "System.Collections.Generic.HashSet`1")) return list(member(o, "Elements"), depth);
+        if (startsWith(cls, "System.Collections.Generic.HashSet`1")) return list(member(o, "Elements"), depth, ps);
         if (startsWith(cls, "System.Collections.Generic.Dictionary`2") || startsWith(cls, "System.Collections.Generic.SortedDictionary`2"))
-            return list(member(o, "KeyValuePairs"), depth);
+            return list(member(o, "KeyValuePairs"), depth, ps);
         if (startsWith(cls, "System.Collections.Generic.KeyValuePair`2")) {
             const NVal* k = member(o, "key");
             const NVal* v = member(o, "value");
             cJSON* kv = cJSON_CreateObject();
-            cJSON_AddItemToObject(kv, "Key", k ? conv(*k, depth + 1) : cJSON_CreateNull());
-            cJSON_AddItemToObject(kv, "Value", v ? conv(*v, depth + 1) : cJSON_CreateNull());
+            PathSet ks = kid(ps, "Key"), vs = kid(ps, "Value");
+            cJSON* kc = k ? conv(*k, depth + 1, ks) : (ks.dead() ? nullptr : cJSON_CreateNull());
+            if (kc) cJSON_AddItemToObject(kv, "Key", kc);
+            cJSON* vc = v ? conv(*v, depth + 1, vs) : (vs.dead() ? nullptr : cJSON_CreateNull());
+            if (vc) cJSON_AddItemToObject(kv, "Value", vc);
             return kv;
         }
         cJSON* out = cJSON_CreateObject();
@@ -909,9 +1147,13 @@ struct Nrbf {
             const char* suf = ">k__BackingField";
             size_t sl = strlen(suf);
             if (n.size() > sl + 1 && n[0] == '<' && n.compare(n.size() - sl, sl, suf) == 0) n = n.substr(1, n.size() - sl - 1);
-            cJSON* v = conv(o.vals[i], depth + 1);
+            PathSet cs = kid(ps, n);
+            if (cs.dead()) continue;
+            cJSON* v = conv(o.vals[i], depth + 1, cs);
+            if (!v) continue;
             if (cJSON_GetObjectItemCaseSensitive(out, n.c_str())) cJSON_ReplaceItemInObjectCaseSensitive(out, n.c_str(), v);
             else cJSON_AddItemToObject(out, n.c_str(), v);
+            if (tooBig) break;
         }
         return out;
     }
@@ -946,13 +1188,24 @@ bool isNrbf(const uint8_t* d, size_t n) {
     return a == 1 && b == 0;
 }
 
-cJSON* gvasToJson(const uint8_t* data, size_t size, std::string& error, SaveFormatInfo* info) {
-    if (!isGvas(data, size)) { error = "not a GVAS file"; return nullptr; }
-    Reader r(data, size);
+size_t gvasStreamWindow = 0;
+
+// The same parse over `r` (a whole buffer, or a window over a file): header, then the property list. `keepPaths`
+// (rule paths) = pruned build; `memoryBudget` > 0: error "not enough memory" instead of going past it.
+static cJSON* gvasFromReader(Reader& r, std::string& error, SaveFormatInfo* info, const std::vector<std::string>* keepPaths,
+                             size_t memoryBudget) {
     r.skip(4);
     uint32_t sgv = r.u32();
     if (sgv < 2 || sgv > 3) { error = "GVAS version " + std::to_string(sgv) + " not supported"; return nullptr; }
     GvasCtx c;
+    PathTrie trie;
+    PathSet root = GvasCtx::fullSet();
+    if (keepPaths && !keepPaths->empty()) {
+        if (!trie.build(*keepPaths, true)) { error = "unusable rule path"; return nullptr; }   // refined: selectors keep only what they read
+        c.trie = &trie;
+        c.memBudget = memoryBudget;
+        root = trieRoot(trie);
+    }
     c.ue4 = r.u32();
     c.ue5 = sgv >= 3 ? r.u32() : 0;
     c.lwc = c.ue5 >= 1004;
@@ -965,7 +1218,7 @@ cJSON* gvasToJson(const uint8_t* data, size_t size, std::string& error, SaveForm
     std::string cls = fstr(r);
     c.tags54 = c.ue5 >= 1012;
     if (c.tags54) r.u8();   // 5.4+: one byte after the class name (0 in every save seen)
-    cJSON* tree = r.bad ? nullptr : readProps(r, c, 0);
+    cJSON* tree = r.bad ? nullptr : readProps(r, c, 0, root);
     if (r.bad || !tree) { error = r.err.empty() ? "invalid GVAS file" : r.err; if (tree) cJSON_Delete(tree); return nullptr; }
     if (info) {
         char v[32];
@@ -974,6 +1227,26 @@ cJSON* gvasToJson(const uint8_t* data, size_t size, std::string& error, SaveForm
         info->skipped = c.skipped;
     }
     return tree;
+}
+
+cJSON* gvasToJson(const uint8_t* data, size_t size, std::string& error, SaveFormatInfo* info,
+                  const std::vector<std::string>* keepPaths, size_t memoryBudget) {
+    if (!isGvas(data, size)) { error = "not a GVAS file"; return nullptr; }
+    Reader r(data, size);
+    return gvasFromReader(r, error, info, keepPaths, memoryBudget);
+}
+
+// The same tree built from a file read in pieces (a 64 KB window), only where `keepPaths` reach: memory is the window
+// plus the kept values, whatever the save's size.
+cJSON* gvasToJsonStream(const ReadAtFn& read, uint64_t size, const std::vector<std::string>& keepPaths, size_t memoryBudget,
+                        std::string& error, SaveFormatInfo* info) {
+    uint8_t magic[4] = {0};
+    if (size < 24 || !read(0, magic, 4) || memcmp(magic, "GVAS", 4) != 0) { error = "not a GVAS file"; return nullptr; }
+    if (memoryBudget && memoryBudget < 65536 + 4096) { error = "not enough memory"; return nullptr; }
+    Reader r(nullptr, (size_t)size);
+    r.src = &read;
+    if (gvasStreamWindow) r.winMin = gvasStreamWindow;
+    return gvasFromReader(r, error, info, &keepPaths, memoryBudget ? memoryBudget - 65536 : 0);
 }
 
 // Byte arrays that hold JSON text (e.g. Blasphemous keeps its whole save as JSON in byte[] values) are
@@ -1011,9 +1284,19 @@ static void decodeJsonByteArrays(cJSON* n, int depth) {
     }
 }
 
-cJSON* nrbfToJson(const uint8_t* data, size_t size, std::string& error, SaveFormatInfo* info) {
+cJSON* nrbfToJson(const uint8_t* data, size_t size, std::string& error, SaveFormatInfo* info,
+                  const std::vector<std::string>* keepPaths, size_t memoryBudget) {
     if (!isNrbf(data, size)) { error = "not a .NET BinaryFormatter stream"; return nullptr; }
     std::unique_ptr<Nrbf> p(new Nrbf(data, size));
+    PathTrie trie;
+    PathSet rootSet;
+    rootSet.full = true;
+    if (keepPaths && !keepPaths->empty()) {
+        if (!trie.build(*keepPaths, true)) { error = "unusable rule path"; return nullptr; }   // refined: selectors keep only what they read
+        p->trie = &trie;
+        p->memBudget = memoryBudget;
+        rootSet = trieRoot(trie);
+    }
     Reader& r = p->r;
     r.u8();
     int32_t rootId = r.i32();
@@ -1027,9 +1310,11 @@ cJSON* nrbfToJson(const uint8_t* data, size_t size, std::string& error, SaveForm
     NVal root;
     root.k = NVal::Ref;
     root.id = rootId;
-    cJSON* tree = p->conv(root, 0);
-    if (tree) decodeJsonByteArrays(tree, 0);
+    cJSON* tree = p->conv(root, 0, rootSet);
+    if (tree && !p->trie) decodeJsonByteArrays(tree, 0);   // pruned: the JSON in byte[] values was read where it sits
+    if (p->r.bad && p->r.err == "not enough memory") { if (tree) cJSON_Delete(tree); error = p->r.err; return nullptr; }
     if (p->tooBig) { cJSON_Delete(tree); error = "document too large"; return nullptr; }
+    if (!tree) tree = cJSON_CreateObject();
     if (!cJSON_IsObject(tree) && !cJSON_IsArray(tree)) {
         cJSON* w = cJSON_CreateObject();
         cJSON_AddItemToObject(w, "value", tree);
@@ -1044,14 +1329,21 @@ cJSON* nrbfToJson(const uint8_t* data, size_t size, std::string& error, SaveForm
 }
 
 bool GvasDoc::parse(std::vector<uint8_t>&& data) {
-    cJSON* t = gvasToJson(data.data(), data.size(), error, &info);
+    cJSON* t = gvasToJson(data.data(), data.size(), error, &info, keepPaths.empty() ? nullptr : &keepPaths, memoryBudget);
+    if (!t) return false;
+    adopt(t, false);
+    return true;
+}
+
+bool GvasDoc::parseStream(const ReadAtFn& read, uint64_t size, const std::vector<std::string>& keepPaths, size_t memoryBudget) {
+    cJSON* t = gvasToJsonStream(read, size, keepPaths, memoryBudget, error, &info);
     if (!t) return false;
     adopt(t, false);
     return true;
 }
 
 bool NrbfDoc::parse(std::vector<uint8_t>&& data) {
-    cJSON* t = nrbfToJson(data.data(), data.size(), error, &info);
+    cJSON* t = nrbfToJson(data.data(), data.size(), error, &info, keepPaths.empty() ? nullptr : &keepPaths, memoryBudget);
     if (!t) return false;
     adopt(t, false);
     return true;
@@ -1135,35 +1427,60 @@ struct LuaParser {
         p += e - tmp.c_str();
         return true;
     }
-    cJSON* value() {
+    // Pruned build (live module): `trie` set = only the values the rule paths reach are built, the others are read and
+    // dropped. Without a trie every place is "full": the whole tree, as before.
+    const PathTrie* trie = nullptr;
+    size_t memBudget = 0, used = 0;
+    static PathSet fullSet() { PathSet q; q.full = true; return q; }
+    PathSet kid(const PathSet& ps, const std::string& key) const { return trie ? childOf(*trie, ps, key) : fullSet(); }
+    PathSet elem(const PathSet& ps, long i) const { return trie ? elemOf(*trie, ps, i) : fullSet(); }
+    bool keeps(const PathSet& ps, long i) const { return trie && keepsPlace(*trie, ps, i); }
+    bool charge(size_t n) {
+        if (!memBudget) return true;
+        used += n + sizeof(cJSON) + 48;
+        if (used > memBudget) { fail("not enough memory"); return false; }
+        return true;
+    }
+    // *out: the built value (nullptr when `ps` is dead: the text is read and dropped). false: syntax error / no memory.
+    bool value(const PathSet& ps, cJSON** out) {
+        *out = nullptr;
         ws();
-        if (p >= end) { fail("unexpected end"); return nullptr; }
-        if (*p == '{') return table();
-        if (*p == '"' || *p == '\'') { std::string s; if (!str(s)) return nullptr; return cJSON_CreateString(s.c_str()); }
-        if (word("true")) return cJSON_CreateTrue();
-        if (word("false")) return cJSON_CreateFalse();
-        if (word("nil")) return cJSON_CreateNull();
+        if (p >= end) { fail("unexpected end"); return false; }
+        const bool keep = !ps.dead();
+        if (*p == '{') return table(ps, out);
+        if (*p == '"' || *p == '\'') {
+            std::string s;
+            if (!str(s)) return false;
+            if (keep) { if (!charge(s.size())) return false; *out = cJSON_CreateString(s.c_str()); }
+            return true;
+        }
+        if (word("true")) { if (keep) { if (!charge(0)) return false; *out = cJSON_CreateTrue(); } return true; }
+        if (word("false")) { if (keep) { if (!charge(0)) return false; *out = cJSON_CreateFalse(); } return true; }
+        if (word("nil")) { if (keep) { if (!charge(0)) return false; *out = cJSON_CreateNull(); } return true; }
         bool neg = false;
         const char* save = p;
         if (*p == '-') { neg = true; p++; }
-        if (word("inf") || word("math.huge")) return cJSON_CreateNumber(neg ? -1e308 : 1e308);
-        if (word("nan")) return cJSON_CreateNumber(0);
-        if (*p == '-' || *p == '+' || *p == '.' || isdigit((unsigned char)*p)) { p = save; double v; if (number(v)) return cJSON_CreateNumber(v); }
-        p = save;
-        fail("unexpected character");
-        return nullptr;
+        double num = 0;
+        bool have = false;
+        if (word("inf") || word("math.huge")) { num = neg ? -1e308 : 1e308; have = true; }
+        else if (word("nan")) { num = 0; have = true; }
+        else if (*p == '-' || *p == '+' || *p == '.' || isdigit((unsigned char)*p)) { p = save; have = number(num); }
+        if (!have) { p = save; fail("unexpected character"); return false; }
+        if (keep) { if (!charge(0)) return false; *out = cJSON_CreateNumber(num); }
+        return true;
     }
-    cJSON* table() {
-        if (++depth > 64) { fail("tables nested too deeply"); return nullptr; }
+    bool table(const PathSet& ps, cJSON** out) {
+        *out = nullptr;
+        if (++depth > 64) { fail("tables nested too deeply"); return false; }
         p++;   // {
-        std::vector<std::pair<std::string, cJSON*>> items;
-        bool allIndex = true;
+        std::vector<std::pair<std::string, cJSON*>> items;   // a value nobody needs is a nullptr here
+        bool allIndex = true, inOrder = true;
         long nextIndex = 1;
-        std::vector<long> indexes;
-        auto cleanup = [&]() { for (auto& it : items) cJSON_Delete(it.second); };
+        size_t nIdx = 0;   // integer keys so far: they must be 1, 2, 3... in order for a list
+        auto cleanup = [&]() { for (auto& it : items) if (it.second) cJSON_Delete(it.second); };
         for (;;) {
             ws();
-            if (p >= end) { fail("unterminated table"); cleanup(); return nullptr; }
+            if (p >= end) { fail("unterminated table"); cleanup(); return false; }
             if (*p == '}') { p++; break; }
             std::string key;
             bool keyed = false, isIndex = false;
@@ -1171,12 +1488,12 @@ struct LuaParser {
             if (*p == '[') {
                 const char* kstart = p;
                 p++; ws();
-                if (*p == '"' || *p == '\'') { if (!str(key)) { cleanup(); return nullptr; } }
-                else { double v; if (!number(v)) { p = kstart; fail("bad key"); cleanup(); return nullptr; } char b[40]; if (v == (long long)v) { snprintf(b, sizeof(b), "%lld", (long long)v); idx = (long)v; isIndex = true; } else snprintf(b, sizeof(b), "%.17g", v); key = b; }
+                if (*p == '"' || *p == '\'') { if (!str(key)) { cleanup(); return false; } }
+                else { double v; if (!number(v)) { p = kstart; fail("bad key"); cleanup(); return false; } char b[40]; if (v == (long long)v) { snprintf(b, sizeof(b), "%lld", (long long)v); idx = (long)v; isIndex = true; } else snprintf(b, sizeof(b), "%.17g", v); key = b; }
                 ws();
-                if (p >= end || *p != ']') { fail("expected ]"); cleanup(); return nullptr; }
+                if (p >= end || *p != ']') { fail("expected ]"); cleanup(); return false; }
                 p++; ws();
-                if (p >= end || *p != '=') { fail("expected ="); cleanup(); return nullptr; }
+                if (p >= end || *p != '=') { fail("expected ="); cleanup(); return false; }
                 p++;
                 keyed = true;
             } else if (isalpha((unsigned char)*p) || *p == '_') {
@@ -1188,24 +1505,30 @@ struct LuaParser {
                 if (q < end && *q == '=' && !(q + 1 < end && q[1] == '=')) { key.assign(s, after - s); p = q + 1; keyed = true; }
                 else p = s;   // a value such as true / nil / inf
             }
-            cJSON* v = value();
-            if (!v) { cleanup(); return nullptr; }
             if (!keyed) { isIndex = true; idx = nextIndex; key = std::to_string(idx); }
-            if (isIndex) { if (idx == nextIndex) nextIndex++; indexes.push_back(idx); } else allIndex = false;
-            items.push_back({key, v});
+            // where this value sits: a member of an object, and (an integer key) element idx - 1 of a list
+            PathSet place = ps.dead() ? ps : kid(ps, key);
+            if (isIndex && !ps.dead()) place = unionOf(place, elem(ps, idx - 1));
+            cJSON* v = nullptr;
+            if (!value(place, &v)) { cleanup(); return false; }
+            if (isIndex) { if (idx == nextIndex) nextIndex++; if (idx != (long)nIdx + 1) inOrder = false; nIdx++; } else allIndex = false;
+            if (v || (isIndex && keeps(ps, idx - 1))) items.push_back({v ? key : std::string(), v});   // a dropped value costs nothing, unless a later [index] path counts positions
             ws();
             if (p < end && (*p == ',' || *p == ';')) p++;
         }
         depth--;
+        if (ps.dead()) return true;   // read and dropped
         // keys 1..n in order -> list
-        bool list = allIndex;
-        for (size_t i = 0; list && i < indexes.size(); i++) if (indexes[i] != (long)i + 1) list = false;
+        bool list = allIndex && inOrder;
+        if (!charge(0)) { cleanup(); return false; }
         cJSON* t = list ? cJSON_CreateArray() : cJSON_CreateObject();
         for (auto& it : items) {
+            if (!it.second) { if (list) cJSON_AddItemToArray(t, cJSON_CreateNull()); continue; }   // keeps its place for [index] paths
             if (list) cJSON_AddItemToArray(t, it.second);
             else cJSON_AddItemToObject(t, it.first.c_str(), it.second);
         }
-        return t;
+        *out = t;
+        return true;
     }
 };
 }  // namespace
@@ -1217,7 +1540,8 @@ bool isLuaTable(const uint8_t* d, size_t n) {
     return n - s > 8 && !memcmp(d + s, "return", 6) && (d[s + 6] == ' ' || d[s + 6] == '{' || d[s + 6] == '\n' || d[s + 6] == '\r' || d[s + 6] == '\t');
 }
 
-cJSON* luaToJson(const uint8_t* data, size_t size, std::string& error, SaveFormatInfo* info) {
+cJSON* luaToJson(const uint8_t* data, size_t size, std::string& error, SaveFormatInfo* info,
+                 const std::vector<std::string>* keepPaths, size_t memoryBudget) {
     std::vector<uint8_t> raw;
     if (!isLuaTable(data, size)) {   // Balatro: raw DEFLATE
         if (!inflateRaw(data, size, raw, 64u << 20) || !isLuaTable(raw.data(), raw.size())) { error = "not a Lua table (plain or raw-DEFLATE compressed)"; return nullptr; }
@@ -1225,20 +1549,28 @@ cJSON* luaToJson(const uint8_t* data, size_t size, std::string& error, SaveForma
         size = raw.size();
     }
     LuaParser lp;
+    PathTrie trie;
+    PathSet root = LuaParser::fullSet();
+    if (keepPaths && !keepPaths->empty()) {
+        if (!trie.build(*keepPaths, true)) { error = "unusable rule path"; return nullptr; }   // refined: selectors keep only what they read
+        lp.trie = &trie;
+        lp.memBudget = memoryBudget;
+        root = trieRoot(trie);
+    }
     lp.base = lp.p = (const char*)data;
     lp.end = lp.p + size;
     lp.ws();
     lp.p += 6;   // return
     lp.ws();
     if (lp.p >= lp.end || *lp.p != '{') { error = "expected { after return"; return nullptr; }
-    cJSON* t = lp.table();
-    if (!t) { error = "Lua table syntax: " + lp.err; return nullptr; }
+    cJSON* t = nullptr;
+    if (!lp.table(root, &t) || !t) { error = "Lua table syntax: " + lp.err; return nullptr; }
     if (info) info->summary = "Lua table, " + std::to_string(cJSON_GetArraySize(t)) + " top-level entries";
     return t;
 }
 
 bool LuaDoc::parse(std::vector<uint8_t>&& data) {
-    cJSON* t = luaToJson(data.data(), data.size(), error, &info);
+    cJSON* t = luaToJson(data.data(), data.size(), error, &info, keepPaths.empty() ? nullptr : &keepPaths, memoryBudget);
     if (!t) return false;
     adopt(t, false);
     return true;
@@ -1294,49 +1626,81 @@ struct XmlParser {
         }
         return cJSON_CreateString(s.c_str());
     }
-    // After "<": a tag name, attributes, then "/>" or ">" content "</name>". Returns the element's object.
-    cJSON* element(std::string& tag) {
-        if (++depth > 200 || ++nodes > 2000000) { fail("XML too deep or too large"); return nullptr; }
+    // Pruned build (live module): `trie` set = only the values the rule paths reach are built, the others are read and
+    // dropped. Without a trie every place is "full": the whole tree, as before.
+    const PathTrie* trie = nullptr;
+    size_t memBudget = 0, used = 0;
+    static PathSet fullSet() { PathSet q; q.full = true; return q; }
+    PathSet kid(const PathSet& ps, const std::string& key) const { return trie ? childOf(*trie, ps, key) : fullSet(); }
+    PathSet elem(const PathSet& ps, long i) const { return trie ? elemOf(*trie, ps, i) : fullSet(); }
+    bool keeps(const PathSet& ps, long i) const { return trie && keepsPlace(*trie, ps, i); }
+    bool charge(size_t n) {
+        if (!memBudget) return true;
+        used += n + sizeof(cJSON) + 48;
+        if (used > memBudget) { fail("not enough memory"); return false; }
+        return true;
+    }
+    bool readName(std::string& tag) {
         const char* a = p;
         while (p < end && nameChar(*p)) p++;
-        if (p == a) { fail("XML: tag name expected"); return nullptr; }
+        if (p == a) { fail("XML: tag name expected"); return false; }
         tag.assign(a, p);
-        cJSON* obj = cJSON_CreateObject();
+        return true;
+    }
+    // After "<" and the tag name: attributes, then "/>" or ">" content "</name>". *out: the element's object, or
+    // nullptr when `ps` is dead (it is read and dropped). false: syntax error / no memory.
+    bool element(const std::string& tag, const PathSet& ps, cJSON** out) {
+        *out = nullptr;
+        if (++depth > 200 || ++nodes > 2000000) { fail("XML too deep or too large"); return false; }
+        const bool dead = ps.dead();
+        cJSON* obj = nullptr;
+        if (!dead) { if (!charge(tag.size())) return false; obj = cJSON_CreateObject(); }
+        auto bail = [&]() { if (obj) cJSON_Delete(obj); return false; };
         for (;;) {
             ws();
-            if (p >= end) { fail("XML: unterminated tag"); cJSON_Delete(obj); return nullptr; }
+            if (p >= end) { fail("XML: unterminated tag"); return bail(); }
             if (*p == '/') {
-                if (p + 1 < end && p[1] == '>') { p += 2; depth--; return obj; }
-                fail("XML: stray /"); cJSON_Delete(obj); return nullptr;
+                if (p + 1 < end && p[1] == '>') { p += 2; depth--; *out = obj; return true; }
+                fail("XML: stray /"); return bail();
             }
             if (*p == '>') { p++; break; }
             const char* n0 = p;
             while (p < end && nameChar(*p)) p++;
-            if (p == n0) { fail("XML: attribute name expected"); cJSON_Delete(obj); return nullptr; }
+            if (p == n0) { fail("XML: attribute name expected"); return bail(); }
             std::string an(n0, p);
             ws();
-            if (p >= end || *p != '=') { fail("XML: = expected"); cJSON_Delete(obj); return nullptr; }
+            if (p >= end || *p != '=') { fail("XML: = expected"); return bail(); }
             p++;
             ws();
-            if (p >= end || (*p != '"' && *p != '\'')) { fail("XML: quoted attribute value expected"); cJSON_Delete(obj); return nullptr; }
+            if (p >= end || (*p != '"' && *p != '\'')) { fail("XML: quoted attribute value expected"); return bail(); }
             char q = *p++;
             const char* v0 = p;
             while (p < end && *p != q) p++;
-            if (p >= end) { fail("XML: unterminated attribute"); cJSON_Delete(obj); return nullptr; }
-            std::string av = unescape(v0, p);
+            if (p >= end) { fail("XML: unterminated attribute"); return bail(); }
+            const PathSet as = dead ? ps : kid(ps, an);
+            if (!as.dead()) {
+                std::string av = unescape(v0, p);
+                if (!charge(an.size() + av.size())) return bail();
+                cJSON_DeleteItemFromObject(obj, an.c_str());
+                cJSON_AddItemToObject(obj, an.c_str(), value(av));
+            }
             p++;
-            cJSON_DeleteItemFromObject(obj, an.c_str());
-            cJSON_AddItemToObject(obj, an.c_str(), value(av));
         }
+        const PathSet textPlace = dead ? ps : kid(ps, "_text");
         std::string text;
         std::vector<std::string> order;
         std::map<std::string, cJSON*> kids;
+        std::map<std::string, long> counts;   // children seen per tag: the position inside the list
+        auto dropKids = [&]() { for (auto& kv : kids) if (kv.second) cJSON_Delete(kv.second); };
         for (;;) {
             if (p >= end) { fail("XML: unterminated element"); break; }
             if (*p != '<') {
                 const char* t0 = p;
                 while (p < end && *p != '<') p++;
-                text += unescape(t0, p);
+                if (!textPlace.dead()) {
+                    text += unescape(t0, p);
+                    if (memBudget && text.size() > memBudget) { fail("not enough memory"); break; }
+                }
                 continue;
             }
             if (p + 1 < end && p[1] == '/') {
@@ -1348,14 +1712,20 @@ struct XmlParser {
                 if (p >= end || *p != '>') { fail("XML: > expected"); break; }
                 p++;
                 depth--;
+                if (dead) { *out = nullptr; return true; }
                 bool nonSpace = false;
                 for (char c : text) if (c != ' ' && c != '\t' && c != '\r' && c != '\n') nonSpace = true;
-                if (nonSpace) cJSON_AddItemToObject(obj, "_text", value(text));
+                if (nonSpace && !textPlace.dead()) {
+                    if (!charge(text.size())) { dropKids(); return bail(); }
+                    cJSON_AddItemToObject(obj, "_text", value(text));
+                }
                 for (const std::string& k : order) {
                     cJSON_DeleteItemFromObject(obj, k.c_str());
                     cJSON_AddItemToObject(obj, k.c_str(), kids[k]);
+                    kids[k] = nullptr;
                 }
-                return obj;
+                *out = obj;
+                return true;
             }
             if (p + 3 < end && !memcmp(p, "<!--", 4)) {
                 const char* e = p + 4;
@@ -1368,7 +1738,7 @@ struct XmlParser {
                 const char* e = p + 9;
                 while (e + 2 < end && memcmp(e, "]]>", 3)) e++;
                 if (e + 2 >= end) { fail("XML: unterminated CDATA"); break; }
-                text.append(p + 9, e);
+                if (!textPlace.dead()) text.append(p + 9, e);
                 p = e + 3;
                 continue;
             }
@@ -1379,15 +1749,27 @@ struct XmlParser {
             }
             p++;
             std::string ct;
-            cJSON* child = element(ct);
-            if (!child) break;
-            cJSON*& list = kids[ct];
-            if (!list) { list = cJSON_CreateArray(); order.push_back(ct); }
-            cJSON_AddItemToArray(list, child);
+            if (!readName(ct)) break;
+            const PathSet listPlace = dead ? ps : kid(ps, ct);
+            long at = counts[ct]++;
+            const PathSet cs = listPlace.dead() ? listPlace : elem(listPlace, at);
+            cJSON* child = nullptr;
+            if (!element(ct, cs, &child)) break;
+            if (!dead && !listPlace.dead()) {
+                if (child || keeps(listPlace, at)) {
+                    cJSON*& list = kids[ct];
+                    if (!list) {
+                        if (!charge(ct.size())) { if (child) cJSON_Delete(child); break; }
+                        list = cJSON_CreateArray();
+                        order.push_back(ct);
+                    }
+                    if (!charge(0)) { if (child) cJSON_Delete(child); break; }
+                    cJSON_AddItemToArray(list, child ? child : cJSON_CreateNull());   // an element nobody needs keeps its place for [index] paths
+                }
+            } else if (child) cJSON_Delete(child);
         }
-        for (auto& kv : kids) cJSON_Delete(kv.second);
-        cJSON_Delete(obj);
-        return nullptr;
+        dropKids();
+        return bail();
     }
 };
 }  // namespace
@@ -1401,9 +1783,18 @@ bool isXmlDoc(const uint8_t* d, size_t n) {
     return isalpha(d[s + 1]) && memchr(d + s, '>', std::min<size_t>(n - s, 4096)) != nullptr;
 }
 
-cJSON* xmlToJson(const uint8_t* data, size_t size, std::string& error, SaveFormatInfo* info) {
+cJSON* xmlToJson(const uint8_t* data, size_t size, std::string& error, SaveFormatInfo* info,
+                 const std::vector<std::string>* keepPaths, size_t memoryBudget) {
     if (!isXmlDoc(data, size)) { error = "not an XML document"; return nullptr; }
     XmlParser xp;
+    PathTrie trie;
+    PathSet rootPlace = XmlParser::fullSet();
+    if (keepPaths && !keepPaths->empty()) {
+        if (!trie.build(*keepPaths, true)) { error = "unusable rule path"; return nullptr; }   // refined: selectors keep only what they read
+        xp.trie = &trie;
+        xp.memBudget = memoryBudget;
+        rootPlace = trieRoot(trie);
+    }
     xp.p = (const char*)data;
     xp.end = xp.p + size;
     for (;;) {   // the prolog: BOM, <?xml ?>, comments, <!DOCTYPE>
@@ -1425,16 +1816,18 @@ cJSON* xmlToJson(const uint8_t* data, size_t size, std::string& error, SaveForma
     if (xp.p >= xp.end || *xp.p != '<') { error = "XML: root element expected"; return nullptr; }
     xp.p++;
     std::string tag;
-    cJSON* root = xp.element(tag);
-    if (!root) { error = xp.err.empty() ? "XML syntax error" : xp.err; return nullptr; }
+    if (!xp.readName(tag)) { error = xp.err; return nullptr; }
+    cJSON* root = nullptr;
+    PathSet rootChild = xp.kid(rootPlace, tag);   // the top object has one member: the root element
+    if (!xp.element(tag, rootChild, &root)) { error = xp.err.empty() ? "XML syntax error" : xp.err; return nullptr; }
     cJSON* top = cJSON_CreateObject();
-    cJSON_AddItemToObject(top, tag.c_str(), root);
+    if (root) cJSON_AddItemToObject(top, tag.c_str(), root);
     if (info) info->summary = "XML document, root <" + tag + ">";
     return top;
 }
 
 bool XmlDoc::parse(std::vector<uint8_t>&& data) {
-    cJSON* t = xmlToJson(data.data(), data.size(), error, &info);
+    cJSON* t = xmlToJson(data.data(), data.size(), error, &info, keepPaths.empty() ? nullptr : &keepPaths, memoryBudget);
     if (!t) return false;
     adopt(t, false);
     return true;
@@ -1463,7 +1856,8 @@ bool isDrifter(const uint8_t* d, size_t n) {
     return n > 64 && memcmp(d, kNrbfHeader, 17) == 0 && drifterGzipAt(d, n) != 0;
 }
 
-cJSON* drifterToJson(const uint8_t* data, size_t size, std::string& error, SaveFormatInfo* info) {
+cJSON* drifterToJson(const uint8_t* data, size_t size, std::string& error, SaveFormatInfo* info,
+                     const std::vector<std::string>* keepPaths, size_t memoryBudget) {
     if (!isDrifter(data, size)) { error = "not a The Drifter save (Save<n>.sav)"; return nullptr; }
     size_t p = drifterGzipAt(data, size) + 10;   // plain gzip header (flags 0), then raw DEFLATE
     uint8_t fl = data[p - 7];
@@ -1472,6 +1866,18 @@ cJSON* drifterToJson(const uint8_t* data, size_t size, std::string& error, SaveF
     if (!inflateRaw(data + p, size - p, raw, 32u << 20, &error)) return nullptr;
     std::vector<size_t> starts;
     drifterStreams(raw.data(), raw.size(), starts);
+    // pruned: the paths below "Global" (the one object that is kept), for the .NET reader
+    std::vector<std::string> sub;
+    bool prune = false;
+    if (keepPaths && !keepPaths->empty()) {
+        prune = true;
+        for (const std::string& kp : *keepPaths) {
+            if (kp == "Global") { prune = false; break; }   // the whole object
+            if (kp.compare(0, 7, "Global/") == 0) sub.push_back(kp.substr(7));
+            else if (kp.compare(0, 7, "Global[") == 0) { prune = false; break; }
+        }
+        if (prune && sub.empty()) sub.push_back("_nothing_");   // no path reaches into Global
+    }
     cJSON* root = cJSON_CreateObject();
     int objects = 0;
     for (size_t k = 0; k + 2 < starts.size(); k++) {
@@ -1484,7 +1890,9 @@ cJSON* drifterToJson(const uint8_t* data, size_t size, std::string& error, SaveF
         if (key) cJSON_Delete(key);
         if (!isGlobal) continue;
         size_t oe = k + 3 < starts.size() ? starts[k + 3] : raw.size();   // the byte[] stream is k+1, the object k+2
-        cJSON* obj = nrbfToJson(raw.data() + starts[k + 2], oe - starts[k + 2], err);
+        size_t budget = memoryBudget && memoryBudget > raw.size() ? memoryBudget - raw.size() : memoryBudget;   // the inflated text is held too
+        cJSON* obj = nrbfToJson(raw.data() + starts[k + 2], oe - starts[k + 2], err, nullptr, prune ? &sub : nullptr, prune ? budget : 0);
+        if (!obj && err == "not enough memory") { cJSON_Delete(root); error = err; return nullptr; }
         if (obj) { cJSON_AddItemToObject(root, "Global", obj); objects++; }
         break;
     }
@@ -1498,7 +1906,7 @@ cJSON* drifterToJson(const uint8_t* data, size_t size, std::string& error, SaveF
 }
 
 bool DrifterDoc::parse(std::vector<uint8_t>&& data) {
-    cJSON* t = drifterToJson(data.data(), data.size(), error, &info);
+    cJSON* t = drifterToJson(data.data(), data.size(), error, &info, keepPaths.empty() ? nullptr : &keepPaths, memoryBudget);
     if (!t) return false;
     adopt(t, false);
     return true;
@@ -2268,7 +2676,7 @@ bool isDeltarune(const uint8_t* data, size_t size) {
     return false;
 }
 
-cJSON* deltaruneToJson(const uint8_t* data, size_t size, std::string& error, SaveFormatInfo* info) {
+static cJSON* deltaruneFull(const uint8_t* data, size_t size, std::string& error, SaveFormatInfo* info) {
     if (!isDeltarune(data, size)) { error = "not a DELTARUNE save (deltarune.sav)"; return nullptr; }
     size_t s = data[0] == 0xEF ? 3 : 0, e = size;
     while (e > s && (data[e - 1] == 0 || data[e - 1] == ' ' || data[e - 1] == '\r' || data[e - 1] == '\n' || data[e - 1] == '\t')) e--;
@@ -2335,8 +2743,369 @@ cJSON* deltaruneToJson(const uint8_t* data, size_t size, std::string& error, Sav
     return root;
 }
 
+// ---- Live module (small heap): only the derived values (trophy / completed / patch), without ever building the files.
+// The rules of the game read nothing else, and the whole tree is ~4 times the save (a tree node per flag). The outer JSON
+// object is scanned through a window (one file text at a time), and the facts the derived values need are taken from
+// the ds_list lines as they are decoded, without keeping the lists. Same values as the whole tree.
+namespace {
+
+const int DR_NWANT = 3 + DR_TROPHIES;   // 106, 325, 1220, then DR_FLAG_BASE .. DR_FLAG_BASE + 29
+int drWantSlot(uint32_t idx) {
+    if (idx == 106) return 0;
+    if (idx == 325) return 1;
+    if (idx == 1220) return 2;
+    if (idx >= (uint32_t)DR_FLAG_BASE && idx < (uint32_t)(DR_FLAG_BASE + DR_TROPHIES)) return 3 + (int)(idx - DR_FLAG_BASE);
+    return -1;
+}
+
+bool isDsListView(const char* s, size_t n) {
+    if (n < 16 || (n & 1)) return false;
+    if (memcmp(s, "2F010000", 8) != 0 && memcmp(s, "2f010000", 8) != 0) return false;
+    for (size_t i = 0; i < n; i++) if (hexDigit(s[i]) < 0) return false;
+    return true;
+}
+
+// The same decoding as dsListDecode, entry by entry and without keeping them: on(index, kind, number).
+// false when the list does not decode (the caller then ignores everything it reported).
+bool drListScan(const char* s, size_t n, uint32_t& count, const std::function<void(uint32_t, int, double)>& on) {
+    const size_t bsz = n / 2;
+    auto B = [&](size_t i) -> uint8_t { return (uint8_t)(hexDigit(s[2 * i]) * 16 + hexDigit(s[2 * i + 1])); };
+    size_t p = 4;
+    auto u32 = [&](uint32_t& v) {
+        if (bsz - p < 4) return false;
+        v = B(p) | B(p + 1) << 8 | B(p + 2) << 16 | (uint32_t)B(p + 3) << 24;
+        p += 4;
+        return true;
+    };
+    auto f64 = [&](double& v) {
+        if (bsz - p < 8) return false;
+        uint8_t t[8];
+        for (int i = 0; i < 8; i++) t[i] = B(p + i);
+        memcpy(&v, t, 8);
+        p += 8;
+        return true;
+    };
+    if (!u32(count) || count > (bsz - 8) / 4) return false;
+    for (uint32_t i = 0; i < count; i++) {
+        uint32_t type;
+        if (!u32(type)) return false;
+        int kind = 0;
+        double num = 0;
+        if (type == 0 || type == 13) {
+            if (!f64(num)) return false;
+            if (!std::isfinite(num)) kind = 2;
+        } else if (type == 1) {
+            uint32_t len;
+            if (!u32(len) || len > bsz - p) return false;
+            kind = 1;
+            p += len;
+        } else if (type == 5) {
+            kind = 2;
+        } else if (type == 7) {
+            uint32_t x;
+            if (!u32(x)) return false;
+            num = (int32_t)x;
+        } else if (type == 10) {
+            uint32_t lo, hi;
+            if (!u32(lo) || !u32(hi)) return false;
+            num = (double)(int64_t)((uint64_t)hi << 32 | lo);
+        } else {
+            return false;
+        }
+        on(i, kind, num);
+    }
+    return true;
+}
+
+// What the derived values read from one chapter file (the same reading as drChapterFile + the derived loop).
+struct DrFacts {
+    double flag[DR_NWANT] = {0};   // the number at that flag index (0 when absent, not a number, or the list did not decode)
+    bool armor = false, weapon13 = false, weapon22 = false;
+};
+
+void drFileFacts(int chapter, const char* text, size_t len, DrFacts& out) {
+    struct Span { size_t a, n; };
+    std::vector<Span> lines;
+    size_t a = 0;
+    for (size_t i = 0; i < len; i++) {
+        if (text[i] != '\n') continue;
+        size_t n = i - a;
+        if (n && text[a + n - 1] == '\r') n--;
+        lines.push_back({a, n});
+        a = i + 1;
+    }
+    if (a < len) {   // the last line, when not newline-terminated and not empty
+        size_t n = len - a;
+        if (n && text[a + n - 1] == '\r') n--;
+        lines.push_back({a, n});
+    }
+    std::vector<DrField> lay = drLayout(chapter);
+    size_t at = 0;
+    bool fits = true;
+    for (const DrField& d : lay) {
+        if (at + d.count > lines.size()) { fits = false; break; }
+        bool list = isDsListView(text + lines[at].a, lines[at].n);
+        if ((d.kind == 'L' || d.kind == 'F') != list && d.kind != 'X' && d.kind != 'S') { fits = false; break; }
+        at += d.count;
+    }
+    auto flagsOf = [&](const Span& ln) {   // the flags list: only the wanted indexes are noted, and only if the whole list decodes
+        DrFacts tmp;
+        uint32_t count = 0;
+        bool ok = drListScan(text + ln.a, ln.n, count, [&](uint32_t i, int kind, double num) {
+            int slot = drWantSlot(i);
+            if (slot >= 0 && kind == 0) tmp.flag[slot] = num;
+        });
+        if (ok) for (int k = 0; k < DR_NWANT; k++) out.flag[k] = tmp.flag[k];
+        return ok ? count : 0u;
+    };
+    if (fits) {
+        at = 0;
+        for (const DrField& d : lay) {
+            const Span ln = lines[at];
+            at += d.count;
+            if (d.kind == 'F') { flagsOf(ln); continue; }
+            if (d.kind != 'L') continue;
+            const std::string name = d.name;
+            const bool armor = name == "chararmor1" || name == "chararmor2";
+            const bool weapon = name == "weapon" || name == "charweapon";
+            if (!armor && !weapon) continue;
+            bool a1 = false, w13 = false, w22 = false;
+            uint32_t count = 0;
+            bool ok = drListScan(text + ln.a, ln.n, count, [&](uint32_t, int kind, double num) {
+                if (kind != 0) return;
+                if (armor && num != 0) a1 = true;
+                if (weapon && num == 13) w13 = true;
+                if (weapon && num == 22) w22 = true;
+            });
+            if (!ok) continue;
+            out.armor = out.armor || a1;
+            out.weapon13 = out.weapon13 || w13;
+            out.weapon22 = out.weapon22 || w22;
+        }
+        return;
+    }
+    // unknown layout (another game version): the flags are the last list of 2500+ values
+    for (size_t i = lines.size(); i-- > 0;) {
+        if (!isDsListView(text + lines[i].a, lines[i].n)) continue;
+        DrFacts probe = out;
+        const Span ln = lines[i];
+        uint32_t count = 0;
+        DrFacts tmp;
+        bool ok = drListScan(text + ln.a, ln.n, count, [&](uint32_t k, int kind, double num) {
+            int slot = drWantSlot(k);
+            if (slot >= 0 && kind == 0) tmp.flag[slot] = num;
+        });
+        if (!ok || count < 2500) continue;
+        for (int k = 0; k < DR_NWANT; k++) out.flag[k] = tmp.flag[k];
+        (void)probe;
+        break;
+    }
+}
+
+// The outer JSON object {"name": "text", ...} read through a window: one string value at a time.
+struct DrJson {
+    const ReadAtFn& read;
+    uint64_t size, off = 0;
+    std::vector<uint8_t> buf;
+    size_t len = 0, pos = 0, maxText;
+    std::string err;
+    DrJson(const ReadAtFn& r, uint64_t s, size_t mt) : read(r), size(s), buf(16384), maxText(mt) {}
+    bool fill() {
+        if (pos < len) return true;
+        if (off >= size) return false;
+        size_t n = (size_t)std::min<uint64_t>(buf.size(), size - off);
+        if (!read(off, buf.data(), n)) { if (err.empty()) err = "read error"; off = size; return false; }
+        off += n; len = n; pos = 0;
+        return true;
+    }
+    int peek() { return fill() ? buf[pos] : -1; }
+    int get() { return fill() ? buf[pos++] : -1; }
+    void ws() { for (int c = peek(); c == ' ' || c == '\t' || c == '\n' || c == '\r'; c = peek()) pos++; }
+    bool fail(const char* e) { if (err.empty()) err = e; return false; }
+    int hex4() {
+        int v = 0;
+        for (int i = 0; i < 4; i++) { int d = hexDigit((char)get()); if (d < 0) return -1; v = v * 16 + d; }
+        return v;
+    }
+    // after the opening quote; out == nullptr: skipped
+    bool str(std::string* out) {
+        for (;;) {
+            int c = get();
+            if (c < 0) return fail("JSON syntax error");
+            if (c == '"') return true;
+            uint32_t cp = (uint32_t)c;
+            bool esc = false;
+            if (c == '\\') {
+                esc = true;
+                c = get();
+                switch (c) {
+                    case '"': case '\\': case '/': cp = (uint32_t)c; break;
+                    case 'b': cp = '\b'; break;
+                    case 'f': cp = '\f'; break;
+                    case 'n': cp = '\n'; break;
+                    case 'r': cp = '\r'; break;
+                    case 't': cp = '\t'; break;
+                    case 'u': {
+                        int h = hex4();
+                        if (h < 0) return fail("JSON syntax error");
+                        cp = (uint32_t)h;
+                        if (cp >= 0xD800 && cp <= 0xDBFF) {   // surrogate pair
+                            if (get() != '\\' || get() != 'u') return fail("JSON syntax error");
+                            int lo = hex4();
+                            if (lo < 0xDC00 || lo > 0xDFFF) return fail("JSON syntax error");
+                            cp = 0x10000 + (((cp & 0x3FF) << 10) | ((uint32_t)lo & 0x3FF));
+                        }
+                        break;
+                    }
+                    default: return fail("JSON syntax error");
+                }
+            }
+            if (!out) continue;
+            if (esc) putUtf8(*out, cp);
+            else *out += (char)cp;   // raw bytes (also those of a UTF-8 text) stay as they are
+            if (out->size() > maxText) return fail("not enough memory");
+        }
+    }
+    // any JSON value, read and dropped
+    bool skip(int depth) {
+        if (depth > 200) return fail("JSON nested too deeply");
+        ws();
+        int c = get();
+        if (c == '"') return str(nullptr);
+        if (c == '{' || c == '[') {
+            const bool obj = c == '{';
+            ws();
+            if (peek() == (obj ? '}' : ']')) { pos++; return true; }
+            for (;;) {
+                ws();
+                if (obj) { if (get() != '"' || !str(nullptr)) return fail("JSON syntax error"); ws(); if (get() != ':') return fail("JSON syntax error"); }
+                if (!skip(depth + 1)) return false;
+                ws();
+                int e = get();
+                if (e == ',') continue;
+                if (e == (obj ? '}' : ']')) return true;
+                return fail("JSON syntax error");
+            }
+        }
+        if (c < 0) return fail("JSON syntax error");
+        for (int d = peek(); d >= 0 && d != ',' && d != '}' && d != ']' && d != ' ' && d != '\n' && d != '\r' && d != '\t'; d = peek()) pos++;
+        return true;
+    }
+};
+
+}  // namespace
+
+cJSON* deltaruneToJsonStream(const ReadAtFn& read, uint64_t size, const std::vector<std::string>& keepPaths, size_t memoryBudget,
+                             std::string& error, SaveFormatInfo* info) {
+    PathTrie trie;
+    if (!keepPaths.empty()) {
+        if (!trie.build(keepPaths, true)) { error = "unusable rule path"; return nullptr; }
+    }
+    PathSet root = keepPaths.empty() ? GvasCtx::fullSet() : trieRoot(trie);
+    // the files and ini of the whole tree are needed by a path: the whole reader (it needs the file in memory)
+    bool needTree = keepPaths.empty() || root.full || !childOf(trie, root, "files").dead() || !childOf(trie, root, "ini").dead();
+    if (needTree) {
+        if (memoryBudget && size * 4 + 65536 > memoryBudget) { error = "not enough memory"; return nullptr; }
+        std::vector<uint8_t> all((size_t)size);
+        if (size && !read(0, all.data(), all.size())) { error = "read error"; return nullptr; }
+        return deltaruneFull(all.data(), all.size(), error, info);
+    }
+    uint8_t head[3] = {0};
+    DrJson js(read, size, memoryBudget ? (memoryBudget > 65536 ? memoryBudget - 65536 : 1) : (size_t)64 << 20);
+    if (js.peek() == 0xEF) {   // UTF-8 BOM
+        js.get();
+        if (js.get() != 0xBB || js.get() != 0xBF) { error = "not a DELTARUNE save (deltarune.sav)"; return nullptr; }
+    }
+    (void)head;
+    js.ws();
+    if (js.get() != '{') { error = "not a DELTARUNE save (deltarune.sav)"; return nullptr; }
+    double completed[6] = {0, 0, 0, 0, 0, 0}, patch[DR_TROPHIES] = {0}, fb[DR_TROPHIES] = {0};
+    size_t chapterFiles = 0;
+    bool sawChapter = false;
+    js.ws();
+    if (js.peek() == '}') js.pos++;
+    else for (;;) {
+        js.ws();
+        std::string key;
+        if (js.get() != '"') { error = "JSON syntax error"; return nullptr; }
+        js.maxText = 1 << 16;
+        if (!js.str(&key)) { error = js.err.empty() ? "JSON syntax error" : js.err; return nullptr; }
+        js.ws();
+        if (js.get() != ':') { error = "JSON syntax error"; return nullptr; }
+        js.ws();
+        int ch = 0, sl = 0;
+        std::string route;
+        if (js.peek() == '"' && drFileName(key, ch, sl, route)) {
+            js.get();
+            std::string text;
+            js.maxText = memoryBudget ? (memoryBudget > 65536 ? memoryBudget - 65536 : 1) : (size_t)64 << 20;
+            if (!js.str(&text)) { error = js.err.empty() ? "JSON syntax error" : js.err; return nullptr; }
+            chapterFiles++;
+            sawChapter = true;
+            DrFacts f;
+            drFileFacts(ch, text.c_str(), text.size(), f);
+            if (ch >= 1 && ch <= 5 && sl >= 3) completed[ch] = 1;
+            for (int i = 0; i < DR_TROPHIES; i++) if (f.flag[3 + i] >= 1) patch[i] = 1;
+            if (f.flag[0] >= 1) fb[9] = 1;                    // CONSUMER (Chapter 1): ate the moss
+            if (ch == 1 && f.armor) fb[14] = 1;               // ARMOR (Chapter 1)
+            if (ch >= 2 && f.flag[1] == 1) fb[18] = 1;        // CLOSENESS: the Chapter 2 photo
+            if (ch >= 3 && f.flag[2] >= 1) fb[22] = 1;        // BEAST: Susiezilla won (Chapter 3)
+            if (ch >= 2 && (f.weapon13 || f.weapon22)) fb[27] = 1;   // RING: ThornRing or FreezeRing
+        } else if (!js.skip(0)) { error = js.err.empty() ? "JSON syntax error" : js.err; return nullptr; }
+        js.ws();
+        int e = js.get();
+        if (e == ',') continue;
+        if (e == '}') break;
+        error = "JSON syntax error";
+        return nullptr;
+    }
+    (void)sawChapter;
+    for (int n = 1; n <= 4; n++) fb[n] = completed[n];   // CHAPTER n END
+    double trophy[DR_TROPHIES];
+    bool all = true;
+    for (int i = 1; i < DR_TROPHIES; i++) {
+        trophy[i] = patch[i] != 0 || fb[i] != 0 ? 1 : 0;
+        all = all && trophy[i] != 0;
+    }
+    trophy[0] = patch[0] != 0 || all ? 1 : 0;   // CONNECTION
+    cJSON* out = cJSON_CreateObject();
+    if (!childOf(trie, root, "completed").dead()) cJSON_AddItemToObject(out, "completed", cJSON_CreateDoubleArray(completed, 6));
+    if (!childOf(trie, root, "patch").dead()) cJSON_AddItemToObject(out, "patch", cJSON_CreateDoubleArray(patch, DR_TROPHIES));
+    if (!childOf(trie, root, "trophy").dead()) cJSON_AddItemToObject(out, "trophy", cJSON_CreateDoubleArray(trophy, DR_TROPHIES));
+    if (info) {
+        int got = 0, patched = 0;
+        for (int i = 0; i < DR_TROPHIES; i++) { got += trophy[i] != 0; patched += patch[i] != 0; }
+        std::string done;
+        for (int n = 1; n <= 5; n++) if (completed[n]) done += (done.empty() ? "" : ",") + std::to_string(n);
+        info->summary = "DELTARUNE save, " + std::to_string(chapterFiles) + " chapter files, chapters completed: " +
+                        (done.empty() ? "none" : done) + ", trophies " + std::to_string(got) + "/30 (" + std::to_string(patched) + " from the patch)";
+    }
+    return out;
+}
+
+cJSON* deltaruneToJson(const uint8_t* data, size_t size, std::string& error, SaveFormatInfo* info,
+                       const std::vector<std::string>* keepPaths, size_t memoryBudget) {
+    if (!isDeltarune(data, size)) { error = "not a DELTARUNE save (deltarune.sav)"; return nullptr; }
+    if (!keepPaths || keepPaths->empty()) return deltaruneFull(data, size, error, info);
+    ReadAtFn rd = [data, size](uint64_t off, void* buf, size_t n) {
+        if (off + n > size) return false;
+        memcpy(buf, data + off, n);
+        return true;
+    };
+    return deltaruneToJsonStream(rd, size, *keepPaths, memoryBudget, error, info);
+}
+
 bool DeltaruneDoc::parse(std::vector<uint8_t>&& data) {
-    cJSON* t = deltaruneToJson(data.data(), data.size(), error, &info);
+    cJSON* t = deltaruneToJson(data.data(), data.size(), error, &info, keepPaths.empty() ? nullptr : &keepPaths, memoryBudget);
+    if (!t) return false;
+    adopt(t, false);
+    return true;
+}
+
+bool DeltaruneDoc::parseStream(const ReadAtFn& read, uint64_t size, const std::vector<std::string>& keepPaths, size_t memoryBudget) {
+    uint8_t magic[3] = {0};
+    if (size < 8 || !read(0, magic, 3)) { error = "not a DELTARUNE save (deltarune.sav)"; return false; }
+    cJSON* t = deltaruneToJsonStream(read, size, keepPaths, memoryBudget, error, &info);
     if (!t) return false;
     adopt(t, false);
     return true;

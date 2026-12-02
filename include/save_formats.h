@@ -36,12 +36,25 @@ bool isNrbf(const uint8_t* data, size_t size);
 // such byte[] values into this tree).
 bool isOdin(const uint8_t* data, size_t size);
 // Return a new tree (caller frees with cJSON_Delete) or nullptr with `error` set.
-cJSON* gvasToJson(const uint8_t* data, size_t size, std::string& error, SaveFormatInfo* info = nullptr);
-cJSON* nrbfToJson(const uint8_t* data, size_t size, std::string& error, SaveFormatInfo* info = nullptr);
+// keepPaths (live module, small heap): only the values these rule paths reach are built, a property nobody needs is
+// skipped with a seek. memoryBudget > 0: error "not enough memory" instead of going past it.
+cJSON* gvasToJson(const uint8_t* data, size_t size, std::string& error, SaveFormatInfo* info = nullptr,
+                  const std::vector<std::string>* keepPaths = nullptr, size_t memoryBudget = 0);
+// keepPaths (live module, small heap): only the values these rule paths reach are built (also inside Odin data and JSON
+// text held in byte[] values); the tree is the same there. memoryBudget > 0: error "not enough memory" instead of
+// going past it.
+cJSON* nrbfToJson(const uint8_t* data, size_t size, std::string& error, SaveFormatInfo* info = nullptr,
+                  const std::vector<std::string>* keepPaths = nullptr, size_t memoryBudget = 0);
 cJSON* odinToJson(const uint8_t* data, size_t size, std::string& error);
 // "decode_strings" (any tree reader): a string value holding JSON text or base64 .NET BinaryFormatter data, as a
 // tree (caller frees); nullptr when it is just text. Used with JsonDoc::decodeStrings.
 cJSON* decodeTreeString(const char* s);
+// The same tree from a file read in pieces (a 64 KB window) and built only where `keepPaths` reach: memory is the
+// window plus the kept values, whatever the save's size (OCTOPATH TRAVELER's is 8 MB).
+typedef std::function<bool(uint64_t offset, void* buf, size_t len)> ReadAtFn;
+extern size_t gvasStreamWindow;   // test hook: the window of gvasToJsonStream in bytes (0 = the default, 64 KB)
+cJSON* gvasToJsonStream(const ReadAtFn& read, uint64_t size, const std::vector<std::string>& keepPaths, size_t memoryBudget,
+                        std::string& error, SaveFormatInfo* info = nullptr);
 // Hades (Supergiant) "SGB1" saves, version 15/16. Tree = the saved Lua globals (GameState, CurrentRun,
 // TextLinesRecord, CodexStatus...), every Lua table as an object (number keys written "1", "2"...),
 // plus "_header": {version, location, runs, meta_points, shrine_points, god_mode, hell_mode, map}.
@@ -51,7 +64,6 @@ cJSON* sgbToJson(const uint8_t* data, size_t size, std::string& error, SaveForma
 // where `keepPaths` (rule paths) reach; "_header" is always built. Memory: a 64 KB LZ4 window + 16 KB of file +
 // the pruned tree, whatever the save's size. `memoryBudget` > 0: gives up cleanly ("not enough memory") when the
 // pruned tree would need more. A node where a path ends, or reached by an index / [Field=value] selector, is kept whole.
-typedef std::function<bool(uint64_t offset, void* buf, size_t len)> ReadAtFn;
 cJSON* sgbToJsonStream(const ReadAtFn& read, uint64_t size, const std::vector<std::string>& keepPaths, size_t memoryBudget,
                        std::string& error, SaveFormatInfo* info = nullptr);
 // Generic layers peeled off a save before a tree reader sees it (definition field "unwrap": "gzip", "zlib", "deflate" = raw DEFLATE,
@@ -61,14 +73,19 @@ bool unwrapLayers(const std::vector<std::string>& steps, std::vector<uint8_t>& b
 // Lua table text "return {["key"]=value, [1]=...}" (LOVE games such as Balatro: .jkr files, plain or raw-DEFLATE compressed).
 // Tables whose keys are 1..n become lists, the others objects (number keys as text). inf / nan become 1e308 / 0.
 bool isLuaTable(const uint8_t* data, size_t size);
-cJSON* luaToJson(const uint8_t* data, size_t size, std::string& error, SaveFormatInfo* info = nullptr);
+// keepPaths / memoryBudget (live module, small heap): only the values these rule paths reach are built; "not enough
+// memory" instead of going past the budget. The decompressed text itself is not part of the budget.
+cJSON* luaToJson(const uint8_t* data, size_t size, std::string& error, SaveFormatInfo* info = nullptr,
+                 const std::vector<std::string>* keepPaths = nullptr, size_t memoryBudget = 0);
 
 // XML saves (Ittle Dew 2 and many XNA / Unity games). Tree: the root element's name is the only top-level key; an element becomes an
 // object whose fields are its attributes (a whole-string "true"/"false" becomes a boolean, a whole-string number becomes a
 // number; "_text" gets the same typing), its text (field "_text", when not blank) and,
 // for every child tag, a LIST of those children (always a list, even for one child), so `Progress/p[k=ClearedFireTemple]/v` works.
 bool isXmlDoc(const uint8_t* data, size_t size);
-cJSON* xmlToJson(const uint8_t* data, size_t size, std::string& error, SaveFormatInfo* info = nullptr);
+// keepPaths / memoryBudget: as for luaToJson (only the values the rule paths reach).
+cJSON* xmlToJson(const uint8_t* data, size_t size, std::string& error, SaveFormatInfo* info = nullptr,
+                 const std::vector<std::string>* keepPaths = nullptr, size_t memoryBudget = 0);
 
 // The Drifter (Powerhoof) "Save<n>.sav": a few .NET BinaryFormatter streams (slot number, name, time, thumbnail PNG),
 // then a gzip block (after the byte 0x0B that ends the last stream) holding the game state: for each object a
@@ -76,7 +93,9 @@ cJSON* xmlToJson(const uint8_t* data, size_t size, std::string& error, SaveForma
 //   Global/...   the "Global" object (m_chapter, m_deathCount, story flags, m_achTea*, m_diedInCrypt, ...)
 //   (the other ~95 objects - characters, rooms, GUI, inventory - are not kept: they are ~1 MB of tree)
 bool isDrifter(const uint8_t* data, size_t size);
-cJSON* drifterToJson(const uint8_t* data, size_t size, std::string& error, SaveFormatInfo* info = nullptr);
+// keepPaths / memoryBudget: only the values the rule paths reach inside "Global" are built.
+cJSON* drifterToJson(const uint8_t* data, size_t size, std::string& error, SaveFormatInfo* info = nullptr,
+                     const std::vector<std::string>* keepPaths = nullptr, size_t memoryBudget = 0);
 
 // DELTARUNE (Switch) "deltarune.sav": a JSON object {file name: file text} written by GameMaker. Tree:
 //   files[*]: one object per "filechN_S" text (chapter N, slot S; S >= 3 = the completion save of slot S - 3):
@@ -92,7 +111,11 @@ cJSON* drifterToJson(const uint8_t* data, size_t size, std::string& error, SaveF
 //     completed[N]; 9 moss eaten (flag 106); 14 armor equipped in a chapter 1 file; 18 flag 325 = 1; 22 flag 1220;
 //     27 ThornRing/FreezeRing owned); trophy[0] = all of trophy[1..29].
 bool isDeltarune(const uint8_t* data, size_t size);
-cJSON* deltaruneToJson(const uint8_t* data, size_t size, std::string& error, SaveFormatInfo* info = nullptr);
+// keepPaths / memoryBudget (live module): when no path reaches "files" or "ini", only the derived values are built.
+cJSON* deltaruneToJson(const uint8_t* data, size_t size, std::string& error, SaveFormatInfo* info = nullptr,
+                       const std::vector<std::string>* keepPaths = nullptr, size_t memoryBudget = 0);
+cJSON* deltaruneToJsonStream(const ReadAtFn& read, uint64_t size, const std::vector<std::string>& keepPaths, size_t memoryBudget,
+                             std::string& error, SaveFormatInfo* info = nullptr);
 // LZ4 block format (no frame). false if the input is malformed or the output would exceed maxOut.
 bool lz4BlockDecompress(const uint8_t* in, size_t inSize, std::vector<uint8_t>& out, size_t maxOut);
 // Raw DEFLATE (RFC 1951, no zlib header). false (+ error) if malformed or the output would exceed maxOut.
@@ -168,12 +191,17 @@ public:
 class GvasDoc : public JsonDoc {
 public:
     bool parse(std::vector<uint8_t>&& data);
+    bool parseStream(const ReadAtFn& read, uint64_t size, const std::vector<std::string>& keepPaths, size_t memoryBudget);
+    std::vector<std::string> keepPaths;   // non-empty: build only what these paths reach (live module)
+    size_t memoryBudget = 0;              // > 0: give up cleanly (error) if decoding would need more bytes than this
     SaveFormatInfo info;
 };
 
 class NrbfDoc : public JsonDoc {
 public:
     bool parse(std::vector<uint8_t>&& data);
+    std::vector<std::string> keepPaths;   // non-empty: build only what these paths reach (live module)
+    size_t memoryBudget = 0;              // > 0: give up cleanly (error) if decoding would need more bytes than this
     SaveFormatInfo info;
 };
 
@@ -187,24 +215,35 @@ public:
 class LuaDoc : public JsonDoc {
 public:
     bool parse(std::vector<uint8_t>&& data);
+    std::vector<std::string> keepPaths;   // non-empty: build only what these paths reach (live module)
+    size_t memoryBudget = 0;              // > 0: give up cleanly (error) if decoding would need more bytes than this
     SaveFormatInfo info;
 };
 
 class XmlDoc : public JsonDoc {
 public:
     bool parse(std::vector<uint8_t>&& data);
+    std::vector<std::string> keepPaths;   // non-empty: build only what these paths reach (live module)
+    size_t memoryBudget = 0;              // > 0: give up cleanly (error) if decoding would need more bytes than this
     SaveFormatInfo info;
 };
 
 class DrifterDoc : public JsonDoc {
 public:
     bool parse(std::vector<uint8_t>&& data);
+    std::vector<std::string> keepPaths;   // non-empty: build only what these paths reach (live module)
+    size_t memoryBudget = 0;              // > 0: give up cleanly (error) if decoding would need more bytes than this
     SaveFormatInfo info;
 };
 
 class DeltaruneDoc : public JsonDoc {
 public:
     bool parse(std::vector<uint8_t>&& data);
+    // Live module: read through a window; when no rule path reaches "files" or "ini", only the derived values
+    // (trophy / completed / patch) are built, from the facts taken out of each file text as it is read.
+    bool parseStream(const ReadAtFn& read, uint64_t size, const std::vector<std::string>& keepPaths, size_t memoryBudget);
+    std::vector<std::string> keepPaths;   // non-empty: build only what these paths reach (live module)
+    size_t memoryBudget = 0;              // > 0: give up cleanly (error) if decoding would need more bytes than this
     SaveFormatInfo info;
 };
 
