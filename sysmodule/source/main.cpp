@@ -47,7 +47,7 @@ u32 __nx_applet_type = AppletType_None;
 u32 __nx_nv_transfermem_size = 0x15000;
 void __libnx_init_time(void);
 u32 __nx_fs_num_sessions = 1;
-// Heap: __libnx_initheap is in heap.cpp (2 MB while idle, 4 MB only while a popup or a save read needs it).
+// Heap: __libnx_initheap and malloc are in heap.cpp (a 512 KB fixed pool; a heap region only while a task needs it).
 
 void __appInit(void) {
     if (R_FAILED(smInitialize())) diagAbortWithResult(MAKERESULT(Module_Libnx, LibnxError_InitFail_SM));
@@ -339,7 +339,7 @@ static bool readUsage(s64 cur[5], s64 lim[5]) {
 // heapAcquire() right before each task that needs more of it.
 // Shared memory: below SAFE_FREE_ON free the heavy work waits (live save reads, scans on close, new memory watches:
 // save mounts, NAND reads and dmnt make other system modules allocate), back from SAFE_FREE_OFF. Low-memory mode
-// (crash guard) asks for more room. Popups are not part of it: a card lives in our own 2 MB heap and costs the
+// (crash guard) asks for more room. Popups are not part of it: a card takes at most a 2 MB heap region (what the module held all the time before) and costs the
 // system modules very little, so it only gives way in a real emergency (popup.cpp, POPUP_MIN_SYSTEM_FREE).
 static const s64 SAFE_FREE_ON = 2 * 1024 * 1024, SAFE_FREE_OFF = 3 * 1024 * 1024;
 static const s64 LOWMEM_FREE_ON = 6 * 1024 * 1024, LOWMEM_FREE_OFF = 7 * 1024 * 1024;
@@ -373,13 +373,19 @@ static bool healthCheck(const char* why, bool log) {
         }
     }
     if (log) {
-        if (!ok) logf("health (%s): resource limit unreadable; heap free %u KB, popup layers open %d", why,
-                      (unsigned)(heapFree() >> 10), popupLayersOpen());
+        HeapStats hs;
+        heapStats(hs);
+        char heapNote[160];
+        snprintf(heapNote, sizeof(heapNote), "; fixed pool %u/%u KB (peak %u KB), heap region %u KB (%u KB used), grown by malloc %u, refused %u",
+                 (unsigned)(hs.fixedUsed >> 10), (unsigned)(hs.fixedSize >> 10), (unsigned)(hs.fixedPeak >> 10),
+                 (unsigned)(hs.extraSize >> 10), (unsigned)(hs.extraUsed >> 10), hs.autoGrows, hs.growFails);
+        if (!ok) logf("health (%s): resource limit unreadable; heap free %u KB, popup layers open %d%s", why,
+                      (unsigned)(heapFree() >> 10), popupLayersOpen(), heapNote);
         else logf("health (%s): sessions %lld/%lld, events %lld/%lld, threads %lld/%lld, transfer %lld/%lld, memory %lld/%lld MB "
-                  "(system group); heap %u KB, free %u KB, popup layers open %d%s%s", why,
+                  "(system group); heap %u KB, free %u KB, popup layers open %d%s%s%s", why,
                   (long long)cur[4], (long long)lim[4], (long long)cur[2], (long long)lim[2], (long long)cur[1], (long long)lim[1],
                   (long long)cur[3], (long long)lim[3], (long long)(cur[0] >> 20), (long long)(lim[0] >> 20),
-                  (unsigned)(heapSize() >> 10), (unsigned)(heapFree() >> 10), popupLayersOpen(), worst.empty() ? "" : " - high:", worst.c_str());
+                  (unsigned)(heapSize() >> 10), (unsigned)(heapFree() >> 10), popupLayersOpen(), heapNote, worst.empty() ? "" : " - high:", worst.c_str());
     }
     return tight;
 }
@@ -398,7 +404,7 @@ int main(int, char**) {
     logf("language: %s", i18n::current().c_str());
     g_lowMemMode = guardMode == guard::Mode::LowMemory;
     heapSetLowMemory(g_lowMemMode);
-    if (g_lowMemMode) logf("LOW-MEMORY MODE: the heap never grows (popups and saves in the 2 MB heap), no memory watches; "
+    if (g_lowMemMode) logf("LOW-MEMORY MODE: the heap region grows to 2 MB at most (popups and saves), no memory watches; "
                            "live save and scans on close only with %lld MB free", (long long)(LOWMEM_FREE_ON >> 20));
     // passwords of encrypted saves (keys/<key_file>, written by the app the first time it finds one): without this,
     // encrypted saves (Easy Save 3, THEATRHYTHM) were only read by the app, never live
@@ -542,6 +548,7 @@ int main(int, char**) {
 
     while (true) {
         svcSleepThread(1000000000ULL);
+        heapTrim();   // heap region memory a finished task (or a full fixed pool) left behind goes back
         u64 now = (u64)time(NULL);
         popupWatchdog();
         u64 pid = 0;

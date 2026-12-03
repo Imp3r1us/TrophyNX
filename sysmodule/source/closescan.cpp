@@ -16,14 +16,9 @@
 #include <cstring>
 #include <ctime>
 
-extern "C" char* fake_heap_end;   // current end of the module heap (heap.cpp: 2 MB idle, 4 MB when it could grow)
-
-// Free bytes in the heap as it is now (free blocks + never used tail), minus a safety margin.
+// Free bytes in the module's memory as it is now (fixed pool + heap region, heap.h), minus a safety margin.
 size_t moduleMemoryAvailable() {
-    struct mallinfo mi = mallinfo();
-    char* top = (char*)sbrk(0);
-    size_t tail = (top && fake_heap_end > top) ? (size_t)(fake_heap_end - top) : 0;
-    size_t total = (size_t)mi.fordblks + tail;
+    size_t total = heapFree();
     const size_t margin = 192 * 1024;
     return total > margin ? total - margin : 0;
 }

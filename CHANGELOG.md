@@ -27,6 +27,7 @@ Ports that save to the SD card now get their popups while you play, even when th
 
 ### Live module
 - Live module 0.28.1: the live log (`live_log.txt`) now says what the module does for a port: the folder it watches, each change it sees, and why it waits (no user, popup busy, safe mode). The module also takes about 0.5 MB less of the shared system memory (1.6 MB to 1.1 MB for the program itself): it is built for size, and two 64 KB buffers and the exception tables it never uses no longer sit in memory from boot. That leaves more room for the console's own modules, and keeps more consoles out of safe mode. Update `exefs.nsp` and restart the console.
+- The live module now holds about 1.5 MB less of the shared system memory while you play: 0.5 MB instead of 2 MB for its working memory. The console only hands out that memory in 2 MB steps, and the module used about 0.2 MB of it. It now works from a fixed 0.5 MB and takes 2 MB more only while it shows a popup or reads a large save, then gives it back right away. With so little free memory that even this is refused, the popup is a plain Ultrahand notification, as before.
 
 ## 0.32.0 (2026-12-01)
 

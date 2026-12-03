@@ -146,6 +146,15 @@ jobs:
             g++ -std=gnu++17 -fno-exceptions -g -fsanitize=undefined -fno-sanitize-recover=undefined -Iinclude host/test/test_saveimage.cpp source/saveimage.cpp source/rawfat.cpp source/sha256.cpp source/rules.cpp source/memrules.cpp source/fileutil.cpp source/save_formats.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_saveimage_ub
             timeout 300 /tmp/test_saveimage_ub /tmp/img1 /tmp/img2 /tmp/img3
           fi
+      - name: Host test (live module allocator = fixed pool + heap region)
+        run: |
+          g++ -std=gnu++17 -fno-exceptions -g -fsanitize=address,undefined -fno-sanitize-recover=undefined -Isysmodule/include host/test/test_pool_alloc.cpp sysmodule/source/pool_alloc.cpp -o /tmp/test_pool_alloc
+          # same ASan/ASLR "DEADLYSIGNAL" loop as above: no ASLR, or UBSan only
+          if ! timeout 300 setarch "$(uname -m)" -R /tmp/test_pool_alloc; then
+            echo "ASan run failed or ASLR could not be disabled: retrying with UBSan only"
+            g++ -std=gnu++17 -fno-exceptions -g -fsanitize=undefined -fno-sanitize-recover=undefined -Isysmodule/include host/test/test_pool_alloc.cpp sysmodule/source/pool_alloc.cpp -o /tmp/test_pool_alloc_ub
+            timeout 300 /tmp/test_pool_alloc_ub
+          fi
       - name: Host test (save captures + Wi-Fi share server)
         run: |
           apt-get install -y -qq curl >/dev/null || true
