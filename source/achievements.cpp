@@ -77,7 +77,8 @@ static void applyUnlocksGame(Game& g, bool global, std::map<std::string, uint64_
         if (it != store.end()) {
             a.unlocked = true;
             a.unlockTime = it->second;
-        } else if (a.rule.type != RuleType::Memory && a.value + 1e-9 >= a.rule.target) {   // memory: only the live module unlocks
+        } else if (a.rule.type != RuleType::Memory && a.value + 1e-9 >= a.rule.target &&   // memory: only the live module unlocks
+                   a.id != TEST_READ_ID) {   // the test one: only the live module unlocks it
             a.unlocked = a.isNew = true;   // unlocks are permanent, even if the save changes later
             a.unlockTime = plat::now();
             store[key] = a.unlockTime;
@@ -360,6 +361,8 @@ void buildLibrary(Library& lib, plat::ProgressFn progress, void* ctx, bool reuse
             (!isCleanText(g.name) || (g.name.size() == 16 && g.name.find_first_not_of("0123456789ABCDEF") == std::string::npos)))
             g.name = it->second.name;   // console gave no usable name
         if (it != defs.end()) applyGameDef(g, it->second);
+        if (prefs.hideGeneric) dropPlayLogAchievements(g.achs);   // a list's own play-time ones too
+        addTestReadAchievement(g, plat::dataDir());
         g.achs.insert(g.achs.end(), perGame.begin(), perGame.end());
         g.off = gameOff(prefs, g.id);
         lib.games.push_back(std::move(g));

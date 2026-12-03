@@ -76,6 +76,7 @@ int main(int argc, char** argv) {
     Game g;
     g.id = gd.id;
     applyGameDef(g, gd);
+    if (getenv("MM_TEST_DIR")) addTestReadAchievement(g, getenv("MM_TEST_DIR"));
     Limits lim(availKb * 1024, grow);
     size_t base = g_cur;
     g_peak = g_cur;

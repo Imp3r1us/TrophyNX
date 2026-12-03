@@ -409,6 +409,29 @@ void applyGameDef(Game& g, const GameDef& d) {
     g.achs = d.achs;
 }
 
+void dropPlayLogAchievements(std::vector<Achievement>& achs) {
+    achs.erase(std::remove_if(achs.begin(), achs.end(),
+                              [](const Achievement& a) { return !isSaveRule(a.rule.type) && a.rule.type != RuleType::Memory; }),
+               achs.end());
+}
+
+void addTestReadAchievement(Game& g, const std::string& dataDir) {
+    if (g.reader.empty() || g.saveFiles.empty()) return;   // no save to read
+    FILE* f = fopen((dataDir + "/test_read.flag").c_str(), "rb");
+    if (!f) return;
+    fclose(f);
+    Achievement a;
+    a.id = TEST_READ_ID;
+    a.name = "TEST: read by the live module";
+    a.desc = "Only the live module unlocks it, when it reads this game's save. Delete switch/TrophyNX/test_read.flag to remove it.";
+    a.points = 0;
+    a.rule.type = RuleType::Flag;
+    a.rule.paths = {"_test_read"};   // never found: the value is 0, and 0 meets a target of 0
+    a.rule.target = 0;
+    a.rule.showProgress = false;
+    g.achs.push_back(std::move(a));
+}
+
 static void universalFromJson(cJSON* root, std::vector<Achievement>& perGame, std::vector<Achievement>& global, std::string& errors) {
     perGame.clear();
     global.clear();

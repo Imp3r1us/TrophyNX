@@ -233,6 +233,7 @@ CloseScanResult closeScan(uint64_t tid, const AccountUid& uid, void (*logf)(cons
     g.id = tid;
     g.name = def.name;
     applyGameDef(g, def);
+    addTestReadAchievement(g, dataDir());
     u64 t0 = armGetSystemTick();
     {
         SysSaveSource src(uid);
