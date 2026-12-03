@@ -118,6 +118,13 @@ static bool builtinDef(uint64_t tid, GameDef& out, std::string& err) {
     return false;
 }
 
+// "<16 hex digits>.json": a list named after its game (every downloaded list is).
+static bool isTitleIdName(const std::string& f) {
+    if (f.size() != 21 || strcasecmp(f.c_str() + 16, ".json") != 0) return false;
+    for (int i = 0; i < 16; i++) if (!isxdigit((unsigned char)f[i])) return false;
+    return true;
+}
+
 // Case-insensitive substring test (newlib has no strcasestr).
 static bool containsNoCase(const char* hay, const char* needle) {
     size_t n = strlen(needle);
@@ -135,6 +142,9 @@ bool findDef(uint64_t tid, GameDef& out, std::string& source, void (*logf)(const
     for (const std::string& dir : {dataDir() + "/lists", dataDir() + "/games"})
     for (const std::string& f : listDir(dir)) {   // SD overrides, like the app (later files win)
         if (f.size() < 6 || f.substr(f.size() - 5) != ".json") continue;
+        // another game's list: not even read (some are 200 KB; reading each one at every game start made the module
+        // grow its heap while the game was launching)
+        if (isTitleIdName(f) && strncasecmp(f.c_str(), hex, 16) != 0) continue;
         std::vector<uint8_t> buf;
         if (!readFile(dir + "/" + f, buf)) continue;
         buf.push_back(0);

@@ -739,7 +739,7 @@ static std::string describeDoc(const Es3Doc& d) { return d.info.summary; }
 // a cJSON tree, ~10 bytes of tree per byte of text, more for dense binary formats).
 static size_t memoryFactor(const BymlDoc*) { return 1; }
 static size_t memoryFactor(const JsonDoc*) { return 12; }
-static size_t memoryFactor(const GvasDoc*) { return 16; }
+static size_t memoryFactor(const GvasDoc*) { return 2; }   // live module: only the rule values are built, and it fails cleanly past its budget (AES saves: + a decrypted copy)
 static size_t memoryFactor(const NrbfDoc*) { return 1; }   // streaming (live module): pruned, and it fails cleanly past its budget
 static size_t memoryFactor(const SgbDoc*) { return 160; }   // LZ4 (x4..x40) then a Lua state tree
 static size_t memoryFactor(const XmlDoc*) { return 2; }   // streaming (live module): only the rule values are built, and it fails cleanly past its budget
