@@ -763,7 +763,7 @@ void setSaveKeyGameReader(GameFileOpener fn) { g_gameReader = std::move(fn); }
 static std::set<uint64_t> g_keySearched;   // live module: each game's files are searched once per boot
 
 // AES saves (Sifu...): the key is a string of the game's code, found only after unpacking its data segments (several MB):
-// the app only, never the live module. The app copies the game's "main" to keys/<TITLEID>/main in 64 KB pieces, finds
+// the app only, never the live module. The app copies the game's "main" to keys/<TITLEID>/main in 4 MB pieces, finds
 // the key in the copy, writes the key file and deletes the copy: only the key stays on the SD card.
 static std::string mainCopyDir(uint64_t id) {
     char t[17];
@@ -787,7 +787,8 @@ static bool copyMainToKeys(Game& g) {
     makeDirs(dir);
     FILE* fp = fopen(tmp.c_str(), "wb");
     bool ok = fp != nullptr;
-    std::vector<uint8_t> buf(ok ? 64 * 1024 : 0);
+    std::vector<uint8_t> buf(ok ? 4u << 20 : 0);   // big reads and writes: as fast as the SD card goes
+    if (fp) setvbuf(fp, nullptr, _IONBF, 0);   // straight to the card, no extra copy through stdio's buffer
     for (uint64_t off = 0; ok && off < gf.size;) {
         size_t n = (size_t)std::min<uint64_t>(buf.size(), gf.size - off);
         ok = gf.read(off, buf.data(), n) && fwrite(buf.data(), 1, n, fp) == n;
