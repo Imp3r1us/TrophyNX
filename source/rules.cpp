@@ -8,6 +8,7 @@
 #include <cstdio>
 #include <cstring>
 #include <ctime>
+#include <unistd.h>
 
 std::vector<std::string> expandSaveFiles(const std::vector<std::string>& patterns, SaveSource& src) {
     bool any = false;
@@ -761,12 +762,60 @@ static GameFileOpener g_gameReader;
 void setSaveKeyGameReader(GameFileOpener fn) { g_gameReader = std::move(fn); }
 static std::set<uint64_t> g_keySearched;   // live module: each game's files are searched once per boot
 
+// AES saves (Sifu...): the key is a string of the game's code, found only after unpacking its data segments (several MB):
+// the app only, never the live module. The app copies the game's "main" to keys/<TITLEID>/main in 64 KB pieces, finds
+// the key in the copy, writes the key file and deletes the copy: only the key stays on the SD card.
+static std::string mainCopyDir(uint64_t id) {
+    char t[17];
+    snprintf(t, sizeof(t), "%016llX", (unsigned long long)id);
+    return g_keyDir + "/" + t;
+}
+static void dropMainCopy(Game& g, const std::string& file) {
+    if (remove(file.c_str()) == 0) g.debug.push_back("Deleted " + file + ": only the key file is kept.");
+    rmdir(mainCopyDir(g.id).c_str());   // only removed when empty
+}
+// False (logged): the game's files can't be read or the SD card can't take the copy.
+static bool copyMainToKeys(Game& g) {
+    if (!g_gameReader) return false;
+    const std::string dir = mainCopyDir(g.id), dst = dir + "/main", tmp = dst + ".part";
+    GameFile gf;
+    std::string why;
+    if (!g_gameReader(g.id, "exefs:main", gf, why)) {
+        g.debug.push_back("Password search: can't read exefs:main from the installed game (" + why + ")");
+        return false;
+    }
+    makeDirs(dir);
+    FILE* fp = fopen(tmp.c_str(), "wb");
+    bool ok = fp != nullptr;
+    std::vector<uint8_t> buf(ok ? 64 * 1024 : 0);
+    for (uint64_t off = 0; ok && off < gf.size;) {
+        size_t n = (size_t)std::min<uint64_t>(buf.size(), gf.size - off);
+        ok = gf.read(off, buf.data(), n) && fwrite(buf.data(), 1, n, fp) == n;
+        off += n;
+    }
+    if (fp && fclose(fp) != 0) ok = false;
+    if (gf.close) gf.close();
+    if (ok) {
+        remove(dst.c_str());
+        ok = rename(tmp.c_str(), dst.c_str()) == 0;
+    }
+    if (!ok) {
+        remove(tmp.c_str());
+        rmdir(dir.c_str());
+        g.debug.push_back("Password search: copying the game's exefs main to " + dst + " failed (SD card full?)");
+        return false;
+    }
+    g.debug.push_back("Password search: copied the game's exefs main (" + std::to_string(gf.size) + " bytes) to " + dst + ".");
+    return true;
+}
+
 // No password file yet -> read the game's global-metadata.dat from the installed game, else from a dump (nxdumptool,
 // or copied to the keys folder), find the password in it with one of the save files, and save it as the key file.
 // Easy Save 3 games ("es3"): same, with the game's resources.assets (it holds the ES3Defaults settings).
 // Game files are read in pieces, so the live module (small heap) does it too, as soon as the game closes:
 // nothing to dump, nothing to do in the app. The module only searches Easy Save 3 games (a THEATRHYTHM save needs
-// ~11 MB to confirm a password) and each game once per boot.
+// ~11 MB to confirm a password) and each game once per boot. AES saves: the app copies the game's "main" to the keys
+// folder, searches the copy, then deletes it (copyMainToKeys).
 static std::string findKeyFromGame(Game& g, SaveSource& src, const std::string& keyPath) {
     const bool es3 = g.reader == "es3";
     const bool aes = g.decrypt == "aes-ecb";   // the key is a string of the game's code (exefs "main"); the app only: the module reads the key file
@@ -800,8 +849,10 @@ static std::string findKeyFromGame(Game& g, SaveSource& src, const std::string& 
                           (saved ? ", saved to " + keyPath : ", but " + keyPath + " could not be written"));
         return pw;
     };
-    // 1. the installed game itself: nothing to dump
-    if (g_gameReader) {
+    // 1. the installed game itself: nothing to dump (AES: its main copied to keys/<TITLEID>/, searched in 2. then deleted)
+    const std::string mainCopy = mainCopyDir(g.id) + "/main";
+    bool copied = aes && copyMainToKeys(g);
+    if (g_gameReader && !copied) {
         std::string rel = aes ? "exefs:main" : es3 ? "Data/resources.assets" : "Data/Managed/Metadata/global-metadata.dat", why;
         GameFile gf;
         if (g_gameReader(g.id, rel, gf, why)) {
@@ -815,6 +866,11 @@ static std::string findKeyFromGame(Game& g, SaveSource& src, const std::string& 
     // 2. a dump (nxdumptool output, or the file copied to the keys folder)
     std::vector<std::string> metas;
     for (const std::string& root : g_metaDirs) findFilesNamed(root, fileName, metas);
+    if (aes) {   // this game's copy (keys/<TITLEID>/main) first: another game's main doesn't hold the key
+        const std::string own = mainCopyDir(g.id) + "/";
+        std::stable_partition(metas.begin(), metas.end(), [&](const std::string& m) { return m.compare(0, own.size(), own) == 0; });
+        if (copied && std::find(metas.begin(), metas.end(), mainCopy) == metas.end()) metas.insert(metas.begin(), mainCopy);
+    }
     for (const std::string& m : metas) {
         FILE* fp = fopen(m.c_str(), "rb");
         if (!fp) continue;
@@ -825,8 +881,12 @@ static std::string findKeyFromGame(Game& g, SaveSource& src, const std::string& 
         };
         std::string pw = sz > 0 ? tryFile(m, rd, (uint64_t)sz) : "";
         fclose(fp);
-        if (!pw.empty()) return pw;
+        if (!pw.empty()) {
+            if (aes && m.compare(0, g_keyDir.size() + 1, g_keyDir + "/") == 0) dropMainCopy(g, m);   // a main in the keys folder: only the key is kept
+            return pw;
+        }
     }
+    if (copied && pathExists(mainCopy)) dropMainCopy(g, mainCopy);   // no key in it: the copy isn't kept either
     return "";
 }
 template <class Doc> static void giveKey(Doc&, const std::string&) {}

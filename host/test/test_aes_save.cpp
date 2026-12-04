@@ -144,10 +144,12 @@ int main() {
     setSaveKeySearchDirs({});
     std::vector<uint8_t> nso = slurp(FX + "main_lz4.nso");
     int opens = 0;
+    bool refused = false;   // the app on some setups (issue #33): the system doesn't open the game's files
     std::string openedRel;
     setSaveKeyGameReader([&](uint64_t tid, const std::string& rel, GameFile& out, std::string& why) {
         opens++;
         openedRel = rel;
+        if (refused) { why = "2002-3001"; return false; }
         if (tid != 0x01007B5017A12000ULL) { why = "wrong title"; return false; }
         out.size = nso.size();
         out.read = readerOf(nso);
@@ -156,16 +158,18 @@ int main() {
     });
     DirSource src;
     src.dir = FX;
+    const std::string copyDir = tmp + "/01007B5017A12000", copy = copyDir + "/main";
     {
-        // the live module (streaming) never searches the game's code: no key file -> needs a key
+        // the live module (streaming) never searches the game's code (too big unpacked): no key file -> needs a key
         src.stream = true;
         Game g;
         g.id = gd.id;
         applyGameDef(g, gd);
         evaluateSave(g, src);
-        check(opens == 0 && g.saveStatus == SaveStatus::NeedsKey, "module: no key file, no search of the game's code");
+        check(opens == 0 && g.saveStatus == SaveStatus::NeedsKey && !pathExists(copyDir), "module: no key file, game's code not read or copied");
     }
     {
+        // the app: copies main to keys/<TITLEID>/main, finds the key in the copy, keeps the key, deletes the copy
         src.stream = false;
         Game g;
         g.id = gd.id;
@@ -173,17 +177,51 @@ int main() {
         evaluateSave(g, src);
         std::vector<uint8_t> written = slurp(tmp + "/aestest.txt");
         check(opens == 1 && openedRel == "exefs:main", "app: exefs main opened from the installed game");
-        check(std::string(written.begin(), written.end()) == key, "app: key found and key file written");
+        check(std::string(written.begin(), written.end()) == key, "app: key found in the copy and key file written");
+        check(!pathExists(copy) && !pathExists(copy + ".part") && !pathExists(copyDir), "app: the copy of main and its folder are deleted");
         check(g.saveStatus == SaveStatus::Ok && !g.achs.empty() && g.achs[0].value == 42, "app: save decrypted and read at once");
+        remove((tmp + "/aestest.txt").c_str());
     }
     {
-        // key file now there: the module reads the encrypted save with it (whole file, not in pieces)
-        src.stream = true;
+        // the app refused the game's files (issue #33): a main the player copied to keys/ is used, then deleted
+        refused = true;
+        setSaveKeySearchDirs({tmp});
+        { std::ofstream f(tmp + "/main", std::ios::binary); f.write((const char*)nso.data(), nso.size()); }
         Game g;
         g.id = gd.id;
         applyGameDef(g, gd);
         evaluateSave(g, src);
-        check(opens == 1 && g.saveStatus == SaveStatus::Ok && !g.achs.empty() && g.achs[0].value == 42, "module: reads the save with the key file");
+        std::vector<uint8_t> written = slurp(tmp + "/aestest.txt");
+        check(std::string(written.begin(), written.end()) == key && !pathExists(tmp + "/main"), "app: key from a main in keys/, main deleted");
+        check(g.saveStatus == SaveStatus::Ok && !pathExists(copyDir), "app, refused: save read, no copy left");
+        refused = false;
+        setSaveKeySearchDirs({});
+    }
+    {
+        // a main with no key in it: the copy isn't kept
+        std::vector<uint8_t> keep = nso;
+        nso = slurp(FX + "main_nokey.nso");
+        remove((tmp + "/aestest.txt").c_str());
+        Game g;
+        g.id = gd.id;
+        applyGameDef(g, gd);
+        evaluateSave(g, src);
+        check(g.saveStatus == SaveStatus::NeedsKey && !pathExists(copyDir), "app: no key in main -> needs a key, copy deleted");
+        nso = keep;
+        Game g2;
+        g2.id = gd.id;
+        applyGameDef(g2, gd);
+        evaluateSave(g2, src);   // the key file again, for the module below
+    }
+    {
+        // key file now there: the module reads the encrypted save with it (whole file, not in pieces)
+        src.stream = true;
+        const int before = opens;
+        Game g;
+        g.id = gd.id;
+        applyGameDef(g, gd);
+        evaluateSave(g, src);
+        check(opens == before && g.saveStatus == SaveStatus::Ok && !g.achs.empty() && g.achs[0].value == 42, "module: reads the save with the key file");
     }
     remove((tmp + "/aestest.txt").c_str());
     rmdir(tmp.c_str());
