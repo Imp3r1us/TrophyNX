@@ -10,9 +10,9 @@ How to write a section (see `tools/release/changelog.py`):
   written for players: what changed for them, and what they need to do, if anything.
 - A release without a section for its version fails in CI.
 
-## 0.32.1 (2026-12-01)
+## 0.33.0 (2026-12-04)
 
-Ports that save to the SD card now get their popups while you play, even when the console is short on memory.
+The live module needs far less memory, so popups and achievements keep working on nearly full consoles.
 
 ### New
 - **Sifu: 30 achievements**, with their Steam names. They are the ones the save keeps a trace of: the bosses, the detective boards, the prologue, skills, age, level score, the age endings and the progress counters (takedowns, throws, arenas...). The other 31 (talismans, shrine rewards, level challenges, arena gold stamps...) are only reported to the console's store and never written to the save. The save is encrypted: TrophyNX finds the key in the installed game the first time, like for SHIN MEGAMI TENSEI V.
@@ -27,10 +27,23 @@ Ports that save to the SD card now get their popups while you play, even when th
 - **DELTARUNE's achievements are now found while you play, even when the console is short on memory.** The live module used to build a full tree of the save (a node for each of the thousands of flags: about 2 MB for a 500 KB save), which did not fit, so the trophies only appeared when you opened the app. It now reads the save through a small window and keeps only what the trophies need: about 0.4 MB. Results are the same as before.
 - **JSON saves keep even less when an achievement reads a value by position or by a field** (for example an item of a list, or the entry whose name matches). Before, the whole list was kept for such a rule; now only what the rule reads is. Tested on 331 JSON saves of other games: the same values, with an average of 30 KB instead of 133 KB for the whole tree.
 - **"Play-time achievements: hidden" now hides all of them**, including the ones that are part of a game's own list (times launched, hours played, days, screenshots).
+- **Encrypted Unreal Engine saves (Sifu) are read while you play.** The live module thought Sifu's 109 KB save needed almost 2 MB and skipped it, so its achievements only appeared once you closed the game. Unreal saves are now judged by what the module really keeps: about 0.3 MB for Sifu.
 
 ### Live module
-- Live module 0.28.1: the live log (`live_log.txt`) now says what the module does for a port: the folder it watches, each change it sees, and why it waits (no user, popup busy, safe mode). The module also takes about 0.5 MB less of the shared system memory (1.6 MB to 1.1 MB for the program itself): it is built for size, and two 64 KB buffers and the exception tables it never uses no longer sit in memory from boot. That leaves more room for the console's own modules, and keeps more consoles out of safe mode. Update `exefs.nsp` and restart the console.
+- Live module 0.30.0: the live log (`live_log.txt`) now says what the module does for a port: the folder it watches, each change it sees, and why it waits (no user, popup busy, safe mode). The module also takes about 0.5 MB less of the shared system memory (1.6 MB to 1.1 MB for the program itself): it is built for size, and two 64 KB buffers and the exception tables it never uses no longer sit in memory from boot. That leaves more room for the console's own modules, and keeps more consoles out of safe mode.
 - The live module now holds about 1.5 MB less of the shared system memory while you play: 0.5 MB instead of 2 MB for its working memory. The console only hands out that memory in 2 MB steps, and the module used about 0.2 MB of it. It now works from a fixed 0.5 MB and takes 2 MB more only while it shows a popup or reads a large save, then gives it back right away. With so little free memory that even this is refused, the popup is a plain Ultrahand notification, as before.
+- When a game or a homebrew starts, the live module no longer reads every downloaded achievement list (some are 200 KB) to find the one it needs, only that game's own file. It used to take extra memory for this right while the game was launching. Update `exefs.nsp` and restart the console.
+
+## 0.32.1 (2026-12-01)
+
+The achievements of a game can now be translated too, starting with Breath of the Wild in Spanish.
+
+### New
+- **Game achievements in your language.** The names and descriptions of a game's achievements follow the language chosen in Settings, in the app and in the popups while you play. Breath of the Wild is available in Spanish (thanks to the community translator); a game or an achievement without a translation keeps its English text.
+- **Anyone can translate a game.** One small file per game and language, no programming: see `docs/translating.md` ("Translating a game's achievements"). You can try it on the console by putting the file in `switch/TrophyNX/lang/games/<code>/`.
+
+### Live module
+- The live module (0.29.0) shows the translated achievement names and descriptions in its popups.
 
 ## 0.32.0 (2026-12-01)
 

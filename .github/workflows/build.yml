@@ -168,6 +168,7 @@ jobs:
           g++ -std=gnu++17 -fno-exceptions -Iinclude host/test/test_i18n.cpp source/i18n.cpp source/fileutil.cpp -x c source/cJSON.c -o /tmp/test_i18n
           /tmp/test_i18n
           python3 tools/release/check_lang.py
+          python3 tools/release/game_lang.py check
       - name: Host test (play history)
         run: |
           g++ -std=gnu++17 -Iinclude host/test/test_history.cpp source/history.cpp -o /tmp/test_history

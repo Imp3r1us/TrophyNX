@@ -6,6 +6,7 @@
 #include "popup.h"
 #include "rawfat.h"
 #include "rules.h"
+#include "game_i18n.h"
 #include "saveimage.h"
 #include "store.h"
 #include <sys/stat.h>
@@ -107,6 +108,7 @@ bool readSave(const saveimg::ReadFn& rd, LiveLogFn log) {
     g.id = S.tid;
     g.name = S.def.name;
     applyGameDef(g, S.def);
+    localizeGame(g);
     addTestReadAchievement(g, dataDir());
     u64 t0 = armGetSystemTick();
     std::string seen, openError;
@@ -234,6 +236,7 @@ void sdTick(u64 now, bool canRead, LiveLogFn log, bool safe) {
     g.id = S.tid;
     g.name = S.def.name;
     applyGameDef(g, S.def);
+    localizeGame(g);
     addTestReadAchievement(g, dataDir());
     u64 t0 = armGetSystemTick();
     {

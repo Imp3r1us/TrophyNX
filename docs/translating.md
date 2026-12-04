@@ -74,21 +74,47 @@ The popup cards are narrow too (`pop.label.*`, uppercase, a few words).
 
 ## What is not translated
 
-- **Game achievement lists** (`romfs/games/*.json`: names and descriptions of the achievements of each game) stay in
-  English. The same goes for the Save Lab web page, the Tesla overlay and the diagnostic text (the X debug view and
+- The **achievement lists** (`romfs/games/*.json`) themselves stay in English: the translations of a game's names and
+  descriptions are separate files (see "Translating a game's achievements"). The Save Lab web page, the Tesla overlay and the diagnostic text (the X debug view and
   `log.txt`, `live_log.txt`).
 - The **play-time achievements** (`romfs/universal.json`: "Press Start", "Collector"...) *are* translated, with keys
   `univ.<achievement id>.name` and `.desc`. English keeps the text of `universal.json` itself, so a key for a new
   achievement must also exist in `en.json` with the **same text** as `universal.json` (the check enforces it).
 
-### How the game lists could be translated later
+## Translating a game's achievements
 
-Each achievement has `"name"` and `"desc"`. The same mechanism can serve them: a language file
-`romfs/lang/games/<code>/<TITLEID>.json` mapping `"<achievement id>": {"name": "...", "desc": "..."}`, loaded with the
-list and applied by the id after the list is read (as `localizeUniversal()` in `include/universal_i18n.h` does for the
-play-time sets), with the list's English text as fallback. Lists are generated from Steam for many games and updated
-without a release (`builds` branch), so translations would be separate files per game and language, and a missing id
-keeps its English text. Nothing of this exists yet.
+The names and descriptions of a game's achievements are translated by **one small file per game and language**:
+
+```
+romfs/lang/games/<code>/<TITLEID>.json        e.g. romfs/lang/games/es/01007EF00011E000.json (Breath of the Wild, Spanish)
+```
+
+```json
+{
+  "shrine_1": { "name": "Explorador de mazmorras", "desc": "Completa tu primer santuario" },
+  "korok_10": { "name": "Yahaha!", "desc": "Encuentra 10 semillas de Kolog" }
+}
+```
+
+The key is the achievement's `id` from `romfs/games/<TITLEID>.json`. Only `name` and `desc` are read: rules and points
+always come from the list, so a translation can never change how or when an achievement unlocks. An id that is missing,
+or a text left out, shows the English one, so a partial translation is fine. The files are read by the app and packed
+into the live module like the language files, so popups follow too. A file in `switch/TrophyNX/lang/games/<code>/`
+on the SD card wins over the built-in one (to try it without a new build).
+
+**The easy way** (no Git needed): open an issue ("Translation") and paste or attach the list translated, or send a pull request.
+With a PC and Python 3:
+
+```sh
+python3 tools/release/game_lang.py template 01007EF00011E000 es    # the file, filled with the English texts: translate the values
+python3 tools/release/game_lang.py import my_translated_list.json es   # or: turn a whole translated list into that file
+python3 tools/release/game_lang.py check                            # validates every file, shows what is still English
+```
+
+`import` takes a copy of the game's list (`romfs/games/<TITLEID>.json`) whose `name` and `desc` you translated, and keeps
+only those texts. Achievements you added or changed in the rules are ignored (use an achievement-list issue for those).
+The title id of a game is the name of its list file. Keep the style of the game's own translation (official item
+and place names) where there is one.
 
 ## Checking your file
 
