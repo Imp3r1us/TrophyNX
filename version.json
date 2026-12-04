@@ -1,0 +1,49 @@
+{
+ "commit": "311ce51e7684f3338f052b006ae8e939955f5bc8",
+ "date": "2026-12-04 00:25 UTC",
+ "message": "Merge pull request #149 from Imp3r1us/live-module-memory",
+ "notes": [
+  "Sifu: 30 achievements, with their Steam names. They are the ones the save keeps a trace of: the b...",
+  "Fixed: Popups for SD-card ports (nfsmw-nx and similar) were missing while the game ran. When the...",
+  "Fixed: After a 2001-0132 crash the live module no longer starts at boot. Before, it kept running...",
+  "Fixed: A notice when the console is short on memory. If Ultrahand is installed, the live module n...",
+  "Fixed: Games saved in .NET format (Blasphemous, BALL x PIT) need far less memory while you play....",
+  "Fixed: Unreal Engine games (OCTOPATH TRAVELER and others) are read in pieces while you play. The...",
+  "Fixed: XML, Lua and The Drifter saves (Ittle Dew, Balatro, The Drifter and other games in those f...",
+  "Fixed: DELTARUNE's achievements are now found while you play, even when the console is short on m..."
+ ],
+ "app_version": "0.33.0",
+ "module_version": "0.30.0",
+ "files": [
+  {
+   "path": "atmosphere/contents/420000000000AC01/exefs.nsp",
+   "asset": "sys-trophynx.nsp",
+   "size": 781466,
+   "sha256": "c726a54cea5c2a245dc997e4ec81a24e6fd25a17b45f601792c50e96f433c583"
+  },
+  {
+   "path": "atmosphere/contents/420000000000AC01/flags/boot2.flag",
+   "asset": "sys-trophynx-flags-boot2.flag",
+   "size": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "path": "atmosphere/contents/420000000000AC01/toolbox.json",
+   "asset": "sys-trophynx-toolbox.json",
+   "size": 92,
+   "sha256": "950061068b5fd9c554891f1e21538f2755dfd2c81073ef753fef0eadc9d7af49"
+  },
+  {
+   "path": "switch/.overlays/TrophyNX.ovl",
+   "asset": "TrophyNX.ovl",
+   "size": 458808,
+   "sha256": "1c81707a53501fb5af2d6409a6fc118db9b48b22a4e10f044333486502854b55"
+  },
+  {
+   "path": "switch/TrophyNX.nro",
+   "asset": "TrophyNX.nro",
+   "size": 5103282,
+   "sha256": "3bf831e5930ae2db40861d427f84020ed31fb0645ee7870a3414bc491d37c81b"
+  }
+ ]
+}
