@@ -34,6 +34,8 @@ struct State {
     std::string lastCommit, pending;
     int failures = 0, headerMisses = 0, locates = 0, changedDuringRead = 0;
     LiveFollow follow;   // live check / progress popups
+    // diagnostics (SD folder games): each is logged once so the log says why nothing happened
+    bool noteWatch = false, noteNoUser = false, noteSafe = false, noteWait = false, noteNoFile = false;
 };
 State S;
 
@@ -107,6 +109,7 @@ bool readSave(const saveimg::ReadFn& rd, LiveLogFn log) {
     g.name = S.def.name;
     applyGameDef(g, S.def);
     localizeGame(g);
+    addTestReadAchievement(g, dataDir());
     u64 t0 = armGetSystemTick();
     std::string seen, openError;
     {
@@ -194,22 +197,47 @@ std::string sdSignature() {
     return sig;
 }
 
-void sdTick(u64 now, bool canRead, LiveLogFn log) {
-    if (lastUser(&S.uid).empty()) return;
+void sdTick(u64 now, bool canRead, LiveLogFn log, bool safe) {
+    if (safe && !S.noteSafe) {
+        S.noteSafe = true;
+        log("live save: %s - system memory is low (safe mode): the SD folder is still watched, popups wait for room", S.def.name.c_str());
+    }
+    if (lastUser(&S.uid).empty()) {
+        if (!S.noteNoUser) { S.noteNoUser = true; log("live save: %s - no user known yet, waiting", S.def.name.c_str()); }
+        return;
+    }
     std::string sig = sdSignature();
-    if (sig.empty() || sig == S.lastCommit) { S.pending.clear(); return; }
+    if (!S.noteWatch) {
+        S.noteWatch = true;
+        log("live save: %s - watching %s (%s)", S.def.name.c_str(), S.def.sdSaveDir.c_str(),
+            sig.empty() ? "no save file there yet" : "save file present");
+    }
+    if (sig.empty()) {
+        if (!S.noteNoFile && !S.lastCommit.empty()) { S.noteNoFile = true; log("live save: %s - the save file disappeared", S.def.name.c_str()); }
+        S.pending.clear();
+        return;
+    }
+    S.noteNoFile = false;
+    if (sig == S.lastCommit) { S.pending.clear(); return; }
     if (sig != S.pending) {
         S.pending = sig;
         S.pendingSince = now;
+        log("live save: %s - the save changed (%s)", S.def.name.c_str(), sig.c_str());
+        S.noteWait = false;
         if (!S.lastCommit.empty()) { S.nextAt = now + SETTLE; return; }
     }
     if (!S.lastCommit.empty() && now - S.pendingSince < SETTLE) return;
-    if (!canRead) { S.nextAt = now + 1; return; }
+    if (!canRead) {
+        if (!S.noteWait) { S.noteWait = true; log("live save: %s - waiting for a popup or the start-up quiet time to end", S.def.name.c_str()); }
+        S.nextAt = now + 1;
+        return;
+    }
     Game g;
     g.id = S.tid;
     g.name = S.def.name;
     applyGameDef(g, S.def);
     localizeGame(g);
+    addTestReadAchievement(g, dataDir());
     u64 t0 = armGetSystemTick();
     {
         ModuleLimits lim;
@@ -250,10 +278,14 @@ void liveSaveStart(u64 tid, u64 now, LiveLogFn log) {
 
 void liveSaveStop() { S = State(); }
 
-void liveSaveTick(u64 now, bool canRead, LiveLogFn log) {
+void liveSaveTick(u64 now, bool canRead, LiveLogFn log, bool safe) {
     if (!S.active || now < S.nextAt) return;
     S.nextAt = now + POLL;
-    if (!S.def.sdSaveDir.empty()) { sdTick(now, canRead, log); return; }
+    if (!S.def.sdSaveDir.empty()) { sdTick(now, canRead, log, safe); return; }
+    if (safe) {   // the NAND image is not read while system memory is low
+        if (!S.noteSafe) { S.noteSafe = true; log("live save: %s - paused, system memory is low (safe mode)", S.def.name.c_str()); }
+        return;
+    }
     if (!S.saveId) {
         if (lastUser(&S.uid).empty()) return;   // no user yet: look again later
         if (!findSaveId(S.tid, S.uid, S.saveId)) { S.saveId = 0; S.nextAt = now + 30; return; }   // the game creates it later

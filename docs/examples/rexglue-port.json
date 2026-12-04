@@ -1,0 +1,12 @@
+{
+ "title_id": "0500000000000000",
+ "name": "REPLACE ME - Xbox 360 port (ReXGlue)",
+ "reader": "json",
+ "sd_save_dir": "sdmc:/switch/REPLACE_ME/trophynx",
+ "save_files": ["progress.json"],
+ "achievements": [
+  {"id": "x360_00000001", "name": "First Steps", "desc": "Placeholder: copy the real name from the XEX's achievement data", "points": 5, "rule": {"type": "flag", "path": "unlocked/00000001", "target": 1}},
+  {"id": "x360_00000002", "name": "Collector", "desc": "Placeholder", "points": 15, "rule": {"type": "flag", "path": "unlocked/00000002", "target": 1}},
+  {"id": "x360_0000000A", "name": "Finisher", "desc": "Placeholder", "points": 50, "rule": {"type": "flag", "path": "unlocked/0000000A", "target": 1}}
+ ]
+}

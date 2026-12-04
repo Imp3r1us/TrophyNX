@@ -288,6 +288,7 @@ struct JsonStream {
             ws();
             if (peek() == (obj ? '}' : ']')) { pos++; return done(true); }
             std::string key;
+            long elem = 0;
             for (;;) {
                 ws();
                 if (obj) {
@@ -296,13 +297,17 @@ struct JsonStream {
                     if (get() != ':') return done(fail("JSON syntax error"));
                 }
                 PathSet cs;
-                if (build) cs = childOf(trie, *where, obj ? key : std::string());
+                if (build) cs = obj ? childOf(trie, *where, key) : elemOf(trie, *where, elem);
+                elem++;
                 bool keep = build && !cs.dead();
                 cJSON* child = nullptr;
                 if (!value(keep ? &cs : nullptr, keep ? &child : nullptr, depth + 1)) return done(false);
                 if (child) {
                     if (obj) { if (!charge(key.size())) { cJSON_Delete(child); return done(false); } cJSON_AddItemToObject(node, key.c_str(), child); }
                     else cJSON_AddItemToArray(node, child);
+                } else if (build && !obj && node && keepsPlace(trie, *where, elem - 1)) {   // nobody needs it, but a later [index] path counts positions
+                    if (!charge(0)) return done(false);
+                    cJSON_AddItemToArray(node, cJSON_CreateNull());
                 }
                 ws();
                 int e = get();
@@ -349,13 +354,34 @@ struct JsonStream {
 
 }  // namespace
 
+cJSON* jsonPrunedTree(const std::function<bool(uint64_t, void*, size_t)>& read, uint64_t size, const PathTrie& trie,
+                      const PathSet& at, size_t memoryBudget, std::string& error) {
+    if (memoryBudget && memoryBudget < 16384 + 4096) { error = "not enough memory"; return nullptr; }
+    JsonStream js(read, size, trie, memoryBudget ? memoryBudget - 16384 : 0);
+    if (js.peek() == 0xEF) {   // UTF-8 BOM
+        js.pos++;
+        if (js.get() != 0xBB || js.get() != 0xBF) { error = "not a JSON document"; return nullptr; }
+    }
+    js.ws();
+    int c = js.peek();
+    if (c != '{' && c != '[') { error = js.err.empty() ? "not a JSON document" : js.err; return nullptr; }
+    PathSet place = at;
+    cJSON* t = nullptr;
+    if (!js.value(&place, &t, 0)) {
+        error = js.err.empty() ? "JSON syntax error" : js.err;
+        if (t) cJSON_Delete(t);
+        return nullptr;
+    }
+    return t ? t : cJSON_CreateObject();
+}
+
 bool JsonDoc::parseStream(const std::function<bool(uint64_t, void*, size_t)>& read, uint64_t size,
                           const std::vector<std::string>& keepPaths, size_t memoryBudget) {
     clearDecoded();
     if (m_root) { cJSON_Delete(m_root); m_root = nullptr; }
     m_textValues = true;
     PathTrie trie;
-    if (!trie.build(keepPaths)) { error = "unusable rule path"; return false; }
+    if (!trie.build(keepPaths, true)) { error = "unusable rule path"; return false; }   // refined: an index / [Field=value] keeps only what it reads
     if (memoryBudget && memoryBudget < 16384 + 4096) { error = "not enough memory"; return false; }
     JsonStream js(read, size, trie, memoryBudget ? memoryBudget - 16384 : 0);
     if (js.peek() == 0xEF) {   // UTF-8 BOM

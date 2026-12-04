@@ -87,3 +87,11 @@ std::vector<const Achievement*> playStatsMet(const std::vector<Achievement>& ach
 bool parseUniversal(const char* text, std::vector<Achievement>& perGame, std::vector<Achievement>& global, std::string& errors);
 inline bool isPlayStatsRule(RuleType t) { return t == RuleType::PlaytimeHours || t == RuleType::Launches; }
 inline bool isSaveRule(RuleType t) { return t == RuleType::Flag || t == RuleType::Count || t == RuleType::Sum; }
+// "Play-time achievements: hidden" (Prefs::hideGeneric): also drops the ones inside a game's own list that only count
+// playing (play time, launches, days, screenshots...). Save and live-memory achievements stay.
+void dropPlayLogAchievements(std::vector<Achievement>& achs);
+// Testing aid for the live module: when <dataDir>/test_read.flag exists, every game with a save reader gets one extra
+// achievement that is met as soon as the MODULE reads its save. The app shows it but never unlocks it (it would
+// prove nothing about the module). Delete the file to remove it.
+inline const char* const TEST_READ_ID = "test_live_read";
+void addTestReadAchievement(Game& g, const std::string& dataDir);

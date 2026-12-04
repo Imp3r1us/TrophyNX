@@ -1,33 +1,45 @@
-// The module's heap, sized on demand.
+// The module's memory, sized on demand.
 //
 // Every background module shares one "system" memory group (~306 MB), and on a console with a few
 // sysmodules it can be almost full: when a game launches, Nintendo's own modules then fail with
-// 2001-0132 (LimitReached) and the console shuts down. So the module keeps a small heap while idle
-// (HEAP_IDLE_SIZE) and only grows it (HEAP_BIG_SIZE) while a popup is on screen or a save is read,
-// when there is room for it, then gives the memory back. Without room, tasks make do with the idle heap.
+// 2001-0132 (LimitReached) and the console shuts down. So the module keeps very little while idle: a fixed
+// pool of HEAP_FIXED_SIZE (in .bss: definitions, logs, the popup thread). The heap region (svcSetHeapSize, 2 MB
+// steps) is 0 while idle; it is taken only while a popup is on screen or a save is read, when there is room for it,
+// then given back. heap.cpp replaces malloc: both pools serve every allocation, the fixed one first.
 #pragma once
 #include <cstddef>
 
-#define HEAP_IDLE_SIZE 0x200000   // 2 MB (svcSetHeapSize granularity): definitions, flag scanner, logs
-#define HEAP_BIG_SIZE  0x400000   // 4 MB: popup layer buffers, scan on close (one save file at a time)
-#define HEAP_MAX_SIZE  0x1000000  // 16 MB: most a save read may grow the heap to (heapReserve), if the system has room
+#define HEAP_FIXED_SIZE 0x80000    // 512 KB in .bss, always held (idle use is about 220 KB)
+#define HEAP_STEP_SIZE  0x200000   // first step of the heap region: what the module held all the time before
+#define HEAP_BIG_SIZE   0x400000   // a popup or a scan on close, when the system has plenty of room
+#define HEAP_MAX_SIZE   0x1000000  // 16 MB: most a save read may grow the heap region to (heapReserve)
 
-// Tries to take the big heap for `why`. False: not enough free system memory (logged) - the task then
-// runs in the idle heap if it fits (popup ~1 MB; scan on close skips save files that don't fit).
-// Nested/parallel leases (popup thread + main loop) are counted; each successful acquire needs a release.
+// Takes the heap region for `why` (HEAP_BIG_SIZE if the system has room, else HEAP_STEP_SIZE). False (logged): not
+// even the first step fits - the task then has the fixed pool only (popup: Ultrahand toast; scan on close: files
+// that don't fit are skipped). Nested/parallel leases (popup thread + main loop) are counted; each successful
+// acquire needs a release.
 bool heapAcquire(const char* why);
 void heapRelease();
-// A save file that doesn't fit (any reader, any game): grows the heap until `freeBytes` are free in it, up to
-// HEAP_MAX_SIZE and only while the system keeps its spare memory. Holds one lease until heapUnreserve(), which
-// the save readers call when they are done (scan on close, live save). False (logged): not enough room.
+// A save file that doesn't fit (any reader, any game): grows the heap region until `freeBytes` fit in one piece, up
+// to HEAP_MAX_SIZE and only while the system keeps its spare memory (up to HEAP_STEP_SIZE: a smaller spare, in every
+// mode). Holds one lease until heapUnreserve(), which the save readers call when they are done. False (logged).
 bool heapReserve(size_t freeBytes, const char* why);
 void heapUnreserve();
-// Low-memory mode (crash guard, guard.h): the heap never grows past HEAP_IDLE_SIZE; heapAcquire/heapReserve say no.
+// Gives back the free end of the heap region when no task holds it (also called by heapRelease). The main loop calls
+// it every second: when the fixed pool is full, malloc grows the region by itself rather than fail.
+void heapTrim();
+// Low-memory mode (crash guard, guard.h): the heap region never grows past HEAP_STEP_SIZE.
 void heapSetLowMemory(bool on);
 // Free bytes of the memory every background module shares (false if unreadable).
 bool heapSystemFree(long long& freeBytes);
-// Current heap size, and what malloc can still hand out in it.
+// Fixed pool + heap region, and what malloc can still hand out in them (in pieces).
 size_t heapSize();
 size_t heapFree();
+struct HeapStats {
+    size_t fixedSize, fixedUsed, fixedPeak;   // the .bss pool
+    size_t extraSize, extraUsed;              // the heap region
+    unsigned autoGrows, growFails;            // malloc grew the region by itself / could not
+};
+void heapStats(HeapStats& s);
 // Logger for the heap (main.cpp's logf).
 void heapSetLog(void (*logFn)(const char* fmt, ...));

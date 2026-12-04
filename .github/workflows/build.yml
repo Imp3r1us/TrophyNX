@@ -77,6 +77,28 @@ jobs:
             g++ -std=gnu++17 -fno-exceptions -g -fsanitize=undefined -fno-sanitize-recover=undefined -Iinclude host/test/test_sdsave.cpp source/rules.cpp source/memrules.cpp source/fileutil.cpp source/save_formats.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_sdsave_ub
             timeout 300 /tmp/test_sdsave_ub /tmp/sdsave
           fi
+      - name: Host test (ReXGlue achievement bridge)
+        run: |
+          g++ -std=gnu++17 -fno-exceptions -g -fsanitize=undefined -fno-sanitize-recover=undefined -Iinclude host/test/test_rexglue_bridge.cpp source/rules.cpp source/memrules.cpp source/fileutil.cpp source/save_formats.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_rexglue_bridge
+          mkdir -p /tmp/rexglue_bridge
+          /tmp/test_rexglue_bridge docs/examples/rexglue-port.json /tmp/rexglue_bridge
+      - name: Host test (NRBF pruned build)
+        run: |
+          g++ -std=gnu++17 -fno-exceptions -g -fsanitize=undefined -fno-sanitize-recover=undefined -Iinclude host/test/test_nrbf_prune.cpp source/save_formats.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_nrbf_prune
+          /tmp/test_nrbf_prune tools/savelab/test/fixtures/nrbf
+      - name: Host test (GVAS pruned + streamed build)
+        run: |
+          g++ -std=gnu++17 -fno-exceptions -g -fsanitize=undefined -fno-sanitize-recover=undefined -Iinclude host/test/test_gvas_prune.cpp source/save_formats.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_gvas_prune
+          /tmp/test_gvas_prune tools/savelab/test/fixtures/gvas
+      - name: Host test (XML, Lua, Drifter pruned build)
+        run: |
+          g++ -std=gnu++17 -fno-exceptions -g -fsanitize=undefined -fno-sanitize-recover=undefined -Iinclude host/test/test_tree_prune.cpp source/save_formats.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_tree_prune
+          /tmp/test_tree_prune tools/savelab/test/fixtures/xml tools/savelab/test/fixtures/balatro tools/savelab/test/fixtures/drifter
+      - name: Host test (DELTARUNE derived values)
+        run: |
+          python3 tools/deltarune/make_test_save.py /tmp/drprune
+          g++ -std=gnu++17 -fno-exceptions -g -fsanitize=undefined -fno-sanitize-recover=undefined -Iinclude host/test/test_deltarune_prune.cpp source/save_formats.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_deltarune_prune
+          /tmp/test_deltarune_prune /tmp/drprune/deltarune.sav /tmp/drprune/deltarune_all.sav
       - name: Host test (memory rules)
         run: |
           g++ -std=gnu++17 -fno-exceptions -g -fsanitize=address,undefined -fno-sanitize-recover=undefined -Iinclude host/test/test_memrules.cpp source/memrules.cpp source/rules.cpp source/fileutil.cpp source/save_formats.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_memrules
@@ -123,6 +145,15 @@ jobs:
             echo "ASan run failed or ASLR could not be disabled: retrying with UBSan only"
             g++ -std=gnu++17 -fno-exceptions -g -fsanitize=undefined -fno-sanitize-recover=undefined -Iinclude host/test/test_saveimage.cpp source/saveimage.cpp source/rawfat.cpp source/sha256.cpp source/rules.cpp source/memrules.cpp source/fileutil.cpp source/save_formats.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_saveimage_ub
             timeout 300 /tmp/test_saveimage_ub /tmp/img1 /tmp/img2 /tmp/img3
+          fi
+      - name: Host test (live module allocator = fixed pool + heap region)
+        run: |
+          g++ -std=gnu++17 -fno-exceptions -g -fsanitize=address,undefined -fno-sanitize-recover=undefined -Isysmodule/include host/test/test_pool_alloc.cpp sysmodule/source/pool_alloc.cpp -o /tmp/test_pool_alloc
+          # same ASan/ASLR "DEADLYSIGNAL" loop as above: no ASLR, or UBSan only
+          if ! timeout 300 setarch "$(uname -m)" -R /tmp/test_pool_alloc; then
+            echo "ASan run failed or ASLR could not be disabled: retrying with UBSan only"
+            g++ -std=gnu++17 -fno-exceptions -g -fsanitize=undefined -fno-sanitize-recover=undefined -Isysmodule/include host/test/test_pool_alloc.cpp sysmodule/source/pool_alloc.cpp -o /tmp/test_pool_alloc_ub
+            timeout 300 /tmp/test_pool_alloc_ub
           fi
       - name: Host test (save captures + Wi-Fi share server)
         run: |

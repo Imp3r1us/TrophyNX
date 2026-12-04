@@ -15,4 +15,6 @@ void liveSaveStart(u64 titleId, u64 now, LiveLogFn log);
 void liveSaveStop();
 // Called every second while the game runs. Does nothing most of the time.
 // canRead: no popup on screen (popup buffers and save reading share the module's heap).
-void liveSaveTick(u64 now, bool canRead, LiveLogFn log);
+// safe: the module is in safe mode (system memory low). Games whose save is a folder of the SD card ("sd_save_dir") are
+// still followed then: a look at the files needs no NAND read, no save mount and no big buffer.
+void liveSaveTick(u64 now, bool canRead, LiveLogFn log, bool safe = false);

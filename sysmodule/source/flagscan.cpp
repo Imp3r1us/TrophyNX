@@ -4,7 +4,6 @@
 
 static const size_t CHUNK = 0x10000;   // 64 KiB per read (small footprint)
 static const size_t OVERLAP = 0x20;    // bytes kept from the previous chunk (object header before the hash)
-static uint8_t g_buf[CHUNK + OVERLAP];
 
 static inline uint32_t rd32(const uint8_t* p) { uint32_t v; memcpy(&v, p, 4); return v; }
 static inline uint64_t rd64(const uint8_t* p) { uint64_t v; memcpy(&v, p, 8); return v; }
@@ -49,6 +48,8 @@ ScanStats FlagScanner::scan(MemReader& mem, const std::vector<MemRegion>& region
     st.hashesWanted = (uint32_t)m_wanted.size();
     m_hits.clear();
     m_byHash.clear();
+    std::vector<uint8_t> chunkBuf(CHUNK + OVERLAP);   // only while scanning (a static one would sit in the module's memory from boot)
+    uint8_t* g_buf = chunkBuf.data();
     for (const MemRegion& r : regions) {
         size_t carry = 0;   // bytes of the previous chunk kept at the start of g_buf
         for (uint64_t off = 0; off < r.size; off += CHUNK) {

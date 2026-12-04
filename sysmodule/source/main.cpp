@@ -38,7 +38,7 @@
 #include "i18n.h"
 #include "lang_json.h"
 
-#define MODULE_VERSION "0.29.0"
+#define MODULE_VERSION "0.30.0"
 static const u64 BOTW_ID = 0x01007EF00011E000ULL;
 
 extern "C" {
@@ -48,7 +48,7 @@ u32 __nx_applet_type = AppletType_None;
 u32 __nx_nv_transfermem_size = 0x15000;
 void __libnx_init_time(void);
 u32 __nx_fs_num_sessions = 1;
-// Heap: __libnx_initheap is in heap.cpp (2 MB while idle, 4 MB only while a popup or a save read needs it).
+// Heap: __libnx_initheap and malloc are in heap.cpp (a 512 KB fixed pool; a heap region only while a task needs it).
 
 void __appInit(void) {
     if (R_FAILED(smInitialize())) diagAbortWithResult(MAKERESULT(Module_Libnx, LibnxError_InitFail_SM));
@@ -340,7 +340,7 @@ static bool readUsage(s64 cur[5], s64 lim[5]) {
 // heapAcquire() right before each task that needs more of it.
 // Shared memory: below SAFE_FREE_ON free the heavy work waits (live save reads, scans on close, new memory watches:
 // save mounts, NAND reads and dmnt make other system modules allocate), back from SAFE_FREE_OFF. Low-memory mode
-// (crash guard) asks for more room. Popups are not part of it: a card lives in our own 2 MB heap and costs the
+// (crash guard) asks for more room. Popups are not part of it: a card takes at most a 2 MB heap region (what the module held all the time before) and costs the
 // system modules very little, so it only gives way in a real emergency (popup.cpp, POPUP_MIN_SYSTEM_FREE).
 static const s64 SAFE_FREE_ON = 2 * 1024 * 1024, SAFE_FREE_OFF = 3 * 1024 * 1024;
 static const s64 LOWMEM_FREE_ON = 6 * 1024 * 1024, LOWMEM_FREE_OFF = 7 * 1024 * 1024;
@@ -374,13 +374,19 @@ static bool healthCheck(const char* why, bool log) {
         }
     }
     if (log) {
-        if (!ok) logf("health (%s): resource limit unreadable; heap free %u KB, popup layers open %d", why,
-                      (unsigned)(heapFree() >> 10), popupLayersOpen());
+        HeapStats hs;
+        heapStats(hs);
+        char heapNote[160];
+        snprintf(heapNote, sizeof(heapNote), "; fixed pool %u/%u KB (peak %u KB), heap region %u KB (%u KB used), grown by malloc %u, refused %u",
+                 (unsigned)(hs.fixedUsed >> 10), (unsigned)(hs.fixedSize >> 10), (unsigned)(hs.fixedPeak >> 10),
+                 (unsigned)(hs.extraSize >> 10), (unsigned)(hs.extraUsed >> 10), hs.autoGrows, hs.growFails);
+        if (!ok) logf("health (%s): resource limit unreadable; heap free %u KB, popup layers open %d%s", why,
+                      (unsigned)(heapFree() >> 10), popupLayersOpen(), heapNote);
         else logf("health (%s): sessions %lld/%lld, events %lld/%lld, threads %lld/%lld, transfer %lld/%lld, memory %lld/%lld MB "
-                  "(system group); heap %u KB, free %u KB, popup layers open %d%s%s", why,
+                  "(system group); heap %u KB, free %u KB, popup layers open %d%s%s%s", why,
                   (long long)cur[4], (long long)lim[4], (long long)cur[2], (long long)lim[2], (long long)cur[1], (long long)lim[1],
                   (long long)cur[3], (long long)lim[3], (long long)(cur[0] >> 20), (long long)(lim[0] >> 20),
-                  (unsigned)(heapSize() >> 10), (unsigned)(heapFree() >> 10), popupLayersOpen(), worst.empty() ? "" : " - high:", worst.c_str());
+                  (unsigned)(heapSize() >> 10), (unsigned)(heapFree() >> 10), popupLayersOpen(), heapNote, worst.empty() ? "" : " - high:", worst.c_str());
     }
     return tight;
 }
@@ -389,16 +395,17 @@ static bool healthCheck(const char* why, bool log) {
 int main(int, char**) {
     mkdir(dataDir().c_str(), 0777);
     logf("sys-trophynx " MODULE_VERSION " started");
+    // Crash guard, before anything else is opened: after a 2001-0132 (shared memory exhausted) the module does not run
+    // at boot (it exits at once; the app starts it later) or stays off (guard.h).
+    const guard::Mode guardMode = guard::atBoot(dataDir(), logf);
+    if (guardMode == guard::Mode::Paused || guardMode == guard::Mode::Deferred) return 0;   // all of its memory goes back to the system
     i18n::setBuiltinBundle((const char*)lang_json, lang_json_size);   // popup texts: the same language files as the app
     i18n::setUserDir(dataDir() + "/lang");
     langSync();
     logf("language: %s", i18n::current().c_str());
-    // Crash guard: after a 2001-0132 (shared memory exhausted) the module steps back, or stays off (guard.h).
-    const guard::Mode guardMode = guard::atBoot(dataDir(), logf);
-    if (guardMode == guard::Mode::Paused) return 0;   // exits: all of its memory goes back to the system
     g_lowMemMode = guardMode == guard::Mode::LowMemory;
     heapSetLowMemory(g_lowMemMode);
-    if (g_lowMemMode) logf("LOW-MEMORY MODE: the heap never grows (popups and saves in the 2 MB heap), no memory watches; "
+    if (g_lowMemMode) logf("LOW-MEMORY MODE: the heap region grows to 2 MB at most (popups and saves), no memory watches; "
                            "live save and scans on close only with %lld MB free", (long long)(LOWMEM_FREE_ON >> 20));
     // passwords of encrypted saves (keys/<key_file>, written by the app the first time it finds one): without this,
     // encrypted saves (Easy Save 3, THEATRHYTHM) were only read by the app, never live
@@ -429,6 +436,8 @@ int main(int, char**) {
     DmntReader mem;
 
     bool safe = healthCheck("start", true);
+    bool safeNoticed = false;   // the Ultrahand notice "popups are limited" is shown once per run of the module
+    if (safe) { popupNotice("mod.uh.safe_mode"); safeNoticed = true; }
     popupSetSafeMode(g_resTight);
     u64 lastHealth = (u64)time(NULL);
     // Quiet window: nothing that makes the system modules allocate (popup layer, save mount, NAND read) during the
@@ -540,6 +549,7 @@ int main(int, char**) {
 
     while (true) {
         svcSleepThread(1000000000ULL);
+        heapTrim();   // heap region memory a finished task (or a full fixed pool) left behind goes back
         u64 now = (u64)time(NULL);
         popupWatchdog();
         u64 pid = 0;
@@ -557,6 +567,7 @@ int main(int, char**) {
                 healthCheck(safe ? "safe mode on" : "safe mode off", true);
                 logf(safe ? "SAFE MODE: system resources low - no popup layers, scans, live save or new memory watches until it recovers"
                           : "safe mode off: system resources back to normal");
+                if (safe && !safeNoticed) { popupNotice("mod.uh.safe_mode"); safeNoticed = true; }
             }
         }
         if (quietUntil > now + 120) quietUntil = now;   // clock set back: don't wait for hours
@@ -638,7 +649,8 @@ int main(int, char**) {
         }
         // Live save (every game with a save reader): reads the save image each time the game saves.
         // Paused in safe mode: each look opens the raw NAND storage (an fs session) and reads the save in our heap.
-        if (!safe) liveSaveTick(now, popupIdle() && !closedTid && !quiet, logf);
+        // Safe mode from low memory only: the live save still looks at SD folder ports (light). Other resources tight: nothing.
+        if (!safe || !g_resTight) liveSaveTick(now, popupIdle() && !closedTid && !quiet, logf, safe);
         playlogTick(now);   // play time / launches: popups while playing (every minute)
         if (memMode) {
             // 1) attach (dmnt:cht, read-only) and learn the build ID and region bases

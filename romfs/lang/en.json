@@ -335,6 +335,7 @@
   "mod.uh.unlock": "Achievement unlocked!",
   "mod.uh.unlock_text": "{title}  (+{points} pts)  {game}",
   "mod.uh.line_text": "{title}  {line}",
+  "mod.uh.safe_mode": "Low system memory: TrophyNX popups are limited and some achievements will only show when you open the app.",
   "mod.summary_desc": "Open TrophyNX to see them all",
   "univ.u_first_launch.name": "Press Start",
   "univ.u_first_launch.desc": "Launch the game for the first time",

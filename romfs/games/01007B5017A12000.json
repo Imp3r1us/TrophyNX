@@ -1,0 +1,398 @@
+{
+  "title_id": "01007B5017A12000",
+  "name": "Sifu",
+  "reader": "gvas",
+  "decrypt": "aes-ecb",
+  "decrypt_skip": 20,
+  "decrypt_headerless": true,
+  "key_file": "sifu.txt",
+  "min_app": "0.30.0",
+  "save_files": [
+    "SifuSaveGame0",
+    "SifuSaveGame1",
+    "SifuSaveGame2",
+    "SifuProfile"
+  ],
+  "_note": "30 of Sifu's 61 Steam achievements: those the save keeps a trace of (names and descriptions from Steam). Seen in a real save: the prologue, Fajar's kill, the skills, the age, the level score, and the Stuntmaster, 36th Chamber, Praying Mantis, Street Fighting and Phoenix Eye counters. By the same pattern, not seen yet: the other bosses (Detective.H2-H5.BossKill), the detective boards (DBoard_H1-H5 ended), the other counters (thresholds from Content/DB/Trophies/TrophiesDT), mastery level 5 for a permanent skill, age 70 for the oldest look, and the age endings (BossVanquishedForSave.H5Boss + age). Not in the save: talismans, shrine rewards, level challenges, blade one-shot, deathless boss, Calbot, arena gold stamps and special challenges, the platinum.",
+  "achievements": [
+    {
+      "id": "prologue",
+      "name": "The Old Grandmaster",
+      "desc": "Clear the prologue.",
+      "points": 5,
+      "steam": "Prologue",
+      "rule": {
+        "type": "flag",
+        "path": "Achievements/EndedActivities_16_2B5CBB5A4F244C9DE7E0DFA56B886B6F[Key=Hideout0]/Value",
+        "equals": "EActivityState::NewEnumerator1",
+        "file": "SifuSaveGame0"
+      },
+      "hidden": true
+    },
+    {
+      "id": "vengeance_h1",
+      "name": "The Assault",
+      "desc": "Kill Fajar at the end of the Squats.",
+      "points": 15,
+      "steam": "Vengeance_H1",
+      "rule": {
+        "type": "count",
+        "path": "m_SavedData/m_PlayerTags[=Detective.H1.BossKill]",
+        "target": 1
+      },
+      "hidden": true
+    },
+    {
+      "id": "vengeance_h2",
+      "name": "The Hateful Pole Fighter",
+      "desc": "Kill Sean at the end of the Club.",
+      "points": 15,
+      "steam": "Vengeance_H2",
+      "rule": {
+        "type": "count",
+        "path": "m_SavedData/m_PlayerTags[=Detective.H2.BossKill]",
+        "target": 1
+      },
+      "hidden": true
+    },
+    {
+      "id": "vengeance_h3",
+      "name": "A Lady's Blood in the Snow",
+      "desc": "Kill Kuroki at the end of the Museum.",
+      "points": 15,
+      "steam": "Vengeance_H3",
+      "rule": {
+        "type": "count",
+        "path": "m_SavedData/m_PlayerTags[=Detective.H3.BossKill]",
+        "target": 1
+      },
+      "hidden": true
+    },
+    {
+      "id": "vengeance_h4",
+      "name": "Lady Wing Chun",
+      "desc": "Kill Jinfeng at the end of the Tower.",
+      "points": 15,
+      "steam": "Vengeance_H4",
+      "rule": {
+        "type": "count",
+        "path": "m_SavedData/m_PlayerTags[=Detective.H4.BossKill]",
+        "target": 1
+      },
+      "hidden": true
+    },
+    {
+      "id": "vengeance_h5",
+      "name": "Furious Fists",
+      "desc": "Exact your vengeance (kill Yang at the end of the Sanctuary).",
+      "points": 30,
+      "steam": "Vengeance_H5",
+      "rule": {
+        "type": "count",
+        "path": "m_SavedData/m_PlayerTags[=Detective.H5.BossKill]",
+        "target": 1
+      },
+      "hidden": true
+    },
+    {
+      "id": "traversal",
+      "name": "Stuntmaster",
+      "desc": "Climbing and going across the environment allows you to control the flow of the fight.",
+      "points": 10,
+      "steam": "Traversal_Trophy",
+      "rule": {
+        "type": "flag",
+        "path": "Achievements/Progressive_4_74C9E5504B873F8AD9DE76892F44C743[Key=Traversal_Trophy]/Value",
+        "target": 30
+      }
+    },
+    {
+      "id": "takedowns",
+      "name": "The 36th Chamber of Kung-Fu",
+      "desc": "Bare handed or with a weapon, standing up, against a wall, a ledge, or on the ground... Perform each takedown type at least once.",
+      "points": 25,
+      "steam": "Takedown_Trophy",
+      "rule": {
+        "type": "count",
+        "path": "Achievements/ItemList_10_35591AF74D7F23755B16D7AFF515C984[Key=Takedown_Trophy]/Value/ItemList_4_DEBD57584534F977C69872A07E41D1FF[*]",
+        "target": 16
+      }
+    },
+    {
+      "id": "throwai_trophy",
+      "name": "Dance of the Praying Mantis",
+      "desc": "Throwing enemies around makes handling big groups easier. (Ignored in training mode.)",
+      "points": 15,
+      "rule": {
+        "type": "flag",
+        "path": "Achievements/Progressive_4_74C9E5504B873F8AD9DE76892F44C743[Key=ThrowAI_Trophy]/Value",
+        "target": 15
+      },
+      "steam": "ThrowAI_Trophy"
+    },
+    {
+      "id": "throwee_trophy",
+      "name": "Street Fighting",
+      "desc": "Anything can be a weapon, so keep using your environment to your advantage. All is fair in such fights! (Ignored in training mode.)",
+      "points": 15,
+      "rule": {
+        "type": "flag",
+        "path": "Achievements/Progressive_4_74C9E5504B873F8AD9DE76892F44C743[Key=ThrowEE_Trophy]/Value",
+        "target": 30
+      },
+      "steam": "ThrowEE_Trophy"
+    },
+    {
+      "id": "focusattack_trophy",
+      "name": "Master of the Phoenix Eye Fist",
+      "desc": "Use each Focus Attack at least once. (Ignored in introduction level.)",
+      "points": 15,
+      "rule": {
+        "type": "count",
+        "path": "Achievements/ItemList_10_35591AF74D7F23755B16D7AFF515C984[Key=FocusAttack_Trophy]/Value/ItemList_4_DEBD57584534F977C69872A07E41D1FF[*]",
+        "target": 7
+      },
+      "steam": "FocusAttack_Trophy"
+    },
+    {
+      "id": "timedtakedown",
+      "name": "Lightning Hands",
+      "desc": "Perform 3 takedowns within 12 seconds. (Ignored in introduction level.)",
+      "points": 15,
+      "rule": {
+        "type": "flag",
+        "path": "Achievements/Progressive_4_74C9E5504B873F8AD9DE76892F44C743[Key=TimedTakedown]/Value",
+        "target": 3
+      },
+      "steam": "TimedTakedown"
+    },
+    {
+      "id": "widestrike",
+      "name": "Kung-Fu Tussle",
+      "desc": "Hit 3 enemies in a single strike. (Ignored in introduction level.)",
+      "points": 15,
+      "rule": {
+        "type": "flag",
+        "path": "Achievements/Progressive_4_74C9E5504B873F8AD9DE76892F44C743[Key=WideStrike]/Value",
+        "target": 3
+      },
+      "steam": "WideStrike"
+    },
+    {
+      "id": "photomode_trophy",
+      "name": "Come Snap With Me",
+      "desc": "Give the Photo Mode a shot!",
+      "points": 15,
+      "rule": {
+        "type": "flag",
+        "path": "Achievements/Progressive_4_74C9E5504B873F8AD9DE76892F44C743[Key=PhotoMode_Trophy]/Value",
+        "target": 5
+      },
+      "steam": "PhotoMode_Trophy"
+    },
+    {
+      "id": "arena_3stamps",
+      "name": "Diligence as a goal",
+      "desc": "Get 3 stamps in any arena challenge.",
+      "points": 15,
+      "rule": {
+        "type": "flag",
+        "path": "Achievements/Progressive_4_74C9E5504B873F8AD9DE76892F44C743[Key=Arena_3Stamps]/Value",
+        "target": 3
+      },
+      "steam": "Arena_3Stamps"
+    },
+    {
+      "id": "arena_25challenges",
+      "name": "Bloody Sport",
+      "desc": "Clear 25 different arena challenges.",
+      "points": 15,
+      "rule": {
+        "type": "flag",
+        "path": "Achievements/Progressive_4_74C9E5504B873F8AD9DE76892F44C743[Key=Arena_25Challenges]/Value",
+        "target": 25
+      },
+      "steam": "Arena_25Challenges"
+    },
+    {
+      "id": "arena_45challenges",
+      "name": "Martial Hub",
+      "desc": "Clear 45 different arena challenges.",
+      "points": 15,
+      "rule": {
+        "type": "flag",
+        "path": "Achievements/Progressive_4_74C9E5504B873F8AD9DE76892F44C743[Key=Arena_45Challenges]/Value",
+        "target": 45
+      },
+      "steam": "Arena_45Challenges"
+    },
+    {
+      "id": "arena_highstamps",
+      "name": "Skill and an even stronger will",
+      "desc": "Collect 240 stamps in arenas.",
+      "points": 15,
+      "rule": {
+        "type": "flag",
+        "path": "Achievements/Progressive_4_74C9E5504B873F8AD9DE76892F44C743[Key=Arena_HighStamps]/Value",
+        "target": 240
+      },
+      "steam": "Arena_HighStamps"
+    },
+    {
+      "id": "detective_h1",
+      "name": "Detective Story",
+      "desc": "Complete the Squats' detective board.",
+      "points": 15,
+      "steam": "Detective_H1",
+      "rule": {
+        "type": "flag",
+        "path": "Achievements/EndedActivities_16_2B5CBB5A4F244C9DE7E0DFA56B886B6F[Key=DBoard_H1]/Value",
+        "equals": "EActivityState::NewEnumerator1"
+      }
+    },
+    {
+      "id": "detective_h2",
+      "name": "Drunken Fighter",
+      "desc": "Complete the Club's detective board.",
+      "points": 15,
+      "steam": "Detective_H2",
+      "rule": {
+        "type": "flag",
+        "path": "Achievements/EndedActivities_16_2B5CBB5A4F244C9DE7E0DFA56B886B6F[Key=DBoard_H2]/Value",
+        "equals": "EActivityState::NewEnumerator1"
+      }
+    },
+    {
+      "id": "detective_h3",
+      "name": "Martial Artist",
+      "desc": "Complete the Museum's detective board.",
+      "points": 15,
+      "steam": "Detective_H3",
+      "rule": {
+        "type": "flag",
+        "path": "Achievements/EndedActivities_16_2B5CBB5A4F244C9DE7E0DFA56B886B6F[Key=DBoard_H3]/Value",
+        "equals": "EActivityState::NewEnumerator1"
+      }
+    },
+    {
+      "id": "detective_h4",
+      "name": "Knowledge Greed",
+      "desc": "Complete the Tower's detective board.",
+      "points": 15,
+      "steam": "Detective_H4",
+      "rule": {
+        "type": "flag",
+        "path": "Achievements/EndedActivities_16_2B5CBB5A4F244C9DE7E0DFA56B886B6F[Key=DBoard_H4]/Value",
+        "equals": "EActivityState::NewEnumerator1"
+      }
+    },
+    {
+      "id": "detective_h5",
+      "name": "Healing Memory",
+      "desc": "Complete the Sanctuary's detective board.",
+      "points": 15,
+      "steam": "Detective_H5",
+      "rule": {
+        "type": "flag",
+        "path": "Achievements/EndedActivities_16_2B5CBB5A4F244C9DE7E0DFA56B886B6F[Key=DBoard_H5]/Value",
+        "equals": "EActivityState::NewEnumerator1"
+      }
+    },
+    {
+      "id": "anyskill_trophy",
+      "name": "Life is your teacher",
+      "desc": "Unlock your first skill.",
+      "points": 5,
+      "steam": "AnySkill_Trophy",
+      "rule": {
+        "type": "count",
+        "path": "m_SavedData/m_UnlockedSkills[*]",
+        "target": 2
+      }
+    },
+    {
+      "id": "permaskill_trophy",
+      "name": "State of constant learning",
+      "desc": "Permanently unlock a skill for the first time.",
+      "points": 10,
+      "steam": "PermaSkill_Trophy",
+      "rule": {
+        "type": "flag",
+        "path": "m_SavedData/m_SkillConsolidationLevel[*]/Value",
+        "target": 5
+      }
+    },
+    {
+      "id": "reachmaxage",
+      "name": "Old Child",
+      "desc": "Reach your oldest appearance.",
+      "points": 10,
+      "steam": "ReachMaxAge",
+      "rule": {
+        "type": "flag",
+        "path": "m_SavedData/m_DefaultStats[Key=ECharacterStat::Age]/Value",
+        "target": 70
+      }
+    },
+    {
+      "id": "combomid",
+      "name": "I know Kung-Fu",
+      "desc": "Reach a level score of 10 000.",
+      "points": 15,
+      "steam": "ComboMid",
+      "rule": {
+        "type": "flag",
+        "path": "m_SavedData/m_iHighscorePerLevel[*]/Value",
+        "target": 10000
+      }
+    },
+    {
+      "id": "combohigh",
+      "name": "Ferocity, speed, strength, accuracy",
+      "desc": "Reach a level score of 20 000.",
+      "points": 30,
+      "steam": "ComboHigh",
+      "rule": {
+        "type": "flag",
+        "path": "m_SavedData/m_iHighscorePerLevel[*]/Value",
+        "target": 20000
+      }
+    },
+    {
+      "id": "midage",
+      "name": "Scareless",
+      "desc": "Beat the game while being 50 years old or less.",
+      "points": 30,
+      "steam": "MidAge",
+      "rule": {
+        "type": "count",
+        "path": "m_SavedData/m_GameplayTagContainer[=BossVanquishedForSave.H5Boss]",
+        "target": 1,
+        "requires": [
+          {
+            "path": "m_SavedData/m_DefaultStats[Key=ECharacterStat::Age]/Value",
+            "below": 51
+          }
+        ]
+      }
+    },
+    {
+      "id": "lowage",
+      "name": "Prodigal Child",
+      "desc": "Beat the game while being 25 years old or less.",
+      "points": 50,
+      "steam": "LowAge",
+      "rule": {
+        "type": "count",
+        "path": "m_SavedData/m_GameplayTagContainer[=BossVanquishedForSave.H5Boss]",
+        "target": 1,
+        "requires": [
+          {
+            "path": "m_SavedData/m_DefaultStats[Key=ECharacterStat::Age]/Value",
+            "below": 26
+          }
+        ]
+      }
+    }
+  ]
+}

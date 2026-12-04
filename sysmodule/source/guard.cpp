@@ -6,6 +6,7 @@
 #include <ctime>
 #include <dirent.h>
 #include <string>
+#include <sys/stat.h>
 #include <vector>
 
 namespace {
@@ -49,9 +50,22 @@ Mode atBoot(const std::string& dataDir, void (*logf)(const char*, ...)) {
         return Mode::Paused;
     }
 
-    // state: "seen <newest report name>\nlow_boots <n>\n"
+    // started by the app after boot (flag written just before): not a boot start
+    bool late = false;
+    {
+        const std::string lateFlag = dataDir + "/" GUARD_LATE_FILE;
+        struct stat ls;
+        if (stat(lateFlag.c_str(), &ls) == 0) {
+            const long long age = (long long)time(NULL) - (long long)ls.st_mtime;
+            late = age >= -60 && age <= 300;   // a stale flag (the launch failed) is ignored
+            remove(lateFlag.c_str());
+        }
+    }
+
+    // state: "seen <newest report name>\nlow_boots <n>\nran <0|1>\n" (ran: the module was running in that session)
     std::string seen;
     int lowBoots = 0;
+    bool ranBefore = true;   // no key (older versions): it did run
     bool haveState = false;
     std::string st;
     if (readText(statePath, st, 512)) {
@@ -61,6 +75,8 @@ Mode atBoot(const std::string& dataDir, void (*logf)(const char*, ...)) {
         if (s && sscanf(s, "seen %127s", name) == 1) seen = name;
         const char* l = strstr(st.c_str(), "low_boots ");
         if (l) lowBoots = atoi(l + 10);
+        const char* r = strstr(st.c_str(), "ran ");
+        if (r) ranBefore = atoi(r + 4) != 0;
         if (lowBoots < 0 || lowBoots > GUARD_LOW_BOOTS) lowBoots = 0;
     }
 
@@ -84,8 +100,13 @@ Mode atBoot(const std::string& dataDir, void (*logf)(const char*, ...)) {
     }
 
     Mode mode = Mode::Normal;
+    const Mode lowMode = late ? Mode::LowMemory : Mode::Deferred;   // at boot the module stays out of the way
     if (!crash.empty()) {
-        if (lowBoots > 0) {
+        if (lowBoots > 0 && !ranBefore) {
+            logf("crash guard: the console stopped with 2001-0132 (%s) while TrophyNX was not running (deferred): not its doing, "
+                 "staying deferred", crash.c_str());
+            mode = lowMode;
+        } else if (lowBoots > 0) {
             writeText(paused, "The console stopped with error 2001-0132 (out of shared system memory) twice in a row,\n"
                               "the second time while TrophyNX's live module ran in low-memory mode.\n"
                               "The live module is paused: it no longer runs, so it can't use any of that memory.\n"
@@ -97,16 +118,20 @@ Mode atBoot(const std::string& dataDir, void (*logf)(const char*, ...)) {
             lowBoots = 0;
         } else {
             lowBoots = GUARD_LOW_BOOTS;
-            logf("crash guard: the console stopped with 2001-0132 (%s): LOW-MEMORY mode for %d boots", crash.c_str(), lowBoots);
-            mode = Mode::LowMemory;
+            logf("crash guard: the console stopped with 2001-0132 (%s): not running at boot for %d boots (the app starts "
+                 "the module later, in low-memory mode)", crash.c_str(), lowBoots);
+            mode = lowMode;
         }
     } else if (lowBoots > 0) {
-        logf("crash guard: low-memory mode, %d boot(s) left without a new 2001-0132", lowBoots);
-        mode = Mode::LowMemory;
+        logf("crash guard: %s, %d boot(s) left without a new 2001-0132",
+             late ? "started late by the app, low-memory mode" : "deferred: not running at boot", lowBoots);
+        mode = lowMode;
     }
-    if (mode == Mode::LowMemory) lowBoots--;   // this boot counts
+    if (!late && (mode == Mode::LowMemory || mode == Mode::Deferred)) lowBoots--;   // only a boot counts, not a late start
+    // a deferred or paused boot did not run; anything else did
+    const bool ran = mode != Mode::Deferred && mode != Mode::Paused;
     char b[200];
-    snprintf(b, sizeof(b), "seen %s\nlow_boots %d\n", newest.empty() ? "-" : newest.c_str(), lowBoots);
+    snprintf(b, sizeof(b), "seen %s\nlow_boots %d\nran %d\n", newest.empty() ? "-" : newest.c_str(), lowBoots, ran ? 1 : 0);
     writeText(statePath, b);
     return mode;
 }

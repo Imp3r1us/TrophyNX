@@ -124,6 +124,21 @@ static void ultrahandToast(const PopupRequest& r) {
     PLOG("popup: Ultrahand toast written");
 }
 
+void popupNotice(const char* textKey) {
+    if (loadConfig().style == "off") return;
+    struct stat st;
+    if (stat("sdmc:/config/ultrahand", &st) != 0) return;
+    mkdir(NOTIFY_DIR, 0777);
+    char path[160];
+    snprintf(path, sizeof(path), "%s/TrophyNX-notice-%llu.notify", NOTIFY_DIR, (unsigned long long)armGetSystemTick());
+    std::string body = "{\"title\":\"TrophyNX\",\"text\":\"" + jsonEscape(TR(textKey)) + "\",\"duration\":9000,\"priority\":20}";
+    FILE* f = fopen(path, "wb");
+    if (!f) return;
+    fwrite(body.data(), 1, body.size(), f);
+    fclose(f);
+    PLOG("notice: %s", textKey);
+}
+
 // ---------------------------------------------------------------- font + icons
 static bool g_fontReady = false;
 

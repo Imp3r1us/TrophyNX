@@ -82,9 +82,10 @@ void playlogStart(uint64_t tid, uint64_t now) {
     GameDef def;
     std::string src;
     bool hasDef = findDef(tid, def, src, g_log);
-    for (const Achievement& a : def.achs) if (isPlayStatsRule(a.rule.type)) S.achs.push_back(a);
+    const bool hide = loadPrefs(dataDir()).hideGeneric;   // hidden: the list's own play-time ones too
+    for (const Achievement& a : def.achs) if (!hide && isPlayStatsRule(a.rule.type)) S.achs.push_back(a);
     std::vector<Achievement> universal;
-    if (!loadPrefs(dataDir()).hideGeneric) loadUniversalPerGame(universal);
+    if (!hide) loadUniversalPerGame(universal);
     for (const Achievement& a : universal) if (isPlayStatsRule(a.rule.type)) S.achs.push_back(a);
     if (S.achs.empty()) return;
     std::string user = lastUser();
