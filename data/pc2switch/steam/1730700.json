@@ -1,0 +1,251 @@
+{
+ "appid": 1730700,
+ "name": "We Love Katamari REROLL+ Royal Reverie",
+ "achievements": [
+  {
+   "name": "ACHIEVEMENT_01",
+   "displayName": "We Also Love Soccer Kid",
+   "description": "Make Soccer Kid's dream come true.",
+   "hidden": 0,
+   "percent": 40.9
+  },
+  {
+   "name": "ACHIEVEMENT_02",
+   "displayName": "We Also Love Rainbow Girl",
+   "description": "Make Rainbow Girl's dream come true.",
+   "hidden": 0,
+   "percent": 39.3
+  },
+  {
+   "name": "ACHIEVEMENT_03",
+   "displayName": "We Also Love Lazybones",
+   "description": "Make Lazybones's dream come true.",
+   "hidden": 0,
+   "percent": 32.1
+  },
+  {
+   "name": "ACHIEVEMENT_04",
+   "displayName": "We Also Love Grandpa",
+   "description": "Make Grandpa's dream come true.",
+   "hidden": 0,
+   "percent": 24.2
+  },
+  {
+   "name": "ACHIEVEMENT_05",
+   "displayName": "We Also Love Grandma",
+   "description": "Make Grandma's dream come true.",
+   "hidden": 0,
+   "percent": 21.4
+  },
+  {
+   "name": "ACHIEVEMENT_06",
+   "displayName": "We Also Love The Bird and Elephant",
+   "description": "Make the Bird and Elephant's dream come true.",
+   "hidden": 0,
+   "percent": 22.2
+  },
+  {
+   "name": "ACHIEVEMENT_07",
+   "displayName": "We Also Love The Dog",
+   "description": "Make the Dog's dream come true.",
+   "hidden": 0,
+   "percent": 33.2
+  },
+  {
+   "name": "ACHIEVEMENT_08",
+   "displayName": "We Also Love The Ikebana Teacher",
+   "description": "Make the Ikebana Teacher's dream come true.",
+   "hidden": 0,
+   "percent": 27.1
+  },
+  {
+   "name": "ACHIEVEMENT_09",
+   "displayName": "We Also Love The Substitute Teacher",
+   "description": "Make the Substitute Teacher's dream come true.",
+   "hidden": 0,
+   "percent": 23.5
+  },
+  {
+   "name": "ACHIEVEMENT_10",
+   "displayName": "We Also Love The F1 Racer",
+   "description": "Make the F1 Racer's dream come true.",
+   "hidden": 0,
+   "percent": 22.2
+  },
+  {
+   "name": "ACHIEVEMENT_11",
+   "displayName": "We Also Love Rain Coat Girl",
+   "description": "Make the Rain Coat Girl's dream come true.",
+   "hidden": 0,
+   "percent": 39
+  },
+  {
+   "name": "ACHIEVEMENT_12",
+   "displayName": "We Also Love Dr. Katamari",
+   "description": "Make Dr. Katamari 's dream come true.",
+   "hidden": 0,
+   "percent": 20.1
+  },
+  {
+   "name": "ACHIEVEMENT_13",
+   "displayName": "We Also Love The Crane Hat Boy",
+   "description": "Make the Crane Hat Boy's dream come true.",
+   "hidden": 0,
+   "percent": 45.9
+  },
+  {
+   "name": "ACHIEVEMENT_14",
+   "displayName": "We Also Love The Just-right Girl",
+   "description": "Make the Just-right Girl's dream come true.",
+   "hidden": 0,
+   "percent": 14.4
+  },
+  {
+   "name": "ACHIEVEMENT_15",
+   "displayName": "We Also Love The Cowbear Farmer",
+   "description": "Make the Cowbear Farmer's dream come true.",
+   "hidden": 0,
+   "percent": 40.7
+  },
+  {
+   "name": "ACHIEVEMENT_16",
+   "displayName": "We Also Love The Excited Baby",
+   "description": "Make the Excited Baby's dream come true.",
+   "hidden": 0,
+   "percent": 41.9
+  },
+  {
+   "name": "ACHIEVEMENT_17",
+   "displayName": "We Also Love The Cleanly Mom",
+   "description": "Make the Cleanly Mom's dream come true.",
+   "hidden": 0,
+   "percent": 76.3
+  },
+  {
+   "name": "ACHIEVEMENT_18",
+   "displayName": "We Also Love The Fund-raiser",
+   "description": "Make the Fund-raiser's dream come true.",
+   "hidden": 0,
+   "percent": 43.5
+  },
+  {
+   "name": "ACHIEVEMENT_19",
+   "displayName": "We Also Love Hansel & Gretel",
+   "description": "Make Hansel & Gretel's dream come true.",
+   "hidden": 0,
+   "percent": 25.5
+  },
+  {
+   "name": "ACHIEVEMENT_20",
+   "displayName": "We Also Love The Float Boy",
+   "description": "Make the Float Boy's dream come true.",
+   "hidden": 0,
+   "percent": 29.6
+  },
+  {
+   "name": "ACHIEVEMENT_21",
+   "displayName": "We Also Love The Camper Man",
+   "description": "Make the Camper Man's dream come true.",
+   "hidden": 0,
+   "percent": 11.4
+  },
+  {
+   "name": "ACHIEVEMENT_22",
+   "displayName": "We Also Love The Mini-Sumo",
+   "description": "Make the Mini-Sumo's dream come true.",
+   "hidden": 0,
+   "percent": 16.6
+  },
+  {
+   "name": "ACHIEVEMENT_23",
+   "displayName": "We Also Love The Book Worm",
+   "description": "Make the Book Worm's dream come true.",
+   "hidden": 0,
+   "percent": 44.8
+  },
+  {
+   "name": "ACHIEVEMENT_24",
+   "displayName": "We Also Love The Snow Child",
+   "description": "Make the Snow Child's dream come true.",
+   "hidden": 0,
+   "percent": 46.9
+  },
+  {
+   "name": "ACHIEVEMENT_25",
+   "displayName": "We Also Love Michiru Hoshino",
+   "description": "Make Michiru Hoshino's dream come true.",
+   "hidden": 0,
+   "percent": 33.2
+  },
+  {
+   "name": "ACHIEVEMENT_26",
+   "displayName": "We Also Love Tomio Hoshino",
+   "description": "Make Tomio Hoshino's dream come true.",
+   "hidden": 0,
+   "percent": 28
+  },
+  {
+   "name": "ACHIEVEMENT_27",
+   "displayName": "We Also Love Mutsuo Hoshino",
+   "description": "Make Mutsuo Hoshino's dream come true.",
+   "hidden": 0,
+   "percent": 7.1
+  },
+  {
+   "name": "ACHIEVEMENT_28",
+   "displayName": "That Was The Prince",
+   "description": "Listen to all the King's memories of old.",
+   "hidden": 0,
+   "percent": 14.6
+  },
+  {
+   "name": "ACHIEVEMENT_29",
+   "displayName": "We Also Love The Cousins",
+   "description": "Roll up every last cousin.",
+   "hidden": 0,
+   "percent": 7.2
+  },
+  {
+   "name": "ACHIEVEMENT_30",
+   "displayName": "We Also Love The King",
+   "description": "Roll up the King.",
+   "hidden": 0,
+   "percent": 12.9
+  },
+  {
+   "name": "ACHIEVEMENT_31",
+   "displayName": "We Also Love The Queen",
+   "description": "Roll up the Queen.",
+   "hidden": 0,
+   "percent": 7.3
+  },
+  {
+   "name": "ACHIEVEMENT_32",
+   "displayName": "We Love Katamari Damacy",
+   "description": "Roll up 100 types of things.",
+   "hidden": 0,
+   "percent": 83.2
+  },
+  {
+   "name": "ACHIEVEMENT_33",
+   "displayName": "We Love Katamari Damacy So Much",
+   "description": "Roll up 1,000 types of things.",
+   "hidden": 0,
+   "percent": 51.3
+  },
+  {
+   "name": "ACHIEVEMENT_34",
+   "displayName": "We Love Katamari Damacy So So So Much",
+   "description": "Roll up 2,000 types of things.",
+   "hidden": 0,
+   "percent": 31.9
+  },
+  {
+   "name": "ACHIEVEMENT_35",
+   "displayName": "We Love Katamari Damacy!",
+   "description": "Unlock all achievements.",
+   "hidden": 0,
+   "percent": 5.3
+  }
+ ]
+}

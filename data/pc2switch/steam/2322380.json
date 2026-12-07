@@ -1,0 +1,244 @@
+{
+ "appid": 2322380,
+ "name": "SpongeBob SquarePants™: The Patrick Star Game",
+ "achievements": [
+  {
+   "name": "ach001",
+   "displayName": "Sunday in the Park with Gary",
+   "description": "Play with Gary at the park",
+   "hidden": 0,
+   "percent": 79
+  },
+  {
+   "name": "ach002",
+   "displayName": "Krabby Cook-Off",
+   "description": "Earn a high score in Krabby Cook-Off",
+   "hidden": 0,
+   "percent": 20
+  },
+  {
+   "name": "ach003",
+   "displayName": "Glove World Grab",
+   "description": "Return all of the Gloves to SpongeBob",
+   "hidden": 0,
+   "percent": 19.4
+  },
+  {
+   "name": "ach004",
+   "displayName": "Rage Room",
+   "description": "Earn the Gold Score in all Rage Room Courses",
+   "hidden": 0,
+   "percent": 18.3
+  },
+  {
+   "name": "ach005",
+   "displayName": "Royal Roundup",
+   "description": "Return all of the Royal Babies to King Jellyfish",
+   "hidden": 0,
+   "percent": 21.1
+  },
+  {
+   "name": "ach006",
+   "displayName": "Treasonous Treasure",
+   "description": "Return all of the Treasure Chests to Plankton",
+   "hidden": 0,
+   "percent": 15.2
+  },
+  {
+   "name": "ach007",
+   "displayName": "The Fry Cook Games",
+   "description": "Earn the Gold Medal in the Fry Cook Games",
+   "hidden": 0,
+   "percent": 17.6
+  },
+  {
+   "name": "ach008",
+   "displayName": "Flyin' High Skydive",
+   "description": "Earn Gold Medals in all Flyin' High Skydive Courses",
+   "hidden": 0,
+   "percent": 18.4
+  },
+  {
+   "name": "ach009",
+   "displayName": "Squirrel Appreciation Day",
+   "description": "Clean up all of the jellyfish jelly for Sandy",
+   "hidden": 0,
+   "percent": 25.5
+  },
+  {
+   "name": "ach010",
+   "displayName": "The Artist Within",
+   "description": "Beat Squidward in all of the art show competitions",
+   "hidden": 0,
+   "percent": 39
+  },
+  {
+   "name": "ach011",
+   "displayName": "Sunbathing Sweep",
+   "description": "Clear all of the Sunbathing spots for Squidward",
+   "hidden": 0,
+   "percent": 24.1
+  },
+  {
+   "name": "ach012",
+   "displayName": "Boatmobile Safety Courses",
+   "description": "Earn 1st Place in all Boatmobile Safety Courses",
+   "hidden": 0,
+   "percent": 18
+  },
+  {
+   "name": "ach013",
+   "displayName": "Moving Target",
+   "description": "Land on a moving target while skydiving",
+   "hidden": 0,
+   "percent": 27.7
+  },
+  {
+   "name": "ach014",
+   "displayName": "Unscheduled Destruction",
+   "description": "Create a shortcut in the Boating School Race",
+   "hidden": 0,
+   "percent": 29.3
+  },
+  {
+   "name": "ach015",
+   "displayName": "Chum Is Fum!",
+   "description": "Become a Chum Master",
+   "hidden": 0,
+   "percent": 26.1
+  },
+  {
+   "name": "ach016",
+   "displayName": "Back to Sleep",
+   "description": "Go back to sleep",
+   "hidden": 0,
+   "percent": 47.9
+  },
+  {
+   "name": "ach017",
+   "displayName": "Employee of the Day",
+   "description": "Get a high score in a single delivery shift",
+   "hidden": 0,
+   "percent": 23.9
+  },
+  {
+   "name": "ach018",
+   "displayName": "Sunday, Sunday, Sunday",
+   "description": "Bring a boatmobile to the Rage Room",
+   "hidden": 0,
+   "percent": 26.9
+  },
+  {
+   "name": "ach019",
+   "displayName": "Patrick-Ball",
+   "description": "Score a basket with Patrick while holding the basketball",
+   "hidden": 0,
+   "percent": 16.5
+  },
+  {
+   "name": "ach020",
+   "displayName": "Cleaning Police",
+   "description": "Wash a police car at the Police Station",
+   "hidden": 0,
+   "percent": 38.4
+  },
+  {
+   "name": "ach021",
+   "displayName": "No, This Is Patrick!",
+   "description": "Answer the payphone",
+   "hidden": 0,
+   "percent": 39
+  },
+  {
+   "name": "ach022",
+   "displayName": "30 Second Knockdown!",
+   "description": "Knock down all the targets in 30 seconds in the Thick Mits game",
+   "hidden": 0,
+   "percent": 20
+  },
+  {
+   "name": "ach023",
+   "displayName": "Water Blaster Master",
+   "description": "Score over 1500 points in the Water Blaster game",
+   "hidden": 0,
+   "percent": 30
+  },
+  {
+   "name": "ach024",
+   "displayName": "Double Jelly",
+   "description": "Grab two jellyfish at once",
+   "hidden": 0,
+   "percent": 25.6
+  },
+  {
+   "name": "ach025",
+   "displayName": "Oh No, My Hat!",
+   "description": "Take King Jellyfish's crown",
+   "hidden": 0,
+   "percent": 22.4
+  },
+  {
+   "name": "ach026",
+   "displayName": "Money Bags",
+   "description": "Bring a bag of money to Mr. Krabs",
+   "hidden": 0,
+   "percent": 16.9
+  },
+  {
+   "name": "ach027",
+   "displayName": "Mayo Hunt: Bikini Bottom",
+   "description": "Find every Mayo Jar in Bikini Bottom",
+   "hidden": 0,
+   "percent": 11.8
+  },
+  {
+   "name": "ach028",
+   "displayName": "He Was No. 1",
+   "description": "Bring the No. 1 hat to Smitty Werbenjagermanjensen’s grave",
+   "hidden": 0,
+   "percent": 13.6
+  },
+  {
+   "name": "ach029",
+   "displayName": "Like the Pioneers Used To",
+   "description": "Ride a boulder for over 250 meters",
+   "hidden": 0,
+   "percent": 19.2
+  },
+  {
+   "name": "ach030",
+   "displayName": "Ultimate Coconut",
+   "description": "Earn high scores in all Coconut Chaos courses",
+   "hidden": 0,
+   "percent": 15.9
+  },
+  {
+   "name": "ach031",
+   "displayName": "Hall Monitor",
+   "description": "Stop 3 Criminals",
+   "hidden": 0,
+   "percent": 17.3
+  },
+  {
+   "name": "ach032",
+   "displayName": "Pinball Admiral",
+   "description": "Earn 15000 points by playing pinball in \"The Cabinet\"",
+   "hidden": 0,
+   "percent": 16.9
+  },
+  {
+   "name": "ach033",
+   "displayName": "Trash King",
+   "description": "Complete 3 Garbage Routes",
+   "hidden": 0,
+   "percent": 12.9
+  },
+  {
+   "name": "ach034",
+   "displayName": "Rainbow",
+   "description": "Make a drawing that uses every color",
+   "hidden": 0,
+   "percent": 20
+  }
+ ]
+}
