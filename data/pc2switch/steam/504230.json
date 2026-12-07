@@ -1,0 +1,230 @@
+{
+ "appid": 504230,
+ "name": "Celeste",
+ "achievements": [
+  {
+   "name": "CH7",
+   "displayName": "Celeste",
+   "description": "Climb Celeste Mountain",
+   "hidden": 0,
+   "percent": 34.6
+  },
+  {
+   "name": "CH1",
+   "displayName": "Forsaken",
+   "description": "",
+   "hidden": 1,
+   "percent": 70.8
+  },
+  {
+   "name": "CH2",
+   "displayName": "Archaeology",
+   "description": "",
+   "hidden": 1,
+   "percent": 61.7
+  },
+  {
+   "name": "CH3",
+   "displayName": "Checking Out",
+   "description": "",
+   "hidden": 1,
+   "percent": 50.6
+  },
+  {
+   "name": "CH4",
+   "displayName": "Breathe",
+   "description": "",
+   "hidden": 1,
+   "percent": 43.1
+  },
+  {
+   "name": "CH5",
+   "displayName": "In the Mirror",
+   "description": "",
+   "hidden": 1,
+   "percent": 38.6
+  },
+  {
+   "name": "CH6",
+   "displayName": "Reflection",
+   "description": "",
+   "hidden": 1,
+   "percent": 36.7
+  },
+  {
+   "name": "STRB1",
+   "displayName": "Strawberry Badge",
+   "description": "",
+   "hidden": 1,
+   "percent": 47.8
+  },
+  {
+   "name": "STRB2",
+   "displayName": "Strawberry Medal",
+   "description": "",
+   "hidden": 1,
+   "percent": 27.9
+  },
+  {
+   "name": "STRB3",
+   "displayName": "Impress Your Friends",
+   "description": "",
+   "hidden": 1,
+   "percent": 10.5
+  },
+  {
+   "name": "CASS",
+   "displayName": "Gateway",
+   "description": "",
+   "hidden": 1,
+   "percent": 62.2
+  },
+  {
+   "name": "ONEUP",
+   "displayName": "1UP!",
+   "description": "Get a 1UP",
+   "hidden": 0,
+   "percent": 8.3
+  },
+  {
+   "name": "PICO8",
+   "displayName": "Real Gamer",
+   "description": "",
+   "hidden": 1,
+   "percent": 17.8
+  },
+  {
+   "name": "HEART1",
+   "displayName": "Pointless Machines",
+   "description": "",
+   "hidden": 1,
+   "percent": 28.4
+  },
+  {
+   "name": "BSIDE1",
+   "displayName": "Sever the Skyline",
+   "description": "",
+   "hidden": 1,
+   "percent": 22.6
+  },
+  {
+   "name": "HEART2",
+   "displayName": "Resurrections",
+   "description": "",
+   "hidden": 1,
+   "percent": 26.8
+  },
+  {
+   "name": "BSIDE2",
+   "displayName": "Black Moonrise",
+   "description": "",
+   "hidden": 1,
+   "percent": 23.2
+  },
+  {
+   "name": "HEART3",
+   "displayName": "Scattered and Lost",
+   "description": "",
+   "hidden": 1,
+   "percent": 23.5
+  },
+  {
+   "name": "BSIDE3",
+   "displayName": "Good Karma",
+   "description": "",
+   "hidden": 1,
+   "percent": 18.5
+  },
+  {
+   "name": "HEART4",
+   "displayName": "Eye of the Storm",
+   "description": "",
+   "hidden": 1,
+   "percent": 24.2
+  },
+  {
+   "name": "BSIDE4",
+   "displayName": "Golden Feather",
+   "description": "",
+   "hidden": 1,
+   "percent": 16.2
+  },
+  {
+   "name": "HEART5",
+   "displayName": "Quiet and Falling",
+   "description": "",
+   "hidden": 1,
+   "percent": 18.2
+  },
+  {
+   "name": "BSIDE5",
+   "displayName": "Mirror Magic",
+   "description": "",
+   "hidden": 1,
+   "percent": 15.4
+  },
+  {
+   "name": "HEART6",
+   "displayName": "Heavy and Frail",
+   "description": "",
+   "hidden": 1,
+   "percent": 19.3
+  },
+  {
+   "name": "BSIDE6",
+   "displayName": "Center of the Earth",
+   "description": "",
+   "hidden": 1,
+   "percent": 14.3
+  },
+  {
+   "name": "HEART7",
+   "displayName": "Pink Sunrise",
+   "description": "",
+   "hidden": 1,
+   "percent": 15.8
+  },
+  {
+   "name": "BSIDE7",
+   "displayName": "No More Running",
+   "description": "",
+   "hidden": 1,
+   "percent": 13.8
+  },
+  {
+   "name": "HEART8",
+   "displayName": "Heart of the Mountain",
+   "description": "",
+   "hidden": 1,
+   "percent": 19.2
+  },
+  {
+   "name": "BSIDE8",
+   "displayName": "Say Goodbye",
+   "description": "",
+   "hidden": 1,
+   "percent": 11.5
+  },
+  {
+   "name": "CSIDES",
+   "displayName": "Thanks For Playing",
+   "description": "",
+   "hidden": 1,
+   "percent": 8.3
+  },
+  {
+   "name": "FAREWELL",
+   "displayName": "Farewell",
+   "description": "",
+   "hidden": 1,
+   "percent": 8.9
+  },
+  {
+   "name": "WOW",
+   "displayName": "Wow",
+   "description": "",
+   "hidden": 1,
+   "percent": 6.7
+  }
+ ]
+}
