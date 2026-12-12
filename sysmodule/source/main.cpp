@@ -12,6 +12,7 @@
 #include <ctime>
 #include <malloc.h>
 #include <map>
+#include <memory>
 #include <unistd.h>
 #include <set>
 #include <string>
@@ -36,9 +37,10 @@
 #include "playlog.h"
 #include "prefs.h"
 #include "i18n.h"
+#include "stackmark.h"
 #include "lang_json.h"
 
-#define MODULE_VERSION "0.30.1"
+#define MODULE_VERSION "0.31.0"
 static const u64 BOTW_ID = 0x01007EF00011E000ULL;
 
 extern "C" {
@@ -317,6 +319,8 @@ static bool isHomebrewProcess(u64 pid) {
 // save mounts, no probes) until it drops again, so it can never be the one that tips it over.
 static const char* const RES_NAMES[5] = {"memory", "threads", "events", "transfer", "sessions"};
 static Handle g_resLimit = INVALID_HANDLE;
+static StackMark g_mainStack;                 // painted at start (stackmark.h)
+static const size_t MAIN_STACK = 0x20000;     // main_thread_stack_size in sys-trophynx.json
 
 static bool readUsage(s64 cur[5], s64 lim[5]) {
     if (g_resLimit == INVALID_HANDLE) {
@@ -381,10 +385,13 @@ static bool healthCheck(const char* why, bool log) {
     if (log) {
         HeapStats hs;
         heapStats(hs);
-        char heapNote[160];
-        snprintf(heapNote, sizeof(heapNote), "; fixed pool %u/%u KB (peak %u KB), heap region %u KB (%u KB used), grown by malloc %u, refused %u",
+        char heapNote[256];
+        snprintf(heapNote, sizeof(heapNote), "; fixed pool %u/%u KB (peak %u KB), heap region %u KB (%u KB used), grown by malloc %u, refused %u"
+                 "; stacks used at most: main %u/%u KB, popup %u/%u KB",
                  (unsigned)(hs.fixedUsed >> 10), (unsigned)(hs.fixedSize >> 10), (unsigned)(hs.fixedPeak >> 10),
-                 (unsigned)(hs.extraSize >> 10), (unsigned)(hs.extraUsed >> 10), hs.autoGrows, hs.growFails);
+                 (unsigned)(hs.extraSize >> 10), (unsigned)(hs.extraUsed >> 10), hs.autoGrows, hs.growFails,
+                 (unsigned)(stackUsed(g_mainStack) >> 10), (unsigned)(stackSize(g_mainStack) >> 10),
+                 (unsigned)(stackUsed(popupStack()) >> 10), (unsigned)(stackSize(popupStack()) >> 10));
         if (!ok) logf("health (%s): resource limit unreadable; heap free %u KB, popup layers open %d%s", why,
                       (unsigned)(heapFree() >> 10), popupLayersOpen(), heapNote);
         else logf("health (%s): sessions %lld/%lld, events %lld/%lld, threads %lld/%lld, transfer %lld/%lld, memory %lld/%lld MB "
@@ -398,6 +405,7 @@ static bool healthCheck(const char* why, bool log) {
 
 // ---------------------------------------------------------------- main loop
 int main(int, char**) {
+    stackPaintHere(g_mainStack, MAIN_STACK);   // before anything deep runs: how much of the 128 KB is really used
     mkdir(dataDir().c_str(), 0777);
     logf("sys-trophynx " MODULE_VERSION " started");
     // Crash guard, before anything else is opened: after a 2001-0132 (shared memory exhausted) the module does not run
@@ -430,14 +438,27 @@ int main(int, char**) {
     playlogInit(logf);
     if (!dmnt) logf("ERROR dmnt:cht init 0x%X (is Atmosphere's dmnt enabled?)", rc);
 
-    std::string gameName = "Breath of the Wild";
-    std::vector<LiveAch> achs = loadDefinition(gameName);
-    std::vector<uint32_t> wanted;
-    for (auto& a : achs) wanted.insert(wanted.end(), a.hashes.begin(), a.hashes.end());
-    logf("loaded %u live achievements (%u flags) for %s", (unsigned)achs.size(), (unsigned)wanted.size(), gameName.c_str());
-
-    FlagScanner scanner;
-    scanner.setWanted(wanted);
+    // Breath of the Wild's flag list (about a thousand hashes, their lookup tables and the achievement texts) is only
+    // in memory while BotW runs: it used to be loaded at boot and kept for good, whatever game was played.
+    struct BotwLive {
+        std::string gameName = "Breath of the Wild";
+        std::vector<LiveAch> achs;
+        FlagScanner scanner;
+    };
+    std::unique_ptr<BotwLive> botw;
+    auto botwLoad = [&]() -> bool {
+        if (!botw) {
+            botw.reset(new BotwLive);
+            botw->achs = loadDefinition(botw->gameName);
+            std::vector<uint32_t> wanted;
+            for (auto& a : botw->achs) wanted.insert(wanted.end(), a.hashes.begin(), a.hashes.end());
+            botw->scanner.setWanted(wanted);
+            logf("loaded %u live achievements (%u flags) for %s", (unsigned)botw->achs.size(), (unsigned)wanted.size(),
+                 botw->gameName.c_str());
+        }
+        return !botw->achs.empty();
+    };
+    auto botwFree = [&]() { botw.reset(); };
     DmntReader mem;
 
     // at start only sessions / events / transfer memory count at once; low memory has to last (main loop)
@@ -500,7 +521,7 @@ int main(int, char**) {
         snprintf(pre, sizeof(pre), "%016llX/", (unsigned long long)tid);
         std::set<std::string> done;
         if (!user.empty())
-            for (const auto& kv : loadStore(user))
+            for (const auto& kv : loadStore(user, pre))
                 if (kv.first.compare(0, 17, pre) == 0) done.insert(kv.first.substr(17));
         memWatch.reset(items, done);
         memWritten.clear();
@@ -592,6 +613,7 @@ int main(int, char**) {
             }
             // 1) save capture (games the player records, see captures.h), 2) scan on close
             bool locked = false;
+            heapTaskBegin("scan on close");   // (a popup waits for it: their memory never adds up)
             bool big = heapAcquire("scan on close");   // without it: files that don't fit are skipped (logged)
             if (!closedCaptured) {
                 if (captureOnClose(closedTid, closedUid, closedMinutes, logf) == CAPSTEP_LOCKED) locked = true;
@@ -599,6 +621,7 @@ int main(int, char**) {
             }
             if (!locked) locked = closeScan(closedTid, closedUid, logf) == CS_LOCKED;
             if (big) heapRelease();
+            heapTaskEnd();
             if (locked && ++closedTries < 4) closedAt = now + 5;   // save still in use: try again
             else { closedTid = 0; healthCheck("after close scan", true); }
         }
@@ -615,6 +638,7 @@ int main(int, char**) {
             if (attached) dmntchtForceCloseCheatProcess();   // never leave dmnt pointing at a dead process
             ownDetach(); g_own = false;
             curPid = 0; curTid = 0; watching = ready = attached = false;
+            botwFree();
             continue;
         }
         if (pid != curPid) {
@@ -643,7 +667,8 @@ int main(int, char**) {
             const bool port = isSdPort(tid);
             curReal = port || (isRealGameId(tid) && !hbl);
             if (curReal && gameOff(loadPrefs(dataDir()), tid)) { curReal = false; logf("game started: %016llX (off in Settings: ignored)", (unsigned long long)tid); }
-            watching = curReal && (tid == BOTW_ID) && dmnt && !achs.empty();
+            watching = curReal && (tid == BOTW_ID) && dmnt && botwLoad();
+            if (!watching) botwFree();
             ready = false; attempts = 0; seenAt = now; lastScan = 0;
             if (prog != tid) logf("program %016llX = program %u of application %016llX", (unsigned long long)prog,
                                   titleid::programIndex(prog), (unsigned long long)tid);
@@ -734,7 +759,7 @@ int main(int, char**) {
                 if (!user.empty()) {
                     char pre[24];
                     snprintf(pre, sizeof(pre), "%016llX/", (unsigned long long)curTid);
-                    std::map<std::string, uint64_t> store = loadStore(user);   // re-read: the app may have re-locked things
+                    std::map<std::string, uint64_t> store = loadStore(user, pre);   // re-read: the app may have re-locked things
                     bool changed = false;
                     for (const std::string& id : got) {
                         const Achievement* a = nullptr;
@@ -755,7 +780,7 @@ int main(int, char**) {
                         pr.hidden = a->hidden;
                         popupEnqueue(pr);
                     }
-                    if (changed) saveStore(user, store);
+                    if (changed) addToStore(user, store);
                 }
             }
             if (!memWatch.pending()) memStop("every live achievement is unlocked");
@@ -803,24 +828,24 @@ int main(int, char**) {
             logf("scan #%d: build %s, %u heap regions, %llu MB", attempts, bid, (unsigned)regions.size(),
                  (unsigned long long)(total >> 20));
             logf("main 0x%llX size 0x%llX", (unsigned long long)md.main_nso_extents.base, (unsigned long long)md.main_nso_extents.size);
-            scanner.setMainRange(md.main_nso_extents.base, md.main_nso_extents.size);
+            botw->scanner.setMainRange(md.main_nso_extents.base, md.main_nso_extents.size);
             u64 t0 = armGetSystemTick();
-            ScanStats st = scanner.scan(mem, regions, scanYield);
+            ScanStats st = botw->scanner.scan(mem, regions, scanYield);
             ownDetach();
             u64 ms = armTicksToNs(armGetSystemTick() - t0) / 1000000;
             logf("scan #%d done: %llu ms, %llu MB read, %llu read errors", attempts, (unsigned long long)ms,
                  (unsigned long long)(st.bytesScanned >> 20), (unsigned long long)st.readErrors);
             logf("found %u/%u flags (%u objects), %llu candidates, %llu rejected", st.hashesFound, st.hashesWanted,
-                 (unsigned)scanner.hits().size(), (unsigned long long)st.candidates, (unsigned long long)st.rejected);
+                 (unsigned)botw->scanner.hits().size(), (unsigned long long)st.candidates, (unsigned long long)st.rejected);
             // Anchors: flags that exist from the very start of every BotW game.
-            bool anchors = scanner.has(crc32str("IsGet_Obj_DRStone_Get")) && scanner.has(crc32str("HiddenKorok_Number"));
+            bool anchors = botw->scanner.has(crc32str("IsGet_Obj_DRStone_Get")) && botw->scanner.has(crc32str("HiddenKorok_Number"));
             if (!anchors) { logf("anchor flags not found yet (game still loading?) - will retry"); continue; }
             ready = true;
             user = userKey();
             logf("ready. user %s", user.empty() ? "(unknown!)" : user.c_str());
-            for (auto& a : achs) {   // first values, for the log
+            for (auto& a : botw->achs) {   // first values, for the log
                 double v = 0; bool stale;
-                if (a.kind == R_FLAG && scanner.value(mem, a.hashes[0], v, stale)) logf("  %s = %g (target %g)", a.id.c_str(), v, a.target);
+                if (a.kind == R_FLAG && botw->scanner.value(mem, a.hashes[0], v, stale)) logf("  %s = %g (target %g)", a.id.c_str(), v, a.target);
             }
             ownDetach();
         }
@@ -829,16 +854,16 @@ int main(int, char**) {
         if (now - lastEval < 3) continue;
         lastEval = now;
         if (user.empty()) { user = userKey(); if (user.empty()) continue; }
-        std::map<std::string, uint64_t> store = loadStore(user);   // re-read: the app may have re-locked things
+        std::map<std::string, uint64_t> store = loadStore(user, prefix);   // re-read: the app may have re-locked things
         bool changed = false, anyStale = false;
-        for (auto& a : achs) {
+        for (auto& a : botw->achs) {
             std::string key = prefix + a.id;
             if (store.count(key)) continue;
             double total = 0;
             bool foundAny = false;
             for (uint32_t h : a.hashes) {
                 double v; bool stale;
-                if (!scanner.value(mem, h, v, stale)) { if (stale) anyStale = true; continue; }
+                if (!botw->scanner.value(mem, h, v, stale)) { if (stale) anyStale = true; continue; }
                 foundAny = true;
                 bool hit = a.hasEquals ? ((uint32_t)v == a.equals) : (v != 0);
                 if (a.kind == R_COUNT) total += hit ? 1 : 0;
@@ -852,12 +877,12 @@ int main(int, char**) {
                 PopupRequest pr;
                 pr.titleId = BOTW_ID; pr.achId = a.id; pr.title = a.name; pr.desc = a.desc;
                 localizeText(BOTW_ID, a.id, pr.title, pr.desc);
-                pr.game = gameName; pr.points = a.points; pr.tier = a.tier;
+                pr.game = botw->gameName; pr.points = a.points; pr.tier = a.tier;
                 popupEnqueue(pr);
             }
         }
         ownDetach();   // own mode: all values of this round were read in one short pause
-        if (changed) saveStore(user, store);
+        if (changed) addToStore(user, store);
         if (anyStale) {
             logf("some flag objects moved/freed (save reload?) - rescanning");
             ready = false; attempts = 0; lastScan = 0; seenAt = now - 25;

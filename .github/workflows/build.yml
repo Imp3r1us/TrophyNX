@@ -199,6 +199,19 @@ jobs:
           /tmp/test_livepopups
           g++ -std=gnu++17 -fno-exceptions -Isysmodule/include sysmodule/test/test_guard.cpp sysmodule/source/guard.cpp -o /tmp/test_guard
           rm -rf /tmp/guardtest && mkdir /tmp/guardtest && (cd /tmp/guardtest && /tmp/test_guard)
+      - name: Host test (live module memory)
+        run: |
+          # popup in bands + written straight into the block-linear framebuffer (same bytes as libnx), memory budget
+          g++ -std=gnu++17 -g -fsanitize=undefined -fno-sanitize-recover=undefined -Isysmodule/include -Iinclude sysmodule/test/test_popup_mem.cpp sysmodule/source/blocklinear.cpp -DPOPUP_DRAW_STB_IMPL source/popup_draw.cpp -o /tmp/test_popup_mem
+          /tmp/test_popup_mem /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf
+          # icons and sounds prepared for the module (run from the repo root: icon.jpg)
+          g++ -std=gnu++17 -g -fsanitize=undefined -fno-sanitize-recover=undefined -Iinclude host/test/test_popup_cache.cpp source/popup_cache.cpp source/jingle.cpp -DPOPUP_DRAW_STB_IMPL source/popup_draw.cpp -o /tmp/test_popup_cache
+          /tmp/test_popup_cache
+          # unlock file read / merged in pieces (same entries as cJSON)
+          g++ -std=gnu++17 -g -fsanitize=undefined -fno-sanitize-recover=undefined -Iinclude -Isysmodule/include host/test/test_store_file.cpp sysmodule/source/store_file.cpp -x c source/cJSON.c -o /tmp/test_store_file
+          /tmp/test_store_file
+          g++ -std=gnu++17 -Isysmodule/include sysmodule/test/test_stackmark.cpp sysmodule/source/stackmark.cpp -o /tmp/test_stackmark
+          /tmp/test_stackmark
   build:
     runs-on: ubuntu-latest
     container: devkitpro/devkita64:latest

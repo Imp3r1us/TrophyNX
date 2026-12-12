@@ -16,6 +16,9 @@ void langSync();
 std::string userKeyOf(const AccountUid& uid);
 // Last user who opened a game ("" if none): the one playing / who just played.
 std::string lastUser(AccountUid* uidOut = nullptr);
-std::map<std::string, uint64_t> loadStore(const std::string& user);
-// Written to a temporary file, then renamed over the old one.
-void saveStore(const std::string& user, const std::map<std::string, uint64_t>& m);
+// The user's unlocks whose key starts with prefix ("TITLEID/": one game's; empty: all). Read in pieces (store_file.h):
+// pass the running game's prefix, the module never needs the whole file in memory.
+std::map<std::string, uint64_t> loadStore(const std::string& user, const std::string& prefix = "");
+// Adds the entries of m that the file doesn't have yet (the others are left as they are): pass the map from
+// loadStore(user, prefix) with the new unlocks added. Written to a temporary file, then renamed over the old one.
+void addToStore(const std::string& user, const std::map<std::string, uint64_t>& m);

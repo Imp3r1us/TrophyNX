@@ -16,6 +16,7 @@ enum PopupTier { TIER_BRONZE = 0, TIER_SILVER = 1, TIER_GOLD = 2, TIER_PLATINUM 
 
 struct PopupImage {   // straight RGBA8
     int w = 0, h = 0;
+    int oy = 0;   // band renders: this image holds rows [oy, oy + h) of a taller picture (see popupRenderCardBand)
     std::vector<uint8_t> px;
 };
 
@@ -33,6 +34,12 @@ bool popupFontInit(const uint8_t* ttf);
 // Renders the full card once into a straight-RGBA8 image of the canvas size (scaled).
 // Returns the card's width in canvas pixels (for the slide distance).
 int popupRenderCard(const PopupInfo& info, PopupImage& out);
+// Band renders, for the live module (whose memory is small): the same pixels as the full render, a few rows at a time.
+// popupCardWidth: canvas pixels the card really uses (the full canvas is POPUP_W720 wide, a card rarely more than
+// two thirds of it). popupRenderCardBand: rows [y0, y0 + rows) of the card, cropped to w columns, into out
+// (out.w = w, out.h = rows, out.oy = y0). Returns the card's width like popupRenderCard.
+int popupCardWidth(const PopupInfo& info);
+int popupRenderCardBand(const PopupInfo& info, PopupImage& out, int w, int y0, int rows);
 
 // Scales an RGBA8 image (box filter when shrinking).
 void popupScaleImage(const uint8_t* src, int sw, int sh, int dw, int dh, PopupImage& out);
@@ -79,6 +86,9 @@ struct ToastStyle {
 
 // Renders the card into a straight-RGBA8 image of TOAST_W x TOAST_H times style.scale.
 void popupRenderToast(const ToastInfo& info, PopupImage& out, const ToastStyle& style = ToastStyle());
+// Size of that card, and a band of it (rows [y0, y0 + rows), out.oy = y0): same pixels as the full render.
+void popupToastSize(const ToastStyle& style, int& w, int& h);
+void popupRenderToastBand(const ToastInfo& info, PopupImage& out, const ToastStyle& style, int y0, int rows);
 // Bronze / silver: cyan. Gold, or a hidden (secret) achievement: gold. Platinum: violet.
 uint32_t popupAccentFor(int tier, bool hidden);
 // "top-left", "top-right", "bottom-left", "bottom-right"; false (out unchanged) for anything else.

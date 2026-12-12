@@ -1,5 +1,5 @@
 #include "store.h"
-#include "cJSON.h"
+#include "store_file.h"
 #include "i18n.h"
 #include "prefs.h"
 #include <cstdio>
@@ -32,43 +32,15 @@ std::string lastUser(AccountUid* uidOut) {
 
 static std::string storePath(const std::string& user) { return dataDir() + "/unlocks/" + user + ".json"; }
 
-std::map<std::string, uint64_t> loadStore(const std::string& user) {
+std::map<std::string, uint64_t> loadStore(const std::string& user, const std::string& prefix) {
     std::map<std::string, uint64_t> m;
-    FILE* f = fopen(storePath(user).c_str(), "rb");
-    if (!f) return m;
-    fseek(f, 0, SEEK_END);
-    long sz = ftell(f);
-    fseek(f, 0, SEEK_SET);
-    std::string buf(sz > 0 ? sz : 0, '\0');
-    if (sz > 0 && fread(&buf[0], 1, sz, f) != (size_t)sz) buf.clear();
-    fclose(f);
-    cJSON* root = cJSON_Parse(buf.c_str());
-    cJSON* it;
-    if (root) {
-        cJSON_ArrayForEach(it, root) if (cJSON_IsNumber(it) && it->string) m[it->string] = (uint64_t)it->valuedouble;
-        cJSON_Delete(root);
-    }
+    storeScan(storePath(user), prefix, [&](const std::string& k, uint64_t v) { m[k] = v; });
     return m;
 }
 
-void saveStore(const std::string& user, const std::map<std::string, uint64_t>& m) {
+void addToStore(const std::string& user, const std::map<std::string, uint64_t>& m) {
     std::string dir = dataDir();
     mkdir(dir.c_str(), 0777);
     mkdir((dir + "/unlocks").c_str(), 0777);
-    std::string out = "{\n";
-    size_t i = 0;
-    for (auto& kv : m) {
-        char b[32];
-        snprintf(b, sizeof(b), "%llu", (unsigned long long)kv.second);
-        out += "  \"" + kv.first + "\": " + b + (++i < m.size() ? ",\n" : "\n");
-    }
-    out += "}\n";
-    std::string path = storePath(user), tmp = path + ".tmp";
-    FILE* f = fopen(tmp.c_str(), "wb");
-    if (!f) return;
-    bool ok = fwrite(out.data(), 1, out.size(), f) == out.size();
-    fclose(f);
-    if (!ok) { remove(tmp.c_str()); return; }
-    remove(path.c_str());
-    rename(tmp.c_str(), path.c_str());
+    storeMerge(storePath(user), m);
 }

@@ -3,10 +3,12 @@
 #include <cstdio>
 #include <cstring>
 #include <ctime>
+#include <sys/stat.h>
 #include "achievements.h"
 #include "platform.h"
 #include "render.h"
 #include "popup_config.h"
+#include "popup_cache.h"
 
 #include "version.h"
 #include "scan.h"
@@ -1588,6 +1590,28 @@ static void onProgress(int done, int total, void* ctx) {
 
 static void clampScroll(UI& ui);
 
+// Files the live module reads instead of decoding pictures or making sounds while a game runs (popup_cache.h): every
+// game's icon at the popup's size (only the missing ones: the first start after an update takes a moment) and the
+// unlock sound of the current settings.
+static void prepareModuleCache(UI& ui) {
+    const std::string dir = plat::dataDir();
+    int made = 0;
+    for (const Game& g : ui.lib.games)
+        if (g.id && !g.iconJpeg.empty()) {
+            struct stat st;
+            if (stat(popupIconCachePath(dir, g.id).c_str(), &st) == 0) continue;
+            if (popupPrepareIcon(dir, g.id, g.iconJpeg.data(), g.iconJpeg.size(), true)) made++;
+        }
+    PopupSettings ps;
+    std::vector<uint8_t> b;
+    if (readFile(popupJsonPath(), b)) {
+        b.push_back(0);
+        if (!popupSettingsParse((const char*)b.data(), ps, nullptr)) ps = PopupSettings();
+    }
+    popupPrepareSounds(dir, ps.sound, ps.volume);
+    plat::trace("module cache: " + std::to_string(made) + " icons written");
+}
+
 // New achievement lists arrived: read the library again with them. The games are the same, so only lists and saves are read.
 static void applyNewLists(UI& ui) {
     ui.listsRebuild = false;
@@ -1700,6 +1724,7 @@ int main(int argc, char** argv) {
         }
     }
     buildLibrary(ui.lib, onProgress, &ui);
+    prepareModuleCache(ui);
     plat::trace("main screen");
     if (!moved.empty()) ui.toast = TR("toast.renamed");
     else if (!listsToast.empty()) ui.toast = listsToast;
@@ -1759,6 +1784,7 @@ int main(int argc, char** argv) {
                 if (ui.psChanged) {
                     makeDirs(plat::dataDir());
                     ui.toast = writeFile(popupJsonPath(), popupSettingsJson(ui.ps)) ? TR("toast.popup_saved") : TR("toast.popup_write_fail");
+                    popupPrepareSounds(plat::dataDir(), ui.ps.sound, ui.ps.volume);   // the module streams it from the SD card
                 }
                 if (ui.prefsChanged) {
                     if (savePrefs(plat::dataDir(), ui.prefs)) { applyNewLists(ui); ui.toast = TR("toast.saved"); }

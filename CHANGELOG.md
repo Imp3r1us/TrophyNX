@@ -10,6 +10,22 @@ How to write a section (see `tools/release/changelog.py`):
   written for players: what changed for them, and what they need to do, if anything.
 - A release without a section for its version fails in CI.
 
+## 0.34.0 (2026-12-13)
+
+The live module needs about half the memory for a popup and much less while you play, so more consoles keep their popups.
+
+### Changed
+- **Popups take about half the memory.** A card used to take about 1.2 MB of memory while on screen (plus 0.4 MB for its picture before), and the module asked the console for 4 MB to show it. It is now drawn a few rows at a time, only as wide as its text, and written straight to the screen's buffer without an extra copy: 0.6 MB for a short title, 0.95 MB for the longest. The module now asks for 2 MB at most. It looks exactly the same.
+- **Game icons and unlock sounds are prepared by the app.** When you open TrophyNX it saves every game's icon at the popup's size, and the unlock sound of your settings, in `switch/TrophyNX/cache/`. The live module reads them as they are, instead of decoding the icon (about 450 KB for a moment) or making the sound (up to 576 KB) while you play. The sound is played in small pieces (48 KB). The first time after this update, opening the app takes a little longer while it saves the icons. If a file is missing, the module makes it once and saves it.
+- **Your own achievement pictures** (`art/<TITLEID>/<id>.png`) are decoded once and then read from the cache. If you replace a picture, it is decoded again.
+
+### Live module
+- Live module 0.31.0. Update `exefs.nsp` and restart the console.
+- **The unlock file is read in small pieces.** The module used to load every unlock of every game into memory several times a minute while you played; it now keeps only the running game's. An unlock file that can't be read is kept as `unlocks/<user>.json.bad` instead of being replaced without a word.
+- **Breath of the Wild's live data is only loaded while you play it.** It used to stay in memory from the moment the console started, whatever game you played.
+- **One heavy task at a time.** A popup now waits for a save read or a scan on close to finish (and the other way round), so their memory never adds up. Each one writes how much memory it used to `live_log.txt` ("memory: popup used N KB at most").
+- The health lines in `live_log.txt` now say how much of each stack the module really uses, so the stacks can be made smaller safely later.
+
 ## 0.33.1 (2026-12-12)
 
 The "Low system memory" notice no longer appears just because a game started and showed its popups.

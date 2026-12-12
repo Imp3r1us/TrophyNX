@@ -26,6 +26,7 @@ static Rgba hex(uint32_t c, float a = 1.f) {
 }
 
 static void blend(PopupImage& im, int x, int y, Rgba c, float cov) {
+    y -= im.oy;   // band renders: only rows [oy, oy + h) are kept
     if (x < 0 || y < 0 || x >= im.w || y >= im.h || cov <= 0) return;
     uint8_t* p = &im.px[(size_t)(y * im.w + x) * 4];
     float sa = c.a * std::min(cov, 1.f), da = p[3] / 255.f;
@@ -38,8 +39,12 @@ static void blend(PopupImage& im, int x, int y, Rgba c, float cov) {
     p[3] = (uint8_t)lroundf(oa * 255);
 }
 
+// Rows [ya, yb) clipped to the rows the image holds (band renders draw the same thing, only faster).
+static int rowFrom(const PopupImage& im, int ya) { return std::max(ya, im.oy); }
+static int rowTo(const PopupImage& im, int yb) { return std::min(yb, im.oy + im.h); }
+
 static void fillRect(PopupImage& im, float x0, float y0, float x1, float y1, Rgba c) {
-    for (int y = (int)floorf(y0); y < (int)ceilf(y1); y++)
+    for (int y = rowFrom(im, (int)floorf(y0)); y < rowTo(im, (int)ceilf(y1)); y++)
         for (int x = (int)floorf(x0); x < (int)ceilf(x1); x++) {
             float cx = std::min(x + 1.f, x1) - std::max((float)x, x0), cy = std::min(y + 1.f, y1) - std::max((float)y, y0);
             blend(im, x, y, c, cx * cy);
@@ -69,7 +74,7 @@ void popupScaleImage(const uint8_t* src, int sw, int sh, int dw, int dh, PopupIm
 }
 
 static void drawImage(PopupImage& im, const PopupImage& src, int x0, int y0) {
-    for (int y = 0; y < src.h; y++)
+    for (int y = std::max(0, im.oy - y0); y < std::min(src.h, im.oy + im.h - y0); y++)
         for (int x = 0; x < src.w; x++) {
             const uint8_t* p = &src.px[(size_t)(y * src.w + x) * 4];
             blend(im, x0 + x, y0 + y, {p[0] / 255.f, p[1] / 255.f, p[2] / 255.f, 1.f}, p[3] / 255.f);
@@ -125,10 +130,11 @@ static void drawText(PopupImage& im, const std::string& t, float x, float y, flo
         float fx = x - floorf(x);
         stbtt_GetCodepointBitmapBoxSubpixel(&g_font, cp, sc, sc, fx, 0, &x0, &y0, &x1, &y1);
         int w = x1 - x0, h = y1 - y0;
-        if (w > 0 && h > 0) {
+        const int gy = (int)lroundf(base) + y0;
+        if (w > 0 && h > 0 && gy + h > im.oy && gy < im.oy + im.h) {   // (glyphs outside a band are skipped)
             bmp.assign((size_t)w * h, 0);
             stbtt_MakeCodepointBitmapSubpixel(&g_font, bmp.data(), w, h, w, sc, sc, fx, 0, cp);
-            int ox = (int)floorf(x) + x0, oy = (int)lroundf(base) + y0;
+            int ox = (int)floorf(x) + x0, oy = gy;
             for (int yy = 0; yy < h; yy++)
                 for (int xx = 0; xx < w; xx++) blend(im, ox + xx, oy + yy, c, bmp[yy * w + xx] / 255.f);
         }
@@ -161,7 +167,7 @@ static void drawMedal(PopupImage& im, float cx, float cy, float S, int tier) {
     static const uint32_t base[3] = {0xA5602F, 0x8B8780, 0xC9971C}, star[3] = {0xF0B080, 0xE3E0D8, 0xFFF0B0};
     float R = 24 * S, ring = 3 * S, sR = 14.5f * S, sr = 6.2f * S;
     const int SS = 4;
-    for (int y = (int)(cy - R) - 1; y <= (int)(cy + R) + 1; y++)
+    for (int y = rowFrom(im, (int)(cy - R) - 1); y < rowTo(im, (int)(cy + R) + 2); y++)
         for (int x = (int)(cx - R) - 1; x <= (int)(cx + R) + 1; x++) {
             float acc[3] = {0, 0, 0}, cov = 0;
             for (int sy = 0; sy < SS; sy++)
@@ -183,23 +189,62 @@ static void drawMedal(PopupImage& im, float cx, float cy, float S, int tier) {
 }
 
 // ---------------------------------------------------------------- card
+// Layout of the classic card: the text, cut to fit, and the card's width in 720p units.
+struct CardLayout {
+    std::string title, desc;
+    float barX1, iconX, textX, total;
+};
+static const float CARD_TITLE_PX = 17, CARD_DESC_PX = 12;
+
+static CardLayout cardLayout(const PopupInfo& info) {
+    const float S = POPUP_SCALE, maxText = 330;
+    CardLayout L;
+    L.title = ellipsize(info.title, CARD_TITLE_PX * S, maxText * S);
+    L.desc = ellipsize(info.desc, CARD_DESC_PX * S, maxText * S);
+    float tw = std::max(textWidth(L.title, CARD_TITLE_PX * S), textWidth(L.desc, CARD_DESC_PX * S)) / S;
+    tw = std::max(tw, 150.f);
+    if (info.iconLeft) {
+        L.iconX = 12; L.textX = L.iconX + 90 + 8; L.barX1 = L.textX + tw + 26; L.total = L.barX1;
+    } else {
+        L.textX = 28; L.barX1 = L.textX + tw + 18; L.iconX = L.barX1 - 4; L.total = L.iconX + 90;
+    }
+    return L;
+}
+
+static int fullCardW() { return (int)lroundf(POPUP_W720 * POPUP_SCALE); }
+static int fullCardH() { return (int)lroundf(POPUP_H720 * POPUP_SCALE); }
+
+// Draws the card into im (any width; im.oy / im.h select the rows), cleared first. Returns the width in pixels.
+static int drawCard(const PopupInfo& info, PopupImage& im);
+
 int popupRenderCard(const PopupInfo& info, PopupImage& out) {
+    out.w = fullCardW();
+    out.h = fullCardH();
+    out.oy = 0;
+    return drawCard(info, out);
+}
+
+int popupCardWidth(const PopupInfo& info) {
+    // + 2: the medal's antialiased edge reaches a pixel past the card's width
+    return std::min(fullCardW(), (int)ceilf(cardLayout(info).total * POPUP_SCALE) + 2);
+}
+
+int popupRenderCardBand(const PopupInfo& info, PopupImage& out, int w, int y0, int rows) {
+    out.w = std::max(1, std::min(w, fullCardW()));
+    out.oy = std::max(0, y0);
+    out.h = std::max(0, std::min(rows, fullCardH() - out.oy));
+    return drawCard(info, out);
+}
+
+static int drawCard(const PopupInfo& info, PopupImage& out) {
     const float S = POPUP_SCALE;
-    out.w = (int)lroundf(POPUP_W720 * S);
-    out.h = (int)lroundf(POPUP_H720 * S);
     out.px.assign((size_t)out.w * out.h * 4, 0);
 
-    const float barY = 16, barH = 56, iconY = 8, iconSz = 72, titlePx = 17, descPx = 12, maxText = 330;
-    std::string title = ellipsize(info.title, titlePx * S, maxText * S) , desc = ellipsize(info.desc, descPx * S, maxText * S);
-    float tw = std::max(textWidth(title, titlePx * S), textWidth(desc, descPx * S)) / S;
-    tw = std::max(tw, 150.f);
-
-    float barX0 = 0, barX1, iconX, textX, total;
-    if (info.iconLeft) {
-        iconX = 12; textX = iconX + 90 + 8; barX1 = textX + tw + 26; total = barX1;
-    } else {
-        textX = 28; barX1 = textX + tw + 18; iconX = barX1 - 4; total = iconX + 90;
-    }
+    const float barY = 16, barH = 56, iconY = 8, iconSz = 72, titlePx = CARD_TITLE_PX, descPx = CARD_DESC_PX;
+    const CardLayout L = cardLayout(info);
+    const std::string& title = L.title;
+    const std::string& desc = L.desc;
+    const float barX0 = 0, barX1 = L.barX1, iconX = L.iconX, textX = L.textX, total = L.total;
 
     Rgba bar = info.dark ? hex(0x000000, 0.82f) : hex(0xFFFFFF);
     Rgba tc = info.dark ? hex(0xFFFFFF) : hex(0x111111), dc = info.dark ? hex(0xD0D0D0) : hex(0x333333);
@@ -250,13 +295,13 @@ static float roundCov(float x, float y, float x0, float y0, float x1, float y1, 
 }
 
 static void fillRound(PopupImage& im, float x0, float y0, float x1, float y1, float r, Rgba c) {
-    for (int y = (int)floorf(y0); y < (int)ceilf(y1); y++)
+    for (int y = rowFrom(im, (int)floorf(y0)); y < rowTo(im, (int)ceilf(y1)); y++)
         for (int x = (int)floorf(x0); x < (int)ceilf(x1); x++) blend(im, x, y, c, roundCov((float)x, (float)y, x0, y0, x1, y1, r));
 }
 
 // A 1 px line along the inside of a rounded rectangle.
 static void strokeRound(PopupImage& im, float x0, float y0, float x1, float y1, float r, Rgba c) {
-    for (int y = (int)floorf(y0); y < (int)ceilf(y1); y++)
+    for (int y = rowFrom(im, (int)floorf(y0)); y < rowTo(im, (int)ceilf(y1)); y++)
         for (int x = (int)floorf(x0); x < (int)ceilf(x1); x++) {
             float outer = roundCov((float)x, (float)y, x0, y0, x1, y1, r);
             float inner = roundCov((float)x, (float)y, x0 + 1, y0 + 1, x1 - 1, y1 - 1, std::max(r - 1, 0.f));
@@ -270,14 +315,36 @@ uint32_t popupAccentFor(int tier, bool hidden) {
     return ACCENT_CYAN;
 }
 
+static float toastScale(const ToastStyle& st) { return std::min(std::max(st.scale, 0.5f), 2.5f); }
+
+void popupToastSize(const ToastStyle& st, int& w, int& h) {
+    const float s = toastScale(st);
+    w = (int)lroundf(TOAST_W * s);
+    h = (int)lroundf(TOAST_H * s);
+}
+
+static void drawToast(const ToastInfo& info, PopupImage& out, const ToastStyle& st, int fullH);
+
 void popupRenderToast(const ToastInfo& info, PopupImage& out, const ToastStyle& st) {
+    popupToastSize(st, out.w, out.h);
+    out.oy = 0;
+    drawToast(info, out, st, out.h);
+}
+
+void popupRenderToastBand(const ToastInfo& info, PopupImage& out, const ToastStyle& st, int y0, int rows) {
+    int fullH;
+    popupToastSize(st, out.w, fullH);
+    out.oy = std::max(0, y0);
+    out.h = std::max(0, std::min(rows, fullH - out.oy));
+    drawToast(info, out, st, fullH);
+}
+
+static void drawToast(const ToastInfo& info, PopupImage& out, const ToastStyle& st, int fullH) {
     // Everything is designed at size 1 (360x70 at 1080p) and multiplied by st.scale: same card, drawn larger
     // (vector shapes and text, no stretching).
-    const float s = std::min(std::max(st.scale, 0.5f), 2.5f);
-    out.w = (int)lroundf(TOAST_W * s);
-    out.h = (int)lroundf(TOAST_H * s);
+    const float s = toastScale(st);
     out.px.assign((size_t)out.w * out.h * 4, 0);
-    const float W = (float)out.w, H = (float)out.h, pad = 13 * s, icon = roundf(44 * s), radius = 11 * s, iconR = 8 * s;
+    const float W = (float)out.w, H = (float)fullH, pad = 13 * s, icon = roundf(44 * s), radius = 11 * s, iconR = 8 * s;
     const float textX = st.icon ? pad + icon + 12 * s : 18 * s, textW = W - textX - 14 * s;
 
     // card: rgba(24, 26, 32, 0.88) by default, rounded, 1 px border rgba(255, 255, 255, 0.14)
