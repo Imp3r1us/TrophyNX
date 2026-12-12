@@ -38,7 +38,7 @@
 #include "i18n.h"
 #include "lang_json.h"
 
-#define MODULE_VERSION "0.30.0"
+#define MODULE_VERSION "0.30.1"
 static const u64 BOTW_ID = 0x01007EF00011E000ULL;
 
 extern "C" {
@@ -354,7 +354,12 @@ static bool healthCheck(const char* why, bool log) {
     bool tight = false;
     std::string worst;
     if (ok && lim[0] > 0) {
-        const s64 freeMem = lim[0] - cur[0];
+        // The module's own heap region (a popup on screen, a save being read) is counted as free: it is only held for a
+        // few seconds and given back right after. Counted as used, the popups shown when a game starts (up to 4 MB)
+        // pushed the module into safe mode by themselves.
+        HeapStats own;
+        heapStats(own);
+        const s64 freeMem = lim[0] - cur[0] + (s64)own.extraSize;
         const s64 on = g_lowMemMode ? LOWMEM_FREE_ON : SAFE_FREE_ON, off = g_lowMemMode ? LOWMEM_FREE_OFF : SAFE_FREE_OFF;
         g_memTight = freeMem < (g_memTight ? off : on);
         if (g_memTight) {
@@ -435,7 +440,8 @@ int main(int, char**) {
     scanner.setWanted(wanted);
     DmntReader mem;
 
-    bool safe = healthCheck("start", true);
+    // at start only sessions / events / transfer memory count at once; low memory has to last (main loop)
+    bool safe = healthCheck("start", true) && g_resTight;
     bool safeNoticed = false;   // the Ultrahand notice "popups are limited" is shown once per run of the module
     if (safe) { popupNotice("mod.uh.safe_mode"); safeNoticed = true; }
     popupSetSafeMode(g_resTight);
@@ -562,6 +568,11 @@ int main(int, char**) {
             langSync();   // the player may have changed it in the app
             bool s = healthCheck("periodic", log);
             popupSetSafeMode(g_resTight);
+            // Low memory only counts once it lasts (3 checks in a row, ~30 s): a game that is starting takes a lot for a
+            // few seconds, then gives some back. Sessions / events / transfer memory near their limit count at once.
+            static int memTightChecks = 0;
+            memTightChecks = g_memTight ? memTightChecks + 1 : 0;
+            if (s && !safe && !g_resTight && memTightChecks < 3) s = false;
             if (s != safe) {
                 safe = s;
                 healthCheck(safe ? "safe mode on" : "safe mode off", true);

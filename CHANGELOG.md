@@ -10,6 +10,16 @@ How to write a section (see `tools/release/changelog.py`):
   written for players: what changed for them, and what they need to do, if anything.
 - A release without a section for its version fails in CI.
 
+## 0.33.1 (2026-12-12)
+
+The "Low system memory" notice no longer appears just because a game started and showed its popups.
+
+### Fixed
+- **"Low system memory: TrophyNX popups are limited…" right after a game's popups.** When a game started, the live module showed its popups (save read, play-time achievements), and the memory it borrowed for those cards (up to 4 MB, given back a few seconds later) was counted as if the console were running out. So the module put itself in safe mode, showed the notice and stopped following the game live. It now leaves its own short-lived memory out of the count, and only goes into safe mode when memory stays low for about 30 seconds, not for the few seconds a game takes to start. The save is still not read while a popup is on screen, as before.
+
+### Live module
+- Live module 0.30.1. Update `exefs.nsp` and restart the console.
+
 ## 0.33.0 (2026-12-04)
 
 The live module needs far less memory, so popups and achievements keep working on nearly full consoles.
