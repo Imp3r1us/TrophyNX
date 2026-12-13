@@ -277,9 +277,13 @@ pick TrophyNX.
 - The top shows how many are unlocked, your points and medals for this game.
 - Then **In progress** (closest to done first, with "37 / 120"), **Locked** and **Unlocked** (most recent first, with the date).
 - **A** on one: its medal, description, points and a progress bar. **B** goes back.
+- **Popups**: whether the live module is pausing popups because the console is low on memory, and a **Keep popups
+  on** switch that brings them back (it stays on until you turn it off; `popups_force.flag` in the data folder).
+  It comes first on the page while popups are paused, at the end otherwise. Low *resources* (sessions, events,
+  transfer memory near their limit) still turn popups into small notices: that one can't be overridden.
 
 It needs a Tesla menu and its loader (nx-ovlloader) installed, as for any overlay. It reads what the app and
-the live module write, and never changes anything:
+the live module write, and changes nothing else than that switch:
 
 - The game's list comes from the **app**, which prepares one for every game each time it scans
   (`overlay/<TITLEID>.json`). **Open the app once** after installing so your games get one.
@@ -334,6 +338,9 @@ sdmc:/switch/TrophyNX/
   log.txt                       full report of the last scan (same content as the X debug view)
   overlay/<TITLEID>.json        the game's achievements for the Tesla overlay (written by the app at each scan)
   overlay/<TITLEID>.live.json   progress written by the live module while you play (removed by the next app scan)
+  overlay/module_status.json    written by the live module: popups paused for low memory, kept on, low resources
+  popups_force.flag             the overlay's "Keep popups on" switch (delete it to go back to automatic)
+  cache/                        icons and unlock sounds prepared for the live module (safe to delete: made again)
   update_log.txt                last in-app update: each file replaced (or why not) and the live module restart
   scan_bundle.json              written by ZR: save formats + copies of readable saves (upload for drafts)
   scan_report.txt               written by ZR: the same verdicts in plain text

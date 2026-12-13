@@ -92,7 +92,7 @@ void playlogStart(uint64_t tid, uint64_t now) {
     char pre[24];
     snprintf(pre, sizeof(pre), "%016llX/", (unsigned long long)tid);
     if (!user.empty())
-        for (const auto& kv : loadStore(user))
+        for (const auto& kv : loadStore(user, pre))
             if (kv.first.compare(0, 17, pre) == 0) S.done.insert(kv.first.substr(17));
     size_t pending = 0;
     for (const Achievement& a : S.achs) if (!S.done.count(a.id)) pending++;
@@ -122,7 +122,7 @@ void playlogTick(uint64_t now) {
         if (!user.empty()) {
             char pre[24];
             snprintf(pre, sizeof(pre), "%016llX/", (unsigned long long)S.tid);
-            std::map<std::string, uint64_t> store = loadStore(user);   // re-read: the app may have changed it
+            std::map<std::string, uint64_t> store = loadStore(user, pre);   // re-read: the app may have changed it
             bool changed = false;
             for (const Achievement* a : met) {
                 S.done.insert(a->id);
@@ -138,7 +138,7 @@ void playlogTick(uint64_t now) {
                 pr.hidden = a->hidden;
                 popupEnqueue(pr);
             }
-            if (changed) saveStore(user, store);
+            if (changed) addToStore(user, store);
         }
     }
     // Progress for the Tesla overlay: at the first read, then every 5 minutes (the hours grow every minute)

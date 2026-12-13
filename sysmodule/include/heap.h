@@ -18,7 +18,9 @@
 // even the first step fits - the task then has the fixed pool only (popup: Ultrahand toast; scan on close: files
 // that don't fit are skipped). Nested/parallel leases (popup thread + main loop) are counted; each successful
 // acquire needs a release.
-bool heapAcquire(const char* why);
+// want: HEAP_BIG_SIZE (default) takes 4 MB when the system has room; HEAP_STEP_SIZE never more than the first 2 MB
+// step (a popup needs well under 1 MB since 0.31.0).
+bool heapAcquire(const char* why, size_t want = HEAP_BIG_SIZE);
 void heapRelease();
 // A save file that doesn't fit (any reader, any game): grows the heap region until `freeBytes` fit in one piece, up
 // to HEAP_MAX_SIZE and only while the system keeps its spare memory (up to HEAP_STEP_SIZE: a smaller spare, in every
@@ -43,3 +45,8 @@ struct HeapStats {
 void heapStats(HeapStats& s);
 // Logger for the heap (main.cpp's logf).
 void heapSetLog(void (*logFn)(const char* fmt, ...));
+// One heavy task at a time (a popup on screen, a scan on close, a live save read): each waits for the one running, so
+// their memory never adds up. Nested calls on the same thread count as one task. heapTaskEnd logs how much memory the
+// task took at most ("memory: <name> used N KB at most ...").
+void heapTaskBegin(const char* name);
+void heapTaskEnd();

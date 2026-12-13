@@ -166,7 +166,7 @@ int unlockMet(const Game& g, const GameDef& def, const std::string& defSource, c
     // Unlock what is met (re-read the store right before writing: the app or the live mode may have changed it)
     char prefix[24];
     snprintf(prefix, sizeof(prefix), "%016llX/", (unsigned long long)g.id);
-    std::map<std::string, uint64_t> store = loadStore(user);
+    std::map<std::string, uint64_t> store = loadStore(user, prefix);
     std::vector<const Achievement*> fresh;
     int met = 0, saveAchs = 0;
     uint64_t now = (uint64_t)time(NULL);
@@ -180,7 +180,7 @@ int unlockMet(const Game& g, const GameDef& def, const std::string& defSource, c
         store[key] = now;
         fresh.push_back(&a);
     }
-    if (!fresh.empty()) saveStore(user, store);
+    if (!fresh.empty()) addToStore(user, store);
 
     // Progress for the Tesla overlay (<data>/overlay/<TID>.live.json): the values just read from the save
     if (g.saveStatus == SaveStatus::Ok && saveAchs > 0) {

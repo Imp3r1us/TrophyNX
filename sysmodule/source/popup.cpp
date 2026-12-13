@@ -12,13 +12,18 @@
 #include "i18n.h"
 #include "popup_draw.h"
 #include "popup_config.h"
+#include "popup_cache.h"
+#include "blocklinear.h"
+#include "stackmark.h"
 #include "heap.h"
 #include "sound.h"
 #include <switch.h>
 #include <algorithm>
 #include <cstdio>
 #include <cstring>
+#include <cmath>
 #include <deque>
+#include <vector>
 #include <sys/stat.h>
 #include "cJSON.h"
 #include "icon_jpg.h"   // the app icon (trophy), embedded: used when the game has no readable icon
@@ -53,7 +58,7 @@ static void stage(const char* s) { g_stageTick = armGetSystemTick(); g_stage = s
 static volatile int g_layersOpen = 0;
 static volatile bool g_safe = false;
 static volatile bool g_hold = false;
-static const size_t POPUP_MIN_HEAP = 1400 * 1024;   // card peak ~1 MB + icon decode, with some slack
+static const size_t POPUP_MIN_HEAP = 1100 * 1024;   // longest card ~0.95 MB (host/test: test_popup_mem) + cached icon
 // The card and the sound live in our own heap; the display layer (vi) and the audio renderer only add a little to the
 // system modules' memory. Only in a real emergency (below this much free in the memory they share) a toast instead.
 static const long long POPUP_MIN_SYSTEM_FREE = 1LL * 1024 * 1024;
@@ -163,15 +168,19 @@ static bool decodeTo(const uint8_t* data, int size, int side, PopupImage& out) {
     return true;
 }
 
-static int iconSide() { return (int)(66 * POPUP_SCALE + 0.5f); }   // icon frame inner size, see popup_draw.cpp
+static int iconSide() { return POPUP_ICON_SIDE; }   // icon frame inner size, see popup_draw.cpp
 
 static uint64_t g_iconTid = 0;
 static PopupImage g_gameIcon;
 
+// The game's icon, ready to draw: from <data>/cache/icons (39 KB, written by the app when it lists the games, or by
+// the module itself the first time). Only when it is missing: the control data (144 KB) and a JPEG decode.
 static const PopupImage* gameIcon(uint64_t tid) {
     if (tid == g_iconTid) return g_gameIcon.w ? &g_gameIcon : nullptr;
     g_iconTid = tid;
     g_gameIcon = PopupImage();
+    const std::string cache = popupIconCachePath(dataDir(), tid);
+    if (popupCacheRead(cache, 0, g_gameIcon, iconSide(), iconSide())) return &g_gameIcon;
     if (R_FAILED(nsInitialize())) return nullptr;
     NsApplicationControlData* ctl = new NsApplicationControlData;
     u64 sz = 0;
@@ -181,28 +190,38 @@ static const PopupImage* gameIcon(uint64_t tid) {
     }
     delete ctl;
     nsExit();
-    if (g_gameIcon.w) return &g_gameIcon;
+    if (g_gameIcon.w) {
+        if (popupCacheWrite(cache, 0, g_gameIcon)) PLOG("popup: game icon cached (%s)", cache.c_str());
+        return &g_gameIcon;
+    }
     decodeTo(icon_jpg, (int)icon_jpg_size, iconSide(), g_gameIcon);   // trophy icon, freed with the popup
     return g_gameIcon.w ? &g_gameIcon : nullptr;
 }
 
+// An achievement's own art (art/<TITLEID>/<id>.png|jpg): decoded once, then read from <data>/cache/art (stamped with
+// the source file's size and date, so a replaced picture is decoded again).
 static bool achievementArt(const PopupRequest& r, PopupImage& out) {
     static const char* exts[2] = {"png", "jpg"};
     for (const char* e : exts) {
         char path[256];
         snprintf(path, sizeof(path), "%s/art/%016llX/%s.%s", dataDir().c_str(), (unsigned long long)r.titleId, r.achId.c_str(), e);
+        struct stat st;
+        if (stat(path, &st) != 0) continue;
+        const uint32_t stamp = popupCacheStamp((uint64_t)st.st_size, (uint64_t)st.st_mtime);
+        const std::string cache = popupArtCachePath(dataDir(), r.titleId, r.achId);
+        if (popupCacheRead(cache, stamp, out, iconSide(), iconSide())) return true;
         FILE* f = fopen(path, "rb");
         if (!f) continue;
-        fseek(f, 0, SEEK_END);
-        long size = ftell(f);
-        fseek(f, 0, SEEK_SET);
         bool ok = false;
-        if (size > 0 && size < 4 * 1024 * 1024) {
-            std::vector<uint8_t> data(size);
-            ok = fread(data.data(), 1, size, f) == (size_t)size && decodeTo(data.data(), (int)size, iconSide(), out);
+        if (st.st_size > 0 && st.st_size < 4 * 1024 * 1024) {
+            std::vector<uint8_t> data((size_t)st.st_size);
+            ok = fread(data.data(), 1, data.size(), f) == data.size() && decodeTo(data.data(), (int)data.size(), iconSide(), out);
         }
         fclose(f);
-        if (ok) return true;
+        if (ok) {
+            popupCacheWrite(cache, stamp, out);
+            return true;
+        }
     }
     return false;
 }
@@ -258,7 +277,8 @@ struct Overlay {
         ::stage("framebuffer");
         if (R_FAILED(rc = framebufferCreate(&fb, &win, w, h, PIXEL_FORMAT_RGBA_4444, 2))) { PLOG("popup: framebuffer 0x%X", rc); return false; }
         stage = 6;
-        if (R_FAILED(rc = framebufferMakeLinear(&fb))) { PLOG("popup: linear fb 0x%X", rc); return false; }
+        // No framebufferMakeLinear: that is a second copy of the frame (and a conversion every frame). The rows are
+        // written straight into the block-linear buffer instead (blocklinear.h).
         PLOG("popup: layer %llu open, %dx%d at %d,%d, z=%d", (unsigned long long)layer.layer_id, w, h, x, y, (int)z);
         return true;
     }
@@ -298,22 +318,50 @@ static bool othersWaiting() {
     return w;
 }
 
+// The card as 16-bit pixels (RGBA4444, w x h), rendered BAND_ROWS rows at a time: the straight-RGBA picture is never
+// whole in memory (a classic card was 432 KB of it). band(img, y0, rows) renders rows [y0, y0 + rows).
+static const int BAND_ROWS = 16;
+template <class Band>
+static bool renderCard16(std::vector<u16>& card, int w, int h, Band band) {
+    card.assign((size_t)w * h, 0);
+    PopupImage img;
+    for (int y0 = 0; y0 < h; y0 += BAND_ROWS) {
+        band(img, y0, BAND_ROWS);
+        if (img.w != w || img.oy != y0 || img.h <= 0) return false;
+        for (int y = 0; y < img.h && y0 + y < h; y++)
+            for (int x = 0; x < w; x++) card[(size_t)(y0 + y) * w + x] = to4444(&img.px[((size_t)y * w + x) * 4]);
+    }
+    return true;
+}
+
+// One frame: each layer row is built in `row` (the framebuffer's stride, zero padded) by fill(rowPixels, y), then
+// copied into the block-linear buffer.
+template <class Fill>
+static void drawFrame(Overlay& ov, int lh, std::vector<u16>& row, Fill fill) {
+    u32 stride = 0;
+    u8* fb = (u8*)framebufferBegin(&ov.fb, &stride);
+    if (row.size() * 2 != stride) row.assign(stride / 2, 0);
+    for (int y = 0; y < lh; y++) {
+        memset(row.data(), 0, stride);
+        fill(row.data(), y);
+        blWriteRow(fb, stride, (u32)y, (const u8*)row.data());
+    }
+    framebufferEnd(&ov.fb);
+}
+
 // Compact toast: rendered once (360x70, kept as 16-bit), then each frame only copies it into the layer,
 // shifted for the slide, with its alpha scaled for the fade. No allocation in the frame loop.
 static bool showToast(const PopupRequest& r, const PopupConfig& cfg) {
     PopupImage art;
     ToastInfo info = popupToastTexts(textOf(r), cfg.s);
     info.icon = achievementArt(r, art) ? &art : gameIcon(r.titleId);
-    std::vector<u16> card;
+    const ToastStyle style = popupToastStyle(cfg.s);
     int cw, ch;   // the card at its chosen size ("size")
-    {
-        PopupImage img;
-        popupRenderToast(info, img, popupToastStyle(cfg.s));
-        cw = img.w;
-        ch = img.h;
-        card.resize((size_t)cw * ch);
-        for (size_t i = 0; i < card.size(); i++) card[i] = to4444(&img.px[i * 4]);
-    }
+    popupToastSize(style, cw, ch);
+    std::vector<u16> card;
+    if (!renderCard16(card, cw, ch, [&](PopupImage& img, int y0, int n) { popupRenderToastBand(info, img, style, y0, n); }))
+        return false;
+    art = PopupImage();   // only the 16-bit card is needed from here
     int lx, ly, lw, lh;
     popupToastLayer(cfg.corner, cw, ch, lx, ly, lw, lh);
     Overlay ov;
@@ -323,6 +371,7 @@ static bool showToast(const PopupRequest& r, const PopupConfig& cfg) {
     hold = popupHoldMs(hold, othersWaiting());   // a burst of unlocks: 1.7 s each
     const u64 total = (u64)(TOAST_IN_MS + hold + TOAST_OUT_MS), t0 = armGetSystemTick();
     int frames = 0;
+    std::vector<u16> row;
     stage("first frame");
     while (true) {
         u64 t = armTicksToNs(armGetSystemTick() - t0) / 1000000;
@@ -330,14 +379,10 @@ static bool showToast(const PopupRequest& r, const PopupConfig& cfg) {
         int cx = popupToastCardX(cfg.corner, v);
         int cy = popupToastCardY(cfg.corner, v);   // centered positions slide vertically
         u32 alpha = (u32)(v * 16 + 0.5f);   // 0..16, applied to each pixel's 4-bit alpha
-        u32 stride = 0;
-        u16* fb = (u16*)framebufferBegin(&ov.fb, &stride);
-        for (int y = 0; y < lh; y++) {
-            u16* row = fb + (size_t)y * (stride / 2);
-            memset(row, 0, (size_t)lw * 2);
-            if (y < cy || y - cy >= ch) continue;
+        drawFrame(ov, lh, row, [&](u16* dstRow, int y) {
+            if (y < cy || y - cy >= ch) return;
             const u16* src = &card[(size_t)(y - cy) * cw];
-            u16* dst = row + cx;
+            u16* dst = dstRow + cx;
             int n = std::min(cw, lw - cx);
             if (alpha >= 16) memcpy(dst, src, (size_t)n * 2);
             else
@@ -345,8 +390,7 @@ static bool showToast(const PopupRequest& r, const PopupConfig& cfg) {
                     u16 p = src[x];
                     dst[x] = (u16)((p & 0x0FFF) | ((((p >> 12) * alpha) >> 4) << 12));
                 }
-        }
-        framebufferEnd(&ov.fb);
+        });
         if (++frames == 3) stage("animating");
         if (t >= total) break;
     }
@@ -369,16 +413,14 @@ static bool showCustom(const PopupRequest& r, const PopupConfig& cfg) {
     info.iconLeft = cfg.iconLeft;
     info.icon = achievementArt(r, art) ? &art : gameIcon(r.titleId);
 
-    // render once, keep it as 16-bit to save memory, then only blit while animating
+    // Only as wide as the card really is (the canvas is 720 px, a card usually 420 to 700): the layer, its two
+    // framebuffers and the 16-bit card shrink with it. Rendered in bands, kept as 16-bit, then only blitted.
+    const int cw = popupCardWidth(info), ch = (int)lroundf(POPUP_H720 * POPUP_SCALE);
+    int cardWidth = 0;
     std::vector<u16> card;
-    int cw, ch, cardWidth;
-    {
-        PopupImage img;
-        cardWidth = popupRenderCard(info, img);
-        cw = img.w; ch = img.h;
-        card.resize((size_t)cw * ch);
-        for (size_t i = 0; i < card.size(); i++) card[i] = to4444(&img.px[i * 4]);
-    }
+    if (!renderCard16(card, cw, ch, [&](PopupImage& img, int y0, int n) { cardWidth = popupRenderCardBand(info, img, cw, y0, n); }))
+        return false;
+    art = PopupImage();
 
     Overlay ov;   // re-created for every popup: confirmed working on hardware (0.3.1 log)
     if (!ov.open(cw, ch, 0, (int)(POPUP_Y720 * POPUP_SCALE + 0.5f))) { ov.close(); return false; }
@@ -386,22 +428,16 @@ static bool showCustom(const PopupRequest& r, const PopupConfig& cfg) {
     // a burst of unlocks: each card shorter, so the screen isn't busy for long
     const u64 dur = (u64)(othersWaiting() ? std::min(cfg.durationMs, 2200) : cfg.durationMs), t0 = armGetSystemTick();
     int frames = 0;
+    std::vector<u16> row;
     stage("first frame");
     while (true) {
         u64 t = armTicksToNs(armGetSystemTick() - t0) / 1000000;
         float s = popupSlide(t, dur);
         int off = (int)((1.f - s) * (cardWidth + 8));   // card shifted left by off pixels
-        u32 stride = 0;
-        u16* fb = (u16*)framebufferBegin(&ov.fb, &stride);
-        for (int y = 0; y < ch; y++) {
-            u16* row = fb + (size_t)y * (stride / 2);
-            const u16* src = &card[(size_t)y * cw];
+        drawFrame(ov, ch, row, [&](u16* dstRow, int y) {
             int vis = cw - off;
-            if (vis > 0) memcpy(row, src + off, (size_t)vis * 2);
-            if (vis < 0) vis = 0;
-            memset(row + vis, 0, (size_t)(cw - vis) * 2);
-        }
-        framebufferEnd(&ov.fb);
+            if (vis > 0) memcpy(dstRow, &card[(size_t)y * cw + off], (size_t)vis * 2);
+        });
         if (++frames == 3) stage("animating");   // a 3rd frame means the display really consumes ours
         if (t >= dur) break;
     }
@@ -413,7 +449,12 @@ static bool showCustom(const PopupRequest& r, const PopupConfig& cfg) {
 }
 
 // ---------------------------------------------------------------- worker
+static StackMark g_popupStack;
+static const size_t POPUP_STACK = 0x10000;
+const StackMark& popupStack() { return g_popupStack; }
+
 static void worker(void*) {
+    stackPaintHere(g_popupStack, POPUP_STACK);
     while (true) {
         mutexLock(&g_mtx);
         while (g_queue.empty()) condvarWait(&g_cv, &g_mtx);
@@ -426,6 +467,7 @@ static void worker(void*) {
         PopupConfig cfg = loadConfig();
         PLOG("popup: %s (style %s, %s card, kind %d)", r.achId.c_str(), cfg.style.c_str(), cfg.compact ? "compact" : "classic", r.kind);
         if (cfg.style == "off") { g_busy = false; continue; }
+        heapTaskBegin("popup");   // waits while a scan on close or a live save read has the memory
         // The unlock sound plays on its own thread while the card or toast is shown (achievements only, not the
         // progress / live check popups). It must leave room for the card: started after the heap is taken.
         long long sysFree = 0;
@@ -435,9 +477,9 @@ static void worker(void*) {
         bool big = false;
         bool toastOnly = cfg.style == "ultrahand" || lowSystem;
         if (!toastOnly) {
-            // The card (~1 MB: 720x150 render, 16-bit copy, 2 buffers + linear) fits in the idle heap; the big
-            // heap is only a bonus. Toast only if even the idle heap is too full.
-            big = heapAcquire("popup layer");
+            // The card (0.6 to 0.95 MB: two framebuffers as wide as the card and the 16-bit copy, rendered in bands)
+            // takes the first 2 MB step of the heap region. Toast only if neither that nor the idle heap has room.
+            big = heapAcquire("popup layer", HEAP_STEP_SIZE);   // ~0.6-0.95 MB: never the 4 MB step
             if (!big && heapFree() < POPUP_MIN_HEAP) {
                 PLOG("popup: only %u KB free in the heap - Ultrahand toast instead", (unsigned)(heapFree() >> 10));
                 toastOnly = true;
@@ -458,6 +500,7 @@ static void worker(void*) {
         g_iconTid = 0;               // drop the cached icon: it would keep the big heap from shrinking
         g_gameIcon = PopupImage();
         if (big) heapRelease();
+        heapTaskEnd();
         g_stage = nullptr;
         g_busy = false;
         svcSleepThread(300000000ULL);   // small gap between queued popups
@@ -470,7 +513,7 @@ void popupStart(void (*logFn)(const char*, ...)) {
     mutexInit(&g_mtx);
     condvarInit(&g_cv);
     // priority 44: above the scanning loop (49) so the animation stays smooth; core 3 (the only one allowed)
-    Result rc = threadCreate(&g_thread, worker, nullptr, nullptr, 0x10000, 44, -2);
+    Result rc = threadCreate(&g_thread, worker, nullptr, nullptr, POPUP_STACK, 44, -2);
     if (R_SUCCEEDED(rc)) rc = threadStart(&g_thread);
     g_threadOk = R_SUCCEEDED(rc);
     if (!g_threadOk) PLOG("popup: thread start failed 0x%X - Ultrahand toasts only", rc);

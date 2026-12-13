@@ -113,11 +113,13 @@ bool readSave(const saveimg::ReadFn& rd, LiveLogFn log) {
     u64 t0 = armGetSystemTick();
     std::string seen, openError;
     {
+        heapTaskBegin("live save read");   // one heavy task at a time (heap.h)
         saveimg::ImageSaveSource src(rd, moduleMemoryAvailable, moduleReserveMemory);
         evaluateSave(g, src);
         heapUnreserve();   // memory taken for a big save file (if any) goes back now
         seen = src.commit();
         openError = src.lastError();
+        heapTaskEnd();
     }
     u64 ms = armTicksToNs(armGetSystemTick() - t0) / 1000000;
     // The image could not be opened (seen is empty). This used to return false without a word and retry at
@@ -150,7 +152,7 @@ bool readSave(const saveimg::ReadFn& rd, LiveLogFn log) {
     {
         char pre[24];
         snprintf(pre, sizeof(pre), "%016llX/", (unsigned long long)S.tid);
-        for (const auto& kv : loadStore(userKeyOf(S.uid)))
+        for (const auto& kv : loadStore(userKeyOf(S.uid), pre))
             if (kv.first.compare(0, 17, pre) == 0) before.insert(kv.first.substr(17));
     }
     unlockMet(g, S.def, S.defSource, S.uid, "live", ms, "live_save_log.txt", log);
@@ -240,9 +242,11 @@ void sdTick(u64 now, bool canRead, LiveLogFn log, bool safe) {
     addTestReadAchievement(g, dataDir());
     u64 t0 = armGetSystemTick();
     {
+        heapTaskBegin("live save read");   // one heavy task at a time (heap.h)
         ModuleLimits lim;
         evaluateSave(g, lim);
         heapUnreserve();
+        heapTaskEnd();
     }
     u64 ms = armTicksToNs(armGetSystemTick() - t0) / 1000000;
     S.lastCommit = sig;
@@ -257,7 +261,7 @@ void sdTick(u64 now, bool canRead, LiveLogFn log, bool safe) {
     std::set<std::string> before;
     char pre[24];
     snprintf(pre, sizeof(pre), "%016llX/", (unsigned long long)S.tid);
-    for (const auto& kv : loadStore(userKeyOf(S.uid)))
+    for (const auto& kv : loadStore(userKeyOf(S.uid), pre))
         if (kv.first.compare(0, 17, pre) == 0) before.insert(kv.first.substr(17));
     unlockMet(g, S.def, S.defSource, S.uid, "live", ms, "live_save_log.txt", log);
     std::vector<PopupRequest> extra = livePopups(S.follow, g, before, popupOptions(), ms);

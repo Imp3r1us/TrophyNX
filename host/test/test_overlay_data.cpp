@@ -107,6 +107,20 @@ int main() {
     ok(w.size() == 2 && w[0] == "line one" && w[1] == "line two", "newlines kept");
     ok(wrap("", 10, len).empty(), "empty text");
 
+    // live module status (overlay "Keep popups on")
+    {
+        ModuleStatus st;
+        st.limited = true; st.forced = false; st.lowResources = true; st.freeKb = 1800; st.time = 1765600000; st.version = "0.31.0";
+        ModuleStatus back;
+        ok(parseModuleStatus(moduleStatusJson(st).c_str(), back), "module status parses");
+        ok(back.limited && !back.forced && back.lowResources && back.freeKb == 1800 && back.time == 1765600000 && back.version == "0.31.0",
+           "module status round trip");
+        ok(!parseModuleStatus("not json", back) && !back.limited && back.freeKb == -1, "module status: broken file");
+        ok(parseModuleStatus("{}", back) && !back.limited && !back.forced, "module status: empty");
+        ok(moduleStatusPath("sdmc:/switch/TrophyNX") == "sdmc:/switch/TrophyNX/overlay/module_status.json" &&
+           popupsForcePath("d") == "d/popups_force.flag", "module status paths");
+    }
+
     printf(fails ? "%d FAILED\n" : "ALL PASSED\n", fails);
     return fails ? 1 : 0;
 }

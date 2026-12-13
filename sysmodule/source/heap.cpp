@@ -25,6 +25,7 @@ static char* g_bBase;         // start of the heap region (svcSetHeapSize gives 
 static Mutex g_alloc;         // around every pool call (zero = unlocked)
 static bool g_ready;
 static unsigned g_autoGrows, g_growFails;
+static size_t g_taskPeak;     // most bytes used (both pools) since the current task began (heapTaskBegin)
 
 extern "C" {
 extern char* fake_heap_start;
@@ -77,6 +78,8 @@ static void* allocLocked(size_t size, size_t align) {
             p = g_b.alloc(size, align);
         } else g_growFails++;
     }
+    const size_t used = g_a.used() + g_b.used();
+    if (used > g_taskPeak) g_taskPeak = used;
     return p;
 }
 
@@ -261,11 +264,11 @@ static bool growB(size_t target, char* err, size_t errSize) {
     return ok;
 }
 
-bool heapAcquire(const char* why) {
+bool heapAcquire(const char* why, size_t want) {
     mutexLock(&g_mtx);
     if (g_leases > 0) { g_leases++; mutexUnlock(&g_mtx); return true; }
     char err[160] = "", err2[160] = "";
-    bool ok = growB(HEAP_BIG_SIZE, err, sizeof(err)) || growB(HEAP_STEP_SIZE, err2, sizeof(err2));
+    bool ok = (want > HEAP_STEP_SIZE && growB(HEAP_BIG_SIZE, err, sizeof(err))) || growB(HEAP_STEP_SIZE, err2, sizeof(err2));
     if (ok) g_leases++;
     mutexUnlock(&g_mtx);
     if (!ok && g_log) g_log("memory: %s in the %u KB fixed pool only - %s", why, (unsigned)(HEAP_FIXED_SIZE >> 10), err2);
@@ -323,4 +326,32 @@ void heapTrim() {
         else g_log("memory: extra heap given back");
     }
     lastLogged = now;
+}
+
+// ---------------------------------------------------------------- heavy tasks
+static RMutex g_task;   // zero = unlocked
+static const char* g_taskName = nullptr;
+static size_t g_taskStart = 0;
+static int g_taskDepth = 0;
+
+void heapTaskBegin(const char* name) {
+    rmutexLock(&g_task);
+    if (g_taskDepth++ > 0) return;   // nested (same thread): one task
+    mutexLock(&g_alloc);
+    g_taskStart = g_taskPeak = g_a.used() + g_b.used();
+    mutexUnlock(&g_alloc);
+    g_taskName = name;
+}
+
+void heapTaskEnd() {
+    if (--g_taskDepth > 0) { rmutexUnlock(&g_task); return; }
+    mutexLock(&g_alloc);
+    const size_t peak = g_taskPeak, now = g_a.used() + g_b.used(), region = g_b.length();
+    mutexUnlock(&g_alloc);
+    const char* name = g_taskName;
+    g_taskName = nullptr;
+    rmutexUnlock(&g_task);
+    if (g_log && name)
+        g_log("memory: %s used %u KB at most (peak %u KB in all, %u KB left after it; heap region %u KB)", name,
+              (unsigned)((peak - g_taskStart) >> 10), (unsigned)(peak >> 10), (unsigned)(now >> 10), (unsigned)(region >> 10));
 }
