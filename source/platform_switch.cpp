@@ -23,6 +23,18 @@ static Framebuffer g_fb;
 static bool g_fbReady = false;
 static bool g_saveMounted = false;
 static bool g_pl = false, g_pdm = false, g_ns = false, g_acc = false, g_romfs = false;
+static Result g_pdmRc = 0;   // last pdm:qry open result, for the log
+
+// pdm:qry (the console's play log) accepts only a few sessions at a time; another module holding one can make the
+// open fail for a moment (issue #152). Try again when the play log is needed instead of giving up at startup.
+static bool ensurePdm(int tries) {
+    for (int i = 0; !g_pdm && i < tries; i++) {
+        if (i) svcSleepThread(250000000ULL);
+        g_pdmRc = pdmqryInitialize();
+        g_pdm = R_SUCCEEDED(g_pdmRc);
+    }
+    return g_pdm;
+}
 static uint64_t g_down = 0, g_held = 0;
 static std::string g_lastError;
 
@@ -96,7 +108,7 @@ bool plat::init(std::string& err) {
     trace("init: ns");
     g_ns = R_SUCCEEDED(nsInitialize());
     trace("init: pdm");
-    g_pdm = R_SUCCEEDED(pdmqryInitialize());
+    ensurePdm(1);
     trace("init: account");
     g_acc = R_SUCCEEDED(accountInitialize(AccountServiceType_Administrator));
     if (!g_acc) g_acc = R_SUCCEEDED(accountInitialize(AccountServiceType_Application));
@@ -213,7 +225,7 @@ void plat::listGames(std::vector<GameInfo>& out, ProgressFn progress, void* ctx)
 
 PlayStats plat::playStats(uint64_t id) {
     PlayStats p;
-    if (!g_pdm) return p;
+    if (!ensurePdm(1)) return p;
     PdmPlayStatistics s;
     memset(&s, 0, sizeof(s));
     if (R_SUCCEEDED(pdmqryQueryPlayStatisticsByApplicationIdAndUserAccountId(id, g_uid, false, &s))) {
@@ -239,7 +251,12 @@ static int64_t localUtcOffset() {
 // user account by an application carries its program id. Older firmware: application events, all users.
 void plat::playHistory(PlayHistory& out) {
     out = PlayHistory();
-    if (!g_pdm) { out.notes.push_back("pdm:qry unavailable"); return; }
+    if (!ensurePdm(8)) {
+        char e[96];
+        snprintf(e, sizeof(e), "pdm:qry unavailable (rc=0x%X, module %u, desc %u)", g_pdmRc, R_MODULE(g_pdmRc), R_DESCRIPTION(g_pdmRc));
+        out.notes.push_back(e);
+        return;
+    }
     int64_t off = localUtcOffset();
     s32 total = 0, start = 0, end = 0;
     Result rc = pdmqryGetAvailablePlayEventRange(&total, &start, &end);
