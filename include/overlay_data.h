@@ -77,6 +77,23 @@ std::string memTestJson(const MemTest& t);
 bool parseMemTest(const char* json, MemTest& out);
 std::string valueText(double v);   // "12,345" / "3.5" (memory values, overlay)
 
+// The live module's state, for the overlay: <data>/overlay/module_status.json, written by the module when it changes.
+// "limited": low system memory (safe mode): live save reads, scans on close and memory watches wait, so achievements
+// only show when the app is opened. "forced": the player turned "Keep popups on" in the overlay
+// (<data>/popups_force.flag): low memory alone no longer limits anything. "low_resources": sessions, events or
+// transfer memory near their limit: popups are compact toasts and nothing can force them back (that is what made the
+// console stop with 2001-0132 before).
+struct ModuleStatus {
+    bool limited = false, forced = false, lowResources = false;
+    long long freeKb = -1;   // shared system memory free at the last check (-1: unknown)
+    uint64_t time = 0;       // unix time of the change
+    std::string version;
+};
+std::string moduleStatusPath(const std::string& dataDir);
+std::string popupsForcePath(const std::string& dataDir);   // exists = "Keep popups on"
+std::string moduleStatusJson(const ModuleStatus& s);
+bool parseModuleStatus(const char* json, ModuleStatus& out);
+
 // Unlock times of one game from the unlock store's text ("<TID>/<id>": time), without parsing the whole file:
 // the store holds every game and the overlay's memory is small.
 std::map<std::string, uint64_t> storeEntriesFor(const std::string& storeText, uint64_t titleId);

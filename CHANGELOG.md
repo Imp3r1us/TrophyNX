@@ -12,7 +12,10 @@ How to write a section (see `tools/release/changelog.py`):
 
 ## 0.34.0 (2026-12-13)
 
-The live module needs about half the memory for a popup and much less while you play, so more consoles keep their popups.
+The live module needs about half the memory for a popup, and popups paused for low memory can be turned back on from the Tesla menu.
+
+### New
+- **Turn popups back on from the Tesla menu.** When the console is low on memory, TrophyNX pauses its popups and live achievements and tells you so. Open TrophyNX in the Tesla menu: a **Popups** section now says what is going on, with a **Keep popups on** switch that brings them back right away and keeps them on until you turn it off. Only one limit stays: when the console's system resources (not its memory) are almost used up, popups still show as small notices, because that is what made consoles stop with an error before.
 
 ### Changed
 - **Popups take about half the memory.** A card used to take about 1.2 MB of memory while on screen (plus 0.4 MB for its picture before), and the module asked the console for 4 MB to show it. It is now drawn a few rows at a time, only as wide as its text, and written straight to the screen's buffer without an extra copy: 0.6 MB for a short title, 0.95 MB for the longest. The module now asks for 2 MB at most. It looks exactly the same.

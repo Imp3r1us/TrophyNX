@@ -1,10 +1,12 @@
 // TrophyNX Tesla overlay: the running game's achievements, without leaving it.
 //
-// Reads, never writes (see include/overlay_data.h):
+// Reads (see include/overlay_data.h):
 //   <data>/overlay/<TID>.json       the game's list, written by the app after each scan
 //   <data>/overlay/<TID>.live.json  progress written by the live module while you play
 //   <data>/overlay/<TID>.memtest.json  live memory test (version, coverage, values), while the module watches memory
+//   <data>/overlay/module_status.json  whether the live module limits popups (low system memory)
 //   <data>/unlocks/<user>.json      unlocked achievements and when
+// Writes only <data>/popups_force.flag: the "Keep popups on" switch (the module looks at it every 2 s).
 // Built with libtesla (GPL-2.0, like TrophyNX). Open Tesla (L + Dpad Down + Right stick by default), pick TrophyNX.
 #define TESLA_INIT_IMPL
 #include <tesla.hpp>
@@ -70,6 +72,33 @@ uint64_t runningTitle() {
     return titleid::applicationId(tid);   // a game inside a collection runs as program …001, …002 of the same application
 }
 
+// "Keep popups on": the flag file the live module watches.
+bool forceOn() {
+    struct stat st;
+    return stat(ov::popupsForcePath(dataDir()).c_str(), &st) == 0;
+}
+bool setForce(bool on) {
+    if (!ensureSd()) return false;
+    const std::string path = ov::popupsForcePath(dataDir());
+    if (!on) return remove(path.c_str()) == 0 || !forceOn();
+    mkdir(dataDir().c_str(), 0777);
+    FILE* f = fopen(path.c_str(), "wb");
+    if (!f) return false;
+    fputs("Written by the TrophyNX overlay (Keep popups on). Delete it, or turn the switch off, to go back to automatic.\n", f);
+    return fclose(f) == 0;
+}
+
+bool readStatus(ov::ModuleStatus& st) {
+    std::string text;
+    return readText(ov::moduleStatusPath(dataDir()), text, 16 * 1024) && ov::parseModuleStatus(text.c_str(), st);
+}
+
+std::string statusSignature() {
+    struct stat st;
+    if (stat(ov::moduleStatusPath(dataDir()).c_str(), &st) != 0) return "-";
+    return std::to_string((long long)st.st_size) + "@" + std::to_string((long long)st.st_mtime);
+}
+
 struct Data {
     enum State { NoGame, NoList, Ok } state = NoGame;
     ov::GameData game;
@@ -77,6 +106,7 @@ struct Data {
     bool hasMemTest = false;
     ov::MemTest mem;
     std::string signature;   // the files it was built from (refreshed when they change)
+    std::string statusSig;   // module_status.json when it was built
 };
 
 // Size + modification time of the files a list is built from: cheap to check while the overlay is open.
@@ -95,6 +125,7 @@ std::string filesSignature(uint64_t tid) {
 std::shared_ptr<Data> loadData() {
     auto d = std::make_shared<Data>();
     if (!ensureSd()) return d;
+    d->statusSig = statusSignature();
     uint64_t tid = runningTitle();
     if (!tid) return d;
     d->game.titleId = tid;
@@ -254,7 +285,8 @@ public:
         if (!g_dirty && m_data && ++m_frames >= 120) {
             m_frames = 0;
             uint64_t tid = runningTitle();
-            if (ensureSd() && (tid != m_data->game.titleId || (tid && filesSignature(tid) != m_data->signature))) g_dirty = true;
+            if (ensureSd() && (tid != m_data->game.titleId || (tid && filesSignature(tid) != m_data->signature) ||
+                               statusSignature() != m_data->statusSig)) g_dirty = true;
         }
         if (!g_dirty) return;
         g_dirty = false;
@@ -277,7 +309,47 @@ private:
         }), 220);
     }
 
+    // Popups: when the live module limits them (low system memory), this comes first, with the switch that keeps them
+    // on anyway; otherwise the switch sits at the end of the page.
     void fill() {
+        ov::ModuleStatus st;
+        const bool haveStatus = ensureSd() && readStatus(st);
+        const bool forced = ensureSd() && forceOn();
+        const bool attention = forced || (haveStatus && (st.limited || st.lowResources));
+        if (attention) addPopupControls(haveStatus ? &st : nullptr, forced);
+        fillGame();
+        if (!attention) addPopupControls(haveStatus ? &st : nullptr, forced);
+    }
+
+    void addPopupControls(const ov::ModuleStatus* st, bool forced) {
+        m_list->addItem(new tsl::elm::CategoryHeader("Popups"));
+        std::string text;
+        if (st && st->lowResources)
+            text = "The console's system resources are almost used up: popups show as small notices for now. This one "
+                   "can't be overridden: it is what keeps the console from stopping with an error.";
+        else if (forced)
+            text = "Kept on: low system memory no longer pauses TrophyNX's popups and live achievements. If the console "
+                   "ever runs completely out of memory it can stop with an error; turn this off if that happens.";
+        else if (st && st->limited)
+            text = "Low system memory" + (st->freeKb >= 0 ? " (" + std::to_string(st->freeKb / 1024) + "." +
+                                                                std::to_string(st->freeKb % 1024 * 10 / 1024) + " MB free)" : std::string()) +
+                   ": TrophyNX paused its live achievements and popups. Turn on \"Keep popups on\" to get them back now.";
+        else
+            text = "Popups are on. If TrophyNX ever pauses them because system memory is low, you can turn them back on here.";
+        auto cache = std::make_shared<Wrapped>();
+        const int lines = estimateLines(text, 380, 16);
+        m_list->addItem(new tsl::elm::CustomDrawer([text, cache](Renderer* r, s32 x, s32 y, s32 w, s32) {
+            paragraph(r, *cache, text, x + 10, y + 6, w - 20, 16, C_DIM);
+        }), (u16)(16 + lines * 22));
+        auto toggle = new tsl::elm::ToggleListItem("Keep popups on", forced);
+        toggle->setStateChangedListener([toggle](bool on) {
+            if (!setForce(on)) toggle->setState(!on);   // the SD card refused: show the real state
+            g_dirty = true;   // the text above follows (the module answers within 2 s: module_status.json)
+        });
+        m_list->addItem(toggle);
+    }
+
+    void fillGame() {
         m_data = loadData();
         const Data& d = *m_data;
         if (d.state == Data::NoGame) {

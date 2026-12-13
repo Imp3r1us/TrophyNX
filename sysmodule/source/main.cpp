@@ -351,6 +351,31 @@ static const s64 LOWMEM_FREE_ON = 6 * 1024 * 1024, LOWMEM_FREE_OFF = 7 * 1024 * 
 static bool g_lowMemMode = false;   // crash guard (guard.h)
 static bool g_memTight = false;
 static bool g_resTight = false;     // sessions / events / transfer memory near their limit: popups as toasts too
+static bool g_forced = false;       // "Keep popups on" in the overlay (<data>/popups_force.flag): low memory alone limits nothing
+static long long g_freeKb = -1;     // shared system memory free at the last check
+
+// <data>/overlay/module_status.json for the overlay (overlay_data.h): written when something in it changes.
+static void writeStatus(bool limited) {
+    static int last = -1;
+    const int key = (limited ? 1 : 0) | (g_forced ? 2 : 0) | (g_resTight ? 4 : 0);
+    if (key == last) return;
+    ov::ModuleStatus st;
+    st.limited = limited;
+    st.forced = g_forced;
+    st.lowResources = g_resTight;
+    st.freeKb = g_freeKb;
+    st.time = (uint64_t)time(NULL);
+    st.version = MODULE_VERSION;
+    const std::string dir = dataDir() + "/overlay", path = ov::moduleStatusPath(dataDir()), tmp = path + ".tmp";
+    mkdir(dir.c_str(), 0777);
+    FILE* f = fopen(tmp.c_str(), "wb");
+    if (!f) return;
+    const std::string text = ov::moduleStatusJson(st);
+    bool ok = fwrite(text.data(), 1, text.size(), f) == text.size();
+    ok = fclose(f) == 0 && ok;
+    remove(path.c_str());
+    if (ok && rename(tmp.c_str(), path.c_str()) == 0) last = key;
+}
 
 static bool healthCheck(const char* why, bool log) {
     s64 cur[5] = {}, lim[5] = {};
@@ -364,6 +389,7 @@ static bool healthCheck(const char* why, bool log) {
         HeapStats own;
         heapStats(own);
         const s64 freeMem = lim[0] - cur[0] + (s64)own.extraSize;
+        g_freeKb = (long long)(freeMem >> 10);
         const s64 on = g_lowMemMode ? LOWMEM_FREE_ON : SAFE_FREE_ON, off = g_lowMemMode ? LOWMEM_FREE_OFF : SAFE_FREE_OFF;
         g_memTight = freeMem < (g_memTight ? off : on);
         if (g_memTight) {
@@ -462,11 +488,16 @@ int main(int, char**) {
     DmntReader mem;
 
     // at start only sessions / events / transfer memory count at once; low memory has to last (main loop)
+    struct stat forceSt;
+    g_forced = stat(ov::popupsForcePath(dataDir()).c_str(), &forceSt) == 0;
+    if (g_forced) logf("popups kept on (overlay): low memory alone does not limit them");
     bool safe = healthCheck("start", true) && g_resTight;
     bool safeNoticed = false;   // the Ultrahand notice "popups are limited" is shown once per run of the module
     if (safe) { popupNotice("mod.uh.safe_mode"); safeNoticed = true; }
     popupSetSafeMode(g_resTight);
+    writeStatus(safe);
     u64 lastHealth = (u64)time(NULL);
+    u64 lastForceCheck = 0;
     // Quiet window: nothing that makes the system modules allocate (popup layer, save mount, NAND read) during the
     // first 30 s after boot, nor in the first seconds of a game launch: that's when they need their memory.
     u64 quietUntil = lastHealth + 30;
@@ -594,6 +625,7 @@ int main(int, char**) {
             static int memTightChecks = 0;
             memTightChecks = g_memTight ? memTightChecks + 1 : 0;
             if (s && !safe && !g_resTight && memTightChecks < 3) s = false;
+            if (s && g_forced && !g_resTight) s = false;   // kept on from the overlay: only low resources still count
             if (s != safe) {
                 safe = s;
                 healthCheck(safe ? "safe mode on" : "safe mode off", true);
@@ -602,11 +634,29 @@ int main(int, char**) {
                 if (safe && !safeNoticed) { popupNotice("mod.uh.safe_mode"); safeNoticed = true; }
             }
         }
+        // "Keep popups on" in the overlay: the flag file is looked at every 2 s
+        if (now - lastForceCheck >= 2 || now < lastForceCheck) {
+            lastForceCheck = now;
+            struct stat fst;
+            const bool f = stat(ov::popupsForcePath(dataDir()).c_str(), &fst) == 0;
+            if (f != g_forced) {
+                g_forced = f;
+                logf(f ? "popups kept on (overlay): low memory no longer limits popups, live save, scans or memory watches; "
+                         "sessions / events / transfer memory near their limit still do"
+                       : "popups: back to automatic (overlay)");
+                if (f && safe && !g_resTight) {
+                    safe = false;
+                    logf("safe mode off: overridden from the overlay");
+                }
+            }
+        }
+        writeStatus(safe);
         if (quietUntil > now + 120) quietUntil = now;   // clock set back: don't wait for hours
         const bool quiet = now < quietUntil;
         popupSetHold(quiet);
         if (closedTid && now >= closedAt && popupIdle() && !quiet) {   // after any popup: its buffers share the heap
-            if (healthCheck("before close scan", true)) {   // fresh reading: the game that just closed freed a lot
+            // fresh reading: the game that just closed freed a lot. Kept on from the overlay: only low resources count
+            if (healthCheck("before close scan", true) && (g_resTight || !g_forced)) {
                 logf("close scan: %016llX skipped (system resources low)", (unsigned long long)closedTid);
                 closedTid = 0;
                 continue;

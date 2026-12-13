@@ -125,6 +125,35 @@ std::string memTestJson(const MemTest& t) {
     return printAndFree(root);
 }
 
+std::string moduleStatusPath(const std::string& dataDir) { return dataDir + "/overlay/module_status.json"; }
+std::string popupsForcePath(const std::string& dataDir) { return dataDir + "/popups_force.flag"; }
+
+std::string moduleStatusJson(const ModuleStatus& st) {
+    cJSON* root = cJSON_CreateObject();
+    cJSON_AddBoolToObject(root, "limited", st.limited);
+    cJSON_AddBoolToObject(root, "forced", st.forced);
+    cJSON_AddBoolToObject(root, "low_resources", st.lowResources);
+    cJSON_AddNumberToObject(root, "free_kb", (double)st.freeKb);
+    cJSON_AddNumberToObject(root, "time", (double)st.time);
+    cJSON_AddStringToObject(root, "version", st.version.c_str());
+    return printAndFree(root);
+}
+
+bool parseModuleStatus(const char* json, ModuleStatus& out) {
+    out = ModuleStatus();
+    cJSON* root = json ? cJSON_Parse(json) : nullptr;
+    if (!root) return false;
+    bool ok = cJSON_IsObject(root);
+    out.limited = cJSON_IsTrue(cJSON_GetObjectItemCaseSensitive(root, "limited"));
+    out.forced = cJSON_IsTrue(cJSON_GetObjectItemCaseSensitive(root, "forced"));
+    out.lowResources = cJSON_IsTrue(cJSON_GetObjectItemCaseSensitive(root, "low_resources"));
+    out.freeKb = (long long)num(root, "free_kb", -1);
+    out.time = (uint64_t)num(root, "time", 0);
+    out.version = str(root, "version");
+    cJSON_Delete(root);
+    return ok;
+}
+
 bool parseMemTest(const char* json, MemTest& out) {
     out = MemTest();
     cJSON* root = json ? cJSON_Parse(json) : nullptr;
