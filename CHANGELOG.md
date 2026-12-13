@@ -10,6 +10,17 @@ How to write a section (see `tools/release/changelog.py`):
   written for players: what changed for them, and what they need to do, if anything.
 - A release without a section for its version fails in CI.
 
+## 0.34.1 (2026-12-13)
+
+Play history, play time and launches show again on consoles where the play log said "unavailable".
+
+### Fixed
+- **"Play history: unavailable" and "Play log: unavailable" for every game** (issue #152). The console lets only a few programs read its play log at the same time, and the live module kept its access open from the moment the console started. On some consoles that left none for the app, so play days, play time, launches and the achievements that use them stayed at zero. The module now reads the play log for a moment once a minute and lets go of it right away, and the app tries again a few times instead of giving up when it starts. If it still can't, the log now says why (an error code to add to your report).
+
+### Live module
+- Live module 0.31.1. Update `exefs.nsp` and restart the console: the app's fix needs the new module to work.
+- If the play log can't be read when the console starts, play-time and launch popups are no longer turned off until the next restart: the module tries again at each read.
+
 ## 0.34.0 (2026-12-13)
 
 The live module needs about half the memory for a popup, and popups paused for low memory can be turned back on from the Tesla menu.

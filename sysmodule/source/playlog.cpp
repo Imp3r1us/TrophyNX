@@ -20,7 +20,6 @@
 
 namespace {
 void (*g_log)(const char*, ...) = nullptr;
-bool g_pdm = false;
 
 struct State {
     uint64_t tid = 0;
@@ -49,11 +48,22 @@ void loadUniversalPerGame(std::vector<Achievement>& out) {
     localizeUniversal(out);
 }
 
+// pdm:qry allows only a few sessions at a time, and the TrophyNX app needs one too (issue #152: "pdm:qry
+// unavailable" in the app while the module held its session since boot). The module opens it only for the read.
 bool readStats(uint64_t tid, PdmPlayStatistics& st) {
     AccountUid uid = {};
-    if (!g_pdm || lastUser(&uid).empty()) return false;
+    if (lastUser(&uid).empty()) return false;
+    Result rc = pdmqryInitialize();
+    if (R_FAILED(rc)) {
+        static Result lastRc = 0;
+        if (rc != lastRc && g_log) g_log("play log: pdm:qry busy 0x%X - trying again in a minute", rc);
+        lastRc = rc;
+        return false;
+    }
     memset(&st, 0, sizeof(st));
-    return R_SUCCEEDED(pdmqryQueryPlayStatisticsByApplicationIdAndUserAccountId(tid, uid, false, &st));
+    bool ok = R_SUCCEEDED(pdmqryQueryPlayStatisticsByApplicationIdAndUserAccountId(tid, uid, false, &st));
+    pdmqryExit();
+    return ok;
 }
 
 void writeLive(double hours, double launches) {
@@ -69,16 +79,17 @@ void writeLive(double hours, double launches) {
 
 void playlogInit(void (*logFn)(const char*, ...)) {
     g_log = logFn;
+    // Only checks that the service answers; the session is closed again at once (see readStats), and a failure
+    // here is not final: every read opens it again.
     Result rc = pdmqryInitialize();
-    g_pdm = R_SUCCEEDED(rc);
-    if (!g_pdm && g_log) g_log("play log: pdm:qry unavailable 0x%X - play time popups off", rc);
+    if (R_SUCCEEDED(rc)) pdmqryExit();
+    else if (g_log) g_log("play log: pdm:qry unavailable 0x%X at start - will retry on each read", rc);
 }
 
 void playlogStop() { S = State(); }
 
 void playlogStart(uint64_t tid, uint64_t now) {
     S = State();
-    if (!g_pdm) return;
     GameDef def;
     std::string src;
     bool hasDef = findDef(tid, def, src, g_log);
