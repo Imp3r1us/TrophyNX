@@ -4,6 +4,11 @@
  "reader": "",
  "save_files": [],
  "_note": "Play statistics only (issue #35): the save could not be read yet. A Save batch issue with labelled backups can turn this into save-based achievements.",
+ "support": {
+  "status": "in_progress",
+  "ref": "issue #35",
+  "limits": "The save can't be read yet: play-time achievements only"
+ },
  "achievements": [
   {
    "id": "t_launch",

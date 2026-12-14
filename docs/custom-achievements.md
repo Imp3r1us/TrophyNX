@@ -11,6 +11,7 @@ You don't need to compile anything: an achievement list is a JSON text file on t
 - [6. Test it](#6-test-it)
 - [7. Troubleshooting](#7-troubleshooting)
 - [8. Share it](#8-share-it)
+- [9. Support status: mark a list as tested](#9-support-status-mark-a-list-as-tested)
 
 ## 1. How it works in 30 seconds
 
@@ -414,3 +415,71 @@ Once the maintainer merges it, anyone can install it. Only the list is public: *
 Stuck on a game? Open a
 [Save batch issue](https://github.com/Imp3r1us/TrophyNX/issues/new?template=save-batch.yml) with a few labelled
 JKSV backups from **the same game version**, and say what you did between them.
+
+## 9. Support status: mark a list as tested
+
+Every game shows how far its support goes, on its library card and under its name on the game page (press **X** for
+the full details). The app only claims what the repository can back up:
+
+| Shown | Card | When |
+|---|---|---|
+| Supported and tested | Tested | the list reads the save **and** a player confirmed it unlocks correctly (evidence below) |
+| Supported, not verified yet | Unverified | the list reads the save, nobody has confirmed it yet. **The default** for every save-based list |
+| Support in progress | In progress | someone is working on it (`"status": "in_progress"`), e.g. the save can't be read yet |
+| Requested | Requested | no list yet, an issue asks for it (`romfs/support.json`) |
+| Play-time set only / No list yet | (none) | a themed play-time set, or a game nobody has asked for yet |
+
+### The `support` block
+
+A list says it in an optional `support` block (older apps ignore it, so it needs no `min_app`; the live module never
+reads it):
+
+```json
+"support": {
+  "status": "tested",
+  "tested": [
+    { "version": "1.0.2", "evidence": "issue #36: a player confirmed the 9 achievements their save showed", "date": "2026-11-27" }
+  ],
+  "limits": "The DLC levels are not read",
+  "ref": "issue #36"
+}
+```
+
+| Key | |
+|---|---|
+| `status` | `tested`, `needs_testing` or `in_progress`. Leave the block out for an unverified list |
+| `tested` | one entry per confirmation. `evidence` is **required**: a link or reference anyone can check. `version` (the game version, shown in the HOME menu under *Options*) and `date` (YYYY-MM-DD) when known. The app shows "game version not recorded" without a version |
+| `limits` | known compatibility limits: achievements that can't be read, a game version whose offsets moved, a password to provide... one short sentence |
+| `ref` | where the work is tracked (`issue #35`) |
+
+`"status": "tested"` without a confirmation that cites its evidence is shown as **not verified** (and X says why).
+A play-time set (`"reader": ""`) can't be tested: there is no save to verify.
+
+### What counts as evidence
+
+- A player (not the list's author alone) reports on a GitHub issue or pull request that the achievements their save
+  shows unlocked in the app or the live module, and none that shouldn't. Say which ones, and the game version.
+- Or a maintainer's test on a console with a real save of that game version, written in the pull request (which save,
+  which version, what unlocked). The Save Lab or a sample save from the internet alone is not enough: it shows the
+  rules match a save, not that the app reads the game's real save on a console.
+
+A confirmation is for **one game version**. When a game update moves the data, add a new entry for the new version
+(or set `in_progress` and write the problem in `limits` until the list is fixed). Never write a version nobody tested.
+
+To confirm a list yourself, open a
+[List works / tested issue](https://github.com/Imp3r1us/TrophyNX/issues/new?template=tested.yml).
+
+### Requested games (no list yet)
+
+`romfs/support.json` holds the games that don't have a list yet:
+
+```json
+{ "games": { "010062B01525C000": { "name": "Persona 4 Golden", "status": "requested", "ref": "issue #132" } } }
+```
+
+Only add a game with its issue in `ref` and a title ID taken from the issue or the game itself (never guessed).
+When the game gets a list, move its status into the list's own `support` block and remove it from this file.
+Players can add their own entries in `sdmc:/switch/TrophyNX/support.json` (same format). This file comes with app
+updates, not with the list downloads.
+
+`python3 tools/release/check_support.py` checks all of this (CI runs it).

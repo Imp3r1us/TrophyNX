@@ -69,6 +69,13 @@ at the root of the SD card. Then update from the app with ZL.
 Unlocks are permanent: if you later delete or overwrite a save, what you unlocked stays unlocked.
 When a game has several save slots, the best slot counts.
 
+**How sure is each list?** Every game shows its support status on its library card and on its game page:
+**Tested** (a player confirmed the achievements unlock correctly; the page says on which game version, when known),
+**Unverified** (the list reads the save, but nobody has confirmed it yet: most lists today), **In progress** or
+**Requested** (no list yet, an issue asks for one). The game page also shows the save reader and known limits; press
+**X** for the full details. Only confirmations on record count: see
+[Support status](docs/custom-achievements.md#9-support-status-mark-a-list-as-tested).
+
 ## Live achievements while playing (experimental)
 
 Any game: `memory` rules watch a value at a known address (money, level…) for each game version, the way cheat
@@ -532,8 +539,13 @@ Things like "beat the game without taking damage" or speedruns usually can't be 
 
 ### 3. Test and report
 
-- Games already supported but not confirmed on every version: **Mario Kart 8 Deluxe** (offsets probably wrong
-  on the current version), **Smash Ultimate**, **Super Mario Odyssey**, **Tears of the Kingdom**.
+- Most lists show **Unverified** in the app: nobody has confirmed them on a console yet. Played one and its
+  achievements unlocked correctly? Open a
+  [List works / tested issue](https://github.com/Imp3r1us/TrophyNX/issues/new?template=tested.yml) with the game
+  version and what unlocked: it turns the list into **Tested** for that version
+  ([what counts as evidence](docs/custom-achievements.md#what-counts-as-evidence)).
+- Especially wanted: **Mario Kart 8 Deluxe** (offsets probably wrong on the current version), **Smash Ultimate**,
+  **Super Mario Odyssey**, **Tears of the Kingdom**.
 - If an achievement unlocks too early, too late or never, open a
   [Bug report](https://github.com/Imp3r1us/TrophyNX/issues/new?template=bug.yml) with
   `sdmc:/switch/TrophyNX/log.txt` (press X in the app to see the values read for each game).

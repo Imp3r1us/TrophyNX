@@ -1,0 +1,48 @@
+name: List works / tested
+description: You played a game TrophyNX has a list for, and its achievements unlocked correctly (marks the list as tested)
+title: "[Tested] "
+labels: ["tested"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for testing! Your report is the evidence that lets a list show **Supported and tested** in the app
+        (see [Support status](https://github.com/Imp3r1us/TrophyNX/blob/main/docs/custom-achievements.md#9-support-status-mark-a-list-as-tested)).
+        If something unlocked wrongly, open a Bug report instead.
+  - type: input
+    id: game
+    attributes:
+      label: Game
+    validations:
+      required: true
+  - type: input
+    id: titleid
+    attributes:
+      label: Title ID (shown with X in the app)
+      placeholder: "01004CA01B77E000"
+  - type: input
+    id: version
+    attributes:
+      label: Game version
+      description: Shown in the HOME menu under Options. A confirmation counts for this version only.
+    validations:
+      required: true
+  - type: input
+    id: trophynx
+    attributes:
+      label: TrophyNX version (and live module version, if it popped up while playing)
+      placeholder: "TrophyNX 0.35.0, live module 0.31.1"
+    validations:
+      required: true
+  - type: textarea
+    id: unlocked
+    attributes:
+      label: What unlocked
+      description: Which achievements unlocked, and did they match what you did in the game? Any that unlocked too early, or never?
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Log (optional)
+      description: The game's X view in the app, or sdmc:/switch/TrophyNX/log.txt.

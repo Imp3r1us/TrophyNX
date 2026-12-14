@@ -56,6 +56,7 @@ struct GameDef {
     std::vector<std::string> saveFiles;
     std::map<std::string, SlotLayout> slots;   // binary_le "slots": save file -> slot layout
     std::vector<Achievement> achs;
+    SupportInfo support;     // "support": verification status, confirmations, known limits (shown by the app only)
 };
 
 // One definition file (romfs/games/<TITLEID>.json). Returns false if the text isn't usable JSON or
@@ -66,6 +67,17 @@ void loadGameDefs(const std::string& dir, std::map<uint64_t, GameDef>& defs, std
 void loadUniversal(const std::string& path, std::vector<Achievement>& perGame, std::vector<Achievement>& global, std::string& errors);
 // Copies the reader settings and achievements of a definition into a game.
 void applyGameDef(Game& g, const GameDef& d);
+
+// Support status of games that have no list yet (romfs/support.json, then the SD card's support.json):
+// { "games": { "<TITLEID>": { "name", "status": "requested" | "in_progress", "ref", "limits" } } }.
+// A later file replaces an earlier entry. Returns false when the file exists but is not usable JSON.
+bool parseSupportIndex(const char* text, std::map<uint64_t, SupportInfo>& out, std::string& errors);
+void loadSupportIndex(const std::string& path, std::map<uint64_t, SupportInfo>& out, std::string& errors);
+// What the app shows for g: only claims what g.support (and g.reader) back up. "tested" without any confirmation that
+// cites evidence is NeedsTesting; a status that doesn't fit the game (e.g. "tested" on a play-time set) is ignored.
+SupportLevel supportLevel(const Game& g);
+// English description for the log (X): the level, the confirmations, the limits, and why a written status was not used.
+std::vector<std::string> supportLog(const Game& g);
 
 // Folder of the save passwords ("key_file" of a definition), e.g. sdmc:/switch/TrophyNX/keys. Empty = none.
 void setSaveKeyDir(const std::string& dir);

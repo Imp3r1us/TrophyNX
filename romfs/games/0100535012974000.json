@@ -13,6 +13,10 @@
   "Saved Games/Hades/Profile4_Temp.sav"
  ],
  "_note": "Rules from the game's own AchievementData.lua conditions (Steam names). Not tracked (they happen during a run and leave nothing in the save): Champion of Elysium, Hold the Onions, Weapon of Fate, Friends Forever, Thanks But No Thanks, Well Stocked, Thorn of Thanatos, Haste of Hermes, Death Dealer, Friends in High Places, Bad Call.",
+ "support": {
+  "status": "needs_testing",
+  "limits": "11 Steam achievements that happen during a run leave nothing in the save and are not tracked"
+ },
  "achievements": [
   {
    "id": "escaped_tartarus",

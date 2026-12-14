@@ -1,0 +1,7 @@
+{
+ "_note": "Support status of games that have no achievement list yet (games with a list keep theirs in their own romfs/games/<TITLEID>.json, key \"support\"). status: \"requested\" (an issue asks for it) or \"in_progress\" (someone is working on it). Only add a game with its issue in ref and a title ID that comes from the issue or the game itself. Checked by tools/release/check_support.py; see docs/custom-achievements.md#support-status.",
+ "games": {
+  "010062B01525C000": {"name": "Persona 4 Golden", "status": "requested", "ref": "issue #132 (save shared)"},
+  "010015100B514000": {"name": "Super Mario Bros. Wonder", "status": "requested", "ref": "issues #50, #53 (saves shared)"}
+ }
+}

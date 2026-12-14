@@ -8,6 +8,10 @@
   "Goose2"
  ],
  "_note": "From issue #58 (one finished save). Goose0 is a list of entries {key, boolValue, intValue}: every to-do and bonus goal is a key (goalLockout, goalSpeedyPub...). The four area to-do list achievements are left out: which goals belong to which list is not certain from one save.",
+ "support": {
+  "status": "needs_testing",
+  "limits": "The four area to-do list achievements are left out"
+ },
  "achievements": [
   {
    "id": "t_launch",

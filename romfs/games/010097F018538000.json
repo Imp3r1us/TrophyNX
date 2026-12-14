@@ -9,6 +9,10 @@
   "GameSave_02_GD"
  ],
  "_note": "Steam achievements. Most are read from the game's own record of cleared achievements (AchieveUserData/CleaedAchieveTIDs, ids = Steam API names); on Switch it does not hold every story achievement, so some may only unlock if the game records them. Counters (AchieveKeyToCount) used where they exist.",
+ "support": {
+  "status": "needs_testing",
+  "limits": "On Switch the game's own record misses some story achievements: those unlock only if the game records them"
+ },
  "achievements": [
   {
    "id": "achievement_14130001",

@@ -8,6 +8,16 @@
   "wiiking2.sav"
  ],
  "_note": "Issue #34. Offsets from SSWeb-Editor (github.com/Libra2393/SSWeb-Editor, defs/layout-hd.json, inventory.json, dungeons.json): slots at 0x20 + n * 0x53C0 (files 1-3 + autosave), little-endian u16 flag words; each rule reads all 4 slots, any slot counts.",
+ "support": {
+  "status": "tested",
+  "ref": "issue #34",
+  "tested": [
+   {
+    "evidence": "issue #34: a player confirmed 16 achievements unlocked from their save",
+    "date": "2026-11-27"
+   }
+  ]
+ },
  "achievements": [
   {
    "id": "sword_goddess",

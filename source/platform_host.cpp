@@ -48,6 +48,9 @@ void plat::listGames(std::vector<GameInfo>& out, ProgressFn progress, void* ctx)
         {0x01006F8002326000ULL, "Animal Crossing: New Horizons"},
         {0x0100633007D48000ULL, "Hollow Knight"},
         {0x0100307018934000ULL, "SIGNALIS"},
+        {0x01004CA01B77E000ULL, "Heavenly Bodies"},          // support: tested
+        {0x0100C22018D20000ULL, "We Love Katamari REROLL+"}, // support: in progress
+        {0x010062B01525C000ULL, "Persona 4 Golden"},         // romfs/support.json: requested
     };
     int n = sizeof(fake) / sizeof(fake[0]);
     for (int i = 0; i < n; i++) {

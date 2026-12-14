@@ -9,6 +9,12 @@ body:
       label: Game
     validations:
       required: true
+  - type: input
+    id: titleid
+    attributes:
+      label: Title ID (if you know it)
+      description: 16 characters, shown with X in TrophyNX. With it, the game can show "Requested" in the app.
+      placeholder: "010062B01525C000"
   - type: textarea
     id: ideas
     attributes:

@@ -18,6 +18,7 @@
 #include "prefs.h"
 #include "i18n.h"
 #include "share_server.h"
+#include "rules.h"
 
 // ---------------------------------------------------------------- theme
 static const uint32_t C_BG = 0xFF12141A, C_PANEL = 0xFF1B1E26, C_PANEL_HI = 0xFF272B36, C_LINE = 0xFF2E3340;
@@ -413,6 +414,46 @@ static std::string gameStatus(const Game& g, uint32_t& scol) {
     return TR("status.playtime_only");
 }
 
+// Support status (supportLevel): label and colour. Short labels go on the library cards; play-time-only games get none.
+static const char* supportLabel(SupportLevel lv, bool shortForm, uint32_t& col) {
+    switch (lv) {
+        case SupportLevel::Tested: col = C_GREEN; return shortForm ? TR("support.short.tested") : TR("support.tested");
+        case SupportLevel::NeedsTesting: col = C_GOLD; return shortForm ? TR("support.short.needs_testing") : TR("support.needs_testing");
+        case SupportLevel::InProgress: col = 0xFF6FA8F5; return shortForm ? TR("support.short.in_progress") : TR("support.in_progress");
+        case SupportLevel::Requested: col = 0xFFB59CF2; return shortForm ? TR("support.short.requested") : TR("support.requested");
+        case SupportLevel::PlaytimeOnly: col = C_SUB; return shortForm ? "" : TR("support.playtime");
+        default: col = C_SUB; return shortForm ? "" : TR("support.none");
+    }
+}
+
+// The details the repository has for the game page: confirmed versions, reader, where it's tracked, known limits.
+static std::string supportDetails(const Game& g, SupportLevel lv) {
+    const std::string dot = "  \xC2\xB7  ";
+    std::string out;
+    auto add = [&](const std::string& s) { if (!s.empty()) out += (out.empty() ? "" : dot) + s; };
+    if (lv == SupportLevel::Tested) {
+        std::string vers;
+        for (const SupportTest& t : g.support.tested)
+            if (!t.evidence.empty() && !t.version.empty() && vers.find(t.version) == std::string::npos) vers += (vers.empty() ? "" : ", ") + t.version;
+        add(vers.empty() ? std::string(TR("support.version_unknown")) : i18n::fmt("support.tested_on", {{"versions", vers}}));
+    }
+    if (!g.reader.empty()) add(i18n::fmt("support.reader", {{"reader", g.reader}}));
+    if (lv != SupportLevel::Tested) add(g.support.ref);
+    if (!g.support.limits.empty()) add(i18n::fmt("support.limits", {{"limits", g.support.limits}}));
+    return out;
+}
+
+// Coloured status pill ending at `right`, vertically centred on cy. Returns its width (0 = nothing to show).
+static int drawSupportPill(UI& ui, int right, int cy, SupportLevel lv, uint32_t bg) {
+    uint32_t col;
+    std::string s = supportLabel(lv, true, col);
+    if (s.empty()) return 0;
+    int w = ui.font.measure(13, s) + 16;
+    ui.cv.fillRound(right - w, cy - 10, w, 20, 10, mixColor(bg, col, 0.2f));
+    ui.font.draw(ui.cv, right - w + 8, cy - 9, 13, s, col);
+    return w;
+}
+
 static const int GRID_X = 24, GRID_Y = 256, COLS = 3, CARD_W = 402, CARD_H = 92, GAP_X = 13, GAP_Y = 10, GRID_ROWS = 4;
 
 static void drawProfile(UI& ui) {
@@ -520,7 +561,8 @@ static void drawLibrary(UI& ui) {
         if (gi == 0) sub = TR("lib.overview_sub");
         else if (!g.stats.valid || g.stats.launches == 0) sub = TR("game.not_played");
         else sub = i18n::fmt("game.played_time", {{"time", fmtHours(g.stats.playtimeNs)}}) + (g.stats.lastPlayed ? "  \xC2\xB7  " + fmtDate(g.stats.lastPlayed) : "");
-        ui.font.draw(c, tx, y + 38, 15, sub, C_SUB, tw);
+        int pill = gi == 0 ? 0 : drawSupportPill(ui, tx + tw, y + 47, supportLevel(g), selected ? C_PANEL_HI : C_PANEL);
+        ui.font.draw(c, tx, y + 38, 15, sub, C_SUB, tw - (pill ? pill + 8 : 0));
         double frac = g.achs.empty() ? 0 : (double)g.unlocked / g.achs.size();
         std::string cnt = std::to_string(g.unlocked) + " / " + std::to_string(g.achs.size());
         int cw = ui.font.measure(15, cnt);
@@ -580,7 +622,16 @@ static void drawGamePage(UI& ui) {
     } else {
         status = gameStatus(g, scol);
     }
-    ui.font.draw(c, tx, y + 84, 16, status, scol, textW);
+    ui.font.draw(c, tx, y + 80, 16, status, scol, textW);
+    if (ui.sel != 0) {   // support status and what the repository knows about it (full text: X)
+        SupportLevel lv = supportLevel(g);
+        uint32_t col;
+        std::string label = supportLabel(lv, false, col);
+        int lw = ui.font.draw(c, tx, y + 102, 15, label, col, textW);
+        std::string det = supportDetails(g, lv);
+        if (!det.empty() && lw + 24 < textW)
+            ui.font.draw(c, tx + lw + 12, y + 102, 15, "\xC2\xB7  " + det, C_DIM, textW - lw - 12);
+    }
 
     TierCount t;
     addTiers(t, g);
@@ -815,7 +866,11 @@ static void classicDetails(UI& ui) {
     } else {
         status = gameStatus(g, scol);
     }
-    ui.font.draw(c, x, LIST_Y + 104, 16, status, scol, DET_W - 48);
+    uint32_t pillCol;
+    std::string pillText = ui.sel != 0 ? supportLabel(supportLevel(g), true, pillCol) : "";
+    int pillW = pillText.empty() ? 0 : ui.font.measure(13, pillText) + 16;
+    int sw = ui.font.draw(c, x, LIST_Y + 104, 16, status, scol, DET_W - 48 - (pillW ? pillW + 12 : 0));
+    if (pillW) drawSupportPill(ui, x + sw + 12 + pillW, LIST_Y + 114, supportLevel(g), C_PANEL);
     c.fillRect(DET_X + 16, CL_ACH_Y - 8, DET_W - 32, 1, C_LINE);
 
     c.setClip(DET_X, CL_ACH_Y - 6, DET_W, CL_ACH_H * CL_ACH_ROWS + 6);

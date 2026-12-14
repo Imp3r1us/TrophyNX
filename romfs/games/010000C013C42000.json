@@ -6,6 +6,16 @@
   "Savegames/profile.dat"
  ],
  "_note": "Visionaire engine profile (Lua-like text, read line by line). Each rule matches the game's own sys_achievement_unlocked_N flag, which mirrors Steam's tpote_achievement_N. The whole line is compared, so a moved line stays locked instead of unlocking the wrong achievement. Issue #36.",
+ "support": {
+  "status": "tested",
+  "ref": "issue #36",
+  "tested": [
+   {
+    "evidence": "issue #36: a player confirmed the 9 achievements their save showed unlock correctly",
+    "date": "2026-11-27"
+   }
+  ]
+ },
  "achievements": [
   {
    "id": "tpote_achievement_1",
