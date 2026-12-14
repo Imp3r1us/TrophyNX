@@ -1,0 +1,384 @@
+{
+ "appid": 311690,
+ "name": "Enter the Gungeon",
+ "achievements": [
+  {
+   "name": "COLLECT_FIVE_MASTERY_TOKENS",
+   "displayName": "Lead God",
+   "description": "Collect five Master Rounds in one run",
+   "hidden": 0,
+   "percent": 10.5
+  },
+  {
+   "name": "SPEND_META_CURRENCY",
+   "displayName": "Patron",
+   "description": "Spend big at the Acquisitions Department",
+   "hidden": 0,
+   "percent": 26.4
+  },
+  {
+   "name": "COMPLETE_GAME_WITH_ENCHANTED_GUN",
+   "displayName": "Gun Game",
+   "description": "",
+   "hidden": 1,
+   "percent": 5.9
+  },
+  {
+   "name": "BEAT_FLOOR_SIX",
+   "displayName": "Gungeon Master",
+   "description": "",
+   "hidden": 1,
+   "percent": 10
+  },
+  {
+   "name": "BUILD_BULLET",
+   "displayName": "Gunsmith",
+   "description": "Construct the Bullet that can kill the Past",
+   "hidden": 0,
+   "percent": 16
+  },
+  {
+   "name": "BEAT_PAST_ALL",
+   "displayName": "Historian",
+   "description": "Complete all 4 main character Pasts",
+   "hidden": 0,
+   "percent": 12.4
+  },
+  {
+   "name": "BEAT_PAST_ROGUE",
+   "displayName": "Wingman",
+   "description": "",
+   "hidden": 1,
+   "percent": 13.4
+  },
+  {
+   "name": "BEAT_PAST_CONVICT",
+   "displayName": "Double Jeopardy",
+   "description": "",
+   "hidden": 1,
+   "percent": 13.3
+  },
+  {
+   "name": "BEAT_PAST_MARINE",
+   "displayName": "Squad Captain",
+   "description": "",
+   "hidden": 1,
+   "percent": 14
+  },
+  {
+   "name": "BEAT_PAST_GUIDE",
+   "displayName": "Deadliest Game",
+   "description": "",
+   "hidden": 1,
+   "percent": 14
+  },
+  {
+   "name": "BEAT_FLOOR_FIVE",
+   "displayName": "Slayer",
+   "description": "Defeat the Boss of the Fifth Chamber",
+   "hidden": 0,
+   "percent": 20.9
+  },
+  {
+   "name": "BEAT_FLOOR_ONE_MULTI",
+   "displayName": "Castle Crasher",
+   "description": "Clear the First Chamber 50 Times",
+   "hidden": 0,
+   "percent": 18.5
+  },
+  {
+   "name": "BEAT_FLOOR_TWO_MULTI",
+   "displayName": "Dungeon Diver",
+   "description": "Clear the Second Chamber 40 Times",
+   "hidden": 0,
+   "percent": 13.3
+  },
+  {
+   "name": "BEAT_FLOOR_THREE_MULTI",
+   "displayName": "Mine Master",
+   "description": "Clear the Third Chamber 30 Times",
+   "hidden": 0,
+   "percent": 11.5
+  },
+  {
+   "name": "BEAT_FLOOR_FOUR_MULTI",
+   "displayName": "Hollowed Out",
+   "description": "Clear the Fourth Chamber 20 Times",
+   "hidden": 0,
+   "percent": 10.3
+  },
+  {
+   "name": "BEAT_FLOOR_FIVE_MULTI",
+   "displayName": "Forger",
+   "description": "Clear the Fifth Chamber 10 Times",
+   "hidden": 0,
+   "percent": 10.6
+  },
+  {
+   "name": "HAVE_MANY_COINS",
+   "displayName": "Biggest Wallet",
+   "description": "Carry a large amount of money at once",
+   "hidden": 0,
+   "percent": 18.9
+  },
+  {
+   "name": "MAP_MAIN_FLOORS",
+   "displayName": "Cartographer's Assistant",
+   "description": "Map the first Five Chambers for the lost adventurer",
+   "hidden": 0,
+   "percent": 11.1
+  },
+  {
+   "name": "REACH_SEWERS",
+   "displayName": "Grate Hall",
+   "description": "",
+   "hidden": 1,
+   "percent": 31.1
+  },
+  {
+   "name": "REACH_CATHEDRAL",
+   "displayName": "Reverence for the Dead",
+   "description": "",
+   "hidden": 1,
+   "percent": 15.7
+  },
+  {
+   "name": "COMPLETE_GOLEM_ARM",
+   "displayName": "Re-Armed",
+   "description": "Deliver the Golem's replacement arm",
+   "hidden": 0,
+   "percent": 12.5
+  },
+  {
+   "name": "COMPLETE_FRIFLE_MULTI",
+   "displayName": "Weird Tale",
+   "description": "Complete Frifle's Challenges",
+   "hidden": 0,
+   "percent": 4
+  },
+  {
+   "name": "ACE_WINCHESTER_MULTI",
+   "displayName": "Trickshot",
+   "description": "Ace Winchester's game 3 times",
+   "hidden": 0,
+   "percent": 6.9
+  },
+  {
+   "name": "COMPLETE_GUNSLING_MULTI",
+   "displayName": "Hedge Slinger",
+   "description": "Win a wager against the Gunsling King 5 times",
+   "hidden": 0,
+   "percent": 13.6
+  },
+  {
+   "name": "UNLOCK_BULLET",
+   "displayName": "Case Closed",
+   "description": "",
+   "hidden": 1,
+   "percent": 10.3
+  },
+  {
+   "name": "UNLOCK_ROBOT",
+   "displayName": "Beep",
+   "description": "",
+   "hidden": 1,
+   "percent": 11.1
+  },
+  {
+   "name": "UNLOCK_FLOOR_TWO_SHORTCUT",
+   "displayName": "Going Down",
+   "description": "Open the shortcut to the Second Chamber",
+   "hidden": 0,
+   "percent": 20.9
+  },
+  {
+   "name": "UNLOCK_FLOOR_THREE_SHORTCUT",
+   "displayName": "Going Downer",
+   "description": "Open the shortcut to the Third Chamber",
+   "hidden": 0,
+   "percent": 12.3
+  },
+  {
+   "name": "UNLOCK_FLOOR_FOUR_SHORTCUT",
+   "displayName": "Going Downest",
+   "description": "Open the shortcut to the Fourth Chamber",
+   "hidden": 0,
+   "percent": 9.4
+  },
+  {
+   "name": "UNLOCK_FLOOR_FIVE_SHORTCUT",
+   "displayName": "Last Stop",
+   "description": "Open the shortcut to the Fifth Chamber",
+   "hidden": 0,
+   "percent": 8.1
+  },
+  {
+   "name": "BEAT_MANFREDS_RIVAL",
+   "displayName": "Sworn Gun",
+   "description": "Avenge Manuel",
+   "hidden": 0,
+   "percent": 16.3
+  },
+  {
+   "name": "BEAT_TUTORIAL",
+   "displayName": "Gungeon Acolyte",
+   "description": "Complete the Tutorial",
+   "hidden": 0,
+   "percent": 84.3
+  },
+  {
+   "name": "POPULATE_BREACH",
+   "displayName": "Great Hall",
+   "description": "Populate the Breach",
+   "hidden": 0,
+   "percent": 8.1
+  },
+  {
+   "name": "PREFIRE_ON_MIMIC",
+   "displayName": "Not Just A Box",
+   "description": "",
+   "hidden": 1,
+   "percent": 27.3
+  },
+  {
+   "name": "KILL_FROZEN_ENEMY_WITH_ROLL",
+   "displayName": "Demolition Man",
+   "description": "Kill a frozen enemy by rolling into it",
+   "hidden": 0,
+   "percent": 11.7
+  },
+  {
+   "name": "PUSH_TABLE_INTO_PIT",
+   "displayName": "I Knew Someone Would Do It",
+   "description": "",
+   "hidden": 1,
+   "percent": 24.7
+  },
+  {
+   "name": "STEAL_MULTI",
+   "displayName": "Woodsie Lord",
+   "description": "Steal 10 things",
+   "hidden": 0,
+   "percent": 5
+  },
+  {
+   "name": "KILL_BOSS_WITH_GLITTER",
+   "displayName": "Day Ruiner",
+   "description": "Kill a boss after covering it with glitter",
+   "hidden": 0,
+   "percent": 20.9
+  },
+  {
+   "name": "FALL_IN_END_TIMES",
+   "displayName": "Lion Leap",
+   "description": "",
+   "hidden": 1,
+   "percent": 16.7
+  },
+  {
+   "name": "KILL_WITH_CHANDELIER_MULTI",
+   "displayName": "Money Pit",
+   "description": "Kill 100 enemies by dropping chandeliers",
+   "hidden": 0,
+   "percent": 5.4
+  },
+  {
+   "name": "KILL_IN_MINE_CART_MULTI",
+   "displayName": "Rider",
+   "description": "Kill 100 enemies while riding in a mine cart",
+   "hidden": 0,
+   "percent": 3.4
+  },
+  {
+   "name": "KILL_WITH_PITS_MULTI",
+   "displayName": "Pit Lord",
+   "description": "Kill 100 enemies by knocking them into pits",
+   "hidden": 0,
+   "percent": 18.4
+  },
+  {
+   "name": "DIE_IN_PAST",
+   "displayName": "Time Paradox",
+   "description": "",
+   "hidden": 1,
+   "percent": 10.7
+  },
+  {
+   "name": "BEAT_A_JAMMED_BOSS",
+   "displayName": "Exorcist",
+   "description": "",
+   "hidden": 1,
+   "percent": 12.2
+  },
+  {
+   "name": "REACH_BLACK_MARKET",
+   "displayName": "The Password",
+   "description": "",
+   "hidden": 1,
+   "percent": 11.2
+  },
+  {
+   "name": "HAVE_MAX_CURSE",
+   "displayName": "Jammed",
+   "description": "",
+   "hidden": 1,
+   "percent": 11
+  },
+  {
+   "name": "FLIP_TABLES_MULTI",
+   "displayName": "Rage Mode",
+   "description": "Always be flipping. Guns are for flippers",
+   "hidden": 0,
+   "percent": 14
+  },
+  {
+   "name": "COMPLETE_GAME_WITH_BEAST_MODE",
+   "displayName": "Beast Master",
+   "description": "Complete the game with Beast Mode on",
+   "hidden": 0,
+   "percent": 8.2
+  },
+  {
+   "name": "BEAT_PAST_ROBOT",
+   "displayName": "Terminated",
+   "description": "",
+   "hidden": 1,
+   "percent": 8.6
+  },
+  {
+   "name": "BEAT_PAST_BULLET",
+   "displayName": "Hero of Gun",
+   "description": "",
+   "hidden": 1,
+   "percent": 8.4
+  },
+  {
+   "name": "COMPLETE_GAME_WITH_CHALLENGE_MODE",
+   "displayName": "Challenger",
+   "description": "",
+   "hidden": 1,
+   "percent": 4.5
+  },
+  {
+   "name": "BEAT_ADVANCED_DRAGUN",
+   "displayName": "Advanced Slayer",
+   "description": "Defeat an Advanced Boss",
+   "hidden": 0,
+   "percent": 5.8
+  },
+  {
+   "name": "BEAT_METAL_GEAR_RAT",
+   "displayName": "Resourceful",
+   "description": "Take Revenge",
+   "hidden": 0,
+   "percent": 8
+  },
+  {
+   "name": "COMPLETE_GAME_WITH_TURBO_MODE",
+   "displayName": "Sledge-Dog",
+   "description": "Complete Tonic's Challenge",
+   "hidden": 0,
+   "percent": 7
+  }
+ ]
+}

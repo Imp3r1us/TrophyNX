@@ -1,0 +1,307 @@
+{
+ "appid": 1003590,
+ "name": "Tetris® Effect: Connected",
+ "achievements": [
+  {
+   "name": "TR00",
+   "displayName": "Certified Platinum",
+   "description": "Earn all achievements.",
+   "hidden": 0,
+   "percent": 0.5
+  },
+  {
+   "name": "TR01",
+   "displayName": "Certified Apprentice",
+   "description": "Achieve Player Level 10.",
+   "hidden": 0,
+   "percent": 43.3
+  },
+  {
+   "name": "TR02",
+   "displayName": "Certified Expert",
+   "description": "Achieve Player Level 30.",
+   "hidden": 0,
+   "percent": 9.9
+  },
+  {
+   "name": "TR03",
+   "displayName": "Certified Master",
+   "description": "Achieve Player Level 50.",
+   "hidden": 0,
+   "percent": 3.9
+  },
+  {
+   "name": "TR04",
+   "displayName": "Certified Grand Master",
+   "description": "Achieve Player Level 100.",
+   "hidden": 0,
+   "percent": 0.8
+  },
+  {
+   "name": "TR05",
+   "displayName": "Get In Line",
+   "description": "Clear 100 Lines.",
+   "hidden": 0,
+   "percent": 83.9
+  },
+  {
+   "name": "TR06",
+   "displayName": "Next In Line",
+   "description": "Clear 1000 Lines.",
+   "hidden": 0,
+   "percent": 53
+  },
+  {
+   "name": "TR07",
+   "displayName": "End of the Line",
+   "description": "Clear 10,000 Lines.",
+   "hidden": 0,
+   "percent": 8.9
+  },
+  {
+   "name": "TR08",
+   "displayName": "Spin Artist",
+   "description": "Rotate Tetriminos 100,000 times.",
+   "hidden": 0,
+   "percent": 3.1
+  },
+  {
+   "name": "TR09",
+   "displayName": "Just Getting Started",
+   "description": "Earn 10 Tetris Line Clears.",
+   "hidden": 0,
+   "percent": 68.7
+  },
+  {
+   "name": "TR10",
+   "displayName": "Got the Hang of It Now",
+   "description": "Earn 100 Tetris Line Clears.",
+   "hidden": 0,
+   "percent": 30.8
+  },
+  {
+   "name": "TR11",
+   "displayName": "BOOM! TETRIS!",
+   "description": "Earn 500 Tetris Line Clears.",
+   "hidden": 0,
+   "percent": 9.9
+  },
+  {
+   "name": "TR12",
+   "displayName": "Back-to-Back Hack",
+   "description": "Earn 50 Back-to-Backs.",
+   "hidden": 0,
+   "percent": 24.4
+  },
+  {
+   "name": "TR13",
+   "displayName": "Back-to-Back Mack",
+   "description": "Earn 500 Back-to-Backs.",
+   "hidden": 0,
+   "percent": 5.8
+  },
+  {
+   "name": "TR14",
+   "displayName": "Back-to-Back Attack",
+   "description": "Earn 10 Back-to-Backs in a row.",
+   "hidden": 0,
+   "percent": 12.1
+  },
+  {
+   "name": "TR15",
+   "displayName": "T-Spin Break-In",
+   "description": "Earn 10 T-Spins.",
+   "hidden": 0,
+   "percent": 30.8
+  },
+  {
+   "name": "TR16",
+   "displayName": "T-Spin King-Pin",
+   "description": "Earn 100 T-Spins.",
+   "hidden": 0,
+   "percent": 7.2
+  },
+  {
+   "name": "TR17",
+   "displayName": "Combo Rousseau",
+   "description": "Earn a 10 Combo.",
+   "hidden": 0,
+   "percent": 5.6
+  },
+  {
+   "name": "TR18",
+   "displayName": "Combo Van Gogh",
+   "description": "Earn a 15 Combo.",
+   "hidden": 0,
+   "percent": 1.8
+  },
+  {
+   "name": "TR19",
+   "displayName": "All Clear?",
+   "description": "Earn 10 All Clears.",
+   "hidden": 0,
+   "percent": 14.2
+  },
+  {
+   "name": "TR20",
+   "displayName": "All Clear!",
+   "description": "Earn 100 All Clears.",
+   "hidden": 0,
+   "percent": 4.7
+  },
+  {
+   "name": "TR21",
+   "displayName": "With a Single Step",
+   "description": "Complete Area 1 of Journey Mode.",
+   "hidden": 0,
+   "percent": 80.1
+  },
+  {
+   "name": "TR22",
+   "displayName": "Don't Stop Believin'",
+   "description": "Complete Area 4 of Journey Mode.",
+   "hidden": 0,
+   "percent": 53
+  },
+  {
+   "name": "TR23",
+   "displayName": "Long, Strange Trip",
+   "description": "Complete all Areas of Journey Mode.",
+   "hidden": 0,
+   "percent": 32.1
+  },
+  {
+   "name": "TR24",
+   "displayName": "Enter the Zone",
+   "description": "Activate the Zone mechanic.",
+   "hidden": 0,
+   "percent": 58.1
+  },
+  {
+   "name": "TR25",
+   "displayName": "10-Minute Parking Zone",
+   "description": "Enter the Zone for more than 10 minutes total.",
+   "hidden": 0,
+   "percent": 17.2
+  },
+  {
+   "name": "TR26",
+   "displayName": "Dodecatrist",
+   "description": "Clear 12 Lines or more in a single Zone visit.",
+   "hidden": 0,
+   "percent": 22.9
+  },
+  {
+   "name": "TR27",
+   "displayName": "Perfectrist",
+   "description": "Clear 18 Lines or more in a single Zone visit.",
+   "hidden": 0,
+   "percent": 7.7
+  },
+  {
+   "name": "TR28",
+   "displayName": "Comfort Zone",
+   "description": "Clear 1000 Lines total across all Zone visits.",
+   "hidden": 0,
+   "percent": 5.1
+  },
+  {
+   "name": "TR29",
+   "displayName": "Tetris and Chill",
+   "description": "Clear Ambient: Sea, Wind, and World modes.",
+   "hidden": 0,
+   "percent": 9.8
+  },
+  {
+   "name": "TR30",
+   "displayName": "The Classics",
+   "description": "Play Marathon, Ultra and Sprint modes.",
+   "hidden": 0,
+   "percent": 14.2
+  },
+  {
+   "name": "TR31",
+   "displayName": "Make a Wish",
+   "description": "Witness a meteor shower in Countdown mode.",
+   "hidden": 0,
+   "percent": 16.3
+  },
+  {
+   "name": "TR32",
+   "displayName": "tceffE ediS sirteT",
+   "description": ".noisnemid desrever gniyonna na ni yalP",
+   "hidden": 0,
+   "percent": 15.3
+  },
+  {
+   "name": "TR33",
+   "displayName": "Gold Mine",
+   "description": "Discover a land of golden Tetriminos.",
+   "hidden": 0,
+   "percent": 6
+  },
+  {
+   "name": "TR34",
+   "displayName": "Weekend Warrior",
+   "description": "Participate in a Weekly Ritual.",
+   "hidden": 0,
+   "percent": 20.1
+  },
+  {
+   "name": "TR35",
+   "displayName": "PeniciIlin'",
+   "description": "Clear 1,000 Infected Blocks in Purify mode.",
+   "hidden": 0,
+   "percent": 6.1
+  },
+  {
+   "name": "TR36",
+   "displayName": "Expert Witness",
+   "description": "Complete all Areas of Expert Journey Mode.",
+   "hidden": 0,
+   "percent": 8.3
+  },
+  {
+   "name": "TR37",
+   "displayName": "\"A\" Student",
+   "description": "Earn A Rank or higher in all Areas of Journey Mode.",
+   "hidden": 0,
+   "percent": 6.2
+  },
+  {
+   "name": "TR38",
+   "displayName": "Straight \"A\"s",
+   "description": "Earn A Rank or higher in all Effect Modes.",
+   "hidden": 0,
+   "percent": 1.4
+  },
+  {
+   "name": "TR39",
+   "displayName": "Savvy & Strong",
+   "description": "Earn your first SS Rank.",
+   "hidden": 0,
+   "percent": 11.1
+  },
+  {
+   "name": "TR40",
+   "displayName": "Super Special",
+   "description": "Earn SS Rank 10 times.",
+   "hidden": 0,
+   "percent": 4
+  },
+  {
+   "name": "TR41",
+   "displayName": "Seriously? Seriously.",
+   "description": "Earn S Rank everywhere possible.",
+   "hidden": 0,
+   "percent": 0.9
+  },
+  {
+   "name": "TR42",
+   "displayName": "Avatar Rockstar",
+   "description": "Earn 100 avatars.",
+   "hidden": 0,
+   "percent": 0.9
+  }
+ ]
+}

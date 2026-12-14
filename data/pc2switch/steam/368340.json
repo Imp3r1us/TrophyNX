@@ -1,0 +1,608 @@
+{
+ "appid": 368340,
+ "name": "CrossCode",
+ "achievements": [
+  {
+   "name": "storyProgress-01_1",
+   "displayName": "Chapter 1 Complete",
+   "description": "Completed Chapter 1.",
+   "hidden": 0,
+   "percent": 71.3
+  },
+  {
+   "name": "storyProgress-02_1",
+   "displayName": "Chapter 2 Complete",
+   "description": "Completed Chapter 2.",
+   "hidden": 0,
+   "percent": 66.9
+  },
+  {
+   "name": "storyProgress-03_1",
+   "displayName": "Chapter 3 Complete",
+   "description": "Completed Chapter 3.",
+   "hidden": 0,
+   "percent": 53
+  },
+  {
+   "name": "storyProgress-04_1",
+   "displayName": "Chapter 4 Complete",
+   "description": "Completed Chapter 4.",
+   "hidden": 0,
+   "percent": 37.5
+  },
+  {
+   "name": "storyProgress-05_1",
+   "displayName": "Chapter 5 Complete",
+   "description": "Completed Chapter 5.",
+   "hidden": 0,
+   "percent": 28.5
+  },
+  {
+   "name": "storyProgress-06_1",
+   "displayName": "Chapter 6 Complete",
+   "description": "Completed Chapter 6.",
+   "hidden": 0,
+   "percent": 25
+  },
+  {
+   "name": "storyProgress-07_1",
+   "displayName": "Chapter 7 Complete",
+   "description": "",
+   "hidden": 1,
+   "percent": 24
+  },
+  {
+   "name": "storyProgress-08_1",
+   "displayName": "Chapter 8 Complete",
+   "description": "",
+   "hidden": 1,
+   "percent": 18.6
+  },
+  {
+   "name": "storyProgress-09_1",
+   "displayName": "Chapter 9 Complete",
+   "description": "",
+   "hidden": 1,
+   "percent": 16.6
+  },
+  {
+   "name": "storyProgress-10_1",
+   "displayName": "Chapter 10 Complete",
+   "description": "",
+   "hidden": 1,
+   "percent": 14.9
+  },
+  {
+   "name": "total-money_1",
+   "displayName": "Let's swim in my Vault!",
+   "description": "Amass a total of 1,000,000 Credits throughout your journey.",
+   "hidden": 0,
+   "percent": 17
+  },
+  {
+   "name": "playtime_1",
+   "displayName": "Time well spent",
+   "description": "Play the game for a total of 10 hours. Don't worry there's no speedrun version.",
+   "hidden": 0,
+   "percent": 36.9
+  },
+  {
+   "name": "stepsTaken_1",
+   "displayName": "I can run for Miles!",
+   "description": "Make a total of 50,000 Steps.",
+   "hidden": 0,
+   "percent": 38.2
+  },
+  {
+   "name": "jumpsDone_1",
+   "displayName": "I'm also good at Plumbing",
+   "description": "Jump a total of 1,000 times.",
+   "hidden": 0,
+   "percent": 47.6
+  },
+  {
+   "name": "itemsUsed_1",
+   "displayName": "Need more Buffs!",
+   "description": "Use a total of 200 Consumables. I'm stuffed!",
+   "hidden": 0,
+   "percent": 8.6
+  },
+  {
+   "name": "itemsUsedTotal_1",
+   "displayName": "Culinary Connoisseur",
+   "description": "Find and use 100% of all Consumables. Write a book about it!",
+   "hidden": 0,
+   "percent": 2.3
+  },
+  {
+   "name": "chest-key-01_1",
+   "displayName": "The Key Question",
+   "description": "Find the Thief's Key. Unlock all the bronze chests!",
+   "hidden": 0,
+   "percent": 40.1
+  },
+  {
+   "name": "chest-key-02_1",
+   "displayName": "That's really Low Key",
+   "description": "Find the White Key. Unlock all the silver chests!",
+   "hidden": 0,
+   "percent": 29.3
+  },
+  {
+   "name": "chest-key-03_1",
+   "displayName": "The Final Key",
+   "description": "Find the Radiant Key. Unlock all the chests!",
+   "hidden": 0,
+   "percent": 21.4
+  },
+  {
+   "name": "old-drill_1",
+   "displayName": "Pierce through the Heaven",
+   "description": "Obtain the Infinity Spiral Drill. Pass it on to the next generation when the time arrives.",
+   "hidden": 0,
+   "percent": 9.6
+  },
+  {
+   "name": "normal-trees_1",
+   "displayName": "There is no Cow Level",
+   "description": "Visit all perfectly normal landmarks in all areas.",
+   "hidden": 0,
+   "percent": 16.1
+  },
+  {
+   "name": "monk-trials_1",
+   "displayName": "Peace of Mind",
+   "description": "Finish all Trial Caves in Bergen with all handicaps in under 1:45.",
+   "hidden": 0,
+   "percent": 2.9
+  },
+  {
+   "name": "spider-cave_1",
+   "displayName": "I hate Spiders!",
+   "description": "Survive 5 Minutes in the Ring of Spiders - Endless Mode alone.",
+   "hidden": 0,
+   "percent": 3.3
+  },
+  {
+   "name": "flawless-emilie",
+   "displayName": "At the Speed of Sound",
+   "description": "Win every dungeon race against Emilie.",
+   "hidden": 0,
+   "percent": 4.5
+  },
+  {
+   "name": "flawless-apollo",
+   "displayName": "True Spheromancer",
+   "description": "Win every PvP Battle against Apollo without losing a single round.",
+   "hidden": 0,
+   "percent": 4.6
+  },
+  {
+   "name": "enemies-found_1",
+   "displayName": "The Fauna of the World",
+   "description": "Find 100% of all enemies in CrossWorlds.",
+   "hidden": 0,
+   "percent": 7.8
+  },
+  {
+   "name": "trueAvatar_1",
+   "displayName": "The Avatar",
+   "description": "Execute a Level 3 Combat Art with each Element.",
+   "hidden": 0,
+   "percent": 12.8
+  },
+  {
+   "name": "perfectDodges_1",
+   "displayName": "I know all the I-Frames",
+   "description": "Perfect Dodge a total of 100 times. So close.",
+   "hidden": 0,
+   "percent": 24.9
+  },
+  {
+   "name": "perfectGuards_1",
+   "displayName": "You Can't Touch This",
+   "description": "Perfect Guard a total of 200 times.",
+   "hidden": 0,
+   "percent": 6.4
+  },
+  {
+   "name": "guardCounters_1",
+   "displayName": "Not today!",
+   "description": "Successfully execute a Guard Counter 200 times.",
+   "hidden": 0,
+   "percent": 2.2
+  },
+  {
+   "name": "low-health-wins_1",
+   "displayName": "True Survivor",
+   "description": "Survive 50 fights with 33% or less of your max health.",
+   "hidden": 0,
+   "percent": 16.2
+  },
+  {
+   "name": "enviro-kills_1",
+   "displayName": "Nature is Scary",
+   "description": "Defeat 100 enemies by using the environment as the final blow.",
+   "hidden": 0,
+   "percent": 2
+  },
+  {
+   "name": "enemy-reports-found_1",
+   "displayName": "Reporting for Duty",
+   "description": "Unlock 76% of all Enemy Reports. We're all Reporters now.",
+   "hidden": 0,
+   "percent": 16.3
+  },
+  {
+   "name": "onePunch_1",
+   "displayName": "ONE PUNCH!",
+   "description": "Deal 50,000 Damage with a single hit. A punch that echoed throughout history.",
+   "hidden": 0,
+   "percent": 4.7
+  },
+  {
+   "name": "one-shots_1",
+   "displayName": "One Shot, One Kill",
+   "description": "Defeat 500 enemies, each with a single attack.",
+   "hidden": 0,
+   "percent": 4
+  },
+  {
+   "name": "kill-boss-crab_1",
+   "displayName": "Real History",
+   "description": "",
+   "hidden": 1,
+   "percent": 71.6
+  },
+  {
+   "name": "kill-boss-turret_1",
+   "displayName": "Master of Turrets",
+   "description": "",
+   "hidden": 1,
+   "percent": 68
+  },
+  {
+   "name": "kill-boss-driller_1",
+   "displayName": "The bigger they are...",
+   "description": "",
+   "hidden": 1,
+   "percent": 39.1
+  },
+  {
+   "name": "kill-boss-sandworm_1",
+   "displayName": "They have 5 Hearts",
+   "description": "",
+   "hidden": 1,
+   "percent": 31.9
+  },
+  {
+   "name": "kill-boss-moth_1",
+   "displayName": "Kill it with Fire!",
+   "description": "",
+   "hidden": 1,
+   "percent": 28.5
+  },
+  {
+   "name": "kill-boss-frobbit_1",
+   "displayName": "The Trickster",
+   "description": "",
+   "hidden": 1,
+   "percent": 26
+  },
+  {
+   "name": "kill-boss-slug_1",
+   "displayName": "Ultimate Power",
+   "description": "",
+   "hidden": 1,
+   "percent": 24
+  },
+  {
+   "name": "kill-boss-phantom_1",
+   "displayName": "A Shadow from the Past",
+   "description": "",
+   "hidden": 1,
+   "percent": 20.9
+  },
+  {
+   "name": "kill-boss-blob_1",
+   "displayName": "The Canonical Enemy",
+   "description": "",
+   "hidden": 1,
+   "percent": 21.1
+  },
+  {
+   "name": "kill-boss-ape-sloth_1",
+   "displayName": "The None-Winged Devil",
+   "description": "",
+   "hidden": 1,
+   "percent": 20.1
+  },
+  {
+   "name": "kill-boss-ape_1",
+   "displayName": "A Test of Power",
+   "description": "",
+   "hidden": 1,
+   "percent": 19.4
+  },
+  {
+   "name": "kill-boss-ape-whale_1",
+   "displayName": "Battle on the Crown",
+   "description": "",
+   "hidden": 1,
+   "percent": 18.7
+  },
+  {
+   "name": "kill-boss-samurai_1",
+   "displayName": "The Dawn's Blade",
+   "description": "",
+   "hidden": 1,
+   "percent": 17.2
+  },
+  {
+   "name": "kill-boss-shizuka_1",
+   "displayName": "Restless Frustration",
+   "description": "",
+   "hidden": 1,
+   "percent": 16
+  },
+  {
+   "name": "kill-boss-designer_1",
+   "displayName": "The Experience",
+   "description": "",
+   "hidden": 1,
+   "percent": 15
+  },
+  {
+   "name": "kill-boss-elephant_1",
+   "displayName": "The Ultimate Experience",
+   "description": "",
+   "hidden": 1,
+   "percent": 14.9
+  },
+  {
+   "name": "kill-apollo-01_1",
+   "displayName": "Showdown at Bergen",
+   "description": "",
+   "hidden": 1,
+   "percent": 37.9
+  },
+  {
+   "name": "kill-apollo-02_1",
+   "displayName": "Showdown at Faj'ro",
+   "description": "",
+   "hidden": 1,
+   "percent": 27
+  },
+  {
+   "name": "kill-apollo-03_1",
+   "displayName": "Showdown at Gaia's Garden",
+   "description": "",
+   "hidden": 1,
+   "percent": 18.4
+  },
+  {
+   "name": "getElementHeat_1",
+   "displayName": "Playing with Fire",
+   "description": "Acquire the Heat Element. It's getting hot in here.",
+   "hidden": 0,
+   "percent": 40.7
+  },
+  {
+   "name": "getElementCold_1",
+   "displayName": "Feeling Ice-solated",
+   "description": "Acquire the Cold Element. Can anyone else not feel their fingers?",
+   "hidden": 0,
+   "percent": 30.5
+  },
+  {
+   "name": "getElementShock_1",
+   "displayName": "Lightning Returns",
+   "description": "Acquire the Shock Element. This is Shocking!",
+   "hidden": 0,
+   "percent": 22.3
+  },
+  {
+   "name": "getElementWave_1",
+   "displayName": "What is that anyway?",
+   "description": "Acquire the Wave Element. Groovy.",
+   "hidden": 0,
+   "percent": 21.9
+  },
+  {
+   "name": "combatArts_1",
+   "displayName": "Ultimate Combat Artisan",
+   "description": "Execute a total of 1,000 Combat Arts.",
+   "hidden": 0,
+   "percent": 21.3
+  },
+  {
+   "name": "totalDefeat_1",
+   "displayName": "Daughter of Artemis",
+   "description": "Defeat a total of 8,000 Enemies. At this point you know the drill.",
+   "hidden": 0,
+   "percent": 2.7
+  },
+  {
+   "name": "totalDamage_1",
+   "displayName": "Making Rocky Proud",
+   "description": "Deal a total of 1,000,000 Damage. It's time to stop now.",
+   "hidden": 0,
+   "percent": 26.9
+  },
+  {
+   "name": "longestStreak_1",
+   "displayName": "Combo Breaker!",
+   "description": "Stay in a combo streak for 20 minutes. Come on, this is enough.",
+   "hidden": 0,
+   "percent": 21.1
+  },
+  {
+   "name": "streakKill_1",
+   "displayName": "Smokin' Sick Style!!!",
+   "description": "Defeat a total of 200 enemies doing a combat streak.  Calm down!",
+   "hidden": 0,
+   "percent": 7.3
+  },
+  {
+   "name": "heal_1",
+   "displayName": "I need Healing!",
+   "description": "Heal a total of 400,000 HP. 0heals!",
+   "hidden": 0,
+   "percent": 16.2
+  },
+  {
+   "name": "throw_1",
+   "displayName": "It's called a VRPit",
+   "description": "Throw and hit a total of 50,000 Balls. Your arms must be tired.",
+   "hidden": 0,
+   "percent": 8.9
+  },
+  {
+   "name": "meleeHits_1",
+   "displayName": "The Iron Fist",
+   "description": "Successfully land 50,000 close combat attacks. Mashing to victory!",
+   "hidden": 0,
+   "percent": 4.1
+  },
+  {
+   "name": "dash_1",
+   "displayName": "Dashing!",
+   "description": "Dash a total of 20,000 times. My head feels dizzy...",
+   "hidden": 0,
+   "percent": 11.5
+  },
+  {
+   "name": "guard_1",
+   "displayName": "You Shall not Pass!",
+   "description": "Successfully guard a total of 4,000 times. Don't touch me!",
+   "hidden": 0,
+   "percent": 2.1
+  },
+  {
+   "name": "crits_1",
+   "displayName": "Critical Acclaim",
+   "description": "Land a total of 20,000 critical hits. Hit 'em where it hurts.",
+   "hidden": 0,
+   "percent": 3.6
+  },
+  {
+   "name": "tradersFound_1",
+   "displayName": "My Star Sign is Libra",
+   "description": "Find 100% of all Traders in CrossWorlds.",
+   "hidden": 0,
+   "percent": 3.2
+  },
+  {
+   "name": "botanicsFound_1",
+   "displayName": "The Green Thumb",
+   "description": "Find and analyze 100% of all Environmental Objects.",
+   "hidden": 0,
+   "percent": 9.3
+  },
+  {
+   "name": "loreFound_1",
+   "displayName": "I know Everything",
+   "description": "Find 100% of all Lore Entries in CrossWorlds. All mysteries solved?",
+   "hidden": 0,
+   "percent": 3.8
+  },
+  {
+   "name": "totalLandmarks_1",
+   "displayName": "Lea the Explorer",
+   "description": "Find 100% of all Landmarks in CrossWorlds. Did you help?",
+   "hidden": 0,
+   "percent": 14.6
+  },
+  {
+   "name": "chestsTotal_1",
+   "displayName": "Chest Nut",
+   "description": "Find 100% of all Chests in CrossWorlds.",
+   "hidden": 0,
+   "percent": 6.5
+  },
+  {
+   "name": "chests-area-autumn_1",
+   "displayName": "Autumn's Scavenger",
+   "description": "Find and open all Chests in Autumn's Rise, Rookie Harbor and Autumn's Fall.",
+   "hidden": 0,
+   "percent": 8.3
+  },
+  {
+   "name": "chests-area-bergen_1",
+   "displayName": "Bergen Scavenger",
+   "description": "Find and open all Chests in Bergen Trail and Bergen Village.",
+   "hidden": 0,
+   "percent": 9
+  },
+  {
+   "name": "chests-area-maroon_1",
+   "displayName": "Maroon Scavenger",
+   "description": "Find and open all Chests in Maroon Valley and Ba'kii Kum.",
+   "hidden": 0,
+   "percent": 9.2
+  },
+  {
+   "name": "chests-area-jungle_1",
+   "displayName": "Gaia's Scavenger",
+   "description": "Find and open all Chests in Gaia's Garden and Basin Keep.",
+   "hidden": 0,
+   "percent": 7.9
+  },
+  {
+   "name": "chests-area-forest_1",
+   "displayName": "Sapphire Scavenger",
+   "description": "Find and open all Chests in Sapphire-Ridge.",
+   "hidden": 0,
+   "percent": 8.2
+  },
+  {
+   "name": "chests-area-rhombus_1",
+   "displayName": "Rhombus Scavenger",
+   "description": "Find and open all Chests in Rhombus Square and Rhombus Dungeon.",
+   "hidden": 0,
+   "percent": 9.6
+  },
+  {
+   "name": "chests-area-cold-dng_1",
+   "displayName": "Temple Mine Scavenger",
+   "description": "Find and open all Chests in Temple Mine.",
+   "hidden": 0,
+   "percent": 14.1
+  },
+  {
+   "name": "chests-area-heat-dng_1",
+   "displayName": "Faj'ro Scavenger",
+   "description": "Find and open all Chests in Faj'ro Temple.",
+   "hidden": 0,
+   "percent": 12.5
+  },
+  {
+   "name": "chests-area-shockwave_1",
+   "displayName": "Grand Scavenger",
+   "description": "Find and open all Chests in Zir'vitar Temple, So'najiz Temple and Grand Krys'kajo.",
+   "hidden": 0,
+   "percent": 8.4
+  },
+  {
+   "name": "chests-area-arid_1",
+   "displayName": "Vermillion Scavenger",
+   "description": "Find and open all Chests in Vermillion Wasteland.",
+   "hidden": 0,
+   "percent": 13
+  },
+  {
+   "name": "quests-total_1",
+   "displayName": "Gotta help 'em all",
+   "description": "Complete 100% of all Quests.",
+   "hidden": 0,
+   "percent": 5.6
+  },
+  {
+   "name": "quest-tasks-total_1",
+   "displayName": "Every Task can be Solved!",
+   "description": "Complete a total of 200 Tasks.",
+   "hidden": 0,
+   "percent": 20.8
+  }
+ ]
+}
