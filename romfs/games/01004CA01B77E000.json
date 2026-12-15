@@ -9,6 +9,21 @@
   "slot_2"
  ],
  "_note": "Issue #33. Easy Save 3 slots (AES); the game lists the official achievements it awarded (Steam API names) in progressData/unlockedAchievements. The password is the game's ES3 setting: never shipped, the app finds it in the game's dumped resources.assets (keys folder or nxdumptool output) or reads keys/heavenlybodies.txt.",
+ "support": {
+  "status": "tested",
+  "ref": "issue #33",
+  "tested": [
+   {
+    "evidence": "issue #33: a player unlocked the 6 achievements their save showed",
+    "date": "2026-11-27"
+   },
+   {
+    "evidence": "issue #33: the same player confirmed A Classical Mechanic",
+    "date": "2026-12-13"
+   }
+  ],
+  "limits": "Encrypted save: when the app can't read the password from the installed game, dump resources.assets (issue #33)"
+ },
  "achievements": [
   {
    "id": "first_contact",

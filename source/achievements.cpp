@@ -197,6 +197,7 @@ static void evaluateAll(Library& lib, plat::ProgressFn progress, void* ctx) {
         plat::trace(std::string("save ") + idb + ": play log");
         g.stats = plat::playStats(g.id);
         g.debug.push_back(std::string("Title ID ") + idb);
+        for (const std::string& s : supportLog(g)) g.debug.push_back(s);
         g.debug.push_back(g.stats.valid ? "Play log: " + fmtd(floor(g.stats.playtimeNs / 3.6e10) / 100.0) + " h, " + std::to_string(g.stats.launches) + " launches"
                                         : "Play log: unavailable (pdm query failed)");
         double hours = g.stats.playtimeNs / 3.6e12;
@@ -332,6 +333,9 @@ void buildLibrary(Library& lib, plat::ProgressFn progress, void* ctx, bool reuse
     }
     plat::trace("library: SD definitions");
     loadGameDefs(plat::dataDir() + "/games", defs, lib.loadErrors, lib.defsLoaded);   // SD card overrides/additions
+    std::map<uint64_t, SupportInfo> supportIndex;   // requested / in-progress games that have no list yet
+    loadSupportIndex(plat::romfsDir() + "/support.json", supportIndex, lib.loadErrors);
+    loadSupportIndex(plat::dataDir() + "/support.json", supportIndex, lib.loadErrors);
     std::vector<Achievement> perGame, global;
     loadUniversal(plat::romfsDir() + "/universal.json", perGame, global, lib.loadErrors);
     loadUniversal(plat::dataDir() + "/universal.json", perGame, global, lib.loadErrors);
@@ -362,6 +366,10 @@ void buildLibrary(Library& lib, plat::ProgressFn progress, void* ctx, bool reuse
             (!isCleanText(g.name) || (g.name.size() == 16 && g.name.find_first_not_of("0123456789ABCDEF") == std::string::npos)))
             g.name = it->second.name;   // console gave no usable name
         if (it != defs.end()) { applyGameDef(g, it->second); localizeGame(g); }
+        else {
+            auto si = supportIndex.find(g.id);
+            if (si != supportIndex.end()) g.support = si->second;
+        }
         if (prefs.hideGeneric) dropPlayLogAchievements(g.achs);   // a list's own play-time ones too
         addTestReadAchievement(g, plat::dataDir());
         g.achs.insert(g.achs.end(), perGame.begin(), perGame.end());

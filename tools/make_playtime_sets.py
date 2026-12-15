@@ -78,8 +78,13 @@ if __name__ == "__main__":
     out = sys.argv[1]
     for tid, name, cls, lt, ht in GAMES:
         path = os.path.join(out, tid + ".json")
-        if os.path.exists(path) and json.load(open(path)).get("reader"):
+        old = json.load(open(path, encoding="utf-8")) if os.path.exists(path) else {}
+        if old.get("reader"):
             print("skip (has a save-based set):", name)
             continue
-        json.dump(build(tid, name, cls, lt, ht), open(path, "w"), indent=1, ensure_ascii=False)
+        d = build(tid, name, cls, lt, ht)
+        for k in ("_note", "support"):   # hand-written: kept when the set is regenerated
+            if k in old:
+                d = {**{x: d[x] for x in d if x != "achievements"}, k: old[k], "achievements": d["achievements"]}
+        json.dump(d, open(path, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
     print(len(GAMES), "games")

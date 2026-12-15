@@ -7,6 +7,10 @@
   "Save*.sav"
  ],
  "_note": "Steam achievements (app 1170570) that the save shows: the chapter reached (Global/m_chapter) tells which chapters are complete, best over the save slots. The other achievements (final chapter, caretaker, food, tea, squeeze, crypt, 9 lives) need saves made right after each one.",
+ "support": {
+  "status": "needs_testing",
+  "limits": "Only the chapter achievements: the others need saves made right after each one"
+ },
  "achievements": [
   {
    "id": "welcoming_party",

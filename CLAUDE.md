@@ -27,6 +27,11 @@ offsets: `mask` for bit flags, `needs` to check the table size, best value acros
 `es3` (Easy Save 3, encrypted), `theatrhythm`, `byml`, `gamedata_hash` / `totk_progress` (Zelda), `gvas`, `nrbf`, `rpgmaker`, `sgb`, `deltarune`, `drifter`, `lua`, `xml`. A definition can also say `"unwrap"` (gzip / zlib / raw deflate layers) before a tree reader. Tree readers use
 `path` (`a/b[0]`, `list[=value]`). Lists generated from Steam carry each achievement's `"steam"` name.
 
+Optional `"support"` block (`status`, `tested[]` with required `evidence`, `limits`, `ref`): what the app shows as
+Tested / Unverified / In progress; `romfs/support.json` holds requested games without a list. Never mark a list
+`tested` without a player's confirmation on record (`docs/custom-achievements.md#9-support-status-mark-a-list-as-tested`,
+checked by `tools/release/check_support.py` and `host/test/test_support.cpp`).
+
 To add a reader: a C++ reader in `save_formats.cpp` plus a line in `evaluateSave`, its JS twin in `formats.js`
 (`TREE_FORMATS` in `engine.js`), and tests. Both must produce the same tree.
 

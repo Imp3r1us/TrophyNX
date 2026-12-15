@@ -6,6 +6,10 @@
   "GAME"
  ],
  "_note": "From issue #62 (one save, player level 6). GAME/GameRecord has PlayerLevel, TotalPlaySeconds, the unlocked game modes and UnlockAchievements (the game's own ids: 115, 140 here, mapping unknown); StatsData is an unnamed 343-value array, so the line / T-Spin / Zone counters are left out.",
+ "support": {
+  "status": "needs_testing",
+  "limits": "Line, T-Spin and Zone counters are not read"
+ },
  "achievements": [
   {
    "id": "t_launch",

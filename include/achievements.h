@@ -114,6 +114,34 @@ struct SlotLayout {
 
 enum class SaveStatus { None, Ok, NoSave, Unreadable, NeedsKey };   // NeedsKey: encrypted save, its password file is missing
 
+// How far a game's support goes, as the repository can show it ("support" of a definition, romfs/support.json for games
+// without a list). Only what has evidence is claimed: a list that nobody confirmed is NeedsTesting, never Tested.
+enum class SupportLevel {
+    None,           // no list and no request on record: play-time achievements only
+    PlaytimeOnly,   // a themed play-time set (the save can't be read yet)
+    Requested,      // asked for (an issue), no list yet
+    InProgress,     // being worked on (save batch shared, reader in the making...)
+    NeedsTesting,   // a save-based list that no player has confirmed yet
+    Tested,         // a player confirmed it unlocks correctly (evidence on record)
+};
+
+// One confirmation of a list: "evidence" is required (an issue / PR / report saying it works), "version" when known.
+struct SupportTest {
+    std::string version, evidence, date;
+};
+
+struct SupportInfo {
+    std::string status;               // as written: "tested", "needs_testing", "in_progress", "requested" ("" = not given)
+    std::vector<SupportTest> tested;  // confirmations
+    std::string limits;               // known compatibility limits ("" = none on record)
+    std::string ref;                  // where the work is tracked ("issue #35")
+    std::string name;                 // romfs/support.json only: the game's name (games without a list)
+    bool hasEvidence() const {
+        for (const SupportTest& t : tested) if (!t.evidence.empty()) return true;
+        return false;
+    }
+};
+
 struct Game {
     uint64_t id = 0;
     std::string name;
@@ -135,7 +163,8 @@ struct Game {
     std::vector<Achievement> achs;
     SaveStatus saveStatus = SaveStatus::None;
     bool hasDefinition = false;
-    bool off = false;                   // prefs.json "off_games": TrophyNX does not read this game's save
+    SupportInfo support;                // the definition's "support", or the romfs/support.json entry of a game without a list
+    bool off = false;                  // prefs.json "off_games": TrophyNX does not read this game's save
     int unlocked = 0, points = 0, maxPoints = 0;
     std::vector<std::string> debug;     // what happened during the last scan (shown with X)
 };

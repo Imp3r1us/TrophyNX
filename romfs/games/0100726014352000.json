@@ -6,6 +6,10 @@
  "save_files": [
   "*.d2s"
  ],
+ "support": {
+  "status": "needs_testing",
+  "limits": "Offsets checked on one account only"
+ },
  "achievements": [
   {
    "id": "class_amazon",

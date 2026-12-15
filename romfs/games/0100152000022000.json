@@ -8,6 +8,10 @@
  "save_files": [
   "userdata.dat"
  ],
+ "support": {
+  "status": "needs_testing",
+  "limits": "Offsets are wrong on the current game version (17 false unlocks): no scan on close until they are fixed"
+ },
  "achievements": [
   {
    "id": "coins_1000",

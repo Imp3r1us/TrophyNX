@@ -10,6 +10,18 @@ How to write a section (see `tools/release/changelog.py`):
   written for players: what changed for them, and what they need to do, if anything.
 - A release without a section for its version fails in CI.
 
+## 0.35.0 (2026-12-14)
+
+Every game now shows how sure its list is: Tested, Unverified, In progress or Requested.
+
+### New
+- **Support status on every game.** Library cards carry a small label, and the game page shows it under the save status with the details on record: the game versions it was tested on, the save reader, and known limits (for example "Offsets are wrong on the current game version" for Mario Kart 8 Deluxe). Press X for everything: who confirmed it and where.
+- **Only what has been checked counts as tested.** A list is marked Tested only when a player confirmed it on GitHub: Heavenly Bodies, Ken Follett's The Pillars of the Earth and Skyward Sword HD for now. Every other save-based list shows Unverified until someone confirms it. Lists that can't read their game's save yet (the Katamari games) show In progress, and games asked for in an issue, such as Persona 4 Golden and Super Mario Bros. Wonder, show Requested.
+- **Help turn a list into Tested:** played a game and its achievements unlocked correctly? Open a "List works / tested" issue on GitHub with the game version and what unlocked.
+
+### Changed
+- On the game page, the save status line moved up a little to make room for the support line.
+
 ## 0.34.1 (2026-12-13)
 
 Play history, play time and launches show again on consoles where the play log said "unavailable".

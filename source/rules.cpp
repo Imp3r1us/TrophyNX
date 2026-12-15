@@ -310,6 +310,28 @@ static cJSON* loadJson(const std::string& path) {
     return cJSON_Parse((const char*)buf.data());
 }
 
+// "support": { "status", "tested": [{ "version", "evidence", "date" }], "limits", "ref" } (also the entries of support.json).
+// Nothing in it is checked here: a status this version doesn't know is kept as written and shown as unverified
+// (tools/release/check_support.py checks the lists in CI).
+static void supportFromJson(cJSON* o, SupportInfo& s) {
+    s = SupportInfo();
+    if (!cJSON_IsObject(o)) return;
+    s.status = jstr(o, "status");
+    s.limits = jstr(o, "limits");
+    s.ref = jstr(o, "ref");
+    s.name = jstr(o, "name");
+    cJSON* t = cJSON_GetObjectItemCaseSensitive(o, "tested");
+    cJSON* e;
+    if (cJSON_IsArray(t)) cJSON_ArrayForEach(e, t) {
+        if (!cJSON_IsObject(e)) continue;
+        SupportTest st;
+        st.version = jstr(e, "version");
+        st.evidence = jstr(e, "evidence");
+        st.date = jstr(e, "date");
+        s.tested.push_back(st);
+    }
+}
+
 static bool gameDefFromJson(cJSON* root, GameDef& d, std::string& err) {
     d = GameDef();
     d.id = strtoull(jstr(root, "title_id").c_str(), nullptr, 16);
@@ -365,6 +387,7 @@ static bool gameDefFromJson(cJSON* root, GameDef& d, std::string& err) {
     }
     HashFn fn = d.reader == "totk_progress" ? murmur3str : crc32str;
     parseAchList(cJSON_GetObjectItemCaseSensitive(root, "achievements"), d.achs, err, fn);
+    supportFromJson(cJSON_GetObjectItemCaseSensitive(root, "support"), d.support);
     if (!d.id) { err += "missing title_id\n"; return false; }
     return true;
 }
@@ -407,6 +430,66 @@ void applyGameDef(Game& g, const GameDef& d) {
     g.saveFiles = d.saveFiles;
     g.slots = d.slots;
     g.achs = d.achs;
+    g.support = d.support;
+}
+
+bool parseSupportIndex(const char* text, std::map<uint64_t, SupportInfo>& out, std::string& errors) {
+    cJSON* root = cJSON_Parse(text);
+    if (!root) { errors += "support.json: invalid JSON\n"; return false; }
+    cJSON* games = cJSON_GetObjectItemCaseSensitive(root, "games");
+    cJSON* e;
+    if (cJSON_IsObject(games)) cJSON_ArrayForEach(e, games) {
+        uint64_t id = e->string ? strtoull(e->string, nullptr, 16) : 0;
+        if (!id || strlen(e->string) != 16) { errors += std::string("support.json: '") + (e->string ? e->string : "") + "' is not a title ID\n"; continue; }
+        supportFromJson(e, out[id]);
+    }
+    cJSON_Delete(root);
+    return true;
+}
+
+void loadSupportIndex(const std::string& path, std::map<uint64_t, SupportInfo>& out, std::string& errors) {
+    std::vector<uint8_t> buf;
+    if (!readFile(path, buf)) return;   // optional
+    buf.push_back(0);
+    parseSupportIndex((const char*)buf.data(), out, errors);
+}
+
+SupportLevel supportLevel(const Game& g) {
+    const std::string& st = g.support.status;
+    if (!g.hasDefinition) {   // only a request or work in progress can be on record
+        if (st == "in_progress") return SupportLevel::InProgress;
+        if (st == "requested") return SupportLevel::Requested;
+        return SupportLevel::None;
+    }
+    if (st == "in_progress") return SupportLevel::InProgress;
+    if (g.reader.empty()) return SupportLevel::PlaytimeOnly;   // no save to verify
+    if (st == "tested" && g.support.hasEvidence()) return SupportLevel::Tested;
+    return SupportLevel::NeedsTesting;
+}
+
+std::vector<std::string> supportLog(const Game& g) {
+    static const char* const NAMES[] = {"no list yet", "themed play-time set", "requested", "in progress",
+                                        "supported, not verified yet", "supported and tested"};
+    std::vector<std::string> out;
+    SupportLevel lv = supportLevel(g);
+    std::string line = std::string("Support: ") + NAMES[(int)lv];
+    if (!g.support.ref.empty()) line += " (" + g.support.ref + ")";
+    out.push_back(line);
+    const std::string& st = g.support.status;
+    if (st == "tested" && lv != SupportLevel::Tested)
+        out.push_back(g.reader.empty() ? "  \"tested\" is ignored: this list doesn't read the save."
+                                       : "  \"tested\" is ignored: no confirmation in \"tested\" cites its evidence.");
+    else if (!st.empty() && st != "tested" && st != "needs_testing" && st != "in_progress" && st != "requested")
+        out.push_back("  unknown status \"" + st + "\": shown as not verified.");
+    else if (st == "requested" && g.hasDefinition)
+        out.push_back("  \"requested\" is ignored: the game has a list.");
+    for (const SupportTest& t : g.support.tested) {
+        if (t.evidence.empty()) continue;
+        std::string v = t.version.empty() ? "game version not recorded" : "version " + t.version;
+        out.push_back("  confirmed (" + v + (t.date.empty() ? "" : ", " + t.date) + "): " + t.evidence);
+    }
+    if (!g.support.limits.empty()) out.push_back("  known limits: " + g.support.limits);
+    return out;
 }
 
 void dropPlayLogAchievements(std::vector<Achievement>& achs) {

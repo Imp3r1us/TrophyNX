@@ -57,6 +57,7 @@ def main(games_dir: str, dest: str):
     for f in files:
         with open(f, "rb") as fh:
             text = json.loads(fh.read().decode("utf-8-sig"))
+        text.pop("support", None)   # verification status: shown by the app only, the module never reads it
         raw = json.dumps(text, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
         packed = lz4_block(raw)
         blob += os.path.basename(f).encode() + b"\n" + struct.pack("<II", len(raw), len(packed)) + packed

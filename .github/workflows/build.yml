@@ -169,6 +169,12 @@ jobs:
           /tmp/test_i18n
           python3 tools/release/check_lang.py
           python3 tools/release/game_lang.py check
+      - name: Host test (support status)
+        run: |
+          # "support" of romfs/games and romfs/support.json: "tested" only with evidence (docs/custom-achievements.md#support-status)
+          python3 tools/release/check_support.py
+          g++ -std=gnu++17 -fno-exceptions -g -fsanitize=address,undefined -fno-sanitize-recover=undefined -Iinclude host/test/test_support.cpp source/rules.cpp source/memrules.cpp source/fileutil.cpp source/save_formats.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_support
+          /tmp/test_support
       - name: Host test (play history)
         run: |
           g++ -std=gnu++17 -Iinclude host/test/test_history.cpp source/history.cpp -o /tmp/test_history
