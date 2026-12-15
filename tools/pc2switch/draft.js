@@ -5,6 +5,7 @@
 //
 // Inputs   samples/scan_bundle*.json        written by the app's "Compatibility scan" (one file to upload)
 //          samples/<TITLEID>/<save files>   or raw saves copied by hand (e.g. from a JKSV backup)
+//          samples/scan_bundle-shared-*.json scans players shared from the app (inbox.js; several per game add up)
 //          data/pc2switch/catalog.json      title id -> Steam app (catalog.js)
 //          data/pc2switch/steam/<appid>.json   Steam achievements (catalog.js)
 // Outputs  drafts/<TITLEID>.json   definition in the app's format; every achievement carries "_draft":
@@ -39,6 +40,12 @@ function walk(dir, base = dir) {
   }
   return out;
 }
+const MAX_BUNDLES_PER_GAME = 6;   // saves of the same game from several scans (bounds memory)
+// "scan_bundle.json + 2 shared scans": where a game's saves come from (shared scan ids stay out of the drafts)
+function fromLabel(srcs) {
+  const own = srcs.filter(s => !s.shared).map(s => s.file), shared = srcs.length - own.length;
+  return [...own, ...(shared ? [shared + (shared === 1 ? ' shared scan' : ' shared scans')] : [])].join(' + ');
+}
 function collect() {
   const games = new Map();   // tid -> {name, verdict, files:[{path,data,format}]}
   if (!fs.existsSync(SAMPLES)) return games;
@@ -47,10 +54,19 @@ function collect() {
     if (/^scan_bundle.*\.json$/i.test(f)) {
       const b = readJson(p, {});
       if (b.format !== 'trophynx-scan' && b.format !== 'switch-achievements-scan') { console.log(f + ': not a scan bundle, skipped'); continue; }
+      const src = { file: f, shared: f.startsWith('scan_bundle-shared-') };
       for (const g of b.games || []) {
         const tid = String(g.title_id).toUpperCase();
         const files = (g.files || []).map(x => ({ path: x.path, format: x.format, size: x.size, data: x.data_b64 ? new Uint8Array(Buffer.from(x.data_b64, 'base64')) : null }));
-        games.set(tid, { name: g.name, verdict: g.verdict, reader: g.reader || '', files, from: f });
+        const prev = games.get(tid);
+        if (!prev) { games.set(tid, { name: g.name, verdict: g.verdict, reader: g.reader || '', files, srcs: [src], from: fromLabel([src]) }); continue; }
+        if (!files.length || (prev.srcs || []).length >= MAX_BUNDLES_PER_GAME) continue;
+        prev.files = prev.files.concat(files);   // two scans of different progress: draftGame uses the less advanced as the "new game" hint
+        prev.srcs = (prev.srcs || []).concat(src);
+        prev.from = fromLabel(prev.srcs);
+        if (!prev.name) prev.name = g.name;
+        if (!prev.reader) prev.reader = g.reader || '';
+        if (!prev.verdict || prev.verdict === 'no-save') prev.verdict = g.verdict;
       }
     } else if (/^01[0-9A-Fa-f]{14}$/.test(f) && fs.statSync(p).isDirectory()) {
       const tid = f.toUpperCase();

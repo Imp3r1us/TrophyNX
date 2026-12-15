@@ -156,6 +156,22 @@ int plat::httpGet(const std::string& url, const std::vector<std::string>& header
     if (progress) progress((int)(out.size() >> 10), (int)(out.size() >> 10), ctx);
     return 200;
 }
+// Sharing on PC: the file is copied to $ACH_SHARE_DIR/<n>.json.gz and the "collector" answers {"ok":true,"id":"host-<n>"}.
+int plat::httpPostFile(const std::string&, const std::vector<std::string>&, const std::string& path,
+                       std::vector<uint8_t>& out, ProgressFn progress, void* ctx, std::string& err) {
+    out.clear();
+    const char* dir = getenv("ACH_SHARE_DIR");
+    if (!dir) { err = "Could not resolve host (no ACH_SHARE_DIR on PC)"; return 0; }
+    std::vector<uint8_t> data;
+    if (!readFile(path, data)) { err = "cannot open " + path; return 0; }
+    static int n = 0;
+    std::string id = "host-" + std::to_string(++n);
+    if (!writeFile(std::string(dir) + "/" + id + ".json.gz", std::string(data.begin(), data.end()))) return 500;
+    if (progress) progress((int)(data.size() >> 10), (int)(data.size() >> 10), ctx);
+    std::string body = "{\"ok\":true,\"id\":\"" + id + "\"}";
+    out.assign(body.begin(), body.end());
+    return 200;
+}
 static std::string g_self;
 void plat::setSelfPath(const std::string& p) { g_self = p; }
 std::string plat::selfPath() { return g_self.empty() ? g_root + "/sd/switch/TrophyNX.nro" : g_self; }

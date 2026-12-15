@@ -2,6 +2,7 @@
 const fs = require('fs'), os = require('os'), path = require('path'), { spawnSync } = require('child_process');
 const B = require('../batch.js');
 let fails = 0;
+delete process.env.SHARE_URL; delete process.env.SHARE_TOKEN;   // the plan depends on them (inbox step)
 const ok = (c, m) => { if (!c) { fails++; console.log('FAIL', m); } else console.log('ok  ', m); };
 
 // ---- the plan (no process started)
@@ -27,6 +28,17 @@ ok(B.envFor('harvest').GITHUB_TOKEN === 'g' && B.envFor('harvest').STEAM_API_KEY
 ok(!B.envFor('bulk').GITHUB_TOKEN && !B.envFor('draft').STEAM_API_KEY && B.envFor('catalog').STEAM_API_KEY === 's', 'tokens are not handed to the other steps');
 for (const k of Object.keys(env)) { if (keep[k] === undefined) delete process.env[k]; else process.env[k] = keep[k]; }
 
+// ---- shared scans (inbox.js): only with the collector's address and token, optional, the token goes nowhere else
+const shareKeep = { SHARE_URL: process.env.SHARE_URL, SHARE_TOKEN: process.env.SHARE_TOKEN };
+process.env.SHARE_URL = 'https://collector.example'; process.env.SHARE_TOKEN = 'k';
+ok(names({}) === 'tests,catalog,memory,inbox,draft,bulk,savelab', 'inbox runs before draft when configured');
+ok(B.plan({}, 'DB').find(s => s.name === 'inbox').required === false, 'inbox is optional');
+ok(names({ 'skip-inbox': true }) === 'tests,catalog,memory,draft,bulk,savelab', '--skip-inbox');
+ok(B.envFor('inbox').SHARE_TOKEN === 'k' && !B.envFor('draft').SHARE_TOKEN && !B.envFor('tests').SHARE_TOKEN && !B.envFor('harvest').SHARE_TOKEN, 'share token only for inbox');
+delete process.env.SHARE_TOKEN;
+ok(!names({}).includes('inbox'), 'no inbox without a token');
+for (const [k, v] of Object.entries(shareKeep)) { if (v === undefined) delete process.env[k]; else process.env[k] = v; }
+
 // ---- discovery step (only when asked for)
 ok(names({ discover: true }) === 'tests,catalog,memory,discover,draft,bulk,savelab', 'discover sits before draft and is off by default');
 ok(names({ harvest: true, 'scan-dir': ['a'] }) === 'tests,catalog,memory,harvest,discover,draft,bulk,savelab', 'discover after harvest');
@@ -44,7 +56,7 @@ const stub = "const fs=require('fs'),path=require('path');" +
   "if(process.env.STUB_FAIL===path.basename(process.argv[1]))process.exit(3);";
 function fresh() {
   const root = path.join(tmp, 'r' + Math.random().toString(36).slice(2));
-  const files = ['pc2switch/test/test_pc2switch.js', 'cheats2memory/test/test_import.js', 'savelab/test/test_engine.js', 'savelab/test/test_formats.js', 'discovery/test/test_discovery.js', 'test/test_batch.js',
+  const files = ['pc2switch/test/test_pc2switch.js', 'pc2switch/test/test_inbox.js', 'cheats2memory/test/test_import.js', 'savelab/test/test_engine.js', 'savelab/test/test_formats.js', 'discovery/test/test_discovery.js', 'test/test_batch.js',
     'discovery/discover.js', 'pc2switch/catalog.js', 'pc2switch/harvest.js', 'pc2switch/draft.js', 'pc2switch/bulk.js', 'cheats2memory/import.js', 'savelab/build.py'];
   for (const f of files) { const p = path.join(root, 'tools', f); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, stub); }
   fs.mkdirSync(path.join(root, 'drafts', 'memory'), { recursive: true });
@@ -65,7 +77,7 @@ const call = (x, n) => x.calls.find(c => c.name === n);
 
 let r = fresh(), x = run(r, []);
 ok(x.status === 0, 'default run succeeds: ' + x.status);
-ok(ns(x) === 'test_pc2switch.js,test_import.js,test_engine.js,test_formats.js,test_discovery.js,test_batch.js,catalog.js,import.js,draft.js,bulk.js,build.py', 'default run: tests, catalog, memory, draft, bulk, Save Lab, in order: ' + ns(x));
+ok(ns(x) === 'test_pc2switch.js,test_inbox.js,test_import.js,test_engine.js,test_formats.js,test_discovery.js,test_batch.js,catalog.js,import.js,draft.js,bulk.js,build.py', 'default run: tests, catalog, memory, draft, bulk, Save Lab, in order: ' + ns(x));
 ok(x.out.includes('batch summary') && !x.out.includes('FAILED'), 'summary printed');
 ok(fs.realpathSync(x.calls[0].cwd) === fs.realpathSync(r.root), 'tools run from the repository root');
 ok(!fs.existsSync(path.join(r.root, 'drafts', 'memory', 'old.json')), 'drafts/memory is regenerated');

@@ -3,6 +3,8 @@
 # The generation itself is tools/batch.js (one command, also usable locally).
 # Needs Settings > Actions > General > "Allow GitHub Actions to create and approve pull requests".
 # The secret STEAM_API_KEY is optional: without it, catalog.js uses Steam's public endpoints.
+# The variable SHARE_URL + secret SHARE_TOKEN (optional) add the scans players shared from the app. Those saves stay
+# in the runner: they are never committed, cached or uploaded (only the drafts made from them reach the pull request).
 name: PC to Switch
 on:
   workflow_dispatch:
@@ -54,6 +56,9 @@ jobs:
         env:
           STEAM_API_KEY: ${{ secrets.STEAM_API_KEY }}
           GITHUB_TOKEN: ${{ secrets.SEARCH_TOKEN || github.token }}   # batch.js hands the tokens to harvest.js only
+          # scans players shared from the app (tools/share-worker/README.md); inbox.js only, skipped when unset
+          SHARE_URL: ${{ vars.SHARE_URL }}
+          SHARE_TOKEN: ${{ secrets.SHARE_TOKEN }}
           MAX_SCHEMAS: ${{ github.event.inputs.max_schemas || '3000' }}
           HARVEST: ${{ github.event_name == 'schedule' || github.event.inputs.harvest == 'true' }}
           HARVEST_TOP: ${{ github.event.inputs.harvest_top || '100' }}

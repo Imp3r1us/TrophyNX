@@ -56,6 +56,9 @@ namespace plat {
     // HTTPS GET into memory. Returns the HTTP status, or 0 on a network/TLS error (err says why).
     int httpGet(const std::string& url, const std::vector<std::string>& headers, std::vector<uint8_t>& out,
                 ProgressFn progress, void* ctx, std::string& err);
+    // HTTPS POST of a file's bytes (streamed from disk); the answer goes into out. Progress counts the upload (KB).
+    int httpPostFile(const std::string& url, const std::vector<std::string>& headers, const std::string& path,
+                     std::vector<uint8_t>& out, ProgressFn progress, void* ctx, std::string& err);
     // Sockets (shared by httpGet and the Wi-Fi share server). Starts them once; false + err if no network.
     bool netInit(std::string& err);
     std::string localIp();

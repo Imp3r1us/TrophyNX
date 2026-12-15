@@ -162,6 +162,10 @@ jobs:
           /tmp/test_captures
           g++ -std=gnu++17 -fno-exceptions -Iinclude host/test/test_prefs.cpp source/prefs.cpp source/fileutil.cpp -x c source/cJSON.c -o /tmp/test_prefs
           /tmp/test_prefs
+          # scan sharing: the upload is the bundle gzipped, without the user id (share.cpp)
+          apt-get install -y -qq zlib1g-dev >/dev/null
+          g++ -std=gnu++17 -fno-exceptions -g -fsanitize=address,undefined -fno-sanitize-recover=undefined -Iinclude host/test/test_share.cpp source/share.cpp source/fileutil.cpp -x c source/cJSON.c -o /tmp/test_share -lz
+          /tmp/test_share
       - name: Host test (languages)
         run: |
           # romfs/lang/*.json: fr and es have exactly the keys and {placeholders} of en; the string tables (include/i18n.h)

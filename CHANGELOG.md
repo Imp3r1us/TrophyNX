@@ -10,6 +10,14 @@ How to write a section (see `tools/release/changelog.py`):
   written for players: what changed for them, and what they need to do, if anything.
 - A release without a section for its version fails in CI.
 
+## 0.36.0 (2026-12-15)
+
+You can now share a compatibility scan from the app, so more games get achievement lists.
+
+### New
+- **Share your scan to help add games.** After the compatibility scan (ZR on the Overview), the app asks whether to send it to the TrophyNX project. Press A to share or B to keep it to yourself. Nothing is sent unless you press A, and it asks again after each scan. Every week, lists are drafted from all the shared scans, so you no longer need a GitHub account to upload `scan_bundle.json`.
+- **What is sent:** copies of the saves the scan read, each game's name and title id, and the app version. Your user id is removed. A save can still hold a name you typed in a game. Shared saves are only used to write and check achievement lists, and they are never published. After sending, the app shows an id: open an issue with it to have your scan deleted.
+
 ## 0.35.0 (2026-12-14)
 
 Every game now shows how sure its list is: Tested, Unverified, In progress or Requested.

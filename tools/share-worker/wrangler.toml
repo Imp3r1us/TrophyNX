@@ -1,0 +1,17 @@
+name = "trophynx-share"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+# Shared scans. Create it once: npx wrangler r2 bucket create trophynx-share
+[[r2_buckets]]
+binding = "INBOX"
+bucket_name = "trophynx-share"
+
+# At most 5 uploads a minute from one address (optional: remove this block to turn it off).
+[[unsafe.bindings]]
+name = "LIMITER"
+type = "ratelimit"
+namespace_id = "1001"
+simple = { limit = 5, period = 60 }
+
+# Secret, never in this file: npx wrangler secret put INBOX_TOKEN

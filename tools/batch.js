@@ -10,6 +10,7 @@
 //   4 harvest    pc2switch/harvest.js --top N --max-minutes M                   optional: only with --harvest,
 //                                                                               a failure is reported, the batch goes on
 //   4b discover  discovery/discover.js                                          only with --discover / --xdbf / --scan-dir / --run
+//   4c inbox     pc2switch/inbox.js (scans shared from the app)                  only with SHARE_URL + SHARE_TOKEN; optional
 //   5 draft      pc2switch/draft.js                                             required
 //   6 bulk       pc2switch/bulk.js --engines [--install ...]                    required
 //   7 savelab    savelab/build.py                                               required
@@ -26,7 +27,7 @@ const MIN = 60 * 1000;
 
 const REPEAT = ['scan-dir', 'xdbf', 'xex', 'run', 'control'];   // may be given several times (tools/discovery)
 const VALUE = ['max-schemas', 'harvest-top', 'harvest-minutes', 'cache', 'cheats-db', 'min-sure', 'discover-max', 'game', 'achievement', 'unlocked-at', 'endian'].concat(REPEAT);
-const BOOL = ['harvest', 'install', 'no-engines', 'with-maybe', 'allow-pc-only', 'skip-tests', 'skip-memory', 'discover', 'refresh-discovery', 'dry-run', 'help'];
+const BOOL = ['harvest', 'install', 'no-engines', 'with-maybe', 'allow-pc-only', 'skip-tests', 'skip-memory', 'skip-inbox', 'discover', 'refresh-discovery', 'dry-run', 'help'];
 
 function parseArgs(argv) {
   const o = {};
@@ -60,12 +61,13 @@ const HELP = `usage: node tools/batch.js [options]
   --game KEY --achievement ID --unlocked-at N --run A;B;C [--run ...] [--endian big|little] [--control N]
                        compare save snapshots (oldest first) for one achievement (see tools/discovery/README.md)
   --discover-max N     bound the Steam lists read per run (default 200)   --refresh-discovery  read unchanged sources again
-  --skip-tests  --skip-memory   leave a step out
+  --skip-tests  --skip-memory  --skip-inbox   leave a step out
   --dry-run            print the commands, run nothing
-Environment: STEAM_API_KEY (optional, catalog.js and harvest.js), GITHUB_TOKEN / SEARCH_TOKEN (harvest.js only), PYTHON.`;
+Environment: STEAM_API_KEY (optional, catalog.js and harvest.js), GITHUB_TOKEN / SEARCH_TOKEN (harvest.js only),
+  SHARE_URL + SHARE_TOKEN (shared scans, inbox.js only), PYTHON.`;
 
 // Secrets only go to the step that uses them (the workflow did the same).
-const SECRETS = { STEAM_API_KEY: ['catalog', 'harvest'], GITHUB_TOKEN: ['harvest'], GH_TOKEN: ['harvest'], SEARCH_TOKEN: ['harvest'] };
+const SECRETS = { STEAM_API_KEY: ['catalog', 'harvest'], GITHUB_TOKEN: ['harvest'], GH_TOKEN: ['harvest'], SEARCH_TOKEN: ['harvest'], SHARE_TOKEN: ['inbox'] };
 function envFor(step) {
   const env = { ...process.env };
   for (const [k, steps] of Object.entries(SECRETS)) if (!steps.includes(step)) delete env[k];
@@ -80,7 +82,7 @@ function plan(o, cheatsDb) {
   const cache = o.cache ? ['--cache', o.cache] : [];
   const steps = [];
   if (!o['skip-tests']) steps.push({ name: 'tests', required: true, run: [
-    node('pc2switch/test/test_pc2switch.js'), node('cheats2memory/test/test_import.js'),
+    node('pc2switch/test/test_pc2switch.js'), node('pc2switch/test/test_inbox.js'), node('cheats2memory/test/test_import.js'),
     node('savelab/test/test_engine.js'), node('savelab/test/test_formats.js'), node('discovery/test/test_discovery.js'), node('test/test_batch.js')] });
   steps.push({ name: 'catalog', required: true, run: [node('pc2switch/catalog.js', '--max-schemas', String(o['max-schemas'] || 3000), ...cache)] });
   if (!o['skip-memory']) steps.push({ name: 'memory', required: true, memory: true, run: [node('cheats2memory/import.js', cheatsDb)] });
@@ -92,6 +94,9 @@ function plan(o, cheatsDb) {
     ...['game', 'achievement', 'unlocked-at', 'endian'].flatMap(k => o[k] !== undefined ? ['--' + k, o[k]] : []),
     ...(o['discover-max'] !== undefined ? ['--max', o['discover-max']] : []), ...(o['refresh-discovery'] ? ['--refresh'] : [])];
   if (o.discover || o.xdbf || o.xex || o['scan-dir'] || o.run) steps.push({ name: 'discover', required: true, run: [node('discovery/discover.js', ...dargs)] });
+  // scans players shared from the app: only when the collector is configured (tools/share-worker/README.md)
+  if (process.env.SHARE_URL && process.env.SHARE_TOKEN && !o['skip-inbox'])
+    steps.push({ name: 'inbox', required: false, timeout: 20 * MIN, run: [node('pc2switch/inbox.js')] });   // never in --cache
   steps.push({ name: 'draft', required: true, run: [node('pc2switch/draft.js')] });
   const bulk = [...(o['no-engines'] ? [] : ['--engines']), ...(o.install ? ['--install'] : []),
     ...(o['min-sure'] !== undefined ? ['--min-sure', o['min-sure']] : []), ...(o['with-maybe'] ? ['--with-maybe'] : []),

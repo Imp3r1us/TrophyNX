@@ -12,6 +12,7 @@
 
 #include "version.h"
 #include "scan.h"
+#include "share.h"
 #include "update.h"
 #include "lists.h"
 #include "captures.h"
@@ -75,6 +76,8 @@ struct UI {
     bool popup = false;
     bool debug = false;
     int confirm = 0;          // 0 none, 1 one achievement, 2 whole game, 3 everything
+    bool shareAsk = false;    // after a compatibility scan: "Share this scan?" (share.h), only on A
+    ScanSummary shareSum;
     std::string toast;        // short message shown at the bottom after an action
     int debugScroll = 0;
     int lastProgress = -1;
@@ -1049,6 +1052,27 @@ static void drawConfirm(UI& ui) {
     buttonHint(ui, bx, y + 170, "B", TR("hint.cancel"));
 }
 
+static std::string fmtSize(uint64_t b);
+
+// After a compatibility scan (ZR): what sharing sends, where, and what it's for. Nothing leaves without A.
+static void drawShareAsk(UI& ui) {
+    Canvas& c = ui.cv;
+    const ScanSummary& s = ui.shareSum;
+    c.fillRect(0, 0, 1280, 720, 0xB0000000);
+    int w = 820, h = 400, x = (1280 - w) / 2, y = (720 - h) / 2;
+    c.fillRound(x, y, w, h, 18, C_PANEL);
+    c.fillRound(x, y, w, 6, 3, 0xFF38BDF8);
+    ui.font.draw(c, x + 32, y + 30, 26, TR("share.title"), C_TEXT, w - 64);
+    ui.font.draw(c, x + 32, y + 78, 19, i18n::fmt("share.counts", {{"saves", std::to_string(s.withSave)}, {"draftable", std::to_string(s.draftable)},
+                                                                   {"size", fmtSize(s.bytesCopied)}}), C_GOLD, w - 64);
+    ui.font.draw(c, x + 32, y + 120, 17, TR("share.what"), C_SUB, w - 64);
+    ui.font.draw(c, x + 32, y + 200, 17, TR("share.use"), C_SUB, w - 64);
+    ui.font.draw(c, x + 32, y + 280, 15, TR("share.private"), C_DIM, w - 64);
+    int bx = x + 32;
+    buttonHint(ui, bx, y + h - 56, "A", TR("hint.share"));
+    buttonHint(ui, bx, y + h - 56, "B", TR("hint.not_now"));
+}
+
 static std::string fmtSize(uint64_t b) {
     char t[32];
     if (b >= 1024 * 1024) snprintf(t, sizeof(t), "%.1f MB", b / 1048576.0);
@@ -1603,6 +1627,7 @@ static void drawAll(UI& ui) {
     if (ui.popup) drawPopup(ui);
     if (ui.debug) drawDebug(ui);
     if (ui.confirm) drawConfirm(ui);
+    if (ui.shareAsk) drawShareAsk(ui);
     if (ui.upd) drawUpdate(ui);
     if (ui.cap) drawCaptures(ui);
     if (ui.pset) drawPopupSettings(ui);
@@ -1886,6 +1911,18 @@ int main(int argc, char** argv) {
                 dirty = true;
                 if (ui.listsRebuild) applyNewLists(ui);
             }
+        } else if (ui.shareAsk) {
+            if (down & plat::BTN_A) {
+                ui.shareAsk = false;
+                ui.loadingKey = "loading.share";
+                ui.lastProgress = -1;
+                drawLoading(ui, 0, 0);
+                std::string id, serr;
+                if (shareScan(ui.shareSum.bundlePath, onProgress, &ui, id, serr)) ui.toast = i18n::fmt("toast.shared", {{"id", id}});
+                else ui.toast = i18n::fmt("toast.share_failed", {{"error", serr}});
+                ui.loadingKey = "loading.reading";
+                dirty = true;
+            } else if (down & plat::BTN_B) { ui.shareAsk = false; dirty = true; }
         } else if (ui.confirm) {
             if (down & plat::BTN_A) {
                 int n = 0;
@@ -1935,6 +1972,7 @@ int main(int argc, char** argv) {
                     if (runCompatibilityScan(ui.lib, onProgress, &ui, sum)) {
                         ui.toast = i18n::fmt("toast.compat", {{"checked", std::to_string(sum.withSave)}, {"draftable", std::to_string(sum.draftable)},
                                                               {"text", std::to_string(sum.text)}, {"binary", std::to_string(sum.binary)}});
+                        if (sum.withSave > 0 && !shareUrl().empty()) { ui.shareSum = sum; ui.shareAsk = true; }
                     } else ui.toast = i18n::fmt("toast.scan_failed", {{"error", sum.error}});
                 }
             }

@@ -319,7 +319,7 @@ they are mounted with the system's read-only save API.
 | B | Back to the library |
 | L / R | Library: sort the games (Featured, Recent, Progress, Playtime, A-Z). Game page: show All / Unlocked (most recent first) / Locked |
 | ZR (on a game) | Save captures: record the game's save each time it closes, share captures over Wi-Fi |
-| ZR (on Overview) | Compatibility scan: checks every game's save format and writes `scan_bundle.json` (see PC → Switch) |
+| ZR (on Overview) | Compatibility scan: checks every game's save format and writes `scan_bundle.json`, then offers to share it (A) or not (B) (see PC → Switch) |
 | Y | Rescan saves (after playing) |
 | X | Debug view for the selected game (what was read, values, errors) |
 | − | Re-lock: the selected achievement (on a game page), the whole game (in the library) or everything (Overview in the library), with confirmation |
@@ -479,6 +479,13 @@ with a confidence for each one — no AI involved:
 2. Upload it to `samples/` → the **PC to Switch** workflow (no Steam key needed) opens a pull request
    with drafts to review. Or do the same on the phone in Save Lab, tab 6.
 
+**Share your scan (optional).** After the scan, the app asks whether to share it with the project. Press **A** to send
+it, **B** to keep it to yourself: nothing is sent otherwise. What is sent: the saves the scan copied, each game's name
+and title id, and the app version. Your user id is removed (a save can still hold a name you typed in a game). Shared
+scans are used only to write and check achievement lists: they are never published, and every weekly run of the
+**PC to Switch** workflow drafts lists from all of them, without anyone uploading anything. The app shows an id after
+sending: open an issue with it to have that scan deleted. Collector setup: `tools/share-worker/README.md`.
+
 ## Building
 
 The background module lives in `sysmodule/` (`sh make_data.sh` then `make` there produces `sys-trophynx.nsp` -> `exefs.nsp`;
@@ -487,7 +494,8 @@ checks that the module's low-memory save reading gives the app's values.
 `host/test/test_byml.cpp`, `host/test/test_json.cpp` and `host/test/test_formats.cpp` test the tree readers (build lines
 at the top of each file); `test_formats --dump DIR` + `CPP_DUMP=DIR node tools/savelab/test/test_formats.js` checks that
 the app and the Save Lab decode GVAS / NRBF saves into exactly the same tree.
-`node tools/pc2switch/test/test_pc2switch.js` tests the PC → Switch matcher and scripts.
+`node tools/pc2switch/test/test_pc2switch.js` tests the PC → Switch matcher and scripts, `node tools/pc2switch/test/test_inbox.js`
+the shared scans (collector Worker, `inbox.js`) and `host/test/test_share.cpp` the app's upload.
 The Tesla overlay lives in `overlay/` (`make` there produces `TrophyNX.ovl`). It needs libtesla in `overlay/libtesla`:
 see the top of `overlay/Makefile` for the pinned commit. `host/test/test_overlay_data.cpp` tests what it reads
 (`source/overlay_data.cpp`, shared with the app and the module).
