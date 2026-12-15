@@ -9,7 +9,7 @@
 
 // Collector address built into the app ("" = sharing is off and the app never asks). Set once the Worker of
 // tools/share-worker/ is deployed. update.json "share_url" replaces it ("" there turns sharing off).
-#define SHARE_URL_DEFAULT ""
+#define SHARE_URL_DEFAULT "https://trophynx-share.trophynx-share.workers.dev/upload"
 
 // Core (host-testable) ---------------------------------------------------------------------------------------
 // The address to use: update.json's "share_url" when the key is there, else SHARE_URL_DEFAULT. Only http(s) URLs.
