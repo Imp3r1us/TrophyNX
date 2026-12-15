@@ -45,3 +45,6 @@ local/
 __pycache__/
 /sound-preview/
 romfs/lists_rev.txt
+
+# wrangler state (account id/name): never commit
+.wrangler/

@@ -34,9 +34,10 @@ try { I.readShared(Buffer.from('not gzip')); ok(false, 'garbage refused'); } cat
   const W = (await import('data:text/javascript,' + encodeURIComponent(src))).default;
   const store = new Map();
   const r2 = {
-    async put(key, body, opts) { store.set(key, { body: Buffer.from(body), meta: opts.customMetadata, uploaded: new Date() }); },
-    async get(key) { const o = store.get(key); return o ? { body: o.body } : null; },
-    async delete(key) { store.delete(key); },
+    async put(key, body, opts) { store.set(key, { body: Buffer.from(body), meta: (opts || {}).customMetadata, uploaded: new Date() }); },
+    async get(key) { const o = store.get(key); return o ? { body: o.body, text: async () => o.body.toString('utf8') } : null; },
+    async head(key) { const o = store.get(key); return o ? { size: o.body.length } : null; },
+    async delete(keys) { for (const k of [].concat(keys)) store.delete(k); },
     async list({ prefix, cursor }) {
       const keys = [...store.keys()].filter(k => k.startsWith(prefix)).sort();
       const start = cursor ? +cursor : 0, page = keys.slice(start, start + 2);   // 2 per page: pagination is used
@@ -46,6 +47,8 @@ try { I.readShared(Buffer.from('not gzip')); ok(false, 'garbage refused'); } cat
   };
   let limited = false;
   const env = { INBOX: r2, INBOX_TOKEN: 'tok', LIMITER: { async limit() { return { success: !limited }; } } };
+  const inboxKeys = () => [...store.keys()].filter(k => k.startsWith('inbox/'));
+  const usage = () => JSON.parse(store.get('meta/usage.json').body.toString());
   const call = (p, init = {}) => W.fetch(new Request('https://c.example' + p, init), env);
   const up = (body, headers = {}) => call('/upload', { method: 'POST', body, headers: { 'x-trophynx-version': '0.36.0', 'content-length': String(body.length), ...headers } });
 
@@ -65,7 +68,39 @@ try { I.readShared(Buffer.from('not gzip')); ok(false, 'garbage refused'); } cat
   limited = false;
   ok((await call('/list')).status === 401 && (await call('/list', { headers: { authorization: 'Bearer nope' } })).status === 401, 'list needs the token');
   ok((await call('/object?key=../x', { headers: { authorization: 'Bearer tok' } })).status === 404, 'only inbox keys');
-  ok(store.size === 3, 'three scans stored');
+  ok(inboxKeys().length === 3, 'three scans stored');
+  const stored = inboxKeys().reduce((n, k) => n + store.get(k).body.length, 0);
+  ok(usage().total === stored && usage().day_bytes === stored && usage().count === 3, 'usage counts what was stored');
+
+  // ---- cost guard: total and daily caps refuse before anything is written
+  env.MAX_TOTAL_BYTES = String(stored + 10);
+  let r = await up(gz(bundle(7)));
+  ok(r.status === 507 && /full/.test((await r.json()).error) && inboxKeys().length === 3, 'total cap: refused, nothing written');
+  delete env.MAX_TOTAL_BYTES;
+  env.MAX_DAY_BYTES = String(stored + 10);
+  r = await up(gz(bundle(7)));
+  ok(r.status === 507 && /today/.test((await r.json()).error) && inboxKeys().length === 3, 'daily cap: refused, nothing written');
+  const u0 = usage();
+  store.get('meta/usage.json').body = Buffer.from(JSON.stringify({ ...u0, day: '2000-01-01' }));   // a new day
+  r = await up(gz(bundle(7)));
+  ok(r.status === 200, 'daily cap resets the next day');
+  delete env.MAX_DAY_BYTES;
+  await call('/object?key=' + inboxKeys().find(k => !k.includes('/' + ids[0]) && !k.includes(ids[1]) && !k.includes(ids[2])), { method: 'DELETE', headers: { authorization: 'Bearer tok' } });
+  ok(inboxKeys().length === 3 && usage().total === stored && usage().count === 3, 'delete lowers the usage');
+  const listed = await (await call('/list', { headers: { authorization: 'Bearer tok' } })).json();
+  ok(listed.usage && listed.usage.total === stored && listed.usage.max_total === 8e9 && listed.usage.keep_days === 90, '/list reports usage and caps');
+  ok(I.usageWarning({ total: 7e9, max_total: 8e9 }).includes('88 %') && I.usageWarning({ total: 1e9, max_total: 8e9 }) === '' && I.usageWarning(null) === '',
+    'pipeline warns from 80 % of the cap');
+
+  // ---- daily cron: scans older than KEEP_DAYS go, the total is recounted from the bucket
+  const oldKey = 'inbox/2026-01-01/0123456789abcdef.json.gz';
+  store.set(oldKey, { body: Buffer.alloc(1000), meta: {}, uploaded: new Date(Date.now() - 100 * 86400 * 1000) });
+  store.get('meta/usage.json').body = Buffer.from(JSON.stringify({ ...usage(), total: 123456789 }));   // drifted
+  const waits = [];
+  await W.scheduled({ scheduledTime: Date.now() }, env, { waitUntil: p => waits.push(p) });
+  await Promise.all(waits);
+  ok(!store.has(oldKey) && inboxKeys().length === 3, 'cron: expired scan deleted, recent ones kept');
+  ok(usage().total === stored && usage().count === 3 && usage().counted, 'cron: total recounted ' + JSON.stringify(usage()) + ' ' + stored);
 
   // a garbage upload that is gzip (stored by the Worker, refused by inbox.js)
   await up(zlib.gzipSync(Buffer.from('{"format":"nope"}')));

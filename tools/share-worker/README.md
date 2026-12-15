@@ -16,7 +16,8 @@ and never published. Only the drafts made from them reach the pull request, and 
 
 ## Setting it up (once)
 
-Free Cloudflare plan: Workers (100,000 requests a day) and R2 (10 GB) are enough.
+Free Cloudflare plan: Workers (100,000 requests a day) and R2 (10 GB) are enough, and the Worker's caps keep it there
+(see "What it can cost" below).
 
 ```sh
 cd tools/share-worker
@@ -37,12 +38,33 @@ Then:
 The `[[unsafe.bindings]]` block of `wrangler.toml` limits uploads to 5 a minute from one address. Remove it if your
 account refuses it; the Worker works without it.
 
+## What it can cost (nothing, with the defaults)
+
+- **Worker requests:** on the free Workers plan, requests past 100,000 a day are refused, never billed. Keep the Worker
+  on the free plan.
+- **R2** is the only part that can bill, and it has no spending cap of its own. The Worker keeps it inside the free tier
+  (10 GB stored, 1 million writes a month) with three limits in `wrangler.toml` `[vars]`:
+
+  | | default | |
+  |---|---|---|
+  | `MAX_TOTAL_BYTES` | 8 GB | uploads are refused once the bucket holds this much |
+  | `MAX_DAY_BYTES` | 1 GB | ...or once this much was accepted today (UTC) |
+  | `KEEP_DAYS` | 90 | the daily cron (04:17 UTC) deletes older scans |
+
+  A refused upload writes nothing (the check uses the request's size, before the body is read), and the app shows
+  "the collector is full". Someone flooding it can therefore fill the day's quota and hold off sharing until the next
+  day, but can't make you pay. Each accepted upload costs 2 writes (the scan and `meta/usage.json`), so 1 GB a day of
+  scans stays far below the free million.
+- The running total is in `meta/usage.json`; the daily cron recounts it from the bucket, so it is never off by more than
+  a day. The weekly workflow prints a warning from 80 % of `MAX_TOTAL_BYTES` (`inbox.js`, `usage` in `/list`).
+- Change a limit: edit `wrangler.toml`, then `npx wrangler deploy`.
+
 ## Endpoints
 
 | | | |
 |---|---|---|
-| `POST /upload` | the app | gzip body, header `X-TrophyNX-Version`, at most 32 MB → `{"ok":true,"id":"<16 hex>"}` |
-| `GET /list?cursor=` | `Authorization: Bearer <INBOX_TOKEN>` | `{"objects":[{"key","size","uploaded","app_version"}],"cursor"}` |
+| `POST /upload` | the app | gzip body, header `X-TrophyNX-Version`, at most 32 MB → `{"ok":true,"id":"<16 hex>"}`; 507 when a cap is reached |
+| `GET /list?cursor=` | `Authorization: Bearer <INBOX_TOKEN>` | `{"objects":[{"key","size","uploaded","app_version"}],"cursor","usage"}` |
 | `GET /object?key=` | same | the gzipped scan |
 | `DELETE /object?key=` | same | removes it (the next workflow run removes it from `samples/` too) |
 

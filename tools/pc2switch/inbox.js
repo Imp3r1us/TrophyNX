@@ -47,6 +47,16 @@ function readShared(gz) {
   return sanitize(JSON.parse(raw.toString('utf8')));
 }
 
+// The collector refuses uploads past its caps (tools/share-worker/wrangler.toml): say so before players hit them.
+function usageWarning(u) {
+  if (!u || !(u.max_total > 0)) return '';
+  const gb = n => (n / 1e9).toFixed(2) + ' GB', pct = Math.round(u.total / u.max_total * 100);
+  if (u.total >= u.max_total * 0.8)
+    return `the collector holds ${gb(u.total)} of its ${gb(u.max_total)} cap (${pct} %): new shares are refused at 100 %. ` +
+      `Raise MAX_TOTAL_BYTES or lower KEEP_DAYS in tools/share-worker/wrangler.toml (R2 is free up to 10 GB).`;
+  return '';
+}
+
 async function api(base, token, p, fetchFn) {
   const r = await fetchFn(base.replace(/\/+$/, '') + p, { headers: { authorization: 'Bearer ' + token } });
   if (!r.ok) throw new Error(p.split('?')[0] + ': HTTP ' + r.status);
@@ -57,12 +67,15 @@ async function run({ base, token, dir, samples = SAMPLES, fetchFn = fetch, log =
   fs.mkdirSync(dir, { recursive: true });
   fs.mkdirSync(samples, { recursive: true });
   const objects = [];
-  let cursor = null;
+  let cursor = null, usage = null;
   do {
     const r = await (await api(base, token, '/list' + (cursor ? '?cursor=' + encodeURIComponent(cursor) : ''), fetchFn)).json();
     objects.push(...(r.objects || []));
+    if (!usage && r.usage) usage = r.usage;
     cursor = r.cursor || null;
   } while (cursor);
+  const warning = usageWarning(usage);
+  if (warning) log((process.env.GITHUB_ACTIONS ? '::warning::' : '') + 'inbox: ' + warning);
 
   const keep = new Set(), sum = { shared: 0, downloaded: 0, used: 0, games: 0, bad: 0, removed: 0 };
   for (const o of objects) {
@@ -99,6 +112,7 @@ async function run({ base, token, dir, samples = SAMPLES, fetchFn = fetch, log =
     if (m && !keep.has(m[1])) fs.rmSync(path.join(dir, f));
   }
   log(`inbox: ${sum.shared} shared scan(s), ${sum.downloaded} new, ${sum.used} used (${sum.games} games), ${sum.bad} skipped, ${sum.removed} removed`);
+  sum.warning = warning;
   return sum;
 }
 
@@ -112,4 +126,4 @@ async function main(argv) {
 }
 
 if (require.main === module) main(process.argv.slice(2)).then(c => process.exit(c), e => { console.error('inbox: ' + e.message); process.exit(1); });
-module.exports = { sanitize, readShared, run, PREFIX };
+module.exports = { sanitize, readShared, run, usageWarning, PREFIX };
