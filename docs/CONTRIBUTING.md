@@ -61,6 +61,8 @@ Limit parallel jobs (`-j3`): the build can use a lot of memory under WSL.
   possible, comments that say *why*.
 - **Doc comments** in headers use Doxygen's `///` before a declaration and `///<` after a member, and each header
   opens with `/// @file`. `doxygen Doxyfile` builds the code reference in `build/doxygen/html/` (not committed).
+- **Third-party files** (cJSON, stb, dmntcht) are listed in [`VENDORED.md`](../VENDORED.md): never edit them in
+  place, replace them with a new upstream version.
 
 ### Never commit
 
