@@ -152,39 +152,34 @@ static uint32_t parseHashOrName(const std::string& s, HashFn fn) {
     return fn(s);
 }
 
-static bool parseRule(cJSON* r, Rule& rule, std::string& err, HashFn fn) {
-    std::string t = jstr(r, "type");
-    if (t == "flag" || t == "value") rule.type = RuleType::Flag;
-    else if (t == "count") rule.type = RuleType::Count;
-    else if (t == "sum") rule.type = RuleType::Sum;
-    else if (t == "playtime_hours") rule.type = RuleType::PlaytimeHours;
-    else if (t == "launches") rule.type = RuleType::Launches;
-    else if (t == "games_played") rule.type = RuleType::GamesPlayed;
-    else if (t == "total_hours") rule.type = RuleType::TotalHours;
-    else if (t == "unlocked_total") rule.type = RuleType::UnlockedTotal;
-    else if (t == "days_played") rule.type = RuleType::DaysPlayed;
-    else if (t == "streak_days") rule.type = RuleType::StreakDays;
-    else if (t == "comeback_days") rule.type = RuleType::ComebackDays;
-    else if (t == "weekend_days") rule.type = RuleType::WeekendDays;
-    else if (t == "weekdays_covered") rule.type = RuleType::WeekdaysCovered;
-    else if (t == "span_days") rule.type = RuleType::SpanDays;
-    else if (t == "games_one_day") rule.type = RuleType::GamesOneDay;
-    else if (t == "screenshots") rule.type = RuleType::Screenshots;
-    else if (t == "videos") rule.type = RuleType::Videos;
-    else if (t == "days_total") rule.type = RuleType::DaysTotal;
-    else if (t == "streak_total") rule.type = RuleType::StreakTotal;
-    else if (t == "captures_total") rule.type = RuleType::CapturesTotal;
-    else if (t == "memory") {
-        // live only: the background module reads the game's memory; the app shows the unlocks it stored
-        rule.type = RuleType::Memory;
-        if (!mem::parseMemRule(r, rule.mem, err)) return false;
-        rule.target = rule.mem.all[0].target;
-        rule.maxSane = rule.mem.all[0].max;
-        rule.showProgress = jbool(r, "show_progress", false);   // the app never sees the live value
-        return true;
-    }
-    else { err = "unknown rule type '" + t + "'"; return false; }
+// Rule types read from a save or from play statistics (everything but "memory"). false: unknown name.
+static bool ruleTypeOf(const std::string& t, RuleType& type) {
+    if (t == "flag" || t == "value") type = RuleType::Flag;
+    else if (t == "count") type = RuleType::Count;
+    else if (t == "sum") type = RuleType::Sum;
+    else if (t == "playtime_hours") type = RuleType::PlaytimeHours;
+    else if (t == "launches") type = RuleType::Launches;
+    else if (t == "games_played") type = RuleType::GamesPlayed;
+    else if (t == "total_hours") type = RuleType::TotalHours;
+    else if (t == "unlocked_total") type = RuleType::UnlockedTotal;
+    else if (t == "days_played") type = RuleType::DaysPlayed;
+    else if (t == "streak_days") type = RuleType::StreakDays;
+    else if (t == "comeback_days") type = RuleType::ComebackDays;
+    else if (t == "weekend_days") type = RuleType::WeekendDays;
+    else if (t == "weekdays_covered") type = RuleType::WeekdaysCovered;
+    else if (t == "span_days") type = RuleType::SpanDays;
+    else if (t == "games_one_day") type = RuleType::GamesOneDay;
+    else if (t == "screenshots") type = RuleType::Screenshots;
+    else if (t == "videos") type = RuleType::Videos;
+    else if (t == "days_total") type = RuleType::DaysTotal;
+    else if (t == "streak_total") type = RuleType::StreakTotal;
+    else if (t == "captures_total") type = RuleType::CapturesTotal;
+    else return false;
+    return true;
+}
 
+// What a save rule looks for: flag names / hashes ("name", "hash", "names", "pattern") and "equals".
+static void parseRuleNames(cJSON* r, Rule& rule, HashFn fn) {
     std::string single = jstr(r, "name");
     if (single.empty()) single = jstr(r, "hash");
     if (!single.empty()) rule.hashes.push_back(parseHashOrName(single, fn));
@@ -209,6 +204,10 @@ static bool parseRule(cJSON* r, Rule& rule, std::string& err, HashFn fn) {
         char nb[64]; snprintf(nb, sizeof(nb), "%.17g", eq->valuedouble);
         rule.hasEqualsStr = true; rule.equalsStr = nb;
     } else if (cJSON_IsBool(eq)) { rule.hasEqualsStr = true; rule.equalsStr = cJSON_IsTrue(eq) ? "true" : "false"; }
+}
+
+// Tree readers: "path" / "paths", per-item limits, "diff". false: "diff" without exactly two paths.
+static bool parseRulePaths(cJSON* r, Rule& rule, std::string& err) {
     std::string path = jstr(r, "path");
     if (!path.empty()) rule.paths.push_back(path);
     cJSON* paths = cJSON_GetObjectItemCaseSensitive(r, "paths");
@@ -217,11 +216,11 @@ static bool parseRule(cJSON* r, Rule& rule, std::string& err, HashFn fn) {
     if (cJSON_IsNumber(cJSON_GetObjectItemCaseSensitive(r, "each_below"))) { rule.hasEachBelow = true; rule.eachBelow = jnum(r, "each_below", 0); }
     rule.diff = jbool(r, "diff", false);
     if (rule.diff && rule.paths.size() != 2) { err = "\"diff\" needs exactly 2 paths (the two lists to subtract)"; return false; }
-    rule.isFloat = jbool(r, "float", false);
-    rule.target = jnum(r, "target", 1);
-    rule.divisor = jnum(r, "divisor", 1);
-    if (rule.divisor <= 0) rule.divisor = 1;
-    rule.showProgress = jbool(r, "show_progress", rule.target > 1);
+    return true;
+}
+
+// Fixed-offset readers (binary_le): "offset(s)", "size", "max", "mask(s)", "bits", "needs".
+static void parseRuleOffsets(cJSON* r, Rule& rule) {
     auto parseOff = [](cJSON* v) -> uint32_t {
         if (cJSON_IsNumber(v)) return (uint32_t)v->valuedouble;
         if (cJSON_IsString(v)) return (uint32_t)strtoul(v->valuestring, nullptr, 0);
@@ -247,9 +246,10 @@ static bool parseRule(cJSON* r, Rule& rule, std::string& err, HashFn fn) {
         if (rule.needsSize != 1 && rule.needsSize != 2 && rule.needsSize != 4) rule.needsSize = 4;
         rule.needsMin = jnum(needs, "min", 1);
     }
-    rule.file = jstr(r, "file");
-    bool saveRule = rule.type == RuleType::Flag || rule.type == RuleType::Count || rule.type == RuleType::Sum;
-    if (saveRule && rule.hashes.empty() && rule.offsets.empty() && rule.paths.empty()) { err = "rule needs name, hash, names, pattern, offset(s) or path(s)"; return false; }
+}
+
+// "requires": extra conditions on other paths of the same save. false: a malformed condition.
+static bool parseRuleRequires(cJSON* r, Rule& rule, std::string& err) {
     cJSON* reqs = cJSON_GetObjectItemCaseSensitive(r, "requires");
     if (reqs) {
         if (!cJSON_IsArray(reqs) || rule.paths.empty()) { err = "\"requires\" is a list of conditions for path rules"; return false; }
@@ -265,6 +265,34 @@ static bool parseRule(cJSON* r, Rule& rule, std::string& err, HashFn fn) {
             rule.reqs.push_back(c);
         }
     }
+    return true;
+}
+
+static bool parseRule(cJSON* r, Rule& rule, std::string& err, HashFn fn) {
+    std::string t = jstr(r, "type");
+    if (t == "memory") {
+        // live only: the background module reads the game's memory; the app shows the unlocks it stored
+        rule.type = RuleType::Memory;
+        if (!mem::parseMemRule(r, rule.mem, err)) return false;
+        rule.target = rule.mem.all[0].target;
+        rule.maxSane = rule.mem.all[0].max;
+        rule.showProgress = jbool(r, "show_progress", false);   // the app never sees the live value
+        return true;
+    }
+    else if (!ruleTypeOf(t, rule.type)) { err = "unknown rule type '" + t + "'"; return false; }
+
+    parseRuleNames(r, rule, fn);
+    if (!parseRulePaths(r, rule, err)) return false;
+    rule.isFloat = jbool(r, "float", false);
+    rule.target = jnum(r, "target", 1);
+    rule.divisor = jnum(r, "divisor", 1);
+    if (rule.divisor <= 0) rule.divisor = 1;
+    rule.showProgress = jbool(r, "show_progress", rule.target > 1);
+    parseRuleOffsets(r, rule);
+    rule.file = jstr(r, "file");
+    bool saveRule = rule.type == RuleType::Flag || rule.type == RuleType::Count || rule.type == RuleType::Sum;
+    if (saveRule && rule.hashes.empty() && rule.offsets.empty() && rule.paths.empty()) { err = "rule needs name, hash, names, pattern, offset(s) or path(s)"; return false; }
+    if (!parseRuleRequires(r, rule, err)) return false;
     return true;
 }
 
@@ -561,20 +589,15 @@ static std::string fmtd(double v) {
     return b;
 }
 
-// Fixed-offset little-endian saves (Smash Ultimate system_data.bin, MK8D userdata.dat).
-static void evaluateBinary(Game& g, SaveSource& src) {
-    if (!src.open(g.id)) {
-        g.debug.push_back("Save " + src.lastError());
-        g.saveStatus = SaveStatus::NoSave;
-        return;
-    }
-    g.debug.push_back("Save mounted (read-only).");
-    const bool stream = src.streaming();
-    // every recognised file (save slots): each achievement takes its best value over them, like the tree readers
-    // A "slots" file gives one BinFile per valid slot: offsets are relative to `base`, limited to the slot's size.
-    struct BinFile { std::string name, file; uint64_t base, size; int buf; };   // buf: index in bufs (app only)
-    std::vector<std::vector<uint8_t>> bufs;   // whole files (app only), shared by their slots
-    std::vector<BinFile> usable;
+// One recognised save file, or one valid slot of a "slots" file: offsets are relative to `base`, limited to `size`.
+struct BinFile { std::string name, file; uint64_t base, size; int buf; };   // buf: index in bufs (app only)
+// Best value of one achievement over every BinFile, and why it may have none.
+struct BinAcc { double best = 0; int bestFile = -1; bool anyBad = false, allSkipped = true; std::string skipNote; };
+
+// 1) The definition's files that are present and recognised (size, header), split into save slots when the
+// definition has a "slots" layout. The app keeps whole files in `bufs`; the live module streams them.
+static void binaryUsableFiles(Game& g, SaveSource& src, bool stream, std::vector<std::vector<uint8_t>>& bufs,
+                              std::vector<BinFile>& usable) {
     for (const std::string& f : expandSaveFiles(g.saveFiles, src)) {
         std::vector<uint8_t> buf;
         uint64_t size = 0;
@@ -631,20 +654,15 @@ static void evaluateBinary(Game& g, SaveSource& src) {
         g.debug.push_back("  " + f + ": " + std::to_string(size) + " bytes, " + std::to_string(found) + " save slot(s) -> " +
                           (found ? "OK" : "NONE"));
     }
-    if (usable.empty()) {
-        src.close();
-        g.saveStatus = SaveStatus::Unreadable;
-        g.debug.push_back("No usable save file: nothing is unlocked from the save (safety).");
-        return;
-    }
-    g.saveStatus = SaveStatus::Ok;
-    g.debug.push_back("");
-    g.debug.push_back("Achievement values:");
-    // File (slot) by file, every achievement on it: each slot is read once. Streaming (live module): a slot that
-    // fits in memory is read in one piece, instead of one read per value spread over a big file (Kingdom Hearts:
-    // ~100 slots in 18 MB, which missed the save image cache on almost every value).
-    struct Acc { double best = 0; int bestFile = -1; bool anyBad = false, allSkipped = true; std::string skipNote; };
-    std::vector<Acc> accs(g.achs.size());
+}
+
+// 2) Every achievement's best value over the usable files.
+// File (slot) by file, every achievement on it: each slot is read once. Streaming (live module): a slot that
+// fits in memory is read in one piece, instead of one read per value spread over a big file (Kingdom Hearts:
+// ~100 slots in 18 MB, which missed the save image cache on almost every value).
+static std::vector<BinAcc> binaryReadValues(Game& g, SaveSource& src, bool stream,
+                                            const std::vector<std::vector<uint8_t>>& bufs, const std::vector<BinFile>& usable) {
+    std::vector<BinAcc> accs(g.achs.size());
     std::vector<uint8_t> slotBuf;
     for (size_t fi = 0; fi < usable.size(); fi++) {
         const BinFile& bf = usable[fi];
@@ -668,7 +686,7 @@ static void evaluateBinary(Game& g, SaveSource& src) {
             RuleType t = a.rule.type;
             if (!isSaveRule(t)) continue;
             if (!a.rule.file.empty() && a.rule.file != bf.file) continue;
-            Acc& acc = accs[ai];
+            BinAcc& acc = accs[ai];
             double& best = acc.best;
             int& bestFile = acc.bestFile;
             bool& anyBad = acc.anyBad;
@@ -700,10 +718,15 @@ static void evaluateBinary(Game& g, SaveSource& src) {
         }
     }
     std::vector<uint8_t>().swap(slotBuf);
+    return accs;
+}
+
+// 3) Each achievement takes its best value; one log line per achievement.
+static void binaryStoreValues(Game& g, const std::vector<BinFile>& usable, const std::vector<BinAcc>& accs) {
     for (size_t ai = 0; ai < g.achs.size(); ai++) {
         Achievement& a = g.achs[ai];
         if (!isSaveRule(a.rule.type)) continue;
-        const Acc& acc = accs[ai];
+        const BinAcc& acc = accs[ai];
         a.value = acc.best;
         std::string line = "  " + a.id + ": " + fmtd(a.value) + " / " + fmtd(a.rule.target);
         line += a.value + 1e-9 >= a.rule.target ? "  [MET]" : "  [not yet]";
@@ -712,6 +735,33 @@ static void evaluateBinary(Game& g, SaveSource& src) {
         if (acc.anyBad) line += "  !! value out of range: offset probably moved in a game update";
         g.debug.push_back(line);
     }
+}
+
+// Fixed-offset little-endian saves (Smash Ultimate system_data.bin, MK8D userdata.dat).
+static void evaluateBinary(Game& g, SaveSource& src) {
+    if (!src.open(g.id)) {
+        g.debug.push_back("Save " + src.lastError());
+        g.saveStatus = SaveStatus::NoSave;
+        return;
+    }
+    g.debug.push_back("Save mounted (read-only).");
+    const bool stream = src.streaming();
+    // every recognised file (save slots): each achievement takes its best value over them, like the tree readers
+    // (BinFile: a file or one of its save slots)
+    std::vector<std::vector<uint8_t>> bufs;   // whole files (app only), shared by their slots
+    std::vector<BinFile> usable;
+    binaryUsableFiles(g, src, stream, bufs, usable);
+    if (usable.empty()) {
+        src.close();
+        g.saveStatus = SaveStatus::Unreadable;
+        g.debug.push_back("No usable save file: nothing is unlocked from the save (safety).");
+        return;
+    }
+    g.saveStatus = SaveStatus::Ok;
+    g.debug.push_back("");
+    g.debug.push_back("Achievement values:");
+    std::vector<BinAcc> accs = binaryReadValues(g, src, stream, bufs, usable);
+    binaryStoreValues(g, usable, accs);
     src.close();
 }
 
@@ -983,6 +1033,123 @@ static void reportValues(Game& g, const BestValues& bv, const char* header, cons
     }
 }
 
+// Encrypted save (`key_file`): the password is never shipped, the player provides it. false: none found; the save is
+// closed, its status is NeedsKey and the log says where to get one.
+static bool loadSaveKey(Game& g, SaveSource& src, std::string& key) {
+    std::string kp = (g_keyDir.empty() ? std::string("keys") : g_keyDir) + "/" + g.keyFile;
+    std::vector<uint8_t> kb;
+    if (!g_keyDir.empty() && readFile(kp, kb)) key.assign(kb.begin(), kb.end());
+    auto blank = [](char c) { return c == ' ' || c == '\t' || c == '\r' || c == '\n' || c == 0; };
+    while (!key.empty() && blank(key.back())) key.pop_back();
+    size_t lead = 0;
+    while (lead < key.size() && blank(key[lead])) lead++;
+    key = key.substr(lead);
+    if (key.empty() && !g_keyDir.empty()) key = findKeyFromGame(g, src, kp);
+    if (key.empty()) {
+        src.close();
+        g.saveStatus = SaveStatus::NeedsKey;
+        const bool aesKey = g.decrypt == "aes-ecb";
+        const char* gameFile = aesKey ? "exefs/main" : g.reader == "es3" ? "Data/resources.assets" : "Data/Managed/Metadata/global-metadata.dat";
+        g.debug.push_back("Encrypted save: password file " + kp + " is missing or empty. Save skipped.");
+        if (g.reader == "es3")
+            g.debug.push_back("  The live module (0.16.0+) looks for it in the installed game by itself: close the game once, then reopen TrophyNX.");
+        g.debug.push_back(std::string("  Else, on the Switch: dump the game's ") + (aesKey ? "ExeFS file " : "RomFS file ") + gameFile + " with nxdumptool,");
+        g.debug.push_back("  then reopen TrophyNX: it finds the password in sdmc:/nxdumptool and writes the key file itself.");
+        g.debug.push_back("  With a phone or PC: imp3r1us.github.io/TrophyNX/#key makes " + g.keyFile + " from that file and a save.");
+        return false;
+    }
+    g.debug.push_back("Save password: " + kp + " (" + std::to_string(key.size()) + " bytes).");
+    return true;
+}
+
+// Streaming readers in the live module: the file is parsed piece by piece, keeping only the rule paths.
+template <class Doc, class Use>
+static void readTreeInPieces(Game& g, SaveSource& src, const std::string& f, const std::vector<std::string>& rulePaths,
+                             Use& use) {
+    uint64_t size = 0;
+    if (!src.fileSize(f, size)) { g.debug.push_back("  " + f + ": not present"); return; }
+    const std::string& k = g.xorKey;   // e.g. SIGNALIS: undone as the pieces are read
+    ReadFn rd = [&src, &f, &k](uint64_t off, void* buf, size_t len) {
+        if (!src.readAt(f, off, buf, len)) return false;
+        uint8_t* b = (uint8_t*)buf;
+        if (!k.empty()) for (size_t i = 0; i < len; i++) b[i] ^= (uint8_t)k[(off + i) % k.size()];
+        return true;
+    };
+    Doc d;
+    bool ok = parseInPieces(d, rd, size, rulePaths, src.memoryAvailable());
+    if (!ok && d.error.find("not enough memory") != std::string::npos) {   // the rule values alone don't fit: more heap
+        size_t want = std::max<size_t>(src.memoryAvailable() * 2, (size_t)4 << 20);
+        if (src.reserveMemory(want)) {
+            g.debug.push_back("  " + f + ": " + d.error + " - memory grown to " + std::to_string(src.memoryAvailable() >> 10) + " KB, read again");
+            d = Doc();
+            ok = parseInPieces(d, rd, size, rulePaths, src.memoryAvailable());
+        }
+    }
+    if (!ok) {
+        g.debug.push_back("  " + f + ": " + std::to_string(size) + " bytes -> NOT RECOGNISED (" + d.error + ")");
+        return;
+    }
+    use(d, f, size);
+}
+
+// Whole-file readers: read (and decrypt / unXOR / unwrap) the file, then parse it. In the live module, first make
+// sure it fits in the heap, and grow the heap once if the reader asks for more.
+template <class Doc, class Use>
+static void readTreeWhole(Game& g, SaveSource& src, const std::string& f, const std::string& key,
+                          const std::vector<std::string>& rulePaths, Use& use) {
+    if (src.streaming()) {   // background module: don't start what can't fit in its heap
+        uint64_t size = 0;
+        if (!src.fileSize(f, size)) { g.debug.push_back("  " + f + ": not present"); return; }
+        uint64_t need = size * memoryFactor((const Doc*)nullptr) + size + 128 * 1024;
+        size_t avail = src.memoryAvailable();
+        if (need > avail && need < ((uint64_t)1 << 31) && src.reserveMemory((size_t)need)) {   // any reader: grow the heap for this file
+            g.debug.push_back("  " + f + ": " + std::to_string(size) + " bytes, needs ~" + std::to_string(need >> 10) + " KB: memory grown from " +
+                              std::to_string(avail >> 10) + " to " + std::to_string(src.memoryAvailable() >> 10) + " KB");
+            avail = src.memoryAvailable();
+        }
+        if (need > avail) {
+            g.debug.push_back("  " + f + ": " + std::to_string(size) + " bytes -> SKIPPED (needs ~" + std::to_string(need >> 10) +
+                              " KB, " + std::to_string(avail >> 10) + " KB free even after trying to grow the memory; the app reads it)");
+            return;
+        }
+    }
+    Doc d;
+    size_t size = 0;
+    bool ok = false, present = true;
+    for (int attempt = 0; attempt < 2; attempt++) {
+        std::vector<uint8_t> buf;
+        if (!src.readAll(f, buf)) { present = false; break; }
+        size = buf.size();
+        if (g.decrypt == "aes-ecb") {   // e.g. SMT V, Sifu: AES-ECB with a string of the game's code as the key
+            std::string ue;
+            if (!aesSaveUnwrap(buf, key, (size_t)std::max(g.decryptSkip, 0), g.decryptHeaderless, ue)) { d.error = "decrypt: " + ue; ok = false; break; }
+        }
+        if (!g.xorKey.empty()) {   // e.g. SIGNALIS: JSON XORed with a fixed phrase
+            const std::string& k = g.xorKey;
+            for (size_t i = 0; i < buf.size(); i++) buf[i] ^= (uint8_t)k[i % k.size()];
+        }
+        if (!g.unwrap.empty()) {   // e.g. a gzip / zlib / raw DEFLATE layer around the tree
+            std::string ue;
+            if (!unwrapLayers(g.unwrap, buf, ue)) { d.error = "unwrap: " + ue; ok = false; break; }
+        }
+        d = Doc();
+        giveKey(d, key);
+        if (src.streaming()) givePruning(d, rulePaths, src.memoryAvailable() > size ? src.memoryAvailable() - size : 0);
+        ok = d.parse(std::move(buf));
+        // the reader found it needs more memory than estimated (any reader): grow the heap once and read again
+        if (ok || attempt || !src.streaming() || d.error.find("not enough memory") == std::string::npos) break;
+        size_t want = std::max<size_t>(src.memoryAvailable() * 2, (size_t)6 << 20);
+        if (!src.reserveMemory(want)) break;
+        g.debug.push_back("  " + f + ": " + d.error + " - memory grown to " + std::to_string(src.memoryAvailable() >> 10) + " KB, read again");
+    }
+    if (!present) { g.debug.push_back("  " + f + ": not present"); return; }
+    if (!ok) {
+        g.debug.push_back("  " + f + ": " + std::to_string(size) + " bytes -> NOT RECOGNISED (" + d.error + ")");
+        return;
+    }
+    use(d, f, size);
+}
+
 template <class Doc>
 static void evaluateTree(Game& g, SaveSource& src) {
     if (!src.open(g.id)) {
@@ -992,31 +1159,8 @@ static void evaluateTree(Game& g, SaveSource& src) {
     }
     g.debug.push_back("Save mounted (read-only).");
     std::string key;
-    if (!g.keyFile.empty()) {   // encrypted save: the password is never shipped, the player provides it
-        std::string kp = (g_keyDir.empty() ? std::string("keys") : g_keyDir) + "/" + g.keyFile;
-        std::vector<uint8_t> kb;
-        if (!g_keyDir.empty() && readFile(kp, kb)) key.assign(kb.begin(), kb.end());
-        auto blank = [](char c) { return c == ' ' || c == '\t' || c == '\r' || c == '\n' || c == 0; };
-        while (!key.empty() && blank(key.back())) key.pop_back();
-        size_t lead = 0;
-        while (lead < key.size() && blank(key[lead])) lead++;
-        key = key.substr(lead);
-        if (key.empty() && !g_keyDir.empty()) key = findKeyFromGame(g, src, kp);
-        if (key.empty()) {
-            src.close();
-            g.saveStatus = SaveStatus::NeedsKey;
-            const bool aesKey = g.decrypt == "aes-ecb";
-            const char* gameFile = aesKey ? "exefs/main" : g.reader == "es3" ? "Data/resources.assets" : "Data/Managed/Metadata/global-metadata.dat";
-            g.debug.push_back("Encrypted save: password file " + kp + " is missing or empty. Save skipped.");
-            if (g.reader == "es3")
-                g.debug.push_back("  The live module (0.16.0+) looks for it in the installed game by itself: close the game once, then reopen TrophyNX.");
-            g.debug.push_back(std::string("  Else, on the Switch: dump the game's ") + (aesKey ? "ExeFS file " : "RomFS file ") + gameFile + " with nxdumptool,");
-            g.debug.push_back("  then reopen TrophyNX: it finds the password in sdmc:/nxdumptool and writes the key file itself.");
-            g.debug.push_back("  With a phone or PC: imp3r1us.github.io/TrophyNX/#key makes " + g.keyFile + " from that file and a save.");
-            return;
-        }
-        g.debug.push_back("Save password: " + kp + " (" + std::to_string(key.size()) + " bytes).");
-    }
+    // encrypted save: the password is never shipped, the player provides it
+    if (!g.keyFile.empty() && !loadSaveKey(g, src, key)) return;
     BestValues bv;
     bv.init(g.achs.size());
     std::vector<std::string> rulePaths;
@@ -1044,83 +1188,10 @@ static void evaluateTree(Game& g, SaveSource& src) {
     };
     for (const std::string& f : expandSaveFiles(g.saveFiles, src)) {
         if (src.streaming() && readsInPieces((const Doc*)nullptr) && g.unwrap.empty() && g.decrypt.empty()) {
-            uint64_t size = 0;
-            if (!src.fileSize(f, size)) { g.debug.push_back("  " + f + ": not present"); continue; }
-            const std::string& k = g.xorKey;   // e.g. SIGNALIS: undone as the pieces are read
-            ReadFn rd = [&src, &f, &k](uint64_t off, void* buf, size_t len) {
-                if (!src.readAt(f, off, buf, len)) return false;
-                uint8_t* b = (uint8_t*)buf;
-                if (!k.empty()) for (size_t i = 0; i < len; i++) b[i] ^= (uint8_t)k[(off + i) % k.size()];
-                return true;
-            };
-            Doc d;
-            bool ok = parseInPieces(d, rd, size, rulePaths, src.memoryAvailable());
-            if (!ok && d.error.find("not enough memory") != std::string::npos) {   // the rule values alone don't fit: more heap
-                size_t want = std::max<size_t>(src.memoryAvailable() * 2, (size_t)4 << 20);
-                if (src.reserveMemory(want)) {
-                    g.debug.push_back("  " + f + ": " + d.error + " - memory grown to " + std::to_string(src.memoryAvailable() >> 10) + " KB, read again");
-                    d = Doc();
-                    ok = parseInPieces(d, rd, size, rulePaths, src.memoryAvailable());
-                }
-            }
-            if (!ok) {
-                g.debug.push_back("  " + f + ": " + std::to_string(size) + " bytes -> NOT RECOGNISED (" + d.error + ")");
-                continue;
-            }
-            use(d, f, size);
+            readTreeInPieces<Doc>(g, src, f, rulePaths, use);
             continue;
         }
-        if (src.streaming()) {   // background module: don't start what can't fit in its heap
-            uint64_t size = 0;
-            if (!src.fileSize(f, size)) { g.debug.push_back("  " + f + ": not present"); continue; }
-            uint64_t need = size * memoryFactor((const Doc*)nullptr) + size + 128 * 1024;
-            size_t avail = src.memoryAvailable();
-            if (need > avail && need < ((uint64_t)1 << 31) && src.reserveMemory((size_t)need)) {   // any reader: grow the heap for this file
-                g.debug.push_back("  " + f + ": " + std::to_string(size) + " bytes, needs ~" + std::to_string(need >> 10) + " KB: memory grown from " +
-                                  std::to_string(avail >> 10) + " to " + std::to_string(src.memoryAvailable() >> 10) + " KB");
-                avail = src.memoryAvailable();
-            }
-            if (need > avail) {
-                g.debug.push_back("  " + f + ": " + std::to_string(size) + " bytes -> SKIPPED (needs ~" + std::to_string(need >> 10) +
-                                  " KB, " + std::to_string(avail >> 10) + " KB free even after trying to grow the memory; the app reads it)");
-                continue;
-            }
-        }
-        Doc d;
-        size_t size = 0;
-        bool ok = false, present = true;
-        for (int attempt = 0; attempt < 2; attempt++) {
-            std::vector<uint8_t> buf;
-            if (!src.readAll(f, buf)) { present = false; break; }
-            size = buf.size();
-            if (g.decrypt == "aes-ecb") {   // e.g. SMT V, Sifu: AES-ECB with a string of the game's code as the key
-                std::string ue;
-                if (!aesSaveUnwrap(buf, key, (size_t)std::max(g.decryptSkip, 0), g.decryptHeaderless, ue)) { d.error = "decrypt: " + ue; ok = false; break; }
-            }
-            if (!g.xorKey.empty()) {   // e.g. SIGNALIS: JSON XORed with a fixed phrase
-                const std::string& k = g.xorKey;
-                for (size_t i = 0; i < buf.size(); i++) buf[i] ^= (uint8_t)k[i % k.size()];
-            }
-            if (!g.unwrap.empty()) {   // e.g. a gzip / zlib / raw DEFLATE layer around the tree
-                std::string ue;
-                if (!unwrapLayers(g.unwrap, buf, ue)) { d.error = "unwrap: " + ue; ok = false; break; }
-            }
-            d = Doc();
-            giveKey(d, key);
-            if (src.streaming()) givePruning(d, rulePaths, src.memoryAvailable() > size ? src.memoryAvailable() - size : 0);
-            ok = d.parse(std::move(buf));
-            // the reader found it needs more memory than estimated (any reader): grow the heap once and read again
-            if (ok || attempt || !src.streaming() || d.error.find("not enough memory") == std::string::npos) break;
-            size_t want = std::max<size_t>(src.memoryAvailable() * 2, (size_t)6 << 20);
-            if (!src.reserveMemory(want)) break;
-            g.debug.push_back("  " + f + ": " + d.error + " - memory grown to " + std::to_string(src.memoryAvailable() >> 10) + " KB, read again");
-        }
-        if (!present) { g.debug.push_back("  " + f + ": not present"); continue; }
-        if (!ok) {
-            g.debug.push_back("  " + f + ": " + std::to_string(size) + " bytes -> NOT RECOGNISED (" + d.error + ")");
-            continue;
-        }
-        use(d, f, size);
+        readTreeWhole<Doc>(g, src, f, key, rulePaths, use);
     }
     src.close();
     g.saveStatus = bv.files.empty() ? SaveStatus::Unreadable : SaveStatus::Ok;
