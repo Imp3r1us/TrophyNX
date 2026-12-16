@@ -71,6 +71,19 @@ Limit parallel jobs (`-j3`): the build can use a lot of memory under WSL.
 - **A list marked `tested`** without a player's confirmation on record
   ([custom-achievements.md](custom-achievements.md#9-support-status-mark-a-list-as-tested)).
 
+## Regenerating built-in lists and checking the twins
+
+- `tools/make_totk_json.py` regenerates the TotK set from the save editor's completion lists.
+- `tools/make_binary_sets.py "<Ultimate Smasher.py>" romfs/games` regenerates the Smash Ultimate and MK8D sets.
+- `tools/make_playtime_sets.py romfs/games` regenerates the themed play-log sets (edit the table to rename or retune
+  them).
+- `test_formats --dump DIR`, then `CPP_DUMP=DIR node tools/savelab/test/test_formats.js`, checks that the app and the
+  Save Lab decode GVAS / NRBF saves into exactly the same tree.
+- `host/test/gen_saves.py` makes the synthetic saves `test_stream` uses to check that the module's low-memory reading
+  gives the app's values.
+- The updater can be tried on a PC: `ACH_UPDATE_DIR=<dir>` replaces GitHub in the host build
+  ([updates.md](updates.md)).
+
 ## What to run
 
 | You changed | Run |
@@ -108,4 +121,5 @@ Limit parallel jobs (`-j3`): the build can use a lot of memory under WSL.
 ## License
 
 By contributing, you agree that your contribution is published under the project's license, the
-[GNU GPL v2](../LICENSE).
+[GNU GPL, version 2 or later](../LICENSE) (the live module is distributed under
+GPL v2 only, because of Atmosphère's `dmntcht` client).
