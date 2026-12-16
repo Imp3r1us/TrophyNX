@@ -1,0 +1,20 @@
+{
+  "name": "trophynx-tools",
+  "private": true,
+  "description": "Node tools of TrophyNX (Save Lab, PC to Switch, discovery, cheats import). The Switch app itself is C++ (Makefile).",
+  "license": "GPL-2.0-only",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "npm run test:savelab && npm run test:tools",
+    "test:savelab": "node tools/savelab/test/test_engine.js && node tools/savelab/test/test_formats.js",
+    "test:tools": "node tools/test/test_batch.js && node tools/pc2switch/test/test_pc2switch.js && node tools/discovery/test/test_discovery.js && node tools/cheats2memory/test/test_import.js",
+    "build:savelab": "python3 tools/savelab/build.py",
+    "fixtures:engine": "node tools/savelab/test/make_engine_fixtures.js",
+    "fixtures:theatrhythm": "node tools/savelab/test/make_theatrhythm_fixtures.js"
+  },
+  "devDependencies": {
+    "lz-string": "1.5.0"
+  }
+}

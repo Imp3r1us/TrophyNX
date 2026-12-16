@@ -1,6 +1,6 @@
 // Writes the synthetic RPG Maker MV/MZ and GameMaker fixtures (tools/savelab/test/fixtures/rpgmaker, gamemaker).
 // The files are committed; run again only to change them:
-//   npm i lz-string@1.5.0 (anywhere on NODE_PATH), then node tools/savelab/test/make_engine_fixtures.js
+//   npm install (lz-string, see package.json), then npm run fixtures:engine
 'use strict';
 const fs = require('fs'), path = require('path'), zlib = require('zlib');
 const LZString = require('lz-string');

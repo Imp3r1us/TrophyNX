@@ -4,3 +4,5 @@ Makefile* text eol=lf
 *.mk text eol=lf
 # Game saves used as test fixtures: keep their bytes (CRLF lines, checksums) exactly
 *.zero binary
+# All save fixtures (e.g. the CRLF save.ini of GameMaker games): no line-ending conversion at all
+tools/savelab/test/fixtures/** -text

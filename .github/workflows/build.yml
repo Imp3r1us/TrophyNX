@@ -2,14 +2,30 @@
 # - every push / manual run: downloadable "TrophyNX" artifact (zip with the SD card layout)
 # - push to main with a new version (include/version.h): GitHub release vX.Y.Z (what the in-app updater installs)
 # - push to main: test build on the "builds" branch (updater channel "builds")
+# - pull request: tests + build only (the publish job runs on main only)
 name: Build
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 permissions:
   contents: write
+concurrency:
+  # a new push to a pull request cancels its older run; other runs (main publishes) get their own group: never queued or cancelled
+  group: build-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
 jobs:
+  tools:
+    # Node tools: Save Lab, PC -> Switch, discovery, cheats import (package.json scripts, no npm packages needed)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm test
   tests:
     runs-on: ubuntu-latest
     container: devkitpro/devkita64:latest
@@ -218,6 +234,12 @@ jobs:
           /tmp/test_store_file
           g++ -std=gnu++17 -Isysmodule/include sysmodule/test/test_stackmark.cpp sysmodule/source/stackmark.cpp -o /tmp/test_stackmark
           /tmp/test_stackmark
+      - name: Host test (live module heap scanner)
+        run: |
+          # synthetic heap with flag objects, decoys and noise (the test checksums its data with zlib)
+          apt-get install -y -qq zlib1g-dev >/dev/null
+          g++ -std=gnu++17 -g -fsanitize=undefined -fno-sanitize-recover=undefined -Isysmodule/include sysmodule/test/test_flagscan.cpp sysmodule/source/flagscan.cpp -lz -o /tmp/test_flagscan
+          /tmp/test_flagscan
   build:
     runs-on: ubuntu-latest
     container: devkitpro/devkita64:latest
@@ -296,7 +318,7 @@ jobs:
   # release + "builds" branch only when the tests and the build both passed
   publish:
     if: github.ref == 'refs/heads/main'
-    needs: [tests, build]
+    needs: [tools, tests, build]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

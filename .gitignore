@@ -43,3 +43,6 @@ local/
 __pycache__/
 /sound-preview/
 romfs/lists_rev.txt
+
+# npm install (package.json: only the fixture scripts need it)
+node_modules/
