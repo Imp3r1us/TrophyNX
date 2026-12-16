@@ -46,7 +46,7 @@ public:
                      const std::vector<std::string>& keepPaths, size_t memoryBudget);
     bool query(const std::string& path, std::vector<BymlValue>& out) const;
     // A path that continues past a string value reads that string as a tree of its own, through this decoder
-    // (save_formats.cpp registers decodeTreeString: JSON text, base64 .NET data). No decoder: such paths find nothing.
+    // (source/formats/decode_strings.cpp registers decodeTreeString: JSON text, base64 .NET data). No decoder: such paths find nothing.
     static void setStringDecoder(cJSON* (*decode)(const char*));
     size_t topLevelCount() const;
     std::string error;

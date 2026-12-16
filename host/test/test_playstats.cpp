@@ -1,7 +1,7 @@
 // Host test of the live play-log achievements (rules.h: playStatsMet, parseUniversal) and the overlay's live
 // memory test file (overlay_data.h: memTestJson / parseMemTest / valueText).
 //   g++ -std=gnu++17 -fno-exceptions -Iinclude host/test/test_playstats.cpp source/overlay_data.cpp source/rules.cpp \
-//       source/memrules.cpp source/fileutil.cpp source/save_formats.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c
+//       source/memrules.cpp source/fileutil.cpp source/save_formats.cpp source/formats/*.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c
 #include "overlay_data.h"
 #include "rules.h"
 #include <cstdio>

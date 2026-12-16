@@ -2,7 +2,7 @@
 // and the built-in Balatro list read through the "*profile.jkr" / "*meta.jkr" wildcards, on the synthetic saves of
 // tools/savelab/test/fixtures/balatro (make_fixture.py).
 //   g++ -std=gnu++17 -fno-exceptions -Iinclude host/test/test_lua.cpp source/rules.cpp source/memrules.cpp source/fileutil.cpp \
-//       source/save_formats.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/t
+//       source/save_formats.cpp source/formats/*.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/t
 //   /tmp/t tools/savelab/test/fixtures/balatro romfs/games/0100CD801CE5E000.json
 #include "rules.h"
 #include "save_formats.h"

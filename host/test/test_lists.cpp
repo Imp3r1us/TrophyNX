@@ -1,5 +1,5 @@
 // g++ -std=gnu++17 -fno-exceptions -Iinclude host/test/test_lists.cpp source/lists.cpp source/i18n.cpp source/sha256.cpp source/fileutil.cpp source/rules.cpp
-//     source/memrules.cpp source/save_formats.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_lists && /tmp/test_lists
+//     source/memrules.cpp source/save_formats.cpp source/formats/*.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_lists && /tmp/test_lists
 // Achievement list updater (source/lists.cpp) against a fake "builds" branch: download, verify, skip, prune.
 #include "lists.h"
 #include "i18n.h"

@@ -1,6 +1,6 @@
 // AES-ECB wrapped saves (SMT V, Sifu): decrypting, the key search in the game's NSO, and the whole flow through a
 // game definition with "decrypt". Fixtures: tools/savelab/test/fixtures/aes (made by make_aes_fixtures.py, DUMMY key).
-// g++ -std=gnu++17 -fno-exceptions -Iinclude host/test/test_aes_save.cpp source/rules.cpp source/memrules.cpp source/fileutil.cpp source/save_formats.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_aes_save
+// g++ -std=gnu++17 -fno-exceptions -Iinclude host/test/test_aes_save.cpp source/rules.cpp source/memrules.cpp source/fileutil.cpp source/save_formats.cpp source/formats/*.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_aes_save
 #include "rules.h"
 #include "save_formats.h"
 #include "platform.h"

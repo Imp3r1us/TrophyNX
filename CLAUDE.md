@@ -8,7 +8,7 @@ need to change the code safely.
 
 | Path | What |
 |---|---|
-| `source/`, `include/` | the app (`TrophyNX.nro`). `rules.cpp` evaluates achievements, `save_formats.cpp` holds the save readers, `achievements.cpp` builds the library, `main.cpp` is the UI, `platform_switch.cpp` / `platform_host.cpp` are the platform layers |
+| `source/`, `include/` | the app (`TrophyNX.nro`). `rules.cpp` evaluates achievements, `formats/` holds the save readers (one file per format, shared helpers in `formats/internal.h` and `save_formats.cpp`), `achievements.cpp` builds the library, `main.cpp` is the UI, `platform_switch.cpp` / `platform_host.cpp` are the platform layers |
 | `sysmodule/` | live module **sys-trophynx** (`atmosphere/contents/420000000000AC01/exefs.nsp`). It reuses the app's code through `source/shared_*.cpp` wrappers (`shared_rules.cpp` → `../../source/rules.cpp`), so a change in `rules.cpp` changes both. Save-based achievements unlock live from here, not only when the app is opened |
 | `overlay/` | Tesla overlay (`TrophyNX.ovl`) |
 | `include/tnx_paths.h` | SD card folders and files that the app, the module and the overlay share (data folder, module id and files, crash-guard files, other tools' folders, GitHub repo). Use these names, never a new `"sdmc:/..."` literal for them |
@@ -33,7 +33,7 @@ Tested / Unverified / In progress; `romfs/support.json` holds requested games wi
 `tested` without a player's confirmation on record (`docs/custom-achievements.md#9-support-status-mark-a-list-as-tested`,
 checked by `tools/release/check_support.py` and `host/test/test_support.cpp`).
 
-To add a reader: a C++ reader in `save_formats.cpp` plus a line in `evaluateSave`, its JS twin in `formats.js`
+To add a reader: a C++ reader in `source/formats/<name>.cpp` (also listed in `sysmodule/source/shared_save_formats.cpp`) plus a line in `evaluateSave`, its JS twin in `formats.js`
 (`TREE_FORMATS` in `engine.js`), and tests. Both must produce the same tree.
 
 ## Encrypted saves: never ship passwords
