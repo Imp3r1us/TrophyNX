@@ -8,6 +8,7 @@
 // Per-achievement art (optional): sdmc:/switch/TrophyNX/art/<TITLEID>/<achId>.png (or .jpg),
 // otherwise the game's own icon, otherwise the app's trophy icon.
 #include "popup.h"
+#include "tnx_paths.h"
 #include "store.h"
 #include "i18n.h"
 #include "popup_draw.h"
@@ -37,7 +38,7 @@
 
 extern "C" u64 __nx_vi_layer_id;
 
-static const char* NOTIFY_DIR = "sdmc:/config/ultrahand/notifications";
+static const char* NOTIFY_DIR = TNX_SD TNX_ULTRAHAND_DIR "/notifications";
 
 static void (*g_log)(const char*, ...) = nullptr;
 #define PLOG(...) do { if (g_log) g_log(__VA_ARGS__); } while (0)
@@ -113,7 +114,7 @@ static std::string jsonEscape(const std::string& s) {
 
 static void ultrahandToast(const PopupRequest& r) {
     struct stat st;
-    if (stat("sdmc:/config/ultrahand", &st) != 0) { PLOG("popup: Ultrahand not installed, no toast"); return; }
+    if (stat(TNX_SD TNX_ULTRAHAND_DIR, &st) != 0) { PLOG("popup: Ultrahand not installed, no toast"); return; }
     mkdir(NOTIFY_DIR, 0777);
     char path[160];
     snprintf(path, sizeof(path), "%s/TrophyNX-%llu.notify", NOTIFY_DIR, (unsigned long long)armGetSystemTick());
@@ -132,7 +133,7 @@ static void ultrahandToast(const PopupRequest& r) {
 void popupNotice(const char* textKey) {
     if (loadConfig().style == "off") return;
     struct stat st;
-    if (stat("sdmc:/config/ultrahand", &st) != 0) return;
+    if (stat(TNX_SD TNX_ULTRAHAND_DIR, &st) != 0) return;
     mkdir(NOTIFY_DIR, 0777);
     char path[160];
     snprintf(path, sizeof(path), "%s/TrophyNX-notice-%llu.notify", NOTIFY_DIR, (unsigned long long)armGetSystemTick());

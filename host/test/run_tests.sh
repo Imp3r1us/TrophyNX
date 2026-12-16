@@ -158,7 +158,7 @@ t livepopups       "$NOEXC -Isysmodule/include -Iinclude sysmodule/test/test_liv
 
 # ---------------------------------------------------------------------------------------------- live module
 if begin guard; then   # crash guard: writes its files in the current folder
-    build guard "$NOEXC -Isysmodule/include sysmodule/test/test_guard.cpp sysmodule/source/guard.cpp"
+    build guard "$NOEXC -Isysmodule/include -Iinclude sysmodule/test/test_guard.cpp sysmodule/source/guard.cpp"
     rm -rf "$WORK/guardtest" && mkdir "$WORK/guardtest" && (cd "$WORK/guardtest" && "$BIN/guard")
     end
 fi

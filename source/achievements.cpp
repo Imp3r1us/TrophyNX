@@ -1,4 +1,5 @@
 #include "achievements.h"
+#include "tnx_paths.h"
 #include "prefs.h"
 #include "i18n.h"
 #include "universal_i18n.h"
@@ -322,7 +323,7 @@ void buildLibrary(Library& lib, plat::ProgressFn progress, void* ctx, bool reuse
     lib = Library();
     std::map<uint64_t, GameDef> defs;
     setSaveKeyDir(plat::dataDir() + "/keys");   // passwords of encrypted saves (keys/theatrhythm.txt...), never shipped
-    setSaveKeySearchDirs({plat::dataDir() + "/keys", plat::sdRoot() + "nxdumptool"});   // global-metadata.dat to find them
+    setSaveKeySearchDirs({plat::dataDir() + "/keys", plat::sdRoot() + TNX_NXDUMPTOOL_DIR});   // global-metadata.dat to find them
     setSaveKeyGameReader(openGameFile);   // ...or read straight from the installed game, no dump needed
     plat::trace("library: built-in definitions");
     loadGameDefs(plat::romfsDir() + "/games", defs, lib.loadErrors, lib.defsLoaded);
