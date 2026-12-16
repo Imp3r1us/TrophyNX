@@ -30,16 +30,17 @@ Two places to look:
 
 - [`drafts/community/`](../drafts/community): lists shared by players (see section 8), with the game version they were
   made on and whether they were tested on a console.
-- [`drafts/`](../drafts): lists generated automatically from Steam achievements (see
-  [`drafts/README.md`](../drafts/README.md) for the full table of games and verdicts).
+- [`drafts/samples/`](../drafts/samples/README.md): lists generated automatically from Steam achievements and the
+  console scans players uploaded (its README has the table of games and verdicts), and
+  [`drafts/all/`](../drafts/all/coverage.md), one draft per Switch game that has a Steam version.
 - [`drafts/memory/`](../drafts/memory/README.md): live money / level achievements made from cheat codes for about
   300 games (section 5b). **Not checked on a console**: test before you trust them.
 
-1. Open the game's `drafts/<TITLEID>.json` on GitHub, press **Raw**, save the file.
+1. Open the game's draft (for example `drafts/samples/<TITLEID>.json`) on GitHub, press **Raw**, save the file.
 2. Copy it to `sdmc:/switch/TrophyNX/games/` (create the `games` folder if it isn't there).
 3. Close the game completely (HOME → X → Close), open TrophyNX, press **Y**.
 
-The matching `drafts/<TITLEID>.md` says how sure each rule is: **sure** rules were checked on a real save,
+The matching `.md` next to it says how sure each rule is: **sure** rules were checked on a real save,
 **maybe** rules point at the right place but nobody has unlocked them yet to confirm. Fields starting with `_`
 (`_draft`, `_api`, `_generated`…) are notes for humans and are ignored by the app.
 

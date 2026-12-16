@@ -12,7 +12,7 @@ flowchart LR
     catalog --> dpc["data/pc2switch/<br/>catalog.json, steam/"]
     samples --> draft["pc2switch/draft.js"]
     dpc --> draft
-    draft --> dtop["drafts/&lt;TID&gt;.json + .md<br/>drafts/README.md"]
+    draft --> dtop["drafts/samples/<br/>&lt;TID&gt;.json + .md, README.md"]
     dpc --> bulk["pc2switch/bulk.js"]
     bulk --> dall["drafts/all/<br/>coverage.md / .csv"]
     cheats["switch-cheats-db"] --> c2m["cheats2memory/import.js"]
@@ -31,7 +31,7 @@ flowchart LR
 |---|---|---|---|---|
 | `data/pc2switch/catalog.json` (~1.7 MB), `catalog.md` | `tools/pc2switch/catalog.js` | `pc2switch.yml` (weekly, Mondays), or `node tools/batch.js` | `draft.js`, `bulk.js`, `cheats2memory`, `discovery`, the Save Lab (PC → Switch tab, via `pages.yml`) | no |
 | `data/pc2switch/steam/<appid>.json` | `catalog.js` (Steam achievement lists of matched games) | same | `draft.js`, `discovery` | no |
-| `drafts/<TITLEID>.json` + `.md`, `drafts/README.md` | `tools/pc2switch/draft.js`, from the scan bundles in `samples/` | same | people reviewing a game | no |
+| `drafts/samples/<TITLEID>.json` + `.md`, `README.md` | `tools/pc2switch/draft.js`, from the scan bundles in `samples/` | same | people reviewing a game | no |
 | `drafts/all/<TITLEID>.json` + `.md`, `coverage.md`, `coverage.csv` (~0.9 MB) | `tools/pc2switch/bulk.js` | same | people choosing what to work on next | no |
 | `drafts/memory/<TITLEID>.json`, `README.md` | `tools/cheats2memory/import.js` | same (step 3 of `batch.js`) | players trying `memory` lists, [live-module.md](live-module.md) | no |
 | `drafts/community/<TITLEID>.json` | `tools/community/import_issue.js` | `share-list.yml`, when an issue uses the *Share a list* template | the next person to make that game's list | the bot's PR can be edited before merging |

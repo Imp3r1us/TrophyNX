@@ -85,6 +85,6 @@ jobs:
           git commit -q -m "PC to Switch: catalogue and drafts ($(date -u +%F))"
           git push -f origin "$branch"
           if ! gh pr view "$branch" --json state -q .state 2>/dev/null | grep -q OPEN; then
-            { echo "Automatic update (no AI). Review the drafts, then merge."; echo; cat drafts/README.md; echo; sed -n 3p drafts/all/coverage.md; echo; echo "Every game: drafts/all/coverage.md"; echo "PC saves found: samples/pc/SOURCES.md"; echo "Catalogue: data/pc2switch/catalog.md"; } > /tmp/body.md
+            { echo "Automatic update (no AI). Review the drafts, then merge."; echo; cat drafts/samples/README.md; echo; sed -n 3p drafts/all/coverage.md; echo; echo "Every game: drafts/all/coverage.md"; echo "PC saves found: samples/pc/SOURCES.md"; echo "Catalogue: data/pc2switch/catalog.md"; } > /tmp/body.md
             gh pr create --head "$branch" --base main --title "PC to Switch: catalogue and drafts" --body-file /tmp/body.md
           fi

@@ -102,11 +102,11 @@ fs.writeFileSync(path.join(root, 'samples', 'scan_bundle.json'), JSON.stringify(
 process.env.PC2SWITCH_ROOT = root;
 delete require.cache[require.resolve('../draft.js')];
 const index = require('../draft.js').main();
-const dj = JSON.parse(fs.readFileSync(path.join(root, 'drafts', TID + '.json'), 'utf8'));
+const dj = JSON.parse(fs.readFileSync(path.join(root, 'drafts', 'samples', TID + '.json'), 'utf8'));
 ok(dj.reader === 'json' && dj.save_files.includes('user1.dat') && dj.save_files.includes('user4.dat'), 'draft: reader and save slots');
 ok(E.validate(dj).length === 0, 'draft file validates');
-ok(fs.readFileSync(path.join(root, 'drafts', TID + '.md'), 'utf8').includes('| sure |'), 'review sheet written');
-const readme = fs.readFileSync(path.join(root, 'drafts', 'README.md'), 'utf8');
+ok(fs.readFileSync(path.join(root, 'drafts', 'samples', TID + '.md'), 'utf8').includes('| sure |'), 'review sheet written');
+const readme = fs.readFileSync(path.join(root, 'drafts', 'samples', 'README.md'), 'utf8');
 ok(/Binary Game.*binary/.test(readme) && /Locked Game.*encrypted/.test(readme), 'verdicts for unreadable games');
 ok(index.length === 3, 'index lists every scanned game');
 // evaluated by Save Lab's engine like the app would: the 112% save meets every sure rule
