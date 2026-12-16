@@ -13,6 +13,7 @@
 #include "version.h"
 #include "scan.h"
 #include "share.h"
+#include "overlay_data.h"
 #include "update.h"
 #include "lists.h"
 #include "captures.h"
@@ -76,8 +77,10 @@ struct UI {
     bool popup = false;
     bool debug = false;
     int confirm = 0;          // 0 none, 1 one achievement, 2 whole game, 3 everything
-    bool shareAsk = false;    // after a compatibility scan: "Share this scan?" (share.h), only on A
+    bool shareAsk = false;    // after a compatibility scan: the games to share (share.h); nothing leaves without +
     ScanSummary shareSum;
+    std::vector<char> shareSel;   // ticked, per shareSum.list entry
+    int shareCur = 0, shareTop = 0;
     std::string toast;        // short message shown at the bottom after an action
     int debugScroll = 0;
     int lastProgress = -1;
@@ -1054,23 +1057,67 @@ static void drawConfirm(UI& ui) {
 
 static std::string fmtSize(uint64_t b);
 
-// After a compatibility scan (ZR): what sharing sends, where, and what it's for. Nothing leaves without A.
+static const int SHARE_ROWS = 11;
+
+// Text wrapped to the width (never cut with "..."): returns the y below it.
+static int drawWrapped(UI& ui, int x, int y, int px, const std::string& text, uint32_t color, int w, int lineH, size_t maxLines) {
+    for (const std::string& line : ov::wrap(text, w, [&](const std::string& s) { return ui.font.measure(px, s); }, maxLines)) {
+        ui.font.draw(ui.cv, x, y, px, line, color);
+        y += lineH;
+    }
+    return y;
+}
+
+static bool shareTooBig(const ScanGame& g) { return g.bytes > SHARE_BATCH_BYTES; }
+
+static void openShareList(UI& ui, const ScanSummary& sum) {
+    ui.shareSum = sum;
+    ui.shareSel.assign(sum.list.size(), 0);
+    for (size_t i = 0; i < sum.list.size(); i++) ui.shareSel[i] = !shareTooBig(sum.list[i]);
+    ui.shareCur = ui.shareTop = 0;
+    ui.shareAsk = true;
+}
+
+// After a compatibility scan (ZR): the games with a save, ticked to share; what is sent and what for. Only + sends.
 static void drawShareAsk(UI& ui) {
     Canvas& c = ui.cv;
-    const ScanSummary& s = ui.shareSum;
-    c.fillRect(0, 0, 1280, 720, 0xB0000000);
-    int w = 820, h = 400, x = (1280 - w) / 2, y = (720 - h) / 2;
+    const std::vector<ScanGame>& list = ui.shareSum.list;
+    c.fillRect(0, 0, 1280, 720, 0xC8000000);
+    const int w = 1040, h = 660, x = (1280 - w) / 2, y = 30;
     c.fillRound(x, y, w, h, 18, C_PANEL);
     c.fillRound(x, y, w, 6, 3, 0xFF38BDF8);
-    ui.font.draw(c, x + 32, y + 30, 26, TR("share.title"), C_TEXT, w - 64);
-    ui.font.draw(c, x + 32, y + 78, 19, i18n::fmt("share.counts", {{"saves", std::to_string(s.withSave)}, {"draftable", std::to_string(s.draftable)},
-                                                                   {"size", fmtSize(s.bytesCopied)}}), C_GOLD, w - 64);
-    ui.font.draw(c, x + 32, y + 120, 17, TR("share.what"), C_SUB, w - 64);
-    ui.font.draw(c, x + 32, y + 200, 17, TR("share.use"), C_SUB, w - 64);
-    ui.font.draw(c, x + 32, y + 280, 15, TR("share.private"), C_DIM, w - 64);
+    ui.font.draw(c, x + 32, y + 24, 26, TR("share.title"), C_TEXT, w - 64);
+    int ty = drawWrapped(ui, x + 32, y + 66, 16, TR("share.info"), C_SUB, w - 64, 22, 4);
+    ty = drawWrapped(ui, x + 32, ty + 4, 14, TR("share.private"), C_DIM, w - 64, 19, 2);
+    int ly = ty + 12;
+    uint64_t selBytes = 0;
+    int selGames = 0;
+    for (size_t i = 0; i < list.size(); i++) if (ui.shareSel[i]) { selBytes += list[i].bytes; selGames++; }
+    for (int r = 0; r < SHARE_ROWS && ui.shareTop + r < (int)list.size(); r++) {
+        int i = ui.shareTop + r, ry = ly + r * 30;
+        const ScanGame& g = list[i];
+        bool big = shareTooBig(g), cur = i == ui.shareCur;
+        if (cur) c.fillRound(x + 22, ry - 4, w - 44, 29, 8, C_PANEL_HI);
+        c.fillRound(x + 34, ry + 1, 18, 18, 4, big ? C_LINE : C_DIM);
+        c.fillRound(x + 36, ry + 3, 14, 14, 3, C_PANEL);
+        if (ui.shareSel[i]) c.fillRound(x + 38, ry + 5, 10, 10, 2, C_GREEN);
+        std::string right = (big ? std::string(TR("share.too_big")) + "  " : "") + g.verdict + "  " + fmtSize(g.bytes);
+        int rw = ui.font.measure(15, right);
+        ui.font.draw(c, x + 64, ry, 17, g.name, big ? C_DIM : cur ? C_TEXT : C_SUB, w - 64 - 32 - rw - 24);
+        ui.font.draw(c, x + w - 32 - rw, ry + 2, 15, right, big ? C_DIM : C_SUB);
+    }
+    if ((int)list.size() > SHARE_ROWS) {   // scroll bar
+        int track = SHARE_ROWS * 30, th = std::max(20, track * SHARE_ROWS / (int)list.size());
+        int sy = ly + (track - th) * ui.shareTop / std::max(1, (int)list.size() - SHARE_ROWS);
+        c.fillRound(x + w - 14, sy, 4, th, 2, C_DIM);
+    }
+    ui.font.draw(c, x + 32, y + h - 86, 17, i18n::fmt("share.selected", {{"n", std::to_string(selGames)}, {"total", std::to_string(list.size())},
+                                                                       {"size", fmtSize(selBytes)}}), C_GOLD, w - 64);
     int bx = x + 32;
-    buttonHint(ui, bx, y + h - 56, "A", TR("hint.share"));
-    buttonHint(ui, bx, y + h - 56, "B", TR("hint.not_now"));
+    buttonHint(ui, bx, y + h - 50, "+", TR("hint.share"));
+    buttonHint(ui, bx, y + h - 50, "A", TR("hint.tick"));
+    buttonHint(ui, bx, y + h - 50, "Y", TR("hint.all_none"));
+    buttonHint(ui, bx, y + h - 50, "B", TR("hint.not_now"));
 }
 
 static std::string fmtSize(uint64_t b) {
@@ -1912,17 +1959,37 @@ int main(int argc, char** argv) {
                 if (ui.listsRebuild) applyNewLists(ui);
             }
         } else if (ui.shareAsk) {
-            if (down & plat::BTN_A) {
-                ui.shareAsk = false;
-                ui.loadingKey = "loading.share";
-                ui.lastProgress = -1;
-                drawLoading(ui, 0, 0);
-                std::string id, serr;
-                if (shareScan(ui.shareSum.bundlePath, onProgress, &ui, id, serr)) ui.toast = i18n::fmt("toast.shared", {{"id", id}});
-                else ui.toast = i18n::fmt("toast.share_failed", {{"error", serr}});
-                ui.loadingKey = "loading.reading";
-                dirty = true;
-            } else if (down & plat::BTN_B) { ui.shareAsk = false; dirty = true; }
+            const std::vector<ScanGame>& list = ui.shareSum.list;
+            int n = (int)list.size();
+            if (down) dirty = true;
+            if (n && (down & plat::BTN_UP)) ui.shareCur = (ui.shareCur + n - 1) % n;
+            if (n && (down & plat::BTN_DOWN)) ui.shareCur = (ui.shareCur + 1) % n;
+            if (down & plat::BTN_L) ui.shareCur = std::max(0, ui.shareCur - SHARE_ROWS);
+            if (down & plat::BTN_R) ui.shareCur = std::min(std::max(0, n - 1), ui.shareCur + SHARE_ROWS);
+            if (ui.shareCur < ui.shareTop) ui.shareTop = ui.shareCur;
+            if (ui.shareCur >= ui.shareTop + SHARE_ROWS) ui.shareTop = ui.shareCur - SHARE_ROWS + 1;
+            if (n && (down & plat::BTN_A) && !shareTooBig(list[ui.shareCur])) ui.shareSel[ui.shareCur] = !ui.shareSel[ui.shareCur];
+            if (down & plat::BTN_Y) {   // all / none
+                bool any = false;
+                for (char s : ui.shareSel) any = any || s;
+                for (int i = 0; i < n; i++) ui.shareSel[i] = !any && !shareTooBig(list[i]);
+            }
+            if (down & plat::BTN_PLUS) {
+                std::vector<ScanGame> pick;
+                for (int i = 0; i < n; i++) if (ui.shareSel[i]) pick.push_back(list[i]);
+                if (pick.empty()) ui.toast = TR("toast.share_none");
+                else {
+                    ui.shareAsk = false;
+                    ui.loadingKey = "loading.share";
+                    ui.lastProgress = -1;
+                    drawLoading(ui, 0, (int)pick.size());
+                    ShareResult r = shareGames(pick, onProgress, &ui);
+                    if (r.error.empty()) ui.toast = i18n::plural("toast.shared", r.sentGames);
+                    else if (r.sentGames) ui.toast = i18n::fmt("toast.share_partial", {{"sent", std::to_string(r.sentGames)}, {"error", r.error}});
+                    else ui.toast = i18n::fmt("toast.share_failed", {{"error", r.error}});
+                    ui.loadingKey = "loading.reading";
+                }
+            } else if (down & plat::BTN_B) ui.shareAsk = false;
         } else if (ui.confirm) {
             if (down & plat::BTN_A) {
                 int n = 0;
@@ -1972,7 +2039,7 @@ int main(int argc, char** argv) {
                     if (runCompatibilityScan(ui.lib, onProgress, &ui, sum)) {
                         ui.toast = i18n::fmt("toast.compat", {{"checked", std::to_string(sum.withSave)}, {"draftable", std::to_string(sum.draftable)},
                                                               {"text", std::to_string(sum.text)}, {"binary", std::to_string(sum.binary)}});
-                        if (sum.withSave > 0 && !shareUrl().empty()) { ui.shareSum = sum; ui.shareAsk = true; }
+                        if (!sum.list.empty() && !shareUrl().empty()) openShareList(ui, sum);
                     } else ui.toast = i18n::fmt("toast.scan_failed", {{"error", sum.error}});
                 }
             }

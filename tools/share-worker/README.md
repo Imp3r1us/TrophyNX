@@ -1,9 +1,10 @@
 # Scan collector (shared saves)
 
-After a compatibility scan (**ZR** on the Overview), the app asks the player whether to share it. Only on **A** does it
-send `scan_bundle.json`, gzipped and without the user id, to this Worker, which stores it in an R2 bucket. The weekly
-**PC to Switch** workflow downloads the shared scans (`tools/pc2switch/inbox.js`) into `samples/` and drafts
-achievement lists from them, like a scan uploaded by hand.
+After a compatibility scan (**ZR** on the Overview), the app lists the player's games with a save. Only the games they
+tick, and only on **+**, are sent: every save file of each game (a backup, like JKSV), gzipped and without the user id,
+in uploads of at most 24 MB of saves (`SHARE_BATCH_BYTES` in `include/share.h`). This Worker stores them in an R2
+bucket: the save database. The weekly **PC to Switch** workflow downloads them (`tools/pc2switch/inbox.js`) and puts the
+readable saves into `samples/` to draft achievement lists; binary and encrypted saves stay in the bucket for Save Lab work.
 
 ```
 app (ZR, then A) ──POST /upload──> Worker ──> R2 bucket trophynx-share (inbox/<date>/<id>.json.gz)
@@ -35,8 +36,8 @@ Then:
    `https://trophynx-share.<account>.workers.dev` (no `/upload`), secret `SHARE_TOKEN` = the same string as `INBOX_TOKEN`.
 3. Check it: `curl https://trophynx-share.<account>.workers.dev/` answers `TrophyNX scan collector`.
 
-The `[[unsafe.bindings]]` block of `wrangler.toml` limits uploads to 5 a minute from one address. Remove it if your
-account refuses it; the Worker works without it.
+The `[[unsafe.bindings]]` block of `wrangler.toml` limits uploads to 10 a minute from one address (the app waits 20 s and
+retries when it hits it). Remove it if your account refuses it; the Worker works without it.
 
 ## What it can cost (nothing, with the defaults)
 
@@ -72,7 +73,8 @@ No IP address or account is stored with a scan (the rate limit uses the address 
 
 ## Deleting a player's scan
 
-The app shows the scan's id after sending it. When someone asks for deletion (an issue with that id):
+The app writes the id of each upload, with the games in it, to `switch/TrophyNX/shared_scans.txt`. When someone asks for
+deletion (an issue with those ids), for each id:
 
 ```sh
 curl -H "Authorization: Bearer $INBOX_TOKEN" https://trophynx-share.<account>.workers.dev/list    # find the key with that id

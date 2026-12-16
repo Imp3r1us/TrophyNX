@@ -634,6 +634,11 @@ bool plat::readSaveFile(const std::string& rel, std::vector<uint8_t>& out) {
     return readFile("achsave:/" + rel, out);
 }
 
+bool plat::readSaveFileHead(const std::string& rel, size_t max, std::vector<uint8_t>& out) {
+    if (!g_saveMounted) return false;
+    return readFileHead("achsave:/" + rel, max, out);
+}
+
 void plat::listSaveFiles(std::vector<std::pair<std::string, uint64_t>>& out) {
     out.clear();
     if (g_saveMounted) listFilesRecursive("achsave:/", "", out);

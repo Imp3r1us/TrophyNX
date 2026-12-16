@@ -42,6 +42,8 @@ namespace plat {
     // Mounts the selected user's save for a title (read-only).
     bool openSave(uint64_t titleId);
     bool readSaveFile(const std::string& relPath, std::vector<uint8_t>& out);
+    // The first `max` bytes only (the compatibility scan names the format of big files from their start).
+    bool readSaveFileHead(const std::string& relPath, size_t max, std::vector<uint8_t>& out);
     // Every file of the mounted save: relative path ('/' separated) and size.
     void listSaveFiles(std::vector<std::pair<std::string, uint64_t>>& out);
     void closeSave();
@@ -95,6 +97,7 @@ namespace plat {
 }
 
 bool readFile(const std::string& path, std::vector<uint8_t>& out);
+bool readFileHead(const std::string& path, size_t max, std::vector<uint8_t>& out);   // at most `max` bytes from the start
 void listFilesRecursive(const std::string& root, const std::string& rel, std::vector<std::pair<std::string, uint64_t>>& out, int depth = 0);
 // Wildcards for "save_files": * (any characters, "/" included, so "*.d2s" finds "Name/Name.d2s" and "name.d2s"),
 // ? (one character), [abc] / [a-z] (one of), [!abc] (none of). Case matters.

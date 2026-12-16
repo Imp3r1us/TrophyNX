@@ -102,19 +102,63 @@ std::string shareUrl() {
     return shareUrlFrom(text);
 }
 
-bool shareScan(const std::string& bundlePath, plat::ProgressFn progress, void* ctx, std::string& id, std::string& err) {
-    id.clear();
-    std::string url = shareUrl();
-    if (url.empty()) { err = "sharing is off"; return false; }
-    std::string gz = bundlePath + ".share.gz";
+std::vector<std::vector<size_t>> shareBatches(const std::vector<uint64_t>& sizes, uint64_t maxBytes, std::vector<size_t>* tooBig) {
+    std::vector<std::vector<size_t>> out;
+    uint64_t cur = 0;
+    for (size_t i = 0; i < sizes.size(); i++) {
+        if (sizes[i] > maxBytes) { if (tooBig) tooBig->push_back(i); continue; }
+        if (out.empty() || cur + sizes[i] > maxBytes) { out.push_back({}); cur = 0; }
+        out.back().push_back(i);
+        cur += sizes[i];
+    }
+    return out;
+}
+
+// One upload: the backup of these games, gzipped, posted. Retries a few times on 429 (the collector's rate limit).
+static bool sendBatch(const std::string& url, const std::vector<ScanGame>& games, plat::ProgressFn progress, void* ctx,
+                      std::string& id, std::string& err) {
+    std::string json = plat::dataDir() + "/share_upload.json", gz = json + ".gz";
     uint64_t raw = 0, packed = 0;
-    if (!makeShareUpload(bundlePath, gz, raw, packed, err)) return false;
-    std::vector<std::string> headers = {"Content-Type: application/gzip", "Expect:",
-                                        "X-TrophyNX-Version: " APP_VERSION};
-    std::vector<uint8_t> resp;
-    int status = plat::httpPostFile(url, headers, gz, resp, progress, ctx, err);
+    bool ok = writeSaveBackup(games, json, raw, err) && makeShareUpload(json, gz, raw, packed, err);
+    remove(json.c_str());
+    if (!ok) return false;
+    std::vector<std::string> headers = {"Content-Type: application/gzip", "Expect:", "X-TrophyNX-Version: " APP_VERSION};
+    for (int attempt = 0; attempt < 5; attempt++) {
+        std::vector<uint8_t> resp;
+        err.clear();
+        int status = plat::httpPostFile(url, headers, gz, resp, progress, ctx, err);
+        if (status == 429 && attempt < 4) { plat::sleepMs(20000); continue; }   // at most a few uploads a minute
+        if (status != 0) id = shareResponseId(status, std::string(resp.begin(), resp.end()), err);
+        break;
+    }
     remove(gz.c_str());
-    if (status == 0) return false;
-    id = shareResponseId(status, std::string(resp.begin(), resp.end()), err);
     return !id.empty();
+}
+
+ShareResult shareGames(const std::vector<ScanGame>& games, plat::ProgressFn progress, void* ctx) {
+    ShareResult r;
+    std::string url = shareUrl();
+    if (url.empty()) { r.error = "sharing is off"; return r; }
+    std::vector<uint64_t> sizes;
+    for (const ScanGame& g : games) sizes.push_back(g.bytes);
+    std::vector<size_t> tooBig;
+    std::vector<std::vector<size_t>> batches = shareBatches(sizes, SHARE_BATCH_BYTES, &tooBig);
+    for (size_t b = 0; b < batches.size(); b++) {
+        if (progress) progress((int)b, (int)batches.size(), ctx);
+        std::vector<ScanGame> part;
+        for (size_t i : batches[b]) part.push_back(games[i]);
+        std::string id, err;
+        if (!sendBatch(url, part, nullptr, nullptr, id, err)) { r.error = err; break; }
+        r.ids.push_back(id);
+        r.sentGames += (int)part.size();
+        if (FILE* f = fopen((plat::dataDir() + "/shared_scans.txt").c_str(), "ab")) {   // ids to quote for a deletion
+            fprintf(f, "%llu  %s  ", (unsigned long long)plat::now(), id.c_str());
+            for (size_t k = 0; k < part.size(); k++) fprintf(f, "%s%s", k ? ", " : "", part[k].name.c_str());
+            fputc('\n', f);
+            fclose(f);
+        }
+    }
+    if (r.error.empty() && !tooBig.empty()) r.error = std::to_string(tooBig.size()) + " game(s) too big to share";
+    if (progress) progress((int)batches.size(), (int)batches.size(), ctx);
+    return r;
 }

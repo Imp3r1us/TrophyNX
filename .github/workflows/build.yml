@@ -166,6 +166,9 @@ jobs:
           apt-get install -y -qq zlib1g-dev >/dev/null
           g++ -std=gnu++17 -fno-exceptions -g -fsanitize=address,undefined -fno-sanitize-recover=undefined -Iinclude host/test/test_share.cpp source/share.cpp source/fileutil.cpp -x c source/cJSON.c -o /tmp/test_share -lz
           /tmp/test_share
+          # compatibility scan: quick and deep format names agree, reads stay bounded (scan.cpp)
+          g++ -std=gnu++17 -fno-exceptions -g -fsanitize=address,undefined -fno-sanitize-recover=undefined -Iinclude host/test/test_scan.cpp source/scan.cpp source/rules.cpp source/memrules.cpp source/fileutil.cpp source/save_formats.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_scan -lz
+          /tmp/test_scan
       - name: Host test (languages)
         run: |
           # romfs/lang/*.json: fr and es have exactly the keys and {placeholders} of en; the string tables (include/i18n.h)

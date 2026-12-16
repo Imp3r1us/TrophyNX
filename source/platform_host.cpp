@@ -116,6 +116,11 @@ bool plat::readSaveFile(const std::string& rel, std::vector<uint8_t>& out) {
     snprintf(p, sizeof(p), "%s/saves/%016llX/", g_root.c_str(), (unsigned long long)g_mounted);
     return readFile(p + rel, out);
 }
+bool plat::readSaveFileHead(const std::string& rel, size_t max, std::vector<uint8_t>& out) {
+    char p[256];
+    snprintf(p, sizeof(p), "%s/saves/%016llX/", g_root.c_str(), (unsigned long long)g_mounted);
+    return readFileHead(p + rel, max, out);
+}
 void plat::listSaveFiles(std::vector<std::pair<std::string, uint64_t>>& out) {
     out.clear();
     if (!g_mounted) return;

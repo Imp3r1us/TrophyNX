@@ -12,11 +12,14 @@ How to write a section (see `tools/release/changelog.py`):
 
 ## 0.36.0 (2026-12-15)
 
-You can now share a compatibility scan from the app, so more games get achievement lists.
+You can now share your saves from the app, so more games get achievement lists.
 
 ### New
-- **Share your scan to help add games.** After the compatibility scan (ZR on the Overview), the app asks whether to send it to the TrophyNX project. Press A to share or B to keep it to yourself. Nothing is sent unless you press A, and it asks again after each scan. Every week, lists are drafted from all the shared scans, so you no longer need a GitHub account to upload `scan_bundle.json`.
-- **What is sent:** copies of the saves the scan read, each game's name and title id, and the app version. Your user id is removed. A save can still hold a name you typed in a game. Shared saves are only used to write and check achievement lists, and they are never published. After sending, the app shows an id: open an issue with it to have your scan deleted.
+- **Share your saves to help add games.** After the compatibility scan (ZR on the Overview), the app lists your games that have a save. Tick the ones you want to share (A, or Y for all / none) and press + to send them to the TrophyNX project, or B to keep them to yourself. Nothing is sent unless you press +. Every week, achievement lists are drafted from all the shared saves, so you no longer need a GitHub account to upload `scan_bundle.json`.
+- **What is sent:** every save file of the games you tick (a full backup, like JKSV), each game's name and title id, and the app version. Your user id is not sent. A save can still hold a name you typed in a game. Shared saves are only used to write and check achievement lists, and they are never published. The ids of your shares are saved in `switch/TrophyNX/shared_scans.txt`: open an issue with them to have your saves deleted.
+
+### Changed
+- **The compatibility scan (ZR on the Overview) is much faster**, most of all with many games or big saves. It now reads in full only the saves it can still copy into the scan. For the others it reads just the beginning, enough to tell the format. `scan_report.txt` now shows how long each game took.
 
 ## 0.35.0 (2026-12-14)
 

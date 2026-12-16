@@ -21,6 +21,9 @@ const s = I.sanitize(bundle(500));
 ok(!('user' in s) && s.games.length === 1, 'user id removed, bad title id dropped');
 ok(s.games[0].title_id === '0100AAAA00000000' && !('secret' in s.games[0]), 'title id upper-cased, unknown game fields dropped');
 ok(s.games[0].files.length === 2 && !('extra' in s.games[0].files[0]) && !('data_b64' in s.games[0].files[1]), 'invalid base64 dropped');
+const bin = I.sanitize({ format: 'trophynx-scan', backup: true, games: [{ title_id: '0100AAAA00000000', files: [
+  { path: 'a.bin', format: 'binary', size: 3, data_b64: 'QUJD' }, { path: 'b.json', format: 'json', size: 3, data_b64: 'e30=' }] }] });
+ok(!bin.games[0].files[0].data_b64 && bin.games[0].files[1].data_b64 === 'e30=', 'backups: only usable formats keep their data in samples/');
 let threw = 0;
 for (const b of [null, {}, { format: 'other', games: [] }, { format: 'trophynx-scan', games: 'x' }, { format: 'trophynx-scan', games: [{ title_id: 'x' }] }]) {
   try { I.sanitize(b); } catch (e) { threw++; }
