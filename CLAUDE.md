@@ -19,7 +19,7 @@ need to change the code safely.
 | `include/crc32.h` | the one CRC-32 (BotW flag names, capture checksums), compile-time table: don't write another |
 | `VENDORED.md` | third-party files (cJSON, stb, dmntcht, libtesla): never edited in place |
 | `tools/triage/` | saves archive → what is readable → draft lists (`fetch_archive.py`, `classify.js`, `autodraft.js`, README inside) |
-| `drafts/` | candidate lists (`drafts/community/` comes from the issue-sharing bot) |
+| `data/`, `drafts/` | inputs and outputs of the drafting tools and bots, mostly generated: never hand-edit what a bot rewrites. Who writes and reads each file: `docs/data-pipelines.md`. Nothing there ships until copied to `romfs/games/` |
 | `tools/release/changelog.py` | checks `CHANGELOG.md` against the version |
 
 ## Achievement definitions
