@@ -20,6 +20,7 @@
 #include <sys/stat.h>
 #include <vector>
 #include "cJSON.h"
+#include "crc32.h"
 #include "dmntcht.h"
 #include "flagscan.h"
 #include "popup.h"
@@ -99,14 +100,7 @@ static void logf(const char* fmt, ...) {
 }
 
 // ---------------------------------------------------------------- definitions
-static uint32_t crc32str(const char* s) {
-    uint32_t crc = 0xFFFFFFFFu;
-    for (; *s; s++) {
-        crc ^= (uint8_t)*s;
-        for (int k = 0; k < 8; k++) crc = (crc & 1) ? (0xEDB88320u ^ (crc >> 1)) : (crc >> 1);
-    }
-    return crc ^ 0xFFFFFFFFu;
-}
+static uint32_t crc32str(const char* s) { return crc32(s, strlen(s)); }   // no std::string: nothing allocated
 static uint32_t hashOf(const char* s) {
     if (s[0] == '0' && (s[1] == 'x' || s[1] == 'X')) return (uint32_t)strtoul(s, nullptr, 16);
     return crc32str(s);
@@ -477,6 +471,33 @@ struct BotwLive {
     FlagScanner scanner;
 };
 
+// Timing of the main loop (seconds unless the name says otherwise). Kept here so the whole rhythm of the module can be
+// read in one place; each use says why.
+constexpr u64 kTickNs = 1000000000ULL;     // one tick of the main loop
+constexpr u64 kBootQuietSec = 30;          // quiet window after boot (system modules need their memory then)
+constexpr u64 kLaunchQuietSec = 15;        // quiet window after a game launch
+constexpr u64 kClockBackSec = 120;         // a quiet window further away than this means the clock went back
+constexpr u64 kHealthEverySec = 10;        // system resources checked (safe mode on / off)
+constexpr int kHealthLogEvery = 180;       // ... and written to the log every 180 checks (30 min)
+constexpr int kMemTightChecks = 3;         // low memory counts once it lasts this many checks in a row
+constexpr u64 kForceFlagEverySec = 2;      // the overlay's "keep popups on" flag file
+constexpr u64 kCloseScanDelaySec = 3;      // scan on close: wait after the game closed
+constexpr u64 kCloseScanRetrySec = 5;      // ... again when the save is still in use
+constexpr int kCloseScanTries = 4;         // ... at most this many tries
+constexpr u64 kMemFirstAttachSec = 20;     // memory rules: no attach during a game's first seconds (dmnt crash, HomeNX #43)
+constexpr u64 kMemAttachRetrySec = 15;     // ... attach retried this often
+constexpr int kMemAttachTries = 20;        // ... and given up after this many tries
+constexpr u64 kMemReattachSec = 5;         // ... dmnt lost the game: attach again after this
+constexpr u64 kMemOverlayWriteSec = 5;     // overlay progress file written at most this often (SD writes)
+constexpr int kMemFailLogRounds = 30;      // failed reads in a row before the log says so
+constexpr int kMemFailCheckRounds = 10;    // ... and how often dmnt is asked whether it still has the game
+constexpr u64 kDmntResetNs = 2000000000ULL;  // pause between closing and reopening dmnt's cheat process
+constexpr u64 kBotwBootSec = 25;           // BotW: flag scan only after the game has had time to boot
+constexpr u64 kBotwFastScanSec = 30;       // ... then a scan every 30 s
+constexpr int kBotwFastScans = 20;         // ... for 20 tries
+constexpr u64 kBotwSlowScanSec = 120;      // ... then every 2 min (never given up while the game runs)
+constexpr u64 kBotwEvalEverySec = 3;       // BotW: flag values read every 3 s once found
+
 // Everything the main loop keeps from one tick to the next (a tick a second), and what it does at each tick.
 struct LiveModule {
     explicit LiveModule(bool dmntOk) : dmnt(dmntOk) {
@@ -491,14 +512,14 @@ struct LiveModule {
         lastHealth = (u64)time(NULL);
         // Quiet window: nothing that makes the system modules allocate (popup layer, save mount, NAND read) during the
         // first 30 s after boot, nor in the first seconds of a game launch: that's when they need their memory.
-        quietUntil = lastHealth + 30;
+        quietUntil = lastHealth + kBootQuietSec;
         snprintf(prefix, sizeof(prefix), "%016llX/", (unsigned long long)BOTW_ID);
     }
 
     // One tick a second until the console turns off.
     void run() {
         while (true) {
-            svcSleepThread(1000000000ULL);
+            svcSleepThread(kTickNs);
             heapTrim();   // heap region memory a finished task (or a full fixed pool) left behind goes back
             u64 now = (u64)time(NULL);
             popupWatchdog();
@@ -507,7 +528,7 @@ struct LiveModule {
             healthTick(now);
             forceFlagTick(now);
             writeStatus(safe);
-            if (quietUntil > now + 120) quietUntil = now;   // clock set back: don't wait for hours
+            if (quietUntil > now + kClockBackSec) quietUntil = now;   // clock set back: don't wait for hours
             const bool quiet = now < quietUntil;
             popupSetHold(quiet);
             if (closeScanTick(now, quiet)) continue;
@@ -531,9 +552,9 @@ struct LiveModule {
 
     // health: every 30 min in the log, checked every 10 s (safe mode on/off)
     void healthTick(u64 now) {
-        if (now - lastHealth >= 10 || now < lastHealth) {
+        if (now - lastHealth >= kHealthEverySec || now < lastHealth) {
             static int checks = 0;
-            bool log = (++checks % 180) == 0;
+            bool log = (++checks % kHealthLogEvery) == 0;
             lastHealth = now;
             langSync();   // the player may have changed it in the app
             bool s = healthCheck("periodic", log);
@@ -542,7 +563,7 @@ struct LiveModule {
             // few seconds, then gives some back. Sessions / events / transfer memory near their limit count at once.
             static int memTightChecks = 0;
             memTightChecks = g_memTight ? memTightChecks + 1 : 0;
-            if (s && !safe && !g_resTight && memTightChecks < 3) s = false;
+            if (s && !safe && !g_resTight && memTightChecks < kMemTightChecks) s = false;
             if (s && g_forced && !g_resTight) s = false;   // kept on from the overlay: only low resources still count
             if (s != safe) {
                 safe = s;
@@ -556,7 +577,7 @@ struct LiveModule {
 
     // "Keep popups on" in the overlay: the flag file is looked at every 2 s
     void forceFlagTick(u64 now) {
-        if (now - lastForceCheck >= 2 || now < lastForceCheck) {
+        if (now - lastForceCheck >= kForceFlagEverySec || now < lastForceCheck) {
             lastForceCheck = now;
             struct stat fst;
             const bool f = stat(ov::popupsForcePath(dataDir()).c_str(), &fst) == 0;
@@ -593,7 +614,7 @@ struct LiveModule {
             if (!locked) locked = closeScan(closedTid, closedUid, logf) == CS_LOCKED;
             if (big) heapRelease();
             heapTaskEnd();
-            if (locked && ++closedTries < 4) closedAt = now + 5;   // save still in use: try again
+            if (locked && ++closedTries < kCloseScanTries) closedAt = now + kCloseScanRetrySec;   // save still in use: try again
             else { closedTid = 0; healthCheck("after close scan", true); }
         }
         return false;
@@ -636,7 +657,7 @@ struct LiveModule {
         curTid = tid;
         diagnosed = false;
         if (!sameApp) startedAt = now;
-        if (!sameApp && quietUntil < now + 15) quietUntil = now + 15;
+        if (!sameApp && quietUntil < now + kLaunchQuietSec) quietUntil = now + kLaunchQuietSec;
         if (attached) { dmntchtForceCloseCheatProcess(); attached = false; }
         ownDetach(); g_own = false;
         bool hbl = isHomebrewProcess(pid);
@@ -666,14 +687,14 @@ struct LiveModule {
         // 1) attach (dmnt:cht, read-only) and learn the build ID and region bases
         if (!memReading) {
             if (now < memRetryAt) return;
-            memRetryAt = now + 15;
-            if (++memTries > 20) { memStop("dmnt never attached"); return; }
+            memRetryAt = now + kMemAttachRetrySec;
+            if (++memTries > kMemAttachTries) { memStop("dmnt never attached"); return; }
             bool had = false;
             dmntchtHasCheatProcess(&had);   // the player's cheats already opened it: share it, never close it
             if (!had) {
                 if (R_FAILED(rc = dmntchtForceOpenCheatProcess())) {
                     dmntchtForceCloseCheatProcess();
-                    svcSleepThread(2000000000ULL);
+                    svcSleepThread(kDmntResetNs);
                     rc = dmntchtForceOpenCheatProcess();
                 }
                 if (R_FAILED(rc)) { logf("memory: attach failed 0x%X (try %d), again in 15 s", rc, memTries); return; }
@@ -709,7 +730,7 @@ struct LiveModule {
             for (const auto& kv : memWatch.lastValues()) logf("  %s = %g", kv.first.c_str(), kv.second);
         }
         // Progress for the Tesla overlay: when values changed, at most every 5 s (SD writes)
-        if (memWatch.lastValues() != memWritten && (now - memWrittenAt >= 5 || now < memWrittenAt)) {
+        if (memWatch.lastValues() != memWritten && (now - memWrittenAt >= kMemOverlayWriteSec || now < memWrittenAt)) {
             std::string path = ov::livePath(dataDir(), curTid);
             std::vector<uint8_t> old;
             readFile(path, old);
@@ -720,12 +741,12 @@ struct LiveModule {
             memTestWrite(true, nullptr);
         }
         if (memWatch.lastReadFailed()) {
-            if (++memFailRounds == 30) logf("memory: some reads keep failing (loading screen, or an address that is wrong for this version)");
+            if (++memFailRounds == kMemFailLogRounds) logf("memory: some reads keep failing (loading screen, or an address that is wrong for this version)");
             bool has = false;
-            if (memFailRounds % 10 == 0 && (R_FAILED(dmntchtHasCheatProcess(&has)) || !has)) {
+            if (memFailRounds % kMemFailCheckRounds == 0 && (R_FAILED(dmntchtHasCheatProcess(&has)) || !has)) {
                 logf("memory: dmnt lost the game, attaching again");
                 attached = memReading = false;
-                memRetryAt = now + 5;
+                memRetryAt = now + kMemReattachSec;
             }
         } else memFailRounds = 0;
         if (!got.empty()) {
@@ -764,14 +785,14 @@ struct LiveModule {
     bool botwFindFlags(u64 pid, u64 now) {
         Result rc;
         // every 30 s for the first 20 tries, then every 2 min (never give up while the game runs)
-        if (now - seenAt < 25 || (lastScan && now - lastScan < (attempts >= 20 ? 120u : 30u))) return false;
+        if (now - seenAt < kBotwBootSec || (lastScan && now - lastScan < (attempts >= kBotwFastScans ? kBotwSlowScanSec : kBotwFastScanSec))) return false;
         lastScan = now;
         attempts++;
         if (g_own) rc = 0;   // already using our own debugger this session
         else if (R_FAILED(rc = dmntchtForceOpenCheatProcess())) {
             // 0x32C80D = dmnt "CheatNotAttached": reset dmnt's state and try once more right away
             dmntchtForceCloseCheatProcess();
-            svcSleepThread(2000000000ULL);
+            svcSleepThread(kDmntResetNs);
             rc = dmntchtForceOpenCheatProcess();
         }
         if (R_FAILED(rc)) {
@@ -826,7 +847,7 @@ struct LiveModule {
 
     // Breath of the Wild, step 2: every 3 s, read the values and unlock what is met.
     void botwEvaluate(u64 now) {
-        if (now - lastEval < 3) return;
+        if (now - lastEval < kBotwEvalEverySec) return;
         lastEval = now;
         if (user.empty()) { user = userKey(); if (user.empty()) return; }
         std::map<std::string, uint64_t> store = loadStore(user, prefix);   // re-read: the app may have re-locked things
@@ -860,7 +881,7 @@ struct LiveModule {
         if (changed) addToStore(user, store);
         if (anyStale) {
             logf("some flag objects moved/freed (save reload?) - rescanning");
-            ready = false; attempts = 0; lastScan = 0; seenAt = now - 25;
+            ready = false; attempts = 0; lastScan = 0; seenAt = now - kBotwBootSec;
         }
     }
 
@@ -904,7 +925,7 @@ struct LiveModule {
             if (!tid) return;
             AccountUid uid = {};
             if (lastUser(&uid).empty()) { logf("close scan: no user"); return; }
-            closedTid = tid; closedUid = uid; closedAt = when + 3; closedTries = 0;
+            closedTid = tid; closedUid = uid; closedAt = when + kCloseScanDelaySec; closedTries = 0;
             closedMinutes = startedAt && when > startedAt ? (int)((when - startedAt + 30) / 60) : 0;
             closedCaptured = false;
     }
@@ -947,7 +968,7 @@ struct LiveModule {
             }
             // Not during the game's first 20 s: attaching while Atmosphere sets the game up is what made
             // dmnt crash for HomeNX (their issue #43).
-            memRetryAt = now + 20;
+            memRetryAt = now + kMemFirstAttachSec;
             memTries = memFailRounds = 0;
             memReading = memLogged = false;
             logf("memory: %s (%s) - %u live achievements, %u to go; attaching in 20 s", memDef.name.c_str(), src.c_str(),

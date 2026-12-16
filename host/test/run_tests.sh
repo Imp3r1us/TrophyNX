@@ -91,6 +91,7 @@ gen() {      # <dir> <command...>: run the generator once per run
 
 # ---------------------------------------------------------------------------------------------- save readers
 t title_id        "-Iinclude host/test/test_title_id.cpp"
+t crc32           "$NOEXC $UBSAN -Iinclude host/test/test_crc32.cpp $CORE"   # include/crc32.h, BotW flag hashes
 t es3_key         "$NOEXC $UBSAN -Iinclude host/test/test_es3_key.cpp $CORE"
 asan aes_save     "$NOEXC -Iinclude host/test/test_aes_save.cpp $CORE"
 t byml            "-Iinclude host/test/test_byml.cpp source/byml.cpp"     # no save fixtures here: builds, survives junk
