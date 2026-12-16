@@ -14,7 +14,7 @@ need to change the code safely.
 | `romfs/lang/<code>.json` | every user-facing text, one flat JSON file per language (en, fr, es): `TR("key")` / `i18n::fmt` / `i18n::plural` from `include/i18n.h`. English is the fallback. The module embeds the `pop.`, `mod.`, `univ.`, `lang.` keys (`sysmodule/pack_lang.py`). New texts go in **all** language files (`host/test/test_i18n.cpp`, `tools/release/check_lang.py`); see `docs/translating.md`. Game lists and debug/log text stay English |
 | `romfs/games/<TITLEID>.json` | built-in achievement lists (one per game). `romfs/universal.json` holds the play-time sets for every game |
 | `tools/savelab/` | **Save Lab** web tool (https://imp3r1us.github.io/TrophyNX/): `engine.js`, `formats.js` (JS twins of the C++ readers), `app.html` → `python3 build.py` → `index.html` (**commit the rebuilt index.html**). Tests: `node test/test_engine.js`, `node test/test_formats.js` |
-| `host/test/*.cpp` | host unit tests (plain g++). The commands are in `.github/workflows/build.yml` |
+| `host/test/*.cpp` | host unit tests (plain g++). `host/test/run_tests.sh` builds and runs them all (`run_tests.sh lua xml` for some, `--list` for the names); CI runs the same script. A new test gets its line there |
 | `tools/triage/` | saves archive → what is readable → draft lists (`fetch_archive.py`, `classify.js`, `autodraft.js`, README inside) |
 | `drafts/` | candidate lists (`drafts/community/` comes from the issue-sharing bot) |
 | `tools/release/changelog.py` | checks `CHANGELOG.md` against the version |
@@ -74,8 +74,8 @@ Use Docker with `devkitpro/devkita64`, and build libnx from source (the image's 
 
 ```sh
 # inside the container, on a copy of the repo with CRLF stripped from sources/Makefiles
-g++ -std=gnu++17 -fno-exceptions -Iinclude host/test/test_theatrhythm.cpp source/rules.cpp source/memrules.cpp \
-    source/fileutil.cpp source/save_formats.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/t && /tmp/t
+apt-get install -y g++ python3 zlib1g-dev fonts-dejavu-core
+bash host/test/run_tests.sh                 # every host test (or: run_tests.sh theatrhythm)
 git clone --depth 1 https://github.com/switchbrew/libnx /libnx && make -C /libnx install
 make -j3                                    # TrophyNX.nro
 sh sysmodule/make_data.sh && make -C sysmodule -j3   # make_data.sh first, or games_bin.h is missing
