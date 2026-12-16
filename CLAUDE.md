@@ -8,7 +8,7 @@ need to change the code safely.
 
 | Path | What |
 |---|---|
-| `source/`, `include/` | the app (`TrophyNX.nro`). `rules.cpp` evaluates achievements, `formats/` holds the save readers (one file per format, shared helpers in `formats/internal.h` and `save_formats.cpp`), `achievements.cpp` builds the library, `main.cpp` is the UI, `platform_switch.cpp` / `platform_host.cpp` are the platform layers |
+| `source/`, `include/` | the app (`TrophyNX.nro`). `rules.cpp` evaluates achievements, `formats/` holds the save readers (one file per format, shared helpers in `formats/internal.h` and `save_formats.cpp`), `achievements.cpp` builds the library, `main.cpp` is the main loop (start-up, buttons) and `ui/` the screens (`ui/ui.h`: the UI state, theme and shared helpers; one `ui_<screen>.cpp` each), `platform_switch.cpp` / `platform_host.cpp` are the platform layers |
 | `sysmodule/` | live module **sys-trophynx** (`atmosphere/contents/420000000000AC01/exefs.nsp`). It reuses the app's code through `source/shared_*.cpp` wrappers (`shared_rules.cpp` → `../../source/rules.cpp`), so a change in `rules.cpp` changes both. Save-based achievements unlock live from here, not only when the app is opened |
 | `overlay/` | Tesla overlay (`TrophyNX.ovl`) |
 | `include/tnx_paths.h` | SD card folders and files that the app, the module and the overlay share (data folder, module id and files, crash-guard files, other tools' folders, GitHub repo). Use these names, never a new `"sdmc:/..."` literal for them |
