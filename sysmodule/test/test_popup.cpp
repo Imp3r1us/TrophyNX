@@ -29,7 +29,8 @@ int main(int argc, char** argv) {
 
     // tiers and slide curve
     assert(popupTierFor(nullptr, 5) == TIER_BRONZE && popupTierFor(nullptr, 25) == TIER_SILVER);
-    assert(popupTierFor(nullptr, 100) == TIER_GOLD && popupTierFor("platinum", 5) == TIER_PLATINUM);
+    assert(popupTierFor(nullptr, 100) == TIER_PLATINUM && popupTierFor(nullptr, 50) == TIER_GOLD
+           && popupTierFor(nullptr, 11) == TIER_SILVER && popupTierFor(nullptr, 10) == TIER_BRONZE && popupTierFor("platinum", 5) == TIER_PLATINUM);
     assert(popupSlide(0, 4000) == 0 && popupSlide(2000, 4000) == 1 && popupSlide(4000, 4000) == 0);
     assert(popupSlide(130, 4000) > 0.5f && popupSlide(3900, 4000) < 1);
 
