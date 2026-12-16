@@ -353,7 +353,7 @@ TrophyNX/
 │   ├── triage/, discovery/, cheats2memory/   more list-drafting tools
 │   └── release/         changelog, language and support checks, list publishing
 ├── data/                inputs of the drafting tools (discovery, pc2switch)
-├── host/, host2/        PC build of the app, host tests (host/test/run_tests.sh) and their sample saves
+├── host/                PC build of the app (host_impl.cpp), host tests (test/run_tests.sh), manual tools (tools/)
 ├── docs/                guides (lists, translating, dumping) and the architecture
 └── .github/workflows/   CI: tests, Switch builds, releases, Save Lab site, list bots
 ```

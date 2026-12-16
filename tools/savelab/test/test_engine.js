@@ -86,7 +86,7 @@ const be = E.evaluate(bdef, [{ path: '0/game_data.sav', data: b2 }]).results;
 ok(be[0].met && be[1].met, 'evaluate gamedata_hash');
 
 // --- real BotW test save from the repo + built-in definition
-const real = new Uint8Array(fs.readFileSync(path.join(__dirname, '../../../host2/saves/01007EF00011E000/0/game_data.sav')));
+const real = new Uint8Array(fs.readFileSync(path.join(__dirname, 'fixtures/botw/game_data.sav')));
 const rdef = JSON.parse(fs.readFileSync(path.join(__dirname, '../../../romfs/games/01007EF00011E000.json')));
 ok(E.identify(real).known === 'botw', 'real BotW test save identified');
 const rr = E.evaluate(rdef, [{ path: '0/game_data.sav', data: real }]).results;
