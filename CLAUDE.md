@@ -1,7 +1,7 @@
 # TrophyNX: notes for coding agents
 
 TrophyNX is a Nintendo Switch homebrew achievements app (Atmosphère). It reads play statistics and game saves and
-turns them into achievements, with popups while you play. Player docs: `README.md`, `docs/`. This file covers what you
+turns them into achievements, with popups while you play. Player docs: `README.md`, `docs/`. How the parts fit together: `docs/ARCHITECTURE.md`; how to contribute: `docs/CONTRIBUTING.md`. This file covers what you
 need to change the code safely.
 
 ## Layout

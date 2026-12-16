@@ -1,6 +1,7 @@
-// Translates the generic play-time achievements (romfs/universal.json) with the language files: the keys
-// "univ.<achievement id>.name" and "univ.<achievement id>.desc". English keeps the text of universal.json
-// (a copy on the SD card with its own wording is left alone); a missing key leaves the English text.
+/// @file universal_i18n.h
+/// Translates the generic play-time achievements (romfs/universal.json) with the language files: the keys
+/// "univ.<achievement id>.name" and "univ.<achievement id>.desc". English keeps the text of universal.json
+/// (a copy on the SD card with its own wording is left alone); a missing key leaves the English text.
 #pragma once
 #include "achievements.h"
 #include "i18n.h"

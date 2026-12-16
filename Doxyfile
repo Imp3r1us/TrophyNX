@@ -1,0 +1,18 @@
+# Code reference for TrophyNX's own headers: doxygen Doxyfile -> build/doxygen/html/index.html
+# (generated, not committed). The overview is docs/ARCHITECTURE.md.
+PROJECT_NAME           = TrophyNX
+PROJECT_BRIEF          = "Achievements for Nintendo Switch games (Atmosphère homebrew)"
+OUTPUT_DIRECTORY       = build/doxygen
+INPUT                  = docs/ARCHITECTURE.md include sysmodule/include source/ui/ui.h source/formats/internal.h source/formats/inflate.h
+FILE_PATTERNS          = *.h *.md
+EXCLUDE_PATTERNS       = */stb_*.h */cJSON.h */dmntcht.h
+USE_MDFILE_AS_MAINPAGE = docs/ARCHITECTURE.md
+EXTRACT_ALL            = YES
+EXTRACT_STATIC         = YES
+JAVADOC_AUTOBRIEF      = YES
+MARKDOWN_SUPPORT       = YES
+SOURCE_BROWSER         = YES
+GENERATE_LATEX         = NO
+HAVE_DOT               = NO
+QUIET                  = YES
+WARN_IF_UNDOCUMENTED   = NO

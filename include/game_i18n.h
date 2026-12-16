@@ -1,6 +1,7 @@
-// Translates the achievements of one game (names and descriptions) with its language files, by achievement id:
-// romfs/lang/games/<code>/<TITLEID>.json (see i18n::gameText). A missing language, game or id leaves the list's own
-// English text. Call it right after applyGameDef(); the rules are never touched.
+/// @file game_i18n.h
+/// Translates the achievements of one game (names and descriptions) with its language files, by achievement id:
+/// romfs/lang/games/<code>/<TITLEID>.json (see i18n::gameText). A missing language, game or id leaves the list's own
+/// English text. Call it right after applyGameDef(); the rules are never touched.
 #pragma once
 #include "achievements.h"
 #include "i18n.h"
@@ -18,7 +19,7 @@ inline void localizeGame(Game& g) {
     }
 }
 
-// The same for code that holds a name and a description apart from a Game (the module's memory and BotW live paths).
+/// The same for code that holds a name and a description apart from a Game (the module's memory and BotW live paths).
 inline void localizeText(uint64_t titleId, const std::string& achId, std::string& name, std::string& desc) {
     if (i18n::current() == "en") return;
     char hex[17];
