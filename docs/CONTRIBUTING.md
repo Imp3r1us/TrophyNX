@@ -92,6 +92,7 @@ Limit parallel jobs (`-j3`): the build can use a lot of memory under WSL.
 |---|---|
 | anything in C++ | `bash host/test/run_tests.sh` (all of it, about 45 tests) and the Switch builds |
 | a save reader (`source/formats/`, `save_formats.cpp`) | `run_tests.sh formats stream sgb …`, the same change in `tools/savelab/formats.js`, `npm test`, then `npm run build:savelab` and commit `tools/savelab/index.html` |
+| a reader's or the list parser's handling of broken files | `run_tests.sh fuzz_seeds`; CI's `fuzz` job fuzzes them for two minutes ([host/fuzz/fuzz_readers.cpp](../host/fuzz/fuzz_readers.cpp) says how to run it longer or replay a crash) |
 | the rule engine (`rules.cpp`, `memrules.cpp`) | `run_tests.sh`: the engine also runs in the module (`test_stream`, `test_livepopups`) |
 | a screen (`source/ui/`) | the PC build with an `ACH_SCRIPT` that reaches the screen, and look at the frames |
 | a language file | `run_tests.sh lang_files` |

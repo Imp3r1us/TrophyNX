@@ -41,6 +41,32 @@ jobs:
       - name: Host tests
         # every test, its build line and its data: host/test/run_tests.sh (one log group per test)
         run: bash host/test/run_tests.sh
+  fuzz:
+    # Two minutes of libFuzzer on every save reader and on the list parser (host/fuzz/fuzz_readers.cpp), with
+    # ASan + UBSan. A crash fails the job and uploads the input: replay it with the FUZZ_MAIN build (see the file).
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the fuzz target
+        # cJSON is C: clang refuses -std=gnu++17 on it, so it is built on its own
+        run: |
+          clang -g -O1 -fsanitize=fuzzer-no-link,address,undefined -c source/cJSON.c -o cJSON.o
+          clang++ -std=gnu++17 -g -O1 -fsanitize=fuzzer,address,undefined -fno-sanitize-recover=undefined -Iinclude \
+            host/fuzz/fuzz_readers.cpp source/rules.cpp source/memrules.cpp source/fileutil.cpp source/save_formats.cpp \
+            source/formats/*.cpp source/json_doc.cpp source/byml.cpp cJSON.o -o fuzz_readers
+      - name: Fuzz
+        run: |
+          python3 host/fuzz/make_corpus.py corpus
+          mkdir -p crashes
+          ./fuzz_readers -max_total_time=120 -max_len=65536 -timeout=10 -rss_limit_mb=2048 \
+            -artifact_prefix=crashes/ -print_final_stats=1 corpus
+      - name: Keep the crashing input
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fuzz-crash
+          path: crashes/
   build:
     runs-on: ubuntu-latest
     container: devkitpro/devkita64:latest

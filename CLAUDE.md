@@ -16,6 +16,7 @@ need to change the code safely.
 | `romfs/games/<TITLEID>.json` | built-in achievement lists (one per game). `romfs/universal.json` holds the play-time sets for every game |
 | `tools/savelab/` | **Save Lab** web tool (https://imp3r1us.github.io/TrophyNX/): `engine.js`, `formats.js` (JS twins of the C++ readers), `app.html` → `python3 build.py` → `index.html` (**commit the rebuilt index.html**). Tests: `node test/test_engine.js`, `node test/test_formats.js` |
 | `host/test/*.cpp` | host unit tests (plain g++). `host/test/run_tests.sh` builds and runs them all (`run_tests.sh lua xml` for some, `--list` for the names); CI runs the same script. A new test gets its line there. `host/tools/` holds manual tools (`measure_mem`, `scan_prune`) that CI doesn't run |
+| `host/fuzz/` | libFuzzer target for every save reader and the list parser (CI job `fuzz`); `run_tests.sh fuzz_seeds` replays its seed corpus |
 | `include/crc32.h` | the one CRC-32 (BotW flag names, capture checksums), compile-time table: don't write another |
 | `VENDORED.md` | third-party files (cJSON, stb, dmntcht, libtesla): never edited in place |
 | `tools/triage/` | saves archive → what is readable → draft lists (`fetch_archive.py`, `classify.js`, `autodraft.js`, README inside) |
