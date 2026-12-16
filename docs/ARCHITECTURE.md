@@ -161,6 +161,7 @@ sequenceDiagram
 
 | Part | Files | What it does |
 |---|---|---|
+| Main loop | `main.cpp` (`LiveModule`) | One tick a second: health and safe mode, the overlay's switch, scan on close, game start / end, then the running game's live parts |
 | Scan on close | `closescan.cpp` | When a game closes, reads its save with the app's rule engine |
 | Live save | `livesave.cpp`, `saveprobe.cpp` | Notices each commit of the running game's save in NAND and reads it again |
 | Play log | `playlog.cpp` | "Play 10 hours", "Launch 25 times" while playing |
@@ -219,5 +220,5 @@ flowchart LR
 | understand a definition | `include/achievements.h` (`Rule`, `Game`), then `source/rules.cpp` (`parseGameDef`, `evaluateSave`) |
 | add a save reader | `include/save_formats.h`, `source/formats/internal.h`, one existing file in `source/formats/`, its twin in `tools/savelab/formats.js` |
 | change a screen | `source/ui/ui.h`, then the screen's `source/ui/ui_*.cpp` |
-| change what happens during play | `sysmodule/source/main.cpp` (main loop), then the part in the table above |
+| change what happens during play | `sysmodule/source/main.cpp`: `LiveModule::run()` is the loop, one method per step (`healthTick`, `closeScanTick`, `gameStarted`, `memoryTick`, `botwFindFlags`…), then the part in the table above |
 | run something on a PC | `host/test/run_tests.sh` (tests), `Makefile.host` (the app, frames as PNG) |
