@@ -3,6 +3,7 @@
 #include "json_doc.h"
 #include "save_formats.h"
 #include "cJSON.h"
+#include "crc32.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -22,21 +23,7 @@ std::vector<std::string> expandSaveFiles(const std::vector<std::string>& pattern
 }
 
 // ---------------------------------------------------------------- crc32
-uint32_t crc32str(const std::string& s) {
-    static uint32_t table[256];
-    static bool init = false;
-    if (!init) {
-        for (uint32_t n = 0; n < 256; n++) {
-            uint32_t c = n;
-            for (int k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320u ^ (c >> 1)) : (c >> 1);
-            table[n] = c;
-        }
-        init = true;
-    }
-    uint32_t crc = 0xFFFFFFFFu;
-    for (unsigned char ch : s) crc = (crc >> 8) ^ table[(crc ^ ch) & 0xFF];
-    return crc ^ 0xFFFFFFFFu;
-}
+uint32_t crc32str(const std::string& s) { return crc32(s.data(), s.size()); }
 
 uint32_t murmur3str(const std::string& s) {
     const uint8_t* d = (const uint8_t*)s.data();

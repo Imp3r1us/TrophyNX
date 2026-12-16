@@ -1,6 +1,7 @@
 #include "captures.h"
 #include "platform.h"
 #include "cJSON.h"
+#include "crc32.h"
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>
@@ -10,23 +11,6 @@
 #include <unistd.h>
 
 // ---------------------------------------------------------------- helpers
-static uint32_t crcTable(int n) {
-    static uint32_t t[256];
-    static bool init = false;
-    if (!init) {
-        for (uint32_t i = 0; i < 256; i++) {
-            uint32_t c = i;
-            for (int k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320u ^ (c >> 1)) : (c >> 1);
-            t[i] = c;
-        }
-        init = true;
-    }
-    return t[n];
-}
-static uint32_t crcUpdate(uint32_t crc, const uint8_t* p, size_t n) {
-    for (size_t i = 0; i < n; i++) crc = (crc >> 8) ^ crcTable((crc ^ p[i]) & 0xFF);
-    return crc;
-}
 
 static std::string hex16(uint64_t v) {
     char b[24];
@@ -146,17 +130,17 @@ static bool copyFile(const std::string& from, const std::string& to, uint64_t& s
     if (!out) { fclose(in); return false; }
     bool ok = true;
     size = 0;
-    uint32_t c = 0xFFFFFFFFu;
+    uint32_t c = kCrc32Init;
     for (;;) {
         size_t n = fread(buf, 1, bufv.size(), in);
         if (n == 0) { ok = !ferror(in); break; }
-        c = crcUpdate(c, buf, n);
+        c = crc32Update(c, buf, n);
         if (fwrite(buf, 1, n, out) != n) { ok = false; break; }
         size += n;
     }
     fclose(in);
     if (fclose(out) != 0) ok = false;
-    crc = c ^ 0xFFFFFFFFu;
+    crc = c ^ kCrc32Init;
     return ok;
 }
 
