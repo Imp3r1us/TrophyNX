@@ -2,7 +2,7 @@
 // completed / patch) are built, from facts taken out of each file text as it is read through a window. For every path of
 // the whole tree, what it reads is what the whole tree gives; the game's own set of paths (trophy[1..29]) too.
 //   python3 tools/deltarune/make_test_save.py /tmp/dr
-//   g++ -std=gnu++17 -fno-exceptions -Iinclude host/test/test_deltarune_prune.cpp source/save_formats.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_deltarune_prune
+//   g++ -std=gnu++17 -fno-exceptions -Iinclude host/test/test_deltarune_prune.cpp source/save_formats.cpp source/formats/*.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_deltarune_prune
 //   /tmp/test_deltarune_prune /tmp/dr/deltarune.sav /tmp/dr/deltarune_all.sav [more saves...]
 #include "tree_prune_gen.h"
 #include <cstring>

@@ -1,7 +1,7 @@
 // "xml" reader (Ittle Dew saves: attributes become fields, every child tag a list) and the built-in Ittle Dew list, on the synthetic
 // saves of tools/savelab/test/fixtures/xml (make_fixture.py).
 //   g++ -std=gnu++17 -fno-exceptions -Iinclude host/test/test_xml.cpp source/rules.cpp source/memrules.cpp source/fileutil.cpp \
-//       source/save_formats.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/t
+//       source/save_formats.cpp source/formats/*.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/t
 //   /tmp/t tools/savelab/test/fixtures/xml romfs/games/01005070088E0000.json
 #include "rules.h"
 #include "save_formats.h"

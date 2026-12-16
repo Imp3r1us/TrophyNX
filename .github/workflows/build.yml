@@ -2,229 +2,45 @@
 # - every push / manual run: downloadable "TrophyNX" artifact (zip with the SD card layout)
 # - push to main with a new version (include/version.h): GitHub release vX.Y.Z (what the in-app updater installs)
 # - push to main: test build on the "builds" branch (updater channel "builds")
+# - pull request: tests + build only (the publish job runs on main only)
 name: Build
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 permissions:
   contents: write
+concurrency:
+  # a new push to a pull request cancels its older run; other runs (main publishes) get their own group: never queued or cancelled
+  group: build-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
 jobs:
+  tools:
+    # Node tools: Save Lab, PC -> Switch, discovery, cheats import (package.json scripts, no npm packages needed)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm test
   tests:
     runs-on: ubuntu-latest
     container: devkitpro/devkita64:latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - name: Host tests (BYML reader)
+      - name: Tools for the host tests
         run: |
-          apt-get update -qq && apt-get install -y -qq g++ >/dev/null
-          g++ -std=gnu++17 -Iinclude host/test/test_title_id.cpp -o /tmp/test_title_id && /tmp/test_title_id
-          g++ -std=gnu++17 -fno-exceptions -g -fsanitize=undefined -fno-sanitize-recover=undefined -Iinclude host/test/test_es3_key.cpp source/rules.cpp source/memrules.cpp source/fileutil.cpp source/save_formats.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_es3_key && /tmp/test_es3_key
-          g++ -std=gnu++17 -fno-exceptions -g -fsanitize=address,undefined -fno-sanitize-recover=undefined -Iinclude host/test/test_aes_save.cpp source/rules.cpp source/memrules.cpp source/fileutil.cpp source/save_formats.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_aes_save
-          # ASan + the runners' high-entropy ASLR loops on "DEADLYSIGNAL": run without ASLR, or UBSan only if that is refused
-          if ! timeout 300 setarch "$(uname -m)" -R /tmp/test_aes_save; then
-            echo "ASan run failed or ASLR could not be disabled: retrying with UBSan only"
-            g++ -std=gnu++17 -fno-exceptions -g -fsanitize=undefined -fno-sanitize-recover=undefined -Iinclude host/test/test_aes_save.cpp source/rules.cpp source/memrules.cpp source/fileutil.cpp source/save_formats.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_aes_save_ub
-            timeout 300 /tmp/test_aes_save_ub
-          fi
-          g++ -std=gnu++17 -Iinclude host/test/test_byml.cpp source/byml.cpp -o /tmp/test_byml
-          /tmp/test_byml   # no save fixtures in CI: checks that it builds and survives junk input
-          g++ -std=gnu++17 -Iinclude host/test/test_json.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_json
-          /tmp/test_json
-          g++ -std=gnu++17 -fno-exceptions -Iinclude host/test/test_formats.cpp source/save_formats.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_formats
-          /tmp/test_formats
-          g++ -std=gnu++17 -fno-exceptions -Iinclude host/test/test_sgb.cpp source/save_formats.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_sgb
-          /tmp/test_sgb
-          # the live module's Hades reader (in pieces, rule values only) gives the app's values in a small heap
-          g++ -std=gnu++17 -fno-exceptions -g -fsanitize=undefined -fno-sanitize-recover=undefined -Iinclude host/test/test_sgb_stream.cpp source/rules.cpp source/memrules.cpp source/fileutil.cpp source/save_formats.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_sgb_stream
-          /tmp/test_sgb_stream romfs/games
-          g++ -std=gnu++17 -fno-exceptions -Iinclude host/test/test_deltarune.cpp source/save_formats.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_deltarune
-          apt-get install -y -qq python3 >/dev/null
-          python3 tools/deltarune/make_test_save.py /tmp/drsave
-          /tmp/test_deltarune /tmp/drsave
-          # THEATRHYTHM reader (AES + raw DEFLATE + MessagePack) on synthetic saves (dummy password), with sanitizers
-          g++ -std=gnu++17 -fno-exceptions -g -fsanitize=address,undefined -fno-sanitize-recover=undefined -Iinclude host/test/test_theatrhythm.cpp source/rules.cpp source/memrules.cpp source/fileutil.cpp source/save_formats.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_theatrhythm
-          # ASan + the runners' high-entropy ASLR loops on "DEADLYSIGNAL": run without ASLR, or UBSan only if that is refused
-          if ! timeout 300 setarch "$(uname -m)" -R /tmp/test_theatrhythm; then
-            echo "ASan run failed or ASLR could not be disabled: retrying with UBSan only"
-            g++ -std=gnu++17 -fno-exceptions -g -fsanitize=undefined -fno-sanitize-recover=undefined -Iinclude host/test/test_theatrhythm.cpp source/rules.cpp source/memrules.cpp source/fileutil.cpp source/save_formats.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_theatrhythm_ub
-            timeout 300 /tmp/test_theatrhythm_ub
-          fi
-      - name: Host test (wildcards in save_files)
-        run: |
-          g++ -std=gnu++17 -fno-exceptions -g -fsanitize=undefined -fno-sanitize-recover=undefined -Iinclude host/test/test_glob.cpp source/rules.cpp source/memrules.cpp source/fileutil.cpp source/save_formats.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_glob
-          /tmp/test_glob
-      - name: Host test (XML saves, Ittle Dew)
-        run: |
-          g++ -std=gnu++17 -fno-exceptions -g -fsanitize=undefined -fno-sanitize-recover=undefined -Iinclude host/test/test_xml.cpp source/rules.cpp source/memrules.cpp source/fileutil.cpp source/save_formats.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_xml
-          /tmp/test_xml tools/savelab/test/fixtures/xml romfs/games/01005070088E0000.json
-      - name: Host test (Lua tables, unwrap layers, Balatro)
-        run: |
-          g++ -std=gnu++17 -fno-exceptions -g -fsanitize=undefined -fno-sanitize-recover=undefined -Iinclude host/test/test_lua.cpp source/rules.cpp source/memrules.cpp source/fileutil.cpp source/save_formats.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_lua
-          /tmp/test_lua tools/savelab/test/fixtures/balatro romfs/games/0100CD801CE5E000.json
-      - name: Host test (The Drifter reader)
-        run: |
-          g++ -std=gnu++17 -fno-exceptions -g -fsanitize=undefined -fno-sanitize-recover=undefined -Iinclude host/test/test_drifter.cpp source/rules.cpp source/memrules.cpp source/fileutil.cpp source/save_formats.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_drifter
-          /tmp/test_drifter tools/savelab/test/fixtures/drifter romfs/games/010073202069A000.json
-      - name: Host test (SD save folder)
-        run: |
-          g++ -std=gnu++17 -fno-exceptions -g -fsanitize=address,undefined -fno-sanitize-recover=undefined -Iinclude host/test/test_sdsave.cpp source/rules.cpp source/memrules.cpp source/fileutil.cpp source/save_formats.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_sdsave
-          mkdir -p /tmp/sdsave
-          # same ASan/ASLR "DEADLYSIGNAL" loop as the other ASan tests (it hung a main build for over an hour): no ASLR, or UBSan only
-          if ! timeout 300 setarch "$(uname -m)" -R /tmp/test_sdsave /tmp/sdsave; then
-            echo "ASan run failed or ASLR could not be disabled: retrying with UBSan only"
-            g++ -std=gnu++17 -fno-exceptions -g -fsanitize=undefined -fno-sanitize-recover=undefined -Iinclude host/test/test_sdsave.cpp source/rules.cpp source/memrules.cpp source/fileutil.cpp source/save_formats.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_sdsave_ub
-            timeout 300 /tmp/test_sdsave_ub /tmp/sdsave
-          fi
-      - name: Host test (ReXGlue achievement bridge)
-        run: |
-          g++ -std=gnu++17 -fno-exceptions -g -fsanitize=undefined -fno-sanitize-recover=undefined -Iinclude host/test/test_rexglue_bridge.cpp source/rules.cpp source/memrules.cpp source/fileutil.cpp source/save_formats.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_rexglue_bridge
-          mkdir -p /tmp/rexglue_bridge
-          /tmp/test_rexglue_bridge docs/examples/rexglue-port.json /tmp/rexglue_bridge
-      - name: Host test (NRBF pruned build)
-        run: |
-          g++ -std=gnu++17 -fno-exceptions -g -fsanitize=undefined -fno-sanitize-recover=undefined -Iinclude host/test/test_nrbf_prune.cpp source/save_formats.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_nrbf_prune
-          /tmp/test_nrbf_prune tools/savelab/test/fixtures/nrbf
-      - name: Host test (GVAS pruned + streamed build)
-        run: |
-          g++ -std=gnu++17 -fno-exceptions -g -fsanitize=undefined -fno-sanitize-recover=undefined -Iinclude host/test/test_gvas_prune.cpp source/save_formats.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_gvas_prune
-          /tmp/test_gvas_prune tools/savelab/test/fixtures/gvas
-      - name: Host test (XML, Lua, Drifter pruned build)
-        run: |
-          g++ -std=gnu++17 -fno-exceptions -g -fsanitize=undefined -fno-sanitize-recover=undefined -Iinclude host/test/test_tree_prune.cpp source/save_formats.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_tree_prune
-          /tmp/test_tree_prune tools/savelab/test/fixtures/xml tools/savelab/test/fixtures/balatro tools/savelab/test/fixtures/drifter
-      - name: Host test (DELTARUNE derived values)
-        run: |
-          python3 tools/deltarune/make_test_save.py /tmp/drprune
-          g++ -std=gnu++17 -fno-exceptions -g -fsanitize=undefined -fno-sanitize-recover=undefined -Iinclude host/test/test_deltarune_prune.cpp source/save_formats.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_deltarune_prune
-          /tmp/test_deltarune_prune /tmp/drprune/deltarune.sav /tmp/drprune/deltarune_all.sav
-      - name: Host test (memory rules)
-        run: |
-          g++ -std=gnu++17 -fno-exceptions -g -fsanitize=address,undefined -fno-sanitize-recover=undefined -Iinclude host/test/test_memrules.cpp source/memrules.cpp source/rules.cpp source/fileutil.cpp source/save_formats.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_memrules
-          if ! timeout 300 setarch "$(uname -m)" -R /tmp/test_memrules; then
-            echo "ASan run failed or ASLR could not be disabled: retrying with UBSan only"
-            g++ -std=gnu++17 -fno-exceptions -g -fsanitize=undefined -fno-sanitize-recover=undefined -Iinclude host/test/test_memrules.cpp source/memrules.cpp source/rules.cpp source/fileutil.cpp source/save_formats.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_memrules_ub
-            timeout 300 /tmp/test_memrules_ub
-          fi
-      - name: Host test (Tesla overlay data)
-        run: |
-          g++ -std=gnu++17 -fno-exceptions -g -fsanitize=address,undefined -fno-sanitize-recover=undefined -Iinclude host/test/test_overlay_data.cpp source/overlay_data.cpp -x c source/cJSON.c -o /tmp/test_overlay_data
-          if ! timeout 300 setarch "$(uname -m)" -R /tmp/test_overlay_data; then
-            echo "ASan run failed or ASLR could not be disabled: retrying with UBSan only"
-            g++ -std=gnu++17 -fno-exceptions -g -fsanitize=undefined -fno-sanitize-recover=undefined -Iinclude host/test/test_overlay_data.cpp source/overlay_data.cpp -x c source/cJSON.c -o /tmp/test_overlay_data_ub
-            timeout 300 /tmp/test_overlay_data_ub
-          fi
-      - name: Host test (binary_le slots, file, bits, masks)
-        run: |
-          g++ -std=gnu++17 -fno-exceptions -g -fsanitize=address,undefined -fno-sanitize-recover=undefined -Iinclude host/test/test_binary_slots.cpp source/rules.cpp source/memrules.cpp source/fileutil.cpp source/save_formats.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_binary_slots
-          # same ASan/ASLR "DEADLYSIGNAL" loop as above (it hung a main build for over an hour): no ASLR, or UBSan only
-          if ! timeout 300 setarch "$(uname -m)" -R /tmp/test_binary_slots; then
-            echo "ASan run failed or ASLR could not be disabled: retrying with UBSan only"
-            g++ -std=gnu++17 -fno-exceptions -g -fsanitize=undefined -fno-sanitize-recover=undefined -Iinclude host/test/test_binary_slots.cpp source/rules.cpp source/memrules.cpp source/fileutil.cpp source/save_formats.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_binary_slots_ub
-            timeout 300 /tmp/test_binary_slots_ub
-          fi
-      - name: Host test (scan on close = same values as the app)
-        run: |
-          apt-get install -y -qq python3 >/dev/null
-          g++ -std=gnu++17 -fno-exceptions -Iinclude host/test/test_stream.cpp source/rules.cpp source/memrules.cpp source/fileutil.cpp source/save_formats.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_stream
-          python3 host/test/gen_saves.py /tmp/streamroot romfs/games
-          /tmp/test_stream romfs/games /tmp/streamroot/saves /tmp/streamroot/defs
-          # Super Mario Odyssey: the BYML read in pages (live module) gives the same leaves as the whole file
-          g++ -std=gnu++17 -g -fsanitize=undefined -fno-sanitize-recover=undefined -Iinclude host/test/test_byml.cpp source/byml.cpp -o /tmp/test_byml_smo
-          /tmp/test_byml_smo /tmp/streamroot/saves/0100000000010000/File0.bin /tmp/streamroot/saves/0100000000010000/File1.bin
-      - name: Host test (live save = save image read from raw NAND while the game runs)
-        run: |
-          apt-get install -y -qq python3 >/dev/null
-          g++ -std=gnu++17 -fno-exceptions -g -fsanitize=address,undefined -fno-sanitize-recover=undefined -Iinclude host/test/test_saveimage.cpp source/saveimage.cpp source/rawfat.cpp source/sha256.cpp source/rules.cpp source/memrules.cpp source/fileutil.cpp source/save_formats.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_saveimage
-          python3 host/test/make_save_image.py /tmp/img1
-          python3 host/test/make_save_image.py /tmp/img2 --header-b --v4 --seed 7
-          python3 host/test/make_save_image.py /tmp/img3 --seed 3
-          # same ASan/ASLR "DEADLYSIGNAL" loop as above: no ASLR, or UBSan only
-          if ! timeout 300 setarch "$(uname -m)" -R /tmp/test_saveimage /tmp/img1 /tmp/img2 /tmp/img3; then
-            echo "ASan run failed or ASLR could not be disabled: retrying with UBSan only"
-            g++ -std=gnu++17 -fno-exceptions -g -fsanitize=undefined -fno-sanitize-recover=undefined -Iinclude host/test/test_saveimage.cpp source/saveimage.cpp source/rawfat.cpp source/sha256.cpp source/rules.cpp source/memrules.cpp source/fileutil.cpp source/save_formats.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_saveimage_ub
-            timeout 300 /tmp/test_saveimage_ub /tmp/img1 /tmp/img2 /tmp/img3
-          fi
-      - name: Host test (live module allocator = fixed pool + heap region)
-        run: |
-          g++ -std=gnu++17 -fno-exceptions -g -fsanitize=address,undefined -fno-sanitize-recover=undefined -Isysmodule/include host/test/test_pool_alloc.cpp sysmodule/source/pool_alloc.cpp -o /tmp/test_pool_alloc
-          # same ASan/ASLR "DEADLYSIGNAL" loop as above: no ASLR, or UBSan only
-          if ! timeout 300 setarch "$(uname -m)" -R /tmp/test_pool_alloc; then
-            echo "ASan run failed or ASLR could not be disabled: retrying with UBSan only"
-            g++ -std=gnu++17 -fno-exceptions -g -fsanitize=undefined -fno-sanitize-recover=undefined -Isysmodule/include host/test/test_pool_alloc.cpp sysmodule/source/pool_alloc.cpp -o /tmp/test_pool_alloc_ub
-            timeout 300 /tmp/test_pool_alloc_ub
-          fi
-      - name: Host test (save captures + Wi-Fi share server)
-        run: |
-          apt-get install -y -qq curl >/dev/null || true
-          g++ -std=gnu++17 -fno-exceptions -Iinclude host/test/test_captures.cpp source/captures.cpp source/share_server.cpp source/fileutil.cpp -x c source/cJSON.c -o /tmp/test_captures -lpthread
-          /tmp/test_captures
-          g++ -std=gnu++17 -fno-exceptions -Iinclude host/test/test_prefs.cpp source/prefs.cpp source/fileutil.cpp -x c source/cJSON.c -o /tmp/test_prefs
-          /tmp/test_prefs
-          # scan sharing: the upload is the bundle gzipped, without the user id (share.cpp)
-          apt-get install -y -qq zlib1g-dev >/dev/null
-          g++ -std=gnu++17 -fno-exceptions -g -fsanitize=address,undefined -fno-sanitize-recover=undefined -Iinclude host/test/test_share.cpp source/share.cpp source/fileutil.cpp -x c source/cJSON.c -o /tmp/test_share -lz
-          /tmp/test_share
-          # compatibility scan: quick and deep format names agree, reads stay bounded (scan.cpp)
-          g++ -std=gnu++17 -fno-exceptions -g -fsanitize=address,undefined -fno-sanitize-recover=undefined -Iinclude host/test/test_scan.cpp source/scan.cpp source/rules.cpp source/memrules.cpp source/fileutil.cpp source/save_formats.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_scan -lz
-          /tmp/test_scan
-      - name: Host test (languages)
-        run: |
-          # romfs/lang/*.json: fr and es have exactly the keys and {placeholders} of en; the string tables (include/i18n.h)
-          g++ -std=gnu++17 -fno-exceptions -Iinclude host/test/test_i18n.cpp source/i18n.cpp source/fileutil.cpp -x c source/cJSON.c -o /tmp/test_i18n
-          /tmp/test_i18n
-          python3 tools/release/check_lang.py
-          python3 tools/release/game_lang.py check
-      - name: Host test (support status)
-        run: |
-          # "support" of romfs/games and romfs/support.json: "tested" only with evidence (docs/custom-achievements.md#support-status)
-          python3 tools/release/check_support.py
-          g++ -std=gnu++17 -fno-exceptions -g -fsanitize=address,undefined -fno-sanitize-recover=undefined -Iinclude host/test/test_support.cpp source/rules.cpp source/memrules.cpp source/fileutil.cpp source/save_formats.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_support
-          /tmp/test_support
-      - name: Host test (play history)
-        run: |
-          g++ -std=gnu++17 -Iinclude host/test/test_history.cpp source/history.cpp -o /tmp/test_history
-          /tmp/test_history
-      - name: Host test (achievement lists updater)
-        run: |
-          g++ -std=gnu++17 -fno-exceptions -Iinclude host/test/test_lists.cpp source/lists.cpp source/i18n.cpp source/sha256.cpp source/fileutil.cpp source/rules.cpp source/memrules.cpp source/save_formats.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_lists
-          python3 tools/release/make_lists.py romfs/games 1 test /tmp/lists_out
-          /tmp/test_lists /tmp/lists_out
-      - name: Host test (updater SHA-256)
-        run: |
-          g++ -std=gnu++17 -Iinclude host/test/test_sha256.cpp source/sha256.cpp -o /tmp/test_sha256
-          /tmp/test_sha256
-      - name: Host test (popup renderer)
-        run: |
-          apt-get install -y -qq fonts-dejavu-core >/dev/null || true
-          g++ -std=gnu++17 -Isysmodule/include -Iinclude sysmodule/test/test_popup.cpp -DPOPUP_DRAW_STB_IMPL source/popup_draw.cpp -o /tmp/test_popup
-          /tmp/test_popup /tmp
-          # popup settings (popup.json: parse, save, themes, accents, texts of each kind)
-          g++ -std=gnu++17 -DPOPUP_DRAW_STB_IMPL -Iinclude host/test/test_popup_config.cpp source/popup_config.cpp source/i18n.cpp source/fileutil.cpp source/popup_draw.cpp -x c source/cJSON.c -o /tmp/test_popup_config
-          /tmp/test_popup_config /tmp /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf
-          g++ -std=gnu++17 -Iinclude host/test/test_jingle.cpp source/jingle.cpp -o /tmp/test_jingle
-          /tmp/test_jingle
-          g++ -std=gnu++17 -fno-exceptions -Iinclude host/test/test_playstats.cpp source/overlay_data.cpp source/rules.cpp source/memrules.cpp source/fileutil.cpp source/save_formats.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_playstats
-          /tmp/test_playstats
-          # live save follow-up popups (live check, already unlocked, progress)
-          g++ -std=gnu++17 -fno-exceptions -Isysmodule/include -Iinclude sysmodule/test/test_livepopups.cpp sysmodule/source/livepopups.cpp source/i18n.cpp -DPOPUP_DRAW_STB_IMPL source/popup_draw.cpp source/overlay_data.cpp source/rules.cpp source/memrules.cpp source/fileutil.cpp source/save_formats.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_livepopups
-          /tmp/test_livepopups
-          g++ -std=gnu++17 -fno-exceptions -Isysmodule/include sysmodule/test/test_guard.cpp sysmodule/source/guard.cpp -o /tmp/test_guard
-          rm -rf /tmp/guardtest && mkdir /tmp/guardtest && (cd /tmp/guardtest && /tmp/test_guard)
-      - name: Host test (live module memory)
-        run: |
-          # popup in bands + written straight into the block-linear framebuffer (same bytes as libnx), memory budget
-          g++ -std=gnu++17 -g -fsanitize=undefined -fno-sanitize-recover=undefined -Isysmodule/include -Iinclude sysmodule/test/test_popup_mem.cpp sysmodule/source/blocklinear.cpp -DPOPUP_DRAW_STB_IMPL source/popup_draw.cpp -o /tmp/test_popup_mem
-          /tmp/test_popup_mem /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf
-          # icons and sounds prepared for the module (run from the repo root: icon.jpg)
-          g++ -std=gnu++17 -g -fsanitize=undefined -fno-sanitize-recover=undefined -Iinclude host/test/test_popup_cache.cpp source/popup_cache.cpp source/jingle.cpp -DPOPUP_DRAW_STB_IMPL source/popup_draw.cpp -o /tmp/test_popup_cache
-          /tmp/test_popup_cache
-          # unlock file read / merged in pieces (same entries as cJSON)
-          g++ -std=gnu++17 -g -fsanitize=undefined -fno-sanitize-recover=undefined -Iinclude -Isysmodule/include host/test/test_store_file.cpp sysmodule/source/store_file.cpp -x c source/cJSON.c -o /tmp/test_store_file
-          /tmp/test_store_file
-          g++ -std=gnu++17 -Isysmodule/include sysmodule/test/test_stackmark.cpp sysmodule/source/stackmark.cpp -o /tmp/test_stackmark
-          /tmp/test_stackmark
+          apt-get update -qq
+          apt-get install -y -qq g++ python3 zlib1g-dev >/dev/null
+          # curl for the share server test, a font for the popup renderer tests
+          apt-get install -y -qq curl fonts-dejavu-core >/dev/null || true
+      - name: Host tests
+        # every test, its build line and its data: host/test/run_tests.sh (one log group per test)
+        run: bash host/test/run_tests.sh
   build:
     runs-on: ubuntu-latest
     container: devkitpro/devkita64:latest
@@ -303,7 +119,7 @@ jobs:
   # release + "builds" branch only when the tests and the build both passed
   publish:
     if: github.ref == 'refs/heads/main'
-    needs: [tests, build]
+    needs: [tools, tests, build]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

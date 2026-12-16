@@ -16,6 +16,8 @@ int main() {
     // --- tiers
     ok(tierFor("", 50) == TIER_GOLD && tierFor("", 25) == TIER_SILVER && tierFor("", 10) == TIER_BRONZE && tierFor("platinum", 1) == TIER_PLATINUM &&
            tierFor("bronze", 90) == TIER_BRONZE, "tier names and point defaults (as the popups)");
+    ok(tierFor("", 11) == TIER_SILVER && tierFor("", 26) == TIER_GOLD && tierFor("", 51) == TIER_PLATINUM && tierFor("", 0) == TIER_BRONZE,
+       "point defaults match the app's medals (10 / 25 / 50)");
     ok(titleHex(0x01007EF00011E000ULL) == "01007EF00011E000", "title id hex");
     ok(snapshotPath("sdmc:/switch/TrophyNX", 0x01007EF00011E000ULL) == "sdmc:/switch/TrophyNX/overlay/01007EF00011E000.json" &&
            livePath("d", 1) == "d/overlay/0000000000000001.live.json", "paths");

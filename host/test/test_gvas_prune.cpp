@@ -1,7 +1,7 @@
 // GVAS (Unreal) reader, pruned and streamed build (live module): for every path of a fixture's own tree, the values a
 // rule path reads are the ones it reads from the whole tree, whether the pruned tree is built from the whole file or
 // from a file read in pieces (a tiny window here, to exercise the refills). A tiny memory budget fails cleanly.
-//   g++ -std=gnu++17 -fno-exceptions -Iinclude host/test/test_gvas_prune.cpp source/save_formats.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_gvas_prune
+//   g++ -std=gnu++17 -fno-exceptions -Iinclude host/test/test_gvas_prune.cpp source/save_formats.cpp source/formats/*.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_gvas_prune
 //   /tmp/test_gvas_prune tools/savelab/test/fixtures/gvas [more .sav files...]
 #include "tree_prune_gen.h"
 #include <cstring>

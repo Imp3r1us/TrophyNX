@@ -1,5 +1,5 @@
 // g++ -std=gnu++17 -fno-exceptions -Iinclude host/test/test_support.cpp source/rules.cpp source/memrules.cpp source/fileutil.cpp
-//     source/save_formats.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_support && /tmp/test_support
+//     source/save_formats.cpp source/formats/*.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_support && /tmp/test_support
 // Support status of a game ("support" of a definition, romfs/support.json): parsing, and that only what has evidence
 // is claimed. Run from the repository root (it also reads romfs/games and romfs/support.json).
 #include "rules.h"

@@ -12,6 +12,7 @@
 #include <tesla.hpp>
 
 #include "overlay_data.h"
+#include "tnx_paths.h"
 #include "title_id.h"
 #include <algorithm>
 #include <cctype>
@@ -25,17 +26,12 @@ bool g_acc = false, g_pminfo = false, g_sd = false;
 bool g_dirty = false;   // shown again: the main list reloads its data
 
 // ---------------------------------------------------------------- data
-std::string dataDir() {   // same as the live module (sysmodule/source/store.cpp)
-    struct stat st;
-    if (stat("sdmc:/switch/TrophyNX", &st) == 0) return "sdmc:/switch/TrophyNX";
-    if (stat("sdmc:/switch/SwitchAchievements", &st) == 0) return "sdmc:/switch/SwitchAchievements";
-    return "sdmc:/switch/TrophyNX";
-}
+std::string dataDir() { return tnx::findDataDir(); }   // same as the live module (sysmodule/source/store.cpp)
 
 // libtesla's own SD helper mounts and unmounts "sdmc" around its settings reads: check before each load.
 bool ensureSd() {
     struct stat st;
-    if (stat("sdmc:/", &st) == 0) return true;
+    if (stat(TNX_SD, &st) == 0) return true;
     g_sd = R_SUCCEEDED(fsdevMountSdmc());
     return g_sd;
 }

@@ -1,4 +1,4 @@
-// g++ -std=gnu++17 -fno-exceptions -Iinclude host/test/test_formats.cpp source/save_formats.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_formats
+// g++ -std=gnu++17 -fno-exceptions -Iinclude host/test/test_formats.cpp source/save_formats.cpp source/formats/*.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_formats
 // /tmp/test_formats [--dump OUTDIR] [--key PASSWORD_FILE] [files...]
 // Checks the "gvas" and "nrbf" readers on the Save Lab fixtures (tools/savelab/test/fixtures). With --dump, writes
 // each file's tree as OUTDIR/<file name>.json so that tools/savelab/test/test_formats.js can compare it with the

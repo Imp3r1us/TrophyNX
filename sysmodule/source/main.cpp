@@ -4,6 +4,7 @@
 // save reader it also reads the save each time the game saves, from the save image in NAND ("live save",
 // livesave.cpp), and once more as soon as the game closes ("scan on close", closescan.cpp).
 #include "title_id.h"
+#include "tnx_paths.h"
 #include <switch.h>
 #include <cmath>
 #include <cstdarg>
@@ -40,7 +41,7 @@
 #include "stackmark.h"
 #include "lang_json.h"
 
-#define MODULE_VERSION "0.31.1"
+#define MODULE_VERSION "0.31.2"
 static const u64 BOTW_ID = 0x01007EF00011E000ULL;
 
 extern "C" {
@@ -263,7 +264,7 @@ static bool collectHeap(std::vector<MemRegion>& regions, uint64_t& total) {
 // first; older versions left the new file next to it as "TrophyNX.nro.new". At boot the app isn't
 // running yet, so finish that swap here (the .new file was written only after its SHA-256 matched).
 static void finishPendingAppUpdate() {
-    static const char* const APPS[] = {"sdmc:/switch/TrophyNX.nro", "sdmc:/switch/TrophyNX/TrophyNX.nro"};
+    static const char* const APPS[] = {TNX_SD TNX_APP_NRO, TNX_SD TNX_DATA_DIR "/TrophyNX.nro"};
     for (const char* app : APPS) {
         std::string nro = app, tmp = nro + ".new", old = nro + ".old";
         struct stat st;
@@ -430,14 +431,16 @@ static bool healthCheck(const char* why, bool log) {
 }
 
 // ---------------------------------------------------------------- main loop
-int main(int, char**) {
-    stackPaintHere(g_mainStack, MAIN_STACK);   // before anything deep runs: how much of the 128 KB is really used
+// ---------------------------------------------------------------- start-up and main loop
+// Start-up, before the module keeps any state: language, keys, services. false: the crash guard keeps the module off
+// for this boot (it exits, and all of its memory goes back to the system).
+static bool startModule(bool& dmnt) {
     mkdir(dataDir().c_str(), 0777);
     logf("sys-trophynx " MODULE_VERSION " started");
     // Crash guard, before anything else is opened: after a 2001-0132 (shared memory exhausted) the module does not run
     // at boot (it exits at once; the app starts it later) or stays off (guard.h).
     const guard::Mode guardMode = guard::atBoot(dataDir(), logf);
-    if (guardMode == guard::Mode::Paused || guardMode == guard::Mode::Deferred) return 0;   // all of its memory goes back to the system
+    if (guardMode == guard::Mode::Paused || guardMode == guard::Mode::Deferred) return false;   // all of its memory goes back to the system
     i18n::setBuiltinBundle((const char*)lang_json, lang_json_size);   // popup texts: the same language files as the app
     i18n::setUserDir(dataDir() + "/lang");
     langSync();
@@ -451,7 +454,7 @@ int main(int, char**) {
     setSaveKeyDir(dataDir() + "/keys");
     // no key file yet: the module (full file system access) reads the password from the installed game
     // itself when the game closes, even where the app is refused, or from a dump in keys/ or sdmc:/nxdumptool
-    setSaveKeySearchDirs({dataDir() + "/keys", "sdmc:/nxdumptool"});
+    setSaveKeySearchDirs({dataDir() + "/keys", TNX_SD TNX_NXDUMPTOOL_DIR});
     setSaveKeyGameReader(openGameFile);
     heapSetLog(logf);
     finishPendingAppUpdate();
@@ -460,159 +463,74 @@ int main(int, char**) {
     if (R_FAILED(rc = pmdmntInitialize())) logf("ERROR pmdmnt init 0x%X", rc);
     if (R_FAILED(rc = pminfoInitialize())) logf("ERROR pminfo init 0x%X", rc);
     if (R_FAILED(rc = accountInitialize(AccountServiceType_Administrator))) logf("ERROR account init 0x%X", rc);
-    bool dmnt = R_SUCCEEDED(rc = dmntchtInitialize());
+    dmnt = R_SUCCEEDED(rc = dmntchtInitialize());
     playlogInit(logf);
     if (!dmnt) logf("ERROR dmnt:cht init 0x%X (is Atmosphere's dmnt enabled?)", rc);
+    return true;
+}
 
-    // Breath of the Wild's flag list (about a thousand hashes, their lookup tables and the achievement texts) is only
-    // in memory while BotW runs: it used to be loaded at boot and kept for good, whatever game was played.
-    struct BotwLive {
-        std::string gameName = "Breath of the Wild";
-        std::vector<LiveAch> achs;
-        FlagScanner scanner;
-    };
-    std::unique_ptr<BotwLive> botw;
-    auto botwLoad = [&]() -> bool {
-        if (!botw) {
-            botw.reset(new BotwLive);
-            botw->achs = loadDefinition(botw->gameName);
-            std::vector<uint32_t> wanted;
-            for (auto& a : botw->achs) wanted.insert(wanted.end(), a.hashes.begin(), a.hashes.end());
-            botw->scanner.setWanted(wanted);
-            logf("loaded %u live achievements (%u flags) for %s", (unsigned)botw->achs.size(), (unsigned)wanted.size(),
-                 botw->gameName.c_str());
+// Breath of the Wild's flag list (about a thousand hashes, their lookup tables and the achievement texts) is only
+// in memory while BotW runs: it used to be loaded at boot and kept for good, whatever game was played.
+struct BotwLive {
+    std::string gameName = "Breath of the Wild";
+    std::vector<LiveAch> achs;
+    FlagScanner scanner;
+};
+
+// Everything the main loop keeps from one tick to the next (a tick a second), and what it does at each tick.
+struct LiveModule {
+    explicit LiveModule(bool dmntOk) : dmnt(dmntOk) {
+        // at start only sessions / events / transfer memory count at once; low memory has to last (main loop)
+        struct stat forceSt;
+        g_forced = stat(ov::popupsForcePath(dataDir()).c_str(), &forceSt) == 0;
+        if (g_forced) logf("popups kept on (overlay): low memory alone does not limit them");
+        safe = healthCheck("start", true) && g_resTight;
+        if (safe) { popupNotice("mod.uh.safe_mode"); safeNoticed = true; }
+        popupSetSafeMode(g_resTight);
+        writeStatus(safe);
+        lastHealth = (u64)time(NULL);
+        // Quiet window: nothing that makes the system modules allocate (popup layer, save mount, NAND read) during the
+        // first 30 s after boot, nor in the first seconds of a game launch: that's when they need their memory.
+        quietUntil = lastHealth + 30;
+        snprintf(prefix, sizeof(prefix), "%016llX/", (unsigned long long)BOTW_ID);
+    }
+
+    // One tick a second until the console turns off.
+    void run() {
+        while (true) {
+            svcSleepThread(1000000000ULL);
+            heapTrim();   // heap region memory a finished task (or a full fixed pool) left behind goes back
+            u64 now = (u64)time(NULL);
+            popupWatchdog();
+            u64 pid = 0;
+            bool running = R_SUCCEEDED(pmdmntGetApplicationProcessId(&pid)) && pid != 0;
+            healthTick(now);
+            forceFlagTick(now);
+            writeStatus(safe);
+            if (quietUntil > now + 120) quietUntil = now;   // clock set back: don't wait for hours
+            const bool quiet = now < quietUntil;
+            popupSetHold(quiet);
+            if (closeScanTick(now, quiet)) continue;
+            if (!running) { gameGone(now); continue; }
+            if (pid != curPid) gameStarted(pid, now);
+            // Live save (every game with a save reader): reads the save image each time the game saves.
+            // Paused in safe mode: each look opens the raw NAND storage (an fs session) and reads the save in our heap.
+            // Safe mode from low memory only: the live save still looks at SD folder ports (light). Other resources tight: nothing.
+            if (!safe || !g_resTight) liveSaveTick(now, popupIdle() && !closedTid && !quiet, logf, safe);
+            playlogTick(now);   // play time / launches: popups while playing (every minute)
+            if (memMode) { memoryTick(pid, now); continue; }
+            if (!watching) continue;
+
+            // 1) find the flag objects (after the game has had time to boot), retry until found
+            if (!ready && !botwFindFlags(pid, now)) continue;
+
+            // 2) every 3 s: read values, unlock what is met
+            botwEvaluate(now);
         }
-        return !botw->achs.empty();
-    };
-    auto botwFree = [&]() { botw.reset(); };
-    DmntReader mem;
+    }
 
-    // at start only sessions / events / transfer memory count at once; low memory has to last (main loop)
-    struct stat forceSt;
-    g_forced = stat(ov::popupsForcePath(dataDir()).c_str(), &forceSt) == 0;
-    if (g_forced) logf("popups kept on (overlay): low memory alone does not limit them");
-    bool safe = healthCheck("start", true) && g_resTight;
-    bool safeNoticed = false;   // the Ultrahand notice "popups are limited" is shown once per run of the module
-    if (safe) { popupNotice("mod.uh.safe_mode"); safeNoticed = true; }
-    popupSetSafeMode(g_resTight);
-    writeStatus(safe);
-    u64 lastHealth = (u64)time(NULL);
-    u64 lastForceCheck = 0;
-    // Quiet window: nothing that makes the system modules allocate (popup layer, save mount, NAND read) during the
-    // first 30 s after boot, nor in the first seconds of a game launch: that's when they need their memory.
-    u64 quietUntil = lastHealth + 30;
-    bool curReal = false;
-
-    u64 curPid = 0, curTid = 0;
-    bool watching = false, ready = false;
-    u64 seenAt = 0, lastScan = 0, lastEval = 0;
-    int attempts = 0;
-    bool attached = false, diagnosed = false;
-    std::string user;
-    // scan on close: the save of the game that just closed is read a few seconds later
-    u64 closedTid = 0, closedAt = 0;
-    int closedTries = 0, closedMinutes = 0;
-    bool closedCaptured = false;
-    AccountUid closedUid = {};
-    u64 startedAt = 0;
-    auto gameEnded = [&](u64 tid, u64 when) {
-        if (!tid) return;
-        AccountUid uid = {};
-        if (lastUser(&uid).empty()) { logf("close scan: no user"); return; }
-        closedTid = tid; closedUid = uid; closedAt = when + 3; closedTries = 0;
-        closedMinutes = startedAt && when > startedAt ? (int)((when - startedAt + 30) / 60) : 0;
-        closedCaptured = false;
-    };
-    char prefix[24];
-    snprintf(prefix, sizeof(prefix), "%016llX/", (unsigned long long)BOTW_ID);
-
-    // ---- memory rules (any game with "type": "memory" achievements)
-    GameDef memDef;                 // definition of the running game (memWatch points into its rules)
-    mem::Watcher memWatch;
-    mem::Bases memBases;
-    std::string memBuild;
-    bool memMode = false, memReading = false, memLogged = false;
-    u64 memRetryAt = 0;
-    int memTries = 0, memFailRounds = 0;
-    std::map<std::string, double> memWritten;   // memory values last written for the overlay
-    u64 memWrittenAt = 0;
-    const mem::Reader memRead = [](uint64_t addr, void* out, size_t size) {
-        return R_SUCCEEDED(dmntchtReadCheatProcessMemory(addr, out, size));
-    };
-    auto memStart = [&](u64 tid, u64 now) -> bool {
-        std::string src;
-        memDef = GameDef();
-        if (!findDef(tid, memDef, src, logf)) return false;
-        std::vector<mem::Watcher::Item> items;
-        for (const Achievement& a : memDef.achs)
-            if (a.rule.type == RuleType::Memory) items.push_back({a.id, &a.rule.mem});
-        if (items.empty()) return false;
-        user = userKey();
-        char pre[24];
-        snprintf(pre, sizeof(pre), "%016llX/", (unsigned long long)tid);
-        std::set<std::string> done;
-        if (!user.empty())
-            for (const auto& kv : loadStore(user, pre))
-                if (kv.first.compare(0, 17, pre) == 0) done.insert(kv.first.substr(17));
-        memWatch.reset(items, done);
-        memWritten.clear();
-        memWrittenAt = 0;
-        if (!memWatch.pending()) {
-            logf("memory: %s - all %u live achievements already unlocked", memDef.name.c_str(), (unsigned)items.size());
-            return false;
-        }
-        // Not during the game's first 20 s: attaching while Atmosphere sets the game up is what made
-        // dmnt crash for HomeNX (their issue #43).
-        memRetryAt = now + 20;
-        memTries = memFailRounds = 0;
-        memReading = memLogged = false;
-        logf("memory: %s (%s) - %u live achievements, %u to go; attaching in 20 s", memDef.name.c_str(), src.c_str(),
-             (unsigned)items.size(), (unsigned)memWatch.pending());
-        return true;
-    };
-    // Live memory test for the Tesla overlay (<data>/overlay/<TID>.memtest.json): version, coverage and each value.
-    auto memTestWrite = [&](bool reading, const char* note) {
-        ov::MemTest t;
-        t.titleId = curTid;
-        t.build = memBuild;
-        t.reading = reading;
-        t.note = note ? note : "";
-        for (const Achievement& a : memDef.achs) {
-            if (a.rule.type != RuleType::Memory || a.rule.mem.all.empty()) continue;
-            t.total++;
-            ov::MemTestItem i;
-            i.id = a.id;
-            const mem::Condition& c0 = a.rule.mem.all[0];
-            i.cmp = c0.change != mem::Change::None ? mem::changeName(c0.change) : mem::cmpName(c0.cmp);
-            i.target = c0.target;
-            bool covered = a.rule.mem.covers(memBuild);
-            if (covered) t.watched++;
-            auto v = memWatch.lastValues().find(a.id);
-            i.read = covered && v != memWatch.lastValues().end();
-            i.value = i.read ? v->second : 0;
-            i.holds = memWatch.lastHeld(a.id);
-            i.done = memWatch.isDone(a.id);
-            t.items.push_back(i);
-        }
-        mkdir((dataDir() + "/overlay").c_str(), 0777);
-        writeFile(ov::memTestPath(dataDir(), curTid), ov::memTestJson(t));
-    };
-    auto memTestClear = [&](u64 tid) { if (tid) remove(ov::memTestPath(dataDir(), tid).c_str()); };
-    auto memStop = [&](const char* why) {
-        if (attached) dmntchtForceCloseCheatProcess();   // only when we opened it: never stop the player's cheats
-        attached = memReading = memMode = false;
-        logf("memory: stopped watching (%s)", why);
-        memTestClear(curTid);
-    };
-
-    while (true) {
-        svcSleepThread(1000000000ULL);
-        heapTrim();   // heap region memory a finished task (or a full fixed pool) left behind goes back
-        u64 now = (u64)time(NULL);
-        popupWatchdog();
-        u64 pid = 0;
-        bool running = R_SUCCEEDED(pmdmntGetApplicationProcessId(&pid)) && pid != 0;
-        // health: every 30 min in the log, checked every 10 s (safe mode on/off)
+    // health: every 30 min in the log, checked every 10 s (safe mode on/off)
+    void healthTick(u64 now) {
         if (now - lastHealth >= 10 || now < lastHealth) {
             static int checks = 0;
             bool log = (++checks % 180) == 0;
@@ -634,7 +552,10 @@ int main(int, char**) {
                 if (safe && !safeNoticed) { popupNotice("mod.uh.safe_mode"); safeNoticed = true; }
             }
         }
-        // "Keep popups on" in the overlay: the flag file is looked at every 2 s
+    }
+
+    // "Keep popups on" in the overlay: the flag file is looked at every 2 s
+    void forceFlagTick(u64 now) {
         if (now - lastForceCheck >= 2 || now < lastForceCheck) {
             lastForceCheck = now;
             struct stat fst;
@@ -650,16 +571,16 @@ int main(int, char**) {
                 }
             }
         }
-        writeStatus(safe);
-        if (quietUntil > now + 120) quietUntil = now;   // clock set back: don't wait for hours
-        const bool quiet = now < quietUntil;
-        popupSetHold(quiet);
+    }
+
+    // Scan on close of the game that just closed. true: skipped for low resources (the tick ends there).
+    bool closeScanTick(u64 now, bool quiet) {
         if (closedTid && now >= closedAt && popupIdle() && !quiet) {   // after any popup: its buffers share the heap
             // fresh reading: the game that just closed freed a lot. Kept on from the overlay: only low resources count
             if (healthCheck("before close scan", true) && (g_resTight || !g_forced)) {
                 logf("close scan: %016llX skipped (system resources low)", (unsigned long long)closedTid);
                 closedTid = 0;
-                continue;
+                return true;
             }
             // 1) save capture (games the player records, see captures.h), 2) scan on close
             bool locked = false;
@@ -675,235 +596,239 @@ int main(int, char**) {
             if (locked && ++closedTries < 4) closedAt = now + 5;   // save still in use: try again
             else { closedTid = 0; healthCheck("after close scan", true); }
         }
-        if (!running) {
-            if (curPid) {
-                logf("game closed (pid %llu)", (unsigned long long)curPid);
-                healthCheck("game closed", true);
-                if (curReal) gameEnded(curTid, now);
-            }
-            liveSaveStop();
-            playlogStop();
+        return false;
+    }
+
+    // No game running: the session that was running (if any) ends.
+    void gameGone(u64 now) {
+        if (curPid) {
+            logf("game closed (pid %llu)", (unsigned long long)curPid);
+            healthCheck("game closed", true);
+            if (curReal) gameEnded(curTid, now);
+        }
+        liveSaveStop();
+        playlogStop();
+        if (memMode) memTestClear(curTid);
+        memMode = memReading = false;
+        if (attached) dmntchtForceCloseCheatProcess();   // never leave dmnt pointing at a dead process
+        ownDetach(); g_own = false;
+        curPid = 0; curTid = 0; watching = ready = attached = false;
+        botwFree();
+    }
+
+    // A game started, or the running program changed.
+    void gameStarted(u64 pid, u64 now) {
+        u64 prog = 0;
+        pminfoGetProgramId(&prog, pid);
+        // collections (KINGDOM HEARTS HD 1.5+2.5): each game is its own program (…001, …002) of the
+        // same application; its save, list and play time belong to the application id
+        u64 tid = titleid::applicationId(prog);
+        // launcher -> game inside the same collection: the session goes on, no scan on close
+        // (the new program holds the save anyway)
+        bool sameApp = curPid && curReal && tid == curTid;
+        if (curPid) {
+            logf("game changed (pid %llu -> %llu)%s", (unsigned long long)curPid, (unsigned long long)pid,
+                 sameApp ? ", same application" : "");
             if (memMode) memTestClear(curTid);
-            memMode = memReading = false;
-            if (attached) dmntchtForceCloseCheatProcess();   // never leave dmnt pointing at a dead process
-            ownDetach(); g_own = false;
-            curPid = 0; curTid = 0; watching = ready = attached = false;
-            botwFree();
-            continue;
+            if (curReal && !sameApp) gameEnded(curTid, now);
         }
-        if (pid != curPid) {
-            u64 prog = 0;
-            pminfoGetProgramId(&prog, pid);
-            // collections (KINGDOM HEARTS HD 1.5+2.5): each game is its own program (…001, …002) of the
-            // same application; its save, list and play time belong to the application id
-            u64 tid = titleid::applicationId(prog);
-            // launcher -> game inside the same collection: the session goes on, no scan on close
-            // (the new program holds the save anyway)
-            bool sameApp = curPid && curReal && tid == curTid;
-            if (curPid) {
-                logf("game changed (pid %llu -> %llu)%s", (unsigned long long)curPid, (unsigned long long)pid,
-                     sameApp ? ", same application" : "");
-                if (memMode) memTestClear(curTid);
-                if (curReal && !sameApp) gameEnded(curTid, now);
-            }
-            curPid = pid;
-            curTid = tid;
-            diagnosed = false;
-            if (!sameApp) startedAt = now;
-            if (!sameApp && quietUntil < now + 15) quietUntil = now + 15;
-            if (attached) { dmntchtForceCloseCheatProcess(); attached = false; }
-            ownDetach(); g_own = false;
-            bool hbl = isHomebrewProcess(pid);
-            const bool port = isSdPort(tid);
-            curReal = port || (isRealGameId(tid) && !hbl);
-            if (curReal && gameOff(loadPrefs(dataDir()), tid)) { curReal = false; logf("game started: %016llX (off in Settings: ignored)", (unsigned long long)tid); }
-            watching = curReal && (tid == BOTW_ID) && dmnt && botwLoad();
-            if (!watching) botwFree();
-            ready = false; attempts = 0; seenAt = now; lastScan = 0;
-            if (prog != tid) logf("program %016llX = program %u of application %016llX", (unsigned long long)prog,
-                                  titleid::programIndex(prog), (unsigned long long)tid);
-            logf("game started: %016llX%s", (unsigned long long)tid,
-                 watching ? " -> watching (live achievements)"
-                 : curReal ? (port ? " (port with an SD save folder)" : "") : hbl ? " (homebrew through this game: ignored)" : " (homebrew/forwarder: ignored)");
-            healthCheck("game started", true);   // system group usage at each launch: where crashes happen
-            memReading = false;
-            // homebrew / forwarders: no memory rules, no live save (same as the scan on close); not in safe mode
-            memMode = curReal && !watching && dmnt && !safe && !g_lowMemMode && memStart(tid, now);
-            if (curReal) liveSaveStart(tid, now, logf);
-            if (curReal) playlogStart(tid, now);
-            else playlogStop();
-        }
-        // Live save (every game with a save reader): reads the save image each time the game saves.
-        // Paused in safe mode: each look opens the raw NAND storage (an fs session) and reads the save in our heap.
-        // Safe mode from low memory only: the live save still looks at SD folder ports (light). Other resources tight: nothing.
-        if (!safe || !g_resTight) liveSaveTick(now, popupIdle() && !closedTid && !quiet, logf, safe);
-        playlogTick(now);   // play time / launches: popups while playing (every minute)
-        if (memMode) {
-            // 1) attach (dmnt:cht, read-only) and learn the build ID and region bases
-            if (!memReading) {
-                if (now < memRetryAt) continue;
-                memRetryAt = now + 15;
-                if (++memTries > 20) { memStop("dmnt never attached"); continue; }
-                bool had = false;
-                dmntchtHasCheatProcess(&had);   // the player's cheats already opened it: share it, never close it
-                if (!had) {
-                    if (R_FAILED(rc = dmntchtForceOpenCheatProcess())) {
-                        dmntchtForceCloseCheatProcess();
-                        svcSleepThread(2000000000ULL);
-                        rc = dmntchtForceOpenCheatProcess();
-                    }
-                    if (R_FAILED(rc)) { logf("memory: attach failed 0x%X (try %d), again in 15 s", rc, memTries); continue; }
-                    attached = true;
-                }
-                DmntCheatProcessMetadata md = {};
-                if (R_FAILED(rc = dmntchtGetCheatProcessMetadata(&md)) || md.process_id != pid) {
-                    logf("memory: metadata 0x%X / not the running game, again in 15 s", rc);
-                    if (attached) { dmntchtForceCloseCheatProcess(); attached = false; }
-                    continue;
-                }
-                memBuild = mem::buildHex(md.main_nso_build_id);
-                memBases.main = md.main_nso_extents.base;
-                memBases.heap = md.heap_extents.base;
-                memBases.alias = md.alias_extents.base;
-                size_t cov = memWatch.coverage(memBuild);
-                logf("memory: %s build %s%s: %u achievements have addresses for this version", memDef.name.c_str(),
-                     memBuild.c_str(), had ? " (sharing the player's cheats)" : "", (unsigned)cov);
-                if (!cov) {
-                    logf("memory: add this version under \"builds\" as \"%s\" to watch it", memBuild.c_str());
-                    memStop("no addresses for this version");
-                    memTestWrite(false, "no addresses for this version");   // the overlay shows which build to add
-                    continue;
-                }
-                memReading = true;
-                memTestWrite(true, nullptr);
-                memFailRounds = 0;
-            }
-            // 2) every second: read, unlock what held 3 checks in a row
-            std::vector<std::string> got = memWatch.step(memBuild, memBases, memRead);
-            if (!memLogged) {   // first values, for definition authors
-                memLogged = true;
-                for (const auto& kv : memWatch.lastValues()) logf("  %s = %g", kv.first.c_str(), kv.second);
-            }
-            // Progress for the Tesla overlay: when values changed, at most every 5 s (SD writes)
-            if (memWatch.lastValues() != memWritten && (now - memWrittenAt >= 5 || now < memWrittenAt)) {
-                std::string path = ov::livePath(dataDir(), curTid);
-                std::vector<uint8_t> old;
-                readFile(path, old);
-                mkdir((dataDir() + "/overlay").c_str(), 0777);
-                writeFile(path, ov::mergeLive(std::string(old.begin(), old.end()), memWatch.lastValues()));
-                memWritten = memWatch.lastValues();
-                memWrittenAt = now;
-                memTestWrite(true, nullptr);
-            }
-            if (memWatch.lastReadFailed()) {
-                if (++memFailRounds == 30) logf("memory: some reads keep failing (loading screen, or an address that is wrong for this version)");
-                bool has = false;
-                if (memFailRounds % 10 == 0 && (R_FAILED(dmntchtHasCheatProcess(&has)) || !has)) {
-                    logf("memory: dmnt lost the game, attaching again");
-                    attached = memReading = false;
-                    memRetryAt = now + 5;
-                }
-            } else memFailRounds = 0;
-            if (!got.empty()) {
-                if (user.empty()) user = userKey();
-                if (!user.empty()) {
-                    char pre[24];
-                    snprintf(pre, sizeof(pre), "%016llX/", (unsigned long long)curTid);
-                    std::map<std::string, uint64_t> store = loadStore(user, pre);   // re-read: the app may have re-locked things
-                    bool changed = false;
-                    for (const std::string& id : got) {
-                        const Achievement* a = nullptr;
-                        for (const Achievement& x : memDef.achs) if (x.id == id) { a = &x; break; }
-                        if (!a || store.count(pre + id)) continue;
-                        store[pre + id] = now;
-                        changed = true;
-                        auto it = memWatch.lastValues().find(id);
-                        const mem::Condition& c0 = a->rule.mem.all[0];
-                        logf("UNLOCKED %s (%s) value %g %s %g%s%s [memory%s]", id.c_str(), a->name.c_str(),
-                             it == memWatch.lastValues().end() ? 0.0 : it->second, mem::cmpName(c0.cmp), c0.target,
-                             c0.change != mem::Change::None ? " " : "", mem::changeName(c0.change),
-                             a->rule.mem.all.size() > 1 ? ", all conditions" : "");
-                        PopupRequest pr;
-                        pr.titleId = curTid; pr.achId = id; pr.title = a->name; pr.desc = a->desc; pr.game = memDef.name;
-                        localizeText(curTid, id, pr.title, pr.desc);
-                        pr.points = a->points; pr.tier = popupTierFor(a->tier.empty() ? nullptr : a->tier.c_str(), a->points);
-                        pr.hidden = a->hidden;
-                        popupEnqueue(pr);
-                    }
-                    if (changed) addToStore(user, store);
-                }
-            }
-            if (!memWatch.pending()) memStop("every live achievement is unlocked");
-            continue;
-        }
-        if (!watching) continue;
+        curPid = pid;
+        curTid = tid;
+        diagnosed = false;
+        if (!sameApp) startedAt = now;
+        if (!sameApp && quietUntil < now + 15) quietUntil = now + 15;
+        if (attached) { dmntchtForceCloseCheatProcess(); attached = false; }
+        ownDetach(); g_own = false;
+        bool hbl = isHomebrewProcess(pid);
+        const bool port = isSdPort(tid);
+        curReal = port || (isRealGameId(tid) && !hbl);
+        if (curReal && gameOff(loadPrefs(dataDir()), tid)) { curReal = false; logf("game started: %016llX (off in Settings: ignored)", (unsigned long long)tid); }
+        watching = curReal && (tid == BOTW_ID) && dmnt && botwLoad();
+        if (!watching) botwFree();
+        ready = false; attempts = 0; seenAt = now; lastScan = 0;
+        if (prog != tid) logf("program %016llX = program %u of application %016llX", (unsigned long long)prog,
+                              titleid::programIndex(prog), (unsigned long long)tid);
+        logf("game started: %016llX%s", (unsigned long long)tid,
+             watching ? " -> watching (live achievements)"
+             : curReal ? (port ? " (port with an SD save folder)" : "") : hbl ? " (homebrew through this game: ignored)" : " (homebrew/forwarder: ignored)");
+        healthCheck("game started", true);   // system group usage at each launch: where crashes happen
+        memReading = false;
+        // homebrew / forwarders: no memory rules, no live save (same as the scan on close); not in safe mode
+        memMode = curReal && !watching && dmnt && !safe && !g_lowMemMode && memStart(tid, now);
+        if (curReal) liveSaveStart(tid, now, logf);
+        if (curReal) playlogStart(tid, now);
+        else playlogStop();
+    }
 
-        // 1) find the flag objects (after the game has had time to boot), retry until found
-        if (!ready) {
-            // every 30 s for the first 20 tries, then every 2 min (never give up while the game runs)
-            if (now - seenAt < 25 || (lastScan && now - lastScan < (attempts >= 20 ? 120u : 30u))) continue;
-            lastScan = now;
-            attempts++;
-            if (g_own) rc = 0;   // already using our own debugger this session
-            else if (R_FAILED(rc = dmntchtForceOpenCheatProcess())) {
-                // 0x32C80D = dmnt "CheatNotAttached": reset dmnt's state and try once more right away
-                dmntchtForceCloseCheatProcess();
-                svcSleepThread(2000000000ULL);
-                rc = dmntchtForceOpenCheatProcess();
+    // Memory rules of the running game: attach, then read every second.
+    void memoryTick(u64 pid, u64 now) {
+        Result rc;
+        // 1) attach (dmnt:cht, read-only) and learn the build ID and region bases
+        if (!memReading) {
+            if (now < memRetryAt) return;
+            memRetryAt = now + 15;
+            if (++memTries > 20) { memStop("dmnt never attached"); return; }
+            bool had = false;
+            dmntchtHasCheatProcess(&had);   // the player's cheats already opened it: share it, never close it
+            if (!had) {
+                if (R_FAILED(rc = dmntchtForceOpenCheatProcess())) {
+                    dmntchtForceCloseCheatProcess();
+                    svcSleepThread(2000000000ULL);
+                    rc = dmntchtForceOpenCheatProcess();
+                }
+                if (R_FAILED(rc)) { logf("memory: attach failed 0x%X (try %d), again in 15 s", rc, memTries); return; }
+                attached = true;
             }
-            if (R_FAILED(rc)) {
-                logf("attach failed 0x%X (try %d)", rc, attempts);
-                if (!diagnosed) { diagnosed = true; diagnoseAttach(pid, logf); }
-                g_ownPid = pid;
-                g_own = true;
-                if (!ownAttach()) { g_own = false; continue; }
-                ownDetach();
-                logf("dmnt refused: reading the game with our own debugger (short pauses while reading)");
-            }
-            if (!g_own && !attached) logf("attached to the game (try %d)", attempts);
-            if (!g_own) attached = true;
             DmntCheatProcessMetadata md = {};
-            char bid[17] = "own-debugger";
-            if (g_own) {
-                std::vector<MemoryInfo> maps;
-                if (!ownMemoryMap(maps, md.main_nso_extents.base, md.main_nso_extents.size)) { logf("own: memory map failed"); continue; }
-            } else {
-                if (R_FAILED(rc = dmntchtGetCheatProcessMetadata(&md))) { logf("metadata failed 0x%X", rc); continue; }
-                if (md.title_id != BOTW_ID) { logf("attached to %016llX, not BotW", (unsigned long long)md.title_id); continue; }
-                for (int i = 0; i < 8; i++) snprintf(bid + i * 2, 3, "%02X", md.main_nso_build_id[i]);
+            if (R_FAILED(rc = dmntchtGetCheatProcessMetadata(&md)) || md.process_id != pid) {
+                logf("memory: metadata 0x%X / not the running game, again in 15 s", rc);
+                if (attached) { dmntchtForceCloseCheatProcess(); attached = false; }
+                return;
             }
-            std::vector<MemRegion> regions;
-            uint64_t total = 0;
-            if (!collectHeap(regions, total)) { logf("no heap mappings found"); continue; }
-            logf("scan #%d: build %s, %u heap regions, %llu MB", attempts, bid, (unsigned)regions.size(),
-                 (unsigned long long)(total >> 20));
-            logf("main 0x%llX size 0x%llX", (unsigned long long)md.main_nso_extents.base, (unsigned long long)md.main_nso_extents.size);
-            botw->scanner.setMainRange(md.main_nso_extents.base, md.main_nso_extents.size);
-            u64 t0 = armGetSystemTick();
-            ScanStats st = botw->scanner.scan(mem, regions, scanYield);
-            ownDetach();
-            u64 ms = armTicksToNs(armGetSystemTick() - t0) / 1000000;
-            logf("scan #%d done: %llu ms, %llu MB read, %llu read errors", attempts, (unsigned long long)ms,
-                 (unsigned long long)(st.bytesScanned >> 20), (unsigned long long)st.readErrors);
-            logf("found %u/%u flags (%u objects), %llu candidates, %llu rejected", st.hashesFound, st.hashesWanted,
-                 (unsigned)botw->scanner.hits().size(), (unsigned long long)st.candidates, (unsigned long long)st.rejected);
-            // Anchors: flags that exist from the very start of every BotW game.
-            bool anchors = botw->scanner.has(crc32str("IsGet_Obj_DRStone_Get")) && botw->scanner.has(crc32str("HiddenKorok_Number"));
-            if (!anchors) { logf("anchor flags not found yet (game still loading?) - will retry"); continue; }
-            ready = true;
-            user = userKey();
-            logf("ready. user %s", user.empty() ? "(unknown!)" : user.c_str());
-            for (auto& a : botw->achs) {   // first values, for the log
-                double v = 0; bool stale;
-                if (a.kind == R_FLAG && botw->scanner.value(mem, a.hashes[0], v, stale)) logf("  %s = %g (target %g)", a.id.c_str(), v, a.target);
+            memBuild = mem::buildHex(md.main_nso_build_id);
+            memBases.main = md.main_nso_extents.base;
+            memBases.heap = md.heap_extents.base;
+            memBases.alias = md.alias_extents.base;
+            size_t cov = memWatch.coverage(memBuild);
+            logf("memory: %s build %s%s: %u achievements have addresses for this version", memDef.name.c_str(),
+                 memBuild.c_str(), had ? " (sharing the player's cheats)" : "", (unsigned)cov);
+            if (!cov) {
+                logf("memory: add this version under \"builds\" as \"%s\" to watch it", memBuild.c_str());
+                memStop("no addresses for this version");
+                memTestWrite(false, "no addresses for this version");   // the overlay shows which build to add
+                return;
             }
-            ownDetach();
+            memReading = true;
+            memTestWrite(true, nullptr);
+            memFailRounds = 0;
         }
+        // 2) every second: read, unlock what held 3 checks in a row
+        std::vector<std::string> got = memWatch.step(memBuild, memBases, memRead);
+        if (!memLogged) {   // first values, for definition authors
+            memLogged = true;
+            for (const auto& kv : memWatch.lastValues()) logf("  %s = %g", kv.first.c_str(), kv.second);
+        }
+        // Progress for the Tesla overlay: when values changed, at most every 5 s (SD writes)
+        if (memWatch.lastValues() != memWritten && (now - memWrittenAt >= 5 || now < memWrittenAt)) {
+            std::string path = ov::livePath(dataDir(), curTid);
+            std::vector<uint8_t> old;
+            readFile(path, old);
+            mkdir((dataDir() + "/overlay").c_str(), 0777);
+            writeFile(path, ov::mergeLive(std::string(old.begin(), old.end()), memWatch.lastValues()));
+            memWritten = memWatch.lastValues();
+            memWrittenAt = now;
+            memTestWrite(true, nullptr);
+        }
+        if (memWatch.lastReadFailed()) {
+            if (++memFailRounds == 30) logf("memory: some reads keep failing (loading screen, or an address that is wrong for this version)");
+            bool has = false;
+            if (memFailRounds % 10 == 0 && (R_FAILED(dmntchtHasCheatProcess(&has)) || !has)) {
+                logf("memory: dmnt lost the game, attaching again");
+                attached = memReading = false;
+                memRetryAt = now + 5;
+            }
+        } else memFailRounds = 0;
+        if (!got.empty()) {
+            if (user.empty()) user = userKey();
+            if (!user.empty()) {
+                char pre[24];
+                snprintf(pre, sizeof(pre), "%016llX/", (unsigned long long)curTid);
+                std::map<std::string, uint64_t> store = loadStore(user, pre);   // re-read: the app may have re-locked things
+                bool changed = false;
+                for (const std::string& id : got) {
+                    const Achievement* a = nullptr;
+                    for (const Achievement& x : memDef.achs) if (x.id == id) { a = &x; break; }
+                    if (!a || store.count(pre + id)) continue;
+                    store[pre + id] = now;
+                    changed = true;
+                    auto it = memWatch.lastValues().find(id);
+                    const mem::Condition& c0 = a->rule.mem.all[0];
+                    logf("UNLOCKED %s (%s) value %g %s %g%s%s [memory%s]", id.c_str(), a->name.c_str(),
+                         it == memWatch.lastValues().end() ? 0.0 : it->second, mem::cmpName(c0.cmp), c0.target,
+                         c0.change != mem::Change::None ? " " : "", mem::changeName(c0.change),
+                         a->rule.mem.all.size() > 1 ? ", all conditions" : "");
+                    PopupRequest pr;
+                    pr.titleId = curTid; pr.achId = id; pr.title = a->name; pr.desc = a->desc; pr.game = memDef.name;
+                    localizeText(curTid, id, pr.title, pr.desc);
+                    pr.points = a->points; pr.tier = popupTierFor(a->tier.empty() ? nullptr : a->tier.c_str(), a->points);
+                    pr.hidden = a->hidden;
+                    popupEnqueue(pr);
+                }
+                if (changed) addToStore(user, store);
+            }
+        }
+        if (!memWatch.pending()) memStop("every live achievement is unlocked");
+    }
 
-        // 2) every 3 s: read values, unlock what is met
-        if (now - lastEval < 3) continue;
+    // Breath of the Wild, step 1: find the flag objects. false: not yet (the tick ends there).
+    bool botwFindFlags(u64 pid, u64 now) {
+        Result rc;
+        // every 30 s for the first 20 tries, then every 2 min (never give up while the game runs)
+        if (now - seenAt < 25 || (lastScan && now - lastScan < (attempts >= 20 ? 120u : 30u))) return false;
+        lastScan = now;
+        attempts++;
+        if (g_own) rc = 0;   // already using our own debugger this session
+        else if (R_FAILED(rc = dmntchtForceOpenCheatProcess())) {
+            // 0x32C80D = dmnt "CheatNotAttached": reset dmnt's state and try once more right away
+            dmntchtForceCloseCheatProcess();
+            svcSleepThread(2000000000ULL);
+            rc = dmntchtForceOpenCheatProcess();
+        }
+        if (R_FAILED(rc)) {
+            logf("attach failed 0x%X (try %d)", rc, attempts);
+            if (!diagnosed) { diagnosed = true; diagnoseAttach(pid, logf); }
+            g_ownPid = pid;
+            g_own = true;
+            if (!ownAttach()) { g_own = false; return false; }
+            ownDetach();
+            logf("dmnt refused: reading the game with our own debugger (short pauses while reading)");
+        }
+        if (!g_own && !attached) logf("attached to the game (try %d)", attempts);
+        if (!g_own) attached = true;
+        DmntCheatProcessMetadata md = {};
+        char bid[17] = "own-debugger";
+        if (g_own) {
+            std::vector<MemoryInfo> maps;
+            if (!ownMemoryMap(maps, md.main_nso_extents.base, md.main_nso_extents.size)) { logf("own: memory map failed"); return false; }
+        } else {
+            if (R_FAILED(rc = dmntchtGetCheatProcessMetadata(&md))) { logf("metadata failed 0x%X", rc); return false; }
+            if (md.title_id != BOTW_ID) { logf("attached to %016llX, not BotW", (unsigned long long)md.title_id); return false; }
+            for (int i = 0; i < 8; i++) snprintf(bid + i * 2, 3, "%02X", md.main_nso_build_id[i]);
+        }
+        std::vector<MemRegion> regions;
+        uint64_t total = 0;
+        if (!collectHeap(regions, total)) { logf("no heap mappings found"); return false; }
+        logf("scan #%d: build %s, %u heap regions, %llu MB", attempts, bid, (unsigned)regions.size(),
+             (unsigned long long)(total >> 20));
+        logf("main 0x%llX size 0x%llX", (unsigned long long)md.main_nso_extents.base, (unsigned long long)md.main_nso_extents.size);
+        botw->scanner.setMainRange(md.main_nso_extents.base, md.main_nso_extents.size);
+        u64 t0 = armGetSystemTick();
+        ScanStats st = botw->scanner.scan(mem, regions, scanYield);
+        ownDetach();
+        u64 ms = armTicksToNs(armGetSystemTick() - t0) / 1000000;
+        logf("scan #%d done: %llu ms, %llu MB read, %llu read errors", attempts, (unsigned long long)ms,
+             (unsigned long long)(st.bytesScanned >> 20), (unsigned long long)st.readErrors);
+        logf("found %u/%u flags (%u objects), %llu candidates, %llu rejected", st.hashesFound, st.hashesWanted,
+             (unsigned)botw->scanner.hits().size(), (unsigned long long)st.candidates, (unsigned long long)st.rejected);
+        // Anchors: flags that exist from the very start of every BotW game.
+        bool anchors = botw->scanner.has(crc32str("IsGet_Obj_DRStone_Get")) && botw->scanner.has(crc32str("HiddenKorok_Number"));
+        if (!anchors) { logf("anchor flags not found yet (game still loading?) - will retry"); return false; }
+        ready = true;
+        user = userKey();
+        logf("ready. user %s", user.empty() ? "(unknown!)" : user.c_str());
+        for (auto& a : botw->achs) {   // first values, for the log
+            double v = 0; bool stale;
+            if (a.kind == R_FLAG && botw->scanner.value(mem, a.hashes[0], v, stale)) logf("  %s = %g (target %g)", a.id.c_str(), v, a.target);
+        }
+        ownDetach();
+        return true;
+    }
+
+    // Breath of the Wild, step 2: every 3 s, read the values and unlock what is met.
+    void botwEvaluate(u64 now) {
+        if (now - lastEval < 3) return;
         lastEval = now;
-        if (user.empty()) { user = userKey(); if (user.empty()) continue; }
+        if (user.empty()) { user = userKey(); if (user.empty()) return; }
         std::map<std::string, uint64_t> store = loadStore(user, prefix);   // re-read: the app may have re-locked things
         bool changed = false, anyStale = false;
         for (auto& a : botw->achs) {
@@ -938,5 +863,138 @@ int main(int, char**) {
             ready = false; attempts = 0; lastScan = 0; seenAt = now - 25;
         }
     }
+
+    bool dmnt;
+    std::unique_ptr<BotwLive> botw;
+    bool botwLoad() {
+            if (!botw) {
+                botw.reset(new BotwLive);
+                botw->achs = loadDefinition(botw->gameName);
+                std::vector<uint32_t> wanted;
+                for (auto& a : botw->achs) wanted.insert(wanted.end(), a.hashes.begin(), a.hashes.end());
+                botw->scanner.setWanted(wanted);
+                logf("loaded %u live achievements (%u flags) for %s", (unsigned)botw->achs.size(), (unsigned)wanted.size(),
+                     botw->gameName.c_str());
+            }
+            return !botw->achs.empty();
+    }
+    void botwFree() { botw.reset(); }
+    DmntReader mem;
+
+    bool safe = false;
+    bool safeNoticed = false;   // the Ultrahand notice "popups are limited" is shown once per run of the module
+    u64 lastHealth = 0;
+    u64 lastForceCheck = 0;
+    u64 quietUntil = 0;
+    bool curReal = false;
+
+    u64 curPid = 0, curTid = 0;
+    bool watching = false, ready = false;
+    u64 seenAt = 0, lastScan = 0, lastEval = 0;
+    int attempts = 0;
+    bool attached = false, diagnosed = false;
+    std::string user;
+    // scan on close: the save of the game that just closed is read a few seconds later
+    u64 closedTid = 0, closedAt = 0;
+    int closedTries = 0, closedMinutes = 0;
+    bool closedCaptured = false;
+    AccountUid closedUid = {};
+    u64 startedAt = 0;
+    void gameEnded(u64 tid, u64 when) {
+            if (!tid) return;
+            AccountUid uid = {};
+            if (lastUser(&uid).empty()) { logf("close scan: no user"); return; }
+            closedTid = tid; closedUid = uid; closedAt = when + 3; closedTries = 0;
+            closedMinutes = startedAt && when > startedAt ? (int)((when - startedAt + 30) / 60) : 0;
+            closedCaptured = false;
+    }
+    char prefix[24];
+
+    // ---- memory rules (any game with "type": "memory" achievements)
+    GameDef memDef;                 // definition of the running game (memWatch points into its rules)
+    mem::Watcher memWatch;
+    mem::Bases memBases;
+    std::string memBuild;
+    bool memMode = false, memReading = false, memLogged = false;
+    u64 memRetryAt = 0;
+    int memTries = 0, memFailRounds = 0;
+    std::map<std::string, double> memWritten;   // memory values last written for the overlay
+    u64 memWrittenAt = 0;
+    const mem::Reader memRead = [](uint64_t addr, void* out, size_t size) {
+        return R_SUCCEEDED(dmntchtReadCheatProcessMemory(addr, out, size));
+    };
+    bool memStart(u64 tid, u64 now) {
+            std::string src;
+            memDef = GameDef();
+            if (!findDef(tid, memDef, src, logf)) return false;
+            std::vector<mem::Watcher::Item> items;
+            for (const Achievement& a : memDef.achs)
+                if (a.rule.type == RuleType::Memory) items.push_back({a.id, &a.rule.mem});
+            if (items.empty()) return false;
+            user = userKey();
+            char pre[24];
+            snprintf(pre, sizeof(pre), "%016llX/", (unsigned long long)tid);
+            std::set<std::string> done;
+            if (!user.empty())
+                for (const auto& kv : loadStore(user, pre))
+                    if (kv.first.compare(0, 17, pre) == 0) done.insert(kv.first.substr(17));
+            memWatch.reset(items, done);
+            memWritten.clear();
+            memWrittenAt = 0;
+            if (!memWatch.pending()) {
+                logf("memory: %s - all %u live achievements already unlocked", memDef.name.c_str(), (unsigned)items.size());
+                return false;
+            }
+            // Not during the game's first 20 s: attaching while Atmosphere sets the game up is what made
+            // dmnt crash for HomeNX (their issue #43).
+            memRetryAt = now + 20;
+            memTries = memFailRounds = 0;
+            memReading = memLogged = false;
+            logf("memory: %s (%s) - %u live achievements, %u to go; attaching in 20 s", memDef.name.c_str(), src.c_str(),
+                 (unsigned)items.size(), (unsigned)memWatch.pending());
+            return true;
+    }
+    // Live memory test for the Tesla overlay (<data>/overlay/<TID>.memtest.json): version, coverage and each value.
+    void memTestWrite(bool reading, const char* note) {
+            ov::MemTest t;
+            t.titleId = curTid;
+            t.build = memBuild;
+            t.reading = reading;
+            t.note = note ? note : "";
+            for (const Achievement& a : memDef.achs) {
+                if (a.rule.type != RuleType::Memory || a.rule.mem.all.empty()) continue;
+                t.total++;
+                ov::MemTestItem i;
+                i.id = a.id;
+                const mem::Condition& c0 = a.rule.mem.all[0];
+                i.cmp = c0.change != mem::Change::None ? mem::changeName(c0.change) : mem::cmpName(c0.cmp);
+                i.target = c0.target;
+                bool covered = a.rule.mem.covers(memBuild);
+                if (covered) t.watched++;
+                auto v = memWatch.lastValues().find(a.id);
+                i.read = covered && v != memWatch.lastValues().end();
+                i.value = i.read ? v->second : 0;
+                i.holds = memWatch.lastHeld(a.id);
+                i.done = memWatch.isDone(a.id);
+                t.items.push_back(i);
+            }
+            mkdir((dataDir() + "/overlay").c_str(), 0777);
+            writeFile(ov::memTestPath(dataDir(), curTid), ov::memTestJson(t));
+    }
+    void memTestClear(u64 tid) { if (tid) remove(ov::memTestPath(dataDir(), tid).c_str()); }
+    void memStop(const char* why) {
+            if (attached) dmntchtForceCloseCheatProcess();   // only when we opened it: never stop the player's cheats
+            attached = memReading = memMode = false;
+            logf("memory: stopped watching (%s)", why);
+            memTestClear(curTid);
+    }
+};
+
+int main(int, char**) {
+    stackPaintHere(g_mainStack, MAIN_STACK);   // before anything deep runs: how much of the 128 KB is really used
+    bool dmnt = false;
+    if (!startModule(dmnt)) return 0;
+    LiveModule live(dmnt);
+    live.run();
     return 0;
 }

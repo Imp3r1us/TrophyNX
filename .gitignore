@@ -48,3 +48,5 @@ romfs/lists_rev.txt
 
 # wrangler state (account id/name): never commit
 .wrangler/
+# npm install (package.json: only the fixture scripts need it)
+node_modules/

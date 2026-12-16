@@ -1,6 +1,7 @@
 // PC test harness: fake games and stats, scripted input, frames written as PNG.
 #ifndef __SWITCH__
 #include "gamefile.h"
+#include "tnx_paths.h"
 #include "platform.h"
 #include "i18n.h"
 #include "history.h"
@@ -179,7 +180,7 @@ int plat::httpPostFile(const std::string&, const std::vector<std::string>&, cons
 }
 static std::string g_self;
 void plat::setSelfPath(const std::string& p) { g_self = p; }
-std::string plat::selfPath() { return g_self.empty() ? g_root + "/sd/switch/TrophyNX.nro" : g_self; }
+std::string plat::selfPath() { return g_self.empty() ? g_root + "/sd/" TNX_APP_NRO : g_self; }
 std::string plat::sdRoot() { return g_root + "/sd/"; }
 bool openGameFile(uint64_t, const std::string&, GameFile&, std::string& why) {
     why = "not on a Switch";
@@ -188,7 +189,7 @@ bool openGameFile(uint64_t, const std::string&, GameFile&, std::string& why) {
 bool plat::restartLiveModule(std::string& msg) { msg = i18n::tr("live.restart_host"); return true; }
 void plat::relaunchSelf() {}
 
-std::string plat::dataDir() { return g_root + "/sd/switch/TrophyNX"; }
+std::string plat::dataDir() { return g_root + "/sd/" TNX_DATA_DIR; }
 std::string plat::romfsDir() { return "romfs"; }
 bool plat::fontData(int which, const uint8_t** data, size_t* size) {
     if (which != 0) return false;

@@ -1,6 +1,6 @@
 // "deltarune" reader (DELTARUNE deltarune.sav) on the synthetic saves of tools/deltarune/make_test_save.py.
 //   python3 tools/deltarune/make_test_save.py /tmp/dr
-//   g++ -std=gnu++17 -fno-exceptions -Iinclude host/test/test_deltarune.cpp source/save_formats.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_deltarune
+//   g++ -std=gnu++17 -fno-exceptions -Iinclude host/test/test_deltarune.cpp source/save_formats.cpp source/formats/*.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_deltarune
 //   /tmp/test_deltarune /tmp/dr [--dump OUTDIR]
 // --dump writes each tree as OUTDIR/<file>.json for the Save Lab cross-check
 // (CPP_DUMP=OUTDIR DELTARUNE_SAVES=/tmp/dr node tools/savelab/test/test_formats.js).

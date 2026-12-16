@@ -1,4 +1,5 @@
 #include "store.h"
+#include "tnx_paths.h"
 #include "store_file.h"
 #include "i18n.h"
 #include "prefs.h"
@@ -6,14 +7,7 @@
 #include <sys/stat.h>
 #include <vector>
 
-std::string dataDir() {
-    static const char* NEW_DIR = "sdmc:/switch/TrophyNX";
-    static const char* OLD_DIR = "sdmc:/switch/SwitchAchievements";
-    struct stat st;
-    if (stat(NEW_DIR, &st) == 0) return NEW_DIR;
-    if (stat(OLD_DIR, &st) == 0) return OLD_DIR;
-    return NEW_DIR;
-}
+std::string dataDir() { return tnx::findDataDir(); }
 
 void langSync() { i18n::select(loadPrefs(dataDir()).language); }
 

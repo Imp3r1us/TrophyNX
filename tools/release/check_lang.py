@@ -10,7 +10,7 @@ fr/es having the same keys and {placeholders} as en is checked by host/test/test
 import glob, json, os, re, sys
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
-SOURCES = ["source/*.cpp", "include/*.h", "sysmodule/source/*.cpp", "sysmodule/include/*.h", "overlay/source/*.cpp"]
+SOURCES = ["source/*.cpp", "source/ui/*.cpp", "source/formats/*.cpp", "include/*.h", "sysmodule/source/*.cpp", "sysmodule/include/*.h", "overlay/source/*.cpp"]
 # keys without a dot, and key families built in a loop ("date.month.1".. via a table of names is matched literally)
 BARE = {"overview", "pts"}
 DYNAMIC_PREFIXES = ("lang.", "univ.")   # lang.name / lang.plural: read by i18n.cpp itself; univ.*: built from the ids of universal.json

@@ -1,7 +1,7 @@
 // Wildcards in "save_files" (*, ?, [a-z], [!x]): matching, expansion against a save's file list, and a binary_le
 // list read through them in the app's whole-file mode and the live module's streaming mode (same results).
 //   g++ -std=gnu++17 -fno-exceptions -Iinclude host/test/test_glob.cpp source/rules.cpp source/memrules.cpp \
-//       source/fileutil.cpp source/save_formats.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/t
+//       source/fileutil.cpp source/save_formats.cpp source/formats/*.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/t
 #include "rules.h"
 #include <cstdio>
 #include <cstring>

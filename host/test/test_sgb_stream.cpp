@@ -3,7 +3,7 @@
 // compressor, so matches, overlaps and window wrap-around are exercised), then through the rule engine: every
 // Hades achievement must get the same value from the module path (streaming source, small heap) as from the app.
 //   g++ -std=gnu++17 -fno-exceptions -Iinclude host/test/test_sgb_stream.cpp source/rules.cpp source/memrules.cpp source/fileutil.cpp \
-//       source/save_formats.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_sgb_stream
+//       source/save_formats.cpp source/formats/*.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_sgb_stream
 //   /tmp/test_sgb_stream romfs/games
 #include "rules.h"
 #include "save_formats.h"

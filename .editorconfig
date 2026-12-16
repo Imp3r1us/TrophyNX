@@ -1,0 +1,32 @@
+# Editor settings, matching what the code already uses: https://editorconfig.org
+# Line endings are not set here: git stores LF and .gitattributes says which files must stay LF (scripts,
+# Makefiles) or keep their exact bytes (save fixtures). A Windows checkout with core.autocrlf shows CRLF.
+root = true
+
+[*]
+charset = utf-8
+indent_style = space
+
+[*.{c,cpp,h,py}]
+indent_size = 4
+trim_trailing_whitespace = true
+
+[*.{yml,yaml}]
+indent_size = 2
+trim_trailing_whitespace = true
+
+[{Makefile,Makefile.*,*.mk}]
+indent_style = tab
+
+# Vendored libraries: leave them as they are upstream
+[include/{stb_*.h,cJSON.h}]
+trim_trailing_whitespace = unset
+[source/cJSON.c]
+trim_trailing_whitespace = unset
+
+# Save fixtures: exact bytes, never touched by an editor
+[tools/savelab/test/fixtures/**]
+charset = unset
+indent_style = unset
+trim_trailing_whitespace = unset
+insert_final_newline = unset

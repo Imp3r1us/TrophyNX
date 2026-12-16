@@ -1,20 +1,21 @@
 # TrophyNX: notes for coding agents
 
 TrophyNX is a Nintendo Switch homebrew achievements app (Atmosphère). It reads play statistics and game saves and
-turns them into achievements, with popups while you play. Player docs: `README.md`, `docs/`. This file covers what you
+turns them into achievements, with popups while you play. Player docs: `README.md`, `docs/`. How the parts fit together: `docs/ARCHITECTURE.md`; how to contribute: `docs/CONTRIBUTING.md`. This file covers what you
 need to change the code safely.
 
 ## Layout
 
 | Path | What |
 |---|---|
-| `source/`, `include/` | the app (`TrophyNX.nro`). `rules.cpp` evaluates achievements, `save_formats.cpp` holds the save readers, `achievements.cpp` builds the library, `main.cpp` is the UI, `platform_switch.cpp` / `platform_host.cpp` are the platform layers |
+| `source/`, `include/` | the app (`TrophyNX.nro`). `rules.cpp` evaluates achievements, `formats/` holds the save readers (one file per format, shared helpers in `formats/internal.h` and `save_formats.cpp`), `achievements.cpp` builds the library, `main.cpp` is the main loop (start-up, buttons) and `ui/` the screens (`ui/ui.h`: the UI state, theme and shared helpers; one `ui_<screen>.cpp` each), `platform_switch.cpp` / `platform_host.cpp` are the platform layers |
 | `sysmodule/` | live module **sys-trophynx** (`atmosphere/contents/420000000000AC01/exefs.nsp`). It reuses the app's code through `source/shared_*.cpp` wrappers (`shared_rules.cpp` → `../../source/rules.cpp`), so a change in `rules.cpp` changes both. Save-based achievements unlock live from here, not only when the app is opened |
 | `overlay/` | Tesla overlay (`TrophyNX.ovl`) |
+| `include/tnx_paths.h` | SD card folders and files that the app, the module and the overlay share (data folder, module id and files, crash-guard files, other tools' folders, GitHub repo). Use these names, never a new `"sdmc:/..."` literal for them |
 | `romfs/lang/<code>.json` | every user-facing text, one flat JSON file per language (en, fr, es): `TR("key")` / `i18n::fmt` / `i18n::plural` from `include/i18n.h`. English is the fallback. The module embeds the `pop.`, `mod.`, `univ.`, `lang.` keys (`sysmodule/pack_lang.py`). New texts go in **all** language files (`host/test/test_i18n.cpp`, `tools/release/check_lang.py`); see `docs/translating.md`. Game lists and debug/log text stay English |
 | `romfs/games/<TITLEID>.json` | built-in achievement lists (one per game). `romfs/universal.json` holds the play-time sets for every game |
 | `tools/savelab/` | **Save Lab** web tool (https://imp3r1us.github.io/TrophyNX/): `engine.js`, `formats.js` (JS twins of the C++ readers), `app.html` → `python3 build.py` → `index.html` (**commit the rebuilt index.html**). Tests: `node test/test_engine.js`, `node test/test_formats.js` |
-| `host/test/*.cpp` | host unit tests (plain g++). The commands are in `.github/workflows/build.yml` |
+| `host/test/*.cpp` | host unit tests (plain g++). `host/test/run_tests.sh` builds and runs them all (`run_tests.sh lua xml` for some, `--list` for the names); CI runs the same script. A new test gets its line there |
 | `tools/triage/` | saves archive → what is readable → draft lists (`fetch_archive.py`, `classify.js`, `autodraft.js`, README inside) |
 | `drafts/` | candidate lists (`drafts/community/` comes from the issue-sharing bot) |
 | `tools/release/changelog.py` | checks `CHANGELOG.md` against the version |
@@ -22,7 +23,7 @@ need to change the code safely.
 ## Achievement definitions
 
 A game JSON has `title_id`, `name`, `reader`, `save_files` and `achievements[]`, each with a `rule`. Readers (see
-`README.md`'s reader table and `docs/custom-achievements.md`) include `json`, `gamemaker` (lines), `binary_le` (fixed
+`docs/reference.md`'s reader table and `docs/custom-achievements.md`) include `json`, `gamemaker` (lines), `binary_le` (fixed
 offsets: `mask` for bit flags, `needs` to check the table size, best value across all `save_files` = save slots),
 `es3` (Easy Save 3, encrypted), `theatrhythm`, `byml`, `gamedata_hash` / `totk_progress` (Zelda), `gvas`, `nrbf`, `rpgmaker`, `sgb`, `deltarune`, `drifter`, `lua`, `xml`. A definition can also say `"unwrap"` (gzip / zlib / raw deflate layers) before a tree reader. Tree readers use
 `path` (`a/b[0]`, `list[=value]`). Lists generated from Steam carry each achievement's `"steam"` name.
@@ -32,7 +33,7 @@ Tested / Unverified / In progress; `romfs/support.json` holds requested games wi
 `tested` without a player's confirmation on record (`docs/custom-achievements.md#9-support-status-mark-a-list-as-tested`,
 checked by `tools/release/check_support.py` and `host/test/test_support.cpp`).
 
-To add a reader: a C++ reader in `save_formats.cpp` plus a line in `evaluateSave`, its JS twin in `formats.js`
+To add a reader: a C++ reader in `source/formats/<name>.cpp` (also listed in `sysmodule/source/shared_save_formats.cpp`) plus a line in `evaluateSave`, its JS twin in `formats.js`
 (`TREE_FORMATS` in `engine.js`), and tests. Both must produce the same tree.
 
 ## Encrypted saves: never ship passwords
@@ -74,8 +75,8 @@ Use Docker with `devkitpro/devkita64`, and build libnx from source (the image's 
 
 ```sh
 # inside the container, on a copy of the repo with CRLF stripped from sources/Makefiles
-g++ -std=gnu++17 -fno-exceptions -Iinclude host/test/test_theatrhythm.cpp source/rules.cpp source/memrules.cpp \
-    source/fileutil.cpp source/save_formats.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/t && /tmp/t
+apt-get install -y g++ python3 zlib1g-dev fonts-dejavu-core
+bash host/test/run_tests.sh                 # every host test (or: run_tests.sh theatrhythm)
 git clone --depth 1 https://github.com/switchbrew/libnx /libnx && make -C /libnx install
 make -j3                                    # TrophyNX.nro
 sh sysmodule/make_data.sh && make -C sysmodule -j3   # make_data.sh first, or games_bin.h is missing
@@ -83,7 +84,8 @@ sh sysmodule/make_data.sh && make -C sysmodule -j3   # make_data.sh first, or ga
 
 - The app is built with **`-fno-exceptions`**: no `try`/`catch` in app code.
 - Limit the jobs (`-j3`, `docker run -m 6g`): WSL easily eats 15 GB of RAM.
-- Many files are CRLF. Keep each file's line endings when editing.
+- Git stores the text files with LF; a Windows checkout (`core.autocrlf`) shows them as CRLF. Keep each file's line
+  endings when editing. Save fixtures (`*.zero`, `tools/savelab/test/fixtures/**`) keep their exact bytes (`.gitattributes`).
 
 ## Trying it on the console
 
