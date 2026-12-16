@@ -348,7 +348,7 @@ TrophyNX/
 │   ├── universal.json   play-time achievements for every game
 │   └── support.json     requested games without a list yet
 ├── drafts/              candidate lists, mostly bot-generated, never built in:
-│   ├── <TITLEID>.json   drafts from console scans (pc2switch/draft.js), README.md = verdict per game
+│   ├── samples/         drafts from uploaded console scans (pc2switch/draft.js), README.md = verdict per game
 │   ├── all/             one draft per Switch+Steam game, coverage.md / coverage.csv (pc2switch/bulk.js)
 │   ├── memory/          ~300 money / level lists from cheat codes (cheats2memory)
 │   ├── community/       lists shared by players through an issue (share-list bot)
@@ -396,7 +396,7 @@ The overlay, the PC build of the app, Windows (Docker) and which tests to run fo
 | make or fix a list | [docs/custom-achievements.md](docs/custom-achievements.md), then [docs/reference.md](docs/reference.md) |
 | understand the code | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
 | work on the drafting tools or bots | [docs/data-pipelines.md](docs/data-pipelines.md) |
-| pick up a draft | [drafts/README.md](drafts/README.md), [drafts/all/coverage.md](drafts/all/coverage.md), [drafts/memory/](drafts/memory/README.md), [drafts/community/](drafts/community/README.md) |
+| pick up a draft | [drafts/README.md](drafts/README.md) (all draft folders), [drafts/samples/](drafts/samples/README.md), [drafts/all/coverage.md](drafts/all/coverage.md), [drafts/memory/](drafts/memory/README.md), [drafts/community/](drafts/community/README.md) |
 | everything else | [docs/README.md](docs/README.md) (all guides) |
 
 ## Roadmap

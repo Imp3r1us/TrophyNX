@@ -7,18 +7,18 @@
 //          samples/<TITLEID>/<save files>   or raw saves copied by hand (e.g. from a JKSV backup)
 //          data/pc2switch/catalog.json      title id -> Steam app (catalog.js)
 //          data/pc2switch/steam/<appid>.json   Steam achievements (catalog.js)
-// Outputs  drafts/<TITLEID>.json   definition in the app's format; every achievement carries "_draft":
+// Outputs  drafts/samples/<TITLEID>.json   definition in the app's format; every achievement carries "_draft":
 //                                  "sure" or "maybe". Review, delete what is wrong, then move it to
 //                                  romfs/games/ (or the SD card's games/ folder) and drop the _ keys.
-//          drafts/<TITLEID>.md     review sheet: each Steam achievement, the rule found, the candidates
-//          drafts/README.md        index of all games with their compatibility verdict
+//          drafts/samples/<TITLEID>.md     review sheet: each Steam achievement, the rule found, the candidates
+//          drafts/samples/README.md        index of all games with their compatibility verdict
 'use strict';
 const fs = require('fs'), path = require('path');
 const M = require('./match.js');
 const E = require('../savelab/engine.js');
 
 const ROOT = process.env.PC2SWITCH_ROOT ? path.resolve(process.env.PC2SWITCH_ROOT) : path.resolve(__dirname, '..', '..');
-const SAMPLES = path.join(ROOT, 'samples'), DRAFTS = path.join(ROOT, 'drafts'), DATA = path.join(ROOT, 'data', 'pc2switch');
+const SAMPLES = path.join(ROOT, 'samples'), DRAFTS = path.join(ROOT, 'drafts', 'samples'), DATA = path.join(ROOT, 'data', 'pc2switch');
 const readJson = (p, d) => { try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch (e) { return d; } };
 const VERDICT = {
   supported: 'a save-based set already exists',
@@ -94,7 +94,7 @@ function draftGame({ tid, name, c, steam, trees, from, def }) {
        : `Reference save: \`${adv.path}\` (${adv.reader})${fresh ? `, new-game hint: \`${fresh.path}\`` : ''} · from ${from}`, '',
     `**${sum.sure} sure · ${sum.maybe} maybe · ${sum.unmatched} unmatched · ${sum.skip} not save-based** (of ${drafts.length} Steam achievements).`, '',
     'Sure = names match and the field is set in the reference save. Maybe = check the field (the candidates column lists alternatives). ' +
-    'Unmatched = find the field in Save Lab (Différences / Valeur connue) or leave it out. Draft file: `drafts/' + tid + '.json`' + (errs.length ? ' — validation: ' + errs.join('; ') : ''), '',
+    'Unmatched = find the field in Save Lab (Différences / Valeur connue) or leave it out. Draft file: `drafts/samples/' + tid + '.json`' + (errs.length ? ' — validation: ' + errs.join('; ') : ''), '',
     '| | Steam achievement | Rule | Candidates (score, value in save) |', '|---|---|---|---|',
     ...drafts.slice().sort((a, b) => order[a.confidence] - order[b.confidence]).map(d =>
       `| ${d.confidence} | **${esc(d.title)}** — ${esc(d.desc)} | ${esc(ruleTxt(d.rule))}${d.note ? '<br>_' + esc(d.note) + '_' : ''}${d.why ? '_' + esc(d.why) + '_' : ''} | ${(d.candidates || []).map(x => '`' + esc(x.path) + '` ' + x.score + ', ' + x.value).join('<br>')} |`),

@@ -5,7 +5,7 @@ name matching and save comparisons, no AI and no paid service.
 
 ```
 Switch app (ZR on Overview) ──> scan_bundle.json ──> samples/ in the repo ──┐
-titledb (all Switch games) ──┐                                              ├─> draft.js ──> drafts/<TITLEID>.json + .md
+titledb (all Switch games) ──┐                                              ├─> draft.js ──> drafts/samples/<TITLEID>.json + .md
 Steam (app list, achievements) ┴─> catalog.js ──> data/pc2switch/ ─────────┘        (pull request, you review)
                                                      └──> Save Lab, tab 6 (same matcher, on the phone)
 ```
@@ -28,7 +28,7 @@ Steam (app list, achievements) ┴─> catalog.js ──> data/pc2switch/ ──
    `scan_report.txt`.
 2. Either
    - upload `scan_bundle.json` to the repo's `samples/` folder (GitHub → Add file → Upload). The workflow runs
-     and opens a pull request with `drafts/README.md` (compatibility of every game) and a draft per readable
+     and opens a pull request with `drafts/samples/README.md` (compatibility of every game) and a draft per readable
      game; or
    - open Save Lab, tab **6 PC → Switch**, import the bundle, *Charger comme capture*, pick the Steam list,
      *Générer les brouillons*, then *Ajouter les sûrs* and export from tab 5.
