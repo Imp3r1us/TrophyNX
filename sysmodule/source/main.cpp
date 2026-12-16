@@ -41,7 +41,7 @@
 #include "stackmark.h"
 #include "lang_json.h"
 
-#define MODULE_VERSION "0.31.1"
+#define MODULE_VERSION "0.31.2"
 static const u64 BOTW_ID = 0x01007EF00011E000ULL;
 
 extern "C" {

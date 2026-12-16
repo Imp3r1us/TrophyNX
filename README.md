@@ -254,7 +254,7 @@ They are saved in `sdmc:/switch/TrophyNX/popup.json` (it can also be edited by h
 No sound: the module never opens an audio service.
 
 Medal tier: an achievement's optional `"tier"` (`bronze`, `silver`, `gold`, `platinum`), otherwise from its
-points (under 25 bronze, under 50 silver, 50+ gold). Icon: `sdmc:/switch/TrophyNX/art/<TITLEID>/<id>.png`
+points (up to 10 bronze, up to 25 silver, up to 50 gold, above that platinum, as in the app). Icon: `sdmc:/switch/TrophyNX/art/<TITLEID>/<id>.png`
 (or `.jpg`) if present, otherwise the game's own icon.
 
 Known limit: if a Tesla/Ultrahand menu is open at the same moment, the two layers compete for the top;

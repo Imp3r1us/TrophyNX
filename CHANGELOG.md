@@ -10,6 +10,16 @@ How to write a section (see `tools/release/changelog.py`):
   written for players: what changed for them, and what they need to do, if anything.
 - A release without a section for its version fails in CI.
 
+## 0.35.1 (2026-12-16)
+
+Popups and the in-game menu now show the same medal as the app.
+
+### Fixed
+- **Medals that changed between the app and the popups.** Without a medal of its own, an achievement gets one from its points. The app used 10 / 25 / 50 points, the popups and the in-game menu 25 / 50 and never platinum: a 20-point achievement was silver in the app but bronze in its popup, and a 100-point one platinum in the app but gold in game. Everything now uses the app's rule: up to 10 points bronze, up to 25 silver, up to 50 gold, above that platinum. The popup preview in Settings already showed the app's medal; the popups now match it.
+
+### Live module
+- Live module 0.31.2: the popups' medals. Update `exefs.nsp` and restart the console.
+
 ## 0.35.0 (2026-12-14)
 
 Every game now shows how sure its list is: Tested, Unverified, In progress or Requested.

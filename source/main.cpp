@@ -29,7 +29,7 @@ static const uint32_t C_GOLD = 0xFFF2C14E, C_GREEN = 0xFF4CD08A, C_RED = 0xFFE56
 static const uint32_t TIER_COLORS[4] = {0xFFCD8B4E, 0xFFC3CAD4, 0xFFF2C14E, 0xFF8FE3F5};
 static const char* TIER_KEYS[4] = {"tier.bronze", "tier.silver", "tier.gold", "tier.platinum"};
 
-// 0 bronze .. 3 platinum: the definition's "tier" if it has one, else from the points (same as the popup medal)
+// 0 bronze .. 3 platinum: the definition's "tier" if it has one, else from the points (same as popupTierFor and ov::tierFor)
 static int tierOf(const Achievement& a) {
     if (a.tier == "bronze") return 0;
     if (a.tier == "silver") return 1;
