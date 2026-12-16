@@ -1,7 +1,7 @@
 // TrophyNX app UI: shared helpers (formatting, icons, small drawings, grid order, look, header, tabs, statuses).
 #include "ui.h"
 
-// 0 bronze .. 3 platinum: the definition's "tier" if it has one, else from the points (same as the popup medal)
+// 0 bronze .. 3 platinum: the definition's "tier" if it has one, else from the points (same as popupTierFor and ov::tierFor)
 int tierOf(const Achievement& a) {
     if (a.tier == "bronze") return 0;
     if (a.tier == "silver") return 1;

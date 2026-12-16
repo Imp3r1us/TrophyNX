@@ -273,7 +273,8 @@ int popupTierFor(const char* name, int points) {
         if (!strcmp(name, "silver")) return TIER_SILVER;
         if (!strcmp(name, "bronze")) return TIER_BRONZE;
     }
-    return points >= 50 ? TIER_GOLD : points >= 25 ? TIER_SILVER : TIER_BRONZE;
+    // From the points, the same as the app's medals: up to 10 bronze, up to 25 silver, up to 50 gold, above that platinum
+    return points <= 10 ? TIER_BRONZE : points <= 25 ? TIER_SILVER : points <= 50 ? TIER_GOLD : TIER_PLATINUM;
 }
 
 float popupSlide(uint64_t t, uint64_t d) {
