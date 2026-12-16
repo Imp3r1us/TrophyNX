@@ -1,6 +1,6 @@
 // "sgb" reader (Hades SGB1 saves): header, LZ4 block, luabins, paths. Synthetic save built with python-lz4
 // (same bytes as the Save Lab's test in tools/savelab/test/test_formats.js).
-//   g++ -std=gnu++17 -fno-exceptions -Iinclude host/test/test_sgb.cpp source/save_formats.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_sgb
+//   g++ -std=gnu++17 -fno-exceptions -Iinclude host/test/test_sgb.cpp source/save_formats.cpp source/formats/*.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_sgb
 #include "save_formats.h"
 #include <cstdio>
 #include <cstring>

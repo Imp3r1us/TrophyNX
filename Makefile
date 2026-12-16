@@ -39,7 +39,7 @@ include $(DEVKITPRO)/libnx/switch_rules
 #---------------------------------------------------------------------------------
 TARGET		:=	TrophyNX
 BUILD		:=	build
-SOURCES		:=	source
+SOURCES		:=	source source/formats source/ui
 DATA		:=	data
 INCLUDES	:=	include
 ROMFS	:=	romfs

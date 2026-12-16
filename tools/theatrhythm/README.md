@@ -120,5 +120,5 @@ With the score feats the live module keeps `Highscore` too: ~2.5 MB peak for mus
 - `find_password.py`: finds the password in your `global-metadata.dat`
 - `make_definition.py`: writes the definition
 - Save Lab module: `parseTheatrhythm` / `parseMsgpack` in `tools/savelab/formats.js`; app: `theatrhythmToJson` /
-  `msgpackToJson` in `source/save_formats.cpp`. Tests: `tools/savelab/test/test_formats.js`, `host/test/test_theatrhythm.cpp`
+  `msgpackToJson` in `source/formats/theatrhythm.cpp`. Tests: `tools/savelab/test/test_formats.js`, `host/test/test_theatrhythm.cpp`
   on synthetic saves made with a dummy password (`tools/savelab/test/make_theatrhythm_fixtures.js`).

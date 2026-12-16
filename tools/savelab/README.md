@@ -45,14 +45,14 @@ else the browser's language.
 ### Format modules
 
 A module turns a binary save into a tree (objects, lists, numbers, texts): every path-based tool (differences,
-⚡ Generate, rules) then works unchanged. Each module has its C++ twin in the app (`source/save_formats.cpp`), which
+⚡ Generate, rules) then works unchanged. Each module has its C++ twin in the app (`source/formats/`), which
 must produce **exactly** the same tree (checked by `test_formats.js` with `CPP_DUMP`).
 To add one: a `parseXxx(buf)` function in `formats.js` that returns `null` when the data isn't its format,
 an entry in `TREE_FORMATS` (`engine.js`), the matching C++ reader and a line in `evaluateSave`.
 
 `parseTree` is synchronous everywhere (differences, rules, ⚡ Auto), so a module cannot await WebCrypto or
 `DecompressionStream`: `formats.js` has small synchronous SHA-1 / PBKDF2 / AES-128-CBC / raw-inflate helpers
-(mirrored in `source/save_formats.cpp`) and a generic **MessagePack** decoder, `parseMsgpack(buf)` (C++:
+(mirrored in `source/formats/`) and a generic **MessagePack** decoder, `parseMsgpack(buf)` (C++:
 `msgpackToJson`), reusable by any game. Its tree: maps → objects (integer keys in decimal, listed first in
 ascending order exactly like a JavaScript object — the C++ side reorders the same way), arrays → lists,
 bin → hex, float32 → 6 decimals, ext −1 (timestamp) → seconds since 1970, other ext → `ext:<type>:<HEX>`.

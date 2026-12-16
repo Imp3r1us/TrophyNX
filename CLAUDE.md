@@ -1,14 +1,14 @@
 # TrophyNX: notes for coding agents
 
 TrophyNX is a Nintendo Switch homebrew achievements app (Atmosphère). It reads play statistics and game saves and
-turns them into achievements, with popups while you play. Player docs: `README.md`, `docs/`. This file covers what you
+turns them into achievements, with popups while you play. Player docs: `README.md`, `docs/`. How the parts fit together: `docs/ARCHITECTURE.md`; how to contribute: `docs/CONTRIBUTING.md`. This file covers what you
 need to change the code safely.
 
 ## Layout
 
 | Path | What |
 |---|---|
-| `source/`, `include/` | the app (`TrophyNX.nro`). `rules.cpp` evaluates achievements, `save_formats.cpp` holds the save readers, `achievements.cpp` builds the library, `main.cpp` is the UI, `platform_switch.cpp` / `platform_host.cpp` are the platform layers |
+| `source/`, `include/` | the app (`TrophyNX.nro`). `rules.cpp` evaluates achievements, `formats/` holds the save readers (one file per format, shared helpers in `formats/internal.h` and `save_formats.cpp`), `achievements.cpp` builds the library, `main.cpp` is the main loop (start-up, buttons) and `ui/` the screens (`ui/ui.h`: the UI state, theme and shared helpers; one `ui_<screen>.cpp` each), `platform_switch.cpp` / `platform_host.cpp` are the platform layers |
 | `sysmodule/` | live module **sys-trophynx** (`atmosphere/contents/420000000000AC01/exefs.nsp`). It reuses the app's code through `source/shared_*.cpp` wrappers (`shared_rules.cpp` → `../../source/rules.cpp`), so a change in `rules.cpp` changes both. Save-based achievements unlock live from here, not only when the app is opened |
 | `overlay/` | Tesla overlay (`TrophyNX.ovl`) |
 | `include/tnx_paths.h` | SD card folders and files that the app, the module and the overlay share (data folder, module id and files, crash-guard files, other tools' folders, GitHub repo). Use these names, never a new `"sdmc:/..."` literal for them |
@@ -23,7 +23,7 @@ need to change the code safely.
 ## Achievement definitions
 
 A game JSON has `title_id`, `name`, `reader`, `save_files` and `achievements[]`, each with a `rule`. Readers (see
-`README.md`'s reader table and `docs/custom-achievements.md`) include `json`, `gamemaker` (lines), `binary_le` (fixed
+`docs/reference.md`'s reader table and `docs/custom-achievements.md`) include `json`, `gamemaker` (lines), `binary_le` (fixed
 offsets: `mask` for bit flags, `needs` to check the table size, best value across all `save_files` = save slots),
 `es3` (Easy Save 3, encrypted), `theatrhythm`, `byml`, `gamedata_hash` / `totk_progress` (Zelda), `gvas`, `nrbf`, `rpgmaker`, `sgb`, `deltarune`, `drifter`, `lua`, `xml`. A definition can also say `"unwrap"` (gzip / zlib / raw deflate layers) before a tree reader. Tree readers use
 `path` (`a/b[0]`, `list[=value]`). Lists generated from Steam carry each achievement's `"steam"` name.
@@ -33,7 +33,7 @@ Tested / Unverified / In progress; `romfs/support.json` holds requested games wi
 `tested` without a player's confirmation on record (`docs/custom-achievements.md#9-support-status-mark-a-list-as-tested`,
 checked by `tools/release/check_support.py` and `host/test/test_support.cpp`).
 
-To add a reader: a C++ reader in `save_formats.cpp` plus a line in `evaluateSave`, its JS twin in `formats.js`
+To add a reader: a C++ reader in `source/formats/<name>.cpp` (also listed in `sysmodule/source/shared_save_formats.cpp`) plus a line in `evaluateSave`, its JS twin in `formats.js`
 (`TREE_FORMATS` in `engine.js`), and tests. Both must produce the same tree.
 
 ## Encrypted saves: never ship passwords

@@ -642,7 +642,7 @@ function flattenByml(tree) {
   return out;
 }
 // A string a path goes into, read as a tree of its own: JSON text, or base64 of a .NET BinaryFormatter stream
-// ("AAEAAAD/////..."). null: just text. Same as decodeTreeString (save_formats.cpp); cached by content.
+// ("AAEAAAD/////..."). null: just text. Same as decodeTreeString (source/formats/decode_strings.cpp); cached by content.
 const decodedStrings = new Map();
 function decodeTreeString(s) {
   if (decodedStrings.has(s)) return decodedStrings.get(s);

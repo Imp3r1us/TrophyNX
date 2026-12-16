@@ -456,7 +456,7 @@ function isNrbf(buf) {
   return dv.getInt32(9, true) === 1 && dv.getInt32(13, true) === 0;
 }
 // Byte arrays holding JSON text (Blasphemous keeps its whole save as JSON in byte[] values) become the
-// parsed JSON. Same rule as the app (source/save_formats.cpp, decodeJsonByteArrays).
+// parsed JSON. Same rule as the app (source/formats/nrbf.cpp, decodeJsonByteArrays).
 function decodeJsonBytes(x, depth) {
   if (depth > 64 || !x || typeof x !== 'object') return x;
   if (Array.isArray(x)) {
@@ -477,7 +477,7 @@ function parseNrbf(buf) {
 
 // ================================================================== Odin Serializer (binary)
 // Sirenix Odin's binary format (BALL x PIT keeps its progress in it, inside a .NET save's byte[]). Same tree as the
-// app (source/save_formats.cpp, Odin): a node with named entries -> object; a node holding an array (or a primitive
+// app (source/formats/odin.cpp): a node with named entries -> object; a node holding an array (or a primitive
 // array, typed from the node's type name) -> that array; a node with only unnamed entries -> array of them.
 // References (internal / external), Guid and decimal values -> null.
 function isOdin(b) { return b.length >= 8 && (b[0] === 0x02 || b[0] === 0x04) && (b[1] === 0x2F || b[1] === 0x30 || b[1] === 0x2E); }
@@ -650,7 +650,7 @@ function unwrapXor(buf, parse) {
 }
 
 // ================================================================== Supergiant "SGB1" (Hades)
-// Header (version 15/16) + LZ4 block + luabins Lua state. Same tree as the app (source/save_formats.cpp):
+// Header (version 15/16) + LZ4 block + luabins Lua state. Same tree as the app (source/formats/sgb.cpp):
 // the saved Lua globals, every table as an object (number keys "1", "2"...), plus "_header".
 function lz4Block(src, maxOut) {
   let out = new Uint8Array(Math.min(maxOut, Math.max(1024, src.length * 8))), o = 0, p = 0;
@@ -722,7 +722,7 @@ function parseSgb(buf) {
 }
 
 // ================================================================== generic layers + Lua tables (Balatro .jkr)
-// Same behaviour as unwrapLayers / luaToJson in source/save_formats.cpp (see include/save_formats.h).
+// Same behaviour as unwrapLayers / luaToJson in source/formats/unwrap.cpp, lua.cpp (see include/save_formats.h).
 function gzipHeaderLen(d) {
   if (d.length < 18 || d[0] !== 0x1F || d[1] !== 0x8B || d[2] !== 8) return 0;
   const fl = d[3]; let p = 10;
@@ -851,7 +851,7 @@ function parseLua(buf) {
 }
 
 // ================================================================== The Drifter (Save<n>.sav)
-// XML saves -> tree (mirror of xmlToJson in source/save_formats.cpp): the root element's name is the only top-level key; an element
+// XML saves -> tree (mirror of xmlToJson in source/formats/xml.cpp): the root element's name is the only top-level key; an element
 // is an object of its attributes (a whole-string number becomes a number), "_text" (when not blank) and, per child tag, a LIST of children.
 function isXml(buf) {
   let s = 0;
@@ -950,7 +950,7 @@ function parseXml(buf) {
   const [tag, root] = element();
   return { tree: { [tag]: root }, meta: { root: tag } };
 }
-// Same tree as drifterToJson in source/save_formats.cpp (see include/save_formats.h): a few .NET streams (slot,
+// Same tree as drifterToJson in source/formats/drifter.cpp (see include/save_formats.h): a few .NET streams (slot,
 // name, time, thumbnail), then a gzip block holding the game state: String key stream + byte[] stream + object stream
 // for each object. Only the "Global" object is kept.
 const NRBF_HEADER = Uint8Array.from([0, 1, 0, 0, 0, 0xFF, 0xFF, 0xFF, 0xFF, 1, 0, 0, 0, 0, 0, 0, 0]);
@@ -995,7 +995,7 @@ function parseDrifter(buf) {
 }
 
 // ================================================================== DELTARUNE (deltarune.sav)
-// Same tree as deltaruneToJson in source/save_formats.cpp (see include/save_formats.h): a JSON object
+// Same tree as deltaruneToJson in source/formats/deltarune.cpp (see include/save_formats.h): a JSON object
 // {file name: file text}; "filechN_S" texts are the lines of scr_saveprocess (console branch), arrays as
 // GameMaker ds_list_write hex (u32 0x12F, u32 count, per entry u32 type + value).
 const DR_FLAG_BASE = 2400, DR_TROPHIES = 30;
@@ -1147,7 +1147,7 @@ function parseDeltarune(buf) {
 }
 
 // ================================================================== MessagePack (generic tree decoder)
-// Reusable by any game that stores MessagePack. Mirror: msgpackToJson in source/save_formats.cpp. Tree mapping:
+// Reusable by any game that stores MessagePack. Mirror: msgpackToJson in source/formats/theatrhythm.cpp. Tree mapping:
 //   nil -> null · bool · integers (up to 64-bit) -> number · float32 -> number rounded to 6 decimals (like the
 //   other readers) · float64 -> number · non-finite -> null · str -> string (cut at NUL) · bin -> uppercase hex
 //   array -> list · map -> object: string keys as is, integer keys in decimal (exact, 64-bit), nil/true/false keys
@@ -1236,7 +1236,7 @@ function parseMsgpack(buf) {
 
 // ================================================================== small synchronous crypto + raw inflate
 // The Save Lab parses trees synchronously (differences, rules, ⚡ Auto all call parseTree), so WebCrypto and
-// DecompressionStream (asynchronous) cannot be used here. Same code in C++ (source/save_formats.cpp).
+// DecompressionStream (asynchronous) cannot be used here. Same code in C++ (source/formats/inflate.h).
 function sha1(msg) {
   const ml = msg.length, n = ((ml + 8) >> 6) + 1, w = new Uint32Array(80), b = new Uint8Array(n * 64);
   b.set(msg); b[ml] = 0x80;
@@ -1472,7 +1472,7 @@ function parseTheatrhythm(buf) {
 }
 
 // Finds the password among the string literals of the game's global-metadata.dat (IL2CPP v24+), trying them on
-// one save file, nearest to the known indexes first. Mirror of theatrhythmFindPassword (save_formats.cpp).
+// one save file, nearest to the known indexes first. Mirror of theatrhythmFindPassword (source/formats/theatrhythm.cpp).
 // Asynchronous (yields every few candidates so the page stays responsive); onProgress(done, total).
 async function theatrhythmFindPassword(meta, save, onProgress) {
   const dv = new DataView(meta.buffer, meta.byteOffset, meta.byteLength);
@@ -1503,7 +1503,7 @@ async function theatrhythmFindPassword(meta, save, onProgress) {
 }
 
 // ================================================================== RPG Maker MV / MZ (fileN.rpgsave / fileN.rmmzsave)
-// Same tree as rpgMakerToJson in source/save_formats.cpp. MV: LZString.compressToBase64(JsonEx JSON); MZ: zlib of
+// Same tree as rpgMakerToJson in source/formats/rpgmaker.cpp. MV: LZString.compressToBase64(JsonEx JSON); MZ: zlib of
 // the JSON (the binary string often written back as UTF-8); plain JSON accepted. JsonEx markers removed:
 // {"@a": [...]} -> the list, "@" / "@c" keys dropped, {"@r": n} -> null. Plus _header {encoding}.
 const LZ_B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=';
@@ -1617,7 +1617,7 @@ function parseRpgMaker(buf) {
 }
 
 // ================================================================== GameMaker text saves (ini / lines + ds_list / ds_map hex)
-// Same tree as gameMakerToJson in source/save_formats.cpp (see include/save_formats.h).
+// Same tree as gameMakerToJson in source/formats/gamemaker.cpp (see include/save_formats.h).
 const GM_NUM = /^[-+]?\d+(\.\d+)?([eE][-+]?\d+)?$/;
 const gmTrim = (s) => s.replace(/^[ \t]+|[ \t]+$/g, '');
 const gmKeyOf = (v) => Number.isInteger(v) && Math.abs(v) < 9007199254740992 ? v.toFixed(0).replace(/^-0$/, '0') : String(v);
@@ -1737,7 +1737,7 @@ function parseGameMaker(buf) {
 }
 
 // ================================================================== Easy Save 3 (Unity asset), encrypted
-// Mirror of es3ToJson / es3FindPassword (save_formats.cpp). File = 16-byte IV + AES-128-CBC (PKCS#7),
+// Mirror of es3ToJson / es3FindPassword (source/formats/es3.cpp). File = 16-byte IV + AES-128-CBC (PKCS#7),
 // key = PBKDF2-HMAC-SHA1(password, IV, 100, 16); plaintext = ES3 JSON, optionally gzip. The password is the game's
 // ES3 setting (ES3Defaults in resources.assets), never bundled: setPassword('es3', …).
 function decryptEs3(buf, password) {
@@ -1798,7 +1798,7 @@ function es3FindPassword(asset, save) {
 }
 
 // ================================================================== AES-ECB wrapped saves ("decrypt": "aes-ecb")
-// Mirror of aesEcbDecrypt / aesSaveUnwrap / aesSaveKeyOk / nsoSegments / aesSaveFindKeyIn in source/save_formats.cpp.
+// Mirror of aesEcbDecrypt / aesSaveUnwrap / aesSaveKeyOk / nsoSegments / aesSaveFindKeyIn in source/formats/aes_ecb.cpp.
 // The whole file is AES-ECB (key 16/24/32 bytes); after the first `skip` bytes comes a plain Unreal save: a normal GVAS
 // file, or (headerless) only its property list, for which a GVAS header is made up so the gvas reader takes it.
 // The key is a plain string in the game's own code (exefs "main"): aesSaveFindKey looks for it there.

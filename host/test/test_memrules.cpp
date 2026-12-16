@@ -1,7 +1,7 @@
 // Host test of "memory" rules (include/memrules.h): address syntax, pointer chains on a fake memory,
 // value types, comparisons, build matching, the 3-checks-in-a-row watcher and definition parsing.
 //   g++ -std=gnu++17 -fno-exceptions -Iinclude host/test/test_memrules.cpp source/memrules.cpp source/rules.cpp \
-//       source/fileutil.cpp source/save_formats.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_memrules
+//       source/fileutil.cpp source/save_formats.cpp source/formats/*.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_memrules
 #include "memrules.h"
 #include "rules.h"
 #include <cmath>

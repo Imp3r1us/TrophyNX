@@ -1,7 +1,7 @@
 // Save password search read in pieces (es3FindPasswordIn, theatrhythmFindPasswordIn) and the live module's
 // automatic search when a game with an encrypted save closes (findKeyFromGame through a GameFileOpener).
 // Fixture: tools/savelab/test/fixtures/es3 (synthetic save, DUMMY password).
-// g++ -std=gnu++17 -fno-exceptions -Iinclude host/test/test_es3_key.cpp source/rules.cpp source/memrules.cpp source/fileutil.cpp source/save_formats.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_es3_key
+// g++ -std=gnu++17 -fno-exceptions -Iinclude host/test/test_es3_key.cpp source/rules.cpp source/memrules.cpp source/fileutil.cpp source/save_formats.cpp source/formats/*.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_es3_key
 #include "rules.h"
 #include "save_formats.h"
 #include "platform.h"

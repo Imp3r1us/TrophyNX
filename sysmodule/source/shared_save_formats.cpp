@@ -1,2 +1,20 @@
-// Shared with the app: see source/save_formats.cpp
+// Shared with the app: the save readers (source/save_formats.cpp + source/formats/*.cpp), built here as one unit
+// like before the split (the module's Makefile only compiles sysmodule/source/). A new reader file goes in this list too.
 #include "../../source/save_formats.cpp"
+#include "../../source/formats/aes_ecb.cpp"
+#include "../../source/formats/crypto.cpp"
+#include "../../source/formats/decode_strings.cpp"
+#include "../../source/formats/deltarune.cpp"
+#include "../../source/formats/drifter.cpp"
+#include "../../source/formats/es3.cpp"
+#include "../../source/formats/gamemaker.cpp"
+#include "../../source/formats/gvas.cpp"
+#include "../../source/formats/inflate.cpp"
+#include "../../source/formats/lua.cpp"
+#include "../../source/formats/nrbf.cpp"
+#include "../../source/formats/odin.cpp"
+#include "../../source/formats/rpgmaker.cpp"
+#include "../../source/formats/sgb.cpp"
+#include "../../source/formats/theatrhythm.cpp"
+#include "../../source/formats/unwrap.cpp"
+#include "../../source/formats/xml.cpp"

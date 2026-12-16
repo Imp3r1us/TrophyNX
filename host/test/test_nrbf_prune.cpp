@@ -1,7 +1,7 @@
 // NRBF reader, pruned build (live module): for every path of a fixture's own tree, the values a rule path reads
 // from the pruned tree are the ones it reads from the whole tree. That includes the selector forms the game lists use:
 // "list[Field=value]/Other", "list[N]/Field", "list[=value]". A tiny memory budget fails cleanly.
-//   g++ -std=gnu++17 -fno-exceptions -Iinclude host/test/test_nrbf_prune.cpp source/save_formats.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_nrbf_prune
+//   g++ -std=gnu++17 -fno-exceptions -Iinclude host/test/test_nrbf_prune.cpp source/save_formats.cpp source/formats/*.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_nrbf_prune
 //   /tmp/test_nrbf_prune tools/savelab/test/fixtures/nrbf [more .dat/.bin files...]
 #include "save_formats.h"
 #include "cJSON.h"
