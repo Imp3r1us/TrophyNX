@@ -1,4 +1,5 @@
 #include <algorithm>
+#include "tnx_paths.h"
 #include <cmath>
 #include <cstdio>
 #include <cstring>
@@ -1760,8 +1761,8 @@ int main(int argc, char** argv) {
     }
 
     // The app was called "Switch Achievements" before 0.9.0: keep the unlocks, settings and token
-    std::string moved = migrateLegacyDir(plat::sdRoot() + "switch/SwitchAchievements", plat::dataDir());
-    std::string self = plat::selfPath(), oldNro = plat::sdRoot() + "switch/SwitchAchievements.nro";
+    std::string moved = migrateLegacyDir(plat::sdRoot() + TNX_LEGACY_DATA_DIR, plat::dataDir());
+    std::string self = plat::selfPath(), oldNro = plat::sdRoot() + TNX_LEGACY_NRO;
     if (self.size() >= 12 && self.compare(self.size() - 12, 12, "TrophyNX.nro") == 0 && self != oldNro && pathExists(oldNro))
         remove(oldNro.c_str());   // installed by the old updater next to the old name: one app entry only
     plat::trace("first frame");

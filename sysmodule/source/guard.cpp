@@ -10,7 +10,7 @@
 #include <vector>
 
 namespace {
-const char* REPORTS = "sdmc:/atmosphere/fatal_reports";
+const char* REPORTS = TNX_SD TNX_ATMOSPHERE_FATAL_REPORTS;
 
 bool readText(const std::string& path, std::string& out, size_t max) {
     FILE* f = fopen(path.c_str(), "rb");
@@ -42,7 +42,7 @@ namespace guard {
 
 Mode atBoot(const std::string& dataDir, void (*logf)(const char*, ...)) {
     const std::string paused = dataDir + "/" GUARD_PAUSED_FILE;
-    const std::string statePath = dataDir + "/memory_guard.txt";
+    const std::string statePath = dataDir + "/" TNX_MEMORY_GUARD_FILE;
     std::string p;
     if (readText(paused, p, 64)) {
         logf("crash guard: PAUSED (%s exists: the console stopped again with error 2001-0132 in low-memory mode). "

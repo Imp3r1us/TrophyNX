@@ -1,5 +1,6 @@
 #ifdef __SWITCH__
 #include "title_id.h"
+#include "tnx_paths.h"
 #include "platform.h"
 #include "history.h"
 #include "i18n.h"
@@ -70,9 +71,9 @@ static u64 g_traceStart = 0;
 void plat::trace(const std::string& step) {
     if (!g_traceStart) {
         g_traceStart = armGetSystemTick();
-        mkdir("sdmc:/switch", 0777);
-        mkdir("sdmc:/switch/TrophyNX", 0777);
-        FILE* f = fopen("sdmc:/switch/TrophyNX/startup_log.txt", "w");   // one file per launch
+        mkdir(TNX_SD "switch", 0777);
+        mkdir(TNX_SD TNX_DATA_DIR, 0777);
+        FILE* f = fopen(TNX_SD TNX_DATA_DIR "/startup_log.txt", "w");   // one file per launch
         if (f) {
             time_t t = time(NULL);
             char d[32];
@@ -81,7 +82,7 @@ void plat::trace(const std::string& step) {
             fclose(f);
         }
     }
-    FILE* f = fopen("sdmc:/switch/TrophyNX/startup_log.txt", "a");
+    FILE* f = fopen(TNX_SD TNX_DATA_DIR "/startup_log.txt", "a");
     if (!f) return;
     fprintf(f, "%7llu ms  %s\n", (unsigned long long)armTicksToNs(armGetSystemTick() - g_traceStart) / 1000000ULL, step.c_str());
     fflush(f);
@@ -382,10 +383,10 @@ bool plat::openSave(uint64_t id) {
 
 std::string plat::lastError() { return g_lastError; }
 
-// The live module is "on" when atmosphere/contents/420000000000AC01/flags/boot2.flag exists (what Atmosphère
+// The live module is "on" when TNX_MODULE_BOOT_FLAG (atmosphere/contents/<id>/flags/boot2.flag) exists (what Atmosphère
 // and Ultrahand use to start it at boot). Without it the app never starts the module itself.
 static bool liveModuleEnabled() {
-    FILE* flag = fopen("sdmc:/atmosphere/contents/420000000000AC01/flags/boot2.flag", "rb");
+    FILE* flag = fopen(TNX_SD TNX_MODULE_BOOT_FLAG, "rb");
     if (!flag) return false;
     fclose(flag);
     return true;
@@ -394,7 +395,7 @@ static bool liveModuleEnabled() {
 // Crash guard of the live module (sysmodule/include/guard.h): "low_boots N" in memory_guard.txt while it runs in
 // low-memory mode after a 2001-0132; module_paused.txt when it turned itself off after a second one.
 static int liveLowMemoryBoots() {
-    FILE* f = fopen((plat::dataDir() + "/memory_guard.txt").c_str(), "rb");
+    FILE* f = fopen((plat::dataDir() + "/" TNX_MEMORY_GUARD_FILE).c_str(), "rb");
     if (!f) return 0;
     char t[256] = {0};
     fread(t, 1, sizeof(t) - 1, f);
@@ -406,12 +407,12 @@ static int liveLowMemoryBoots() {
 // The crash guard (sysmodule/include/guard.h) keeps the module out of the boot after a 2001-0132; a start from here
 // is not a boot start, and the flag says so (the module ignores it after 5 minutes).
 static void markLateStart() {
-    if (FILE* f = fopen((plat::dataDir() + "/late_start.flag").c_str(), "wb")) { fputs("1\n", f); fclose(f); }
+    if (FILE* f = fopen((plat::dataDir() + "/" TNX_LATE_START_FILE).c_str(), "wb")) { fputs("1\n", f); fclose(f); }
 }
-static void clearLateStart() { remove((plat::dataDir() + "/late_start.flag").c_str()); }
+static void clearLateStart() { remove((plat::dataDir() + "/" TNX_LATE_START_FILE).c_str()); }
 
 std::string plat::liveModuleStatus(int* toneOut) {
-    const u64 LIVE_ID = 0x420000000000AC01ULL;
+    const u64 LIVE_ID = tnx::kModuleProgramId;
     int dummy = 0, &tone = toneOut ? *toneOut : dummy;
     tone = -1;
     char hex[16];
@@ -426,13 +427,13 @@ std::string plat::liveModuleStatus(int* toneOut) {
         return i18n::fmt("live.running", {{"pid", pidText}});
     }
     if (pmd) pmdmntExit();
-    FILE* f = fopen("sdmc:/atmosphere/contents/420000000000AC01/exefs.nsp", "rb");
+    FILE* f = fopen(TNX_SD TNX_MODULE_EXEFS, "rb");
     if (!f) { tone = 0; return i18n::tr("live.not_installed"); }
     fclose(f);
     // No boot2.flag = the player turned the module off (Ultrahand or by renaming it): never start it from here.
     if (!liveModuleEnabled()) return i18n::tr("live.off");
     // Never restart a module that paused itself for the console's safety.
-    if (FILE* p = fopen((plat::dataDir() + "/module_paused.txt").c_str(), "rb")) {
+    if (FILE* p = fopen((plat::dataDir() + "/" TNX_MODULE_PAUSED_FILE).c_str(), "rb")) {
         fclose(p);
         return i18n::tr("live.paused");
     }
@@ -528,10 +529,10 @@ int plat::httpGet(const std::string& url, const std::vector<std::string>& header
 
 void plat::setSelfPath(const std::string& p) { g_self = p; }
 std::string plat::selfPath() { return g_self; }
-std::string plat::sdRoot() { return "sdmc:/"; }
+std::string plat::sdRoot() { return TNX_SD; }
 
 bool plat::restartLiveModule(std::string& msg) {
-    const u64 LIVE_ID = 0x420000000000AC01ULL;
+    const u64 LIVE_ID = tnx::kModuleProgramId;
     Result rc = pmshellInitialize();
     if (R_FAILED(rc)) { char b[16]; snprintf(b, sizeof(b), "%X", rc); msg = i18n::fmt("live.restart_no_pm", {{"rc", b}}); return false; }
     u64 oldPid = liveModulePid();
@@ -572,7 +573,7 @@ void plat::releaseSelfFile() {
 uint64_t plat::liveModulePid() {
     u64 pid = 0;
     if (R_FAILED(pmdmntInitialize())) return 0;
-    if (R_FAILED(pmdmntGetProcessId(&pid, 0x420000000000AC01ULL))) pid = 0;
+    if (R_FAILED(pmdmntGetProcessId(&pid, tnx::kModuleProgramId))) pid = 0;
     pmdmntExit();
     return pid;
 }
@@ -596,7 +597,7 @@ void plat::closeSave() {
     g_saveMounted = false;
 }
 
-std::string plat::dataDir() { return "sdmc:/switch/TrophyNX"; }
+std::string plat::dataDir() { return TNX_SD TNX_DATA_DIR; }
 std::string plat::romfsDir() { return "romfs:"; }
 
 bool plat::fontData(int which, const uint8_t** data, size_t* size) {

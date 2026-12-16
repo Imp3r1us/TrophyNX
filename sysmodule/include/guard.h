@@ -13,11 +13,12 @@
 //     boot until <data>/module_paused.txt is deleted. The app shows why and does not restart it. A crash in a boot
 //     where the module did not run at all is not its doing: it stays deferred.
 #pragma once
+#include "tnx_paths.h"
 #include <string>
 
 #define GUARD_LOW_BOOTS 10
-#define GUARD_PAUSED_FILE "module_paused.txt"
-#define GUARD_LATE_FILE "late_start.flag"   // written by the app right before it starts the module (fresh for 5 minutes)
+#define GUARD_PAUSED_FILE TNX_MODULE_PAUSED_FILE
+#define GUARD_LATE_FILE TNX_LATE_START_FILE   // written by the app right before it starts the module (fresh for 5 minutes)
 
 namespace guard {
 enum class Mode { Normal, LowMemory, Deferred, Paused };   // Deferred and Paused: main() exits at once

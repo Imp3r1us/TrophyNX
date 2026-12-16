@@ -4,6 +4,7 @@
 // save reader it also reads the save each time the game saves, from the save image in NAND ("live save",
 // livesave.cpp), and once more as soon as the game closes ("scan on close", closescan.cpp).
 #include "title_id.h"
+#include "tnx_paths.h"
 #include <switch.h>
 #include <cmath>
 #include <cstdarg>
@@ -263,7 +264,7 @@ static bool collectHeap(std::vector<MemRegion>& regions, uint64_t& total) {
 // first; older versions left the new file next to it as "TrophyNX.nro.new". At boot the app isn't
 // running yet, so finish that swap here (the .new file was written only after its SHA-256 matched).
 static void finishPendingAppUpdate() {
-    static const char* const APPS[] = {"sdmc:/switch/TrophyNX.nro", "sdmc:/switch/TrophyNX/TrophyNX.nro"};
+    static const char* const APPS[] = {TNX_SD TNX_APP_NRO, TNX_SD TNX_DATA_DIR "/TrophyNX.nro"};
     for (const char* app : APPS) {
         std::string nro = app, tmp = nro + ".new", old = nro + ".old";
         struct stat st;
@@ -451,7 +452,7 @@ int main(int, char**) {
     setSaveKeyDir(dataDir() + "/keys");
     // no key file yet: the module (full file system access) reads the password from the installed game
     // itself when the game closes, even where the app is refused, or from a dump in keys/ or sdmc:/nxdumptool
-    setSaveKeySearchDirs({dataDir() + "/keys", "sdmc:/nxdumptool"});
+    setSaveKeySearchDirs({dataDir() + "/keys", TNX_SD TNX_NXDUMPTOOL_DIR});
     setSaveKeyGameReader(openGameFile);
     heapSetLog(logf);
     finishPendingAppUpdate();

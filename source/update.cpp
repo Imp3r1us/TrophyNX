@@ -1,4 +1,5 @@
 #include "update.h"
+#include "tnx_paths.h"
 #include "cJSON.h"
 #include "lists.h"
 #include "version.h"
@@ -8,10 +9,10 @@
 #include <cstring>
 #include <map>
 
-static const char* DEFAULT_REPO = "Imp3r1us/TrophyNX";
+static const char* DEFAULT_REPO = TNX_GITHUB_REPO;
 static const char* DEFAULT_BRANCH = "builds";
-static const char* MODULE_FILE = "atmosphere/contents/420000000000AC01/exefs.nsp";
-static const char* APP_FILE = "switch/TrophyNX.nro";
+static const char* MODULE_FILE = TNX_MODULE_EXEFS;
+static const char* APP_FILE = TNX_APP_NRO;
 
 struct UpdateConfig { std::string token, repo, branch, channel; };
 
@@ -85,7 +86,7 @@ static std::string localPath(const std::string& path) {
 static bool safePath(const std::string& p) {
     if (p.empty() || p[0] == '/' || p.find('\\') != std::string::npos || p.find(':') != std::string::npos) return false;
     if (p.find("..") != std::string::npos) return false;
-    return p.rfind("switch/", 0) == 0 || p.rfind("atmosphere/contents/420000000000AC01/", 0) == 0;
+    return p.rfind("switch/", 0) == 0 || p.rfind(TNX_MODULE_DIR "/", 0) == 0;
 }
 
 // Latest release: its version.json asset, and the API URL of every asset by name.
