@@ -148,7 +148,7 @@ When several save files are listed (slots), **the best one counts**.
 | THEATRHYTHM FINAL BAR LINE `backup.inf` / `musicBackup.inf` (encrypted MessagePack) | `theatrhythm` + `"key_file": "theatrhythm.txt"` |
 | Unity Easy Save 3 with encryption (random-looking file, size = 16 + a multiple of 16; Heavenly Bodies) | `es3` + `"key_file": "<game>.txt"` |
 | Nintendo BYML (`YB` / `BY` at the start or at 0x10) | `byml` |
-| anything else with values at fixed positions | `binary_le` (see the main README) |
+| anything else with values at fixed positions | `binary_le` (see [the reference](reference.md#readers)) |
 
 **RPG Maker MV / MZ paths**: `switches/_data[12]` (switch 12 on), `variables/_data[5]` (variable 5),
 `selfSwitches/_data/1,4,A` (map 1, event 4, self switch A), `party/_gold`, `party/_items/7` (how many of item 7),
@@ -398,7 +398,7 @@ To test an achievement again, select it, press **−** to re-lock it, then **Y**
 ## 8. Share it
 
 Lists merged into the repository reach every player within a day, without a new TrophyNX version: the app downloads
-them by itself (see the README, "Updating from the app"). A list that relies on a reader or rule option newer than the
+them by itself (see [Updates and achievement lists](updates.md)). A list that relies on a reader or rule option newer than the
 released app must say which version it needs, so older apps skip it instead of misreading it:
 `"min_app": "0.22.0"` at the top of the list.
 

@@ -2,7 +2,7 @@
   "name": "trophynx-tools",
   "private": true,
   "description": "Node tools of TrophyNX (Save Lab, PC to Switch, discovery, cheats import). The Switch app itself is C++ (Makefile).",
-  "license": "GPL-2.0-only",
+  "license": "GPL-2.0-or-later",
   "engines": {
     "node": ">=20"
   },
