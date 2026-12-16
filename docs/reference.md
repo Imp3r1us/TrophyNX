@@ -91,5 +91,5 @@ JSON XORed with a fixed phrase. The Save Lab finds known keys and recovers unkno
 | `games_one_day` | global only: most different games played on one day | `target` |
 
 Display options: `divisor` (e.g. `4` shows quarter-hearts as hearts), `show_progress`, and `"hidden": true` on the achievement to hide its description until it unlocks.
-Medal in the app, from the points when the achievement has no `"tier"`: ≤10 bronze, ≤25 silver, ≤50 gold, above that
-platinum (popups and the overlay use other thresholds, see [live-module.md](live-module.md#popups)).
+Medal, from the points when the achievement has no `"tier"`: ≤10 bronze, ≤25 silver, ≤50 gold, above that platinum
+(the same in the app, the popups and the overlay since 0.35.1).
