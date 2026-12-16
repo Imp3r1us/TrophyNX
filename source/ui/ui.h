@@ -1,5 +1,6 @@
-// TrophyNX app UI: what every screen shares (state, theme, layout constants, drawing helpers).
-// The screens are in source/ui/*.cpp; main.cpp holds the main loop (input) and drawAll().
+/// @file ui.h
+/// TrophyNX app UI: what every screen shares (state, theme, layout constants, drawing helpers).
+/// The screens are in source/ui/*.cpp; main.cpp holds the main loop (input) and drawAll().
 #pragma once
 #include <algorithm>
 #include "tnx_paths.h"
@@ -41,55 +42,55 @@ struct UI {
     Library lib;
     std::vector<Image> icons;
     std::vector<bool> iconTried;
-    bool classic = false;     // the original layout (game list + details side by side), saved in theme.txt
-    int iconSize = 68;        // grid icons (new look) or list icons (classic look)
-    int listScroll = 0;       // classic look: first visible game in the list
-    int screen = SCR_LIBRARY; // classic look: SCR_GAME = focus on the achievement list
-    int sel = 0;              // index in lib.games of the selected game
+    bool classic = false;     ///< the original layout (game list + details side by side), saved in theme.txt
+    int iconSize = 68;        ///< grid icons (new look) or list icons (classic look)
+    int listScroll = 0;       ///< classic look: first visible game in the list
+    int screen = SCR_LIBRARY; ///< classic look: SCR_GAME = focus on the achievement list
+    int sel = 0;              ///< index in lib.games of the selected game
     int sortMode = SORT_FEATURED;
-    std::vector<int> order;   // lib.games indices in grid order (Overview first)
-    int gridPos = 0, gridScroll = 0;   // position in `order`, first visible row
+    std::vector<int> order;   ///< lib.games indices in grid order (Overview first)
+    int gridPos = 0, gridScroll = 0;   ///< position in `order`, first visible row
     int achFilter = FILT_ALL;
-    std::vector<int> achView; // achievement indices of the selected game shown with the current filter
-    int achSel = 0, achScroll = 0;     // position in achView
-    int relockAch = -1;       // achievement index for confirm == 1
-    int heroGi = -1;          // game whose large icon is in heroIcon
+    std::vector<int> achView; ///< achievement indices of the selected game shown with the current filter
+    int achSel = 0, achScroll = 0;     ///< position in achView
+    int relockAch = -1;       ///< achievement index for confirm == 1
+    int heroGi = -1;          ///< game whose large icon is in heroIcon
     Image heroIcon;
     uint32_t heroTint = 0;
     bool popup = false;
     bool debug = false;
-    int confirm = 0;          // 0 none, 1 one achievement, 2 whole game, 3 everything
-    std::string toast;        // short message shown at the bottom after an action
+    int confirm = 0;          ///< 0 none, 1 one achievement, 2 whole game, 3 everything
+    std::string toast;        ///< short message shown at the bottom after an action
     int debugScroll = 0;
     int lastProgress = -1;
     const char* loadingKey = "loading.reading";   // i18n key of the text under the logo while loading
-    int upd = 0;              // update panel: 0 none, 1 check result, 2 install result
+    int upd = 0;              ///< update panel: 0 none, 1 check result, 2 install result
     UpdateInfo updInfo;
-    std::string listsMsg;   // result of the achievement lists update (lists.h)
-    bool listsRebuild = false;   // new lists were downloaded: read the library again once the update panel is closed
+    std::string listsMsg;   ///< result of the achievement lists update (lists.h)
+    bool listsRebuild = false;   ///< new lists were downloaded: read the library again once the update panel is closed
     bool updOk = false;
     std::string updResult;
-    int cap = 0;              // save captures panel: 0 none, 1 panel, 2 sharing over Wi-Fi
-    int capDelete = 0;        // - pressed once: press again to delete
+    int cap = 0;              ///< save captures panel: 0 none, 1 panel, 2 sharing over Wi-Fi
+    int capDelete = 0;        ///< - pressed once: press again to delete
     CaptureSettings capSet;
     std::vector<CaptureInfo> capList;
     ShareServer server;
     std::string shareIp, shareErr;
-    bool pset = false;        // popup settings panel (right stick)
-    int psSel = 0, psKind = 0;   // selected row, preview kind (unlock / progress / live check / already unlocked)
+    bool pset = false;        ///< popup settings panel (right stick)
+    int psSel = 0, psKind = 0;   ///< selected row, preview kind (unlock / progress / live check / already unlocked)
     PopupSettings ps;
     bool psChanged = false;
-    Prefs prefs;              // prefs.json, edited in the same panel
-    std::vector<i18n::LangInfo> langs;   // languages with a file (Settings: Language row)
-    std::string langBefore;   // prefs.language when Settings was opened (restored by Cancel)
+    Prefs prefs;              ///< prefs.json, edited in the same panel
+    std::vector<i18n::LangInfo> langs;   ///< languages with a file (Settings: Language row)
+    std::string langBefore;   ///< prefs.language when Settings was opened (restored by Cancel)
     bool prefsChanged = false;
-    std::string psWarn, psKey;   // psKey: what the cached preview images show
+    std::string psWarn, psKey;   ///< psKey: what the cached preview images show
     Image psBig, psMini;
     int psMiniX = 0, psMiniY = 0;
 };
 
-// Layout constants that the main loop needs too (scrolling, paging)
-static const int ICON = 68;   // game icon size in the library grid
+/// Layout constants that the main loop needs too (scrolling, paging)
+static const int ICON = 68;   ///< game icon size in the library grid
 static const int GRID_X = 24, GRID_Y = 256, COLS = 3, CARD_W = 402, CARD_H = 92, GAP_X = 13, GAP_Y = 10, GRID_ROWS = 4;
 static const int ACH_X = 24, ACH_W = 1232, ACH_Y = 320, ACH_H = 66, ACH_ROWS = 5;
 static const int LIST_X = 24, LIST_Y = 100, LIST_W = 420, ROW_H = 78, LIST_ROWS = 7;
@@ -101,7 +102,7 @@ enum { PS_CARD, PS_SHOW, PS_DURATION, PS_LIVE, PS_PROGRESS, PS_POSITION, PS_CTHE
 
 struct TierCount { int got[4] = {0, 0, 0, 0}, all[4] = {0, 0, 0, 0}; };
 
-// Shared helpers (ui_common.cpp)
+/// Shared helpers (ui_common.cpp)
 int tierOf(const Achievement& a);
 uint32_t tierColor(const Achievement& a);
 uint32_t mixColor(uint32_t a, uint32_t b, float t);
@@ -134,7 +135,7 @@ const char* supportLabel(SupportLevel lv, bool shortForm, uint32_t& col);
 std::string supportDetails(const Game& g, SupportLevel lv);
 int drawSupportPill(UI& ui, int right, int cy, SupportLevel lv, uint32_t bg);
 
-// Screens (one file each in source/ui/) and what the main loop calls in them
+/// Screens (one file each in source/ui/) and what the main loop calls in them
 void drawLibrary(UI& ui);
 
 void drawGamePage(UI& ui);

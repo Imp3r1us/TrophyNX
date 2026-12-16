@@ -1,8 +1,9 @@
 #pragma once
-// Rule paths as a trie, shared by the readers that build only what the rules can reach (live module, small
-// heap): SGB (Hades), JSON. A value's place in the trie is a PathSet; childOf() gives its children's.
-// "[*]" = every value of a container; a node where a path ends, or that a path continues from with an index /
-// [Field=value] selector, is kept whole (its count and selectors need every child).
+/// @file tree_paths.h
+/// Rule paths as a trie, shared by the readers that build only what the rules can reach (live module, small
+/// heap): SGB (Hades), JSON. A value's place in the trie is a PathSet; childOf() gives its children's.
+/// "[*]" = every value of a container; a node where a path ends, or that a path continues from with an index /
+/// [Field=value] selector, is kept whole (its count and selectors need every child).
 #include "byml.h"
 #include <algorithm>
 #include <cstdlib>
@@ -13,18 +14,18 @@
 struct PathTrie {
     struct Node {
         std::map<std::string, int> kids;
-        int star = -1;           // "[*]"
-        bool whole = false;      // a path ends here, or continues with an index / [Field=value]: keep it all
-        // Refined mode only (build(paths, true)): an index / [Field=value] selector no longer keeps the whole container.
-        std::vector<int> sel;                       // [Field=value] children, applied to every element (with `star`)
-        std::map<std::string, int> selByField;      // selector field -> its child in `sel`
-        std::map<long, int> idx;                    // [N]: element N's child
-        bool positional = false;                    // has `idx`: elements nobody needs stay as null placeholders
+        int star = -1;           ///< "[*]"
+        bool whole = false;      ///< a path ends here, or continues with an index / [Field=value]: keep it all
+        /// Refined mode only (build(paths, true)): an index / [Field=value] selector no longer keeps the whole container.
+        std::vector<int> sel;                       ///< [Field=value] children, applied to every element (with `star`)
+        std::map<std::string, int> selByField;      ///< selector field -> its child in `sel`
+        std::map<long, int> idx;                    ///< [N]: element N's child
+        bool positional = false;                    ///< has `idx`: elements nobody needs stay as null placeholders
     };
     std::vector<Node> nodes;
     int newNode() { nodes.push_back(Node()); return (int)nodes.size() - 1; }
-    // [Field=value] / [N] / [=value] with `refine`: the container keeps only what the selector reads and the path
-    // continues with (the field, the rest of the path), elements by position kept as placeholders where needed.
+    /// [Field=value] / [N] / [=value] with `refine`: the container keeps only what the selector reads and the path
+    /// continues with (the field, the rest of the path), elements by position kept as placeholders where needed.
     bool insertRefined(const std::vector<std::string>& atoms, size_t k, int cur, int parent) {
         if (k == atoms.size()) { nodes[cur].whole = true; return true; }
         const std::string& a = atoms[k];
@@ -125,8 +126,8 @@ inline PathSet childOf(const PathTrie& t, const PathSet& p, const std::string& k
     return c;
 }
 
-// Place of element `index` of a list at place `p`: what "[*]", every [Field=value] selector and "[index]" reach in it.
-// (Without refined selectors this is just the "[*]" child, like childOf(.., "") for a list.)
+/// Place of element `index` of a list at place `p`: what "[*]", every [Field=value] selector and "[index]" reach in it.
+/// (Without refined selectors this is just the "[*]" child, like childOf(.., "") for a list.)
 inline PathSet elemOf(const PathTrie& t, const PathSet& p, long index) {
     PathSet c;
     if (p.full) { c.full = true; return c; }
@@ -145,7 +146,7 @@ inline PathSet elemOf(const PathTrie& t, const PathSet& p, long index) {
     if (c.full) c.at.clear();
     return c;
 }
-// A place that is either of two (a Lua table key such as [3] is element 2 of a list and member "3" of an object).
+/// A place that is either of two (a Lua table key such as [3] is element 2 of a list and member "3" of an object).
 inline PathSet unionOf(const PathSet& a, const PathSet& b) {
     PathSet c;
     if (a.full || b.full) { c.full = true; return c; }
@@ -153,14 +154,14 @@ inline PathSet unionOf(const PathSet& a, const PathSet& b) {
     for (int n : b.at) if (std::find(c.at.begin(), c.at.end(), n) == c.at.end()) c.at.push_back(n);
     return c;
 }
-// Elements nobody needs must stay as null placeholders (an [index] path counts positions).
+/// Elements nobody needs must stay as null placeholders (an [index] path counts positions).
 inline bool isPositional(const PathTrie& t, const PathSet& p) {
     if (p.full) return false;
     for (int n : p.at) if (t.nodes[n].positional) return true;
     return false;
 }
-// Must element `i` of a list at place `p` stay (as a null) although nobody needs it? Only for [index] paths that reach
-// a later element: positions after the last needed index are not kept.
+/// Must element `i` of a list at place `p` stay (as a null) although nobody needs it? Only for [index] paths that reach
+/// a later element: positions after the last needed index are not kept.
 inline bool keepsPlace(const PathTrie& t, const PathSet& p, long i) {
     if (p.full) return false;
     for (int n : p.at) {
@@ -169,14 +170,14 @@ inline bool keepsPlace(const PathTrie& t, const PathSet& p, long i) {
     }
     return false;
 }
-// Every element of a list at `p` has the same place (no [Field=value] / [index] under it).
+/// Every element of a list at `p` has the same place (no [Field=value] / [index] under it).
 inline bool uniformElems(const PathTrie& t, const PathSet& p) {
     if (p.full) return true;
     for (int n : p.at) if (!t.nodes[n].sel.empty() || !t.nodes[n].idx.empty()) return false;
     return true;
 }
 
-// The trie's root place (whole document kept if a path is just "[...]" at the top).
+/// The trie's root place (whole document kept if a path is just "[...]" at the top).
 inline PathSet trieRoot(const PathTrie& t) {
     PathSet p;
     if (t.nodes[0].whole) p.full = true;

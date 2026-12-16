@@ -1,5 +1,6 @@
-// Raw DEFLATE decoder (after Mark Adler's puff.c), self-contained (no zlib): used by inflateRaw (inflate.cpp) and,
-// directly, by the THEATRHYTHM reader, which inflates into one allocation sized up front (live module memory).
+/// @file inflate.h
+/// Raw DEFLATE decoder (after Mark Adler's puff.c), self-contained (no zlib): used by inflateRaw (inflate.cpp) and,
+/// directly, by the THEATRHYTHM reader, which inflates into one allocation sized up front (live module memory).
 #pragma once
 #include "internal.h"
 
@@ -13,7 +14,7 @@ const uint8_t INF_ORDER[19] = {16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 1
 
 struct Huff { uint16_t count[16]; uint16_t sym[320]; };
 
-// Output in a malloc'ed buffer: running out of memory (live module heap) is an error, never an abort.
+/// Output in a malloc'ed buffer: running out of memory (live module heap) is an error, never an abort.
 struct Inflater {
     const uint8_t* src; size_t len, pos = 0;
     uint32_t bitbuf = 0; int bitcnt = 0;

@@ -1,6 +1,7 @@
-// Internals shared by the save readers (source/save_formats.cpp and source/formats/*.cpp): not part of the public
-// API (include/save_formats.h). Everything lives in namespace savefmt; each reader file says
-// "using namespace savefmt" and keeps the rest of its code in an anonymous namespace.
+/// @file internal.h
+/// Internals shared by the save readers (source/save_formats.cpp and source/formats/*.cpp): not part of the public
+/// API (include/save_formats.h). Everything lives in namespace savefmt; each reader file says
+/// "using namespace savefmt" and keeps the rest of its code in an anonymous namespace.
 #pragma once
 #include "save_formats.h"
 #include "tree_paths.h"
@@ -21,16 +22,16 @@ namespace savefmt {
 
 const size_t MAX_STR = 1u << 20;
 
-// Bounds-checked little-endian reader over a buffer or, for the live module, a window over a file.
+/// Bounds-checked little-endian reader over a buffer or, for the live module, a window over a file.
 struct Reader {
     const uint8_t* b;
     size_t n, o = 0;
     bool bad = false;
     std::string err;
     Reader(const uint8_t* d, size_t s) : b(d), n(s) {}
-    // Streaming (live module, small heap): the file is read through `src` in a sliding window; `b` is rebased so that
-    // b[o] works for any absolute offset inside the window. need(k) makes sure [o, o + k) is in it, so the readers
-    // work unchanged on a file of any size (`o` may jump anywhere: a skipped property is just a seek).
+    /// Streaming (live module, small heap): the file is read through `src` in a sliding window; `b` is rebased so that
+    /// b[o] works for any absolute offset inside the window. need(k) makes sure [o, o + k) is in it, so the readers
+    /// work unchanged on a file of any size (`o` may jump anywhere: a skipped property is just a seek).
     const std::function<bool(uint64_t, void*, size_t)>* src = nullptr;
     std::vector<uint8_t> win;
     size_t winStart = 0, winLen = 0, winMin = 65536;
@@ -63,7 +64,7 @@ struct Reader {
     double i64() { return (double)get<int64_t>(); }
     double u64() { return (double)get<uint64_t>(); }
     double f32() { double v = get<float>(); return std::isfinite(v) ? fixed6(v) : NAN; }
-    // Same value as JavaScript's +v.toFixed(6): exact decimal expansion, rounded half away from zero.
+    /// Same value as JavaScript's +v.toFixed(6): exact decimal expansion, rounded half away from zero.
     static double fixed6(double v) {
         if (std::fabs(v) >= 1e21) return v;
         char t[400];
@@ -83,19 +84,19 @@ struct Reader {
     double f64() { return get<double>(); }
 };
 
-// Every place of a tree kept (no rule paths: the whole tree is built).
+/// Every place of a tree kept (no rule paths: the whole tree is built).
 inline PathSet fullPathSet() { PathSet p; p.full = true; return p; }
 
 // ---- defined in source/save_formats.cpp
-// Non-finite numbers become null (same as the Save Lab).
+/// Non-finite numbers become null (same as the Save Lab).
 cJSON* num(double v);
 void putUtf8(std::string& s, uint32_t cp);
-// Decodes our own (valid) UTF-8 back to code points.
+/// Decodes our own (valid) UTF-8 back to code points.
 std::vector<uint32_t> codepoints(const std::string& s);
 std::string hex8(uint32_t v);
 
 // ---- gvas.cpp
-std::string cutNul(std::string s);   // cut at the first NUL
+std::string cutNul(std::string s);   ///< cut at the first NUL
 
 // ---- odin.cpp (Odin data also comes inside .NET byte[] values: nrbf.cpp)
 cJSON* odinTree(const uint8_t* data, size_t size, std::string& error);
@@ -103,11 +104,11 @@ cJSON* odinTreePruned(const uint8_t* data, size_t size, std::string& error, cons
                       size_t memoryBudget);
 
 // ---- deltarune.cpp
-int hexDigit(char c);   // -1: not a hex digit
+int hexDigit(char c);   ///< -1: not a hex digit
 
 // ---- crypto.cpp
 void pbkdf2Sha1(const std::string& pw, const uint8_t* salt, size_t slen, int iter, uint8_t* out, size_t dkLen);
-// AES lookup tables (S-box, inverse, MixColumns products), computed once.
+/// AES lookup tables (S-box, inverse, MixColumns products), computed once.
 struct AesTables {
     uint8_t sbox[256], inv[256], m9[256], m11[256], m13[256], m14[256];
     static uint8_t xt(uint8_t a) { return (uint8_t)((a << 1) ^ (a & 0x80 ? 0x1b : 0)); }
@@ -130,10 +131,10 @@ const AesTables& aesTables();
 void aes128CbcDecrypt(const uint8_t key[16], const uint8_t iv[16], const uint8_t* in, size_t len, uint8_t* out);
 
 // ---- theatrhythm.cpp
-void jsKeyOrder(cJSON* obj);   // object keys in JavaScript order: integer-like keys first, ascending
-ByteReader memoryReader(const uint8_t* d, size_t n);   // a ByteReader over a buffer
+void jsKeyOrder(cJSON* obj);   ///< object keys in JavaScript order: integer-like keys first, ascending
+ByteReader memoryReader(const uint8_t* d, size_t n);   ///< a ByteReader over a buffer
 
 // ---- rpgmaker.cpp
-int lzB64(char c);   // base64 digit value, 64 for "=", -1 otherwise
+int lzB64(char c);   ///< base64 digit value, 64 for "=", -1 otherwise
 
 }  // namespace savefmt

@@ -10,31 +10,31 @@
 #include "memrules.h"
 
 enum class RuleType {
-    // Save-based (reader "gamedata_hash": BotW-style u32 hash / u32 value pairs)
-    Flag,          // one flag/value >= target
-    Count,         // number of listed flags that are non-zero
-    Sum,           // sum of listed values
-    // Play-statistics based, available for every game
+    /// Save-based (reader "gamedata_hash": BotW-style u32 hash / u32 value pairs)
+    Flag,          ///< one flag/value >= target
+    Count,         ///< number of listed flags that are non-zero
+    Sum,           ///< sum of listed values
+    /// Play-statistics based, available for every game
     PlaytimeHours,
     Launches,
-    // Play history (system play log) and album, available for every game
-    DaysPlayed,    // distinct days the game was played
-    StreakDays,    // most days in a row
-    ComebackDays,  // most days away before playing again
-    WeekendDays,   // distinct Saturdays / Sundays the game was played
-    WeekdaysCovered,  // how many of the 7 days of the week the game was played on
-    SpanDays,      // days between the first and the last time the game was played
-    Screenshots,   // album screenshots of the game
-    Videos,        // album video clips of the game
-    // Global (across all games)
+    /// Play history (system play log) and album, available for every game
+    DaysPlayed,    ///< distinct days the game was played
+    StreakDays,    ///< most days in a row
+    ComebackDays,  ///< most days away before playing again
+    WeekendDays,   ///< distinct Saturdays / Sundays the game was played
+    WeekdaysCovered,  ///< how many of the 7 days of the week the game was played on
+    SpanDays,      ///< days between the first and the last time the game was played
+    Screenshots,   ///< album screenshots of the game
+    Videos,        ///< album video clips of the game
+    /// Global (across all games)
     GamesPlayed,
     TotalHours,
     UnlockedTotal,
-    DaysTotal,     // distinct days with any game played
-    StreakTotal,   // most days in a row with any game played
-    CapturesTotal, // album screenshots + videos, all games
-    GamesOneDay,   // most different games played on one day
-    // Live: a value in the running game's memory (memrules.h), checked by the background module only
+    DaysTotal,     ///< distinct days with any game played
+    StreakTotal,   ///< most days in a row with any game played
+    CapturesTotal, ///< album screenshots + videos, all games
+    GamesOneDay,   ///< most different games played on one day
+    /// Live: a value in the running game's memory (memrules.h), checked by the background module only
     Memory,
 };
 
@@ -42,100 +42,100 @@ struct Rule {
     RuleType type = RuleType::Flag;
     std::vector<uint32_t> hashes;
     bool isFloat = false;
-    bool hasEquals = false;   // count/flag: value must equal this (e.g. murmur3("Clear") in TotK)
+    bool hasEquals = false;   ///< count/flag: value must equal this (e.g. murmur3("Clear") in TotK)
     uint32_t equals = 0;
     double target = 1;
-    double divisor = 1;   // progress shown as value/divisor (e.g. quarter hearts -> hearts)
+    double divisor = 1;   ///< progress shown as value/divisor (e.g. quarter hearts -> hearts)
     bool showProgress = true;
-    // "binary_le" reader: little-endian integers at fixed file offsets
+    /// "binary_le" reader: little-endian integers at fixed file offsets
     std::vector<uint32_t> offsets;
-    int size = 4;          // bytes per value (1, 2 or 4)
-    double maxSane = 0;    // > 0: values above this are treated as garbage (offset moved in a game update)
-    uint32_t mask = 0;     // != 0: each value becomes 1 when any of these bits is set, else 0 (bit flags)
-    std::vector<uint32_t> masks;   // "masks": one mask per offset (same order), instead of one for all
-    bool bits = false;     // "bits": each value counts its set bits (within mask, if any): chests opened, reports found...
-    // "needs": the rule only counts when the value at needsOffset is >= needsMin (e.g. a table long enough
-    // to hold this entry: DLC achievements in Binding of Isaac)
+    int size = 4;          ///< bytes per value (1, 2 or 4)
+    double maxSane = 0;    ///< > 0: values above this are treated as garbage (offset moved in a game update)
+    uint32_t mask = 0;     ///< != 0: each value becomes 1 when any of these bits is set, else 0 (bit flags)
+    std::vector<uint32_t> masks;   ///< "masks": one mask per offset (same order), instead of one for all
+    bool bits = false;     ///< "bits": each value counts its set bits (within mask, if any): chests opened, reports found...
+    /// "needs": the rule only counts when the value at needsOffset is >= needsMin (e.g. a table long enough
+    /// to hold this entry: DLC achievements in Binding of Isaac)
     bool hasNeeds = false;
     uint32_t needsOffset = 0;
     int needsSize = 4;
     double needsMin = 1;
-    // "file": only this save file (and its slots) counts, for games whose save_files hold different layouts
+    /// "file": only this save file (and its slots) counts, for games whose save_files hold different layouts
     std::string file;
-    // "byml" / "json" readers: paths into the document tree (see byml.h, json_doc.h), e.g. "ShineData[*]/IsGet"
+    /// "byml" / "json" readers: paths into the document tree (see byml.h, json_doc.h), e.g. "ShineData[*]/IsGet"
     std::vector<std::string> paths;
-    // "diff": true (path readers, exactly 2 paths): each value is paths[0][i] - paths[1][i] (the lists line up), e.g. a reign's
-    // end year minus its start year. flag takes the largest difference, count the non-zero ones, sum adds them up.
+    /// "diff": true (path readers, exactly 2 paths): each value is paths[0][i] - paths[1][i] (the lists line up), e.g. a reign's
+    /// end year minus its start year. flag takes the largest difference, count the non-zero ones, sum adds them up.
     bool diff = false;
-    // "each_min" / "each_below" (path readers): only the matched values >= each_min and/or < each_below take part (after "diff").
-    // With one of them, count counts those items ("3 characters at level 50 or more"), flag takes the largest of them, sum adds them.
+    /// "each_min" / "each_below" (path readers): only the matched values >= each_min and/or < each_below take part (after "diff").
+    /// With one of them, count counts those items ("3 characters at level 50 or more"), flag takes the largest of them, sum adds them.
     bool hasEachMin = false, hasEachBelow = false;
     double eachMin = 0, eachBelow = 0;
-    bool hasEqualsStr = false;  // byml/json: matched values must equal this (string, number, true/false)
+    bool hasEqualsStr = false;  ///< byml/json: matched values must equal this (string, number, true/false)
     std::string equalsStr;
-    // "requires" (path readers): the rule only counts in a file where every condition holds. A condition
-    // reads the largest value at its path (missing = 0) and checks value >= min and/or value < below,
-    // e.g. reached the last checkpoint and never died.
+    /// "requires" (path readers): the rule only counts in a file where every condition holds. A condition
+    /// reads the largest value at its path (missing = 0) and checks value >= min and/or value < below,
+    /// e.g. reached the last checkpoint and never died.
     struct Require {
         std::string path;
         bool hasMin = false, hasBelow = false;
         double min = 0, below = 0;
     };
     std::vector<Require> reqs;
-    // "memory": per-build addresses, value type and comparison (target/max are copied into it)
+    /// "memory": per-build addresses, value type and comparison (target/max are copied into it)
     mem::MemRule mem;
 };
 
 struct Achievement {
     std::string id, name, desc;
     int points = 10;
-    bool hidden = false;   // description hidden until unlocked
-    std::string tier;      // optional popup medal ("bronze"...); default from points
+    bool hidden = false;   ///< description hidden until unlocked
+    std::string tier;      ///< optional popup medal ("bronze"...); default from points
     Rule rule;
-    // runtime
+    /// runtime
     double value = 0;
     bool unlocked = false;
     bool isNew = false;
     uint64_t unlockTime = 0;
 };
 
-// "binary_le" reader, "slots": one save file holding many save slots at base + i * stride (Kingdom Hearts HD
-// 1.5+2.5 ReMIX keeps every slot of a game in one .png). Each slot is read like a file of its own; offsets are
-// relative to the slot. A slot counts only when its magic matches and its check value is within [min, max].
+/// "binary_le" reader, "slots": one save file holding many save slots at base + i * stride (Kingdom Hearts HD
+/// 1.5+2.5 ReMIX keeps every slot of a game in one .png). Each slot is read like a file of its own; offsets are
+/// relative to the slot. A slot counts only when its magic matches and its check value is within [min, max].
 struct SlotLayout {
     uint64_t base = 0, stride = 0;
     int count = 0;
-    std::string magic;          // required bytes at the start of the slot ("" = any)
+    std::string magic;          ///< required bytes at the start of the slot ("" = any)
     bool hasCheck = false;
     uint32_t checkOffset = 0;
     int checkSize = 4;
-    double checkMin = 1, checkMax = 0;   // checkMax 0 = no upper limit
+    double checkMin = 1, checkMax = 0;   ///< checkMax 0 = no upper limit
 };
 
-enum class SaveStatus { None, Ok, NoSave, Unreadable, NeedsKey };   // NeedsKey: encrypted save, its password file is missing
+enum class SaveStatus { None, Ok, NoSave, Unreadable, NeedsKey };   ///< NeedsKey: encrypted save, its password file is missing
 
-// How far a game's support goes, as the repository can show it ("support" of a definition, romfs/support.json for games
-// without a list). Only what has evidence is claimed: a list that nobody confirmed is NeedsTesting, never Tested.
+/// How far a game's support goes, as the repository can show it ("support" of a definition, romfs/support.json for games
+/// without a list). Only what has evidence is claimed: a list that nobody confirmed is NeedsTesting, never Tested.
 enum class SupportLevel {
-    None,           // no list and no request on record: play-time achievements only
-    PlaytimeOnly,   // a themed play-time set (the save can't be read yet)
-    Requested,      // asked for (an issue), no list yet
-    InProgress,     // being worked on (save batch shared, reader in the making...)
-    NeedsTesting,   // a save-based list that no player has confirmed yet
-    Tested,         // a player confirmed it unlocks correctly (evidence on record)
+    None,           ///< no list and no request on record: play-time achievements only
+    PlaytimeOnly,   ///< a themed play-time set (the save can't be read yet)
+    Requested,      ///< asked for (an issue), no list yet
+    InProgress,     ///< being worked on (save batch shared, reader in the making...)
+    NeedsTesting,   ///< a save-based list that no player has confirmed yet
+    Tested,         ///< a player confirmed it unlocks correctly (evidence on record)
 };
 
-// One confirmation of a list: "evidence" is required (an issue / PR / report saying it works), "version" when known.
+/// One confirmation of a list: "evidence" is required (an issue / PR / report saying it works), "version" when known.
 struct SupportTest {
     std::string version, evidence, date;
 };
 
 struct SupportInfo {
-    std::string status;               // as written: "tested", "needs_testing", "in_progress", "requested" ("" = not given)
-    std::vector<SupportTest> tested;  // confirmations
-    std::string limits;               // known compatibility limits ("" = none on record)
-    std::string ref;                  // where the work is tracked ("issue #35")
-    std::string name;                 // romfs/support.json only: the game's name (games without a list)
+    std::string status;               ///< as written: "tested", "needs_testing", "in_progress", "requested" ("" = not given)
+    std::vector<SupportTest> tested;  ///< confirmations
+    std::string limits;               ///< known compatibility limits ("" = none on record)
+    std::string ref;                  ///< where the work is tracked ("issue #35")
+    std::string name;                 ///< romfs/support.json only: the game's name (games without a list)
     bool hasEvidence() const {
         for (const SupportTest& t : tested) if (!t.evidence.empty()) return true;
         return false;
@@ -147,62 +147,62 @@ struct Game {
     std::string name;
     std::vector<uint8_t> iconJpeg;
     PlayStats stats;
-    std::string reader;                 // "" when the game only has universal achievements
-    std::vector<std::string> saveFiles; // relative paths inside the save
-    uint64_t fileSize = 0;              // binary_le: required file size (0 = any)
-    std::string magic;                  // binary_le: required bytes at offset 0
-    std::map<std::string, SlotLayout> slots;   // binary_le: save file -> its slot layout ("slots")
-    std::string xorKey;                 // tree readers: repeating-key XOR undone before parsing ("xor_key")
-    std::vector<std::string> unwrap;    // tree readers: layers peeled after the XOR ("unwrap": gzip, zlib, deflate, auto)
-    std::string decrypt;                // "decrypt": "aes-ecb": the save file is AES-ECB, the key is <key_file> (see aesSaveUnwrap)
-    int decryptSkip = 0;                // "decrypt_skip": header bytes dropped after decrypting
-    bool decryptHeaderless = false;     // "decrypt_headerless": the plain save is a bare Unreal property list
-    std::string keyFile;                // encrypted saves: password file in <data folder>/keys ("key_file")
-    bool bigEndian = false;             // binary_le: integers are big-endian ("endian": "big")
-    std::string sdSaveDir;              // save kept in a folder of the SD card instead of the console's save data ("sd_save_dir")
+    std::string reader;                 ///< "" when the game only has universal achievements
+    std::vector<std::string> saveFiles; ///< relative paths inside the save
+    uint64_t fileSize = 0;              ///< binary_le: required file size (0 = any)
+    std::string magic;                  ///< binary_le: required bytes at offset 0
+    std::map<std::string, SlotLayout> slots;   ///< binary_le: save file -> its slot layout ("slots")
+    std::string xorKey;                 ///< tree readers: repeating-key XOR undone before parsing ("xor_key")
+    std::vector<std::string> unwrap;    ///< tree readers: layers peeled after the XOR ("unwrap": gzip, zlib, deflate, auto)
+    std::string decrypt;                ///< "decrypt": "aes-ecb": the save file is AES-ECB, the key is <key_file> (see aesSaveUnwrap)
+    int decryptSkip = 0;                ///< "decrypt_skip": header bytes dropped after decrypting
+    bool decryptHeaderless = false;     ///< "decrypt_headerless": the plain save is a bare Unreal property list
+    std::string keyFile;                ///< encrypted saves: password file in <data folder>/keys ("key_file")
+    bool bigEndian = false;             ///< binary_le: integers are big-endian ("endian": "big")
+    std::string sdSaveDir;              ///< save kept in a folder of the SD card instead of the console's save data ("sd_save_dir")
     std::vector<Achievement> achs;
     SaveStatus saveStatus = SaveStatus::None;
     bool hasDefinition = false;
-    SupportInfo support;                // the definition's "support", or the romfs/support.json entry of a game without a list
-    bool off = false;                  // prefs.json "off_games": TrophyNX does not read this game's save
+    SupportInfo support;                ///< the definition's "support", or the romfs/support.json entry of a game without a list
+    bool off = false;                  ///< prefs.json "off_games": TrophyNX does not read this game's save
     int unlocked = 0, points = 0, maxPoints = 0;
-    std::vector<std::string> debug;     // what happened during the last scan (shown with X)
+    std::vector<std::string> debug;     ///< what happened during the last scan (shown with X)
 };
 
 struct Library {
-    std::vector<Game> games;        // games[0] is the global "Overview"
+    std::vector<Game> games;        ///< games[0] is the global "Overview"
     int totalUnlocked = 0, totalCount = 0, totalPoints = 0;
-    std::vector<std::pair<int, int>> newlyUnlocked; // (game index, ach index)
+    std::vector<std::pair<int, int>> newlyUnlocked; ///< (game index, ach index)
     std::string loadErrors;
-    std::vector<std::string> defsLoaded; // "romfs:/games/X.json (33 achievements)"
+    std::vector<std::string> defsLoaded; ///< "romfs:/games/X.json (33 achievements)"
     std::string liveStatus;
-    int liveTone = 0;   // of liveStatus: 1 running, -1 a problem, 0 neutral (not installed)
-    std::string phase;   // what buildLibrary is doing now ("Loading games", "Checking saves"): shown on the loading screen
+    int liveTone = 0;   ///< of liveStatus: 1 running, -1 a problem, 0 neutral (not installed)
+    std::string phase;   ///< what buildLibrary is doing now ("Loading games", "Checking saves"): shown on the loading screen
 };
 
 uint32_t crc32str(const std::string& s);
 
-// Loads definitions, scans the console, evaluates everything and persists unlocks.
-// reuseListing: keep the games (names, icons) already in `lib` instead of asking the console again: only the lists and saves are read
-// (after new achievement lists were downloaded, nothing about the installed games has changed).
+/// Loads definitions, scans the console, evaluates everything and persists unlocks.
+/// reuseListing: keep the games (names, icons) already in `lib` instead of asking the console again: only the lists and saves are read
+/// (after new achievement lists were downloaded, nothing about the installed games has changed).
 void buildLibrary(Library& lib, plat::ProgressFn progress, void* ctx, bool reuseListing = false);
-// Re-reads saves and stats for already listed games (Y = rescan).
+/// Re-reads saves and stats for already listed games (Y = rescan).
 void rescanLibrary(Library& lib, plat::ProgressFn progress, void* ctx);
-// Re-locks achievements (removes them from the unlock file).
-// gameIndex = -1 -> everything for this user; achIndex = -1 -> the whole game.
-// Returns how many unlocks were removed.
+/// Re-locks achievements (removes them from the unlock file).
+/// gameIndex = -1 -> everything for this user; achIndex = -1 -> the whole game.
+/// Returns how many unlocks were removed.
 int relockAchievements(Library& lib, int gameIndex, int achIndex);
 
 uint32_t murmur3str(const std::string& s);
 
-// Reader for saves made of u32 hash / u32 value pairs:
-//  "gamedata_hash": BotW game_data.sav (crc32 names, pairs from 0x0C, LE on Switch / BE on Wii U)
-//  "totk_progress": TotK progress.sav (murmur3 names, magic 01020304, pairs from 0x28 until MetaData.SaveTypeHash)
+/// Reader for saves made of u32 hash / u32 value pairs:
+///  "gamedata_hash": BotW game_data.sav (crc32 names, pairs from 0x0C, LE on Switch / BE on Wii U)
+///  "totk_progress": TotK progress.sav (murmur3 names, magic 01020304, pairs from 0x28 until MetaData.SaveTypeHash)
 class GamedataSave {
 public:
     bool parse(std::vector<uint8_t>&& data, const std::string& format);
-    // Low-memory variant (background module): reads the file in chunks through `read(offset, buf, len)`
-    // and keeps only the values of `wanted` hashes. Same results as parse() for those hashes.
+    /// Low-memory variant (background module): reads the file in chunks through `read(offset, buf, len)`
+    /// and keeps only the values of `wanted` hashes. Same results as parse() for those hashes.
     bool parseStream(const std::function<bool(uint64_t, uint8_t*, size_t)>& read, uint64_t size,
                      const std::string& format, const std::unordered_set<uint32_t>& wanted);
     bool get(uint32_t hash, uint32_t& out) const;
@@ -210,9 +210,9 @@ public:
     size_t entryCount() const { return m_filtered ? m_pairs : m_index.size(); }
 private:
     std::vector<uint8_t> m_data;
-    std::unordered_map<uint32_t, uint32_t> m_index; // hash -> offset of first value (parseStream: hash -> value)
+    std::unordered_map<uint32_t, uint32_t> m_index; ///< hash -> offset of first value (parseStream: hash -> value)
     bool m_filtered = false;
-    size_t m_pairs = 0;     // parseStream: distinct hashes seen (estimate shown in the log)
+    size_t m_pairs = 0;     ///< parseStream: distinct hashes seen (estimate shown in the log)
     bool m_le = true;
     uint32_t rd(size_t off) const;
 };

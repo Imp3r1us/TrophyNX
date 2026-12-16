@@ -1,4 +1,5 @@
-// In-game achievement popups: own display layer on top of the game, Ultrahand toast as fallback.
+/// @file popup.h
+/// In-game achievement popups: own display layer on top of the game, Ultrahand toast as fallback.
 #pragma once
 #include <cstdint>
 #include <string>
@@ -7,37 +8,37 @@
 struct PopupRequest {
     uint64_t titleId = 0;
     std::string achId, title, desc, game;
-    std::string line;    // short extra line: progress "5 / 10", live check details...
+    std::string line;    ///< short extra line: progress "5 / 10", live check details...
     int points = 0, tier = 0;
     int kind = POPUP_UNLOCK;
-    bool hidden = false; // secret achievement (gold accent on the compact card)
+    bool hidden = false; ///< secret achievement (gold accent on the compact card)
 };
 
-// The popup.json switches the rest of the module needs.
+/// The popup.json switches the rest of the module needs.
 struct PopupOptions {
-    bool liveCheck = true;   // "live_check": the live save check + already-unlocked popups
-    bool progress = true;    // "progress": a popup when a locked achievement's counter goes up
+    bool liveCheck = true;   ///< "live_check": the live save check + already-unlocked popups
+    bool progress = true;    ///< "progress": a popup when a locked achievement's counter goes up
 };
 PopupOptions popupOptions();
 
-// Starts the popup thread (call once, after fs/sm are up). logf is the module's logger.
+/// Starts the popup thread (call once, after fs/sm are up). logf is the module's logger.
 void popupStart(void (*logFn)(const char* fmt, ...));
-// Queues a popup; returns immediately. Several unlocks at once are shown one after another.
+/// Queues a popup; returns immediately. Several unlocks at once are shown one after another.
 void popupEnqueue(const PopupRequest& r);
-// One plain Ultrahand notification (nothing else is opened: no popup thread, no layer, no memory) with the language
-// string `textKey`. For "TrophyNX is limited now" notices. Nothing if Ultrahand is missing or the popup style is "off".
+/// One plain Ultrahand notification (nothing else is opened: no popup thread, no layer, no memory) with the language
+/// string `textKey`. For "TrophyNX is limited now" notices. Nothing if Ultrahand is missing or the popup style is "off".
 void popupNotice(const char* textKey);
-// Call about once a second from the main loop: logs (once) if the popup thread is stuck and
-// switches to Ultrahand toasts so unlocks are still announced.
+/// Call about once a second from the main loop: logs (once) if the popup thread is stuck and
+/// switches to Ultrahand toasts so unlocks are still announced.
 void popupWatchdog();
-// True when nothing is queued or on screen (the popup layer's buffers are free).
+/// True when nothing is queued or on screen (the popup layer's buffers are free).
 bool popupIdle();
-// Display layers currently open (0 between popups; logged by the health check).
+/// Display layers currently open (0 between popups; logged by the health check).
 int popupLayersOpen();
-// The popup thread's stack, for the health lines (stackmark.h).
+/// The popup thread's stack, for the health lines (stackmark.h).
 const struct StackMark& popupStack();
-// Safe mode: the system is close to its limits -> no display layer, Ultrahand toast only.
+/// Safe mode: the system is close to its limits -> no display layer, Ultrahand toast only.
 void popupSetSafeMode(bool on);
-// Hold: queued popups wait (nothing opens a display layer) while on: the first seconds after boot or a game launch,
-// when the system modules need their shared memory most.
+/// Hold: queued popups wait (nothing opens a display layer) while on: the first seconds after boot or a game launch,
+/// when the system modules need their shared memory most.
 void popupSetHold(bool on);

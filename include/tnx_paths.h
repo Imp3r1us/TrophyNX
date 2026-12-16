@@ -39,8 +39,8 @@
 /// Present = Atmosphère (and Ultrahand's switch) start the module at boot. Without it the app never starts it.
 #define TNX_MODULE_BOOT_FLAG TNX_MODULE_DIR "/flags/boot2.flag"
 
-// Files in the data folder that the module writes and the app reads, or the other way round
-// (crash guard: sysmodule/include/guard.h).
+/// Files in the data folder that the module writes and the app reads, or the other way round
+/// (crash guard: sysmodule/include/guard.h).
 /// "low_boots N" while the module runs in low-memory mode after a 2001-0132 crash.
 #define TNX_MEMORY_GUARD_FILE "memory_guard.txt"
 /// The module turned itself off after a second crash: the app must not start it again.
