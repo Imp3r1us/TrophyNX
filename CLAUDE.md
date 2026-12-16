@@ -83,7 +83,8 @@ sh sysmodule/make_data.sh && make -C sysmodule -j3   # make_data.sh first, or ga
 
 - The app is built with **`-fno-exceptions`**: no `try`/`catch` in app code.
 - Limit the jobs (`-j3`, `docker run -m 6g`): WSL easily eats 15 GB of RAM.
-- Many files are CRLF. Keep each file's line endings when editing.
+- Git stores the text files with LF; a Windows checkout (`core.autocrlf`) shows them as CRLF. Keep each file's line
+  endings when editing. Save fixtures (`*.zero`, `tools/savelab/test/fixtures/**`) keep their exact bytes (`.gitattributes`).
 
 ## Trying it on the console
 
