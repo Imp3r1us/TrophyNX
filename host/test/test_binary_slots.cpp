@@ -1,7 +1,7 @@
 // binary_le "slots" (many save slots in one file), per-rule "file", "bits" (set-bit count) and "masks" (one mask
 // per offset), in the app's whole-file mode and the live module's streaming mode (same results).
 //   g++ -std=gnu++17 -fno-exceptions -Iinclude host/test/test_binary_slots.cpp source/rules.cpp source/memrules.cpp \
-//       source/fileutil.cpp source/save_formats.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/t
+//       source/fileutil.cpp source/save_formats.cpp source/formats/*.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/t
 #include "rules.h"
 #include <cstdio>
 #include <cstring>

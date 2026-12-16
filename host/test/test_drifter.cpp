@@ -1,7 +1,7 @@
 // "drifter" reader (The Drifter, Save<n>.sav) on the synthetic saves of tools/savelab/test/fixtures/drifter, and the
 // built-in list read through the "Save*.sav" wildcard (Settings.sav is not a slot and must be ignored).
 //   g++ -std=gnu++17 -fno-exceptions -Iinclude host/test/test_drifter.cpp source/rules.cpp source/memrules.cpp \
-//       source/fileutil.cpp source/save_formats.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/t
+//       source/fileutil.cpp source/save_formats.cpp source/formats/*.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/t
 //   /tmp/t tools/savelab/test/fixtures/drifter romfs/games/010073202069A000.json
 #include "rules.h"
 #include "save_formats.h"

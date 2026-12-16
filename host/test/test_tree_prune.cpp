@@ -1,7 +1,7 @@
 // XML, Lua and The Drifter readers, pruned build (live module): for every path of a fixture's own tree (member, "[*]",
 // "[Field=value]", "[N]", "[=value]" forms), what the rule path reads from the pruned tree is what it reads from the
 // whole tree. A tiny memory budget fails cleanly.
-//   g++ -std=gnu++17 -fno-exceptions -Iinclude host/test/test_tree_prune.cpp source/save_formats.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_tree_prune
+//   g++ -std=gnu++17 -fno-exceptions -Iinclude host/test/test_tree_prune.cpp source/save_formats.cpp source/formats/*.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_tree_prune
 //   /tmp/test_tree_prune tools/savelab/test/fixtures/xml tools/savelab/test/fixtures/balatro tools/savelab/test/fixtures/drifter
 #include "tree_prune_gen.h"
 #include <cstring>

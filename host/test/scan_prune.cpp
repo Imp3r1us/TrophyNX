@@ -1,7 +1,7 @@
 // Runs the pruned readers on every save file it is given (whatever the game): the format is detected, then for paths made
 // from the file's own tree the values read from a pruned tree must equal those of the whole tree. Also prints the peak
 // heap of the whole tree and of the pruned one. For a folder of saves from many games.
-//   g++ -std=gnu++17 -fno-exceptions -O1 -Iinclude host/test/scan_prune.cpp source/save_formats.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/scan_prune
+//   g++ -std=gnu++17 -fno-exceptions -O1 -Iinclude host/test/scan_prune.cpp source/save_formats.cpp source/formats/*.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/scan_prune
 //   find saves -type f | /tmp/scan_prune            (file names on stdin)
 #include "tree_prune_gen.h"
 #include <cstdlib>
