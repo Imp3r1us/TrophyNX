@@ -319,7 +319,7 @@ they are mounted with the system's read-only save API.
 | B | Back to the library |
 | L / R | Library: sort the games (Featured, Recent, Progress, Playtime, A-Z). Game page: show All / Unlocked (most recent first) / Locked |
 | ZR (on a game) | Save captures: record the game's save each time it closes, share captures over Wi-Fi |
-| ZR (on Overview) | Compatibility scan: checks every game's save format and writes `scan_bundle.json`, then lists your games to share their saves (+) or not (B) (see PC → Switch) |
+| ZR (on Overview) | Compatibility scan: checks every game's save format and writes `scan_bundle.json`, then lists your games to share their saves (X) or not (B) (see PC → Switch) |
 | Y | Rescan saves (after playing) |
 | X | Debug view for the selected game (what was read, values, errors) |
 | − | Re-lock: the selected achievement (on a game page), the whole game (in the library) or everything (Overview in the library), with confirmation |

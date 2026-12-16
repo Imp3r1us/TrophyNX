@@ -77,7 +77,7 @@ struct UI {
     bool popup = false;
     bool debug = false;
     int confirm = 0;          // 0 none, 1 one achievement, 2 whole game, 3 everything
-    bool shareAsk = false;    // after a compatibility scan: the games to share (share.h); nothing leaves without +
+    bool shareAsk = false;    // after a compatibility scan: the games to share (share.h); nothing leaves without X
     ScanSummary shareSum;
     std::vector<char> shareSel;   // ticked, per shareSum.list entry
     int shareCur = 0, shareTop = 0;
@@ -1114,7 +1114,7 @@ static void drawShareAsk(UI& ui) {
     ui.font.draw(c, x + 32, y + h - 86, 17, i18n::fmt("share.selected", {{"n", std::to_string(selGames)}, {"total", std::to_string(list.size())},
                                                                        {"size", fmtSize(selBytes)}}), C_GOLD, w - 64);
     int bx = x + 32;
-    buttonHint(ui, bx, y + h - 50, "+", TR("hint.share"));
+    buttonHint(ui, bx, y + h - 50, "X", TR("hint.share"));
     buttonHint(ui, bx, y + h - 50, "A", TR("hint.tick"));
     buttonHint(ui, bx, y + h - 50, "Y", TR("hint.all_none"));
     buttonHint(ui, bx, y + h - 50, "B", TR("hint.not_now"));
@@ -1974,7 +1974,7 @@ int main(int argc, char** argv) {
                 for (char s : ui.shareSel) any = any || s;
                 for (int i = 0; i < n; i++) ui.shareSel[i] = !any && !shareTooBig(list[i]);
             }
-            if (down & plat::BTN_PLUS) {
+            if (down & plat::BTN_X) {   // not +: + quits the app
                 std::vector<ScanGame> pick;
                 for (int i = 0; i < n; i++) if (ui.shareSel[i]) pick.push_back(list[i]);
                 if (pick.empty()) ui.toast = TR("toast.share_none");

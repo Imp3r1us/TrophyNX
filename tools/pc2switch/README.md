@@ -36,7 +36,7 @@ Steam (app list, achievements) ┴─> catalog.js ──> data/pc2switch/ ──
    Remove the `_draft`/`_api` keys if you like (the app ignores them) and move the file to `romfs/games/`
    or the SD card's `games/` folder.
 
-**Shared saves:** after a scan the app lists the player's games; the ones they tick are sent (+) to the collector
+**Shared saves:** after a scan the app lists the player's games; the ones they tick are sent (X) to the collector
 (`tools/share-worker/`) as full backups. `inbox.js` downloads them into `samples/scan_bundle-shared-<id>.json` on every run
 (git-ignored, never committed), keeping the data of readable formats only. Several shares of the same game add up (at most 6),
 so the least advanced save becomes the "new game" hint.

@@ -15,7 +15,7 @@ How to write a section (see `tools/release/changelog.py`):
 You can now share your saves from the app, so more games get achievement lists.
 
 ### New
-- **Share your saves to help add games.** After the compatibility scan (ZR on the Overview), the app lists your games that have a save. Tick the ones you want to share (A, or Y for all / none) and press + to send them to the TrophyNX project, or B to keep them to yourself. Nothing is sent unless you press +. Every week, achievement lists are drafted from all the shared saves, so you no longer need a GitHub account to upload `scan_bundle.json`.
+- **Share your saves to help add games.** After the compatibility scan (ZR on the Overview), the app lists your games that have a save. Tick the ones you want to share (A, or Y for all / none) and press X to send them to the TrophyNX project, or B to keep them to yourself. Nothing is sent unless you press X. Every week, achievement lists are drafted from all the shared saves, so you no longer need a GitHub account to upload `scan_bundle.json`.
 - **What is sent:** every save file of the games you tick (a full backup, like JKSV), each game's name and title id, and the app version. Your user id is not sent. A save can still hold a name you typed in a game. Shared saves are only used to write and check achievement lists, and they are never published. The ids of your shares are saved in `switch/TrophyNX/shared_scans.txt`: open an issue with them to have your saves deleted.
 
 ### Changed
