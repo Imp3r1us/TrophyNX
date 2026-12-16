@@ -117,6 +117,10 @@ t rexglue_bridge  "$NOEXC $UBSAN -Iinclude host/test/test_rexglue_bridge.cpp $CO
 t nrbf_prune      "$NOEXC $UBSAN -Iinclude host/test/test_nrbf_prune.cpp $TREES" $FIXTURES/nrbf
 t gvas_prune      "$NOEXC $UBSAN -Iinclude host/test/test_gvas_prune.cpp $TREES" $FIXTURES/gvas
 t tree_prune      "$NOEXC $UBSAN -Iinclude host/test/test_tree_prune.cpp $TREES" $FIXTURES/xml $FIXTURES/balatro $FIXTURES/drifter
+# the fuzz target (host/fuzz/) on its seed corpus: every reader and the list parser on real files, under ASan.
+# The fuzzing itself is the "fuzz" job of build.yml (clang + libFuzzer).
+if wanted fuzz_seeds; then gen "$WORK/fuzz_corpus" python3 host/fuzz/make_corpus.py "$WORK/fuzz_corpus"; fi
+asan fuzz_seeds   "$NOEXC -DFUZZ_MAIN -Iinclude host/fuzz/fuzz_readers.cpp $CORE" "$WORK"/fuzz_corpus/*
 if wanted deltarune_prune; then gen "$WORK/drprune" python3 tools/deltarune/make_test_save.py "$WORK/drprune"; fi
 t deltarune_prune "$NOEXC $UBSAN -Iinclude host/test/test_deltarune_prune.cpp $TREES" "$WORK/drprune/deltarune.sav" "$WORK/drprune/deltarune_all.sav"
 # scan on close = the app's values, from every built-in list on synthetic saves
