@@ -213,6 +213,9 @@ flowchart LR
 | Discovery | `tools/discovery/` | Drafts lists for PC / Xbox 360 ports: achievement metadata plus evidence found in saves, as unverified candidates |
 | Release checks | `tools/release/` | Changelog, language files, support status, lists bundle |
 
+Which tool or bot writes each file of `data/` and `drafts/`, and what reads it: [data-pipelines.md](data-pipelines.md).
+The other guides are listed in [docs/README.md](README.md).
+
 ## Where to start reading
 
 | To… | Read |
@@ -221,4 +224,5 @@ flowchart LR
 | add a save reader | `include/save_formats.h`, `source/formats/internal.h`, one existing file in `source/formats/`, its twin in `tools/savelab/formats.js` |
 | change a screen | `source/ui/ui.h`, then the screen's `source/ui/ui_*.cpp` |
 | change what happens during play | `sysmodule/source/main.cpp`: `LiveModule::run()` is the loop, one method per step (`healthTick`, `closeScanTick`, `gameStarted`, `memoryTick`, `botwFindFlags`…), then the part in the table above |
-| run something on a PC | `host/test/run_tests.sh` (tests), `Makefile.host` (the app, frames as PNG) |
+| run something on a PC | `host/test/run_tests.sh` (tests), `Makefile.host` (the app, frames as PNG), `host/tools/` (reader memory and pruning checks) |
+| change a drafting tool or bot | [data-pipelines.md](data-pipelines.md), then the tool's own README |

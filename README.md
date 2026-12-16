@@ -24,7 +24,8 @@ statistics and saves (read-only), unlocks achievements, and shows a popup in gam
 - [Features](#features) · [Supported games](#supported-games) · [Install](#install) · [Usage](#usage)
 - [Live achievements while playing](#live-achievements-while-playing) · [Save captures](#save-captures-record-a-game-share-over-wi-fi)
 - [Making your own lists](#making-your-own-lists) · [Troubleshooting](#troubleshooting) · [How you can help](#how-you-can-help)
-- [Project structure](#project-structure) · [Roadmap](#roadmap) · [Credits](#credits) · [License](#license)
+- [Building and testing](#building-and-testing) · [Project structure](#project-structure) · [Where to go next](#where-to-go-next)
+- [Roadmap](#roadmap) · [Known caveats](#known-caveats) · [Credits](#credits) · [License](#license)
 
 ## Features
 
@@ -346,19 +347,57 @@ TrophyNX/
 │   ├── lang/            the texts, one JSON per language (en, fr, es)
 │   ├── universal.json   play-time achievements for every game
 │   └── support.json     requested games without a list yet
-├── drafts/              candidate lists (community, memory, discovery), not built in
+├── drafts/              candidate lists, mostly bot-generated, never built in:
+│   ├── <TITLEID>.json   drafts from console scans (pc2switch/draft.js), README.md = verdict per game
+│   ├── all/             one draft per Switch+Steam game, coverage.md / coverage.csv (pc2switch/bulk.js)
+│   ├── memory/          ~300 money / level lists from cheat codes (cheats2memory)
+│   ├── community/       lists shared by players through an issue (share-list bot)
+│   └── discovery/       PC / Xbox 360 port candidates (tools/discovery)
 ├── tools/
 │   ├── savelab/         the Save Lab web page (JS twins of the C++ readers)
 │   ├── pc2switch/       drafts from Steam achievements and PC saves
 │   ├── triage/, discovery/, cheats2memory/   more list-drafting tools
 │   └── release/         changelog, language and support checks, list publishing
-├── data/                inputs of the drafting tools (discovery, pc2switch)
+├── data/
+│   ├── pc2switch/       Switch ↔ Steam catalogue and cached Steam achievement lists (bot-generated)
+│   └── discovery/       achievement metadata records for ports (tools/discovery)
 ├── host/                PC build of the app (host_impl.cpp), host tests (test/run_tests.sh), manual tools (tools/)
-├── docs/                guides (lists, translating, dumping) and the architecture
-└── .github/workflows/   CI: tests, Switch builds, releases, Save Lab site, list bots
+├── docs/                guides (index: docs/README.md), the architecture, the data pipelines
+├── Makefile             the Switch app;  Makefile.host: the same app on a PC (frames as PNG)
+├── VENDORED.md          third-party code (cJSON, stb, dmntcht, libtesla)
+└── .github/workflows/
+    ├── build.yml        every push / PR: Node tools, host tests, Switch builds; on main: release + builds branch
+    ├── pages.yml        the Save Lab website
+    ├── pc2switch.yml    weekly bot: Steam catalogue, drafts → one pull request
+    └── share-list.yml   a list shared in an issue → pull request into drafts/community/
 ```
 
-To build and test it, see [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md).
+Who writes each file of `data/` and `drafts/`, and what reads it: [docs/data-pipelines.md](docs/data-pipelines.md).
+
+## Building and testing
+
+You need [devkitPro](https://devkitpro.org/wiki/Getting_Started) (`switch-dev`, or the `devkitpro/devkita64` Docker
+image) for the Switch builds, `g++`, `python3` and zlib for the host tests, and Node.js 20+ for the Save Lab and tools.
+
+```sh
+make -j3                                            # the app: TrophyNX.nro
+sh sysmodule/make_data.sh && make -C sysmodule -j3  # the live module (make_data.sh first)
+bash host/test/run_tests.sh                         # every host test (run_tests.sh <name>… for some, --list)
+npm test                                            # Save Lab and Node tools
+```
+
+The overlay, the PC build of the app, Windows (Docker) and which tests to run for which change:
+[docs/CONTRIBUTING.md](docs/CONTRIBUTING.md).
+
+## Where to go next
+
+| You want to… | Read |
+|---|---|
+| make or fix a list | [docs/custom-achievements.md](docs/custom-achievements.md), then [docs/reference.md](docs/reference.md) |
+| understand the code | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
+| work on the drafting tools or bots | [docs/data-pipelines.md](docs/data-pipelines.md) |
+| pick up a draft | [drafts/README.md](drafts/README.md), [drafts/all/coverage.md](drafts/all/coverage.md), [drafts/memory/](drafts/memory/README.md), [drafts/community/](drafts/community/README.md) |
+| everything else | [docs/README.md](docs/README.md) (all guides) |
 
 ## Roadmap
 
@@ -368,6 +407,21 @@ To build and test it, see [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md).
 - Live memory watching for more games: `memory` rules (pointer chains) work for any game; TotK's flag layout next.
 - More lists confirmed as **Tested** by players.
 - Export your unlocks to a web profile page.
+
+## Known caveats
+
+- **Most lists are unconfirmed.** Of the 78 built-in lists, 3 are marked *Tested* by a player; the app shows the
+  others as *Unverified* or *In progress* ([how a list gets tested](docs/custom-achievements.md#9-support-status-mark-a-list-as-tested)).
+- **Drafts are not lists.** Everything in `drafts/` is a machine-made suggestion (Steam matching, cheat codes,
+  community uploads) that nobody has checked on a console.
+- **Live memory achievements depend on the game version.** A `memory` list only watches the builds it has addresses
+  for; an update of the game can make them stop until someone adds the new build.
+- **Encrypted saves need a password** that comes from the game ([encrypted-saves.md](docs/encrypted-saves.md)); some
+  setups refuse the app access to the installed game, and only the live module can read it then.
+- **The live module shares the console's memory with the system.** It backs off (safe mode) when resources are low,
+  so popups and live checks can pause; see [docs/live-module.md](docs/live-module.md).
+- **Generated data in git:** the Steam catalogue, `drafts/all/coverage.csv` and the built Save Lab page are large files
+  regenerated by bots; merge the weekly bot pull request only when its drafts are worth it.
 
 ## Credits
 
