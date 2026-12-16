@@ -17,6 +17,7 @@
 
 #include "version.h"
 #include "scan.h"
+#include "share.h"
 #include "update.h"
 #include "lists.h"
 #include "captures.h"
@@ -60,6 +61,10 @@ struct UI {
     bool popup = false;
     bool debug = false;
     int confirm = 0;          ///< 0 none, 1 one achievement, 2 whole game, 3 everything
+    bool shareAsk = false;    ///< after a compatibility scan: the games to share (share.h); nothing leaves without X
+    ScanSummary shareSum;     ///< that scan; shareSum.list = the games with a save
+    std::vector<char> shareSel;   ///< ticked, per shareSum.list entry
+    int shareCur = 0, shareTop = 0;   ///< cursor and first row shown
     std::string toast;        ///< short message shown at the bottom after an action
     int debugScroll = 0;
     int lastProgress = -1;
@@ -149,6 +154,14 @@ void classicFooter(UI& ui);
 void drawPopup(UI& ui);
 void drawDebug(UI& ui);
 void drawConfirm(UI& ui);
+
+static const int SHARE_ROWS = 11;   ///< games shown at once in the share list
+/// Over SHARE_BATCH_BYTES: can't go in one upload, so it can't be ticked.
+bool shareTooBig(const ScanGame& g);
+/// Opens the share list for a finished scan: every game ticked except the too big ones.
+void openShareList(UI& ui, const ScanSummary& sum);
+/// The share list: games with a save, ticked to share; what is sent and what for. Only X sends.
+void drawShareAsk(UI& ui);
 
 std::string fmtSize(uint64_t b);
 void drawUpdate(UI& ui);

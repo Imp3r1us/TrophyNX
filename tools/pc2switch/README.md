@@ -36,6 +36,11 @@ Steam (app list, achievements) ┴─> catalog.js ──> data/pc2switch/ ──
    Remove the `_draft`/`_api` keys if you like (the app ignores them) and move the file to `romfs/games/`
    or the SD card's `games/` folder.
 
+**Shared saves:** after a scan the app lists the player's games; the ones they tick are sent (X) to the collector
+(`tools/share-worker/`) as full backups. `inbox.js` downloads them into `samples/scan_bundle-shared-<id>.json` on every run
+(git-ignored, never committed), keeping the data of readable formats only. Several shares of the same game add up (at most 6),
+so the least advanced save becomes the "new game" hint.
+
 Raw saves work too: put a game's files in `samples/<TITLEID>/` (e.g. from a JKSV backup). With two saves of
 different progress, the less advanced one is used as a "new game" hint.
 
@@ -96,6 +101,7 @@ node tools/batch.js --dry-run                         # print the commands only
 | catalog | `catalog.js --max-schemas N` | required |
 | memory | clone of switch-cheats-db into a temporary folder (removed afterwards), then `cheats2memory/import.js` | required |
 | harvest | `harvest.js --top N --max-minutes M` | only with `--harvest`; **optional**: a failure is reported and the rest goes on |
+| inbox | `inbox.js` (scans shared from the app, `tools/share-worker/README.md`) | only with `SHARE_URL` + `SHARE_TOKEN`; **optional**; `--skip-inbox` |
 | draft | `draft.js` | required |
 | bulk | `bulk.js --engines [--install]` | required |
 | savelab | `python3 tools/savelab/build.py` | required |

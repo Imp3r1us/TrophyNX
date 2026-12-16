@@ -1,0 +1,27 @@
+name = "trophynx-share"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+# Shared scans. Create it once: npx wrangler r2 bucket create trophynx-share
+[[r2_buckets]]
+binding = "INBOX"
+bucket_name = "trophynx-share"
+
+# At most 10 uploads a minute from one address (the app waits and retries; optional: remove this block to turn it off).
+[[unsafe.bindings]]
+name = "LIMITER"
+type = "ratelimit"
+namespace_id = "1001"
+simple = { limit = 10, period = 60 }
+
+# Cost guard (R2's free tier is 10 GB): uploads are refused once the bucket holds MAX_TOTAL_BYTES or once
+# MAX_DAY_BYTES were accepted today; scans older than KEEP_DAYS are deleted by the daily cron below.
+[vars]
+MAX_TOTAL_BYTES = "8000000000"
+MAX_DAY_BYTES = "1000000000"
+KEEP_DAYS = "90"
+
+[triggers]
+crons = ["17 4 * * *"]   # daily, 04:17 UTC: expiry + recount of what is stored
+
+# Secret, never in this file: npx wrangler secret put INBOX_TOKEN

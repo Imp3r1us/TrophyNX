@@ -10,6 +10,17 @@ How to write a section (see `tools/release/changelog.py`):
   written for players: what changed for them, and what they need to do, if anything.
 - A release without a section for its version fails in CI.
 
+## 0.36.0 (2026-12-16)
+
+You can now share your saves from the app, so more games get achievement lists.
+
+### New
+- **Share your saves to help add games.** After the compatibility scan (ZR on the Overview), the app lists your games that have a save. Tick the ones you want to share (A, or Y for all / none) and press X to send them to the TrophyNX project, or B to keep them to yourself. Nothing is sent unless you press X. Every week, achievement lists are drafted from all the shared saves, so you no longer need a GitHub account to upload `scan_bundle.json`.
+- **What is sent:** every save file of the games you tick (a full backup, like JKSV), each game's name and title id, and the app version. Your user id is not sent. A save can still hold a name you typed in a game. Shared saves are only used to write and check achievement lists, and they are never published. The ids of your shares are saved in `switch/TrophyNX/shared_scans.txt`: open an issue with them to have your saves deleted.
+
+### Changed
+- **The compatibility scan (ZR on the Overview) is much faster**, most of all with many games or big saves. It now reads in full only the saves it can still copy into the scan. For the others it reads just the beginning, enough to tell the format. `scan_report.txt` now shows how long each game took.
+
 ## 0.35.1 (2026-12-16)
 
 Popups and the in-game menu now show the same medal as the app.

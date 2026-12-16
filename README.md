@@ -142,7 +142,7 @@ console is online. Details, and the test-build channel: [docs/updates.md](docs/u
 | B | Back to the library |
 | L / R | Library: sort the games (Featured, Recent, Progress, Playtime, A-Z). Game page: show All / Unlocked (most recent first) / Locked |
 | ZR (on a game) | Save captures: record the game's save each time it closes, share captures over Wi-Fi |
-| ZR (on Overview) | Compatibility scan: checks every game's save format and writes `scan_bundle.json` (see [Making your own lists](#making-your-own-lists)) |
+| ZR (on Overview) | Compatibility scan: checks every game's save format and writes `scan_bundle.json`, then lists your games to share their saves (X) or not (B) (see [Share your saves from the app](#share-your-saves-from-the-app)) |
 | ZL | Check for updates |
 | Y | Rescan saves (after playing) |
 | X | Debug view for the selected game (what was read, values, errors) |
@@ -191,7 +191,8 @@ sdmc:/switch/TrophyNX/
   cache/                        icons and unlock sounds prepared for the live module (safe to delete: made again)
   update_log.txt                last in-app update: each file replaced (or why not) and the live module restart
   scan_bundle.json              written by ZR: save formats + copies of readable saves (upload for drafts)
-  scan_report.txt               written by ZR: the same verdicts in plain text
+  scan_report.txt               written by ZR: the same verdicts in plain text, with the time each game took
+  shared_scans.txt              the ids of your save shares (ask for deletion with them)
   captures/settings.json        games recorded on close (ZR on a game, then A) and how many captures to keep
   captures/<TITLEID>/<stamp>/   one save capture (the save's files) + <stamp>.json (time, session length, CRC32s)
 ```
@@ -280,6 +281,19 @@ lines mean: [docs/live-module.md](docs/live-module.md#popups). Still stuck? Open
 
 Every game needs someone to work out *where* its progress is stored and *which* achievements make sense.
 That is where help is needed most, and you don't need to know how to code.
+
+### Share your saves from the app
+
+The quickest help, no account needed. After the compatibility scan (**ZR** on the Overview), the app lists your games
+that have a save. Tick the ones to share (**A**, **Y** for all / none) and press **X**, or **B** to keep them to
+yourself: nothing is sent otherwise.
+
+- **What is sent:** every save file of the ticked games (a backup, like JKSV), each game's name and title id, and the
+  app version. Your user id is not sent, but a save can still hold a name you typed in a game.
+- **What for:** writing and checking achievement lists. Shared saves are never published, and are deleted after 90 days.
+  Every week the *PC to Switch* workflow drafts lists from them.
+- **Deleting them:** the ids of your shares are in `switch/TrophyNX/shared_scans.txt`. Open an issue with them.
+- Collector setup (for maintainers): [tools/share-worker](tools/share-worker/README.md).
 
 ### 1. Share batches of saves (most useful)
 

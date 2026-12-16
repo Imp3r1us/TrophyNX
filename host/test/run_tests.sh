@@ -137,6 +137,10 @@ asan overlay_data  "$NOEXC -Iinclude host/test/test_overlay_data.cpp source/over
 asan binary_slots  "$NOEXC -Iinclude host/test/test_binary_slots.cpp $CORE"                           # binary_le slots, bits, masks
 t captures         "$NOEXC -Iinclude host/test/test_captures.cpp source/captures.cpp source/share_server.cpp source/fileutil.cpp $CJSON -lpthread"
 t prefs            "$NOEXC -Iinclude host/test/test_prefs.cpp source/prefs.cpp source/fileutil.cpp $CJSON"
+# save sharing: batches, the gzip upload without the user id, 429 retries, shared_scans.txt (share.cpp)
+asan share         "$NOEXC -Iinclude host/test/test_share.cpp source/share.cpp source/fileutil.cpp $CJSON -lz"
+# compatibility scan: quick and deep format names agree, reads stay bounded, the save backup (scan.cpp)
+asan scan          "$NOEXC -Iinclude host/test/test_scan.cpp source/scan.cpp $CORE -lz"
 # fr and es have exactly the keys and {placeholders} of en (romfs/lang/*.json, include/i18n.h)
 t i18n             "$NOEXC -Iinclude host/test/test_i18n.cpp source/i18n.cpp source/fileutil.cpp $CJSON"
 if begin lang_files; then python3 tools/release/check_lang.py; python3 tools/release/game_lang.py check; end; fi

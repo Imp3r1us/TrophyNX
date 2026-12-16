@@ -30,6 +30,18 @@ bool readFile(const std::string& path, std::vector<uint8_t>& out) {
     return rd == (size_t)sz;
 }
 
+bool readFileHead(const std::string& path, size_t max, std::vector<uint8_t>& out) {
+    out.clear();
+    FILE* f = fopen(path.c_str(), "rb");
+    if (!f) return false;
+    out.resize(max);
+    size_t rd = max ? fread(out.data(), 1, max, f) : 0;
+    bool ok = !ferror(f);
+    fclose(f);
+    out.resize(rd);
+    return ok;
+}
+
 bool writeFile(const std::string& path, const std::string& data) {
     std::string tmp = path + ".tmp";
     FILE* f = fopen(tmp.c_str(), "wb");

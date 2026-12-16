@@ -16,6 +16,7 @@ static void drawAll(UI& ui) {
     if (ui.popup) drawPopup(ui);
     if (ui.debug) drawDebug(ui);
     if (ui.confirm) drawConfirm(ui);
+    if (ui.shareAsk) drawShareAsk(ui);
     if (ui.upd) drawUpdate(ui);
     if (ui.cap) drawCaptures(ui);
     if (ui.pset) drawPopupSettings(ui);
@@ -298,6 +299,38 @@ int main(int argc, char** argv) {
                 dirty = true;
                 if (ui.listsRebuild) applyNewLists(ui);
             }
+        } else if (ui.shareAsk) {
+            const std::vector<ScanGame>& list = ui.shareSum.list;
+            int n = (int)list.size();
+            if (down) dirty = true;
+            if (n && (down & plat::BTN_UP)) ui.shareCur = (ui.shareCur + n - 1) % n;
+            if (n && (down & plat::BTN_DOWN)) ui.shareCur = (ui.shareCur + 1) % n;
+            if (down & plat::BTN_L) ui.shareCur = std::max(0, ui.shareCur - SHARE_ROWS);
+            if (down & plat::BTN_R) ui.shareCur = std::min(std::max(0, n - 1), ui.shareCur + SHARE_ROWS);
+            if (ui.shareCur < ui.shareTop) ui.shareTop = ui.shareCur;
+            if (ui.shareCur >= ui.shareTop + SHARE_ROWS) ui.shareTop = ui.shareCur - SHARE_ROWS + 1;
+            if (n && (down & plat::BTN_A) && !shareTooBig(list[ui.shareCur])) ui.shareSel[ui.shareCur] = !ui.shareSel[ui.shareCur];
+            if (down & plat::BTN_Y) {   // all / none
+                bool any = false;
+                for (char s : ui.shareSel) any = any || s;
+                for (int i = 0; i < n; i++) ui.shareSel[i] = !any && !shareTooBig(list[i]);
+            }
+            if (down & plat::BTN_X) {   // not +: + quits the app
+                std::vector<ScanGame> pick;
+                for (int i = 0; i < n; i++) if (ui.shareSel[i]) pick.push_back(list[i]);
+                if (pick.empty()) ui.toast = TR("toast.share_none");
+                else {
+                    ui.shareAsk = false;
+                    ui.loadingKey = "loading.share";
+                    ui.lastProgress = -1;
+                    drawLoading(ui, 0, (int)pick.size());
+                    ShareResult r = shareGames(pick, onProgress, &ui);
+                    if (r.error.empty()) ui.toast = i18n::plural("toast.shared", r.sentGames);
+                    else if (r.sentGames) ui.toast = i18n::fmt("toast.share_partial", {{"sent", std::to_string(r.sentGames)}, {"error", r.error}});
+                    else ui.toast = i18n::fmt("toast.share_failed", {{"error", r.error}});
+                    ui.loadingKey = "loading.reading";
+                }
+            } else if (down & plat::BTN_B) ui.shareAsk = false;
         } else if (ui.confirm) {
             if (down & plat::BTN_A) {
                 int n = 0;
@@ -347,6 +380,7 @@ int main(int argc, char** argv) {
                     if (runCompatibilityScan(ui.lib, onProgress, &ui, sum)) {
                         ui.toast = i18n::fmt("toast.compat", {{"checked", std::to_string(sum.withSave)}, {"draftable", std::to_string(sum.draftable)},
                                                               {"text", std::to_string(sum.text)}, {"binary", std::to_string(sum.binary)}});
+                        if (!sum.list.empty() && !shareUrl().empty()) openShareList(ui, sum);
                     } else ui.toast = i18n::fmt("toast.scan_failed", {{"error", sum.error}});
                 }
             }

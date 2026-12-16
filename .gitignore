@@ -29,6 +29,8 @@ sysmodule/data/games.bin
 
 # your console scan (ZR): personal (user id, copies of your saves) - keep it out of a public repo
 samples/scan_bundle.json
+# scans shared by players (tools/pc2switch/inbox.js): never committed, never published
+samples/scan_bundle*.json
 
 # copied from tools/savelab/index.html at build time (Wi-Fi share screen)
 romfs/savelab.html
@@ -44,5 +46,7 @@ __pycache__/
 /sound-preview/
 romfs/lists_rev.txt
 
+# wrangler state (account id/name): never commit
+.wrangler/
 # npm install (package.json: only the fixture scripts need it)
 node_modules/
