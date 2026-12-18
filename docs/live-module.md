@@ -9,6 +9,10 @@ Any game: `memory` rules watch a value at a known address (money, level…) for 
 codes find it, and unlock the moment it's reached. See [docs/custom-achievements.md](custom-achievements.md#5b-live-achievements-from-memory-any-game);
 [`drafts/memory/`](../drafts/memory/README.md) has unverified drafts for about 300 games made from switch-cheats-db.
 
+Games patched with [TrophyScout](https://github.com/Imp3r1us/TrophyScoutNX) 0.15.20 or later also report each unlock
+to the module themselves (the `tnx:hook` port), so the matching memory achievement unlocks at once. TrophyScout is optional:
+without it, or if the report doesn't arrive, the memory rule unlocks the achievement as usual.
+
 ## Breath of the Wild
 
 `sys-trophynx` is a background module that does what RetroAchievements does on emulators:

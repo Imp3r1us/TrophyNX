@@ -10,6 +10,15 @@ How to write a section (see `tools/release/changelog.py`):
   written for players: what changed for them, and what they need to do, if anything.
 - A release without a section for its version fails in CI.
 
+## 0.37.0 (2026-12-18)
+
+Games patched with TrophyScout now tell the live module the moment you unlock an achievement.
+
+### Live module
+- **Instant unlocks from TrophyScout patches.** A game patched with TrophyScout 0.15.20 or later now reports each achievement to the live module as soon as the game unlocks it, instead of waiting for the next memory check. The memory rule still works as before if the report doesn't arrive.
+- **TrophyScout stays optional.** Without TrophyScout patches nothing changes, and a patched game still runs normally on an older live module or without it.
+- Live module 0.32.0: update `exefs.nsp` and restart the console.
+
 ## 0.36.0 (2026-12-16)
 
 You can now share your saves from the app, so more games get achievement lists.
