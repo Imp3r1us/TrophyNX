@@ -10,6 +10,17 @@ How to write a section (see `tools/release/changelog.py`):
   written for players: what changed for them, and what they need to do, if anything.
 - A release without a section for its version fails in CI.
 
+## 0.38.1 (2026-12-18)
+
+Installing a TrophyScout hook no longer hides a game's own achievement list.
+
+### Fixed
+- **Games that stopped unlocking after a TrophyScout hook.** When TrophyScout made a list just for its hook, TrophyNX used it instead of the game's own list, so a game like SIGNALIS stopped reading your save. The hook's list now adds to the game's list: achievements already in it keep reading your save and can also be unlocked by the hook, and the others are added.
+- **Hooks added next to an existing achievement now work.** TrophyScout puts its hook beside an achievement that already has a rule; TrophyNX ignored that part until now. Either one unlocks the achievement.
+
+### Live module
+- Live module 0.33.1: the fixes above. Update `exefs.nsp` and restart the console.
+
 ## 0.38.0 (2026-12-18)
 
 TrophyNX now tells you when a game update left your TrophyScout patch behind.
