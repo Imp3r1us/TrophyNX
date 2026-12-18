@@ -10,6 +10,16 @@ How to write a section (see `tools/release/changelog.py`):
   written for players: what changed for them, and what they need to do, if anything.
 - A release without a section for its version fails in CI.
 
+## 0.38.0 (2026-12-18)
+
+TrophyNX now tells you when a game update left your TrophyScout patch behind.
+
+### New
+- **Out-of-date TrophyScout patches.** A TrophyScout patch only works on the game version it was made for, so after a game update it silently stops unlocking anything. When you start a game whose TrophyScout patches are all for older versions, a popup now says "TrophyScout patch out of date", once per game version, and the game's page in the app shows it too. Analyze the game again in TrophyScout to make a new patch; the warning goes away once the patch matches your version.
+
+### Live module
+- Live module 0.33.0: the out-of-date patch popup. Update `exefs.nsp` and restart the console.
+
 ## 0.37.0 (2026-12-18)
 
 Games patched with TrophyScout now tell the live module the moment you unlock an achievement.
