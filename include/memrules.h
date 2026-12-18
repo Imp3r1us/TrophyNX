@@ -100,6 +100,11 @@ bool parseMemRule(const void* cjsonRule, MemRule& out, std::string& err);
 /// True when one of the addresses for `build` holds. value = the last value read (for the log).
 bool anyHolds(const Condition& c, const std::string& build, const Bases& b, const Reader& read, double& value, bool& readFailed);
 
+/// A TrophyScout unlock hook reporting directly (its patch calls the module's "tnx:hook" port): the achievement
+/// whose rule is one bit test of main+`offset` for this build ("cmp": "&", "target": `mask`), as TrophyScout writes
+/// them. Returns its index in `rules`, or -1.
+int hookMatch(const std::vector<const MemRule*>& rules, const std::string& build, uint64_t offset, uint32_t mask);
+
 /// Per-game watcher used by the background module: call step() about once a second while the game runs.
 class Watcher {
 public:

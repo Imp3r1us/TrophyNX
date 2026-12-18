@@ -245,6 +245,29 @@ int main() {
     setRace(0, 0, 0, 504);
     ok(steps(wg, 3).size() == 1, "base follows real lows only");
 
+    // --- a TrophyScout hook reporting directly: matched to its bit-test rule by build, main offset and mask
+    const char* def3 = R"({ "title_id": "01001A500E8B4000", "name": "SUPERHOT", "achievements": [
+        { "id": "bullet_to_bullet", "name": "a", "rule": { "type": "memory", "value_type": "u8", "cmp": "&", "target": "0x1",
+          "builds": { "A5700DCF22A5234A": "main+3CA3488" } } },
+        { "id": "katana_to_bullet", "name": "b", "rule": { "type": "memory", "value_type": "u8", "cmp": "&", "target": "0x2",
+          "builds": { "A5700DCF22A5234A": "main+3CA3488" } } },
+        { "id": "subway", "name": "c", "rule": { "type": "memory", "value_type": "u8", "cmp": "&", "target": "0x4",
+          "builds": { "A5700DCF22A5234A": "main+3CA3489" } } },
+        { "id": "coins", "name": "d", "rule": { "type": "memory", "value_type": "u32", "cmp": ">=", "target": 4,
+          "builds": { "A5700DCF22A5234A": "main+3CA348A" } } } ] })";
+    GameDef g3;
+    perr.clear();
+    ok(parseGameDef(def3, g3, perr) && g3.achs.size() == 4, "hook definition parses");
+    std::vector<const MemRule*> hr;
+    for (const Achievement& x : g3.achs) hr.push_back(&x.rule.mem);
+    const std::string sh = "A5700DCF22A5234A9DAE98B2AA78516D";
+    ok(hookMatch(hr, sh, 0x3CA3488, 0x2) == 1, "hook: offset and mask pick katana_to_bullet");
+    ok(hookMatch(hr, sh, 0x3CA3489, 0x4) == 2, "hook: next byte");
+    ok(hookMatch(hr, sh, 0x3CA3488, 0x4) == -1, "hook: wrong mask, nothing");
+    ok(hookMatch(hr, "0000000000000000", 0x3CA3488, 0x1) == -1, "hook: other build, nothing");
+    ok(hookMatch(hr, sh, 0x3CA348A, 0x4) == -1, "hook: a >= rule is never a hook bit");
+    ok(hookMatch(hr, sh, 0x3CA3488, 0) == -1, "hook: no mask, nothing");
+
     printf(fails ? "%d FAILED\n" : "ALL PASSED\n", fails);
     return fails ? 1 : 0;
 }

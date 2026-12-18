@@ -165,6 +165,21 @@ const BuildAddrs* forBuild(const std::vector<BuildAddrs>& builds, const std::str
     return best;
 }
 
+int hookMatch(const std::vector<const MemRule*>& rules, const std::string& build, uint64_t offset, uint32_t mask) {
+    if (!mask) return -1;
+    for (size_t i = 0; i < rules.size(); i++) {
+        const MemRule* r = rules[i];
+        if (!r || r->all.size() != 1) continue;
+        const Condition& c = r->all[0];
+        if (c.cmp != Cmp::BitsAny || c.change != Change::None || (uint64_t)c.target != mask) continue;
+        const BuildAddrs* b = forBuild(c.builds, build);
+        if (!b) continue;
+        for (const Address& a : b->addrs)
+            if (a.region == Region::Main && a.offsets.size() == 1 && (uint64_t)a.offsets[0] == offset) return (int)i;
+    }
+    return -1;
+}
+
 bool resolve(const Address& a, const Bases& b, const Reader& read, uint64_t& out) {
     uint64_t base = a.region == Region::Main ? b.main : a.region == Region::Heap ? b.heap : b.alias;
     if (!base || a.offsets.empty()) return false;

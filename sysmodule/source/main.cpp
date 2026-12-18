@@ -34,6 +34,7 @@
 #include "heap.h"
 #include "guard.h"
 #include "memrules.h"
+#include "hookport.h"
 #include "overlay_data.h"
 #include "playlog.h"
 #include "prefs.h"
@@ -41,7 +42,7 @@
 #include "stackmark.h"
 #include "lang_json.h"
 
-#define MODULE_VERSION "0.31.2"
+#define MODULE_VERSION "0.32.0"
 static const u64 BOTW_ID = 0x01007EF00011E000ULL;
 
 extern "C" {
@@ -459,6 +460,7 @@ static bool startModule(bool& dmnt) {
     heapSetLog(logf);
     finishPendingAppUpdate();
     popupStart(logf);
+    hookport::start(logf);   // TrophyScout hooks report their unlocks here (the memory rules stay the fallback)
     Result rc;
     if (R_FAILED(rc = pmdmntInitialize())) logf("ERROR pmdmnt init 0x%X", rc);
     if (R_FAILED(rc = pminfoInitialize())) logf("ERROR pminfo init 0x%X", rc);
@@ -511,8 +513,9 @@ struct LiveModule {
             const bool quiet = now < quietUntil;
             popupSetHold(quiet);
             if (closeScanTick(now, quiet)) continue;
-            if (!running) { gameGone(now); continue; }
+            if (!running) { hookTick(now); gameGone(now); continue; }
             if (pid != curPid) gameStarted(pid, now);
+            hookTick(now);
             // Live save (every game with a save reader): reads the save image each time the game saves.
             // Paused in safe mode: each look opens the raw NAND storage (an fs session) and reads the save in our heap.
             // Safe mode from low memory only: the live save still looks at SD folder ports (light). Other resources tight: nothing.
@@ -614,6 +617,7 @@ struct LiveModule {
         ownDetach(); g_own = false;
         curPid = 0; curTid = 0; watching = ready = attached = false;
         botwFree();
+        hookDef = GameDef(); hookDefTid = 0; hookDefOk = false;   // the list goes with the game
     }
 
     // A game started, or the running program changed.
@@ -658,6 +662,61 @@ struct LiveModule {
         if (curReal) liveSaveStart(tid, now, logf);
         if (curReal) playlogStart(tid, now);
         else playlogStop();
+    }
+
+    // Direct reports from TrophyScout's hooks (hookport.h): the running game's achievement whose rule is that bit test
+    // unlocks now, without waiting for (or needing) the memory rules' dmnt reads.
+    GameDef hookDef;
+    u64 hookDefTid = 0;
+    bool hookDefOk = false;
+    void hookTick(u64 now) {
+        hookport::Report reps[16];
+        const size_t n = hookport::drain(reps, 16);
+        if (!n || !curPid || !curReal) return;
+        if (hookDefTid != curTid) {
+            hookDefTid = curTid;
+            hookDef = GameDef();
+            std::string src;
+            hookDefOk = findDef(curTid, hookDef, src, logf);
+            if (!hookDefOk) logf("hook port: a report for %016llX, which has no list", (unsigned long long)curTid);
+        }
+        if (!hookDefOk) return;
+        std::vector<const mem::MemRule*> rules;
+        std::vector<const Achievement*> achs;
+        for (const Achievement& a : hookDef.achs)
+            if (a.rule.type == RuleType::Memory) { rules.push_back(&a.rule.mem); achs.push_back(&a); }
+        if (user.empty()) user = userKey();
+        if (user.empty()) return;
+        char pre[24];
+        snprintf(pre, sizeof(pre), "%016llX/", (unsigned long long)curTid);
+        std::map<std::string, uint64_t> store = loadStore(user, pre);
+        bool changed = false;
+        for (size_t i = 0; i < n; i++) {
+            const hookport::Report& r = reps[i];
+            if (r.pid != curPid) {
+                logf("hook port: report from process %llu, not the running game: ignored", (unsigned long long)r.pid);
+                continue;
+            }
+            const std::string build = mem::buildHex(r.build);
+            const int k = mem::hookMatch(rules, build, r.offset, r.mask);
+            if (k < 0) {
+                logf("hook port: no achievement for main+%X mask 0x%X in build %s", r.offset, r.mask, build.c_str());
+                continue;
+            }
+            const Achievement* a = achs[(size_t)k];
+            if (memMode) memWatch.setDone(a->id);
+            if (store.count(pre + a->id)) continue;
+            store[pre + a->id] = now;
+            changed = true;
+            logf("UNLOCKED %s (%s) [hook, reported by the game]", a->id.c_str(), a->name.c_str());
+            PopupRequest pr;
+            pr.titleId = curTid; pr.achId = a->id; pr.title = a->name; pr.desc = a->desc; pr.game = hookDef.name;
+            localizeText(curTid, a->id, pr.title, pr.desc);
+            pr.points = a->points; pr.tier = popupTierFor(a->tier.empty() ? nullptr : a->tier.c_str(), a->points);
+            pr.hidden = a->hidden;
+            popupEnqueue(pr);
+        }
+        if (changed) addToStore(user, store);
     }
 
     // Memory rules of the running game: attach, then read every second.
