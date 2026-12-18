@@ -1,0 +1,534 @@
+{
+ "title_id": "0100FF6014BEE000",
+ "name": "UNSIGHTED",
+ "reader": "nrbf",
+ "save_files": [
+  "GlobalGameData"
+ ],
+ "_note": "From a shared save (one scan). GlobalGameData is an NRBF save whose achievements list holds the Steam API names of the achievements the game has unlocked, so each achievement checks that its own name is in the list.",
+ "achievements": [
+  {
+   "id": "givedust",
+   "name": "Charity",
+   "desc": "Give Meteor Dust to someone",
+   "points": 10,
+   "steam": "GiveDust",
+   "rule": {
+    "type": "count",
+    "path": "achievements[=GiveDust]",
+    "target": 1
+   }
+  },
+  {
+   "id": "lovenpc",
+   "name": "I care about you!",
+   "desc": "Get 4 hearts of relationship with an NPC",
+   "points": 10,
+   "steam": "LoveNPC",
+   "rule": {
+    "type": "count",
+    "path": "achievements[=LoveNPC]",
+    "target": 1
+   }
+  },
+  {
+   "id": "rescuepupper",
+   "name": "Your new friend!",
+   "desc": "Rescue one of the missing dogs",
+   "points": 10,
+   "steam": "RescuePupper",
+   "rule": {
+    "type": "count",
+    "path": "achievements[=RescuePupper]",
+    "target": 1
+   }
+  },
+  {
+   "id": "craft",
+   "name": "DIY",
+   "desc": "Craft an item",
+   "points": 10,
+   "steam": "Craft",
+   "rule": {
+    "type": "count",
+    "path": "achievements[=Craft]",
+    "target": 1
+   }
+  },
+  {
+   "id": "newsyringe",
+   "name": "Healthy",
+   "desc": "Obtain a second Permanent Syringe",
+   "points": 10,
+   "steam": "NewSyringe",
+   "rule": {
+    "type": "count",
+    "path": "achievements[=NewSyringe]",
+    "target": 1
+   }
+  },
+  {
+   "id": "enemiesinhole",
+   "name": "Snooker",
+   "desc": "Defeat 5 enemies by throwing them down holes",
+   "points": 10,
+   "steam": "EnemiesInHole",
+   "rule": {
+    "type": "count",
+    "path": "achievements[=EnemiesInHole]",
+    "target": 1
+   }
+  },
+  {
+   "id": "completegame",
+   "name": "Savior of the Automatons",
+   "desc": "Complete the game.",
+   "points": 10,
+   "steam": "CompleteGame",
+   "rule": {
+    "type": "count",
+    "path": "achievements[=CompleteGame]",
+    "target": 1
+   }
+  },
+  {
+   "id": "petdog",
+   "name": "Can you pet the dog?",
+   "desc": "Pet a puppy 5 times",
+   "points": 25,
+   "steam": "PetDog",
+   "rule": {
+    "type": "count",
+    "path": "achievements[=PetDog]",
+    "target": 1
+   }
+  },
+  {
+   "id": "lovedog",
+   "name": "I love you!",
+   "desc": "Get 5 hearts of relationship with a dog",
+   "points": 25,
+   "steam": "LoveDog",
+   "rule": {
+    "type": "count",
+    "path": "achievements[=LoveDog]",
+    "target": 1
+   }
+  },
+  {
+   "id": "perfectcatch",
+   "name": "Perfect Catch!",
+   "desc": "Get 20 perfect catches with the magnetic rod",
+   "points": 25,
+   "steam": "PerfectCatch",
+   "rule": {
+    "type": "count",
+    "path": "achievements[=PerfectCatch]",
+    "target": 1
+   }
+  },
+  {
+   "id": "digger",
+   "name": "Digger",
+   "desc": "Dig up 20 buried items with the shovel",
+   "points": 25,
+   "steam": "Digger",
+   "rule": {
+    "type": "count",
+    "path": "achievements[=Digger]",
+    "target": 1
+   }
+  },
+  {
+   "id": "raredigger",
+   "name": "Treasure Hunter",
+   "desc": "Find all the Treasures from the Treasure Album",
+   "points": 25,
+   "steam": "RareDigger",
+   "rule": {
+    "type": "count",
+    "path": "achievements[=RareDigger]",
+    "target": 1
+   }
+  },
+  {
+   "id": "completegamehard",
+   "name": "Robot Apocalypse",
+   "desc": "Complete the game on the Robot Apocalypse Difficulty, on New Game, or New Game Extra",
+   "points": 50,
+   "steam": "CompleteGameHard",
+   "rule": {
+    "type": "count",
+    "path": "achievements[=CompleteGameHard]",
+    "target": 1
+   }
+  },
+  {
+   "id": "minimalist",
+   "name": "Minimalist",
+   "desc": "Complete the game with 3 chip slots, no weapon upgrade, and max. of 1 Permanent Syringe. (buying weapons is ok!)",
+   "points": 50,
+   "steam": "Minimalist",
+   "rule": {
+    "type": "count",
+    "path": "achievements[=Minimalist]",
+    "target": 1
+   }
+  },
+  {
+   "id": "speedrunner",
+   "name": "Speedrunner",
+   "desc": "Complete the game in under 1 hour",
+   "points": 50,
+   "steam": "Speedrunner",
+   "rule": {
+    "type": "count",
+    "path": "achievements[=Speedrunner]",
+    "target": 1
+   }
+  },
+  {
+   "id": "noiris",
+   "name": "Loner",
+   "desc": "Complete the game without rescuing Iris",
+   "points": 50,
+   "steam": "NoIris",
+   "rule": {
+    "type": "count",
+    "path": "achievements[=NoIris]",
+    "target": 1
+   },
+   "hidden": true
+  },
+  {
+   "id": "rotatingspiderboss",
+   "name": "Spider Squish",
+   "desc": "Beat the Arachnid Queen",
+   "points": 10,
+   "steam": "RotatingSpiderBoss",
+   "rule": {
+    "type": "count",
+    "path": "achievements[=RotatingSpiderBoss]",
+    "target": 1
+   },
+   "hidden": true
+  },
+  {
+   "id": "gardenboss",
+   "name": "Iconoclast",
+   "desc": "Beat the Forgotten Deity",
+   "points": 10,
+   "steam": "GardenBoss",
+   "rule": {
+    "type": "count",
+    "path": "achievements[=GardenBoss]",
+    "target": 1
+   },
+   "hidden": true
+  },
+  {
+   "id": "museumboss",
+   "name": "Lights Out",
+   "desc": "Beat the Ancient Guardian",
+   "points": 10,
+   "steam": "MuseumBoss",
+   "rule": {
+    "type": "count",
+    "path": "achievements[=MuseumBoss]",
+    "target": 1
+   },
+   "hidden": true
+  },
+  {
+   "id": "aquariumboss",
+   "name": "Melt the Ice",
+   "desc": "Beat the Frost Automaton",
+   "points": 10,
+   "steam": "AquariumBoss",
+   "rule": {
+    "type": "count",
+    "path": "achievements[=AquariumBoss]",
+    "target": 1
+   },
+   "hidden": true
+  },
+  {
+   "id": "crabboss",
+   "name": "Decarcinization",
+   "desc": "Beat the Arthropod King",
+   "points": 10,
+   "steam": "CrabBoss",
+   "rule": {
+    "type": "count",
+    "path": "achievements[=CrabBoss]",
+    "target": 1
+   },
+   "hidden": true
+  },
+  {
+   "id": "eagleboss",
+   "name": "Birdemic",
+   "desc": "Beat the Mechanical Eagle",
+   "points": 10,
+   "steam": "EagleBoss",
+   "rule": {
+    "type": "count",
+    "path": "achievements[=EagleBoss]",
+    "target": 1
+   },
+   "hidden": true
+  },
+  {
+   "id": "factoryboss",
+   "name": "Heated Battle",
+   "desc": "Beat the Blazing Automaton",
+   "points": 10,
+   "steam": "FactoryBoss",
+   "rule": {
+    "type": "count",
+    "path": "achievements[=FactoryBoss]",
+    "target": 1
+   },
+   "hidden": true
+  },
+  {
+   "id": "finalbossnodamage",
+   "name": "Worthy",
+   "desc": "Beat Anima Nightmare and Anima Essence without getting hit",
+   "points": 50,
+   "steam": "FinalBossNoDamage",
+   "rule": {
+    "type": "count",
+    "path": "achievements[=FinalBossNoDamage]",
+    "target": 1
+   },
+   "hidden": true
+  },
+  {
+   "id": "grimreaperboss",
+   "name": "Life and Death",
+   "desc": "Defeat M.",
+   "points": 25,
+   "steam": "GrimReaperBoss",
+   "rule": {
+    "type": "count",
+    "path": "achievements[=GrimReaperBoss]",
+    "target": 1
+   },
+   "hidden": true
+  },
+  {
+   "id": "hidesins",
+   "name": "Hiding your sins",
+   "desc": "Finish the Main Story without having a Corrupted Weapon in your inventory.",
+   "points": 50,
+   "steam": "HideSins",
+   "rule": {
+    "type": "count",
+    "path": "achievements[=HideSins]",
+    "target": 1
+   },
+   "hidden": true
+  },
+  {
+   "id": "tombsmasher",
+   "name": "Tomb Smasher",
+   "desc": "Defeat the Corrupted Tomb Guardian.",
+   "points": 25,
+   "steam": "TombSmasher",
+   "rule": {
+    "type": "count",
+    "path": "achievements[=TombSmasher]",
+    "target": 1
+   },
+   "hidden": true
+  },
+  {
+   "id": "secretfinalboss",
+   "name": "Battle Across Time",
+   "desc": "Defeat the secret final boss.",
+   "points": 25,
+   "steam": "SecretFinalBoss",
+   "rule": {
+    "type": "count",
+    "path": "achievements[=SecretFinalBoss]",
+    "target": 1
+   },
+   "hidden": true
+  },
+  {
+   "id": "darkmonster",
+   "name": "I don't need it!",
+   "desc": "Defeat a Shadow Creature with normal weapons",
+   "points": 10,
+   "steam": "DarkMonster",
+   "rule": {
+    "type": "count",
+    "path": "achievements[=DarkMonster]",
+    "target": 1
+   },
+   "hidden": true
+  },
+  {
+   "id": "darkmonsterearly",
+   "name": "Beating the Unbeatable",
+   "desc": "Win the encounter against two Shadow Creatures during the Prologue",
+   "points": 25,
+   "steam": "DarkMonsterEarly",
+   "rule": {
+    "type": "count",
+    "path": "achievements[=DarkMonsterEarly]",
+    "target": 1
+   },
+   "hidden": true
+  },
+  {
+   "id": "map",
+   "name": "Cartographer",
+   "desc": "Complete the map 100%",
+   "points": 25,
+   "steam": "Map",
+   "rule": {
+    "type": "count",
+    "path": "achievements[=Map]",
+    "target": 1
+   }
+  },
+  {
+   "id": "chest",
+   "name": "ItemHoarder",
+   "desc": "Get all the Item Chests",
+   "points": 50,
+   "steam": "Chest",
+   "rule": {
+    "type": "count",
+    "path": "achievements[=Chest]",
+    "target": 1
+   }
+  },
+  {
+   "id": "reversebossorder",
+   "name": "Reverse Boss Order",
+   "desc": "Defeat the Factory boss first and the Garden boss last",
+   "points": 50,
+   "steam": "ReverseBossOrder",
+   "rule": {
+    "type": "count",
+    "path": "achievements[=ReverseBossOrder]",
+    "target": 1
+   },
+   "hidden": true
+  },
+  {
+   "id": "jumpbootsearly",
+   "name": "Sequence Breaker",
+   "desc": "Find the Jump Boots during the Prologue",
+   "points": 25,
+   "steam": "JumpBootsEarly",
+   "rule": {
+    "type": "count",
+    "path": "achievements[=JumpBootsEarly]",
+    "target": 1
+   },
+   "hidden": true
+  },
+  {
+   "id": "meteorshardearly",
+   "name": "Sequence Shatterer",
+   "desc": "Get a Meteor Shard during the Prologue",
+   "points": 50,
+   "steam": "MeteorShardEarly",
+   "rule": {
+    "type": "count",
+    "path": "achievements[=MeteorShardEarly]",
+    "target": 1
+   },
+   "hidden": true
+  },
+  {
+   "id": "parry",
+   "name": "Parry Master",
+   "desc": "Perfect guard 30 enemy attacks without getting hit",
+   "points": 25,
+   "steam": "Parry",
+   "rule": {
+    "type": "count",
+    "path": "achievements[=Parry]",
+    "target": 1
+   }
+  },
+  {
+   "id": "spinnerwater",
+   "name": "Water Skipper",
+   "desc": "Skip on the water with the Spinner 5 times in a row",
+   "points": 25,
+   "steam": "SpinnerWater",
+   "rule": {
+    "type": "count",
+    "path": "achievements[=SpinnerWater]",
+    "target": 1
+   },
+   "hidden": true
+  },
+  {
+   "id": "dungeonraiddeath",
+   "name": "Dungeon Master",
+   "desc": "Complete the Dungeon Raid with 0 deaths",
+   "points": 50,
+   "steam": "DungeonRaidDeath",
+   "rule": {
+    "type": "count",
+    "path": "achievements[=DungeonRaidDeath]",
+    "target": 1
+   }
+  },
+  {
+   "id": "dungeonraidspeed",
+   "name": "Dungeon Runner",
+   "desc": "Complete the Dungeon Raid in less than 20 minutes",
+   "points": 50,
+   "steam": "DungeonRaidSpeed",
+   "rule": {
+    "type": "count",
+    "path": "achievements[=DungeonRaidSpeed]",
+    "target": 1
+   }
+  },
+  {
+   "id": "bossrushdeath",
+   "name": "You're the Boss",
+   "desc": "Complete the Boss Rush with 0 deaths",
+   "points": 50,
+   "steam": "BossRushDeath",
+   "rule": {
+    "type": "count",
+    "path": "achievements[=BossRushDeath]",
+    "target": 1
+   }
+  },
+  {
+   "id": "bossrushspeed",
+   "name": "Boss Runner",
+   "desc": "Complete the Boss Rush in less than 10 minutes",
+   "points": 50,
+   "steam": "BossRushSpeed",
+   "rule": {
+    "type": "count",
+    "path": "achievements[=BossRushSpeed]",
+    "target": 1
+   }
+  },
+  {
+   "id": "parrygod",
+   "name": "Parry Goddess",
+   "desc": "Get 100 perfect parries in the parry challenge",
+   "points": 50,
+   "steam": "ParryGod",
+   "rule": {
+    "type": "count",
+    "path": "achievements[=ParryGod]",
+    "target": 1
+   }
+  }
+ ]
+}
