@@ -278,7 +278,7 @@ static void evaluateAll(Library& lib, plat::ProgressFn progress, void* ctx) {
     appendLiveLog(ov.debug);
     for (Game& g : lib.games) {
         int live = 0;
-        for (const Achievement& a : g.achs) if (a.rule.type == RuleType::Memory) live++;
+        for (const Achievement& a : g.achs) if (liveMemRule(a)) live++;
         if (g.id != 0x01007EF00011E000ULL && !live) continue;
         g.debug.push_back("");
         if (live) g.debug.push_back(std::to_string(live) + " live (memory) achievements: unlocked by sys-trophynx while you play;");

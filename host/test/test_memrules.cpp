@@ -281,6 +281,44 @@ int main() {
     uint32_t zero[11] = {};
     ok(!hookmsg::parse(zero, hr0), "hook message: an empty buffer is ignored");
 
+    // --- a TrophyScout hook list over the game's own list (rules.h layerHookDef, "_hook_rule")
+    {
+        const char* own = R"({"title_id":"0100307018934000","name":"SIGNALIS","reader":"json","save_files":["s.json"],
+          "achievements":[
+            {"id":"ach_pen","name":"Penance","steam":"ACH_1","rule":{"type":"flag","path":"a","target":1}},
+            {"id":"moon","name":"Moon Cloak","rule":{"type":"flag","path":"b","target":1}},
+            {"id":"both","name":"Both","rule":{"type":"flag","path":"c","target":1},
+             "_hook_rule":{"type":"memory","value_type":"u8","cmp":"&","target":"0x4","builds":{"C32A27E10515B7B8":"main+4A2D8D8"}}},
+            {"id":"t_launch","name":"Launch","rule":{"type":"launches","target":5}}]})";
+        const char* hook = R"({"title_id":"0100307018934000","name":"SIGNALIS","_trophyscout_hook":{"created_list":true},
+          "achievements":[
+            {"id":"ach_1","name":"SYNCHRONIZITAET","rule":{"type":"memory","value_type":"u8","cmp":"&","target":"0x1","builds":{"C32A27E10515B7B8":"main+4A2D8D8"}}},
+            {"id":"moon_cloak","name":"Moon cloak","rule":{"type":"memory","value_type":"u8","cmp":"&","target":"0x2","builds":{"C32A27E10515B7B8":"main+4A2D8D8"}}},
+            {"id":"ach_9","name":"EINHORN","rule":{"type":"memory","value_type":"u8","cmp":"&","target":"0x8","builds":{"C32A27E10515B7B8":"main+4A2D8D8"}}}]})";
+        GameDef base, h;
+        std::string e1, e2;
+        ok(parseGameDef(own, base, e1) && e1.empty() && !base.hookLayer && base.achs.size() == 4, "own list parsed");
+        ok(base.achs[0].steam == "ACH_1" && !base.achs[0].hasHookMem && base.achs[2].hasHookMem &&
+               liveMemRule(base.achs[2]) == &base.achs[2].hookMem && base.achs[2].hookMem.all.size() == 1 &&
+               base.achs[2].hookMem.all[0].target == 4 && !liveMemRule(base.achs[3]),
+           "_hook_rule: a memory rule beside the save rule, read by the live module");
+        ok(parseGameDef(hook, h, e2) && h.hookLayer && h.achs.size() == 3, "a list TrophyScout created is a hook layer");
+        const int matched = layerHookDef(base, h);
+        ok(matched == 2 && base.achs.size() == 5 && base.reader == "json" && base.saveFiles.size() == 1,
+           "layered: the own list keeps its reader and saves, two matched, one added");
+        ok(base.achs[0].rule.type == RuleType::Flag && base.achs[0].hasHookMem && base.achs[0].hookMem.all[0].target == 1,
+           "matched by the Steam name: the save rule stays, the hook's rule is beside it");
+        ok(base.achs[1].hasHookMem && base.achs[1].hookMem.all[0].target == 2, "matched by name (case and spaces ignored)");
+        ok(base.achs[2].hookMem.all[0].target == 4, "an existing _hook_rule isn't replaced");
+        ok(base.achs[4].id == "ach_9" && liveMemRule(base.achs[4]) == &base.achs[4].rule.mem, "an unmatched hook achievement is added");
+        int live = 0;
+        for (const Achievement& a : base.achs) live += liveMemRule(a) != nullptr;
+        ok(live == 4, "the live module watches 4: three hook rules beside save rules, one added memory achievement");
+        GameDef plain;
+        ok(parseGameDef(R"({"title_id":"0100307018934000","_trophyscout_hook":{"created_list":false},"achievements":[]})", plain, e1) &&
+               !plain.hookLayer, "a hook merged into a list the player had: not a layer (it is the whole list)");
+    }
+
     printf(fails ? "%d FAILED\n" : "ALL PASSED\n", fails);
     return fails ? 1 : 0;
 }

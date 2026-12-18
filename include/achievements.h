@@ -91,7 +91,12 @@ struct Achievement {
     int points = 10;
     bool hidden = false;   ///< description hidden until unlocked
     std::string tier;      ///< optional popup medal ("bronze"...); default from points
+    std::string steam;     ///< "steam": the PC (Steam) API name, for lists made from Steam (matches TrophyScout's ids)
     Rule rule;
+    /// "_hook_rule": a TrophyScout unlock hook's memory rule next to the list's own rule (either one unlocks it; only
+    /// the live module reads memory). See liveMemRule().
+    bool hasHookMem = false;
+    mem::MemRule hookMem;
     /// runtime
     double value = 0;
     bool unlocked = false;

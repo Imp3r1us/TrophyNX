@@ -4,6 +4,7 @@
 #include "save_formats.h"
 #include "cJSON.h"
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 #include <cstdio>
 #include <cstring>
@@ -292,11 +293,19 @@ static bool parseAchList(cJSON* arr, std::vector<Achievement>& out, std::string&
         ach.points = (int)jnum(a, "points", 10);
         ach.hidden = jbool(a, "hidden", false);
         ach.tier = jstr(a, "tier");
+        ach.steam = jstr(a, "steam");
         cJSON* r = cJSON_GetObjectItemCaseSensitive(a, "rule");
         std::string e;
         if (ach.id.empty() || !cJSON_IsObject(r) || !parseRule(r, ach.rule, e, fn)) {
             err += "achievement '" + ach.id + "': " + (e.empty() ? "missing id or rule" : e) + "\n";
             continue;
+        }
+        cJSON* hr = cJSON_GetObjectItemCaseSensitive(a, "_hook_rule");   // TrophyScout: its hook beside this rule
+        if (cJSON_IsObject(hr)) {
+            Rule h;
+            std::string he;
+            if (parseRule(hr, h, he, fn) && h.type == RuleType::Memory) { ach.hasHookMem = true; ach.hookMem = h.mem; }
+            else err += "achievement '" + ach.id + "': _hook_rule ignored (" + (he.empty() ? "not a memory rule" : he) + ")\n";
         }
         out.push_back(ach);
     }
@@ -388,8 +397,37 @@ static bool gameDefFromJson(cJSON* root, GameDef& d, std::string& err) {
     HashFn fn = d.reader == "totk_progress" ? murmur3str : crc32str;
     parseAchList(cJSON_GetObjectItemCaseSensitive(root, "achievements"), d.achs, err, fn);
     supportFromJson(cJSON_GetObjectItemCaseSensitive(root, "support"), d.support);
+    cJSON* hook = cJSON_GetObjectItemCaseSensitive(root, "_trophyscout_hook");
+    d.hookLayer = cJSON_IsObject(hook) && jbool(hook, "created_list", false);
     if (!d.id) { err += "missing title_id\n"; return false; }
     return true;
+}
+
+static std::string matchKey(const std::string& s) {   // lower case letters and digits only
+    std::string k;
+    for (char c : s) if (isalnum((unsigned char)c)) k += (char)tolower((unsigned char)c);
+    return k;
+}
+
+int layerHookDef(GameDef& base, const GameDef& hook) {
+    int matched = 0;
+    for (const Achievement& h : hook.achs) {
+        const mem::MemRule* hm = liveMemRule(h);
+        Achievement* same = nullptr;
+        for (Achievement& b : base.achs) {
+            if (b.id == h.id || (!b.steam.empty() && matchKey(b.steam) == matchKey(h.id)) ||
+                (!matchKey(b.name).empty() && matchKey(b.name) == matchKey(h.name))) { same = &b; break; }
+        }
+        if (!same) { base.achs.push_back(h); continue; }
+        matched++;
+        if (hm && !liveMemRule(*same)) { same->hasHookMem = true; same->hookMem = *hm; }
+    }
+    return matched;
+}
+
+const mem::MemRule* liveMemRule(const Achievement& a) {
+    if (a.rule.type == RuleType::Memory) return &a.rule.mem;
+    return a.hasHookMem ? &a.hookMem : nullptr;
 }
 
 bool parseGameDef(const char* text, GameDef& out, std::string& err) {
@@ -410,7 +448,11 @@ void loadGameDefs(const std::string& dir, std::map<uint64_t, GameDef>& defs, std
         bool ok = gameDefFromJson(root, d, e);
         cJSON_Delete(root);
         if (!e.empty()) errors += f + ": " + e;
-        if (ok) { loaded.push_back(dir + "/" + f + " (" + std::to_string(d.achs.size()) + " achievements)"); defs[d.id] = std::move(d); }  // later folders override earlier ones
+        if (!ok) continue;
+        loaded.push_back(dir + "/" + f + " (" + std::to_string(d.achs.size()) + " achievements)");
+        auto prev = defs.find(d.id);
+        if (d.hookLayer && prev != defs.end()) layerHookDef(prev->second, d);   // a TrophyScout hook adds to the list
+        else defs[d.id] = std::move(d);                                        // later folders override earlier ones
     }
 }
 

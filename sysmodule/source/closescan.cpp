@@ -152,7 +152,10 @@ bool findDef(uint64_t tid, GameDef& out, std::string& source, void (*logf)(const
         if (!containsNoCase((const char*)buf.data(), hex)) continue;   // cheap filter before parsing
         GameDef d;
         std::string e;
-        if (parseGameDef((const char*)buf.data(), d, e) && d.id == tid) { out = std::move(d); found = true; source = dir + "/" + f; err = e; }
+        if (!parseGameDef((const char*)buf.data(), d, e) || d.id != tid) continue;
+        if (d.hookLayer && found) { layerHookDef(out, d); source += " + " + dir + "/" + f; }   // TrophyScout's hook adds to it
+        else { out = std::move(d); found = true; source = dir + "/" + f; }
+        err = e;
     }
     if (!err.empty()) logf("close scan: definition warnings: %s", err.c_str());
     return found;

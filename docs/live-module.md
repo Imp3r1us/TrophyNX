@@ -13,6 +13,12 @@ Games patched with [TrophyScout](https://github.com/Imp3r1us/TrophyScoutNX) 0.15
 to the module themselves (the `tnx:hook` port), so the matching memory achievement unlocks at once. TrophyScout is optional:
 without it, or if the report doesn't arrive, the memory rule unlocks the achievement as usual.
 
+A hook never takes a game's own list away. When TrophyScout had to create `games/<TID>.json` for its hook alone
+(`"_trophyscout_hook": {"created_list": true}`), TrophyNX lays it over the game's built-in or downloaded list: an
+achievement already there (same id, same name, or its `"steam"` name equals the hook's id) keeps its save rule and gets the
+hook's memory rule beside it, and the others are added. A hook rule TrophyScout put beside an existing rule
+(`"_hook_rule"`) is read too: either rule unlocks the achievement.
+
 A TrophyScout patch only works on the game version it was made for. When a game update leaves only patches for older
 versions, the module shows a popup once for that version ("TrophyScout patch out of date") and the game's page in the
 app says so: analyze the game again in TrophyScout to make a new patch.

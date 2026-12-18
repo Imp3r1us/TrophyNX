@@ -44,7 +44,7 @@
 #include "stackmark.h"
 #include "lang_json.h"
 
-#define MODULE_VERSION "0.33.0"
+#define MODULE_VERSION "0.33.1"
 static const u64 BOTW_ID = 0x01007EF00011E000ULL;
 
 extern "C" {
@@ -686,7 +686,7 @@ struct LiveModule {
         std::vector<const mem::MemRule*> rules;
         std::vector<const Achievement*> achs;
         for (const Achievement& a : hookDef.achs)
-            if (a.rule.type == RuleType::Memory) { rules.push_back(&a.rule.mem); achs.push_back(&a); }
+            if (const mem::MemRule* m = liveMemRule(a)) { rules.push_back(m); achs.push_back(&a); }
         if (user.empty()) user = userKey();
         if (user.empty()) return;
         char pre[24];
@@ -838,11 +838,12 @@ struct LiveModule {
                     store[pre + id] = now;
                     changed = true;
                     auto it = memWatch.lastValues().find(id);
-                    const mem::Condition& c0 = a->rule.mem.all[0];
-                    logf("UNLOCKED %s (%s) value %g %s %g%s%s [memory%s]", id.c_str(), a->name.c_str(),
+                    const mem::MemRule* m = liveMemRule(*a);   // watched, so never null; its own rule or the hook's
+                    const mem::Condition c0 = m && !m->all.empty() ? m->all[0] : mem::Condition();
+                    logf("UNLOCKED %s (%s) value %g %s %g%s%s [memory%s%s]", id.c_str(), a->name.c_str(),
                          it == memWatch.lastValues().end() ? 0.0 : it->second, mem::cmpName(c0.cmp), c0.target,
                          c0.change != mem::Change::None ? " " : "", mem::changeName(c0.change),
-                         a->rule.mem.all.size() > 1 ? ", all conditions" : "");
+                         m && m->all.size() > 1 ? ", all conditions" : "", m == &a->hookMem ? ", TrophyScout hook" : "");
                     PopupRequest pr;
                     pr.titleId = curTid; pr.achId = id; pr.title = a->name; pr.desc = a->desc; pr.game = memDef.name;
                     localizeText(curTid, id, pr.title, pr.desc);
@@ -1026,7 +1027,7 @@ struct LiveModule {
             if (!findDef(tid, memDef, src, logf)) return false;
             std::vector<mem::Watcher::Item> items;
             for (const Achievement& a : memDef.achs)
-                if (a.rule.type == RuleType::Memory) items.push_back({a.id, &a.rule.mem});
+                if (const mem::MemRule* m = liveMemRule(a)) items.push_back({a.id, m});   // own rule or TrophyScout's hook
             if (items.empty()) return false;
             user = userKey();
             char pre[24];
@@ -1059,14 +1060,15 @@ struct LiveModule {
             t.reading = reading;
             t.note = note ? note : "";
             for (const Achievement& a : memDef.achs) {
-                if (a.rule.type != RuleType::Memory || a.rule.mem.all.empty()) continue;
+                const mem::MemRule* m = liveMemRule(a);
+                if (!m || m->all.empty()) continue;
                 t.total++;
                 ov::MemTestItem i;
                 i.id = a.id;
-                const mem::Condition& c0 = a.rule.mem.all[0];
+                const mem::Condition& c0 = m->all[0];
                 i.cmp = c0.change != mem::Change::None ? mem::changeName(c0.change) : mem::cmpName(c0.cmp);
                 i.target = c0.target;
-                bool covered = a.rule.mem.covers(memBuild);
+                bool covered = m->covers(memBuild);
                 if (covered) t.watched++;
                 auto v = memWatch.lastValues().find(a.id);
                 i.read = covered && v != memWatch.lastValues().end();

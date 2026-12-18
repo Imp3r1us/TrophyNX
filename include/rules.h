@@ -58,7 +58,18 @@ struct GameDef {
     std::map<std::string, SlotLayout> slots;   ///< binary_le "slots": save file -> slot layout
     std::vector<Achievement> achs;
     SupportInfo support;     ///< "support": verification status, confirmations, known limits (shown by the app only)
+    /// A list TrophyScout made for its unlock hook alone ("_trophyscout_hook": {"created_list": true}): it adds to the
+    /// game's own list (built-in or downloaded) instead of replacing it. See layerHookDef().
+    bool hookLayer = false;
 };
+
+/// Lays a TrophyScout hook list (hook.hookLayer) over the game's own list: each hook achievement that is already in
+/// base (same id, same name, or base's "steam" name = the hook's id) gets the hook's memory rule beside its own
+/// (hookMem); the others are added. base keeps its reader, saves and texts. Returns how many were matched.
+int layerHookDef(GameDef& base, const GameDef& hook);
+/// The memory rule the live module watches for an achievement: its rule when that is a memory rule, else its hook rule
+/// ("_hook_rule"), else none.
+const mem::MemRule* liveMemRule(const Achievement& a);
 
 /// One definition file (romfs/games/<TITLEID>.json). Returns false if the text isn't usable JSON or
 /// has no title_id; achievement errors are appended to err (the definition is still returned).
