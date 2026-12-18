@@ -42,6 +42,10 @@ void drawGamePage(UI& ui) {
         status = overviewStatus(lib, scol);
     } else {
         status = gameStatus(g, scol);
+        if (stalePatch(g.id)) {
+            status += (status.empty() ? "" : "  \xC2\xB7  ") + std::string(TR("game.stale_patch"));
+            scol = C_GOLD;
+        }
     }
     ui.font.draw(c, tx, y + 80, 16, status, scol, textW);
     if (ui.sel != 0) {   // support status and what the repository knows about it (full text: X)

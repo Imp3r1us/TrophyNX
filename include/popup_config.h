@@ -13,6 +13,7 @@ enum PopupKind {
     POPUP_PROGRESS,      ///< a counter went up while the achievement is still locked (line: "5 / 10")
     POPUP_LIVE_CHECK,    ///< first live-save read of a session (title: "Working: <game>", line: what was read)
     POPUP_KNOWN,         ///< already unlocked, met again in the save (first read of a session only)
+    POPUP_NOTICE,        ///< something the player should fix (title: what, line: what to do), e.g. an out-of-date patch
 };
 
 /// What a popup says, whatever the card (the module fills it from a PopupRequest, the app's preview from samples).

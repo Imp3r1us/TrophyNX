@@ -133,6 +133,7 @@ asan saveimage    "$NOEXC -Iinclude host/test/test_saveimage.cpp source/saveimag
 
 # ---------------------------------------------------------------------------------------------- rules, data files, updater
 asan memrules      "$NOEXC -Iinclude host/test/test_memrules.cpp $CORE"
+asan patchcheck    "$NOEXC -Iinclude host/test/test_patchcheck.cpp"                                  # stale TrophyScout patches
 asan overlay_data  "$NOEXC -Iinclude host/test/test_overlay_data.cpp source/overlay_data.cpp $CJSON"   # Tesla overlay
 asan binary_slots  "$NOEXC -Iinclude host/test/test_binary_slots.cpp $CORE"                           # binary_le slots, bits, masks
 t captures         "$NOEXC -Iinclude host/test/test_captures.cpp source/captures.cpp source/share_server.cpp source/fileutil.cpp $CJSON -lpthread"

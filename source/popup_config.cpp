@@ -196,6 +196,7 @@ ToastInfo popupToastTexts(const PopupText& r, const PopupSettings& s) {
         case POPUP_PROGRESS: t.label = TR("pop.label.progress"); t.line = r.line; t.accent = plain; break;
         case POPUP_LIVE_CHECK: t.label = TR("pop.label.live"); t.title = i18n::fmt("pop.working", {{"game", r.game}}); t.line = r.line; t.accent = plain; break;
         case POPUP_KNOWN: t.label = TR("pop.label.known"); t.line = r.line; break;
+        case POPUP_NOTICE: t.label = TR("pop.label.notice"); t.line = r.line; t.accent = plain; break;
         default: t.label = TR("pop.label.unlock"); t.line = i18n::fmt("pop.pts", {{"points", std::to_string(r.points)}}); break;
     }
     return t;
@@ -207,6 +208,7 @@ void popupClassicTexts(const PopupText& r, std::string& title, std::string& desc
     if (r.kind == POPUP_PROGRESS) desc = i18n::fmt(r.desc.empty() ? "pop.classic.progress" : "pop.classic.progress_desc", {{"line", r.line}, {"desc", r.desc}});
     else if (r.kind == POPUP_LIVE_CHECK) { title = i18n::fmt("pop.classic.live", {{"game", r.game}}); desc = r.line; }
     else if (r.kind == POPUP_KNOWN) desc = i18n::fmt("pop.classic.known", {{"line", r.line}});
+    else if (r.kind == POPUP_NOTICE) desc = r.line;
 }
 
 uint32_t popupAccent(const PopupSettings& s, int tier, bool hidden) {

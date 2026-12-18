@@ -13,6 +13,10 @@ Games patched with [TrophyScout](https://github.com/Imp3r1us/TrophyScoutNX) 0.15
 to the module themselves (the `tnx:hook` port), so the matching memory achievement unlocks at once. TrophyScout is optional:
 without it, or if the report doesn't arrive, the memory rule unlocks the achievement as usual.
 
+A TrophyScout patch only works on the game version it was made for. When a game update leaves only patches for older
+versions, the module shows a popup once for that version ("TrophyScout patch out of date") and the game's page in the
+app says so: analyze the game again in TrophyScout to make a new patch.
+
 ## Breath of the Wild
 
 `sys-trophynx` is a background module that does what RetroAchievements does on emulators:

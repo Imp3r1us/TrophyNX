@@ -1,5 +1,6 @@
 // TrophyNX app UI: shared helpers (formatting, icons, small drawings, grid order, look, header, tabs, statuses).
 #include "ui.h"
+#include "patchcheck.h"
 
 // 0 bronze .. 3 platinum: the definition's "tier" if it has one, else from the points (same as popupTierFor and ov::tierFor)
 int tierOf(const Achievement& a) {
@@ -307,6 +308,21 @@ std::string overviewStatus(const Library& lib, uint32_t& scol) {
     if (!lib.loadErrors.empty()) { scol = C_RED; return TR("status.errors"); }
     scol = lib.liveTone > 0 ? C_GREEN : lib.liveTone < 0 ? C_RED : C_SUB;
     return i18n::fmt("status.live", {{"status", lib.liveStatus}});
+}
+
+// The live module's <data>/stale_patches.txt: games whose TrophyScout patch is for an older version (patchcheck.h).
+// Read once: the module writes it while the game runs, before the app opens.
+bool stalePatch(uint64_t tid) {
+    static std::string list;
+    static bool loaded = false;
+    if (!loaded) {
+        loaded = true;
+        std::vector<uint8_t> raw;
+        if (readFile(plat::dataDir() + "/stale_patches.txt", raw)) list.assign(raw.begin(), raw.end());
+    }
+    char t[18];
+    snprintf(t, sizeof(t), "%016llX ", (unsigned long long)tid);
+    return list.find(t) != std::string::npos;
 }
 
 std::string gameStatus(const Game& g, uint32_t& scol) {

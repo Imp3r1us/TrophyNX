@@ -11,6 +11,7 @@
 #include <cstdio>
 #include <cstring>
 #include <ctime>
+#include <dirent.h>
 #include <malloc.h>
 #include <map>
 #include <memory>
@@ -35,6 +36,7 @@
 #include "guard.h"
 #include "memrules.h"
 #include "hookport.h"
+#include "patchcheck.h"
 #include "overlay_data.h"
 #include "playlog.h"
 #include "prefs.h"
@@ -42,7 +44,7 @@
 #include "stackmark.h"
 #include "lang_json.h"
 
-#define MODULE_VERSION "0.32.0"
+#define MODULE_VERSION "0.33.0"
 static const u64 BOTW_ID = 0x01007EF00011E000ULL;
 
 extern "C" {
@@ -719,6 +721,40 @@ struct LiveModule {
         if (changed) addToStore(user, store);
     }
 
+    // TrophyScout's patch (exefs_patches/TrophyScout_<TID>/<build>.ips) made for another version of the running game
+    // does nothing since the game was updated: say so once per game version (<data>/stale_patches.txt).
+    void stalePatchCheck() {
+        std::vector<std::string> files;
+        for (const std::string& d : patchcheck::patchDirs(curTid))
+            if (DIR* dir = opendir((TNX_SD + d).c_str())) {
+                while (dirent* e = readdir(dir)) files.push_back(e->d_name);
+                closedir(dir);
+            }
+        const patchcheck::State st = patchcheck::check(files, memBuild);
+        if (st == patchcheck::State::None) return;
+        const std::string path = dataDir() + "/stale_patches.txt";
+        std::vector<uint8_t> raw;
+        readFile(path, raw);
+        const std::string list(raw.begin(), raw.end());
+        if (st == patchcheck::State::Current) {
+            const std::string out = patchcheck::update(list, curTid, memBuild, false);
+            if (out != list) writeFile(path, out);
+            return;
+        }
+        logf("patch: TrophyScout's patch for %016llX is for another version (running build %s): it does nothing now, "
+             "make it again in TrophyScout", (unsigned long long)curTid, memBuild.c_str());
+        if (patchcheck::warned(list, curTid, memBuild)) return;
+        writeFile(path, patchcheck::update(list, curTid, memBuild, true));
+        PopupRequest pr;
+        pr.titleId = curTid;
+        pr.kind = POPUP_NOTICE;
+        pr.achId = "stale-patch";
+        pr.game = memDef.name;
+        pr.title = TR("pop.stale_patch.title");
+        pr.line = i18n::fmt("pop.stale_patch.line", {{"game", memDef.name}});
+        popupEnqueue(pr);
+    }
+
     // Memory rules of the running game: attach, then read every second.
     void memoryTick(u64 pid, u64 now) {
         Result rc;
@@ -748,6 +784,7 @@ struct LiveModule {
             memBases.main = md.main_nso_extents.base;
             memBases.heap = md.heap_extents.base;
             memBases.alias = md.alias_extents.base;
+            if (!patchChecked) { patchChecked = true; stalePatchCheck(); }
             size_t cov = memWatch.coverage(memBuild);
             logf("memory: %s build %s%s: %u achievements have addresses for this version", memDef.name.c_str(),
                  memBuild.c_str(), had ? " (sharing the player's cheats)" : "", (unsigned)cov);
@@ -971,6 +1008,7 @@ struct LiveModule {
 
     // ---- memory rules (any game with "type": "memory" achievements)
     GameDef memDef;                 // definition of the running game (memWatch points into its rules)
+    bool patchChecked = false;      // stalePatchCheck ran for this game session
     mem::Watcher memWatch;
     mem::Bases memBases;
     std::string memBuild;
@@ -1008,7 +1046,7 @@ struct LiveModule {
             // dmnt crash for HomeNX (their issue #43).
             memRetryAt = now + 20;
             memTries = memFailRounds = 0;
-            memReading = memLogged = false;
+            memReading = memLogged = patchChecked = false;
             logf("memory: %s (%s) - %u live achievements, %u to go; attaching in 20 s", memDef.name.c_str(), src.c_str(),
                  (unsigned)items.size(), (unsigned)memWatch.pending());
             return true;

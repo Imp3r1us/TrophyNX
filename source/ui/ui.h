@@ -136,6 +136,7 @@ void drawHeader(UI& ui);
 void drawTabs(UI& ui, int x, int y, const std::vector<std::string>& tabs, int sel);
 std::string overviewStatus(const Library& lib, uint32_t& scol);
 std::string gameStatus(const Game& g, uint32_t& scol);
+bool stalePatch(uint64_t tid);   ///< the live module saw this game's TrophyScout patch is for another version
 const char* supportLabel(SupportLevel lv, bool shortForm, uint32_t& col);
 std::string supportDetails(const Game& g, SupportLevel lv);
 int drawSupportPill(UI& ui, int right, int cy, SupportLevel lv, uint32_t bg);

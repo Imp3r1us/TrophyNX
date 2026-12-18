@@ -167,6 +167,7 @@ sequenceDiagram
 | Play log | `playlog.cpp` | "Play 10 hours", "Launch 25 times" while playing |
 | Memory rules | `source/memrules.cpp` (`mem::Watcher`) | Values in the game's memory, per build id, 3 checks in a row |
 | Hook reports | `hookport.cpp`, `mem::hookMatch` | The named port `tnx:hook`: a TrophyScout unlock hook (an exefs patch) sends its bit there the moment the game unlocks; the matching memory achievement unlocks at once (the memory rule stays the fallback) |
+| Stale patches | `include/patchcheck.h`, `LiveModule::stalePatchCheck` | When the memory rules attach: TrophyScout patches for the game but none for the running build = a notice popup (`POPUP_NOTICE`) once per build, listed in `<data>/stale_patches.txt` for the app's game page |
 | BotW flags | `flagscan.cpp` | Breath of the Wild's game flags, read from its memory |
 | Popups | `popup.cpp`, `blocklinear.cpp`, `sound.cpp`, `source/popup_draw.cpp` | Draws the card on its own display layer and plays the unlock sound |
 | Memory | `heap.cpp`, `pool_alloc.cpp`, `stackmark.cpp` | A fixed pool plus a heap region taken on demand |
