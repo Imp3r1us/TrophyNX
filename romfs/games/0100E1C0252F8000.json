@@ -1,0 +1,647 @@
+{
+ "title_id": "0100E1C0252F8000",
+ "name": "Maestro",
+ "reader": "gvas",
+ "save_files": [
+  "MaestroSave"
+ ],
+ "_note": "From a shared save (one scan). MaestroSave is a GVAS save whose UnlockedAchievements array holds the Steam API names of the achievements the game has unlocked, so each achievement checks that its own name is in the list.",
+ "achievements": [
+  {
+   "id": "achievements_general_concertscore5",
+   "name": "Standing Ovation",
+   "desc": "Earn a five stars rating in concert mode.",
+   "points": 10,
+   "steam": "Achievements.General.ConcertScore5",
+   "rule": {
+    "type": "count",
+    "path": "UnlockedAchievements[=Achievements.General.ConcertScore5]",
+    "target": 1
+   }
+  },
+  {
+   "id": "achievements_fivestars_score_hanklevy_wh",
+   "name": "5-Star Performance: Whiplash",
+   "desc": "Achieve a perfect 5-star rating on 'Whiplash'.",
+   "points": 10,
+   "steam": "Achievements.FiveStars.Score_HankLevy_Whiplash",
+   "rule": {
+    "type": "count",
+    "path": "UnlockedAchievements[=Achievements.FiveStars.Score_HankLevy_Whiplash]",
+    "target": 1
+   }
+  },
+  {
+   "id": "achievements_fivestars_score_dukeellingt",
+   "name": "5-Star Performance: Caravan",
+   "desc": "Achieve a perfect 5-star rating on 'Caravan'.",
+   "points": 10,
+   "steam": "Achievements.FiveStars.Score_DukeEllington_Caravan",
+   "rule": {
+    "type": "count",
+    "path": "UnlockedAchievements[=Achievements.FiveStars.Score_DukeEllington_Caravan]",
+    "target": 1
+   }
+  },
+  {
+   "id": "achievements_fivestars_score_moussorgski",
+   "name": "5-Star Performance: Night on a Bald Mountain",
+   "desc": "Achieve a perfect 5-star rating on 'Night on a Bald Mountain'.",
+   "points": 10,
+   "steam": "Achievements.FiveStars.Score_Moussorgski_NightOnABaldMountain_Part1",
+   "rule": {
+    "type": "count",
+    "path": "UnlockedAchievements[=Achievements.FiveStars.Score_Moussorgski_NightOnABaldMountain_Part1]",
+    "target": 1
+   }
+  },
+  {
+   "id": "achievements_fivestars_score_beethoven_5",
+   "name": "5-Star Performance: The 5th Symphony (Part 2)",
+   "desc": "Achieve a perfect 5-star rating on 'The 5th Symphony (Part 2)'.",
+   "points": 10,
+   "steam": "Achievements.FiveStars.Score_Beethoven_5thSymph_Part2",
+   "rule": {
+    "type": "count",
+    "path": "UnlockedAchievements[=Achievements.FiveStars.Score_Beethoven_5thSymph_Part2]",
+    "target": 1
+   }
+  },
+  {
+   "id": "achievements_fivestars_score_beethoven_5_2",
+   "name": "5-Star Performance: The 5th Symphony (Part 1)",
+   "desc": "Achieve a perfect 5-star rating on 'The 5th Symphony (Part 1)'.",
+   "points": 10,
+   "steam": "Achievements.FiveStars.Score_Beethoven_5thSymph_Part1",
+   "rule": {
+    "type": "count",
+    "path": "UnlockedAchievements[=Achievements.FiveStars.Score_Beethoven_5thSymph_Part1]",
+    "target": 1
+   }
+  },
+  {
+   "id": "achievements_fivestars_score_prokofiev_d",
+   "name": "5-Star Performance: Dance of the Knights",
+   "desc": "Achieve a perfect 5-star rating on 'Dance of the Knights'.",
+   "points": 10,
+   "steam": "Achievements.FiveStars.Score_Prokofiev_DanceOfTheKnights",
+   "rule": {
+    "type": "count",
+    "path": "UnlockedAchievements[=Achievements.FiveStars.Score_Prokofiev_DanceOfTheKnights]",
+    "target": 1
+   }
+  },
+  {
+   "id": "achievements_fivestars_score_mendelssohn",
+   "name": "5-Star Performance: The Hebrides",
+   "desc": "Achieve a perfect 5-star rating on 'The Hebrides'.",
+   "points": 25,
+   "steam": "Achievements.FiveStars.Score_Mendelssohn_TheHebrides_Part2",
+   "rule": {
+    "type": "count",
+    "path": "UnlockedAchievements[=Achievements.FiveStars.Score_Mendelssohn_TheHebrides_Part2]",
+    "target": 1
+   }
+  },
+  {
+   "id": "achievements_fivestars_score_tchaikovski",
+   "name": "5-Star Performance: Swan Lake",
+   "desc": "Achieve a perfect 5-star rating on 'Swan Lake'.",
+   "points": 10,
+   "steam": "Achievements.FiveStars.Score_Tchaikovski_SwanLake",
+   "rule": {
+    "type": "count",
+    "path": "UnlockedAchievements[=Achievements.FiveStars.Score_Tchaikovski_SwanLake]",
+    "target": 1
+   }
+  },
+  {
+   "id": "achievements_fivestars_score_saintsaens_",
+   "name": "5-Star Performance: Danse Macabre",
+   "desc": "Achieve a perfect 5-star rating on 'Danse Macabre'.",
+   "points": 10,
+   "steam": "Achievements.FiveStars.Score_SaintSaens_DanseMacabre",
+   "rule": {
+    "type": "count",
+    "path": "UnlockedAchievements[=Achievements.FiveStars.Score_SaintSaens_DanseMacabre]",
+    "target": 1
+   }
+  },
+  {
+   "id": "achievements_fivestars_score_wagner_ride",
+   "name": "5-Star Performance: Ride of the Valkyries",
+   "desc": "Achieve a perfect 5-star rating on 'Ride of the Valkyries'.",
+   "points": 10,
+   "steam": "Achievements.FiveStars.Score_Wagner_RideOfTheValkyries",
+   "rule": {
+    "type": "count",
+    "path": "UnlockedAchievements[=Achievements.FiveStars.Score_Wagner_RideOfTheValkyries]",
+    "target": 1
+   }
+  },
+  {
+   "id": "achievements_fivestars_score_prima_sings",
+   "name": "5-Star Performance: Sing Sing Sing",
+   "desc": "Achieve a perfect 5-star rating on 'Sing Sing Sing'.",
+   "points": 10,
+   "steam": "Achievements.FiveStars.Score_Prima_SingSingSing",
+   "rule": {
+    "type": "count",
+    "path": "UnlockedAchievements[=Achievements.FiveStars.Score_Prima_SingSingSing]",
+    "target": 1
+   }
+  },
+  {
+   "id": "achievements_fivestars_score_verdi_diesi",
+   "name": "5-Star Performance: Messa Da Requiem",
+   "desc": "Achieve a perfect 5-star rating on 'Messa Da Requiem'.",
+   "points": 10,
+   "steam": "Achievements.FiveStars.Score_Verdi_DiesIrae",
+   "rule": {
+    "type": "count",
+    "path": "UnlockedAchievements[=Achievements.FiveStars.Score_Verdi_DiesIrae]",
+    "target": 1
+   }
+  },
+  {
+   "id": "achievements_fivestars_score_orff_carmin",
+   "name": "5-Star Performance: Carmina Burana (Part 2)",
+   "desc": "Achieve a perfect 5-star rating on 'Carmina Burana (Part 2)'.",
+   "points": 10,
+   "steam": "Achievements.FiveStars.Score_Orff_CarminaBurana_PlangoVulnera",
+   "rule": {
+    "type": "count",
+    "path": "UnlockedAchievements[=Achievements.FiveStars.Score_Orff_CarminaBurana_PlangoVulnera]",
+    "target": 1
+   }
+  },
+  {
+   "id": "achievements_fivestars_score_orff_carmin_2",
+   "name": "5-Star Performance: Carmina Burana (Part 1)",
+   "desc": "Achieve a perfect 5-star rating on 'Carmina Burana (Part 1)'.",
+   "points": 10,
+   "steam": "Achievements.FiveStars.Score_Orff_CarminaBurana_OFortuna",
+   "rule": {
+    "type": "count",
+    "path": "UnlockedAchievements[=Achievements.FiveStars.Score_Orff_CarminaBurana_OFortuna]",
+    "target": 1
+   }
+  },
+  {
+   "id": "achievements_fivestars_score_mozart_figa",
+   "name": "5-Star Performance: The Marriage of Figaro",
+   "desc": "Achieve a perfect 5-star rating on 'The Marriage of Figaro'.",
+   "points": 10,
+   "steam": "Achievements.FiveStars.Score_Mozart_FigaroWedding",
+   "rule": {
+    "type": "count",
+    "path": "UnlockedAchievements[=Achievements.FiveStars.Score_Mozart_FigaroWedding]",
+    "target": 1
+   }
+  },
+  {
+   "id": "achievements_fivestars_score_dvorak_from",
+   "name": "5-Star Performance: From the New World",
+   "desc": "Achieve a perfect 5-star rating on 'From the New World'.",
+   "points": 10,
+   "steam": "Achievements.FiveStars.Score_Dvorak_FromTheNewWorld",
+   "rule": {
+    "type": "count",
+    "path": "UnlockedAchievements[=Achievements.FiveStars.Score_Dvorak_FromTheNewWorld]",
+    "target": 1
+   }
+  },
+  {
+   "id": "achievements_general_failedconcert",
+   "name": "Failed concert",
+   "desc": "You have failed a concert.",
+   "points": 10,
+   "steam": "Achievements.General.FailedConcert",
+   "rule": {
+    "type": "count",
+    "path": "UnlockedAchievements[=Achievements.General.FailedConcert]",
+    "target": 1
+   }
+  },
+  {
+   "id": "achievements_masterclass_completedmaster",
+   "name": "Tenure",
+   "desc": "Complete the Masterclass.",
+   "points": 10,
+   "steam": "Achievements.Masterclass.CompletedMasterclass",
+   "rule": {
+    "type": "count",
+    "path": "UnlockedAchievements[=Achievements.Masterclass.CompletedMasterclass]",
+    "target": 1
+   }
+  },
+  {
+   "id": "achievements_masterclass_completedconcer",
+   "name": "Virtuoso",
+   "desc": "Beat your stage fright and complete the Concert to unlock this achievement!",
+   "points": 10,
+   "steam": "Achievements.Masterclass.CompletedConcert",
+   "rule": {
+    "type": "count",
+    "path": "UnlockedAchievements[=Achievements.Masterclass.CompletedConcert]",
+    "target": 1
+   }
+  },
+  {
+   "id": "achievements_fivestars_score_stravinsky_",
+   "name": "5-Star Performance: The Rite of Spring",
+   "desc": "Achieve a perfect 5-star rating on 'The Rite of Spring'.",
+   "points": 25,
+   "steam": "Achievements.FiveStars.Score_Stravinsky_RiteOfSpring",
+   "rule": {
+    "type": "count",
+    "path": "UnlockedAchievements[=Achievements.FiveStars.Score_Stravinsky_RiteOfSpring]",
+    "target": 1
+   }
+  },
+  {
+   "id": "achievements_fivestars_score_berlioz_sym",
+   "name": "5-Star Performance: Symphonie Fantastique",
+   "desc": "Achieve a perfect 5-star rating on 'Symphonie Fantastique'.",
+   "points": 25,
+   "steam": "Achievements.FiveStars.Score_Berlioz_SymphonieFantastique",
+   "rule": {
+    "type": "count",
+    "path": "UnlockedAchievements[=Achievements.FiveStars.Score_Berlioz_SymphonieFantastique]",
+    "target": 1
+   }
+  },
+  {
+   "id": "achievements_fivestars_score_dukas_theso",
+   "name": "5-Star Performance: The Sorcerer's Apprentice",
+   "desc": "Achieve a perfect 5-star rating on 'The Sorcerer's Apprentice'.",
+   "points": 10,
+   "steam": "Achievements.FiveStars.Score_Dukas_TheSorcererAprentice",
+   "rule": {
+    "type": "count",
+    "path": "UnlockedAchievements[=Achievements.FiveStars.Score_Dukas_TheSorcererAprentice]",
+    "target": 1
+   }
+  },
+  {
+   "id": "achievements_fivestars_score_falla_elamo",
+   "name": "5-Star Performance: El amor brujo",
+   "desc": "Achieve a perfect 5-star rating on 'El amor brujo'.",
+   "points": 25,
+   "steam": "Achievements.FiveStars.Score_Falla_ElAmorBrujo",
+   "rule": {
+    "type": "count",
+    "path": "UnlockedAchievements[=Achievements.FiveStars.Score_Falla_ElAmorBrujo]",
+    "target": 1
+   }
+  },
+  {
+   "id": "achievements_fivestars_score_grieg_inthe",
+   "name": "5-Star Performance: In the Hall of the Mountain King",
+   "desc": "Achieve a perfect 5-star rating on 'In the Hall of the Mountain King'.",
+   "points": 10,
+   "steam": "Achievements.FiveStars.Score_Grieg_InTheHallOfTheMountainKing",
+   "rule": {
+    "type": "count",
+    "path": "UnlockedAchievements[=Achievements.FiveStars.Score_Grieg_InTheHallOfTheMountainKing]",
+    "target": 1
+   }
+  },
+  {
+   "id": "achievements_fivestars_score_williams_he",
+   "name": "5-Star Performance: Hedwig's Theme",
+   "desc": "Achieve a perfect 5-star rating on 'Hedwig's Theme'.",
+   "points": 10,
+   "steam": "Achievements.FiveStars.Score_Williams_HedwigTheme",
+   "rule": {
+    "type": "count",
+    "path": "UnlockedAchievements[=Achievements.FiveStars.Score_Williams_HedwigTheme]",
+    "target": 1
+   }
+  },
+  {
+   "id": "achievements_fivestars_score_vivaldi_win",
+   "name": "5-Star Performance: Winter",
+   "desc": "Achieve a perfect 5-star rating on 'Winter'.",
+   "points": 10,
+   "steam": "Achievements.FiveStars.Score_Vivaldi_Winter",
+   "rule": {
+    "type": "count",
+    "path": "UnlockedAchievements[=Achievements.FiveStars.Score_Vivaldi_Winter]",
+    "target": 1
+   }
+  },
+  {
+   "id": "achievements_fivestars_score_djawadi_got",
+   "name": "5-Star Performance: Game of Thrones Theme",
+   "desc": "Achieve a perfect 5-star rating on 'Game of Thrones Theme'.",
+   "points": 10,
+   "steam": "Achievements.FiveStars.Score_Djawadi_GOTMainTitle",
+   "rule": {
+    "type": "count",
+    "path": "UnlockedAchievements[=Achievements.FiveStars.Score_Djawadi_GOTMainTitle]",
+    "target": 1
+   }
+  },
+  {
+   "id": "achievements_fivestars_score_shore_bridg",
+   "name": "5-Star Performance: The Bridge of Khazad-dûm",
+   "desc": "Achieve a perfect 5-star rating on 'The Bridge of Khazad-dûm'.",
+   "points": 10,
+   "steam": "Achievements.FiveStars.Score_Shore_BridgeKhazadDum",
+   "rule": {
+    "type": "count",
+    "path": "UnlockedAchievements[=Achievements.FiveStars.Score_Shore_BridgeKhazadDum]",
+    "target": 1
+   }
+  },
+  {
+   "id": "achievements_fivestars_score_offenbach_o",
+   "name": "5-Star Performance: Orpheus in the Underworld",
+   "desc": "Achieve a perfect 5-star rating on 'Orpheus in the Underworld'.",
+   "points": 10,
+   "steam": "Achievements.FiveStars.Score_Offenbach_OrpheusUnderworld",
+   "rule": {
+    "type": "count",
+    "path": "UnlockedAchievements[=Achievements.FiveStars.Score_Offenbach_OrpheusUnderworld]",
+    "target": 1
+   }
+  },
+  {
+   "id": "achievements_fivestars_score_liszt_toten",
+   "name": "5-Star Performance: Totentanz",
+   "desc": "Achieve a perfect 5-star rating on 'Totentanz'.",
+   "points": 25,
+   "steam": "Achievements.FiveStars.Score_Liszt_Totentanz",
+   "rule": {
+    "type": "count",
+    "path": "UnlockedAchievements[=Achievements.FiveStars.Score_Liszt_Totentanz]",
+    "target": 1
+   }
+  },
+  {
+   "id": "achievements_fivestars_score_shostakovic",
+   "name": "5-Star Performance: Symphony No. 10",
+   "desc": "Achieve a perfect 5-star rating on 'Symphony No. 10'.",
+   "points": 25,
+   "steam": "Achievements.FiveStars.Score_Shostakovich_10thSymph",
+   "rule": {
+    "type": "count",
+    "path": "UnlockedAchievements[=Achievements.FiveStars.Score_Shostakovich_10thSymph]",
+    "target": 1
+   }
+  },
+  {
+   "id": "achievements_fivestars_score_williams_du",
+   "name": "5-Star Performance: Duel of the Fates",
+   "desc": "Achieve a perfect 5-star rating on 'Duel of the Fates'.",
+   "points": 10,
+   "steam": "Achievements.FiveStars.Score_Williams_DuelFates",
+   "rule": {
+    "type": "count",
+    "path": "UnlockedAchievements[=Achievements.FiveStars.Score_Williams_DuelFates]",
+    "target": 1
+   }
+  },
+  {
+   "id": "achievements_fivestars_score_prokofiev_b",
+   "name": "5-Star Performance: The Battle on the Ice",
+   "desc": "Achieve a perfect 5-star rating on 'The Battle on the Ice'.",
+   "points": 25,
+   "steam": "Achievements.FiveStars.Score_Prokofiev_BattleIce",
+   "rule": {
+    "type": "count",
+    "path": "UnlockedAchievements[=Achievements.FiveStars.Score_Prokofiev_BattleIce]",
+    "target": 1
+   }
+  },
+  {
+   "id": "achievements_fivestars_score_beethoven_o",
+   "name": "5-Star Performance: Ode to Joy",
+   "desc": "Achieve a perfect 5-star rating on 'Ode to Joy'.",
+   "points": 10,
+   "steam": "Achievements.FiveStars.Score_Beethoven_OdeToJoy",
+   "rule": {
+    "type": "count",
+    "path": "UnlockedAchievements[=Achievements.FiveStars.Score_Beethoven_OdeToJoy]",
+    "target": 1
+   }
+  },
+  {
+   "id": "achievements_fivestars_score_bizet_torea",
+   "name": "5-Star Performance: Toreador Song",
+   "desc": "Achieve a perfect 5-star rating on 'Toreador Song'.",
+   "points": 10,
+   "steam": "Achievements.FiveStars.Score_Bizet_Toreadors",
+   "rule": {
+    "type": "count",
+    "path": "UnlockedAchievements[=Achievements.FiveStars.Score_Bizet_Toreadors]",
+    "target": 1
+   }
+  },
+  {
+   "id": "achievements_fivestars_score_brahms_hung",
+   "name": "5-Star Performance: Hungarian Dance No. 5",
+   "desc": "Achieve a perfect 5-star rating on 'Hungarian Dance No. 5'.",
+   "points": 10,
+   "steam": "Achievements.FiveStars.Score_Brahms_HungarianDance5",
+   "rule": {
+    "type": "count",
+    "path": "UnlockedAchievements[=Achievements.FiveStars.Score_Brahms_HungarianDance5]",
+    "target": 1
+   }
+  },
+  {
+   "id": "achievements_fivestars_score_holst_mars",
+   "name": "5-Star Performance: Mars",
+   "desc": "Achieve a perfect 5-star rating on 'Mars'.",
+   "points": 25,
+   "steam": "Achievements.FiveStars.Score_Holst_Mars",
+   "rule": {
+    "type": "count",
+    "path": "UnlockedAchievements[=Achievements.FiveStars.Score_Holst_Mars]",
+    "target": 1
+   }
+  },
+  {
+   "id": "achievements_fivestars_score_mozart_requ",
+   "name": "5-Star Performance: Requiem (Dies Irae)",
+   "desc": "Achieve a perfect 5-star rating on 'Requiem (Dies Irae)'.",
+   "points": 10,
+   "steam": "Achievements.FiveStars.Score_Mozart_Requiem_DiesIrae",
+   "rule": {
+    "type": "count",
+    "path": "UnlockedAchievements[=Achievements.FiveStars.Score_Mozart_Requiem_DiesIrae]",
+    "target": 1
+   }
+  },
+  {
+   "id": "achievements_fivestars_score_zimmerbadel",
+   "name": "5-Star Performance: He's a Pirate",
+   "desc": "Achieve a perfect 5-star rating on 'He's a Pirate'.",
+   "points": 10,
+   "steam": "Achievements.FiveStars.Score_ZimmerBadelt_HesAPirate",
+   "rule": {
+    "type": "count",
+    "path": "UnlockedAchievements[=Achievements.FiveStars.Score_ZimmerBadelt_HesAPirate]",
+    "target": 1
+   }
+  },
+  {
+   "id": "achievements_fivestars_score_zimmer_jack",
+   "name": "5-Star Performance: Jack Sparrow",
+   "desc": "Achieve a perfect 5-star rating on 'Jack Sparrow'.",
+   "points": 10,
+   "steam": "Achievements.FiveStars.Score_Zimmer_JackSparrow",
+   "rule": {
+    "type": "count",
+    "path": "UnlockedAchievements[=Achievements.FiveStars.Score_Zimmer_JackSparrow]",
+    "target": 1
+   }
+  },
+  {
+   "id": "achievements_fivestars_score_rimsky_sheh",
+   "name": "5-Star Performance: Scheherazade IV",
+   "desc": "Achieve a perfect 5-star rating on 'Scheherazade IV'.",
+   "points": 25,
+   "steam": "Achievements.FiveStars.Score_Rimsky_Sheherazade",
+   "rule": {
+    "type": "count",
+    "path": "UnlockedAchievements[=Achievements.FiveStars.Score_Rimsky_Sheherazade]",
+    "target": 1
+   }
+  },
+  {
+   "id": "achievements_fivestars_score_unknown_wel",
+   "name": "5-Star Performance: Wellerman",
+   "desc": "Achieve a perfect 5-star rating on 'Wellerman'.",
+   "points": 10,
+   "steam": "Achievements.FiveStars.Score_Unknown_Wellerman",
+   "rule": {
+    "type": "count",
+    "path": "UnlockedAchievements[=Achievements.FiveStars.Score_Unknown_Wellerman]",
+    "target": 1
+   }
+  },
+  {
+   "id": "achievements_fivestars_score_williamsv_s",
+   "name": "5-Star Performance: A Sea Symphony",
+   "desc": "Achieve a perfect 5-star rating on 'A Sea Symphony'.",
+   "points": 25,
+   "steam": "Achievements.FiveStars.Score_WilliamsV_SeaSymphony",
+   "rule": {
+    "type": "count",
+    "path": "UnlockedAchievements[=Achievements.FiveStars.Score_WilliamsV_SeaSymphony]",
+    "target": 1
+   }
+  },
+  {
+   "id": "achievements_fivestars_score_mendelssohn_2",
+   "name": "5-Star Performance: The Hebrides (Part 1)",
+   "desc": "Achieve a perfect 5-star rating on 'The Hebrides (Part 1)'.",
+   "points": 50,
+   "steam": "Achievements.FiveStars.Score_Mendelssohn_TheHebrides_Part1",
+   "rule": {
+    "type": "count",
+    "path": "UnlockedAchievements[=Achievements.FiveStars.Score_Mendelssohn_TheHebrides_Part1]",
+    "target": 1
+   }
+  },
+  {
+   "id": "achievements_fivestars_score_moussorgski_2",
+   "name": "5-Star Performance: Night on a Bald Mountain (Part 2)",
+   "desc": "Achieve a perfect 5-star rating on 'Night on a Bald Mountain (Part 2)'.",
+   "points": 50,
+   "steam": "Achievements.FiveStars.Score_Moussorgski_NightOnABaldMountain_Part2",
+   "rule": {
+    "type": "count",
+    "path": "UnlockedAchievements[=Achievements.FiveStars.Score_Moussorgski_NightOnABaldMountain_Part2]",
+    "target": 1
+   }
+  },
+  {
+   "id": "achievements_fivestars_score_yamamoto_as",
+   "name": "5-Star Performance: Ashes on the Fire",
+   "desc": "Achieve a perfect 5-star rating on 'Ashes on the Fire'.",
+   "points": 10,
+   "steam": "Achievements.FiveStars.Score_Yamamoto_AshesOnFire",
+   "rule": {
+    "type": "count",
+    "path": "UnlockedAchievements[=Achievements.FiveStars.Score_Yamamoto_AshesOnFire]",
+    "target": 1
+   }
+  },
+  {
+   "id": "achievements_fivestars_score_sawano_symp",
+   "name": "5-Star Performance: Attack on Titan",
+   "desc": "Achieve a perfect 5-star rating on 'Attack on Titan'.",
+   "points": 10,
+   "steam": "Achievements.FiveStars.Score_Sawano_SymphonicSuite",
+   "rule": {
+    "type": "count",
+    "path": "UnlockedAchievements[=Achievements.FiveStars.Score_Sawano_SymphonicSuite]",
+    "target": 1
+   }
+  },
+  {
+   "id": "achievements_fivestars_score_przybytowic",
+   "name": "5-Star Performance: Geralt of Rivia",
+   "desc": "Achieve a perfect 5-star rating on 'Geralt of Rivia'.",
+   "points": 10,
+   "steam": "Achievements.FiveStars.Score_Przybytowicz_GeraltOfRivia",
+   "rule": {
+    "type": "count",
+    "path": "UnlockedAchievements[=Achievements.FiveStars.Score_Przybytowicz_GeraltOfRivia]",
+    "target": 1
+   }
+  },
+  {
+   "id": "achievements_fivestars_score_przybytowic_2",
+   "name": "5-Star Performance: Sword of Destiny",
+   "desc": "Achieve a perfect 5-star rating on 'Sword of Destiny'.",
+   "points": 10,
+   "steam": "Achievements.FiveStars.Score_Przybytowicz_SwordOfDestiny",
+   "rule": {
+    "type": "count",
+    "path": "UnlockedAchievements[=Achievements.FiveStars.Score_Przybytowicz_SwordOfDestiny]",
+    "target": 1
+   }
+  },
+  {
+   "id": "achievements_fivestars_score_weber_derfr",
+   "name": "5-Star Performance: Der Freischütz",
+   "desc": "Achieve a perfect 5-star rating on 'Der Freischütz'.",
+   "points": 25,
+   "steam": "Achievements.FiveStars.Score_Weber_DerFreischutz",
+   "rule": {
+    "type": "count",
+    "path": "UnlockedAchievements[=Achievements.FiveStars.Score_Weber_DerFreischutz]",
+    "target": 1
+   }
+  },
+  {
+   "id": "achievements_fivestars_score_stravinsky__2",
+   "name": "5-Star Performance: The Firebird",
+   "desc": "Achieve a perfect 5-star rating on 'The Firebird'.",
+   "points": 25,
+   "steam": "Achievements.FiveStars.Score_Stravinsky_Firebird",
+   "rule": {
+    "type": "count",
+    "path": "UnlockedAchievements[=Achievements.FiveStars.Score_Stravinsky_Firebird]",
+    "target": 1
+   }
+  },
+  {
+   "id": "achievements_fivestars_score_moussorgsky",
+   "name": "5-Star Performance: Gnomus",
+   "desc": "Achieve a perfect 5-star rating on 'Gnomus'.",
+   "points": 25,
+   "steam": "Achievements.FiveStars.Score_Moussorgsky_Gnomus",
+   "rule": {
+    "type": "count",
+    "path": "UnlockedAchievements[=Achievements.FiveStars.Score_Moussorgsky_Gnomus]",
+    "target": 1
+   }
+  }
+ ]
+}
