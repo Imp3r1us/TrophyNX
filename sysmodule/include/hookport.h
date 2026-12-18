@@ -22,4 +22,13 @@ bool start(void (*log)(const char*, ...));
 /// Moves up to `max` queued reports to `out`; returns how many.
 size_t drain(Report* out, size_t max);
 
+/// What reached the port since the module started, for the log: connections, messages, the ones that weren't a
+/// valid report (the first words of the last one) and receive errors.
+struct Stats {
+    u32 sessions = 0, messages = 0, ignored = 0, errors = 0;
+    u32 lastIgnored[12] = {};
+    u32 lastError = 0;
+};
+Stats stats();
+
 }  // namespace hookport

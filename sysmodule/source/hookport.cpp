@@ -20,6 +20,7 @@ Mutex g_mtx;
 Report g_queue[kQueue];
 size_t g_head = 0, g_count = 0;
 u32 g_dropped = 0;
+Stats g_stats;   // under g_mtx
 
 void push(const Report& r) {
     mutexLock(&g_mtx);
@@ -52,6 +53,12 @@ void serve(void*) {
         reply = INVALID_HANDLE;
         if (R_FAILED(rc)) {
             // A session closed (the hook closes its own after each report) or the reply's target went away.
+            if (R_VALUE(rc) != KERNELRESULT(ConnectionClosed)) {   // a closed session is the normal end
+                mutexLock(&g_mtx);
+                g_stats.errors++;
+                g_stats.lastError = rc;
+                mutexUnlock(&g_mtx);
+            }
             if (idx > 0 && idx < count) {
                 svcCloseHandle(handles[idx]);
                 handles[idx] = handles[--count];
@@ -65,12 +72,23 @@ void serve(void*) {
             if (R_SUCCEEDED(svcAcceptSession(&s, g_port))) {
                 if (count < 1 + kMaxSessions) handles[count++] = s;
                 else svcCloseHandle(s);
+                mutexLock(&g_mtx);
+                g_stats.sessions++;
+                mutexUnlock(&g_mtx);
             }
             continue;
         }
         if (idx < 0 || idx >= count) continue;
         Report r;
-        if (parse(r)) push(r);
+        const bool ok = parse(r);
+        mutexLock(&g_mtx);
+        g_stats.messages++;
+        if (!ok) {
+            g_stats.ignored++;
+            memcpy(g_stats.lastIgnored, armGetTls(), sizeof(g_stats.lastIgnored));
+        }
+        mutexUnlock(&g_mtx);
+        if (ok) push(r);
         replyEmpty();
         reply = handles[idx];
     }
@@ -96,6 +114,13 @@ bool start(void (*log)(const char*, ...)) {
     }
     if (g_log) g_log("hook port: %s ready (TrophyScout hooks report here)", kPortName);
     return true;
+}
+
+Stats stats() {
+    mutexLock(&g_mtx);
+    Stats s = g_stats;
+    mutexUnlock(&g_mtx);
+    return s;
 }
 
 size_t drain(Report* out, size_t max) {

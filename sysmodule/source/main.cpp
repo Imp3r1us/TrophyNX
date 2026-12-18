@@ -44,7 +44,7 @@
 #include "stackmark.h"
 #include "lang_json.h"
 
-#define MODULE_VERSION "0.33.1"
+#define MODULE_VERSION "0.33.2"
 static const u64 BOTW_ID = 0x01007EF00011E000ULL;
 
 extern "C" {
@@ -671,9 +671,24 @@ struct LiveModule {
     GameDef hookDef;
     u64 hookDefTid = 0;
     bool hookDefOk = false;
+    hookport::Stats hookSeen;   // what the port had seen at the last tick (the log says what changed)
     void hookTick(u64 now) {
         hookport::Report reps[16];
         const size_t n = hookport::drain(reps, 16);
+        const hookport::Stats st = hookport::stats();
+        if (st.sessions != hookSeen.sessions || st.messages != hookSeen.messages || st.errors != hookSeen.errors) {
+            logf("hook port: %u connection(s), %u message(s), %u not a report, %u error(s) so far", st.sessions,
+                 st.messages, st.ignored, st.errors);
+            if (st.ignored != hookSeen.ignored) {
+                const u32* w = st.lastIgnored;
+                logf("hook port: last ignored message: %08X %08X %08X %08X %08X %08X %08X %08X %08X %08X %08X %08X",
+                     w[0], w[1], w[2], w[3], w[4], w[5], w[6], w[7], w[8], w[9], w[10], w[11]);
+            }
+            if (st.errors != hookSeen.errors) logf("hook port: last receive error 0x%X", st.lastError);
+            hookSeen = st;
+        }
+        if (n) logf("hook port: %u report(s) (running pid %llu%s)", (unsigned)n, (unsigned long long)curPid,
+                    curReal ? "" : ", not a game");
         if (!n || !curPid || !curReal) return;
         if (hookDefTid != curTid) {
             hookDefTid = curTid;
@@ -688,13 +703,15 @@ struct LiveModule {
         for (const Achievement& a : hookDef.achs)
             if (const mem::MemRule* m = liveMemRule(a)) { rules.push_back(m); achs.push_back(&a); }
         if (user.empty()) user = userKey();
-        if (user.empty()) return;
+        if (user.empty()) { logf("hook port: no user to save the unlock for"); return; }
         char pre[24];
         snprintf(pre, sizeof(pre), "%016llX/", (unsigned long long)curTid);
         std::map<std::string, uint64_t> store = loadStore(user, pre);
         bool changed = false;
         for (size_t i = 0; i < n; i++) {
             const hookport::Report& r = reps[i];
+            logf("hook port: report main+%X mask 0x%X build %s from process %llu", r.offset, r.mask,
+                 mem::buildHex(r.build).c_str(), (unsigned long long)r.pid);
             if (r.pid != curPid) {
                 logf("hook port: report from process %llu, not the running game: ignored", (unsigned long long)r.pid);
                 continue;
