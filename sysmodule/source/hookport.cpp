@@ -10,7 +10,6 @@ namespace {
 
 constexpr const char* kPortName = "tnx:hook";
 constexpr s32 kMaxSessions = 8;
-constexpr u32 kMagic = 0x48584E54;   // 'TNXH'
 constexpr size_t kQueue = 16;
 constexpr size_t kStack = 0x2000;
 
@@ -34,18 +33,7 @@ void push(const Report& r) {
 }
 
 // The request in the TLS buffer -> a report. false: not ours (ignored, still answered).
-bool parse(Report& out) {
-    const u32* w = (const u32*)armGetTls();
-    const u32 words = w[1] & 0x3FF;
-    if ((w[0] & 0xFFFF) != 4 || !(w[1] & 0x80000000u) || !(w[2] & 1) || words < 6) return false;
-    const u32* d = w + 5;   // after the special header and the PID
-    if (d[0] != kMagic || d[1] != 1) return false;
-    out.pid = (u64)w[3] | ((u64)w[4] << 32);
-    std::memcpy(out.build, &d[2], 8);
-    out.offset = d[4];
-    out.mask = d[5];
-    return out.mask != 0;
-}
+bool parse(Report& out) { return hookmsg::parse((const u32*)armGetTls(), out); }
 
 void replyEmpty() {
     u32* w = (u32*)armGetTls();

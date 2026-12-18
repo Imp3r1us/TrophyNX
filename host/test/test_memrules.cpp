@@ -2,6 +2,7 @@
 // value types, comparisons, build matching, the 3-checks-in-a-row watcher and definition parsing.
 //   g++ -std=gnu++17 -fno-exceptions -Iinclude host/test/test_memrules.cpp source/memrules.cpp source/rules.cpp \
 //       source/fileutil.cpp source/save_formats.cpp source/formats/*.cpp source/json_doc.cpp source/byml.cpp -x c source/cJSON.c -o /tmp/test_memrules
+#include "hookmsg.h"
 #include "memrules.h"
 #include "rules.h"
 #include <cmath>
@@ -267,6 +268,18 @@ int main() {
     ok(hookMatch(hr, "0000000000000000", 0x3CA3488, 0x1) == -1, "hook: other build, nothing");
     ok(hookMatch(hr, sh, 0x3CA348A, 0x4) == -1, "hook: a >= rule is never a hook bit");
     ok(hookMatch(hr, sh, 0x3CA3488, 0) == -1, "hook: no mask, nothing");
+
+    // --- the port's message (include/hookmsg.h): the exact words TrophyScout's routine writes, then garbage
+    uint32_t msg[11] = {4, 0x80000006u, 1, 0x1234, 0, 0x48584E54u, 1, 0xCF0D70A5u, 0x4A23A522u, 0x3CA3485, 0x20};
+    hookmsg::Report hr0;
+    ok(hookmsg::parse(msg, hr0) && hr0.pid == 0x1234 && hr0.offset == 0x3CA3485 && hr0.mask == 0x20 &&
+           buildHex(hr0.build) == "A5700DCF22A5234A", "hook message: pid, build, offset, mask");
+    ok(hookMatch(hr, buildHex(hr0.build), 0x3CA3488, 0x1) == 0, "hook message build matches the list's key");
+    auto bad = [&](int word, uint32_t v) { uint32_t m2[11]; memcpy(m2, msg, sizeof(m2)); m2[word] = v; hookmsg::Report x; return !hookmsg::parse(m2, x); };
+    ok(bad(0, 5) && bad(1, 6) && bad(1, 0x80000005u) && bad(2, 0) && bad(5, 0x12345678) && bad(6, 2) && bad(10, 0),
+       "hook message: other type, no special header, too short, no pid, wrong magic / version, no mask: ignored");
+    uint32_t zero[11] = {};
+    ok(!hookmsg::parse(zero, hr0), "hook message: an empty buffer is ignored");
 
     printf(fails ? "%d FAILED\n" : "ALL PASSED\n", fails);
     return fails ? 1 : 0;
