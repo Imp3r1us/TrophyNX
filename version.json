@@ -1,0 +1,42 @@
+{
+ "commit": "7ce44622f36b947d695d25c85d29dc5376b49e92",
+ "date": "2026-12-19 13:30 UTC",
+ "message": "Merge pull request #175 from Imp3r1us/capture-diff",
+ "notes": [
+  "What changed (save captures). In a game's save captures (ZR), press X to compare the last two cap..."
+ ],
+ "app_version": "0.39.0",
+ "module_version": "0.33.2",
+ "files": [
+  {
+   "path": "atmosphere/contents/420000000000AC01/exefs.nsp",
+   "asset": "sys-trophynx.nsp",
+   "size": 808897,
+   "sha256": "cfdb2f1f3032069eaf3ae07059e1175e0a14040334e8d573daafaa1aca19d6ed"
+  },
+  {
+   "path": "atmosphere/contents/420000000000AC01/flags/boot2.flag",
+   "asset": "sys-trophynx-flags-boot2.flag",
+   "size": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "path": "atmosphere/contents/420000000000AC01/toolbox.json",
+   "asset": "sys-trophynx-toolbox.json",
+   "size": 92,
+   "sha256": "950061068b5fd9c554891f1e21538f2755dfd2c81073ef753fef0eadc9d7af49"
+  },
+  {
+   "path": "switch/.overlays/TrophyNX.ovl",
+   "asset": "TrophyNX.ovl",
+   "size": 467000,
+   "sha256": "70aa9b42501055810106dd8c34612719e7fce7d1d0dbfc9bc15ba91ee8ab41b3"
+  },
+  {
+   "path": "switch/TrophyNX.nro",
+   "asset": "TrophyNX.nro",
+   "size": 5468158,
+   "sha256": "7dd058c120f106e26fb505a8805754de6d0ffb87fd0a4e79462ff680f4f1bc20"
+  }
+ ]
+}
