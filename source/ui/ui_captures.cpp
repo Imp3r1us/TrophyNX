@@ -29,10 +29,80 @@ void startSharing(UI& ui) {
     ui.cap = 2;
 }
 
+void openCapDiff(UI& ui, int pair) {
+    const Game& g = ui.lib.games[ui.sel];
+    if (pair < 1 || pair >= (int)ui.capList.size()) return;
+    ui.capPair = pair;
+    ui.capDiff = diffCaptures(plat::dataDir(), g.id, ui.capList[pair - 1].stamp, ui.capList[pair].stamp,
+                              pair >= 2 ? ui.capList[pair - 2].stamp : std::string());
+    ui.capDiffSel = ui.capDiffTop = 0;
+    ui.cap = 3;
+}
+
+static void drawCapDiff(UI& ui) {
+    Canvas& c = ui.cv;
+    const Game& g = ui.lib.games[ui.sel];
+    const DiffResult& r = ui.capDiff;
+    int w = 1200, h = 650, x = 40, y = 24;
+    c.fillRound(x, y, w, h, 18, C_PANEL);
+    c.fillRound(x, y, w, 6, 3, C_GOLD);
+    ui.font.draw(c, x + 32, y + 24, 24, i18n::fmt("capdiff.title", {{"game", g.name}}), C_TEXT, w - 64);
+    const CaptureInfo& a = ui.capList[ui.capPair - 1];
+    const CaptureInfo& b = ui.capList[ui.capPair];
+    std::string pair = i18n::fmt("capdiff.pair", {{"before", fmtDate(a.time)}, {"after", fmtDate(b.time)},
+                                                  {"minutes", std::to_string(b.sessionMinutes)},
+                                                  {"i", std::to_string(ui.capPair + 1)}, {"total", std::to_string(ui.capList.size())}});
+    ui.font.draw(c, x + 32, y + 62, 16, pair, C_SUB, w - 64);
+    int hx = x + 32, hy = y + h - 46;
+    if (!r.error.empty()) {
+        ui.font.draw(c, x + 32, y + 110, 19, i18n::fmt("capdiff.error", {{"error", r.error}}), C_RED, w - 64);
+    } else if (r.changes.empty()) {
+        ui.font.draw(c, x + 32, y + 110, 19, TR("capdiff.none"), C_TEXT, w - 64);
+    } else {
+        std::string count = i18n::plural("capdiff.count", r.total);
+        if (r.total > (int)r.changes.size()) count += "  " + i18n::fmt("capdiff.cut", {{"shown", std::to_string(r.changes.size())}});
+        ui.font.draw(c, x + 32, y + 90, 16, count, C_TEXT, w - 64);
+        bool manyFiles = r.formats.size() > 1;
+        int rowY = y + 120, rowH = 36, pathW = 640, valX = x + 32 + pathW + 24, valW = w - 64 - pathW - 24;
+        for (int i = 0; i < CAPDIFF_ROWS && ui.capDiffTop + i < (int)r.changes.size(); i++) {
+            int k = ui.capDiffTop + i;
+            const DiffChange& ch = r.changes[k];
+            int ry = rowY + i * rowH;
+            if (k == ui.capDiffSel) c.fillRound(x + 16, ry - 2, w - 32, rowH - 2, 8, C_PANEL_HI);
+            std::string path = (manyFiles ? ch.file + ": " : std::string()) + ch.path;
+            ui.font.draw(c, x + 32, ry + 6, 17, ui.font.ellipsize(17, path, pathW), ch.noisy ? C_DIM : C_TEXT);
+            std::string val;
+            uint32_t col = C_TEXT;
+            if (ch.kind == DiffChange::Added) { val = std::string(TR("capdiff.added")) + "  " + ch.after; col = C_GREEN; }
+            else if (ch.kind == DiffChange::Removed) { val = std::string(TR("capdiff.removed")) + "  (" + ch.before + ")"; col = C_RED; }
+            else {
+                val = ch.before + "  ->  " + ch.after;
+                if (ch.numeric) col = ch.newNum > ch.oldNum ? C_GREEN : C_RED;
+            }
+            if (ch.noisy) { val += "  ·  " + std::string(TR("capdiff.noisy")); col = C_DIM; }
+            ui.font.draw(c, valX, ry + 6, 17, ui.font.ellipsize(17, val, valW), col);
+        }
+        const DiffChange& sel = r.changes[ui.capDiffSel];
+        std::string rule = diffRuleJson(sel, manyFiles);
+        int ly = rowY + CAPDIFF_ROWS * rowH + 8;
+        if (rule.empty()) ui.font.draw(c, x + 32, ly, 16, TR("capdiff.no_rule"), C_DIM, w - 64);
+        else ui.font.draw(c, x + 32, ly, 16, ui.font.ellipsize(16, i18n::fmt("capdiff.rule", {{"rule", rule}}), w - 64), C_GOLD);
+    }
+    if (!r.notes.empty()) {
+        std::string notes;
+        for (const DiffFileNote& n : r.notes) notes += (notes.empty() ? "" : "  ·  ") + n.file + " " + n.what;
+        ui.font.draw(c, x + 32, y + h - 80, 14, ui.font.ellipsize(14, i18n::fmt("capdiff.files", {{"notes", notes}}), w - 64), C_SUB);
+    }
+    if (ui.capPair > 1) buttonHint(ui, hx, hy, "L", TR("capdiff.btn_older"));
+    if (ui.capPair + 1 < (int)ui.capList.size()) buttonHint(ui, hx, hy, "R", TR("capdiff.btn_newer"));
+    buttonHint(ui, hx, hy, "B", TR("hint.back"));
+}
+
 void drawCaptures(UI& ui) {
     Canvas& c = ui.cv;
     const Game& g = ui.lib.games[ui.sel];
     c.fillRect(0, 0, 1280, 720, 0xB0000000);
+    if (ui.cap == 3) { c.fillRect(0, 0, 1280, 720, 0xB0000000); drawCapDiff(ui); return; }
     int w = 900, h = 440, x = (1280 - w) / 2, y = (720 - h) / 2 - 20;
     c.fillRound(x, y, w, h, 18, C_PANEL);
     int bx = x + 32;
@@ -69,6 +139,7 @@ void drawCaptures(UI& ui) {
     for (int i = 0; i < 4; i++) ui.font.draw(c, x + 32, y + 168 + i * 28, 17, lines[i], C_SUB, w - 64);
     if (ui.capDelete) ui.font.draw(c, x + 32, y + 300, 18, TR("cap.delete_confirm"), C_RED, w - 64);
     buttonHint(ui, bx, y + h - 50, "A", on ? TR("cap.btn_stop") : TR("cap.btn_start"));
+    if (ui.capList.size() >= 2) buttonHint(ui, bx, y + h - 50, "X", TR("cap.btn_diff"));
     buttonHint(ui, bx, y + h - 50, "Y", TR("cap.btn_share"));
     if (!ui.capList.empty()) buttonHint(ui, bx, y + h - 50, "-", TR("cap.btn_delete"));
     buttonHint(ui, bx, y + h - 50, "B", TR("hint.close"));

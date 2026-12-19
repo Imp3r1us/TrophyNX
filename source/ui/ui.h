@@ -21,6 +21,7 @@
 #include "update.h"
 #include "lists.h"
 #include "captures.h"
+#include "capdiff.h"
 #include "prefs.h"
 #include "i18n.h"
 #include "share_server.h"
@@ -75,10 +76,13 @@ struct UI {
     bool listsRebuild = false;   ///< new lists were downloaded: read the library again once the update panel is closed
     bool updOk = false;
     std::string updResult;
-    int cap = 0;              ///< save captures panel: 0 none, 1 panel, 2 sharing over Wi-Fi
+    int cap = 0;              ///< save captures panel: 0 none, 1 panel, 2 sharing over Wi-Fi, 3 what changed
     int capDelete = 0;        ///< - pressed once: press again to delete
     CaptureSettings capSet;
     std::vector<CaptureInfo> capList;
+    DiffResult capDiff;       ///< what changed between capList[capPair - 1] and capList[capPair]
+    int capPair = 0;
+    int capDiffSel = 0, capDiffTop = 0;   ///< selected change, first one shown
     ShareServer server;
     std::string shareIp, shareErr;
     bool pset = false;        ///< popup settings panel (right stick)
@@ -170,6 +174,9 @@ void drawUpdate(UI& ui);
 void openCaptures(UI& ui);
 void startSharing(UI& ui);
 void drawCaptures(UI& ui);
+static const int CAPDIFF_ROWS = 11;   ///< changes shown at once
+/// Compares capList[pair - 1] -> capList[pair] (the one before marks what changes every session) and opens the view.
+void openCapDiff(UI& ui, int pair);
 
 std::string popupJsonPath();
 std::vector<int> psRows(const PopupSettings& s);
