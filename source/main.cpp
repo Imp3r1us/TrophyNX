@@ -259,6 +259,22 @@ int main(int argc, char** argv) {
                     else ui.toast = TR("toast.prefs_write_fail");
                 }
             }
+        } else if (ui.cap == 3) {
+            if (down) dirty = true;
+            int n = (int)ui.capDiff.changes.size();
+            if (n && (down & plat::BTN_UP)) ui.capDiffSel = (ui.capDiffSel + n - 1) % n;
+            if (n && (down & plat::BTN_DOWN)) ui.capDiffSel = (ui.capDiffSel + 1) % n;
+            if (n && (down & plat::BTN_LEFT)) ui.capDiffSel = std::max(0, ui.capDiffSel - CAPDIFF_ROWS);
+            if (n && (down & plat::BTN_RIGHT)) ui.capDiffSel = std::min(n - 1, ui.capDiffSel + CAPDIFF_ROWS);
+            if (ui.capDiffSel < ui.capDiffTop) ui.capDiffTop = ui.capDiffSel;
+            if (ui.capDiffSel >= ui.capDiffTop + CAPDIFF_ROWS) ui.capDiffTop = ui.capDiffSel - CAPDIFF_ROWS + 1;
+            int pair = ui.capPair + ((down & plat::BTN_R) ? 1 : (down & plat::BTN_L) ? -1 : 0);
+            if (pair != ui.capPair && pair >= 1 && pair < (int)ui.capList.size()) {
+                ui.loadingKey = "loading.compare";
+                drawLoading(ui, 0, 0);
+                openCapDiff(ui, pair);
+            }
+            if (down & plat::BTN_B) { ui.cap = 1; ui.capDiff = DiffResult(); }
         } else if (ui.cap == 2) {
             if (ui.server.running() && ui.server.poll() > 0) dirty = true;
             if (down & plat::BTN_B) { ui.server.stop(); plat::keepAwake(false); ui.cap = 1; ui.capList = listCaptures(plat::dataDir(), ui.lib.games[ui.sel].id); dirty = true; }
@@ -280,7 +296,12 @@ int main(int argc, char** argv) {
                 if (!saveCaptureSettings(plat::dataDir(), ui.capSet)) ui.toast = TR("toast.cap_write_fail");
                 else ui.toast = on ? TR("toast.rec_on") : TR("toast.rec_off");
             }
-            if (down & plat::BTN_Y) startSharing(ui);
+            if ((down & plat::BTN_X) && ui.capList.size() >= 2) {   // the last session first
+                ui.loadingKey = "loading.compare";
+                drawLoading(ui, 0, 0);
+                openCapDiff(ui, (int)ui.capList.size() - 1);
+            }
+            else if (down & plat::BTN_Y) startSharing(ui);
             else if (down & plat::BTN_B) ui.cap = 0;
         } else if (ui.upd) {
             if (ui.upd == 1 && ui.updInfo.state == UpdateInfo::Available && (down & plat::BTN_A)) {

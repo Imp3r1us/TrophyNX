@@ -137,6 +137,8 @@ asan patchcheck    "$NOEXC -Iinclude host/test/test_patchcheck.cpp"             
 asan overlay_data  "$NOEXC -Iinclude host/test/test_overlay_data.cpp source/overlay_data.cpp $CJSON"   # Tesla overlay
 asan binary_slots  "$NOEXC -Iinclude host/test/test_binary_slots.cpp $CORE"                           # binary_le slots, bits, masks
 t captures         "$NOEXC -Iinclude host/test/test_captures.cpp source/captures.cpp source/share_server.cpp source/fileutil.cpp $CJSON -lpthread"
+# "what changed" between captures: tree paths, sets / keyed lists, binary words, ranking, noisy paths, rules (capdiff.cpp)
+asan capdiff       "$NOEXC -Iinclude host/test/test_capdiff.cpp source/capdiff.cpp source/captures.cpp $CORE"
 t prefs            "$NOEXC -Iinclude host/test/test_prefs.cpp source/prefs.cpp source/fileutil.cpp $CJSON"
 # save sharing: batches, the gzip upload without the user id, 429 retries, shared_scans.txt (share.cpp)
 asan share         "$NOEXC -Iinclude host/test/test_share.cpp source/share.cpp source/fileutil.cpp $CJSON -lz"

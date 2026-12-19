@@ -10,6 +10,13 @@ How to write a section (see `tools/release/changelog.py`):
   written for players: what changed for them, and what they need to do, if anything.
 - A release without a section for its version fails in CI.
 
+## 0.39.0 (2026-12-19)
+
+See what changed in a game's save after each session, right on the console.
+
+### New
+- **What changed (save captures).** In a game's save captures (ZR), press **X** to compare the last two captures: the app lists every value that changed in the save, the most likely achievement conditions first (an item added to a list, something turned on, a counter going up). Values that change every session, like play time, are shown last and greyed out. **L / R** steps through older and newer sessions, and the selected change shows the rule to use in an achievement list. No phone or computer needed; the Wi-Fi Save Lab is still there for deeper work.
+
 ## 0.38.1 (2026-12-18)
 
 Installing a TrophyScout hook no longer hides a game's own achievement list.

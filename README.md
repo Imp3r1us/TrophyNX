@@ -233,6 +233,12 @@ To make achievements for a game, the Save Lab compares saves taken at different 
    `http://192.168.1.20:8080`. Open it on your phone or computer, on the same Wi-Fi: the Switch serves the Save Lab
    itself, with a **From your Switch** panel listing the captures. Pick some, **Load**, then ⚡ Auto or Differences.
    **Download .zip** packs the selected captures, to attach them to a [Save batch issue](https://github.com/Imp3r1us/TrophyNX/issues/new?template=save-batch.yml).
+4. Or stay on the console: **ZR** on the game, then **X** (*What changed*) compares the last two captures. Every value
+   that changed is listed, the likeliest achievement conditions first (a name added to a list, false -> true, a small
+   counter going up); values that also changed in the session before (play time, seeds) are greyed out at the bottom.
+   **L / R** go to older / newer sessions, and the selected change shows its rule (`{"type":"count","path":...}`).
+   Saves the app can read as a tree (JSON, GVAS, .NET, Lua, XML, GameMaker, RPG Maker...) are compared by path; other
+   files by offset (little-endian words), and a file that changed almost everywhere is reported as encrypted or compressed.
 
 The share server is read-only, only serves the capture folders, and runs only while that screen is open
 (the console doesn't go to sleep meanwhile). B stops it. In the panel, − twice deletes the game's captures.
