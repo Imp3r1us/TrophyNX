@@ -7,9 +7,25 @@ writes <out>/lists.json      {"rev", "commit", "files": {"<TID>.json": {"sha256"
        <out>/lists_bundle.json {"rev", "files": {"<TID>.json": "<file text>"}}
 <rev> is the commit time (the same number CI writes to romfs/lists_rev.txt for the app it builds): the app uses
 downloaded lists only while they are newer than its own. A list that needs a newer app than the released one
-(a new reader or rule option) says so with "min_app": "X.Y.Z" in its JSON.
+(a new reader or rule option) says so with "min_app": "X.Y.Z" in its JSON. Features this script can see are checked:
+a list using them without a high enough "min_app" fails the build (REQUIRES below).
 """
 import glob, hashlib, json, os, re, sys
+
+# rule types -> first app version that reads them; older apps drop those achievements
+REQUIRES = {'any': '0.40.0', 'all': '0.40.0'}
+
+def version(v):
+    return tuple(int(x) if x.isdigit() else 0 for x in (str(v).split('.') + ['0', '0', '0'])[:3])
+
+def needed_min_app(d):
+    """The highest version required by the rules of list d ('' when none)."""
+    need = ''
+    for a in d.get('achievements', []) or []:
+        t = (a.get('rule') or {}).get('type') if isinstance(a, dict) else None
+        if t in REQUIRES and (not need or version(REQUIRES[t]) > version(need)):
+            need = REQUIRES[t]
+    return need
 
 def main():
     games, rev, commit, out = sys.argv[1], int(sys.argv[2]), sys.argv[3], sys.argv[4]
@@ -21,6 +37,9 @@ def main():
         raw = open(path, 'rb').read()
         text = raw.decode('utf-8')
         d = json.loads(text)   # must be valid JSON
+        need = needed_min_app(d)
+        if need and version(d.get('min_app', '')) < version(need):
+            sys.exit(f'{name}: uses rules that need "min_app": "{need}" (has "{d.get("min_app", "")}")')
         index[name] = {'sha256': hashlib.sha256(raw).hexdigest(), 'min_app': str(d.get('min_app', ''))}
         bundle[name] = text
     os.makedirs(out, exist_ok=True)

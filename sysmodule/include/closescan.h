@@ -21,6 +21,11 @@ bool findDef(uint64_t titleId, GameDef& out, std::string& source, void (*logf)(c
 int unlockMet(const Game& g, const GameDef& def, const std::string& defSource, const AccountUid& uid, const char* tag,
               unsigned long long ms, const char* reportName, void (*logf)(const char* fmt, ...));
 
+/// "all" rules that mix save and memory rules (rules.h liveNeedsSave): unlockMet records, after each save read, whether
+/// the save rules are met; the memory watcher only unlocks while they are. Only the last game read is kept.
+void saveGateSet(uint64_t titleId, const std::string& id, bool open);
+bool saveGateOpen(uint64_t titleId, const std::string& id);
+
 /// Free bytes in the module's fixed heap, minus a safety margin.
 size_t moduleMemoryAvailable();
 /// Grows the module heap so that moduleMemoryAvailable() >= bytes, if the system has room (heap.h).

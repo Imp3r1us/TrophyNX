@@ -10,6 +10,17 @@ How to write a section (see `tools/release/changelog.py`):
   written for players: what changed for them, and what they need to do, if anything.
 - A release without a section for its version fails in CI.
 
+## 0.40.0 (2026-12-20)
+
+Achievement lists can now combine save and live-memory conditions in one achievement.
+
+### New
+- **Combined conditions (`any` / `all`).** For list makers: one achievement can now unlock from the save *or* from the game's memory (`any`), or need several conditions at once, from the save and from memory (`all`), for example "hold 10,000 coins in chapter 5". The app unlocks what the save alone proves; the live module handles the rest while you play. Lists that use it need this version (`"min_app": "0.40.0"`), so players on older versions don't get them. See "Combine save and memory rules" in the list guide.
+- **Save Lab** checks and tests these combined rules too.
+
+### Live module
+- Live module 0.34.0: reads the combined conditions above. Update `exefs.nsp` and restart the console.
+
 ## 0.39.0 (2026-12-19)
 
 See what changed in a game's save after each session, right on the console.

@@ -1,0 +1,117 @@
+{
+ "title_id": "0100000000C0FFE1",
+ "name": "Composite test (binary)",
+ "reader": "binary_le",
+ "magic": "CMPT",
+ "save_files": [
+  "save.bin"
+ ],
+ "min_app": "0.40.0",
+ "achievements": [
+  {
+   "id": "b_any",
+   "name": "b_any",
+   "desc": "",
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "offset": 8,
+      "size": 1,
+      "target": 1
+     },
+     {
+      "type": "flag",
+      "offset": 4,
+      "target": 100
+     }
+    ]
+   }
+  },
+  {
+   "id": "b_all_mem",
+   "name": "b_all_mem",
+   "desc": "",
+   "rule": {
+    "type": "all",
+    "rules": [
+     {
+      "type": "flag",
+      "offset": 4,
+      "target": 100
+     },
+     {
+      "type": "flag",
+      "offset": 9,
+      "size": 1,
+      "mask": "0x8",
+      "target": 1
+     },
+     {
+      "type": "memory",
+      "value_type": "u8",
+      "cmp": "==",
+      "target": 1,
+      "builds": {
+       "0123456789ABCDEF": "main+100"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "b_all_part",
+   "name": "b_all_part",
+   "desc": "",
+   "rule": {
+    "type": "all",
+    "rules": [
+     {
+      "type": "flag",
+      "offset": 4,
+      "target": 200
+     },
+     {
+      "type": "flag",
+      "offset": 10,
+      "size": 2,
+      "target": 5
+     },
+     {
+      "type": "count",
+      "offset": 9,
+      "size": 1,
+      "mask": "0x4",
+      "target": 1
+     }
+    ]
+   }
+  },
+  {
+   "id": "b_needs_mem",
+   "name": "b_needs_mem",
+   "desc": "",
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "offset": 8,
+      "size": 1,
+      "target": 1
+     },
+     {
+      "type": "memory",
+      "value_type": "u8",
+      "cmp": "==",
+      "target": 1,
+      "builds": {
+       "0123456789ABCDEF": "main+100"
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

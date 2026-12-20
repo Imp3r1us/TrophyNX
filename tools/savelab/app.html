@@ -1090,10 +1090,11 @@ function renderAch() {
   $('#achList').innerHTML = d.achievements.length ? d.achievements.map((a, i) => {
     const test = evals.map((r, ci) => {
       const e = r[i]; if (!e || e.skip) return '';
-      return `<span class="${e.note ? 'err' : e.met ? 'met' : 'no'}" title="${esc(S.caps[ci].label + (e.note ? ' — ' + e.note : '') + (e.raw ? ' — ' + T('read: ', 'lu : ') + e.raw : ''))}">${ci + 1}: ${fmt(e.value)}${e.met ? ' ✓' : ''}</span>`;
+      const live = e.live && !e.met ? ' — ' + (e.saveMet ? T('save rules met; the memory rules are read by the live module', 'règles de sauvegarde remplies ; les règles memory sont lues par le module live') : T('or its memory rules (live module)', 'ou ses règles memory (module live)')) : '';
+      return `<span class="${e.note ? 'err' : e.met ? 'met' : 'no'}" title="${esc(S.caps[ci].label + (e.note ? ' — ' + e.note : '') + (e.raw ? ' — ' + T('read: ', 'lu : ') + e.raw : '') + live)}">${ci + 1}: ${fmt(e.value)}${e.target !== undefined ? ' / ' + fmt(e.target) : ''}${e.met ? ' ✓' : e.saveMet ? ' ◐' : ''}</span>`;
     }).join('');
     const note = evals.length && evals[0][i] && evals[0][i].note ? `<div class="small" style="color:var(--bad)">${esc(evals[evals.length - 1][i].note || evals[0][i].note)}</div>` : '';
-    const isSave = ['flag', 'value', 'count', 'sum'].includes(a.rule && a.rule.type);
+    const isSave = ['flag', 'value', 'count', 'sum', 'any', 'all'].includes(a.rule && a.rule.type);
     return `<div class="ach" data-i="${i}">
       <div class="top"><input class="aName" value="${esc(a.name)}" placeholder="${T('Name', 'Nom')}"><select class="aPts fix" style="width:auto">${[5, 10, 25, 50, 100].map(p => `<option ${p === a.points ? 'selected' : ''}>${p}</option>`).join('')}</select><button class="btn sm aDel fix" aria-label="${T('Delete', 'Supprimer')}">✕</button></div>
       <input class="aDesc" value="${esc(a.desc)}" placeholder="Description" style="margin-top:6px">

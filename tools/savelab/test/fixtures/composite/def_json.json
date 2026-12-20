@@ -1,0 +1,259 @@
+{
+ "title_id": "0100000000C0FFE0",
+ "name": "Composite test (json)",
+ "reader": "json",
+ "save_files": [
+  "save.json"
+ ],
+ "min_app": "0.40.0",
+ "achievements": [
+  {
+   "id": "any_save",
+   "name": "any_save",
+   "desc": "",
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "boss",
+      "target": 1
+     },
+     {
+      "type": "count",
+      "path": "keys[*]",
+      "target": 5
+     }
+    ]
+   }
+  },
+  {
+   "id": "any_none",
+   "name": "any_none",
+   "desc": "",
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "boss",
+      "target": 1
+     },
+     {
+      "type": "flag",
+      "path": "coins",
+      "target": 500
+     }
+    ]
+   }
+  },
+  {
+   "id": "any_mem",
+   "name": "any_mem",
+   "desc": "",
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "boss",
+      "target": 1
+     },
+     {
+      "type": "memory",
+      "value_type": "u8",
+      "cmp": "==",
+      "target": 1,
+      "builds": {
+       "0123456789ABCDEF": "main+100"
+      }
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": ">=",
+      "target": 50,
+      "builds": {
+       "0123456789ABCDEF": "main+200"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "any_mem_met",
+   "name": "any_mem_met",
+   "desc": "",
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "memory",
+      "value_type": "u8",
+      "cmp": "==",
+      "target": 1,
+      "builds": {
+       "0123456789ABCDEF": "main+100"
+      }
+     },
+     {
+      "type": "flag",
+      "path": "ending",
+      "target": 1
+     }
+    ]
+   }
+  },
+  {
+   "id": "all_save",
+   "name": "all_save",
+   "desc": "",
+   "rule": {
+    "type": "all",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "coins",
+      "target": 100
+     },
+     {
+      "type": "flag",
+      "path": "ending",
+      "target": 1
+     }
+    ]
+   }
+  },
+  {
+   "id": "all_part",
+   "name": "all_part",
+   "desc": "",
+   "rule": {
+    "type": "all",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "coins",
+      "target": 100
+     },
+     {
+      "type": "flag",
+      "path": "boss",
+      "target": 1
+     }
+    ]
+   }
+  },
+  {
+   "id": "all_mem",
+   "name": "all_mem",
+   "desc": "",
+   "rule": {
+    "type": "all",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "coins",
+      "target": 100
+     },
+     {
+      "type": "memory",
+      "value_type": "u8",
+      "cmp": "==",
+      "target": 1,
+      "builds": {
+       "0123456789ABCDEF": "main+100"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "all_mem_part",
+   "name": "all_mem_part",
+   "desc": "",
+   "rule": {
+    "type": "all",
+    "rules": [
+     {
+      "type": "sum",
+      "paths": [
+       "keys[*]"
+      ],
+      "target": 6
+     },
+     {
+      "type": "memory",
+      "value_type": "u8",
+      "cmp": "==",
+      "target": 1,
+      "builds": {
+       "0123456789ABCDEF": "main+100"
+      }
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": ">=",
+      "target": 50,
+      "builds": {
+       "0123456789ABCDEF": "main+200"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "mem_only",
+   "name": "mem_only",
+   "desc": "",
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "memory",
+      "value_type": "u8",
+      "cmp": "==",
+      "target": 1,
+      "builds": {
+       "0123456789ABCDEF": "main+100"
+      }
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": ">=",
+      "target": 50,
+      "builds": {
+       "0123456789ABCDEF": "main+200"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "plain",
+   "name": "plain",
+   "desc": "",
+   "rule": {
+    "type": "flag",
+    "path": "coins",
+    "target": 100
+   }
+  },
+  {
+   "id": "plain_mem",
+   "name": "plain_mem",
+   "desc": "",
+   "rule": {
+    "type": "memory",
+    "value_type": "u8",
+    "cmp": "==",
+    "target": 1,
+    "builds": {
+     "0123456789ABCDEF": "main+100"
+    }
+   }
+  }
+ ]
+}

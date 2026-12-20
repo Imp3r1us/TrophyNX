@@ -235,6 +235,7 @@ The save is read as a tree; a path walks it with `/`:
 | `days_played` / `streak_days` / `comeback_days` | days played, most days in a row, longest break before coming back (system play log) | `{ "type": "streak_days", "target": 7 }` |
 | `screenshots` / `videos` | captures of the game in the album | `{ "type": "screenshots", "target": 10 }` |
 | `memory` | a value in the game's memory, while you play | section 5b |
+| `any` / `all` | one / every rule of a list of save and memory rules (`"rules"`) | section 5b, "Combine save and memory rules" |
 
 Inside a rule, `"show_progress": false` hides the "37 / 100" counter (shown by default when `target` is above 1),
 and `"divisor": 4` divides the shown value (e.g. quarter hearts shown as hearts).
@@ -370,6 +371,37 @@ in game and check that the achievement unlocks at the right moment. Nothing happ
 Limits: Atmosphère's cheat service (`dmnt:cht`) must be on, the game is watched only while it runs (progress made
 earlier counts as soon as the value is read, except for `becomes` / `increase` conditions), and if you use cheats in the same game the module shares the cheat
 service with them (it never turns them off). Addresses can change with a game update: that's why they're per build.
+
+### Combine save and memory rules: `any` / `all`
+
+One achievement can combine several rules, from the save and from memory. `"rules"` lists them: save rules (`flag`,
+`count`, `sum`, read with the list's `reader`) and `memory` rules (with their `all` if needed). Up to 16, no `any` /
+`all` inside another.
+
+| Type | Unlocks when… | The app (save only) | The live module |
+|---|---|---|---|
+| `any` | one of the rules holds | unlocks it when one of the save rules is met | also when one of the memory rules holds (3 checks in a row) |
+| `all` | every rule holds | unlocks it when every rule is a save rule and all are met; **never** when there is a memory rule | the memory rules hold together (one check, like a memory `all`) while its last read of the save meets every save rule |
+
+```json
+{ "id": "boss_or_live", "name": "Giant Slayer", "desc": "Beat the giant",
+  "rule": { "type": "any", "rules": [
+    { "type": "flag", "path": "bosses/giant", "target": 1 },
+    { "type": "memory", "value_type": "u8", "cmp": "==", "target": 1, "change": "becomes",
+      "builds": { "3CA12DFAAF9C82DA": "[main+3A0B10]+70" } } ] } },
+{ "id": "rich_in_chapter_5", "name": "Tycoon", "desc": "Hold 10,000 coins in chapter 5",
+  "rule": { "type": "all", "rules": [
+    { "type": "flag", "path": "chapter", "target": 5 },
+    { "type": "memory", "value_type": "u32", "cmp": ">=", "target": 10000,
+      "builds": { "3CA12DFAAF9C82DA": "[main+3A0B10]+80" } } ] } }
+```
+
+- The progress shown is 0 or 1 for `any`, and how many save rules are met for `all` ("2 / 3").
+- An `all` with memory rules needs the live module to read the save while the game runs (not `"live_save": false`):
+  until its save rules are met on a read, its memory part can't unlock it.
+- The log (**X**) shows each save rule on its own line (`<id>.rules[0]`, `<id>.rules[1]`...) and then the result.
+- A list that uses `any` / `all` needs `"min_app": "0.40.0"`: older apps would drop those achievements (the Save Lab and
+  the list publisher refuse it without).
 
 ## 6. Test it
 
