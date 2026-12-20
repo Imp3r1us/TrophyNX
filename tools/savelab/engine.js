@@ -1062,8 +1062,43 @@ function compileRule(r, fn) {
   return rule;
 }
 const SAVE_TYPES = ['flag', 'value', 'count', 'sum'];
-// def: game JSON; files: [{path, data}] of ONE capture. Returns per achievement {value, met, note}.
+const COMPOSITE_TYPES = ['any', 'all'];
+const COMPOSITE_MIN_APP = '0.40.0';   // first app version that reads "any" / "all" rules
+// def: game JSON; files: [{path, data}] of ONE capture. Returns per achievement {value, met, note}, in list order.
+// "any" / "all" (same as the app, rules.cpp evaluateSave): each save rule is read as an achievement of its own
+// ("<id>.rules[k]"), then folded back. value / target: any -> 1 when a save rule is met / 1; all -> save rules met /
+// save rules. met: what the app unlocks from the save; an "all" with a memory rule is the live module's (met false,
+// saveMet true when its save rules are met). live: it has memory rules. A composite without save rules is skipped.
 function evaluate(def, files, opts = {}) {
+  const achs = def.achievements || [];
+  const isComp = a => a && a.rule && COMPOSITE_TYPES.includes(a.rule.type);
+  if (!achs.some(isComp)) return evaluateLeaves(def, files, opts);
+  const branchesOf = r => Array.isArray(r.rules) ? r.rules : [];
+  const flat = [];
+  for (const a of achs) {
+    flat.push(a);
+    if (isComp(a)) branchesOf(a.rule).forEach((b, k) => { if (b && SAVE_TYPES.includes(b.type)) flat.push({ id: a.id + '.rules[' + k + ']', rule: b }); });
+  }
+  const out = evaluateLeaves(Object.assign({}, def, { achievements: flat }), files, opts);
+  const leaves = out.results;
+  let li = 0;
+  out.results = achs.map(a => {
+    const own = leaves[li++];
+    if (!isComp(a)) return own;
+    const rules = branchesOf(a.rule), saves = [];
+    rules.forEach(b => { if (b && SAVE_TYPES.includes(b.type)) saves.push(leaves[li++]); });
+    const mems = rules.filter(b => b && b.type === 'memory').length;
+    if (!saves.length) return { id: a.id, skip: true, live: mems > 0 };
+    const any = a.rule.type === 'any';
+    const n = saves.filter(x => x && x.met).length;
+    const value = any ? (n ? 1 : 0) : n, target = any ? 1 : saves.length;
+    const saveMet = value + 1e-9 >= target, liveOnly = !any && mems > 0;
+    const note = saveMet ? '' : (saves.map(x => x && x.note).filter(Boolean)[0] || '');
+    return { id: a.id, value, target, met: saveMet && !liveOnly, saveMet, live: mems > 0, note, branches: saves };
+  });
+  return out;
+}
+function evaluateLeaves(def, files, opts = {}) {
   const reader = def.reader || '';
   const fn = reader === 'totk_progress' ? murmur3 : crc32;
   const res = [];
@@ -1413,7 +1448,8 @@ function validate(def) {
   const errs = [];
   if (!/^[0-9A-Fa-f]{16}$/.test(def.title_id || '')) errs.push(T('title_id must be 16 hexadecimal characters', 'title_id doit faire 16 caractères hexadécimaux'));
   const ids = new Set();
-  const types = ['flag', 'value', 'count', 'sum', 'playtime_hours', 'launches', 'days_played', 'streak_days', 'comeback_days', 'weekend_days', 'weekdays_covered', 'span_days', 'games_one_day', 'screenshots', 'videos', 'memory'];
+  const types = ['flag', 'value', 'count', 'sum', 'playtime_hours', 'launches', 'days_played', 'streak_days', 'comeback_days', 'weekend_days', 'weekdays_covered', 'span_days', 'games_one_day', 'screenshots', 'videos', 'memory', 'any', 'all'];
+  let composite = false;
   for (const a of def.achievements || []) {
     if (!a.id) errs.push(T('an achievement has no id', 'un succès n\'a pas d\'id'));
     else if (ids.has(a.id)) errs.push(T('duplicate id: ', 'id en double : ') + a.id);
@@ -1421,35 +1457,67 @@ function validate(def) {
     const r = a.rule || {};
     if (!types.includes(r.type)) { errs.push(a.id + T(': unknown rule type “', ' : type de règle inconnu « ') + r.type + T('”', ' »')); continue; }
     if (r.type === 'memory') validateMemRule(a.id, r, errs);
-    if (SAVE_TYPES.includes(r.type)) {
-      const hasSrc = r.name || r.hash || (r.names && r.names.length) || r.pattern || r.offset !== undefined || (r.offsets && r.offsets.length) || r.path || (r.paths && r.paths.length);
-      if (!hasSrc) errs.push(a.id + T(': needs an offset, a hash or a name', ' : il faut un offset, un hash ou un nom'));
-      const hasPath = r.path || (r.paths && r.paths.length);
-      if ((r.each_min !== undefined || r.each_below !== undefined) && !hasPath) errs.push(a.id + T(': "each_min" / "each_below" are for path readers', ' : "each_min" / "each_below" sont pour les lecteurs à chemins'));
-      if (r.diff === true && [].concat(r.path || [], r.paths || []).length !== 2) errs.push(a.id + T(': "diff" needs exactly 2 paths', ' : "diff" demande exactement 2 chemins'));
-      const tree = TREE_READERS.includes(def.reader);
-      if (tree && !hasPath) errs.push(a.id + T(': the ', ' : le lecteur ') + def.reader + T(' reader uses paths (path / paths)', ' utilise des chemins (path / paths)'));
-      if (!tree && hasPath) errs.push(a.id + T(': path/paths only work with the readers ', ' : path/paths ne servent qu\'aux lecteurs ') + TREE_READERS.join(', '));
-      if (tree && hasPath) for (const pp of [].concat(r.path || [], r.paths || [])) if (!/^(?:[^[\]/]+(?:\[[^\]]*\])*|(?:\[[^\]]*\])+)(?:\/[^[\]/]*(?:\[[^\]]*\])*)*$/.test(pp)) errs.push(a.id + T(': malformed path “', ' : chemin mal formé « ') + pp + T('”', ' »'));
-      if (def.reader === 'byml' && hasPath && [].concat(r.path || [], r.paths || []).some(pp => /\[@|\[[^\]=]*\.[^\]=]*=/.test(pp)))
-        errs.push(a.id + T(': [@Keys=X] and [a.b=x] selectors are not available with the byml reader', ' : les sélecteurs [@Clés=X] et [a.b=x] ne sont pas disponibles avec le lecteur byml'));
-      if (r.requires !== undefined) {
-        if (!Array.isArray(r.requires) || !hasPath) errs.push(a.id + T(': "requires" is a list of conditions for path rules', ' : "requires" est une liste de conditions pour les règles à chemins'));
-        else for (const c of r.requires) if (!c || typeof c.path !== 'string' || !c.path || (typeof c.min !== 'number' && typeof c.below !== 'number'))
-          errs.push(a.id + T(': each "requires" condition needs a path and min and/or below', ' : chaque condition "requires" a besoin d\'un path et de min et/ou below'));
-      }
-      if (def.reader === 'binary_le' && (r.name || r.hash || r.names || r.pattern)) errs.push(a.id + T(': the binary_le reader only uses offsets', ' : le lecteur binary_le n\'utilise que des offsets'));
-      if (def.reader !== 'binary_le' && !TREE_READERS.includes(def.reader) && (r.offset !== undefined || r.offsets)) errs.push(a.id + T(': this reader only uses hashes/names', ' : ce lecteur n\'utilise que des hashes/noms'));
-      if (!def.reader) errs.push(a.id + T(': save rule but no reader chosen', ' : règle de sauvegarde mais aucun lecteur (reader) choisi'));
+    if (SAVE_TYPES.includes(r.type)) validateSaveRule(a.id, r, def, errs);
+    if (COMPOSITE_TYPES.includes(r.type)) {
+      composite = true;
+      // same checks as the app's parser (rules.cpp parseComposite)
+      if (!Array.isArray(r.rules) || !r.rules.length) { errs.push(a.id + T(': "', ' : "') + r.type + T('" needs "rules": a list of rules', '" a besoin de "rules" : une liste de règles')); continue; }
+      if (r.rules.length > 16) errs.push(a.id + T(': at most 16 rules', ' : 16 règles au plus'));
+      let conds = 0;
+      r.rules.forEach((b, k) => {
+        const id = a.id + ': ' + r.type + ': rules[' + k + ']';
+        if (!b || typeof b !== 'object' || Array.isArray(b)) errs.push(id + T(': not an object', ' : pas un objet'));
+        else if (COMPOSITE_TYPES.includes(b.type)) errs.push(id + T(': "any" / "all" can\'t be nested', ' : "any" / "all" ne s\'imbriquent pas'));
+        else if (b.type === 'memory') {
+          const cs = Array.isArray(b.all) ? b.all : [b];
+          if (!cs.length) errs.push(id + T(': "all" must be a list of conditions', ' : "all" doit être une liste de conditions'));
+          cs.forEach(c => validateMemRule(id, c || {}, errs));
+          conds += cs.length;
+        }
+        else if (SAVE_TYPES.includes(b.type)) validateSaveRule(id, b, def, errs);
+        else errs.push(id + T(': only save rules (flag, count, sum) and memory rules can be combined', ' : seules les règles de sauvegarde (flag, count, sum) et memory se combinent'));
+      });
+      if (r.type === 'all' && conds > 16) errs.push(a.id + T(': all: at most 16 memory conditions', ' : all : 16 conditions memory au plus'));
     }
   }
+  if (composite && versionLess(def.min_app, COMPOSITE_MIN_APP))
+    errs.push(T('"any" / "all" rules need "min_app": "', 'les règles "any" / "all" demandent "min_app": "') + COMPOSITE_MIN_APP + T('" (older apps would drop them)', '" (les apps plus anciennes les ignoreraient)'));
   if (def.reader && !(def.save_files || []).length) errs.push(T('save_files is empty: the app won\'t know which file to open', 'save_files est vide : l\'app ne saura pas quel fichier ouvrir'));
   return errs;
+}
+// "0.39.1" < "0.40.0"; a missing version is lower than any.
+function versionLess(a, b) {
+  if (!a) return true;
+  const pa = String(a).split('.').map(x => parseInt(x, 10) || 0), pb = String(b).split('.').map(x => parseInt(x, 10) || 0);
+  for (let i = 0; i < 3; i++) if ((pa[i] || 0) !== (pb[i] || 0)) return (pa[i] || 0) < (pb[i] || 0);
+  return false;
+}
+// A save rule (flag, count, sum) of a list, alone or inside "any" / "all".
+function validateSaveRule(id, r, def, errs) {
+  const hasSrc = r.name || r.hash || (r.names && r.names.length) || r.pattern || r.offset !== undefined || (r.offsets && r.offsets.length) || r.path || (r.paths && r.paths.length);
+  if (!hasSrc) errs.push(id + T(': needs an offset, a hash or a name', ' : il faut un offset, un hash ou un nom'));
+  const hasPath = r.path || (r.paths && r.paths.length);
+  if ((r.each_min !== undefined || r.each_below !== undefined) && !hasPath) errs.push(id + T(': "each_min" / "each_below" are for path readers', ' : "each_min" / "each_below" sont pour les lecteurs à chemins'));
+  if (r.diff === true && [].concat(r.path || [], r.paths || []).length !== 2) errs.push(id + T(': "diff" needs exactly 2 paths', ' : "diff" demande exactement 2 chemins'));
+  const tree = TREE_READERS.includes(def.reader);
+  if (tree && !hasPath) errs.push(id + T(': the ', ' : le lecteur ') + def.reader + T(' reader uses paths (path / paths)', ' utilise des chemins (path / paths)'));
+  if (!tree && hasPath) errs.push(id + T(': path/paths only work with the readers ', ' : path/paths ne servent qu\'aux lecteurs ') + TREE_READERS.join(', '));
+  if (tree && hasPath) for (const pp of [].concat(r.path || [], r.paths || [])) if (!/^(?:[^[\]/]+(?:\[[^\]]*\])*|(?:\[[^\]]*\])+)(?:\/[^[\]/]*(?:\[[^\]]*\])*)*$/.test(pp)) errs.push(id + T(': malformed path “', ' : chemin mal formé « ') + pp + T('”', ' »'));
+  if (def.reader === 'byml' && hasPath && [].concat(r.path || [], r.paths || []).some(pp => /\[@|\[[^\]=]*\.[^\]=]*=/.test(pp)))
+    errs.push(id + T(': [@Keys=X] and [a.b=x] selectors are not available with the byml reader', ' : les sélecteurs [@Clés=X] et [a.b=x] ne sont pas disponibles avec le lecteur byml'));
+  if (r.requires !== undefined) {
+    if (!Array.isArray(r.requires) || !hasPath) errs.push(id + T(': "requires" is a list of conditions for path rules', ' : "requires" est une liste de conditions pour les règles à chemins'));
+    else for (const c of r.requires) if (!c || typeof c.path !== 'string' || !c.path || (typeof c.min !== 'number' && typeof c.below !== 'number'))
+      errs.push(id + T(': each "requires" condition needs a path and min and/or below', ' : chaque condition "requires" a besoin d\'un path et de min et/ou below'));
+  }
+  if (def.reader === 'binary_le' && (r.name || r.hash || r.names || r.pattern)) errs.push(id + T(': the binary_le reader only uses offsets', ' : le lecteur binary_le n\'utilise que des offsets'));
+  if (def.reader !== 'binary_le' && !TREE_READERS.includes(def.reader) && (r.offset !== undefined || r.offsets)) errs.push(id + T(': this reader only uses hashes/names', ' : ce lecteur n\'utilise que des hashes/noms'));
+  if (!def.reader) errs.push(id + T(': save rule but no reader chosen', ' : règle de sauvegarde mais aucun lecteur (reader) choisi'));
 }
 
 const api = { crc32, murmur3, fnv1a, HASHES, hex, hexOff, rd, rdF32, entropy, unzip, zipStore, stripCommonPrefix, cipherHint, globMatch, hasGlob, pathMatches, identify,
   parseHashTable, classify, KIND_LABEL, diffBinary, diffHash, searchValue, searchValueHash, extendSeries,
-  matchDictionary, evaluate, validate, parseMemAddress, formatMemAddress, MEM_TYPES, autoAchievements, findByml, parseByml, parseJson, parseTree, TREE_READERS, TREE_FORMATS, treeFormat, parseGvas: F.parseGvas, parseNrbf: F.parseNrbf, flattenByml, queryByml, diffByml, searchValueByml, bymlGroupRule, bymlRuleValue, patternOf, findFlagGroups, findHashGroups, niceNum, niceBelow, compileRule, cFormat, extractStrings, detectHashTable };
+  matchDictionary, evaluate, validate, versionLess, COMPOSITE_TYPES, COMPOSITE_MIN_APP, parseMemAddress, formatMemAddress, MEM_TYPES, autoAchievements, findByml, parseByml, parseJson, parseTree, TREE_READERS, TREE_FORMATS, treeFormat, parseGvas: F.parseGvas, parseNrbf: F.parseNrbf, flattenByml, queryByml, diffByml, searchValueByml, bymlGroupRule, bymlRuleValue, patternOf, findFlagGroups, findHashGroups, niceNum, niceBelow, compileRule, cFormat, extractStrings, detectHashTable };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else root.SaveLab = api;
 })(typeof self !== 'undefined' ? self : this);

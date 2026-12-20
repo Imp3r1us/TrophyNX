@@ -317,22 +317,23 @@ bool anyHolds(const Condition& c, const std::string& build, const Bases& b, cons
 void Watcher::reset(const std::vector<Item>& items, const std::set<std::string>& alreadyUnlocked) {
     m_items = items;
     m_done = alreadyUnlocked;
-    m_streak.clear();
-    m_state.clear();
+    m_streak.assign(items.size(), 0);
+    m_state.assign(items.size(), {});
+    m_held.clear();
     m_values.clear();
     m_readFailed = false;
 }
 
 size_t Watcher::coverage(const std::string& build) const {
-    size_t n = 0;
-    for (const Item& i : m_items) if (i.rule && i.rule->covers(build)) n++;
-    return n;
+    std::set<std::string> ids;
+    for (const Item& i : m_items) if (i.rule && i.rule->covers(build)) ids.insert(i.id);
+    return ids.size();
 }
 
 size_t Watcher::pending() const {
-    size_t n = 0;
-    for (const Item& i : m_items) if (!m_done.count(i.id)) n++;
-    return n;
+    std::set<std::string> ids;
+    for (const Item& i : m_items) if (!m_done.count(i.id)) ids.insert(i.id);
+    return ids.size();
 }
 
 bool Watcher::condHolds(const Condition& c, std::vector<AddrState>& st, const std::string& build, const Bases& b,
@@ -367,12 +368,14 @@ bool Watcher::condHolds(const Condition& c, std::vector<AddrState>& st, const st
     return any;
 }
 
-std::vector<std::string> Watcher::step(const std::string& build, const Bases& b, const Reader& read) {
+std::vector<std::string> Watcher::step(const std::string& build, const Bases& b, const Reader& read, const Gate& gate) {
     std::vector<std::string> now;
     m_readFailed = false;
-    for (const Item& i : m_items) {
+    std::set<std::string> seen;   // ids whose m_held was set this step (several items: one holding is enough)
+    for (size_t ii = 0; ii < m_items.size(); ii++) {
+        const Item& i = m_items[ii];
         if (!i.rule || i.rule->all.empty() || m_done.count(i.id)) continue;
-        std::vector<std::vector<AddrState>>& st = m_state[i.id];
+        std::vector<std::vector<AddrState>>& st = m_state[ii];
         if (st.size() != i.rule->all.size()) st.resize(i.rule->all.size());
         bool ok = true, failed = false;
         double first = 0;
@@ -384,13 +387,15 @@ std::vector<std::string> Watcher::step(const std::string& build, const Bases& b,
             if (f) failed = true;
             if (c == 0) first = v;
         }
+        if (i.needsSave && !(gate && gate(i.id))) ok = false;   // conditions read anyway: their history stays current
         if (failed) m_readFailed = true;
-        if (!failed || ok) m_values[i.id] = first;
-        m_held[i.id] = ok;
-        if (!ok) { m_streak.erase(i.id); continue; }
-        if (++m_streak[i.id] >= kStreak) {
+        const bool firstOfId = seen.insert(i.id).second;
+        if ((!failed || ok) && (firstOfId || ok)) m_values[i.id] = first;
+        m_held[i.id] = (!firstOfId && m_held[i.id]) || ok;
+        if (!ok) { m_streak[ii] = 0; continue; }
+        if (++m_streak[ii] >= kStreak) {
             m_done.insert(i.id);
-            m_streak.erase(i.id);
+            m_streak[ii] = 0;
             now.push_back(i.id);
         }
     }

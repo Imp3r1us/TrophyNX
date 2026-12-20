@@ -1,0 +1,90 @@
+{
+ "json": {
+  "any_save": {
+   "value": 1,
+   "target": 1,
+   "met": true,
+   "save_met": true
+  },
+  "any_none": {
+   "value": 0,
+   "target": 1,
+   "met": false,
+   "save_met": false
+  },
+  "any_mem": {
+   "value": 0,
+   "target": 1,
+   "met": false,
+   "save_met": false
+  },
+  "any_mem_met": {
+   "value": 1,
+   "target": 1,
+   "met": true,
+   "save_met": true
+  },
+  "all_save": {
+   "value": 2,
+   "target": 2,
+   "met": true,
+   "save_met": true
+  },
+  "all_part": {
+   "value": 1,
+   "target": 2,
+   "met": false,
+   "save_met": false
+  },
+  "all_mem": {
+   "value": 1,
+   "target": 1,
+   "met": false,
+   "save_met": true
+  },
+  "all_mem_part": {
+   "value": 0,
+   "target": 1,
+   "met": false,
+   "save_met": false
+  },
+  "mem_only": {
+   "skip": true
+  },
+  "plain": {
+   "value": 120,
+   "target": 100,
+   "met": true,
+   "save_met": true
+  },
+  "plain_mem": {
+   "skip": true
+  }
+ },
+ "binary": {
+  "b_any": {
+   "value": 1,
+   "target": 1,
+   "met": true,
+   "save_met": true
+  },
+  "b_all_mem": {
+   "value": 2,
+   "target": 2,
+   "met": false,
+   "save_met": true
+  },
+  "b_all_part": {
+   "value": 1,
+   "target": 3,
+   "met": false,
+   "save_met": false
+  },
+  "b_needs_mem": {
+   "value": 0,
+   "target": 1,
+   "met": false,
+   "save_met": false
+  }
+ }
+}

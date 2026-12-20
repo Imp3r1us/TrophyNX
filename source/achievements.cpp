@@ -80,6 +80,7 @@ static void applyUnlocksGame(Game& g, bool global, std::map<std::string, uint64_
             a.unlocked = true;
             a.unlockTime = it->second;
         } else if (a.rule.type != RuleType::Memory && a.value + 1e-9 >= a.rule.target &&   // memory: only the live module unlocks
+                   (!isCompositeRule(a.rule.type) || saveUnlocks(a.rule)) &&   // so does an "all" with a memory part
                    a.id != TEST_READ_ID) {   // the test one: only the live module unlocks it
             a.unlocked = a.isNew = true;   // unlocks are permanent, even if the save changes later
             a.unlockTime = plat::now();

@@ -319,6 +319,44 @@ ok(E.pathMatches('Hero.d2s', 'JKSV/Hero.d2s') && E.pathMatches('*.d2s', 'x/y.d2s
     ok(v.lv50 === 2 && v.lv50x3 === 2 && v.low === 1 && v.mid === 1 && v.sum50 === 122, 'each_min / each_below: counts 2, 1, 1 and the sum of the items >= 50');
     ok(v.short === 2 && v.short2 === 2 && r.find(x => x.id === 'lv50').met && !r.find(x => x.id === 'lv50x3').met, 'diff + each_below: dead reigns shorter than 3 years');
   }
+  // "any" / "all": the shared fixtures, also checked against the app's engine (host/test/test_composite.cpp)
+  {
+    const dir = path.join(__dirname, 'fixtures', 'composite');
+    const exp = JSON.parse(fs.readFileSync(path.join(dir, 'expected.json'), 'utf8'));
+    for (const [key, defName, file] of [['json', 'def_json.json', 'save.json'], ['binary', 'def_binary.json', 'save.bin']]) {
+      const def = JSON.parse(fs.readFileSync(path.join(dir, defName), 'utf8'));
+      ok(E.validate(def).length === 0, key + ': fixture list validates: ' + E.validate(def).join('; '));
+      const res = E.evaluate(def, [{ path: file, data: new Uint8Array(fs.readFileSync(path.join(dir, file))) }]).results;
+      ok(res.length === def.achievements.length && res.every((r, i) => r.id === def.achievements[i].id), key + ': one result per achievement, in list order');
+      for (const [i, r] of res.entries()) {
+        const want = exp[key][r.id], rule = def.achievements[i].rule;
+        if (!want) { ok(false, key + '/' + r.id + ': not in expected.json'); continue; }
+        if (want.skip) { ok(!!r.skip, key + '/' + r.id + ': skipped (nothing read from the save)'); continue; }
+        const target = r.target !== undefined ? r.target : (rule.target ?? 1);
+        const saveMet = r.saveMet !== undefined ? r.saveMet : r.met;
+        ok(r.value === want.value && target === want.target && r.met === want.met && saveMet === want.save_met,
+          `${key}/${r.id}: value ${r.value} / ${target} (want ${want.value} / ${want.target}), met ${r.met} (want ${want.met}), save rules met ${saveMet} (want ${want.save_met})`);
+      }
+    }
+    const def = JSON.parse(fs.readFileSync(path.join(dir, 'def_json.json'), 'utf8'));
+    const res = Object.fromEntries(E.evaluate(def, [{ path: 'save.json', data: new Uint8Array(fs.readFileSync(path.join(dir, 'save.json'))) }]).results.map(r => [r.id, r]));
+    ok(res.all_mem.live && res.all_mem.saveMet && !res.all_mem.met && res.any_mem.live && !res.any_save.live, 'live: set for rules with memory rules');
+    ok(res.any_save.branches.length === 2 && res.any_save.branches[1].value === 5, 'branches: each save rule\'s own result');
+    const v = (rules, extra = {}) => E.validate(Object.assign({}, def, { achievements: [{ id: 'x', name: 'x', rule: Object.assign({ type: 'any', rules }, extra) }] }, extra.top || {}));
+    const mem = def.achievements[2].rule.rules[1];
+    ok(v([{ type: 'flag', path: 'a' }, mem]).length === 0, 'validate: any of a save rule and a memory rule');
+    ok(v([]).some(m => /needs "rules"/.test(m)), 'validate: empty rules');
+    ok(v([{ type: 'all', rules: [{ type: 'flag', path: 'a' }] }]).some(m => /nested/.test(m)), 'validate: nesting');
+    ok(v([{ type: 'launches', target: 3 }]).some(m => /only save rules/.test(m)), 'validate: play-time rule inside');
+    ok(v([{ type: 'flag' }]).some(m => /rules\[0\]: needs an offset/.test(m)), 'validate: a save rule without a source, named by its index');
+    ok(v([{ type: 'memory', value_type: 'u8' }]).some(m => /builds/.test(m)), 'validate: memory rule without builds');
+    ok(v(Array(17).fill({ type: 'flag', path: 'a' })).some(m => /16 rules/.test(m)), 'validate: 17 rules');
+    ok(v([{ type: 'flag', path: 'a' }], { top: { min_app: '0.39.0' } }).some(m => /min_app/.test(m)) &&
+       v([{ type: 'flag', path: 'a' }], { top: { min_app: undefined } }).some(m => /min_app/.test(m)) &&
+       !v([{ type: 'flag', path: 'a' }], { top: { min_app: '0.41.2' } }).some(m => /min_app/.test(m)), 'validate: any / all need min_app >= ' + E.COMPOSITE_MIN_APP);
+    ok(E.versionLess('0.39.9', '0.40.0') && !E.versionLess('0.40.0', '0.40.0') && !E.versionLess('1.0.0', '0.40.0') && E.versionLess('', '0.40.0'), 'versionLess');
+    ok(E.validate(Object.assign({}, def, { min_app: undefined, achievements: [{ id: 'p', name: 'p', rule: { type: 'flag', path: 'a' } }] })).length === 0, 'validate: lists without any / all need no min_app');
+  }
   // perf: Smash-sized diff
   const big = [0, 1, 2].map(i => { const b = new Uint8Array(5982968); b[0x53FF40 + i * 8] = 1; b[1000] = i; return b; });
   const t = Date.now(); const bd = E.diffBinary(big); ok(bd.total >= 2 && Date.now() - t < 3000, 'diff 6 MB x3 in ' + (Date.now() - t) + ' ms');

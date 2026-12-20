@@ -11,7 +11,8 @@
 #
 # Sanitizers: "asan" tests build with AddressSanitizer + UBSan and run without ASLR, because ASan on the GitHub
 # runners' high-entropy ASLR can loop forever on "DEADLYSIGNAL" (it hung a main build for over an hour). If that run
-# fails or setarch is refused, the test is rebuilt with UBSan only and run again: a real failure fails both runs.
+# fails, the test is rebuilt with UBSan only and run again: a real failure fails both runs. Where setarch can't turn
+# ASLR off at all (GitHub's container, Docker), the asan tests are built with UBSan only, once.
 set -euo pipefail
 
 cd "$(dirname "$0")/../.."                       # repo root: some tests read icon.jpg, romfs/, docs/
@@ -68,10 +69,21 @@ t() {
     end
 }
 
+# Can ASLR be turned off here? Containers without the personality syscall (GitHub's, Docker's defaults) can't: there
+# the ASan build could never run, so the asan tests go straight to UBSan instead of building twice (checked once).
+NO_ASLR=0
+if setarch "$(uname -m)" -R true >/dev/null 2>&1; then NO_ASLR=1; fi
+
 # asan <name> "<flags and sources>" [args...]: ASan + UBSan without ASLR, or UBSan only (see the top of the file)
 asan() {
     local name=$1 src=$2; shift 2
     begin "$name" || return 0
+    if [ "$NO_ASLR" = 0 ]; then
+        build "${name}_ub" "$UBSAN $src"
+        timeout 300 "$BIN/${name}_ub" "$@"
+        end
+        return 0
+    fi
     build "$name" "$ASAN $src"
     if ! timeout 300 setarch "$(uname -m)" -R "$BIN/$name" "$@"; then
         echo "ASan run failed or ASLR could not be disabled: retrying with UBSan only"
@@ -133,6 +145,8 @@ asan saveimage    "$NOEXC -Iinclude host/test/test_saveimage.cpp source/saveimag
 
 # ---------------------------------------------------------------------------------------------- rules, data files, updater
 asan memrules      "$NOEXC -Iinclude host/test/test_memrules.cpp $CORE"
+# "any" / "all" rules: parsing, the shared fixtures (also read by the Save Lab's test_engine.js), the live module's side
+asan composite     "$NOEXC -Iinclude host/test/test_composite.cpp $CORE" $FIXTURES/composite
 asan patchcheck    "$NOEXC -Iinclude host/test/test_patchcheck.cpp"                                  # stale TrophyScout patches
 asan overlay_data  "$NOEXC -Iinclude host/test/test_overlay_data.cpp source/overlay_data.cpp $CJSON"   # Tesla overlay
 asan binary_slots  "$NOEXC -Iinclude host/test/test_binary_slots.cpp $CORE"                           # binary_le slots, bits, masks

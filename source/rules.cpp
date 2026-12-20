@@ -166,8 +166,39 @@ static uint32_t parseHashOrName(const std::string& s, HashFn fn) {
     return fn(s);
 }
 
+static bool parseRule(cJSON* r, Rule& rule, std::string& err, HashFn fn);
+
+// "any" / "all": { "type": "any", "rules": [ <save rule>, <memory rule>, ... ] }. See Rule::branches.
+static bool parseComposite(cJSON* r, Rule& rule, bool all, std::string& err, HashFn fn) {
+    const char* name = all ? "all" : "any";
+    rule.type = all ? RuleType::All : RuleType::Any;
+    cJSON* list = cJSON_GetObjectItemCaseSensitive(r, "rules");
+    if (!cJSON_IsArray(list) || !list->child) { err = std::string("\"") + name + "\" needs \"rules\": a list of rules"; return false; }
+    int n = 0;
+    size_t saves = 0;
+    for (cJSON* b = list->child; b; b = b->next, n++) {
+        Rule br;
+        std::string e, bt = jstr(b, "type");
+        if (!cJSON_IsObject(b)) e = "not an object";
+        else if (bt == "any" || bt == "all") e = "\"any\" / \"all\" can't be nested";
+        else if (parseRule(b, br, e, fn)) {
+            if (isSaveRule(br.type)) { saves++; rule.branches.push_back(std::move(br)); }
+            else if (br.type != RuleType::Memory) e = "only save rules (flag, count, sum) and memory rules can be combined";
+            else if (all) for (mem::Condition& c : br.mem.all) rule.mem.all.push_back(std::move(c));   // one check for all
+            else rule.branches.push_back(std::move(br));
+        }
+        if (!e.empty()) { err = std::string(name) + ": rules[" + std::to_string(n) + "]: " + e; return false; }
+    }
+    if (n > 16) { err = std::string(name) + ": at most 16 rules"; return false; }
+    if (rule.mem.all.size() > 16) { err = "all: at most 16 memory conditions"; return false; }
+    rule.target = all ? (double)std::max<size_t>(saves, 1) : 1;
+    rule.showProgress = jbool(r, "show_progress", all && saves > 1);
+    return true;
+}
+
 static bool parseRule(cJSON* r, Rule& rule, std::string& err, HashFn fn) {
     std::string t = jstr(r, "type");
+    if (t == "any" || t == "all") return parseComposite(r, rule, t == "all", err, fn);
     if (t == "flag" || t == "value") rule.type = RuleType::Flag;
     else if (t == "count") rule.type = RuleType::Count;
     else if (t == "sum") rule.type = RuleType::Sum;
@@ -420,14 +451,30 @@ int layerHookDef(GameDef& base, const GameDef& hook) {
         }
         if (!same) { base.achs.push_back(h); continue; }
         matched++;
-        if (hm && !liveMemRule(*same)) { same->hasHookMem = true; same->hookMem = *hm; }
+        // beside a save rule or an "any" / "all": one more way to unlock it (a memory rule of its own already is one)
+        if (hm && !same->hasHookMem && same->rule.type != RuleType::Memory) { same->hasHookMem = true; same->hookMem = *hm; }
     }
     return matched;
 }
 
 const mem::MemRule* liveMemRule(const Achievement& a) {
     if (a.rule.type == RuleType::Memory) return &a.rule.mem;
+    if (a.rule.type == RuleType::All && !a.rule.mem.all.empty()) return &a.rule.mem;
+    if (a.rule.type == RuleType::Any)
+        for (const Rule& b : a.rule.branches) if (b.type == RuleType::Memory) return &b.mem;
     return a.hasHookMem ? &a.hookMem : nullptr;
+}
+
+void liveMemRules(const Achievement& a, std::vector<const mem::MemRule*>& out) {
+    out.clear();
+    if (a.rule.type == RuleType::Memory || (a.rule.type == RuleType::All && !a.rule.mem.all.empty())) out.push_back(&a.rule.mem);
+    if (a.rule.type == RuleType::Any)
+        for (const Rule& b : a.rule.branches) if (b.type == RuleType::Memory) out.push_back(&b.mem);
+    if (a.hasHookMem) out.push_back(&a.hookMem);
+}
+
+bool liveNeedsSave(const Achievement& a, const mem::MemRule* m) {
+    return a.rule.type == RuleType::All && m == &a.rule.mem && readsSave(a.rule);
 }
 
 bool parseGameDef(const char* text, GameDef& out, std::string& err) {
@@ -536,7 +583,9 @@ std::vector<std::string> supportLog(const Game& g) {
 
 void dropPlayLogAchievements(std::vector<Achievement>& achs) {
     achs.erase(std::remove_if(achs.begin(), achs.end(),
-                              [](const Achievement& a) { return !isSaveRule(a.rule.type) && a.rule.type != RuleType::Memory; }),
+                              [](const Achievement& a) {
+                                  return !isSaveRule(a.rule.type) && a.rule.type != RuleType::Memory && !isCompositeRule(a.rule.type);
+                              }),
                achs.end());
 }
 
@@ -1282,11 +1331,63 @@ private:
 
 static void evaluateSaveFrom(Game& g, SaveSource& src);
 
+// "any" / "all": every reader evaluates achievements one rule each, so each save rule of a composite is read as an
+// achievement of its own ("<id>.rules[k]", added at the end of g.achs), then folded back into the composite. Rules are
+// moved out and back, not copied (the live module's heap is small).
 void evaluateSave(Game& g, SaveSource& src) {
-    if (g.sdSaveDir.empty()) { evaluateSaveFrom(g, src); return; }
-    SdDirSource sd(g.sdSaveDir, src);
-    g.debug.push_back("Save folder on the SD card: " + g.sdSaveDir);
-    evaluateSaveFrom(g, sd);
+    const size_t own = g.achs.size();
+    size_t extra = 0;
+    for (const Achievement& a : g.achs)
+        if (isCompositeRule(a.rule.type)) for (const Rule& b : a.rule.branches) extra += isSaveRule(b.type) ? 1 : 0;
+    if (extra) {
+        g.achs.reserve(own + extra);   // no reallocation below: the references stay valid
+        for (size_t i = 0; i < own; i++) {
+            Achievement& a = g.achs[i];
+            if (!isCompositeRule(a.rule.type)) continue;
+            for (size_t k = 0; k < a.rule.branches.size(); k++) {
+                if (!isSaveRule(a.rule.branches[k].type)) continue;
+                Achievement b;
+                b.id = a.id + ".rules[" + std::to_string(k) + "]";
+                b.rule = std::move(a.rule.branches[k]);
+                g.achs.push_back(std::move(b));
+            }
+        }
+    }
+    if (g.sdSaveDir.empty()) evaluateSaveFrom(g, src);
+    else {
+        SdDirSource sd(g.sdSaveDir, src);
+        g.debug.push_back("Save folder on the SD card: " + g.sdSaveDir);
+        evaluateSaveFrom(g, sd);
+    }
+    if (!extra) return;
+    size_t j = own;
+    bool header = false;
+    for (size_t i = 0; i < own; i++) {
+        Achievement& a = g.achs[i];
+        if (!isCompositeRule(a.rule.type)) continue;
+        size_t met = 0, saves = 0;
+        for (size_t k = 0; k < a.rule.branches.size(); k++) {
+            if (!isSaveRule(a.rule.branches[k].type)) continue;
+            Achievement& b = g.achs[j++];
+            saves++;
+            if (b.value + 1e-9 >= b.rule.target) met++;
+            a.rule.branches[k] = std::move(b.rule);
+        }
+        if (!saves) continue;
+        const bool any = a.rule.type == RuleType::Any;
+        a.value = any ? (met ? 1 : 0) : (double)met;
+        if (g.saveStatus != SaveStatus::Ok) continue;
+        if (!header) { g.debug.push_back("Combined rules:"); header = true; }
+        std::string line = "  " + a.id + ": " + (any ? "any" : "all") + ", " + std::to_string(met) + " of " +
+                           std::to_string(saves) + " save rule(s) met";
+        const bool memPart = any ? saves < a.rule.branches.size() : !a.rule.mem.all.empty();
+        if (saveUnlocks(a.rule)) line += a.value + 1e-9 >= a.rule.target ? "  [MET]" : "  [not yet]";
+        else line += a.value + 1e-9 >= a.rule.target ? "  [save part met: the memory part is up to the live module]"
+                                                      : "  [not yet]";
+        if (memPart && any) line += "  (or its memory rules, live module)";
+        g.debug.push_back(line);
+    }
+    g.achs.erase(g.achs.begin() + (std::ptrdiff_t)own, g.achs.end());
 }
 
 static void evaluateSaveFrom(Game& g, SaveSource& src) {

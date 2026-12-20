@@ -44,7 +44,7 @@
 #include "stackmark.h"
 #include "lang_json.h"
 
-#define MODULE_VERSION "0.33.2"
+#define MODULE_VERSION "0.34.0"
 static const u64 BOTW_ID = 0x01007EF00011E000ULL;
 
 extern "C" {
@@ -700,8 +700,11 @@ struct LiveModule {
         if (!hookDefOk) return;
         std::vector<const mem::MemRule*> rules;
         std::vector<const Achievement*> achs;
-        for (const Achievement& a : hookDef.achs)
-            if (const mem::MemRule* m = liveMemRule(a)) { rules.push_back(m); achs.push_back(&a); }
+        std::vector<const mem::MemRule*> live;
+        for (const Achievement& a : hookDef.achs) {
+            liveMemRules(a, live);   // "any" rules: each memory rule is a match for the achievement
+            for (const mem::MemRule* m : live) { rules.push_back(m); achs.push_back(&a); }
+        }
         if (user.empty()) user = userKey();
         if (user.empty()) { logf("hook port: no user to save the unlock for"); return; }
         char pre[24];
@@ -816,7 +819,9 @@ struct LiveModule {
             memFailRounds = 0;
         }
         // 2) every second: read, unlock what held 3 checks in a row
-        std::vector<std::string> got = memWatch.step(memBuild, memBases, memRead);
+        const u64 gateTid = curTid;
+        std::vector<std::string> got = memWatch.step(memBuild, memBases, memRead,
+                                                     [gateTid](const std::string& id) { return saveGateOpen(gateTid, id); });
         if (!memLogged) {   // first values, for definition authors
             memLogged = true;
             for (const auto& kv : memWatch.lastValues()) logf("  %s = %g", kv.first.c_str(), kv.second);
@@ -860,7 +865,8 @@ struct LiveModule {
                     logf("UNLOCKED %s (%s) value %g %s %g%s%s [memory%s%s]", id.c_str(), a->name.c_str(),
                          it == memWatch.lastValues().end() ? 0.0 : it->second, mem::cmpName(c0.cmp), c0.target,
                          c0.change != mem::Change::None ? " " : "", mem::changeName(c0.change),
-                         m && m->all.size() > 1 ? ", all conditions" : "", m == &a->hookMem ? ", TrophyScout hook" : "");
+                         m && m->all.size() > 1 ? ", all conditions" : "", m == &a->hookMem ? ", TrophyScout hook" :
+                         a->rule.type == RuleType::Any ? ", any" : liveNeedsSave(*a, m) ? ", with its save rules" : "");
                     PopupRequest pr;
                     pr.titleId = curTid; pr.achId = id; pr.title = a->name; pr.desc = a->desc; pr.game = memDef.name;
                     localizeText(curTid, id, pr.title, pr.desc);
@@ -1043,8 +1049,13 @@ struct LiveModule {
             memDef = GameDef();
             if (!findDef(tid, memDef, src, logf)) return false;
             std::vector<mem::Watcher::Item> items;
-            for (const Achievement& a : memDef.achs)
-                if (const mem::MemRule* m = liveMemRule(a)) items.push_back({a.id, m});   // own rule or TrophyScout's hook
+            std::vector<const mem::MemRule*> live;
+            size_t liveAchs = 0;
+            for (const Achievement& a : memDef.achs) {
+                liveMemRules(a, live);   // own rule(s) ("any": each memory rule) and TrophyScout's hook
+                for (const mem::MemRule* m : live) items.push_back({a.id, m, liveNeedsSave(a, m)});
+                liveAchs += live.empty() ? 0 : 1;
+            }
             if (items.empty()) return false;
             user = userKey();
             char pre[24];
@@ -1057,7 +1068,7 @@ struct LiveModule {
             memWritten.clear();
             memWrittenAt = 0;
             if (!memWatch.pending()) {
-                logf("memory: %s - all %u live achievements already unlocked", memDef.name.c_str(), (unsigned)items.size());
+                logf("memory: %s - all %u live achievements already unlocked", memDef.name.c_str(), (unsigned)liveAchs);
                 return false;
             }
             // Not during the game's first 20 s: attaching while Atmosphere sets the game up is what made
@@ -1066,7 +1077,7 @@ struct LiveModule {
             memTries = memFailRounds = 0;
             memReading = memLogged = patchChecked = false;
             logf("memory: %s (%s) - %u live achievements, %u to go; attaching in 20 s", memDef.name.c_str(), src.c_str(),
-                 (unsigned)items.size(), (unsigned)memWatch.pending());
+                 (unsigned)liveAchs, (unsigned)memWatch.pending());
             return true;
     }
     // Live memory test for the Tesla overlay (<data>/overlay/<TID>.memtest.json): version, coverage and each value.

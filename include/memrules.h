@@ -106,19 +106,24 @@ bool anyHolds(const Condition& c, const std::string& build, const Bases& b, cons
 int hookMatch(const std::vector<const MemRule*>& rules, const std::string& build, uint64_t offset, uint32_t mask);
 
 /// Per-game watcher used by the background module: call step() about once a second while the game runs.
+/// Several items may share an id ("any" rules, a TrophyScout hook next to a memory rule): any of them unlocks it.
 class Watcher {
 public:
     struct Item {
         std::string id;
         const MemRule* rule = nullptr;
+        /// The memory part of an "all" that also has save rules: it only holds while gate(id) is true.
+        bool needsSave = false;
     };
+    /// For needsSave items: are the save rules of this achievement met (last save read)?
+    using Gate = std::function<bool(const std::string& id)>;
     static const int kStreak = 3;
     void reset(const std::vector<Item>& items, const std::set<std::string>& alreadyUnlocked);
     void setDone(const std::string& id) { m_done.insert(id); }
-    /// How many items have a condition for this build.
+    /// How many achievements (ids) have a rule with every condition for this build.
     size_t coverage(const std::string& build) const;
-    /// Ids that held kStreak checks in a row this step (each is reported once).
-    std::vector<std::string> step(const std::string& build, const Bases& b, const Reader& read);
+    /// Ids that held kStreak checks in a row this step (each is reported once). No gate: needsSave items never hold.
+    std::vector<std::string> step(const std::string& build, const Bases& b, const Reader& read, const Gate& gate = Gate());
     bool lastReadFailed() const { return m_readFailed; }
     size_t pending() const;
     const std::map<std::string, double>& lastValues() const { return m_values; }
@@ -129,8 +134,8 @@ public:
 private:
     std::vector<Item> m_items;
     std::set<std::string> m_done;
-    std::map<std::string, int> m_streak;
-    std::map<std::string, bool> m_held;
+    std::vector<int> m_streak;                 ///< per item
+    std::map<std::string, bool> m_held;        ///< per id: one of its items held
     /// Per achievement, per condition, per address: what "becomes" and "increase" remember.
     struct AddrState {
         int falseRun = 0;        ///< checks in a row where the comparison was false
@@ -140,7 +145,7 @@ private:
     };
     bool condHolds(const Condition& c, std::vector<AddrState>& st, const std::string& build, const Bases& b,
                    const Reader& read, double& value, bool& readFailed);
-    std::map<std::string, std::vector<std::vector<AddrState>>> m_state;
+    std::vector<std::vector<std::vector<AddrState>>> m_state;   ///< per item, per condition, per address
     std::map<std::string, double> m_values;
     bool m_readFailed = false;
 };

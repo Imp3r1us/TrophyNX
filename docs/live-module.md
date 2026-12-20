@@ -19,6 +19,11 @@ achievement already there (same id, same name, or its `"steam"` name equals the 
 hook's memory rule beside it, and the others are added. A hook rule TrophyScout put beside an existing rule
 (`"_hook_rule"`) is read too: either rule unlocks the achievement.
 
+Achievements with an `any` / `all` rule ([combined rules](custom-achievements.md#combine-save-and-memory-rules-any--all))
+are read from both sides: the save reads unlock an `any` (or an `all` of save rules only) like any save achievement,
+the memory watcher watches each memory rule of an `any`, and the memory part of an `all` only unlocks it while the last
+save read met all of its save rules.
+
 A TrophyScout patch only works on the game version it was made for. When a game update leaves only patches for older
 versions, the module shows a popup once for that version ("TrophyScout patch out of date") and the game's page in the
 app says so: analyze the game again in TrophyScout to make a new patch.

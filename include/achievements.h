@@ -36,6 +36,9 @@ enum class RuleType {
     GamesOneDay,   ///< most different games played on one day
     /// Live: a value in the running game's memory (memrules.h), checked by the background module only
     Memory,
+    /// Composite: a list of save rules and memory rules ("rules"). See Rule::branches.
+    Any,           ///< "any": one rule is enough
+    All,           ///< "all": every rule must hold
 };
 
 struct Rule {
@@ -84,6 +87,13 @@ struct Rule {
     std::vector<Require> reqs;
     /// "memory": per-build addresses, value type and comparison (target/max are copied into it)
     mem::MemRule mem;
+    /// "any" / "all": the rules it combines (save rules: flag, count, sum; memory rules). No nesting.
+    ///   any: the save rules here, each memory rule here too (type Memory): one of them unlocks it.
+    ///   all: only the save rules are here; the memory rules are merged into `mem` (every condition on the same
+    ///        check). The app (save only) never unlocks an "all" that has a memory part; the live module unlocks it
+    ///        when the memory part holds while its last save read meets every save rule.
+    /// value / target: any -> 1 when a save rule is met / 1; all -> save rules met / save rules (at least 1).
+    std::vector<Rule> branches;
 };
 
 struct Achievement {

@@ -68,8 +68,14 @@ struct GameDef {
 /// (hookMem); the others are added. base keeps its reader, saves and texts. Returns how many were matched.
 int layerHookDef(GameDef& base, const GameDef& hook);
 /// The memory rule the live module watches for an achievement: its rule when that is a memory rule, else its hook rule
-/// ("_hook_rule"), else none.
+/// ("_hook_rule"), else none. With "any" / "all" rules: the first of liveMemRules().
 const mem::MemRule* liveMemRule(const Achievement& a);
+/// Every memory rule the live module watches for an achievement; any of them unlocks it: a memory rule, the memory
+/// rules of an "any", the merged memory part of an "all" (see liveNeedsSave), then the TrophyScout hook ("_hook_rule").
+void liveMemRules(const Achievement& a, std::vector<const mem::MemRule*>& out);
+/// True when m (one of liveMemRules(a)) only counts while the last save read meets every save rule: the memory part
+/// of an "all" that also has save rules.
+bool liveNeedsSave(const Achievement& a, const mem::MemRule* m);
 
 /// One definition file (romfs/games/<TITLEID>.json). Returns false if the text isn't usable JSON or
 /// has no title_id; achievement errors are appended to err (the definition is still returned).
@@ -111,6 +117,19 @@ std::vector<const Achievement*> playStatsMet(const std::vector<Achievement>& ach
 bool parseUniversal(const char* text, std::vector<Achievement>& perGame, std::vector<Achievement>& global, std::string& errors);
 inline bool isPlayStatsRule(RuleType t) { return t == RuleType::PlaytimeHours || t == RuleType::Launches; }
 inline bool isSaveRule(RuleType t) { return t == RuleType::Flag || t == RuleType::Count || t == RuleType::Sum; }
+inline bool isCompositeRule(RuleType t) { return t == RuleType::Any || t == RuleType::All; }
+/// Read from the save, so evaluateSave sets a.value: save rules, and "any" / "all" rules that have a save rule.
+inline bool readsSave(const Rule& r) {
+    if (isSaveRule(r.type)) return true;
+    if (!isCompositeRule(r.type)) return false;
+    for (const Rule& b : r.branches) if (isSaveRule(b.type)) return true;
+    return false;
+}
+/// Unlocked by reading the save alone (the app, and the live module's save reads) once a.value >= rule.target: save
+/// rules, an "any" with a save rule, an "all" made of save rules only (one with a memory part is the live module's).
+inline bool saveUnlocks(const Rule& r) {
+    return readsSave(r) && (r.type != RuleType::All || r.mem.all.empty());
+}
 /// "Play-time achievements: hidden" (Prefs::hideGeneric): also drops the ones inside a game's own list that only count
 /// playing (play time, launches, days, screenshots...). Save and live-memory achievements stay.
 void dropPlayLogAchievements(std::vector<Achievement>& achs);

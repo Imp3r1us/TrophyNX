@@ -16,6 +16,7 @@
 #include <cstdio>
 #include <cstring>
 #include <ctime>
+#include <set>
 
 // Free bytes in the module's memory as it is now (fixed pool + heap region, heap.h), minus a safety margin.
 size_t moduleMemoryAvailable() {
@@ -161,6 +162,18 @@ bool findDef(uint64_t tid, GameDef& out, std::string& source, void (*logf)(const
     return found;
 }
 
+// ---------------------------------------------------------------- "all" rules with a memory part
+static uint64_t g_gateTid = 0;
+static std::set<std::string> g_gateOpen;   // ids of the game g_gateTid whose save rules were met on the last read
+
+void saveGateSet(uint64_t titleId, const std::string& id, bool open) {
+    if (titleId != g_gateTid) { g_gateTid = titleId; g_gateOpen.clear(); }
+    if (open) g_gateOpen.insert(id);
+    else g_gateOpen.erase(id);
+}
+
+bool saveGateOpen(uint64_t titleId, const std::string& id) { return titleId == g_gateTid && g_gateOpen.count(id); }
+
 // ---------------------------------------------------------------- unlocks
 int unlockMet(const Game& g, const GameDef& def, const std::string& defSource, const AccountUid& uid, const char* tag,
               unsigned long long ms, const char* reportName, void (*logf)(const char*, ...)) {
@@ -174,7 +187,10 @@ int unlockMet(const Game& g, const GameDef& def, const std::string& defSource, c
     int met = 0, saveAchs = 0;
     uint64_t now = (uint64_t)time(NULL);
     for (const Achievement& a : g.achs) {
-        if (!isSaveRule(a.rule.type)) continue;
+        // "all" mixing save and memory rules: the save read only opens its memory part (memoryTick)
+        if (a.rule.type == RuleType::All && !saveUnlocks(a.rule) && readsSave(a.rule) && g.saveStatus == SaveStatus::Ok)
+            saveGateSet(g.id, a.id, a.value + 1e-9 >= a.rule.target);
+        if (!saveUnlocks(a.rule)) continue;
         saveAchs++;
         if (a.value + 1e-9 < a.rule.target) continue;
         met++;
@@ -188,7 +204,7 @@ int unlockMet(const Game& g, const GameDef& def, const std::string& defSource, c
     // Progress for the Tesla overlay (<data>/overlay/<TID>.live.json): the values just read from the save
     if (g.saveStatus == SaveStatus::Ok && saveAchs > 0) {
         std::map<std::string, double> vals;
-        for (const Achievement& a : g.achs) if (isSaveRule(a.rule.type)) vals[a.id] = a.value;
+        for (const Achievement& a : g.achs) if (saveUnlocks(a.rule)) vals[a.id] = a.value;
         std::string path = ov::livePath(dataDir(), g.id);
         std::vector<uint8_t> old;
         readFile(path, old);

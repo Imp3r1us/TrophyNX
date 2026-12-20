@@ -34,7 +34,7 @@ std::vector<PopupRequest> livePopups(LiveFollow& st, const Game& g, const std::s
                                      const PopupOptions& opts, unsigned long long readMs) {
     std::vector<PopupRequest> out;
     std::vector<const Achievement*> save;
-    for (const Achievement& a : g.achs) if (isSaveRule(a.rule.type)) save.push_back(&a);
+    for (const Achievement& a : g.achs) if (saveUnlocks(a.rule)) save.push_back(&a);
 
     if (!st.checked) {
         st.checked = true;
