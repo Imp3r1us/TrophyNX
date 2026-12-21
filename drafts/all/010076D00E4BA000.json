@@ -1,0 +1,82 @@
+{
+ "title_id": "010076D00E4BA000",
+ "name": "Risk of Rain 2",
+ "reader": "xml",
+ "save_files": [
+  "UserProfile",
+  "255f842f-4362-47ab-b3f8-9265db8fd73d.xml",
+  "1dfbf041-e751-461c-9004-0833bc08d94c.xml",
+  "2dc8f5ee-bffa-44fd-851a-38750d80e862.xml",
+  "22521d36-78bc-4c7c-901f-1207a5e63019.xml",
+  "3ce689ae-413f-4eb6-962a-9b534c4cf45b.xml",
+  "464f2e49-cfd3-4417-9bde-a86f1485ee7d.xml",
+  "4e66a2dc-3550-40e6-a353-e52f53fc1522.xml",
+  "3d94dbae-1bf1-430b-8ad4-435523d4d747.xml",
+  "2c1becaf-c1e2-41c6-b3d5-ee345b720f56.xml",
+  "6aa40dbf-a9f7-4858-be08-635cd25a3663.xml",
+  "4b53a18c-51fb-4ab9-98a5-b8669c868d48.xml",
+  "7982f61d-94ff-4f9c-a992-e322e834b057.xml",
+  "42b656da-cef3-4d02-b942-326324b48936.xml",
+  "476fe87f-4db7-4aad-be41-8b6a9204535e.xml",
+  "4e9750f5-e47a-4178-b5ac-85237f8d496a.xml",
+  "22d07b9a-bdf1-4fb2-96a1-b246826a5215.xml",
+  "34f3e5b6-a0a7-4475-9e39-ae39f47d2c78.xml",
+  "1edb6bd1-e3a1-4707-a052-855f8ca51529.xml",
+  "275c4e4d-4628-458c-810b-6779116f7d3b.xml",
+  "5e8a89e1-c267-4583-865f-4e2a5323fa6b.xml",
+  "1bade43f-16fc-40a2-8ffa-4867d158e816.xml",
+  "625807d7-0549-4a3a-99a5-09357a0e4d6c.xml",
+  "6249cf3f-9932-499d-8362-9a6e2be2966f.xml",
+  "7dc120a0-657f-41f4-8c8d-1814c0af0b00.xml",
+  "7fac5dac-a917-4fff-b811-3c33b934e91b.xml",
+  "29d3fd0d-2de8-4282-8137-5131d1fc662f.xml"
+ ],
+ "_steam_appid": 632360,
+ "_generated": "pc2switch (review before use)",
+ "achievements": [
+  {
+   "id": "completeteleporter",
+   "name": "Advancement",
+   "desc": "Complete a Teleporter event.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "UserProfile/useTeleporterParticleScaling[0]/_text",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "CompleteTeleporter",
+   "_steam_percent": 86.9
+  },
+  {
+   "id": "activatechef",
+   "name": "Order Up!",
+   "desc": "Order Up!",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "UserProfile/chefAchievementIngredient1[0]/_text",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "ActivateChef",
+   "hidden": true,
+   "_steam_percent": 10.9
+  },
+  {
+   "id": "seekercleargamemonsoon",
+   "name": "Seeker: Mastery",
+   "desc": "As Seeker, beat the game or obliterate on Monsoon.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "UserProfile/toggleSeekerSojourn[0]/_text",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "SeekerClearGameMonsoon",
+   "_steam_percent": 5
+  }
+ ],
+ "_compat": "switch"
+}

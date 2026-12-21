@@ -1,0 +1,13 @@
+{
+ "title_id": "010027901C89C000",
+ "name": "Hello Kitty Island Adventure",
+ "reader": "json",
+ "save_files": [
+  "SettingsAccount/settings.json",
+  "SettingsDevice/settings.json"
+ ],
+ "_steam_appid": 2495100,
+ "_generated": "pc2switch (review before use)",
+ "achievements": [],
+ "_compat": "switch"
+}

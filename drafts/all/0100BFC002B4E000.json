@@ -1,0 +1,33 @@
+{
+ "title_id": "0100BFC002B4E000",
+ "name": "Dandara: Trials of Fear Edition",
+ "reader": "nrbf",
+ "save_files": [
+  "BackupSlot1",
+  "Slot1",
+  "BackupPlayerPrefs",
+  "PlayerPrefs",
+  "BackupSlot2",
+  "BackupSlot3",
+  "BackupSlot4"
+ ],
+ "_steam_appid": 612390,
+ "_generated": "pc2switch (review before use)",
+ "achievements": [
+  {
+   "id": "chest_100",
+   "name": "The Treasure Hunter",
+   "desc": "Find all chests in the game.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "savedObjects[Key=PowerupManager.State]/Value/powerupStates[Key=119]/Value/countsAsChest",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "Chest_100",
+   "_steam_percent": 2.7
+  }
+ ],
+ "_compat": "switch"
+}

@@ -1,0 +1,163 @@
+{
+ "title_id": "0100C9401B946000",
+ "name": "Rusted Moss",
+ "reader": "json",
+ "save_files": [
+  "f_save_0.save",
+  "language_set__",
+  "f_save_1.save",
+  "f_save_2.save",
+  "f_save_3.save",
+  "f_save_4.save"
+ ],
+ "_steam_appid": 1772830,
+ "_generated": "pc2switch (review before use)",
+ "achievements": [
+  {
+   "id": "achi_won_1",
+   "name": "The Queen is Dead",
+   "desc": "The Queen is Dead",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "story_string_maya_win",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "achi_won_1",
+   "hidden": true,
+   "_steam_percent": 25.4
+  },
+  {
+   "id": "achi_won_2",
+   "name": "Together We Can Rule",
+   "desc": "Together We Can Rule",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "story_string_maya_win",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "achi_won_2",
+   "hidden": true,
+   "_steam_percent": 20.8
+  },
+  {
+   "id": "achi_won_3",
+   "name": "Beloved Child",
+   "desc": "Beloved Child",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "story_string_maya_win",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "achi_won_3",
+   "hidden": true,
+   "_steam_percent": 18.8
+  },
+  {
+   "id": "achi_won_4",
+   "name": "Long Live the Queen",
+   "desc": "Long Live the Queen",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "story_string_maya_win",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "achi_won_4",
+   "hidden": true,
+   "_steam_percent": 18.8
+  },
+  {
+   "id": "achi_tea_party",
+   "name": "Apocalypse Tea Time",
+   "desc": "Apocalypse Tea Time",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "map_data_found_rm_tea_party",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "achi_tea_party",
+   "hidden": true,
+   "_steam_percent": 23.2
+  },
+  {
+   "id": "achi_all_trinkets",
+   "name": "Rusted Bronze",
+   "desc": "Get all trinkets",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "trinkets_found",
+    "target": 7
+   },
+   "_draft": "maybe",
+   "_api": "achi_all_trinkets",
+   "_steam_percent": 13.8
+  },
+  {
+   "id": "achi_all_upgrades",
+   "name": "Rusted Silver",
+   "desc": "Get all upgrades",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "upgrades_found",
+    "target": 19
+   },
+   "_draft": "maybe",
+   "_api": "achi_all_upgrades",
+   "_steam_percent": 11.3
+  },
+  {
+   "id": "achi_first_lore",
+   "name": "Starting Historian",
+   "desc": "Find your first hidden note",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "lore_found",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "achi_first_lore",
+   "_steam_percent": 75.8
+  },
+  {
+   "id": "achi_boss_bonnie",
+   "name": "Bonnie is Here",
+   "desc": "Defeat Bonnie",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "story_string_bonnie_extra",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "achi_boss_bonnie",
+   "_steam_percent": 86.8
+  },
+  {
+   "id": "achi_boss_ameli",
+   "name": "Witch Hunter",
+   "desc": "Defeat Ameli",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "story_string_ameli_defeated",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "achi_boss_ameli",
+   "_steam_percent": 74.5
+  }
+ ],
+ "_compat": "switch"
+}

@@ -1,0 +1,12 @@
+{
+ "title_id": "0100DD300CF3A000",
+ "name": "Timespinner",
+ "reader": "xml",
+ "save_files": [
+  "Timespinner/AllPlayers/Config.sav"
+ ],
+ "_steam_appid": 368620,
+ "_generated": "pc2switch (review before use)",
+ "achievements": [],
+ "_compat": "switch"
+}

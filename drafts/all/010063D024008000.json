@@ -1,0 +1,12 @@
+{
+ "title_id": "010063D024008000",
+ "name": "LumenTale: Memories of Trey",
+ "reader": "json",
+ "save_files": [
+  "prefs.gd"
+ ],
+ "_steam_appid": 2261430,
+ "_generated": "pc2switch (review before use)",
+ "achievements": [],
+ "_compat": "switch"
+}

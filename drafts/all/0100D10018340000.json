@@ -1,0 +1,46 @@
+{
+ "title_id": "0100D10018340000",
+ "name": "Vernal Edge",
+ "reader": "json",
+ "save_files": [
+  "default/save/save0.json",
+  "default/save/controls.json",
+  "default/save/save1.json",
+  "default/save/save2.json",
+  "default/save/save3.json",
+  "default/save/save4.json"
+ ],
+ "_steam_appid": 1546710,
+ "_generated": "pc2switch (review before use)",
+ "achievements": [
+  {
+   "id": "ve_treasure_hunter",
+   "name": "Treasure Hunter",
+   "desc": "Acquire Treasure Sense",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "treasure/none",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "VE_TREASURE_HUNTER",
+   "_steam_percent": 13.9
+  },
+  {
+   "id": "ve_lonely_flower",
+   "name": "Green Thumb",
+   "desc": "Tend to the lonely flower",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "visited_islands/rm_lonely_flower",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "VE_LONELY_FLOWER",
+   "_steam_percent": 11.3
+  }
+ ],
+ "_compat": "switch"
+}

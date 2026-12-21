@@ -1,0 +1,72 @@
+{
+ "title_id": "01007C600D778000",
+ "name": "Creature in the Well",
+ "reader": "gvas",
+ "save_files": [
+  "CITW"
+ ],
+ "_steam_appid": 852300,
+ "_generated": "pc2switch (review before use)",
+ "achievements": [
+  {
+   "id": "ach_open_temple",
+   "name": "It's Been a Long Time",
+   "desc": "It's Been a Long Time",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "SaveSlots[Key=0]/Value/TemplePower",
+    "target": 4744
+   },
+   "_draft": "maybe",
+   "_api": "ACH_OPEN_TEMPLE",
+   "hidden": true,
+   "_steam_percent": 88.7
+  },
+  {
+   "id": "ach_find_charge_tool",
+   "name": "Take This",
+   "desc": "Find a secret charge tool",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "SaveSlots[Key=0]/Value/TempleState/TempleRoomTreeStates[Key=DesertIntro]/Value/TempleRoomStates[Key=Room_11]/Value/PowerWellStates[Key=PowerWell1]/Value/Charge",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "ACH_FIND_CHARGE_TOOL",
+   "_steam_percent": 63.3
+  },
+  {
+   "id": "ach_charge_multi_balls",
+   "name": "Too Much Power",
+   "desc": "Too Much Power",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "SaveSlots[Key=0]/Value/GameplayStats/BallCharges",
+    "target": 420
+   },
+   "_draft": "maybe",
+   "_api": "ACH_CHARGE_MULTI_BALLS",
+   "hidden": true,
+   "_steam_percent": 21.6
+  },
+  {
+   "id": "ach_find_stock_tools",
+   "name": "Stock Tools",
+   "desc": "Stock Tools",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "SaveSlots[Key=0]/Value/ItemStock[Key=BOTCore]/Value",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "ACH_FIND_STOCK_TOOLS",
+   "hidden": true,
+   "_steam_percent": 22.7
+  }
+ ],
+ "_compat": "switch"
+}

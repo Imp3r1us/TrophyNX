@@ -36,8 +36,9 @@ tid,name,appid,steam,how,ach,engine,hint,switch_save,pc_save,compat,overlap,sure
 0100C3B022532000,1989 After the War,3192680,1989 After the War,exact,21,,,,,,,,,needs a save
 01007BB00FC8A000,198X,1086010,198X,exact-short,14,,,,,,,,,needs a save
 0100F7401E5FA000,1f y0u're a gh0st ca11 me here!,1647740,1f y0u're a gh0st ca11 me here! 幽铃热线,exact,33,,,,,,,,,needs a save
-0100212019FB6000,20 Minutes Till Dawn,1966900,20 Minutes Till Dawn,exact,34,,,,,,,,,needs a save
+0100212019FB6000,20 Minutes Till Dawn,1966900,20 Minutes Till Dawn,exact,34,,,json,,switch,,0,0,"drafted, no rule found"
 0100749009844000,20XX,322110,20XX,exact-short,50,,,,,,,,,needs a save
+0100033027D90000,28 Days Train Wreck Survivor,5112120,28 Days Train Wreck Survivor,exact,25,,,,,,,,,needs a save
 0100AE601FF2A000,3°C: Sand Puzzle,3067840,3°C: Sand Puzzle,exact,10,,,,,,,,,needs a save
 0100FB5010D2E000,3000th Duel,1098080,3000th Duel,exact,59,,,,,,,,,needs a save
 010059B017F9E000,30XX,1029210,30XX,exact-short,50,,,,,,,,,needs a save
@@ -97,7 +98,6 @@ tid,name,appid,steam,how,ach,engine,hint,switch_save,pc_save,compat,overlap,sure
 0100CD501401E000,A Day Without Me,1285510,A Day Without Me,exact,4,,,,,,,,,needs a save
 0100D120244D0000,A Dream About Parking Lots,3500340,A Dream About Parking Lots,exact,12,,,,,,,,,needs a save
 010026B006802000,A Duel Hand Disaster: Trackher,515010,A Duel Hand Disaster: Trackher,exact,10,,,,,,,,,needs a save
-01003A600D8FC000,A Fold Apart,451310,A Fold Apart,exact,8,,,,,,,,,needs a save
 0100CF202754A000,A Frog's Job 2: Froggina,4506700,A Frog's Job 2: Froggina,exact,11,,,,,,,,,needs a save
 01005FC023D76000,A Game About Digging A Hole™,3244220,A Game About Digging A Hole™,exact,10,,,,,,,,,needs a save
 01006C00110F2000,A Glider's Journey,1102500,A Glider's Journey,exact,10,,,,,,,,,needs a save
@@ -178,7 +178,7 @@ tid,name,appid,steam,how,ach,engine,hint,switch_save,pc_save,compat,overlap,sure
 01006D2015E9A000,ACL Pro Cornhole,1702130,ACL Pro Cornhole,exact,32,,,,,,,,,needs a save
 0100482020CC6000,Acre Crisis,2932900,Acre Crisis,exact,19,,,,,,,,,needs a save
 010043C010AEA000,Across the Grooves,957820,Across the Grooves,exact,34,,,,,,,,,needs a save
-01004FA01D2C6000,Across the Obelisk,1385380,Across the Obelisk,exact,148,,,,,,,,,needs a save
+01004FA01D2C6000,Across the Obelisk,1385380,Across the Obelisk,exact,158,,,,,,,,,needs a save
 010039A010DA0000,Active Neurons - Puzzle game,1168630,Active Neurons - Puzzle game,exact,18,,,,,,,,,needs a save
 01000D1011EF0000,Active Neurons 2,1274910,Active Neurons 2,exact,12,,,,,,,,,needs a save
 010049E013134000,Actraiser Renaissance,1393370,Actraiser Renaissance,exact,41,,,,,,,,,needs a save
@@ -333,6 +333,7 @@ tid,name,appid,steam,how,ach,engine,hint,switch_save,pc_save,compat,overlap,sure
 0100DF401B7F8000,Alive Paint,1706480,Alive Paint,exact,12,,,,,,,,,needs a save
 0100C50023EC2000,All Hands on Deck,2122880,All Hands on Deck,exact,29,,,,,,,,,needs a save
 01001D7021DB0000,All in Abyss: Judge the Fake,2514640,All in Abyss: Judge the Fake,exact,35,,,,,,,,,needs a save
+0100D0401E8F4000,"All Noobs must die - Craft, Survival, Mine",2564740,All Noobs must die,main-title,30,,,,,,,,,needs a save
 010007301AB9C000,All of Us Are Dead,2177170,All of Us Are Dead...,exact,12,,,,,,,,,needs a save
 010084F02428A000,All of You,3636860,All of You,exact,11,,,,,,,,,needs a save
 01001390224B8000,All The Words She Wrote,1898670,All the Words She Wrote,exact,12,,,,,,,,,needs a save
@@ -709,14 +710,14 @@ tid,name,appid,steam,how,ach,engine,hint,switch_save,pc_save,compat,overlap,sure
 010083B01D9B8000,Baladins,1866320,Baladins,exact,29,,,,,,,,,needs a save
 0100438012EC8000,BALAN WONDERWORLD,1341050,BALAN WONDERWORLD,exact,47,,,,,,,,,needs a save
 0100ECE0133AA000,Balancelot,1035850,Balancelot,exact,10,,,,,,,,,needs a save
-0100CD801CE5E000,Balatro,2379780,Balatro,exact,31,,,,,,,,,needs a save
+0100CD801CE5E000,Balatro,2379780,Balatro,exact,31,,,encrypted,,,,,,supported:lua
 0100A75005E92000,"Baldo
 The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a save
 0100A61018680000,Baldur's Gate: Dark Alliance II,1889930,Baldur's Gate: Dark Alliance II,exact,26,,,,,,,,,needs a save
 0100BF6021E78000,Ball Blast,3678910,Ball Blast,exact,24,,,,,,,,,needs a save
 0100C8B01546C000,Ball laB,780800,Ball laB,exact,20,,,,,,,,,needs a save
 01004C001B53A000,Ball laB II,622950,Ball laB II,exact,26,,,,,,,,,needs a save
-010086A022444000,BALL x PIT,2062430,BALL x PIT,exact,82,,,binary,,,,,,save not readable (binary)
+010086A022444000,BALL x PIT,2062430,BALL x PIT,exact,82,,,nrbf,,switch,,,,supported:nrbf
 010064A020B74000,Ball-it Hell,1335940,Ball-it Hell,exact,40,,,,,,,,,needs a save
 0100BB702748C000,Balls vs. Tombs,4373120,Balls vs. Tombs,exact,14,,,,,,,,,needs a save
 0100BC400FB64000,Balthazar's Dream,583890,Balthazar's Dream,exact,20,,,,,,,,,needs a save
@@ -785,7 +786,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 0100E2F011DE8000,Batu Ta Batu,1284850,Batu Ta Batu,exact,13,,,,,,,,,needs a save
 0100194010422000,bayala - the game,945810,bayala - the game,exact,27,,,,,,,,,needs a save
 01002CE00ECF2000,bayala - the game,945810,bayala - the game,exact,27,,,,,,,,,needs a save
-010076F0049A2000,Bayonetta™,460790,Bayonetta,exact,50,,,,,,,,,needs a save
+010076F0049A2000,Bayonetta™,460790,Bayonetta,exact,50,,,binary,,,,,,save not readable (binary)
 01002FA00DE72000,BDSM: Big Drunk Satanic Massacre,669950,BDSM: Big Drunk Satanic Massacre,exact,45,,,,,,,,,needs a save
 01003A1010E3C000,BE-A Walker,864160,BE-A Walker,exact,20,,,,,,,,,needs a save
 01004060145C0000,Beach Bounce Remastered,352010,Beach Bounce,normalized,10,,,,,,,,,needs a save
@@ -847,7 +848,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 0100207021C3C000,Bendy and the Dark Revival,1063660,Bendy and the Dark Revival,exact,38,,,,,,,,,needs a save
 010074500BBC4000,Bendy and the Ink Machine,622650,Bendy and the Ink Machine,exact,61,,,,,,,,,needs a save
 0100D4C00C6C0000,Bendy and the Ink Machine,622650,Bendy and the Ink Machine,exact,61,,,,,,,,,needs a save
-010071B022A36000,Bendy: Lone Wolf,3232610,Bendy: Lone Wolf,exact,21,,,,,,,,,needs a save
+010071B022A36000,Bendy: Lone Wolf,3232610,Bendy: Lone Wolf,exact,24,,,,,,,,,needs a save
 010028001F2D4000,Beneath Oresa,1803400,Beneath Oresa,exact,66,,,,,,,,,needs a save
 0100C77027F46000,Berry Bury Berry,3370870,Berry Bury Berry,exact,61,,,,,,,,,needs a save
 010024C01BAD0000,Berserk Boy,1561340,Berserk Boy,exact,21,,,,,,,,,needs a save
@@ -867,7 +868,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 0100AE7010434000,Beyond Enemy Lines - Remastered Edition,1217750,Beyond Enemy Lines - Remastered Edition,exact,21,,,,,,,,,needs a save
 010056500CAD8000,Beyond Enemy Lines: Covert Operations,523610,Beyond Enemy Lines,main-title,56,,,,,,,,,needs a save
 0100B8F00DACA000,Beyond Enemy Lines: Essentials,523610,Beyond Enemy Lines,main-title,56,,,,,,,,,needs a save
-01006E101DBA0000,Beyond Galaxyland,1543710,Beyond Galaxyland,exact,31,,,,,,,,,needs a save
+01006E101DBA0000,Beyond Galaxyland,1543710,Beyond Galaxyland,exact,31,,,xml+nrbf,,switch,,0,0,"drafted, no rule found"
 0100E0A01DD20000,Beyond Good & Evil 20th Anniversary Edition,2556990,Beyond Good & Evil - 20th Anniversary Edition,exact,34,,,,,,,,,needs a save
 01004310229EE000,Beyond Hanwell: Nintendo Switch™ Edition,2565550,Beyond Hanwell,normalized,21,,,,,,,,,needs a save
 0100C6F01FFD6000,Beyond Memories - Darkness of the Soul,3066210,Beyond Memories – Darkness of the Soul,exact,15,,,,,,,,,needs a save
@@ -904,9 +905,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 01006DC0278FE000,Biomechanical Toy (QUByte Classics),4448040,Biomechanical Toy (QUByte Classics),exact,14,,,,,,,,,needs a save
 010026A018DE2000,BIOMORPH,1430220,BIOMORPH,exact,30,,,,,,,,,needs a save
 01004BA017CD6000,Biomutant,597820,BIOMUTANT,exact,46,,,,,,,,,needs a save
-01002620102C6000,BioShock 2 Remastered,409720,BioShock™ 2 Remastered,exact,53,,,,,,,,,needs a save
-0100D560102C8000,BioShock Infinite: The Complete Edition,8870,BioShock Infinite,main-title,80,,,,,,,,,needs a save
-0100AD10102B2000,BioShock Remastered,409710,BioShock™ Remastered,exact,65,,,encrypted+binary,,,,,,save not readable (encrypted+binary)
+01002620102C6000,BioShock 2 Remastered,8850,BioShock® 2,normalized,68,,,,,,,,,needs a save
 010042A020F60000,Bioweaver,3177970,Bioweaver 血肉工匠,exact,37,,,,,,,,,needs a save
 010053B0117F8000,Biped,1071870,Biped,exact-short,15,,,,,,,,,needs a save
 01004240237F6000,Biped 2,2560240,Biped 2,exact,25,,,,,,,,,needs a save
@@ -960,7 +959,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 01006CC01182C000,Blair Witch,1092660,Blair Witch,exact,25,,,,,,,,,needs a save
 010039501405E000,Blanc,1982340,Blanc,exact-short,13,,,,,,,,,needs a save
 0100AA201AF48000,Blankspace,1228600,Blankspace,exact,33,,,,,,,,,needs a save
-0100698009C6E000,Blasphemous,774361,Blasphemous,exact,45,,,nrbf,,switch,,0,0,"drafted, no rule found"
+0100698009C6E000,Blasphemous,774361,Blasphemous,exact,45,,,nrbf,,switch,,,,supported:nrbf
 010040801A4C8000,Blasphemous 2,2114740,Blasphemous 2,exact,60,,,,,,,,,needs a save
 01001E900EC04000,Blast Brawl 2,447980,Blast Brawl 2,exact,38,,,,,,,,,needs a save
 0100F76014D7C000,Blast Brigade vs. the Evil Legion of Dr. Cread,1550760,Blast Brigade vs. the Evil Legion of Dr. Cread,exact,52,,,,,,,,,needs a save
@@ -984,7 +983,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 010042C006490000,Bleed,239800,Bleed,exact-short,32,,,,,,,,,needs a save
 0100A48008AE8000,Bleed 2,396350,Bleed 2,exact,33,,,,,,,,,needs a save
 010006001107E000,Bleed Complete Bundle,239800,Bleed,normalized,32,,,,,,,,,needs a save
-0100AFE0147A0000,Blind Fate: Edo no Yami,1294880,Blind Fate: Edo no Yami,exact,27,,,,,,,,,needs a save
+0100AFE0147A0000,Blind Fate: Edo no Yami,1294880,Blind Fate: Edo no Yami,exact,25,,,,,,,,,needs a save
 010089D011310000,Blind Men,657290,Blind Men,exact,10,,,,,,,,,needs a save
 0100F8F015D3C000,Blind Postman,1705860,Blind Postman,exact,18,,,,,,,,,needs a save
 0100FAC0148C2000,Blink: Rogues,739100,Blink: Rogues,exact,14,,,,,,,,,needs a save
@@ -1062,7 +1061,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 010054500F564000,Bookbound Brigade,1130710,Bookbound Brigade,exact,45,,,,,,,,,needs a save
 0100E2D01AB48000,BookyPets Legends,2304310,BookyPets Legends,exact,11,,,,,,,,,needs a save
 01002E6013ED8000,Boom Blaster,1246230,Boom Blaster,exact,9,,,,,,,,,needs a save
-010081A00EE62000,Boomerang Fu,965680,Boomerang Fu,exact,13,,,,,,,,,needs a save
+010081A00EE62000,Boomerang Fu,965680,Boomerang Fu,exact,13,,,json,,switch,,0,0,"drafted, no rule found"
 0100C09014530000,Boomerang X,1170060,Boomerang X,exact,60,,,,,,,,,needs a save
 01009C201BFE8000,Boomshine Plus,2139030,Boomshine Plus,exact,24,,,,,,,,,needs a save
 01009E0013AF8000,Booom-Slang!,1474790,Booom-Slang!,exact,18,,,,,,,,,needs a save
@@ -1146,7 +1145,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 01004A7024104000,Bring You Home,1273640,Bring You Home,exact,16,,,,,,,,,needs a save
 01005CE025D3C000,BRIO World - Railway,3428880,BRIO World - Railway,exact,12,,,,,,,,,needs a save
 01009BC00680C000,BROADSWORD: WARLORD EDITION,2582530,Broadsword Warlord Edition,exact,22,,,,,,,,,needs a save
-010060A00B53C000,Broforce,274190,Broforce,exact,17,,,,,,,,,needs a save
+010060A00B53C000,Broforce,274190,Broforce,exact,17,,,binary,,,,,,save not readable (binary)
 01008C0019A5C000,BROK the InvestiGator,949480,BROK the InvestiGator,exact,43,,,,,,,,,needs a save
 01002A7025BBC000,"BROK: Natal Tail, A New Christmas Special",3361210,"BROK - Natal Tail, A New Christmas",normalized,15,,,,,,,,,needs a save
 0100EDD0068A6000,Broken Age,232790,Broken Age,exact,45,,,,,,,,,needs a save
@@ -1159,7 +1158,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 01001E60085E6000,Broken Sword 5 - the Serpent's Curse,262940,Broken Sword 5 - the Serpent's Curse,exact,35,,,,,,,,,needs a save
 0100BA8019546000,Broken Universe -  Tower Defense,1487680,Broken Universe - Tower Defense,exact,57,,,,,,,,,needs a save
 0100F4C01AA98000,BroodStar,1232100,BroodStar,exact,79,,,,,,,,,needs a save
-01002EF01A316000,Brotato,1942280,Brotato,exact,200,,,,,,,,,needs a save
+01002EF01A316000,Brotato,1942280,Brotato,exact,200,,,,json,pc-only,,200,0,drafted (self-recorded)
 0100E16025AC0000,Brotherhood,2635450,Brotherhood,exact,14,,,,,,,,,needs a save
 0100BCD010E88000,Brotherhood United,869030,Brotherhood United,exact,11,,,,,,,,,needs a save
 01003AC020C6C000,Brothers in Hell,2428990,Brothers in Hell,exact,20,,,,,,,,,needs a save
@@ -1214,7 +1213,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 0100A880180CC000,Bunny Park,1208600,Bunny Park,exact,18,,,,,,,,,needs a save
 01008C6017E98000,Bunny Reversi,1098090,Bunny Reversi,exact,12,,,,,,,,,needs a save
 01004A30149A6000,Burger Bistro Story,1933990,Burger Bistro Story,exact,6,,,,,,,,,needs a save
-010013D018E8A000,Burger Patrol,313700,Burger Patrol,exact,42,,,,,,,,,needs a save
+010013D018E8A000,Burger Patrol,313700,Burger Patrol,exact,68,,,,,,,,,needs a save
 010078C00DB40000,Buried Stars,1025960,BURIED STARS,exact,46,,,,,,,,,needs a save
 01002BD00983E000,Burly Men at Sea,403290,Burly Men at Sea,exact,25,,,,,,,,,needs a save
 01006FF01AEDC000,Burnhouse Lane,1846460,Burnhouse Lane,exact,30,,,,,,,,,needs a save
@@ -1244,7 +1243,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 01000FD01BF7A000,Cafe Owner Simulator,1498140,Cafe Owner Simulator,exact,28,,,,,,,,,needs a save
 01008E300D136000,Cafeteria Nipponica,1952170,Cafeteria Nipponica,exact,6,,,,,,,,,needs a save
 010012101541C000,Caffeine: Victoria's Legacy,890700,Caffeine: Victoria's Legacy,exact,21,,,,,,,,,needs a save
-010014A0115BE000,Cake Bash,971690,Cake Bash,exact,20,,,,,,,,,needs a save
+010014A0115BE000,Cake Bash,971690,Cake Bash,exact,20,,,binary,,,,,,save not readable (binary)
 0100DBF0163BC000,Cake Invaders,1619080,Cake Invaders,exact,17,,,,,,,,,needs a save
 0100233026480000,Cakey's Twisted Bakery,3028500,Cakey's Twisted Bakery,exact,21,,,,,,,,,needs a save
 01004FD00D66A000,Caladrius Blaze,386770,Caladrius Blaze,exact,50,,,,,,,,,needs a save
@@ -1291,7 +1290,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 0100C57018922000,Captain Velvet Meteor: The Jump+ Dimensions,2222950,Captain Velvet Meteor: The Jump+ Dimensions,exact,40,,,,,,,,,needs a save
 0100A6C0294D6000,Captive,802040,Captive,exact,13,,,,,,,,,needs a save
 010021602527C000,Caput Mortum,3555980,Caput Mortum,exact,15,,,,,,,,,needs a save
-0100235025E4A000,Car Dealer Simulator: Retro Car for Sale,2404880,Car Dealer Simulator,main-title,209,,,,,,,,,needs a save
+0100235025E4A000,Car Dealer Simulator: Retro Car for Sale,2404880,Car Dealer Simulator,main-title,215,,,,,,,,,needs a save
 0100D8B013D02000,Car Demolition Clicker,705740,Car Demolition Clicker,exact,22,,,,,,,,,needs a save
 010006B01BD9C000,Car Detailing Simulator,1433570,Car Detailing Simulator,exact,63,,,,,,,,,needs a save
 01001B7012A3E000,Car Driving School Simulator,3563700,Car Driving School Simulator,exact,10,,,,,,,,,needs a save
@@ -1348,7 +1347,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 0100B33014710000,Castlevania Advance Collection,1552550,Castlevania Advance Collection,exact,48,,,,,,,,,needs a save
 01001A800D6BC000,Castlevania Anniversary Collection,1018010,Castlevania Anniversary Collection,exact,14,,,,,,,,,needs a save
 0100FA501AF90000,Castlevania Dominus Collection,2369900,Castlevania Dominus Collection,exact,52,,,,,,,,,needs a save
-0100BA4026E94000,Castlevania: Belmont's Curse,4231820,Castlevania: Belmont's Curse,exact,29,,,,,,,,,needs a save
+0100BA4026E94000,Castlevania: Belmont's Curse,4231820,Castlevania: Belmont's Curse,exact,29,,,json,,switch,,0,2,drafted
 01003C40266DC000,Casual Sport Series: Boxing,4184530,Casual Sport Series: Boxing,exact,13,,,,,,,,,needs a save
 01000F70209E4000,Casual Sport Series: Hockey,2936440,Casual Sport Series: Hockey,exact,13,,,,,,,,,needs a save
 01004430216E8000,Casual Sport Series: Tennis,3471130,Casual Sport Series: Tennis,exact,13,,,,,,,,,needs a save
@@ -1361,7 +1360,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 01008C3024074000,Cat Needs,2341050,Cat Needs,exact,8,,,,,,,,,needs a save
 010093601CE6C000,Cat Pipes,2363390,Cat Pipes,exact,7,,,,,,,,,needs a save
 01009F501C3F6000,Cat President: A More Purrfect Union,474980,Cat President ~A More Purrfect Union~,exact,21,,,,,,,,,needs a save
-0100A2F006FBE000,Cat Quest,593280,Cat Quest,exact,12,,,,,,,,,needs a save
+0100A2F006FBE000,Cat Quest,593280,Cat Quest,exact,12,,,,,,,,,supported:json
 01008BE00E968000,Cat Quest II,914710,Cat Quest II,exact,9,,,,,,,,,needs a save
 010088501B8F2000,Cat Quest III,2305840,Cat Quest III,exact,30,,,,,,,,,needs a save
 01001BF018B12000,Cat Slide Tiles,1646030,Cat Slide Tiles,exact,6,,,,,,,,,needs a save
@@ -1424,13 +1423,13 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 0100E8801D97E000,CEIBA,2398940,Ceiba,exact-short,6,,,,,,,,,needs a save
 0100199016588000,Ceilless,1758060,Ceilless,exact,16,,,,,,,,,needs a save
 01006E2019D2E000,Celebrity Slot Machine,2183710,Celebrity Slot Machine,exact,12,,,,,,,,,needs a save
-01002B30028F6000,Celeste,504230,Celeste,exact,32,,,,,,,,,needs a save
+01002B30028F6000,Celeste,504230,Celeste,exact,32,,,,,,,,,supported:xml
 0100FA9020AE2000,Cell Scientist: Beyond,1716890,Cell Scientist: Beyond,exact,19,,,,,,,,,needs a save
 0100B51012DE2000,Cellular Harvest,1366420,Cellular Harvest,exact,15,,,,,,,,,needs a save
 010032E02270A000,Centipede Gun,2308000,Centipede Gun,exact,12,,,,,,,,,needs a save
 0100EA501521A000,Centipede: Recharged,1630960,Centipede: Recharged,exact,16,,,,,,,,,needs a save
 010038F026FFC000,Cento,2416050,Cento,exact-short,64,,,,,,,,,needs a save
-0100C7E01F54C000,Centum,2625550,Centum,exact,30,,,,,,,,,needs a save
+0100C7E01F54C000,Centum,2625550,Centum,exact,30,,,encrypted+nrbf+binary,,switch,,0,0,"drafted, no rule found"
 01002EA0235DA000,Century of Anticipation,2555760,Century of Anticipation,exact,16,,,,,,,,,needs a save
 01000B9011596000,Chained,1140750,Chained,exact,29,,,,,,,,,needs a save
 0100C510166F0000,Chained Echoes,1229240,Chained Echoes,exact,37,,,,,,,,,needs a save
@@ -1451,7 +1450,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 010084F01D5A6000,CHARRUA SOCCER - Pro Edition,2283380,Charrua Soccer - Pro Edition,exact,65,,,,,,,,,needs a save
 010014F0202EE000,Chase,867390,Chase,exact-short,20,,,,,,,,,needs a save
 0100736019072000,Chasing Static,1319420,Chasing Static,exact,20,,,,,,,,,needs a save
-0100DE200C350000,Chasm,312200,Chasm,exact-short,20,,,,,,,,,needs a save
+0100DE200C350000,Chasm,312200,Chasm,exact-short,20,,,binary,,,,,,save not readable (binary)
 010034301A556000,Chasm: The Rift,2061230,Chasm: The Rift,exact,26,,,,,,,,,needs a save
 0100754020B96000,Check and Slash,2610710,Check and Slash,exact,34,,,,,,,,,needs a save
 01001B80124E4000,Checkers,4302930,Checkers,exact,6,,,,,,,,,needs a save
@@ -1582,7 +1581,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 010079700B4EA000,Clouds & Sheep 2,439800,Clouds & Sheep 2,exact,25,,,,,,,,,needs a save
 01003FF020B56000,Cloudy Valley,2600720,Cloudy Valley,exact,14,,,,,,,,,needs a save
 0100C920270AA000,Clover Reset,3239250,Clover Reset,exact,17,,,,,,,,,needs a save
-0100ABA02501A000,CloverPit,3314790,CloverPit,exact,30,,,,,,,,,needs a save
+0100ABA02501A000,CloverPit,3314790,CloverPit,exact,30,,,text,,,,,,save not readable (text)
 01003A20280B0000,Clown Is Hungry,3351330,Clown Is Hungry,exact,15,,,,,,,,,needs a save
 01008BC026898000,Club Soko,3346410,Club Soko,exact,57,,,,,,,,,needs a save
 010056A026A5A000,Clue: Murder By Death,2608420,Clue: Murder By Death,exact,16,,,,,,,,,needs a save
@@ -1610,6 +1609,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 010035B01706E000,Cold Silence,1003830,Cold Silence,exact,47,,,,,,,,,needs a save
 010094A0196DA000,Collab Ball,1907280,Collab Ball,exact,11,,,,,,,,,needs a save
 01004F1012716000,Collapsed,1074610,COLLAPSED,exact,20,,,,,,,,,needs a save
+0100755023A30000,Collectible Cars Shop Simulator,4075210,Collectible Cars Shop Simulator,exact,30,,,,,,,,,needs a save
 0100B77012266000,COLLECTION of SaGa FINAL FANTASY LEGEND,1642620,COLLECTION of SaGa FINAL FANTASY LEGEND,exact,10,,,,,,,,,needs a save
 01003DD01F11E000,Collector's Cove,2867470,Collector's Cove,exact,57,,,,,,,,,needs a save
 01007880115E8000,Colloc,1114210,Colloc,exact,13,,,,,,,,,needs a save
@@ -1622,13 +1622,13 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 0100F6D013CDC000,Colorful Colore,1444090,Colorful Colore,exact,9,,,,,,,,,needs a save
 010039B011312000,Colorgrid,1172520,Colorgrid,exact,7,,,,,,,,,needs a save
 010076C01859C000,Coloring Book for Adults,1431240,Coloring Book for Adults,exact,41,,,,,,,,,needs a save
-01008CB01716E000,Coloring Pixels: Collection 1,897330,Coloring Pixels,main-title,2494,,,,,,,,,needs a save
-0100CB20192FE000,Coloring Pixels: Collection 2,897330,Coloring Pixels,main-title,2494,,,,,,,,,needs a save
-01003E801B11A000,Coloring Pixels: Collection 3,897330,Coloring Pixels,main-title,2494,,,,,,,,,needs a save
-010010001DCA4000,Coloring Pixels: Collection 4,897330,Coloring Pixels,main-title,2494,,,,,,,,,needs a save
-01008FE020BDC000,Coloring Pixels: Collection 5,897330,Coloring Pixels,main-title,2494,,,,,,,,,needs a save
-0100DF4023B0C000,Coloring Pixels: Collection 6,897330,Coloring Pixels,main-title,2494,,,,,,,,,needs a save
-0100D4A027168000,Coloring Pixels: Collection 7,897330,Coloring Pixels,main-title,2494,,,,,,,,,needs a save
+01008CB01716E000,Coloring Pixels: Collection 1,897330,Coloring Pixels,main-title,2521,,,,,,,,,needs a save
+0100CB20192FE000,Coloring Pixels: Collection 2,897330,Coloring Pixels,main-title,2521,,,,,,,,,needs a save
+01003E801B11A000,Coloring Pixels: Collection 3,897330,Coloring Pixels,main-title,2521,,,,,,,,,needs a save
+010010001DCA4000,Coloring Pixels: Collection 4,897330,Coloring Pixels,main-title,2521,,,,,,,,,needs a save
+01008FE020BDC000,Coloring Pixels: Collection 5,897330,Coloring Pixels,main-title,2521,,,,,,,,,needs a save
+0100DF4023B0C000,Coloring Pixels: Collection 6,897330,Coloring Pixels,main-title,2521,,,,,,,,,needs a save
+0100D4A027168000,Coloring Pixels: Collection 7,897330,Coloring Pixels,main-title,2521,,,,,,,,,needs a save
 010022301FE32000,Colorizing,3061760,Colorizing,exact,100,,,,,,,,,needs a save
 01001CF022882000,Colorizing: Sunrise,5095030,Colorizing: Sunrise,exact,100,,,,,,,,,needs a save
 01007650184FA000,Colossal Cave,2215540,Colossal Cave,exact,24,,,,,,,,,needs a save
@@ -1673,6 +1673,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 0100B82010B6C000,"Cook, Serve, Delicious! 3?!",1000030,"Cook, Serve, Delicious! 3?!",exact,57,,,,,,,,,needs a save
 01002CA01B18A000,Cookie Clicker,1454400,Cookie Clicker,exact,637,,,,,,,,,needs a save
 0100F2F019EB8000,Cookie Cutter: Overkill Edition,1924430,Cookie Cutter: Overkill Edition,exact,36,,,,,,,,,needs a save
+010055502656E000,Cooking Cat-Astrophe,4253860,Cooking Cat-astrophe,exact,20,,,,,,,,,needs a save
 01005AF021654000,Cooking Companions,1263230,Cooking Companions,exact,80,,,,,,,,,needs a save
 010013A01C468000,Cooking Craze,2540630,Cooking Craze,exact,68,,,,,,,,,needs a save
 01006920137D2000,Cooking Festival,1928710,Cooking Festival,exact,50,,,,,,,,,needs a save
@@ -1718,8 +1719,8 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 010015201AB10000,Crafting Block World: Magic Dungeons Adventure,1120960,Crafting Block World,main-title,10,,,,,,,,,needs a save
 0100DF8027CF6000,Crafty Survivors,2137760,Crafty Survivors,exact,122,,,,,,,,,needs a save
 01002A3017DE2000,Cramped Room of Death,1389200,Cramped Room of Death,exact,13,,,,,,,,,needs a save
-010073401175E000,Crash Bandicoot™ 4: It’s About Time,1378990,Crash Bandicoot™ 4: It’s About Time,exact,51,,,,,,,,,needs a save
-0100D1B006744000,Crash Bandicoot™ N. Sane Trilogy,731490,Crash Bandicoot™ N. Sane Trilogy,exact,74,,,,,,,,,needs a save
+010073401175E000,Crash Bandicoot™ 4: It’s About Time,1378990,Crash Bandicoot™ 4: It’s About Time,exact,51,,,gvas,,switch,,0,0,"drafted, no rule found"
+0100D1B006744000,Crash Bandicoot™ N. Sane Trilogy,731490,Crash Bandicoot™ N. Sane Trilogy,exact,74,,,binary,,,,,,save not readable (binary)
 010007900FCE2000,Crash Drive 2,343440,Crash Drive 2,exact,32,,,,,,,,,needs a save
 0100E2A00FA2C000,Crash Drive 3,346820,Crash Drive 3,exact,55,,,,,,,,,needs a save
 0100D4902017C000,Crash Puzzle Hammer-San,3094270,Crash Puzzle Hammer-San,exact,26,,,,,,,,,needs a save
@@ -1732,7 +1733,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 0100092017C8E000,Crazy Chicken Xtreme,1461140,Crazy Chicken Xtreme,exact,16,,,,,,,,,needs a save
 01007CC015A7A000,Crazy Gravity,1595180,Crazy Gravity,exact,13,,,,,,,,,needs a save
 0100B0E010CF8000,Creaks,956030,Creaks,exact,28,,,,,,,,,needs a save
-01007C600D778000,Creature in the Well,852300,Creature in the Well,exact,25,,,,,,,,,needs a save
+01007C600D778000,Creature in the Well,852300,Creature in the Well,exact,25,,,gvas,,switch,,0,4,drafted
 0100C3300C68C000,Creepy Road,735500,Creepy Road,exact,18,,,,,,,,,needs a save
 0100A19011EEE000,Creepy Tale,1224020,Creepy Tale,exact,13,,,,,,,,,needs a save
 0100B4C0161BE000,Creepy Tale 2,1550510,Creepy Tale 2,exact,15,,,,,,,,,needs a save
@@ -1766,10 +1767,10 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 0100946014BBC000,Cross the Moon,1327540,Cross the Moon,exact,12,,,,,,,,,needs a save
 0100F890150CE000,Crossbow Crusade,1527780,Crossbow Crusade,exact,12,,,,,,,,,needs a save
 0100D1D013536000,CROSSBOW: Bloodnight,1329540,CROSSBOW: Bloodnight,exact,4,,,,,,,,,needs a save
-01003D90058FC000,CrossCode,368340,CrossCode,exact,86,,,,,,,,,needs a save
+01003D90058FC000,CrossCode,368340,CrossCode,exact,86,,,json,,switch,,,,supported:json
 0100B1E00AA56000,Crossing Souls,331690,Crossing Souls,exact,32,,,,,,,,,needs a save
 0100472013142000,CrossKrush,1437410,CrossKrush,exact,16,,,,,,,,,needs a save
-01000EA0187C2000,Crow Country,1996010,Crow Country,exact,15,,,,,,,,,needs a save
+01000EA0187C2000,Crow Country,1996010,Crow Country,exact,15,,,binary,,,,,,save not readable (binary)
 0100197018C56000,Crowalt: Traces of the Lost Colony,1269500,Crowalt: Traces of the Lost Colony,exact,9,,,,,,,,,needs a save
 010069F01BE32000,Crowded Mysteries,2528980,Crowded Mysteries,exact,19,,,,,,,,,needs a save
 0100BC7024888000,Crowded Mysteries 2: Winter Romance,3230220,Crowded Mysteries 2: Winter Romance,exact,15,,,,,,,,,needs a save
@@ -1822,10 +1823,10 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 010087E01FCD6000,Cuisineer,1963570,Cuisineer,exact,70,,,,,,,,,needs a save
 0100F5C01DAB2000,Cuisineer,1963570,Cuisineer,exact,70,,,,,,,,,needs a save
 01004F4024504000,Culdcept BEGINS,3322630,Culdcept BEGINS,exact,15,,,,,,,,,needs a save
-01002E7016C46000,Cult of the Lamb,1313140,Cult of the Lamb,exact,57,,,,,,,,,needs a save
+01002E7016C46000,Cult of the Lamb,1313140,Cult of the Lamb,exact,57,,,binary+encrypted,,,,,,save not readable (binary+encrypted)
 0100EEA02004C000,CULT VS GAL,2788360,カルトに厳しいギャル-CULT VS GAL-,exact,11,,,,,,,,,needs a save
 01006F40119B6000,Cultist Simulator: Initiate Edition,718670,Cultist Simulator,main-title,83,,,,,,,,,needs a save
-0100A5C00D162000,Cuphead,268910,Cuphead,exact,42,,,,,,,,,needs a save
+0100A5C00D162000,Cuphead,268910,Cuphead,exact,42,,,json,,switch,,,,supported:json
 0100E010152CA000,Cupid Parasite,4245590,Cupid Parasite,exact,25,,,,,,,,,needs a save
 0100D63015BA2000,Cupid Parasite,4245590,Cupid Parasite,exact,25,,,,,,,,,needs a save
 010010D01D2B6000,Cupid Parasite: Sweet and Spicy Darling,4245590,Cupid Parasite,main-title,25,,,,,,,,,needs a save
@@ -1886,7 +1887,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 0100BD0027736000,Damsels in Distress,2526160,Damsels in Distress,exact,34,,,,,,,,,needs a save
 01001F701FB54000,Dance of Cards,1797630,Dance of Cards,exact,16,,,,,,,,,needs a save
 0100F230145E2000,Dance of Death: Du Lac & Fey,976920,Dance of Death: Du Lac & Fey,exact,50,,,,,,,,,needs a save
-0100BFC002B4E000,Dandara: Trials of Fear Edition,612390,Dandara: Trials of Fear Edition,exact,23,,,,,,,,,needs a save
+0100BFC002B4E000,Dandara: Trials of Fear Edition,612390,Dandara: Trials of Fear Edition,exact,23,,,nrbf,,switch,,0,1,drafted
 01001A401807A000,Dandy & Randy DX,1651030,Dandy & Randy DX,exact,17,,,,,,,,,needs a save
 0100608014708000,Dandy Ace,1037130,Dandy Ace,exact,25,,,,,,,,,needs a save
 0100DFB00D808000,Dandy Dungeon - Legend of Brave Yamada -,1138970,Dandy Dungeon - Legend of Brave Yamada -,exact,11,,,,,,,,,needs a save
@@ -1941,7 +1942,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 0100713011E92000,Date Night Bowling,1271250,Date Night Bowling,exact,29,,,,,,,,,needs a save
 010074301DABA000,Date Z,1567890,Date Z,exact,87,,,,,,,,,needs a save
 0100BB5015AA8000,Dating Life: Miley X Emily,1086030,Dating Life: Miley X Emily,exact,5,,,,,,,,,needs a save
-010097F018538000,DAVE THE DIVER,1868140,DAVE THE DIVER,exact,56,,,binary+text,,,,,,save not readable (binary+text)
+010097F018538000,DAVE THE DIVER,1868140,DAVE THE DIVER,exact,56,,,binary+text,,,,,,supported:json
 01006960155C4000,Dawn of the Monsters,1642170,Dawn of the Monsters,exact,35,,,,,,,,,needs a save
 010021702432A000,Dawnfolk,2308630,Dawnfolk,exact,99,,,,,,,,,needs a save
 010077401B6D6000,Dawngrown,871410,Dawngrown,exact,10,,,,,,,,,needs a save
@@ -1954,8 +1955,8 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 0100D0A009310000,de Blob,532320,de Blob,exact,23,,,,,,,,,needs a save
 010034E00A114000,de Blob 2,563190,de Blob 2,exact,25,,,,,,,,,needs a save
 010061B01871C000,Dead Age: Zombie Adventure & Shooting Game,363930,Dead Age,main-title,77,,,,,,,,,needs a save
-01004C400CF96000,Dead by Daylight,381210,Dead by Daylight,exact,311,,,,,,,,,needs a save
-0100646009FBE000,Dead Cells,588650,Dead Cells,exact,121,,,,,,,,,needs a save
+01004C400CF96000,Dead by Daylight,381210,Dead by Daylight,exact,318,,,,,,,,,needs a save
+0100646009FBE000,Dead Cells,588650,Dead Cells,exact,121,,,json,json+encrypted,compatible,1.00,0,3,drafted
 0100A3902077A000,Dead Dragons,3155540,Dead Dragons,exact,25,,,,,,,,,needs a save
 01000D900E0F0000,Dead Dungeon,751640,Dead Dungeon,exact,20,,,,,,,,,needs a save
 010096C014BB2000,Dead Dust,816990,Dead Dust,exact,16,,,,,,,,,needs a save
@@ -2021,7 +2022,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 01004A4009106000,Decay of Logos,759570,Decay of Logos,exact,29,,,,,,,,,needs a save
 010027700FD2E000,Decay of Logos,759570,Decay of Logos,exact,29,,,,,,,,,needs a save
 010012D01215C000,Deck of Ashes: Complete Edition,1016730,Deck of Ashes,normalized,110,,,,,,,,,needs a save
-0100813027630000,Deckline,3481320,Deckline,exact,27,,,,,,,,,needs a save
+0100813027630000,Deckline,3481320,Deckline,exact,31,,,,,,,,,needs a save
 01009A30226B8000,Decline's Drops,1500180,Decline's Drops,exact,14,,,,,,,,,needs a save
 01008A2020808000,Decollate Decoration,3155570,Decollate Decoration,exact,16,,,,,,,,,needs a save
 0100190014D72000,DEEEER Simulator: Your Average Everyday Deer Game,1018800,DEEEER Simulator,main-title,17,,,,,,,,,needs a save
@@ -2116,7 +2117,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 01009430142F2000,Devastator,1452280,Devastator,exact,20,,,,,,,,,needs a save
 010031B00CF66000,Devil Engine,891790,Devil Engine,exact,29,,,,,,,,,needs a save
 0100C6A0235D4000,Devil Jam,3461800,Devil Jam,exact,30,,,,,,,,,needs a save
-0100E8000D5B8000,Devil May Cry,631510,Devil May Cry HD Collection,normalized,99,,,,,,,,,needs a save
+0100E8000D5B8000,Devil May Cry,631510,Devil May Cry HD Collection,normalized,99,,,binary,,,,,,save not readable (binary)
 01009EA00A320000,Devious Dungeon,1059880,Devious Dungeon,exact,23,,,,,,,,,needs a save
 0100F1800DD4E000,Devious Dungeon 2,1059890,Devious Dungeon 2,exact,25,,,,,,,,,needs a save
 010040F011DE4000,Devious Dungeon Collection,1059880,Devious Dungeon,normalized,23,,,,,,,,,needs a save
@@ -2142,7 +2143,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 0100D11026214000,DigDigDrill,2916770,DigDigDrill,exact,47,,,,,,,,,needs a save
 0100E4400C9A6000,Diggerman,1001600,Diggerman,exact,15,,,,,,,,,needs a save
 010014E00DB56000,Digimon Story Cyber Sleuth: Complete Edition,1042550,Digimon Story Cyber Sleuth: Complete Edition,exact,103,,,,,,,,,needs a save
-010062E01FE0C000,Digimon Story Time Stranger,1984270,Digimon Story Time Stranger,exact,46,,,,,,,,,needs a save
+010062E01FE0C000,Digimon Story Time Stranger,1984270,Digimon Story Time Stranger,exact,46,,,binary,,,,,,save not readable (binary)
 010047500B7B2000,Digimon Survive,871980,Digimon Survive,exact,46,,,,,,,,,needs a save
 01007EA015520000,Digimon World: Next Order,1530160,Digimon World: Next Order,exact,45,,,,,,,,,needs a save
 0100F00014254000,Digimon World: Next Order,1530160,Digimon World: Next Order,exact,45,,,,,,,,,needs a save
@@ -2166,10 +2167,10 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 010020700E2A2000,Disaster Report 4: Summer Memories,1060210,Disaster Report 4: Summer Memories,exact,43,,,,,,,,,needs a save
 0100510004D2C000,Disc Jam,415880,Disc Jam,exact,12,,,,,,,,,needs a save
 010015B012E0C000,Disc Room,1229580,Disc Room,exact,35,,,,,,,,,needs a save
-01006C5015E84000,Disco Elysium - The Final Cut,632470,Disco Elysium - The Final Cut,exact,45,,,,,,,,,needs a save
+01006C5015E84000,Disco Elysium - The Final Cut,632470,Disco Elysium - The Final Cut,exact,45,,,nrbf,,switch,,0,0,"drafted, no rule found"
 01004CE012A18000,Discolored,933860,Discolored,exact,16,,,,,,,,,needs a save
 0100AE2021E28000,Discolored 2,1859720,Discolored 2,exact,45,,,,,,,,,needs a save
-0100D7401D59A000,Discounty,2274620,Discounty,exact,23,,,,,,,,,needs a save
+0100D7401D59A000,Discounty,2274620,Discounty,exact,23,,,binary,,,,,,save not readable (binary)
 01005E600AB64000,Disease -Hidden Object-,1324010,Disease -Hidden Object-,exact,20,,,,,,,,,needs a save
 0100A9800E9B4000,Disgaea 4 Complete+,1233880,Disgaea 4 Complete+,exact,51,,,,,,,,,needs a save
 01005700031AE000,Disgaea 5 Complete,803600,Disgaea 5 Complete,exact,51,,,,,,,,,needs a save
@@ -2322,11 +2323,12 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 010008900705C000,Dragon Quest Builders™,2436570,DRAGON QUEST BUILDERS,exact,20,,,,,,,,,needs a save
 010042000A986000,DRAGON QUEST BUILDERS™ 2,1072420,DRAGON QUEST BUILDERS™ 2,exact,31,,,,,,,,,needs a save
 010040B0270A2000,Dragon Quest Heroes: Torneko‘s Mystery Dungeon -Classic HD-,4027450,Dragon Quest Heroes: Torneko's Mystery Dungeon -Classic HD-,exact,27,,,,,,,,,needs a save
-0100D7C01F254000,DRAGON QUEST I & II HD-2D Remake,2893570,DRAGON QUEST I & II HD-2D Remake,exact,48,,,binary,,,,,,save not readable (binary)
+0100D7C01F254000,DRAGON QUEST I & II HD-2D Remake,2893570,DRAGON QUEST I & II HD-2D Remake,exact,48,,,gvas,,switch,,0,0,"drafted, no rule found"
 01003E601E324000,DRAGON QUEST III HD-2D Remake,2701660,DRAGON QUEST III HD-2D Remake,exact,42,,,,,,,,,needs a save
 0100A77018EA0000,DRAGON QUEST MONSTERS: The Dark Prince,2175540,DRAGON QUEST MONSTERS: The Dark Prince,exact,15,,,,,,,,,needs a save
+01000F1021FB0000,DRAGON QUEST MONSTERS: The Withered World,3681610,DRAGON QUEST MONSTERS: The Withered World,exact,46,,,,,,,,,needs a save
 010049B017774000,DRAGON QUEST TREASURES,2021210,DRAGON QUEST TREASURES,exact,50,,,,,,,,,needs a save
-0100A9D01C446000,DRAGON QUEST VII Reimagined,2499860,DRAGON QUEST VII Reimagined,exact,61,,,,,,,,,needs a save
+0100A9D01C446000,DRAGON QUEST VII Reimagined,2499860,DRAGON QUEST VII Reimagined,exact,61,,,encrypted+binary,,,,,,save not readable (encrypted+binary)
 01006C300E9F0000,DRAGON QUEST® XI S: Echoes of an Elusive Age – Definitive Edition,1295510,DRAGON QUEST® XI S: Echoes of an Elusive Age™ - Definitive Edition,exact,57,,,,,,,,,needs a save
 0100EDC02609A000,Dragon Spira,4113280,Dragon Spira,exact,33,,,,,,,,,needs a save
 01001C60148CC000,Dragon Star Varnir,1062040,Dragon Star Varnir,exact,41,,,,,,,,,needs a save
@@ -2373,7 +2375,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 0100F69020BD8000,DreamWorks Gabby’s Dollhouse: Ready to Party,3222830,DreamWorks Gabby’s Dollhouse: Ready to Party,exact,16,,,,,,,,,needs a save
 0100236011B4C000,DreamWorks Spirit Lucky’s Big Adventure,1270720,DreamWorks Spirit Lucky's Big Adventure,exact,21,,,,,,,,,needs a save
 010025901A268000,DreamWorks Trolls Remix Rescue,2199930,DreamWorks Trolls Remix Rescue,exact,16,,,,,,,,,needs a save
-01008CD0172D6000,DREDGE,1562430,DREDGE,exact,60,,,,,,,,,needs a save
+01008CD0172D6000,DREDGE,1562430,DREDGE,exact,60,,,nrbf,,switch,,0,13,drafted
 01003740252A4000,Drift Highway: Retro Console Edition,3892780,Drift Highway: Retro Console Edition,exact,21,,,,,,,,,needs a save
 010090D016ADE000,Drift King,1469690,Drift King,exact,51,,,,,,,,,needs a save
 010018E00BA22000,Drift Legends,794050,Drift Legends,exact,22,,,,,,,,,needs a save
@@ -2417,7 +2419,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 010028601190C000,Dungeon and Gravestone,1579100,Dungeon and Gravestone,exact,23,,,,,,,,,needs a save
 01009B4013B5E000,Dungeon and Puzzles,1229060,Dungeon and Puzzles,exact,9,,,,,,,,,needs a save
 01006FE01EB20000,Dungeon Arsenal,1751700,Dungeon Arsenal,exact,15,,,,,,,,,needs a save
-0100A500257A4000,Dungeon Clawler,2356780,Dungeon Clawler,exact,44,,,,,,,,,needs a save
+0100A500257A4000,Dungeon Clawler,2356780,Dungeon Clawler,exact,47,,,,,,,,,needs a save
 01001D10168E6000,Dungeon Color,1772490,Dungeon Color,exact,5,,,,,,,,,needs a save
 0100A3101A4E6000,Dungeon Core,1351900,Dungeon Core,exact,16,,,,,,,,,needs a save
 0100BF800DFAC000,Dungeon Defenders: Awakened,1101190,Dungeon Defenders: Awakened,exact,95,,,,,,,,,needs a save
@@ -2597,7 +2599,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 01004A1015408000,Enigmatis 3: The Shadow of Karkhala,495110,Enigmatis 3: The Shadow of Karkhala,exact,34,,,,,,,,,needs a save
 0100BB20152BA000,Enigmatis: The Ghosts of Maple Creek,284750,Enigmatis: The Ghosts of Maple Creek,exact,11,,,,,,,,,needs a save
 0100623013642000,Enter Digiton: Heart of Corruption,1296860,Enter Digiton,main-title,11,,,,,,,,,needs a save
-01009D60076F6000,Enter the Gungeon,311690,Enter the Gungeon,exact,54,,,,,,,,,needs a save
+01009D60076F6000,Enter the Gungeon,311690,Enter the Gungeon,exact,54,,,json+binary,,switch,,,,supported:json
 0100B4D01303C000,EPHEMERAL -FANTASY ON DARK-,886730,EPHEMERAL -FANTASY ON DARK-,exact,22,,,,,,,,,needs a save
 0100AE300D496000,Epic Astro Story,2072140,Epic Astro Story,exact,6,,,,,,,,,needs a save
 0100E70014562000,Epic Chef,1312960,Epic Chef,exact,49,,,,,,,,,needs a save
@@ -2736,6 +2738,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 0100C3F011B58000,Falcon Age,1075080,Falcon Age,exact,28,,,,,,,,,needs a save
 01005A600BE60000,Fall of Light: Darkest Edition,633950,Fall of Light: Darkest Edition,exact,23,,,,,,,,,needs a save
 0100F53017624000,Fall of Porcupine,1710540,Fall of Porcupine,exact,19,,,,,,,,,needs a save
+01005C1023928000,Fall Up,1835670,Fall Up,exact,39,,,,,,,,,needs a save
 010047501451A000,Fallen Angel,1124560,Fallen Angel,exact,51,,,,,,,,,needs a save
 0100960015200000,Fallen Knight,1378370,Fallen Knight,exact,37,,,,,,,,,needs a save
 0100AA801258C000,Fallen Legion Revenants,1921340,Fallen Legion Revenants,exact,44,,,,,,,,,needs a save
@@ -3348,8 +3351,8 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 010078C0256D6000,Grand Poker Casino,4004510,Grand Poker Casino,exact,14,,,,,,,,,needs a save
 0100D84005AF6000,Grand Prix Rock 'N Racing,2505950,Grand Prix Rock 'N Racing,exact,22,,,,,,,,,needs a save
 0100BE600D07A000,Grand Prix Story,1978100,Grand Prix Story,exact,6,,,,,,,,,needs a save
-0100C3C012718000,Grand Theft Auto III – The Definitive Edition,1546970,Grand Theft Auto III – The Definitive Edition,exact,29,,,,,,,,,needs a save
-010065A014024000,Grand Theft Auto: San Andreas – The Definitive Edition,1547000,Grand Theft Auto: San Andreas – The Definitive Edition,exact,35,,,encrypted+text,,,,,,save not readable (encrypted+text)
+0100C3C012718000,Grand Theft Auto III – The Definitive Edition,1546970,Grand Theft Auto III – The Definitive Edition,exact,29,,,encrypted+text,,,,,,save not readable (encrypted+text)
+010065A014024000,Grand Theft Auto: San Andreas – The Definitive Edition,1547000,Grand Theft Auto: San Andreas – The Definitive Edition,exact,35,,,text+encrypted,,,,,,save not readable (text+encrypted)
 0100182014022000,Grand Theft Auto: Vice City – The Definitive Edition,1546990,Grand Theft Auto: Vice City – The Definitive Edition,exact,34,,,,,,,,,needs a save
 0100F7A0278C2000,Grand Vegas Casino,4445360,Grand Vegas Casino,exact,13,,,,,,,,,needs a save
 0100E0600BBC8000,GRANDIA HD Collection,1034860,GRANDIA HD Remaster,normalized,36,,,,,,,,,needs a save
@@ -3361,7 +3364,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 01000A600EA88000,Grave Keeper,979810,Grave Keeper,exact,10,,,,,,,,,needs a save
 0100108019E2C000,Graveyard Girls,2055540,Graveyard Girls,exact,3,,,,,,,,,needs a save
 0100B6800B5C8000,Graveyard Keeper,599140,Graveyard Keeper,exact,125,,,,,,,,,needs a save
-0100005027A18000,Graveyard Keeper 2,4358690,Graveyard Keeper 2,exact,38,,,,,,,,,needs a save
+0100005027A18000,Graveyard Keeper 2,4358690,Graveyard Keeper 2,exact,38,,,json+binary,,switch,,0,0,"drafted, no rule found"
 0100BED0250A4000,Graviators,1958540,GRAVIATORS,exact,27,,,,,,,,,needs a save
 010054A013E0C000,GraviFire,1470970,GraviFire,exact,11,,,,,,,,,needs a save
 0100BE901801C000,Gravitar: Recharged,1905430,Gravitar: Recharged,exact,19,,,,,,,,,needs a save
@@ -3410,7 +3413,6 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 0100409012F96000,Grow: Song of The Evertree,1380420,Grow: Song of the Evertree,exact,22,,,,,,,,,needs a save
 0100A4B014F72000,Growbot,661680,Growbot,exact,24,,,,,,,,,needs a save
 01004CC01AE36000,Growth,2300300,Growth,exact,30,,,,,,,,,needs a save
-010065F00BE6C000,Growtopia,866020,Growtopia,exact,103,,,,,,,,,needs a save
 0100969023F5A000,Gruniożerca Trilogy,3748690,Gruniożerca Trilogy,exact,27,,,,,,,,,needs a save
 0100A5701AFC0000,Gruta,1780430,Gruta,exact-short,9,,,,,,,,,needs a save
 0100A16011872000,Gryphon Knight Epic: Definitive Edition,1364430,Gryphon Knight Epic: Definitive Edition,exact,80,,,,,,,,,needs a save
@@ -3479,8 +3481,8 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 0100E3D013B28000,Habroxia 2,1473550,Habroxia 2,exact,93,,,,,,,,,needs a save
 01003B4026AAC000,Hack 'n' Stack,2228720,Hack 'n' Stack,exact,20,,,,,,,,,needs a save
 0100B2101A39A000,Hack and Shoot Heroes,2260260,Hack and Shoot Heroes,exact,17,,,,,,,,,needs a save
-0100535012974000,Hades,1145360,Hades,exact-short,49,,,,,,,,,needs a save
-0100A00019DE0000,Hades II,1145350,Hades II,exact,50,,,,,,,,,needs a save
+0100535012974000,Hades,1145360,Hades,exact-short,49,,,sgb+binary,,switch,,,,supported:sgb
+0100A00019DE0000,Hades II,1145350,Hades II,exact,50,,,binary+json,,switch,,0,0,"drafted, no rule found"
 0100DA70137B6000,"Haiku, the Robot",1231880,"Haiku, the Robot",exact,40,,,,,,,,,needs a save
 01006B30092F0000,Halcyon 6: Starbase Commander,371200,Halcyon 6: Starbase Commander,exact,69,,,,,,,,,needs a save
 0100552011612000,HALF DEAD,434730,Half Dead,exact,18,,,,,,,,,needs a save
@@ -3573,7 +3575,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 010091E01444E000,Heaven Dust 2,1515900,Heaven Dust 2,exact,90,,,,,,,,,needs a save
 010010B019EE8000,Heaven's Door,3263380,Heaven's Door,exact,13,,,,,,,,,needs a save
 0100FD901000C000,Heaven's Vault,774201,Heaven's Vault,exact,44,,,,,,,,,needs a save
-01004CA01B77E000,Heavenly Bodies,1138850,Heavenly Bodies,exact,25,,,,,,,,,needs a save
+01004CA01B77E000,Heavenly Bodies,1138850,Heavenly Bodies,exact,25,,,binary,,,,,,supported:es3
 010039701DFE2000,HEBEREKE Enjoy Edition,2869000,HEBEREKE Enjoy Edition,exact,35,,,,,,,,,needs a save
 010081102192E000,Hegzis,3521310,Hegzis,exact,20,,,,,,,,,needs a save
 0100ECF01A800000,Hei,1026940,Hei,exact-short,14,,,,,,,,,needs a save
@@ -3597,7 +3599,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 0100C3501E278000,HELLCARD,1201540,HELLCARD,exact,83,,,,,,,,,needs a save
 0100A0300D1A0000,Hellmut: The Badass from Hell,705620,HELLMUT: The Badass from Hell,exact,22,,,,,,,,,needs a save
 01005EF01A366000,Hello Goodboy,1789090,Hello Goodboy,exact,15,,,,,,,,,needs a save
-010027901C89C000,Hello Kitty Island Adventure,2495100,Hello Kitty Island Adventure,exact,53,,,,,,,,,needs a save
+010027901C89C000,Hello Kitty Island Adventure,2495100,Hello Kitty Island Adventure,exact,53,,,json+binary,,switch,,0,0,"drafted, no rule found"
 0100FAA00B168000,Hello Neighbor,521890,Hello Neighbor,exact,17,,,,,,,,,needs a save
 0100EAF01527E000,Hello Neighbor 2,1321680,Hello Neighbor 2,exact,14,,,,,,,,,needs a save
 010092B00C4F0000,Hello Neighbor Hide and Seek,960420,Hello Neighbor: Hide and Seek,exact,17,,,,,,,,,needs a save
@@ -3765,7 +3767,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 01007DE016E9E000,Hollow 2,1055240,Hollow 2,exact,18,,,,,,,,,needs a save
 010083201F234000,Hollow Cocoon,2414630,Hollow Cocoon,exact,11,,,,,,,,,needs a save
 0100633007D48000,Hollow Knight,367520,Hollow Knight,exact,63,,,json,,switch,,,,supported:json
-010013C00E930000,Hollow Knight: Silksong,1030300,Hollow Knight: Silksong,exact,52,,,,,,,,,needs a save
+010013C00E930000,Hollow Knight: Silksong,1030300,Hollow Knight: Silksong,exact,52,,,json,,switch,,12,30,drafted
 0100C0E01F41C000,hololive Holo's Hanafuda,3327640,hololive Holo's Hanafuda,exact,37,,,,,,,,,needs a save
 01000B8020BA0000,HoloParade: Deluxe Edition,2647230,HoloParade,normalized,94,,,,,,,,,needs a save
 0100FC5009E10000,Holy Potatoes! A Weapon Shop?!,363600,Holy Potatoes! A Weapon Shop?!,exact,50,,,,,,,,,needs a save
@@ -4061,7 +4063,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 01008E700CAAC000,Istanbul: Digital Edition,943410,Istanbul: Digital Edition,exact,101,,,,,,,,,needs a save
 01002E501015A000,It came from space and ate our brains,342620,It came from space and ate our brains,exact,57,,,,,,,,,needs a save
 0100E1401FE8A000,It Could Happen to You,2859270,It Could Happen to You,exact,15,,,,,,,,,needs a save
-010092A0172E4000,It Takes Two,1426210,It Takes Two,exact,20,,,json,,switch,,0,1,drafted
+010092A0172E4000,It Takes Two,1426210,It Takes Two,exact,20,,,json,json,different,0.00,0,1,drafted
 0100C12017BC8000,It's a Wrap!,1684270,It's a Wrap!,exact,14,,,,,,,,,needs a save
 01005100195B2000,It's Kooky,1842050,It's Kooky,exact,14,,,,,,,,,needs a save
 01001A6025290000,It’s Quiz Time: GUINNESS WORLD RECORDS™ Edition,648780,It's Quiz Time,main-title,38,,,,,,,,,needs a save
@@ -4071,7 +4073,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 01003C001CE8C000,Item Tower,2989720,Item Tower,exact,1,,,,,,,,,needs a save
 01003B7018446000,Itorah,1132910,ITORAH,exact,21,,,,,,,,,needs a save
 010068700C70A000,ITTA,775580,ITTA,exact-short,16,,,,,,,,,needs a save
-01005070088E0000,Ittle Dew,241320,Ittle Dew,exact,15,,,,,,,,,needs a save
+01005070088E0000,Ittle Dew,241320,Ittle Dew,exact,15,,,,,,,,,supported:xml
 01004070022F0000,Ittle Dew 2+,395620,Ittle Dew 2+,exact,10,,,,,,,,,needs a save
 010061B010C40000,Ittle Dew 2+,395620,Ittle Dew 2+,exact,10,,,,,,,,,needs a save
 01009BD0209D8000,Iwakura Aria,3197710,Iwakura Aria,exact,15,,,,,,,,,needs a save
@@ -4134,7 +4136,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 0100C030124E8000,Johnny Rocket,942300,✌ Johnny Rocket,exact,5,,,,,,,,,needs a save
 0100B9001B874000,Johnny Trigger,2751320,Johnny Trigger,exact,34,,,,,,,,,needs a save
 0100E1901B5B8000,Johnny Trigger: Sniper,2866120,Johnny Trigger: Sniper,exact,25,,,,,,,,,needs a save
-010017A0128C4000,JoJo's Bizarre Adventure: All-Star Battle R,1372110,JoJo's Bizarre Adventure: All-Star Battle R,exact,46,,,,,,,,,needs a save
+010017A0128C4000,JoJo's Bizarre Adventure: All-Star Battle R,1372110,JoJo's Bizarre Adventure: All-Star Battle R,exact,46,,,encrypted,,,,,,save not readable (encrypted)
 010055E012BAA000,Joker Poker - Video Poker,1963750,Joker Poker - Video Poker,exact,16,,,,,,,,,needs a save
 010056E0200D4000,Jonah Lomu Rugby Challenge 4,3251300,Jonah Lomu Rugby Challenge 4,exact,51,,,,,,,,,needs a save
 010052701C204000,Jorel’s Brother and The Most Important Game of the Galaxy! - Complete Edition,1398910,Jorel’s Brother and The Most Important Game of the Galaxy - Complete Edition,exact,49,,,,,,,,,needs a save
@@ -4222,7 +4224,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 01008F300C7B2000,Katamari Damacy REROLL,848350,Katamari Damacy REROLL,exact,21,,,,,,,,,needs a save
 0100F9800EDFA000,KATANA KAMI: A Way of the Samurai Story,1062340,KATANA KAMI: A Way of the Samurai Story,exact,51,,,,,,,,,needs a save
 01002E1013C3E000,Katana Kata,1177610,Katana Kata,exact,13,,,,,,,,,needs a save
-010029600D56A000,Katana ZERO,460950,Katana ZERO,exact,22,,,,,,,,,needs a save
+010029600D56A000,Katana ZERO,460950,Katana ZERO,exact,22,,,text+binary,,,,,,supported:gamemaker
 0100892015238000,Kathy Rain: Director's Cut,1395030,Kathy Rain: Director's Cut,exact,40,,,,,,,,,needs a save
 0100C5F00F446000,Kawaii Deathu Desu,1102880,Kawaii Deathu Desu,exact,48,,,,,,,,,needs a save
 010017002168C000,Kawaii Girls,1600260,Kawaii Girls,exact,40,,,,,,,,,needs a save
@@ -4247,7 +4249,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 0100B61010272000,Kemono Heroes,2787700,Kemono Heroes,exact,46,,,,,,,,,needs a save
 01004E902034E000,Kemono Heroes,2787700,Kemono Heroes,exact,46,,,,,,,,,needs a save
 010010701FB5E000,Kemono Teatime,2698470,Kemono Teatime,exact,50,,,,,,,,,needs a save
-010000C013C42000,Ken Follett's The Pillars of the Earth,234270,Ken Follett's The Pillars of the Earth,exact,41,,,,,,,,,needs a save
+010000C013C42000,Ken Follett's The Pillars of the Earth,234270,Ken Follett's The Pillars of the Earth,exact,41,,,,,,,,,supported:gamemaker
 01000F000AAF0000,Kenshō,766000,Kenshō,exact,10,,,,,,,,,needs a save
 01008F0022CD2000,Kentum,2165140,Kentum,exact,33,,,,,,,,,needs a save
 0100DA200A09A000,Kero Blaster,292500,Kero Blaster,exact,10,,,,,,,,,needs a save
@@ -4314,7 +4316,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 0100BF2019B98000,Kizuna AI - Touch the Beat!,2168240,Kizuna AI - Touch the Beat!,exact,32,,,,,,,,,needs a save
 010074D0111C4000,Klang 2,1111600,Klang 2,exact,33,,,,,,,,,needs a save
 010063201B520000,Klaus Lee - Thunderballs,1776700,Klaus Lee - Thunderballs,exact,15,,,,,,,,,needs a save
-0100B9E023D0A000,KLETKA,1699480,KLETKA,exact,44,,,,,,,,,needs a save
+0100B9E023D0A000,KLETKA,1699480,KLETKA,exact,48,,,,,,,,,needs a save
 010079D00C8AE000,Klondike Solitaire,1337840,Klondike Solitaire Collection,normalized,20,,,,,,,,,needs a save
 01000F6014D62000,Klondike Solitaire Collection,1337840,Klondike Solitaire Collection,exact,20,,,,,,,,,needs a save
 0100BBA015E8E000,Klonoa Phantasy Reverie Series,1730680,Klonoa Phantasy Reverie Series,exact,25,,,,,,,,,needs a save
@@ -4573,7 +4575,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 0100A3F009142000,Little Dragons Café,915710,Little Dragons Café,exact,21,,,,,,,,,needs a save
 0100059009EFE000,Little Dragons Café,915710,Little Dragons Café,exact,21,,,,,,,,,needs a save
 010023801A52A000,Little Friends: Puppy Island,2172900,Little Friends: Puppy Island,exact,84,,,,,,,,,needs a save
-010036E019EA2000,Little Goody Two Shoes,1812370,Little Goody Two Shoes,exact,40,,,,,,,,,needs a save
+010036E019EA2000,Little Goody Two Shoes,1812370,Little Goody Two Shoes,exact,40,,,json,,switch,,0,11,drafted
 0100B18001D8E000,Little Inferno,221260,Little Inferno,exact,22,,,,,,,,,needs a save
 01000A4019FA2000,"Little Kitty, Big City",1177980,"Little Kitty, Big City",exact,39,,,,,,,,,needs a save
 0100743015B56000,Little League World Series Baseball 2022,1681890,Little League World Series Baseball 2022,exact,23,,,,,,,,,needs a save
@@ -4728,7 +4730,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 0100D180218CA000,Lulu's Temple,1919100,Lulu's Temple,exact,11,,,,,,,,,needs a save
 010020C01577E000,LumbearJack,1582290,LumbearJack,exact,17,,,,,,,,,needs a save
 010016D0159D6000,Lumberhill,976900,Lumberhill,exact,48,,,,,,,,,needs a save
-010063D024008000,LumenTale: Memories of Trey,2261430,LumenTale: Memories of Trey,exact,100,,,,,,,,,needs a save
+010063D024008000,LumenTale: Memories of Trey,2261430,LumenTale: Memories of Trey,exact,100,,,binary+encrypted+json,,switch,,0,0,"drafted, no rule found"
 01001F502242A000,Luminaria: Dark Echoes,2690580,Luminaria: Dark Echoes,exact,31,,,,,,,,,needs a save
 01003A2024C28000,LumineNight,2544570,LumineNight,exact,11,,,,,,,,,needs a save
 0100A4200A284000,LUMINES REMASTERED,851670,LUMINES REMASTERED,exact,30,,,,,,,,,needs a save
@@ -4782,7 +4784,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 010099700BF10000,Madorica Real Estate,1004150,Madorica Real Estate,exact,55,,,,,,,,,needs a save
 01007C50186CE000,Madorica Real Estate 2 -The mystery of the new property-,2253730,Madorica Real Estate 2 - The mystery of the new property -,exact,21,,,,,,,,,needs a save
 010059C01A742000,Madshot,1524550,Madshot,exact,28,,,,,,,,,needs a save
-0100E1C0252F8000,Maestro,2701700,Maestro,exact,48,,,,,,,,,needs a save
+0100E1C0252F8000,Maestro,2701700,Maestro,exact,53,,,gvas+binary,,switch,,,,supported:gvas
 01004A200E722000,Magazine Mogul,2054800,Magazine Mogul,exact,6,,,,,,,,,needs a save
 01002A001B13E000,Mage & Monsters,1950440,Mage and Monsters,exact,77,,,,,,,,,needs a save
 0100F9C012142000,MageQuit,572220,MageQuit,exact,10,,,,,,,,,needs a save
@@ -4821,6 +4823,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 01002ED01DCAA000,MainFrames,1521360,MainFrames,exact,33,,,,,,,,,needs a save
 0100BEA0244FC000,Majogami,3837380,Majogami,exact,44,,,,,,,,,needs a save
 01005DC022150000,Majotori,588730,Majotori,exact,16,,,,,,,,,needs a save
+010067F0289FE000,Make It Cozy!,5459570,Make It Cozy,exact,19,,,,,,,,,needs a save
 01008E2016768000,Make the Burger,1358610,Make the Burger,exact,19,,,,,,,,,needs a save
 0100B0B011748000,Make War,1120210,Make War,exact,10,,,,,,,,,needs a save
 0100BB50156FC000,Make Way,1445790,Make Way,exact,27,,,,,,,,,needs a save
@@ -4839,6 +4842,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 0100B0901A08E000,Mangavania,423910,Mangavania,exact,20,,,,,,,,,needs a save
 01000B202139C000,Maniac,1482380,Maniac,exact,65,,,,,,,,,needs a save
 010095A01550E000,Manic Mechanics,2569820,Manic Mechanics,exact,50,,,,,,,,,needs a save
+0100450029360000,MANIC MINER,4921770,MANIC MINER,exact,20,,,,,,,,,needs a save
 0100361009B1A000,Manifold Garden,473950,Manifold Garden,exact,25,,,,,,,,,needs a save
 0100E2301B9CC000,Manitas Kitchen,2420100,Manitas Kitchen,exact,29,,,,,,,,,needs a save
 0100F77025F18000,Manny’s,2518900,Manny's,exact,13,,,,,,,,,needs a save
@@ -4873,6 +4877,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 010074F014628000,MARSUPILAMI - HOOBADVENTURE,1586700,MARSUPILAMI - HOOBADVENTURE,exact,72,,,,,,,,,needs a save
 01006AC025AAC000,Marsupilami 2 - Salsa Palombia,3650170,Marsupilami 2 - Salsa Palombia,exact,33,,,,,,,,,needs a save
 0100D8C017D4A000,Martian Panic,2343850,Martian Panic,exact,14,,,,,,,,,needs a save
+0100D80024146000,Marupoyo: The Round Chick's Adventure,4355110,Marupoyo: The Round Chick's Adventure,exact,12,,,,,,,,,needs a save
 010059D020C26000,MARVEL Cosmic Invasion,2753970,MARVEL Cosmic Invasion,exact,35,,,,,,,,,needs a save
 0100974026B32000,MARVEL MaXimum Collection,3931060,MARVEL MaXimum Collection,exact,50,,,,,,,,,needs a save
 0100FDA01E222000,MARVEL vs. CAPCOM Fighting Collection: Arcade Classics,2634890,MARVEL vs. CAPCOM Fighting Collection: Arcade Classics,exact,40,,,,,,,,,needs a save
@@ -4925,7 +4930,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 0100428026636000,Mechaconda,3632670,Mechaconda,exact,13,,,,,,,,,needs a save
 010055F01A242000,Mechanic 8230: Escape From Ilgrot,1432680,Mechanic 8230: Escape from Ilgrot,exact,10,,,,,,,,,needs a save
 0100A7900BADA000,MechaNika,384680,MechaNika,exact,30,,,,,,,,,needs a save
-0100E4C0241C4000,MechCrisis,2376870,MechCrisis,exact,5,,,,,,,,,needs a save
+0100E4C0241C4000,MechCrisis,2376870,MechCrisis,exact,10,,,,,,,,,needs a save
 0100C4F005EB4000,Mecho Tales,714840,Mecho Tales,exact,11,,,,,,,,,needs a save
 0100E4600D31A000,Mechstermination Force,1257310,Mechstermination Force,exact,19,,,,,,,,,needs a save
 0100D9701B400000,Medal of Guardians,2088170,Medal of Guardians,exact,35,,,,,,,,,needs a save
@@ -4941,9 +4946,9 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 01002D4007AE0000,Mega Man Legacy Collection,363440,Mega Man Legacy Collection,exact,24,,,,,,,,,needs a save
 0100842008EC4000,Mega Man Legacy Collection 2,495050,Mega Man Legacy Collection 2,exact,21,,,,,,,,,needs a save
 0100C99024EDE000,Mega Man Star Force Legacy Collection,3500390,Mega Man Star Force Legacy Collection,exact,41,,,,,,,,,needs a save
-01005C60086BE000,Mega Man X Legacy Collection,743890,Mega Man X Legacy Collection,exact,52,,,,,,,,,needs a save
-01005250086C4000,Mega Man X Legacy Collection 2,743900,Mega Man X Legacy Collection 2,exact,52,,,,,,,,,needs a save
-010025C00D410000,Mega Man Zero/ZX Legacy Collection,999020,Mega Man Zero/ZX Legacy Collection,exact,37,,,,,,,,,needs a save
+01005C60086BE000,Mega Man X Legacy Collection,743890,Mega Man X Legacy Collection,exact,52,,,binary,,,,,,save not readable (binary)
+01005250086C4000,Mega Man X Legacy Collection 2,743900,Mega Man X Legacy Collection 2,exact,52,,,binary,,,,,,save not readable (binary)
+010025C00D410000,Mega Man Zero/ZX Legacy Collection,999020,Mega Man Zero/ZX Legacy Collection,exact,37,,,binary,,,,,,save not readable (binary)
 0100FC700F942000,Megabyte Punch,248550,Megabyte Punch,exact,30,,,,,,,,,needs a save
 010006F011220000,Megadimension Neptunia VII,460120,Megadimension Neptunia VII,exact,35,,,,,,,,,needs a save
 0100F1A011222000,Megadimension Neptunia VII,460120,Megadimension Neptunia VII,exact,35,,,,,,,,,needs a save
@@ -5043,7 +5048,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 010024A00C854000,Mimic Hunter,657400,Mimic Hunter,exact,28,,,,,,,,,needs a save
 0100C41009E1A000,Mimpi Dreams,444770,Mimpi Dreams,exact,57,,,,,,,,,needs a save
 0100CBD012CF4000,Mina & Michi,1373710,Mina & Michi,exact,16,,,,,,,,,needs a save
-0100DCD01F306000,Mina the Hollower,1875580,Mina the Hollower,exact,50,,,,,,,,,needs a save
+0100DCD01F306000,Mina the Hollower,1875580,Mina the Hollower,exact,50,,,text,,,,,,save not readable (text)
 010082001A646000,Minabo - A walk through life,1822560,Minabo - A walk through life,exact,12,,,,,,,,,needs a save
 0100A4B01F740000,Minami Lane,2678990,Minami Lane,exact,20,,,,,,,,,needs a save
 01007BC021120000,Mind Loop,3229790,Mind Loop,exact,10,,,,,,,,,needs a save
@@ -5058,11 +5063,11 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 01006C100EC08000,Minecraft Dungeons,1672970,Minecraft Dungeons,exact,104,,,,,,,,,needs a save
 01007C6012CC8000,Minecraft Legends,1928870,Minecraft Legends,exact,40,,,,,,,,,needs a save
 0100BF800BA44000,Mineko's Night Market,762940,Mineko's Night Market,exact,24,,,,,,,,,needs a save
-0100829025D3A000,Mini Airways,2289650,Mini Airways,exact,65,,,,,,,,,needs a save
+0100829025D3A000,Mini Airways,2289650,Mini Airways,exact,77,,,,,,,,,needs a save
 01009E8021582000,Mini Madness,1603960,Mini Madness,exact,32,,,,,,,,,needs a save
 0100091008272000,Mini Metro,287980,Mini Metro,exact,73,,,,,,,,,needs a save
 01003560119A6000,Mini Motor Racing X,1303990,Mini Motor Racing X,exact,21,,,,,,,,,needs a save
-01000D3015088000,Mini Motorways,1127500,Mini Motorways,exact,170,,,,,,,,,needs a save
+01000D3015088000,Mini Motorways,1127500,Mini Motorways,exact,175,,,,,,,,,needs a save
 01009A80203EA000,Miniatures,2428840,Miniatures,exact,4,,,,,,,,,needs a save
 010068401D418000,Miniland Adventure,1934040,Miniland Adventure,exact,52,,,,,,,,,needs a save
 010088201E640000,Mining Mechs,1603180,Mining Mechs,exact,76,,,,,,,,,needs a save
@@ -5085,7 +5090,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 010005701CF4C000,Missile Dancer 2,2566090,Missile Dancer 2,exact,7,,,,,,,,,needs a save
 0100E0C0226FC000,Missing Banban,3113680,Missing Banban,exact,21,,,,,,,,,needs a save
 0100E3601495C000,Missing Features: 2D,1401990,Missing Features: 2D,exact,12,,,,,,,,,needs a save
-01004CC021232000,Mission in Snowdriftland,1515200,Mission in Snowdriftland,exact,44,,,,,,,,,needs a save
+01004CC021232000,Mission in Snowdriftland,1515200,Mission in Snowdriftland,exact,48,,,,,,,,,needs a save
 01003F50242E0000,Mist,1048470,迷雾 The Mist,exact-short,47,,,,,,,,,needs a save
 010059200CC40000,Mist Hunter,937870,Mist Hunter,exact,21,,,,,,,,,needs a save
 0100F7901B042000,Mists of Noyah,1168870,Mists of Noyah,exact,36,,,,,,,,,needs a save
@@ -5183,7 +5188,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 0100208024912000,Moonlight in Garland,1441770,Moonlight In Garland,exact,15,,,,,,,,,needs a save
 01008C8025C8E000,Moonlight Peaks,2209900,Moonlight Peaks,exact,59,,,,,,,,,needs a save
 010058E025F42000,Moonlight Peaks,2209900,Moonlight Peaks,exact,59,,,,,,,,,needs a save
-0100F4700B2E0000,Moonlighter,606150,Moonlighter,exact,67,,,,,,,,,needs a save
+0100F4700B2E0000,Moonlighter,606150,Moonlighter,exact,67,,,json+binary,,switch,,,,supported:json
 0100DAC016BFE000,Moonrise Fall,1035110,Moonrise Fall,exact,23,,,,,,,,,needs a save
 010001B01AAF4000,Moons of Darsalon,1234180,Moons Of Darsalon,exact,16,,,,,,,,,needs a save
 0100787017A88000,Moonscars,1374970,Moonscars,exact,34,,,,,,,,,needs a save
@@ -5212,7 +5217,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 010032800D740000,Mosaic,349270,Mosaic,exact,28,,,,,,,,,needs a save
 010071801A0FE000,Mosaic Chronicles Deluxe,1034150,Mosaic Chronicles,normalized,23,,,,,,,,,needs a save
 01003E201E810000,Moss: The Forgotten Relic,3914860,Moss: The Forgotten Relic ,exact,46,,,,,,,,,needs a save
-010075801F788000,Mostroscopy,2615290,Mostroscopy,exact,57,,,,,,,,,needs a save
+010075801F788000,Mostroscopy,2615290,Mostroscopy,exact,60,,,,,,,,,needs a save
 01004D801B68E000,Motesolo: No Girlfriend Since Birth,1414180,Motesolo : No Girlfriend Since Birth,exact,33,,,,,,,,,needs a save
 0100D9C00AA52000,Mother Russia Bleeds,361300,Mother Russia Bleeds,exact,33,,,,,,,,,needs a save
 0100A3501A88A000,MOTHERED - A ROLE-PLAYING HORROR GAME,1830720,MOTHERED - A ROLE-PLAYING HORROR GAME,exact,15,,,,,,,,,needs a save
@@ -5235,6 +5240,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 01002F5026EFC000,Motorhome: Traveling North America 3 Collector's Edition,4461330,Motorhome: Traveling North America 3 Collector's Edition,exact,10,,,,,,,,,needs a save
 01002A900D6D6000,Motorsport Manager for Nintendo Switch™,415200,Motorsport Manager,normalized,73,,,,,,,,,needs a save
 01009DB00D6E0000,Mountain Rescue Simulator,1087910,Mountain Rescue Simulator,exact,20,,,,,,,,,needs a save
+0100C68020C96000,Mourning Tide,2799050,Mourning Tide,exact,10,,,,,,,,,needs a save
 010022301531E000,MouseBot: Escape from CatLab,1652710,MouseBot: Escape from CatLab,exact,15,,,,,,,,,needs a save
 0100AC201F96A000,Mousebusters,2823200,Mousebusters,exact,20,,,,,,,,,needs a save
 01004E500DB3C000,MouseCraft,252750,MouseCraft,exact,23,,,,,,,,,needs a save
@@ -5680,7 +5686,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 0100CDC00C40A000,Omensight: Definitive Edition,455820,Omensight: Definitive Edition,exact,34,,,,,,,,,needs a save
 01006DB00D970000,OMG Zombies!,259870,OMG Zombies!,exact,12,,,,,,,,,needs a save
 01006400167CA000,OMNO,969760,Omno,exact-short,21,,,,,,,,,needs a save
-010014E017B14000,OMORI,1150690,OMORI,exact-short,84,,,,,,,,,needs a save
+010014E017B14000,OMORI,1150690,OMORI,exact-short,84,,,,rpgmaker,pc-only,,0,7,drafted
 0100F7F01BD72000,On Rusty Trails,277700,On Rusty Trails,exact,44,,,,,,,,,needs a save
 0100ABD01D09A000,On Your Tail,2132560,On Your Tail,exact,45,,,,,,,,,needs a save
 0100B4401F1BA000,Once Again,2025610,Once Again,exact,8,,,,,,,,,needs a save
@@ -5768,7 +5774,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 0100BFA0295DC000,Order Automatica,2105840,Order Automatica,exact,19,,,,,,,,,needs a save
 010055A0189B8000,Orebody: Binder's Tale,2124210,Orebody: Binder's Tale,exact,15,,,,,,,,,needs a save
 010061D00DB74000,Ori and the Blind Forest: Definitive Edition,387290,Ori and the Blind Forest: Definitive Edition,exact,57,,,,,,,,,needs a save
-01008DD013200000,Ori and the Will of the Wisps,1057090,Ori and the Will of the Wisps,exact,37,,,,,,,,,needs a save
+01008DD013200000,Ori and the Will of the Wisps,1057090,Ori and the Will of the Wisps,exact,37,,,nrbf+binary,json+nrbf+text,partial,0.50,0,0,"drafted, no rule found"
 01009B30226FA000,Orphans,2722400,Orphans,exact,18,,,,,,,,,needs a save
 0100F2B01CE56000,Orten Was The Case,1785420,Orten Was The Case,exact,17,,,,,,,,,needs a save
 0100BA401D284000,Ortheo,1540700,Ortheo,exact,4,,,,,,,,,needs a save
@@ -5813,7 +5819,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 0100BD301E8B0000,Overboss,2109390,Overboss,exact,15,,,,,,,,,needs a save
 01009B900401E000,Overcooked Special Edition,448510,Overcooked,normalized,12,,,,,,,,,needs a save
 01006FD0080B2000,Overcooked! 2,728880,Overcooked! 2,exact,54,,,json,,switch,,0,0,"drafted, no rule found"
-0100F28011892000,Overcooked! All You Can Eat,1243830,Overcooked! All You Can Eat,exact,42,,,,,,,,,needs a save
+0100F28011892000,Overcooked! All You Can Eat,1243830,Overcooked! All You Can Eat,exact,42,,,json,,switch,,,,supported:json
 0100EB301601A000,Overdriven Evolution,1943160,Overdriven Evolution,exact,75,,,,,,,,,needs a save
 010051A00ACAC000,Overdriven Reloaded: Special Edition,495680,Overdriven Reloaded,normalized,70,,,,,,,,,needs a save
 010012F01D8DA000,Overdungeon,919370,Overdungeon,exact,54,,,,,,,,,needs a save
@@ -5900,7 +5906,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 0100FA801DB0A000,PARANORMASIGHT: The Mermaid's Curse,2701440,PARANORMASIGHT: The Mermaid's Curse,exact,29,,,,,,,,,needs a save
 01006E5019C5A000,PARANORMASIGHT: The Seven Mysteries of Honjo,2106840,PARANORMASIGHT: The Seven Mysteries of Honjo,exact,34,,,,,,,,,needs a save
 01001F0012868000,Paratopic,897030,Paratopic,exact,20,,,,,,,,,needs a save
-01002DB022B78000,Pardon My French Toast,3407360,Pardon My French Toast,exact,24,,,,,,,,,needs a save
+01002DB022B78000,Pardon My French Toast,3407360,Pardon My French Toast,exact,41,,,,,,,,,needs a save
 01004B2019FD4000,Park Story,1584950,Park Story,exact,48,,,,,,,,,needs a save
 010068C011E56000,Parkasaurus,591460,Parkasaurus,exact,57,,,,,,,,,needs a save
 0100E38027A8C000,Parking Garage Rally Circuit,2737300,Parking Garage Rally Circuit,exact,15,,,,,,,,,needs a save
@@ -5933,7 +5939,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 010058401B08A000,Pathfinders: Memories,1294780,Pathfinders: Memories,exact,60,,,,,,,,,needs a save
 0100114014724000,Pathway,546430,Pathway,exact,75,,,,,,,,,needs a save
 010031F006E76000,Pato Box,682080,Pato Box,exact,51,,,,,,,,,needs a save
-0100E44016C22000,Patrick's Parabox,1260520,Patrick's Parabox,exact,22,,,,,,,,,needs a save
+0100E44016C22000,Patrick's Parabox,1260520,Patrick's Parabox,exact,22,,,binary,,,,,,save not readable (binary)
 01001F201121E000,PAW Patrol Mighty Pups Save Adventure Bay,1374990,PAW Patrol Mighty Pups Save Adventure Bay,exact,30,,,,,,,,,needs a save
 0100FFE013628000,PAW Patrol The Movie: Adventure City Calls,1434310,PAW Patrol The Movie: Adventure City Calls,exact,30,,,,,,,,,needs a save
 0100273018D70000,PAW Patrol World,1952520,PAW Patrol World,exact,21,,,,,,,,,needs a save
@@ -5996,7 +6002,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 0100B9B019BBE000,Phantom Spark,1924180,Phantom Spark,exact,24,,,,,,,,,needs a save
 0100C31005A50000,Phantom Trigger,445870,Phantom Trigger,exact,16,,,,,,,,,needs a save
 010041E0256EE000,Pharmacy Store Simulator,4300150,Pharmacy Store Simulator,exact,24,,,,,,,,,needs a save
-0100CB000A142000,Phoenix Wright: Ace Attorney Trilogy,787480,Phoenix Wright: Ace Attorney Trilogy,exact,30,,,,,,,,,needs a save
+0100CB000A142000,Phoenix Wright: Ace Attorney Trilogy,787480,Phoenix Wright: Ace Attorney Trilogy,exact,30,,,binary,,,,,,save not readable (binary)
 01005E100A4F0000,Phoenotopia : Awakening,1436590,Phoenotopia: Awakening,exact,33,,,,,,,,,needs a save
 01006EB012FEC000,Phoenotopia : Awakening,1436590,Phoenotopia: Awakening,exact,33,,,,,,,,,needs a save
 0100DA400F624000,PHOGS!,850320,PHOGS!,exact-short,30,,,,,,,,,needs a save
@@ -6033,7 +6039,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 0100D6200E130000,Pillars of Eternity: Complete Edition,291650,Pillars of Eternity,normalized,48,,,,,,,,,needs a save
 0100D5F022232000,Pilo and the Holobook,2423270,Pilo and the Holobook,exact,37,,,,,,,,,needs a save
 01007A500B0B2000,Pilot Sports,996430,Pilot Sports,exact,14,,,,,,,,,needs a save
-0100DA70186D4000,Pinball FX,2328760,Pinball FX,exact,54,,,,,,,,,needs a save
+0100DA70186D4000,Pinball FX,2328760,Pinball FX,exact,57,,,,,,,,,needs a save
 0100AD50167EC000,Pinball Jam,3297230,Pinball Jam,exact,15,,,,,,,,,needs a save
 0100EA8011DF2000,Pinball Lockdown,1268400,Pinball Lockdown,exact,31,,,,,,,,,needs a save
 010084B029390000,Pinballoid Crush,4911950,Pinballoid Crush,exact,16,,,,,,,,,needs a save
@@ -6083,7 +6089,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 01006C601C5EC000,Pizza Tower,2231450,Pizza Tower,exact,74,,,,,,,,,needs a save
 0100FE301A2B4000,PJ Masks Power Heroes: Mighty Alliance,2223440,PJ Masks Power Heroes: Mighty Alliance,exact,19,,,,,,,,,needs a save
 0100614013DC0000,PJ MASKS: HEROES OF THE NIGHT,1635600,PJ Masks: Heroes of the Night,exact,11,,,,,,,,,needs a save
-010081001B516000,Placid Plastic Duck Simulator,1999360,Placid Plastic Duck Simulator,exact,48,,,,,,,,,needs a save
+010081001B516000,Placid Plastic Duck Simulator,1999360,Placid Plastic Duck Simulator,exact,52,,,,,,,,,needs a save
 01000CE00CBB8000,Plague Inc: Evolved,246620,Plague Inc: Evolved,exact,250,,,,,,,,,needs a save
 0100FF8005EB2000,Plague Road,622080,Plague Road,exact,8,,,,,,,,,needs a save
 01007490178F6000,Plan B from Outer Space: A Bavarian Odyssey,1683620,Plan B from Outer Space: A Bavarian Odyssey,exact,45,,,,,,,,,needs a save
@@ -6101,8 +6107,8 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 0100A3001E832000,Plantabi: Little Garden,2764070,Plantabi: Little Garden,exact,22,,,,,,,,,needs a save
 01001200227FE000,Plantera 2: Golden Acorn,1091920,Plantera 2: Golden Acorn,exact,40,,,,,,,,,needs a save
 010087000428E000,Plantera Deluxe,421040,Plantera,normalized,29,,,,,,,,,needs a save
-0100C56010FD8000,Plants vs. Zombies: Battle for Neighborville™ Complete Edition,1262240,Plants vs. Zombies: Battle for Neighborville™,normalized,50,,,,,,,,,needs a save
-01008C50239BE000,Plants vs. Zombies™: Replanted,3654560,Plants vs. Zombies™: Replanted,exact,37,,,,,,,,,needs a save
+0100C56010FD8000,Plants vs. Zombies: Battle for Neighborville™ Complete Edition,1262240,Plants vs. Zombies: Battle for Neighborville™,normalized,50,,,binary,,,,,,save not readable (binary)
+01008C50239BE000,Plants vs. Zombies™: Replanted,3654560,Plants vs. Zombies™: Replanted,exact,37,,,binary+json,,switch,,0,0,"drafted, no rule found"
 0100C7D014BBA000,Plastic Rebellion,789160,Plastic Rebellion,exact,64,,,,,,,,,needs a save
 010076A01EC74000,Plastomorphosis,2459430,Plastomorphosis,exact,22,,,,,,,,,needs a save
 01003F901A83E000,PlateUp!,1599600,PlateUp!,exact,26,,,,,,,,,needs a save
@@ -6165,8 +6171,8 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 01004FE0209B2000,Popcorn Rocket,2182190,Popcorn Rocket,exact,41,,,,,,,,,needs a save
 0100EE9026106000,Popcorn Rocket,2182190,Popcorn Rocket,exact,41,,,,,,,,,needs a save
 010063D019A70000,Popplings,1906000,Popplings,exact,33,,,,,,,,,needs a save
-0100C3801C786000,Poppy Playtime: Chapter 1,1721470,Poppy Playtime,main-title,100,,,,,,,,,needs a save
-0100D3801E6CE000,Poppy Playtime: Chapter 2,1721470,Poppy Playtime,main-title,100,,,,,,,,,needs a save
+0100C3801C786000,Poppy Playtime: Chapter 1,1721470,Poppy Playtime,main-title,100,,,gvas,,switch,,,,supported:gvas
+0100D3801E6CE000,Poppy Playtime: Chapter 2,1721470,Poppy Playtime,main-title,100,,,,,,,,,supported:gvas
 0100BD601EC3E000,Poppy Playtime: Chapter 3,1721470,Poppy Playtime,main-title,100,,,,,,,,,needs a save
 0100A2902051A000,Poppy Playtime: Chapter 4,1721470,Poppy Playtime,main-title,100,,,,,,,,,needs a save
 010075D026910000,Poppy Playtime: Chapter 5,1721470,Poppy Playtime,main-title,100,,,,,,,,,needs a save
@@ -6222,7 +6228,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 01006E301C574000,Primal Survivors,1492150,Primal Survivors,exact,60,,,,,,,,,needs a save
 0100DE500CAA2000,Prime World: Defenders,235360,Prime World: Defenders,exact,134,,,,,,,,,needs a save
 01007D4017740000,Primordia,227000,Primordia,exact,29,,,,,,,,,needs a save
-0100210019428000,Prince of Persia The Lost Crown,2751000,Prince of Persia The Lost Crown,exact,40,,,,,,,,,needs a save
+0100210019428000,Prince of Persia The Lost Crown,2751000,Prince of Persia The Lost Crown,exact,40,,,binary+encrypted,,,,,,save not readable (binary+encrypted)
 0100B8F023198000,Prince Of Wallachia,1428030,Prince Of Wallachia,exact,5,,,,,,,,,needs a save
 0100883012F86000,Princess Farmer,1320490,Princess Farmer,exact,59,,,,,,,,,needs a save
 010018100F688000,Princess Maker Go!Go! Princess,724260,Princess Maker Go!Go! Princess,exact,80,,,,,,,,,needs a save
@@ -6461,7 +6467,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 010055A017D0C000,Rayland,1740760,Rayland,exact,10,,,,,,,,,needs a save
 0100E0001AED6000,Rayland 2,2271000,Rayland 2,exact,14,,,,,,,,,needs a save
 01007C6025688000,Rayman: 30th Anniversary Edition,4094670,Rayman: 30th Anniversary Edition,exact,24,,,,,,,,,needs a save
-01005FF002E2A000,Rayman® Legends Definitive Edition,242550,Rayman® Legends,normalized,42,,,,,,,,,needs a save
+01005FF002E2A000,Rayman® Legends Definitive Edition,242550,Rayman® Legends,normalized,42,,,binary,,,,,,save not readable (binary)
 0100974004924000,RAYMAN® LEGENDS: DEFINITIVE EDITION DEMO,242550,Rayman® Legends,main-title,42,,,,,,,,,needs a save
 0100CB5009A2C000,RAZED,726710,RAZED,exact-short,42,,,,,,,,,needs a save
 01004FC01688A000,RazerWire: Nanowars,788930,Razerwire:Nanowars,exact,25,,,,,,,,,needs a save
@@ -6492,7 +6498,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 0100CC0023EB2000,Recycling Center Simulator,2928520,Recycling Center Simulator,exact,38,,,,,,,,,needs a save
 0100CF600FF7A000,Red Bow,710600,Red Bow,exact,37,,,,,,,,,needs a save
 01006CB0124D0000,Red Crow Mysteries: Legion,372890,Red Crow Mysteries: Legion,exact,17,,,,,,,,,needs a save
-01007820196A6000,Red Dead Redemption,2668510,Red Dead Redemption,exact,51,,,,,,,,,needs a save
+01007820196A6000,Red Dead Redemption,2668510,Red Dead Redemption,exact,51,,,binary,,,,,,save not readable (binary)
 0100069010592000,Red Death,591560,Red Death,exact,15,,,,,,,,,needs a save
 010075000C608000,Red Faction Guerrilla Re-Mars-tered,667720,Red Faction Guerrilla Re-Mars-tered,exact,57,,,,,,,,,needs a save
 0100C7600AF00000,Red Hot Ricochet,768640,Red Hot Ricochet,exact,11,,,,,,,,,needs a save
@@ -6634,7 +6640,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 0100D9100EF46000,Rising Dusk,848930,Rising Dusk,exact,20,,,,,,,,,needs a save
 010020C012F48000,Rising Hell,657000,Rising Hell,exact,34,,,,,,,,,needs a save
 01008770162FA000,Rising Lords,835650,Rising Lords,exact,12,,,,,,,,,needs a save
-010076D00E4BA000,Risk of Rain 2,632360,Risk of Rain 2,exact,205,,,,,,,,,needs a save
+010076D00E4BA000,Risk of Rain 2,632360,Risk of Rain 2,exact,205,,,xml,,switch,,0,3,drafted
 0100D1801A0F4000,Risk of Rain Returns,1337520,Risk of Rain Returns,exact,155,,,,,,,,,needs a save
 01007D90101F8000,Risk System,833950,Risk System,exact,19,,,,,,,,,needs a save
 0100E8300A67A000,RISK® Global Domination,1128810,RISK: Global Domination,exact,55,,,,,,,,,needs a save
@@ -6812,7 +6818,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 010020900E7A8000,Rush Rally 3,2020860,Rush Rally 3,exact,19,,,,,,,,,needs a save
 0100EA00147A8000,Rush Rally Origins,1728660,Rush Rally Origins,exact,31,,,,,,,,,needs a save
 0100E3A00A9D4000,Rush Rover,438320,Rush Rover,exact,42,,,,,,,,,needs a save
-0100C9401B946000,Rusted Moss,1772830,Rusted Moss,exact,46,,,,,,,,,needs a save
+0100C9401B946000,Rusted Moss,1772830,Rusted Moss,exact,46,,,json+binary,,switch,,0,10,drafted
 01000E4012A00000,Rusty Gun,1305540,Rusty Gun,exact,18,,,,,,,,,needs a save
 010073301FA34000,Rusty Rabbit,2530560,Rusty Rabbit,exact,32,,,,,,,,,needs a save
 01002E302204A000,Rusty Rangers,1599420,Rusty Rangers,exact,49,,,,,,,,,needs a save
@@ -6900,13 +6906,14 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 010024101EDCC000,SAMUZA,2600790,SAMUZA,exact,25,,,,,,,,,needs a save
 01000AA018F24000,SANABI,1562700,SANABI,exact,21,,,,,,,,,needs a save
 0100B1A023F18000,Sands of Aura,1119840,Sands of Aura,exact,72,,,,,,,,,needs a save
+01000E2019D40000,Santa's Holiday,1199780,Santa's Holiday,exact,25,,,,,,,,,needs a save
 010045B01B9AC000,Santa´s Monster Shootout,2427320,Santa's Monster Shootout,exact,13,,,,,,,,,needs a save
 0100B6D0207E2000,SANYA,1667360,SANYA,exact-short,19,,,,,,,,,needs a save
 0100F95018C94000,SAOMI,1885670,SAOMI,exact-short,17,,,,,,,,,needs a save
 0100F0000869C000,Saturday Morning RPG,263320,Saturday Morning RPG,exact,87,,,,,,,,,needs a save
 01003A700A98A000,Saturday Morning RPG,263320,Saturday Morning RPG,exact,87,,,,,,,,,needs a save
 0100209019832000,Saturnalia,916350,Saturnalia,exact,20,,,,,,,,,needs a save
-0100FA8022FFA000,Sauna of the DEAD,2780140,Sauna of the DEAD,exact,43,,,,,,,,,needs a save
+0100FA8022FFA000,Sauna of the DEAD,2780140,Sauna of the DEAD,exact,48,,,,,,,,,needs a save
 01006EE00380C000,Sausage Sports Club,574120,Sausage Sports Club,exact,18,,,,,,,,,needs a save
 0100798018F28000,Sausage Wars,2290210,Sausage Wars,exact,25,,,,,,,,,needs a save
 01008EA01BF8C000,Savage Age,2080140,Savage Age,exact,41,,,,,,,,,needs a save
@@ -6930,6 +6937,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 01004F6025A1C000,Scarlet Wolf,3829130,Scarlet Wolf,exact,13,,,,,,,,,needs a save
 01006A800FD60000,Scarlett Mysteries: Cursed Child,615350,Scarlett Mysteries: Cursed Child,exact,13,,,,,,,,,needs a save
 01007D101F162000,Scars of Mars,2574460,Scars of Mars,exact,16,,,,,,,,,needs a save
+01007FB02933E000,Scary Stories Grotesque,4884440,Scary Stories: Grotesque,exact,23,,,,,,,,,needs a save
 010039B017AC2000,sCATch: The Painter Cat,1796630,sCATch: The Painter Cat,exact,10,,,,,,,,,needs a save
 01004E102393C000,SCHEDULE I - MAFIA EMPIRE,3164500,Schedule I,main-title,13,,,,,,,,,needs a save
 0100BD701D47A000,Scheming Through The Zombie Apocalypse Ep2: Caged,946770,Scheming Through The Zombie Apocalypse Ep2: Caged,exact,14,,,,,,,,,needs a save
@@ -6959,7 +6967,6 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 01002BE016054000,SD GUNDAM BATTLE ALLIANCE,824550,SD GUNDAM BATTLE ALLIANCE,exact,43,,,,,,,,,needs a save
 0100B2D023548000,Sea Fantasy,2835110,Sea Fantasy,exact,48,,,,,,,,,needs a save
 0100ED401918A000,Sea Horizon,1611420,Sea Horizon,exact,17,,,,,,,,,needs a save
-0100AFE012BA2000,Sea of Solitude: The Director's Cut,1225590,Sea of Solitude,main-title,22,,,,,,,,,needs a save
 010033300EC86000,Sea Salt,983350,Sea Salt,exact,19,,,,,,,,,needs a save
 010032B01F47E000,Sea under the sea under the sea,2718030,Sea under the sea under the sea,exact,10,,,,,,,,,needs a save
 0100C2400D68C000,SeaBed,583090,SeaBed,exact,14,,,,,,,,,needs a save
@@ -7130,7 +7137,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 01008B20022AA000,Shovel Knight: King of Cards,1116780,Shovel Knight: King of Cards,exact,20,,,,,,,,,needs a save
 01002D2011850000,Shovel Knight: Shovel of Hope,589500,Shovel Knight: Shovel of Hope,exact,45,,,,,,,,,needs a save
 01001180021FA000,Shovel Knight: Specter of Torment,589510,Shovel Knight: Specter of Torment,exact,20,,,,,,,,,needs a save
-010057D0021E8000,Shovel Knight: Treasure Trove,250760,Shovel Knight: Treasure Trove,exact,138,,,,,,,,,needs a save
+010057D0021E8000,Shovel Knight: Treasure Trove,250760,Shovel Knight: Treasure Trove,exact,138,,,text,,,,,,save not readable (text)
 0100F9401C5AE000,Show Ball: Tiger Life,2206180,Show Ball: Tiger Life,exact,28,,,,,,,,,needs a save
 01003DD00BF0E000,Shred! 2 - ft Sam Pilgrim,853200,Shred! 2 - ft Sam Pilgrim,exact,21,,,,,,,,,needs a save
 0100DA2015952000,Shred! Remastered,381590,Shred! Remastered,exact,22,,,,,,,,,needs a save
@@ -7150,7 +7157,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 0100C3601518C000,Sid Meier's Civilization® VII,1295660,Sid Meier's Civilization® VII,exact,47,,,,,,,,,needs a save
 01004E0016710000,Side Decide,1081500,Side Decide,exact,20,,,,,,,,,needs a save
 010016B005CF8000,Siegecraft Commander,405340,Siegecraft Commander,exact,12,,,,,,,,,needs a save
-01007B5017A12000,Sifu,2138710,Sifu,exact-short,61,,,,,,,,,needs a save
+01007B5017A12000,Sifu,2138710,Sifu,exact-short,61,,,encrypted,,,,,,supported:gvas
 01007FC00B674000,Sigi - A Fart for Melusina,677280,Sigi - A Fart for Melusina,exact,17,,,,,,,,,needs a save
 010062B022528000,Sigma Star Saga DX,3281520,Sigma Star Saga DX,exact,13,,,,,,,,,needs a save
 0100307018934000,SIGNALIS,1262350,SIGNALIS,exact,13,,,json+binary+text,,switch,,,,supported:json
@@ -7242,7 +7249,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 0100623021594000,Slasher: Origins,2997110,Slasher: Origins,exact,55,,,,,,,,,needs a save
 0100ED0018898000,Slave Zero X,1903910,Slave Zero X,exact,35,,,,,,,,,needs a save
 010080501E80C000,Slay the Princess - The Pristine Cut,1989270,Slay the Princess — The Pristine Cut,exact,131,,,,,,,,,needs a save
-010026300BA4A000,Slay the Spire,646570,Slay the Spire,exact,46,,,json,,switch,,2,44,drafted (self-recorded)
+010026300BA4A000,Slay the Spire,646570,Slay the Spire,exact,46,,,json,,switch,,,,supported:json
 0100501006494000,Slayaway Camp: Butcher's Cut,530390,Slayaway Camp,main-title,50,,,,,,,,,needs a save
 010024C017CF8000,Slaycation Paradise,1643850,Slaycation Paradise,exact,19,,,,,,,,,needs a save
 0100664019632000,Slayers X: Terminal Aftermath: Vengance of the Slayer,1931020,Slayers X: Terminal Aftermath: Vengance of the Slayer,exact,19,,,,,,,,,needs a save
@@ -7332,7 +7339,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 010026301F80E000,SokoPenguin,2900760,SokoPenguin,exact,100,,,,,,,,,needs a save
 010057301D4B8000,SokoWinter,1867610,SokoWinter,exact,10,,,,,,,,,needs a save
 01009E20141AC000,SOL CRESTA,1575640,SOL CRESTA,exact,50,,,,,,,,,needs a save
-010083501AB36000,Solar Ash,1867530,Solar Ash,exact,32,,,,,,,,,needs a save
+010083501AB36000,Solar Ash,1867530,Solar Ash,exact,32,,,gvas,,switch,,0,2,drafted
 0100153003AF2000,Solar Flux,251910,Solar Flux,exact,32,,,,,,,,,needs a save
 0100488011B16000,SOLAS 128,1257850,SOLAS 128,exact,19,,,,,,,,,needs a save
 01000D7024C08000,Solateria,2947280,Solateria,exact,50,,,,,,,,,needs a save
@@ -7360,7 +7367,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 0100C900194B4000,Sonic Frontiers: Digital Art Book with Mini Digital　Soundtrack,1237320,Sonic Frontiers,main-title,40,,,,,,,,,needs a save
 01009AA000FAA000,Sonic Mania,584400,Sonic Mania,exact,18,,,,,,,,,needs a save
 01009FB016286000,Sonic Origins,1794960,Sonic Origins,exact,36,,,,,,,,,needs a save
-01006E001823C000,Sonic Racing: CrossWorlds,2486820,Sonic Racing: CrossWorlds,exact,44,,,,,,,,,needs a save
+01006E001823C000,Sonic Racing: CrossWorlds,2486820,Sonic Racing: CrossWorlds,exact,44,,,encrypted,,,,,,save not readable (encrypted)
 01008F701C074000,SONIC SUPERSTARS,2022670,SONIC SUPERSTARS,exact,38,,,,,,,,,needs a save
 0100E5E023D1C000,Sonic Wings Reunion,3477860,SONIC WINGS REUNION,exact,10,,,,,,,,,needs a save
 01005EA01C0FC000,SONIC X SHADOW GENERATIONS,2513280,SONIC X SHADOW GENERATIONS,exact,40,,,,,,,,,needs a save
@@ -7391,8 +7398,8 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 01007FC0152AC000,Source of Madness,1315610,Source of Madness,exact,24,,,,,,,,,needs a save
 0100E97016F60000,South of the Circle,1811040,South of the Circle,exact,10,,,,,,,,,needs a save
 0100D1501ABAE000,SOUTH PARK: SNOW DAY!,1214650,SOUTH PARK: SNOW DAY!,exact,32,,,,,,,,,needs a save
-010043600B6A6000,South Park™ : The Stick of Truth™,213670,South Park™: The Stick of Truth™,exact,50,,,,,,,,,needs a save
-01008F2005154000,South Park™: The Fractured but Whole™ - Standard Edition,488790,South Park™: The Fractured But Whole™,normalized,35,,,,,,,,,needs a save
+010043600B6A6000,South Park™ : The Stick of Truth™,213670,South Park™: The Stick of Truth™,exact,50,,,binary,,,,,,save not readable (binary)
+01008F2005154000,South Park™: The Fractured but Whole™ - Standard Edition,488790,South Park™: The Fractured But Whole™,normalized,35,,,binary,,,,,,save not readable (binary)
 010095300B6A4000,South Park™: The Stick of Truth™,213670,South Park™: The Stick of Truth™,exact,50,,,,,,,,,needs a save
 01002B801B7D2000,Space Adventure Cobra - The Awakening,2878220,Space Adventure Cobra - The Awakening,exact,32,,,,,,,,,needs a save
 01008C1020FE0000,Space Battle,1309140,Space Battle,exact,40,,,,,,,,,needs a save
@@ -7509,7 +7516,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 010062800D39C000,SpongeBob SquarePants: Battle for Bikini Bottom - Rehydrated,969990,SpongeBob SquarePants: Battle for Bikini Bottom - Rehydrated,exact,32,,,,,,,,,needs a save
 01009FB0172F4000,SpongeBob SquarePants: The Cosmic Shake,1282150,SpongeBob SquarePants: The Cosmic Shake,exact,44,,,,,,,,,needs a save
 0100A0902789A000,SpongeBob SquarePants: Titans of the Tide,2479650,SpongeBob SquarePants: Titans of the Tide,exact,27,,,,,,,,,needs a save
-01008AF01AD22000,SpongeBob SquarePants™: The Patrick Star Game,2322380,SpongeBob SquarePants™: The Patrick Star Game,exact,34,,,,,,,,,needs a save
+01008AF01AD22000,SpongeBob SquarePants™: The Patrick Star Game,2322380,SpongeBob SquarePants™: The Patrick Star Game,exact,34,,,,,,,,,supported:json
 01000D3013E8C000,SpongeBob: Krusty Cook-Off,3592510,SpongeBob: Krusty Cook-Off,exact,28,,,,,,,,,needs a save
 010073B01A116000,SPOOKWARE,1574250,SPOOKWARE,exact,45,,,,,,,,,needs a save
 010097C01336A000,Spooky Chase,1286670,Spooky Chase,exact,20,,,,,,,,,needs a save
@@ -7569,7 +7576,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 01000E2025246000,STARBITES,2199080,STARBITES,exact,38,,,,,,,,,needs a save
 010022500C964000,StarCrossed,956560,StarCrossed,exact,30,,,,,,,,,needs a save
 01002100137BA000,Stardash,3875310,Stardash,exact,20,,,,,,,,,needs a save
-0100E65002BB8000,Stardew Valley,413150,Stardew Valley,exact,49,,,,,,,,,needs a save
+0100E65002BB8000,Stardew Valley,413150,Stardew Valley,exact,49,,,compressed+xml,xml,partial,0.37,2,15,drafted
 01001B600BC32000,Stardust Galaxy Warriors: Stellar Climax,389650,Stardust Galaxy Warriors: Stellar Climax,exact,49,,,,,,,,,needs a save
 0100FB1024DA8000,Starfall Defenders,3763000,Starfall Defenders,exact,70,,,,,,,,,needs a save
 01002CC021422000,Starlair,3126380,Starlair,exact,18,,,,,,,,,needs a save
@@ -7666,11 +7673,12 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 0100DFE02506E000,Strangeland,1369520,Strangeland,exact,22,,,,,,,,,needs a save
 01000C4022986000,Stratogun,3088430,Stratogun,exact,44,,,,,,,,,needs a save
 0100D7E011C64000,Strawberry Vinegar,407340,Strawberry Vinegar,exact,28,,,,,,,,,needs a save
-010075101EF84000,Stray,1332010,Stray,exact-short,24,,,,,,,,,needs a save
+010075101EF84000,Stray,1332010,Stray,exact-short,24,,,gvas,,switch,,0,0,"drafted, no rule found"
 01002650214AC000,Stray Children,3649490,Stray Children,exact,24,,,,,,,,,needs a save
 01000FA01AB30000,Stray Gods: The Roleplaying Musical,1920780,Stray Gods: The Roleplaying Musical,exact,45,,,,,,,,,needs a save
 0100F83019B9C000,Strayed Lights,2162020,Strayed Lights,exact,26,,,,,,,,,needs a save
 0100024008310000,Street Fighter 30th Anniversary Collection,586200,Street Fighter 30th Anniversary Collection,exact,17,,,,,,,,,needs a save
+0100D25021AC8000,Street Food Restaurant Owner,4640550,Street Food Restaurant Owner,exact,22,,,,,,,,,needs a save
 0100467029132000,Street Food Simulator,3330840,Street Food Simulator,exact,11,,,,,,,,,needs a save
 010012400D202000,Street Outlaws: The List,987330,Street Outlaws: The List,exact,33,,,,,,,,,needs a save
 010058900D29A000,Street Outlaws: The List,987330,Street Outlaws: The List,exact,33,,,,,,,,,needs a save
@@ -7902,7 +7910,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 0100A89023B5E000,Sushi Cat - Tower Defense,3498010,Sushi Cat - Tower Defense,exact,20,,,,,,,,,needs a save
 0100420025702000,Sushi For Robots,2160240,Sushi For Robots,exact,15,,,,,,,,,needs a save
 01005FC013414000,SushiParty,817410,SushiParty,exact,19,,,,,,,,,needs a save
-0100531014988000,Suzerain,1207650,Suzerain,exact,220,,,,,,,,,needs a save
+0100531014988000,Suzerain,1207650,Suzerain,exact,253,,,,,,,,,needs a save
 010053B018C42000,Svoboda 1945: Liberation,1076620,Svoboda 1945: Liberation,exact,20,,,,,,,,,needs a save
 0100B110113FA000,Swapperoo,410150,Swapperoo,exact,23,,,,,,,,,needs a save
 0100ED500E858000,Swaps and Traps,670610,Swaps and Traps,exact,103,,,,,,,,,needs a save
@@ -8112,7 +8120,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 01004E500A15C000,TETRA's Escape,827460,TETRA's Escape,exact,21,,,,,,,,,needs a save
 01001BB013EAA000,Tetragon,1545850,Tetragon,exact,12,,,,,,,,,needs a save
 010037A00BB02000,Tetraminos,539280,Tetraminos,exact,17,,,,,,,,,needs a save
-0100DE501433A000,Tetris® Effect: Connected,1003590,Tetris® Effect: Connected,exact,43,,,,,,,,,needs a save
+0100DE501433A000,Tetris® Effect: Connected,1003590,Tetris® Effect: Connected,exact,43,,,,,,,,,supported:gvas
 0100FAA020246000,Tetris® Forever,3180240,Tetris® Forever,exact,15,,,,,,,,,needs a save
 0100A9F027F1C000,TETRIS® THE GRAND MASTER 4 -ABSOLUTE EYE-,3328480,TETRIS® THE GRAND MASTER 4 -ABSOLUTE EYE-,exact,34,,,,,,,,,needs a save
 0100ADF01CF7E000,Tetropunk,540190,Tetropunk,exact,14,,,,,,,,,needs a save
@@ -8148,8 +8156,8 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 0100D26020074000,The Beastmaster Princess,2150020,The Beastmaster Princess,exact,24,,,,,,,,,needs a save
 010026100A2CA000,The Big Con - GRIFT OF THE YEAR EDITION,1139280,The Big Con,main-title,51,,,,,,,,,needs a save
 010089600E66A000,The Big Journey,742480,The Big Journey,exact,31,,,,,,,,,needs a save
-010021C000B6A000,The Binding of Isaac: Afterbirth+,113200,The Binding of Isaac,main-title,99,,,,,,,,,needs a save
-01005B9002312000,The Binding of Isaac: Afterbirth+,113200,The Binding of Isaac,main-title,99,,,,,,,,,needs a save
+010021C000B6A000,The Binding of Isaac: Afterbirth+,113200,The Binding of Isaac,main-title,99,,,binary+text,,,,,,supported:binary_le
+01005B9002312000,The Binding of Isaac: Afterbirth+,113200,The Binding of Isaac,main-title,99,,,,,,,,,supported:binary_le
 01001350248C8000,The Blogger: Pumpkins and Witches,2590220,The Blogger: Pumpkins and Witches,exact,6,,,,,,,,,needs a save
 0100A5A00B2AA000,The Bluecoats North & South,963220,The Bluecoats: North & South,exact,11,,,,,,,,,needs a save
 01000D2026870000,The Boba Teashop,3461920,The Boba Teashop,exact,5,,,,,,,,,needs a save
@@ -8214,7 +8222,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 01007B902305C000,The Edge of Allegoria,1870700,The Edge of Allegoria,exact,96,,,,,,,,,needs a save
 010078201F010000,The Eerie Surroundings,2772300,The Eerie Surroundings,exact,3,,,,,,,,,needs a save
 01004C301ED52000,The Eightfold Path,1736620,The Eightfold Path,exact,29,,,,,,,,,needs a save
-01000A10041EA000,The Elder Scrolls V: Skyrim,489830,The Elder Scrolls V: Skyrim Special Edition,normalized,75,,,,,,,,,needs a save
+01000A10041EA000,The Elder Scrolls V: Skyrim,489830,The Elder Scrolls V: Skyrim Special Edition,normalized,75,,,binary,,,,,,save not readable (binary)
 0100D1D0218B4000,The Elf on the Shelf®: Christmas Heroes,3210120,The Elf on the Shelf®: Christmas Heroes,exact,18,,,,,,,,,needs a save
 01004A9006B84000,The End Is Nigh,583470,The End Is Nigh,exact,106,,,,,,,,,needs a save
 0100DDD01ACAA000,The Entropy Centre,1730590,The Entropy Centre,exact,27,,,,,,,,,needs a save
@@ -8311,7 +8319,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 0100005006BA4000,The Keep,317370,The Keep,exact-short,25,,,,,,,,,needs a save
 010068301606C000,The Kids We Were,1767220,The Kids We Were,exact,26,,,,,,,,,needs a save
 010018F01DC7A000,The Kindeman Remedy,2055410,The Kindeman Remedy,exact,22,,,,,,,,,needs a save
-0100F2B023A26000,The King is Watching,2753900,The King is Watching,exact,47,,,,,,,,,needs a save
+0100F2B023A26000,The King is Watching,2753900,The King is Watching,exact,56,,,,,,,,,needs a save
 0100DC701A388000,THE KING OF FIGHTERS XIII GLOBAL MATCH,3050220,THE KING OF FIGHTERS XIII GLOBAL MATCH,exact,46,,,,,,,,,needs a save
 010020500BD98000,The King's Bird,812550,The King's Bird,exact,13,,,,,,,,,needs a save
 0100E8501816E000,The Knight Witch,1872680,The Knight Witch,exact,27,,,,,,,,,needs a save
@@ -8410,6 +8418,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 0100C55026EF6000,The NOexistenceN of you AND me,2873080,The NOexistenceN of you AND me,exact,31,,,,,,,,,needs a save
 01009D501DAFA000,The Nom,2771320,The Nom,exact-short,31,,,,,,,,,needs a save
 0100A2A00B08C000,The Office Quest,810660,The Office Quest,exact,17,,,,,,,,,needs a save
+0100359021B64000,The Operator,1358830,Operator,exact,29,,,,,,,,,needs a save
 01007B1023FB6000,The Order of the Snake Scale,2451470,The Order of the Snake Scale,exact,10,,,,,,,,,needs a save
 0100B080184BC000,The Oregon Trail,2013360,The Oregon Trail,exact,83,,,,,,,,,needs a save
 0100E280247E2000,The Organized Capy God,3585550,The Organized Capy God,exact,21,,,,,,,,,needs a save
@@ -8425,7 +8434,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 01005C500D690000,The Park,402020,The Park®,exact-short,14,,,,,,,,,needs a save
 01007010157EC000,The Past Within,1515210,The Past Within,exact,24,,,,,,,,,needs a save
 01001BB00C2EC000,The Path of Motus,710690,The Path of Motus,exact,15,,,,,,,,,needs a save
-0100D5501522C000,The Pathless,1492680,The Pathless,exact,43,,,,,,,,,needs a save
+0100D5501522C000,The Pathless,1492680,The Pathless,exact,43,,,encrypted+binary,,,,,,save not readable (encrypted+binary)
 010065601BA18000,The Pedestrian,466630,The Pedestrian,exact,10,,,,,,,,,needs a save
 0100F26023848000,The Perfect Pencil,1858810,The Perfect Pencil,exact,30,,,,,,,,,needs a save
 010050101127C000,The Persistence,1140100,The Persistence,exact,43,,,,,,,,,needs a save
@@ -8456,7 +8465,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 0100CBD01569C000,The Rewinder,1161170,The Rewinder,exact,29,,,,,,,,,needs a save
 01009F301D746000,The Rise of the Golden Idol,2716400,The Rise of the Golden Idol,exact,46,,,,,,,,,needs a save
 0100CCF020DE2000,The Rocky Horror Show Video Game,3238950,The Rocky Horror Show Video Game,exact,11,,,,,,,,,needs a save
-01008D9022462000,The Rogue Prince of Persia™,2717880,The Rogue Prince of Persia,exact,75,,,,,,,,,needs a save
+01008D9022462000,The Rogue Prince of Persia™,2717880,The Rogue Prince of Persia,exact,75,,,text+binary,,,,,,save not readable (text+binary)
 010079400BEE0000,The Room,288160,The Room,exact-short,5,,,,,,,,,needs a save
 0100016028148000,The Room 4: Old Sins,1361320,The Room 4: Old Sins,exact,9,,,,,,,,,needs a save
 010048B026AE8000,The Room Three,456750,The Room Three,exact,10,,,,,,,,,needs a save
@@ -8532,9 +8541,9 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 0100D44016EA2000,The Wake,233530,Wake,exact-short,18,,,,,,,,,needs a save
 010056E00B4F4000,The Walking Dead: A New Frontier,536220,The Walking Dead: A New Frontier,exact,30,,,,,,,,,needs a save
 010010901AFB0000,The Walking Dead: Destinies,2192790,The Walking Dead: Destinies,exact,52,,,,,,,,,needs a save
-010099100B6AC000,The Walking Dead: Season Two,261030,The Walking Dead: Season Two,exact,40,,,,,,,,,needs a save
+010099100B6AC000,The Walking Dead: Season Two,261030,The Walking Dead: Season Two,exact,40,,,binary,,,,,,save not readable (binary)
 0100CE9028EFE000,The Walking Dead: Streets of Survival,3777850,The Walking Dead: Streets of Survival,exact,38,,,,,,,,,needs a save
-010029200B6AA000,The Walking Dead: The Complete First Season,207610,The Walking Dead,main-title,48,,,,,,,,,needs a save
+010029200B6AA000,The Walking Dead: The Complete First Season,207610,The Walking Dead,main-title,48,,,encrypted+binary,,,,,,save not readable (encrypted+binary)
 010060F00AA70000,The Walking Dead: The Final Season - Season Pass,207610,The Walking Dead,main-title,48,,,,,,,,,needs a save
 0100E7D00C17A000,The Walking Vegetables: Radical Edition,704840,The Walking Vegetables,main-title,22,,,,,,,,,needs a save
 0100977017900000,The Walking Zombie 2,965200,Walking Zombie 2,exact,32,,,,,,,,,needs a save
@@ -8643,7 +8652,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 01000D101FB6C000,Time Walker: Dark World,2093910,Time Walker: Dark World,exact,44,,,,,,,,,needs a save
 01005D6014BE8000,Timelie,1150950,Timelie,exact,22,,,,,,,,,needs a save
 010063501AEFE000,Times & Galaxy,883230,Times and Galaxy,exact,45,,,,,,,,,needs a save
-0100DD300CF3A000,Timespinner,368620,Timespinner,exact,37,,,,,,,,,needs a save
+0100DD300CF3A000,Timespinner,368620,Timespinner,exact,37,,,compressed+xml,,switch,,0,0,"drafted, no rule found"
 010078D020DCA000,TIMORE NARHELMA,3199400,TIMORE NARHELMA,exact,1,,,,,,,,,needs a save
 0100393013A10000,Timothy and the Mysterious Forest,1096980,Timothy and the Mysterious Forest,exact,10,,,,,,,,,needs a save
 0100A01011898000,Timothy vs the Aliens,853060,Timothy vs the Aliens,exact,24,,,,,,,,,needs a save
@@ -8771,7 +8780,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 010063001F7C6000,Traffic Race 3D 2,3160520,Traffic Race 3D 2,exact,14,,,,,,,,,needs a save
 0100BCA00843A000,Trailblazers,621970,Trailblazers,exact,12,,,,,,,,,needs a save
 0100EB701117A000,Trailer Trashers,1248140,Trailer Trashers,exact,16,,,,,,,,,needs a save
-01002C9022770000,Trails in the Sky 1st Chapter,3375780,Trails in the Sky 1st Chapter,exact,43,,,,,,,,,needs a save
+01002C9022770000,Trails in the Sky 1st Chapter,3375780,Trails in the Sky 1st Chapter,exact,43,,,binary+encrypted,,,,,,save not readable (binary+encrypted)
 01007A2027548000,Trails in the Sky 2nd Chapter,4225980,Trails in the Sky 2nd Chapter,exact,49,,,,,,,,,needs a save
 0100FC101513E000,Train Life: A Railway Simulator,1330660,Train Life: A Railway Simulator,exact,40,,,,,,,,,needs a save
 0100C670149D4000,Train Station Renovation,914010,Train Station Renovation,exact,73,,,,,,,,,needs a save
@@ -8972,6 +8981,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 01001550243E8000,Unfair Rampage: Knightfall,3187470,Unfair Rampage: Knightfall,exact,49,,,,,,,,,needs a save
 010052800DB46000,Unforeseen Incidents,501790,Unforeseen Incidents,exact,18,,,,,,,,,needs a save
 0100B58007D40000,Unholy Heights,249330,Unholy Heights,exact,20,,,,,,,,,needs a save
+0100CE3024352000,UNI 2,3792560,UNI 2,exact,25,,,,,,,,,needs a save
 01006D0018222000,Unimime - Unicycle Madness,1938400,Unimime - Unicycle Madness,exact,14,,,,,,,,,needs a save
 0100B1400D92A000,Unit 4,633440,Unit 4,exact,51,,,,,,,,,needs a save
 010068900F0D4000,United Assault - Normandy '44,1342810,United Assault - Normandy '44,exact,56,,,,,,,,,needs a save
@@ -8983,7 +8993,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 0100AB2010B4C000,Unlock The King,1172510,Unlock The King,exact,10,,,,,,,,,needs a save
 0100A3E011CB0000,Unlock the King 2,1201810,Unlock The King 2,exact,7,,,,,,,,,needs a save
 0100E5501206E000,Unlock The King 3,1255130,Unlock The King 3,exact,6,,,,,,,,,needs a save
-010093401939A000,Unmatched: Digital Edition,1677980,Unmatched: Digital Edition,exact,67,,,,,,,,,needs a save
+010093401939A000,Unmatched: Digital Edition,1677980,Unmatched: Digital Edition,exact,84,,,,,,,,,needs a save
 01008F4014A74000,UnMetal,1203710,UnMetal,exact,40,,,,,,,,,needs a save
 0100B6E012EBE000,UNO®,470220,UNO,exact-short,12,,,,,,,,,needs a save
 01005AA00372A000,UNO® for Nintendo Switch,470220,UNO,normalized,12,,,,,,,,,needs a save
@@ -8995,7 +9005,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 0100A06011A48000,UNREAL LIFE,1335560,UNREAL LIFE,exact,64,,,,,,,,,needs a save
 010054601592E000,UNREAL LIFE,1335560,UNREAL LIFE,exact,64,,,,,,,,,needs a save
 010001300CC4A000,Unruly Heroes,780350,Unruly Heroes,exact,26,,,,,,,,,needs a save
-0100FF6014BEE000,UNSIGHTED,1062110,UNSIGHTED,exact,42,,,,,,,,,needs a save
+0100FF6014BEE000,UNSIGHTED,1062110,UNSIGHTED,exact,42,,,nrbf,,switch,,,,supported:nrbf
 010007E0205EA000,Unsolved Case: Above the Law CE,2084050,Unsolved Case,main-title,9,,,,,,,,,needs a save
 010068801F304000,Unsolved Case: Killer Popularity CE,2084050,Unsolved Case,main-title,9,,,,,,,,,needs a save
 01003A5020492000,Unsolved Case: Murderous Script CE,2084050,Unsolved Case,main-title,9,,,,,,,,,needs a save
@@ -9006,7 +9016,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 0100DB101B90E000,Until The Last Bullet,2564600,Until The Last Bullet,exact,11,,,,,,,,,needs a save
 01001E9017E14000,Until the Last Plane,1240550,Until the Last Plane,exact,11,,,,,,,,,needs a save
 010019C023004000,Until Then,1574820,Until Then,exact,29,,,,,,,,,needs a save
-010082400BCC6000,Untitled Goose Game,837470,Untitled Goose Game,exact,25,,,,,,,,,needs a save
+010082400BCC6000,Untitled Goose Game,837470,Untitled Goose Game,exact,25,,,nrbf,,switch,,,,supported:nrbf
 0100773025AE6000,Unto Deepest Depths,3106600,Unto Deepest Depths,exact,27,,,,,,,,,needs a save
 0100E49013190000,Unto The End,600080,Unto The End,exact,29,,,,,,,,,needs a save
 01000EF015442000,UNTURNED,304930,Unturned,exact,95,,,,,,,,,needs a save
@@ -9047,10 +9057,10 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 010042100BAA6000,Valthirian Arc: Hero School Story,785850,Valthirian Arc: Hero School Story,exact,30,,,,,,,,,needs a save
 01006E7018F8A000,Valthirian Arc: Hero School Story 2,1453640,Valthirian Arc: Hero School Story 2,exact,81,,,,,,,,,needs a save
 01000E000DD40000,Vambrace: Cold Soul,904380,Vambrace: Cold Soul,exact,54,,,,,,,,,needs a save
-010040502453E000,Vampire Crawlers: The Turbo Wildcard from Vampire Survivors,3265700,Vampire Crawlers: The Turbo Wildcard from Vampire Survivors,exact,161,,,json,,switch,,68,93,drafted (self-recorded)
+010040502453E000,Vampire Crawlers: The Turbo Wildcard from Vampire Survivors,3265700,Vampire Crawlers: The Turbo Wildcard from Vampire Survivors,exact,161,,,json,,switch,,,,supported:json
 0100AA201F6C8000,Vampire Hunters,2206270,Vampire Hunters,exact,215,,,,,,,,,needs a save
 01007AE019B5A000,Vampire Slayer: The Resurrection,2188960,Vampire Slayer: The Resurrection,exact,18,,,,,,,,,needs a save
-010089A0197E4000,Vampire Survivors,1794680,Vampire Survivors,exact,243,,,json,,switch,,243,0,drafted (self-recorded)
+010089A0197E4000,Vampire Survivors,1794680,Vampire Survivors,exact,243,,,json,,switch,,,,supported:json
 0100381025710000,Vampire Therapist,2481020,Vampire Therapist,exact,34,,,,,,,,,needs a save
 010020C00FFB6000,Vampire: The Masquerade - Coteries of New York,1096410,Vampire: The Masquerade - Coteries of New York,exact,28,,,,,,,,,needs a save
 010003301DD0C000,Vampire: The Masquerade - Reckoning of New York,2658720,Vampire: The Masquerade - Reckoning of New York,exact,24,,,,,,,,,needs a save
@@ -9091,7 +9101,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 0100E1402792A000,Verho - Curse of Faces,3017330,Verho - Curse of Faces,exact,108,,,,,,,,,needs a save
 0100E9D00D268000,Verlet Swing,811870,Verlet Swing,exact,28,,,,,,,,,needs a save
 0100F2401A852000,Vermitron,1359020,Vermitron,exact,14,,,,,,,,,needs a save
-0100D10018340000,Vernal Edge,1546710,Vernal Edge,exact,16,,,,,,,,,needs a save
+0100D10018340000,Vernal Edge,1546710,Vernal Edge,exact,16,,,json,,switch,,0,2,drafted
 01009D701F16A000,Verne - The Shape of Fantasy,1424600,Verne: The Shape of Fantasy,exact,20,,,,,,,,,needs a save
 010038B026832000,Versebound,2672520,Versebound,exact,57,,,,,,,,,needs a save
 01009F100B0B8000,Vertical Drop Heroes HD,311480,Vertical Drop Heroes HD,exact,30,,,,,,,,,needs a save
@@ -9137,7 +9147,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 010099E013430000,Void Source,611770,Void Source,exact,10,,,,,,,,,needs a save
 0100DAE01E9C6000,Voidwrought,2014550,Voidwrought,exact,73,,,,,,,,,needs a save
 01007CB025C58000,Volcano Princess,1669980,Volcano Princess,exact,235,,,,,,,,,needs a save
-0100B1A0066DC000,Volgarr the Viking,247240,Volgarr the Viking,exact,20,,,,,,,,,needs a save
+0100B1A0066DC000,Volgarr the Viking,247240,Volgarr the Viking,exact,20,,,binary,,,,,,save not readable (binary)
 01001B201A8E2000,Volgarr the Viking II,2195140,Volgarr the Viking II,exact,20,,,,,,,,,needs a save
 01003A301A29E000,Volley Pals,2170100,Volley Pals,exact,10,,,,,,,,,needs a save
 01000EC01B094000,Volleyball Heaven,618010,Volleyball Heaven,exact,20,,,,,,,,,needs a save
@@ -9193,14 +9203,14 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 0100EED010722000,Warp Drive,1163500,Warp Drive,exact,32,,,,,,,,,needs a save
 01005C50152DC000,Warp Frontier,226280,Warp Frontier,exact,69,,,,,,,,,needs a save
 0100FB401868A000,Warpips,1291010,Warpips,exact,21,,,,,,,,,needs a save
-01005D4028F1C000,Warrior Cats: Clans of the Forest,3960600,Warrior Cats: Clans of the Forest,exact,27,,,,,,,,,needs a save
+01005D4028F1C000,Warrior Cats: Clans of the Forest,3960600,Warrior Cats: Clans of the Forest,exact,27,,,gvas,,switch,,0,0,"drafted, no rule found"
 010032700EAC4000,WarriOrb,790360,WarriOrb,exact,68,,,,,,,,,needs a save
 0100ECB01AFCA000,Warriors of the Nile 2,1682060,Warriors of the Nile 2,exact,20,,,,,,,,,needs a save
 010016A00AEC0000,WARRIORS OROCHI 4,831560,WARRIORS OROCHI 4,exact,53,,,,,,,,,needs a save
 0100A9102288C000,Warriors Waifus Mahjong,2781630,Warriors Waifus Mahjong,exact,11,,,,,,,,,needs a save
 01005AE0209A8000,WARRIORS: Abyss,3178350,WARRIORS: Abyss,exact,35,,,,,,,,,needs a save
 0100DFB011B12000,WARSAW,1026420,WARSAW,exact,42,,,,,,,,,needs a save
-010055501B14C000,Wartales,1527950,Wartales,exact,235,,,,,,,,,needs a save
+010055501B14C000,Wartales,1527950,Wartales,exact,256,,,,,,,,,needs a save
 0100CD900FB24000,WARTILE,404200,WARTILE,exact,58,,,,,,,,,needs a save
 010039A00BC64000,Wasteland 2: Director's Cut,240760,Wasteland 2: Director's Cut,exact,46,,,,,,,,,needs a save
 0100B4701816C000,Watch,894060,Watch,exact-short,289,,,,,,,,,needs a save
@@ -9370,7 +9380,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 01003C602309A000,Without a Voice,1262190,Without a Voice,exact,10,,,,,,,,,needs a save
 0100E8400FDCA000,Without Escape,720730,Without Escape,exact,9,,,,,,,,,needs a save
 0100522007AAA000,Wizard of Legend,445980,Wizard of Legend,exact,19,,,,,,,,,needs a save
-01006BB0203CA000,Wizard of Legend 2,2193540,Wizard of Legend 2,exact,41,,,binary+text,,,,,,save not readable (binary+text)
+01006BB0203CA000,Wizard of Legend 2,2193540,Wizard of Legend 2,exact,41,,,gvas+text,,switch,,0,0,"drafted, no rule found"
 010033F01AD2E000,Wizardry: Proving Grounds of the Mad Overlord,2518960,Wizardry: Proving Grounds of the Mad Overlord,exact,28,,,,,,,,,needs a save
 010081900F9E2000,Wizards of Brandel,1117990,Wizards of Brandel,exact,32,,,,,,,,,needs a save
 010000201AF8E000,Wizards Tourney,725110,Wizards Tourney,exact,41,,,,,,,,,needs a save
@@ -9491,7 +9501,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 0100534009FF2000,Yonder: The Cloud Catcher Chronicles,580200,Yonder: The Cloud Catcher Chronicles,exact,38,,,,,,,,,needs a save
 0100C72019B10000,YONESAWARA HOSPITAL,1879750,米砂原醫院 YONESAWARA HOSPITAL,exact,15,,,,,,,,,needs a save
 0100F110029C8000,Yooka-Laylee,360830,Yooka-Laylee,exact,35,,,,,,,,,needs a save
-010022F00DA66000,Yooka-Laylee and the Impossible Lair,846870,Yooka-Laylee and the Impossible Lair,exact,47,,,,,,,,,needs a save
+010022F00DA66000,Yooka-Laylee and the Impossible Lair,846870,Yooka-Laylee and the Impossible Lair: Definitive Edition,normalized,47,,,,,,,,,needs a save
 0100C8F024630000,Yosei Wars,2711170,Yosei Wars,exact,6,,,,,,,,,needs a save
 0100F6700DBD8000,You Died but a Necromancer revived you,1037100,You Died but a Necromancer revived you,exact,21,,,,,,,,,needs a save
 0100D67017098000,You Suck at Parking,837880,You Suck at Parking® - Complete Edition,normalized,25,,,,,,,,,needs a save
@@ -9506,7 +9516,7 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 010033001F050000,Ys vs. Trails in the Sky: Alternative Saga,1794880,Ys vs. Trails in the Sky: Alternative Saga,exact,58,,,,,,,,,needs a save
 0100BAC01E57E000,Ys X: Nordics,2570810,Ys X: Nordics,exact,55,,,,,,,,,needs a save
 01000D001FF18000,Yu-Gi-Oh! EARLY DAYS COLLECTION,3013550,Yu-Gi-Oh! EARLY DAYS COLLECTION,exact,16,,,,,,,,,needs a save
-010022400BE5A000,Yu-Gi-Oh! Legacy of the Duelist : Link Evolution,1150640,Yu-Gi-Oh! Legacy of the Duelist : Link Evolution,exact,24,,,,,,,,,needs a save
+010022400BE5A000,Yu-Gi-Oh! Legacy of the Duelist : Link Evolution,1150640,Yu-Gi-Oh! Legacy of the Duelist : Link Evolution,exact,24,,,binary,,,,,,save not readable (binary)
 010039E012F40000,Yu-Gi-Oh! Master Duel,1449850,Yu-Gi-Oh! Master Duel,exact,11,,,,,,,,,needs a save
 010037D00DBDC000,YU-NO: A girl who chants love at the bound of this world.,912450,YU-NO: A girl who chants love at the bound of this world,exact,41,,,,,,,,,needs a save
 010008401AB4A000,Yukar From The Abyss,2070220,Yukar From The Abyss,exact,17,,,,,,,,,needs a save
@@ -9578,23 +9588,84 @@ The guardian owls",1614890,Baldo: The Guardian Owls,exact,45,,,,,,,,,needs a sav
 0100C38020DCE000,ZXC,2559550,ZXC,exact-short,46,,,,,,,,,needs a save
 0100F73013B54000,世界の中心で、AIは戦う,1173110,이 AI를 복구해주세요.,exact-short,64,,,,,,,,,needs a save
 010047F012BE2000,密室のサクリファイス／ABYSS OF THE SACRIFICE,1442160,ABYSS OF THE SACRIFICE,exact,23,,,,,,,,,needs a save
-01007EF00011E000,The Legend of Zelda: Breath of the Wild,,,,,,,binary,,,,,,no Steam version with achievements
-0100D870045B6000,Nintendo Entertainment System – Nintendo Switch Online,,,,,,,binary+encrypted+json,,,,,,no Steam version with achievements
+01007EF00011E000,The Legend of Zelda: Breath of the Wild,,,,,,,binary+encrypted,,,,,,no Steam version with achievements
+01006BB00C6F0000,The Legend of Zelda: Link's Awakening,,,,,,,binary,,,,,,no Steam version with achievements
+0100000000010000,SUPER MARIO ODYSSEY,,,,,,,binary+byml,,,,,,no Steam version with achievements
+0100000011D90000,Pokémon Brilliant Diamond,,,,,,,binary,,,,,,no Steam version with achievements
+0100F2C0115B6000,The Legend of Zelda: Tears of the Kingdom,,,,,,,encrypted+binary,,,,,,no Steam version with achievements
+0100289584648000,Pokopia,,,,,,,encrypted+binary,,,,,,no Steam version with achievements
+0100554023408000,Pokémon FireRed Version,,,,,,,binary,,,,,,no Steam version with achievements
 0100DCA0064A6000,Luigi's Mansion 3,,,,,,,encrypted+binary,,,,,,no Steam version with achievements
+010081B01777C000,THEATRHYTHM FINAL BAR LINE,,,,,,,encrypted+binary,,,,,,no Steam version with achievements
 010099C022B96000,Super Mario Galaxy,,,,,,,binary,,,,,,no Steam version with achievements
 01001F5010DFA000,Légendes Pokémon : Arceus,,,,,,,encrypted+binary,,,,,,no Steam version with achievements
-0100C9A00ECE6000,Nintendo 64 - Nintendo Switch Online,,,,,,,binary+json,,,,,,no Steam version with achievements
 01006A800016E000,Super Smash Bros. Ultimate,,,,,,,binary,,,,,,no Steam version with achievements
-0100152000022000,Mario Kart 8 Deluxe,,,,,,,binary,,,,,,no Steam version with achievements
-01006FE013472000,Mario Party Superstars,,,,,,,binary,,,,,,no Steam version with achievements
-0100A1C00359C000,TowerFall,,,,,,,text,,,,,,no Steam version with achievements
-0100965017338000,Super Mario Party Jamboree,,,,,,,binary,,,,,,no Steam version with achievements
-010019A01E2F2000,Metroid Prime 4: Beyond,,,,,,,binary,,,,,,no Steam version with achievements
-0100F43008C44000,Légendes Pokémon : Z-A,,,,,,,encrypted,,,,,,no Steam version with achievements
-01004D300C5AE000,Kirby et le monde oublié,,,,,,,binary,,,,,,no Steam version with achievements
 01008CF01BAAC000,The Legend of Zelda: Echoes of Wisdom,,,,,,,binary,,,,,,no Steam version with achievements
-010048701995E000,Luigi’s Mansion 2 HD,,,,,,,binary,,,,,,no Steam version with achievements
+0100152000022000,Mario Kart 8 Deluxe,,,,,,,binary+encrypted,,,,,,no Steam version with achievements
+010008C00B2F2000,Steven Universe : Save The Light,,,,,,,nrbf,,,,,,no Steam version with achievements
+0100D71004694000,Minecraft for Nintendo Switch,,,,,,,binary+json+text+empty+encrypted,,,,,,no Steam version with achievements
+010019D010F0E000,JUMP FORCE Deluxe Edition,,,,,,,encrypted,,,,,,no Steam version with achievements
+0100B3F000BE2000,POKKÉN TOURNAMENT DX,,,,,,,binary,,,,,,no Steam version with achievements
+01006CF00CF60000,NARUTO SHIPPUDEN: ULTIMATE NINJA STORM 4 ROAD TO BORUTO,,,,,,,binary,,,,,,no Steam version with achievements
+010051C0134F8000,DRAGON BALL Z: KAKAROT + A NEW POWER AWAKENS SET,,,,,,,encrypted+binary,,,,,,no Steam version with achievements
+0100F43008C44000,Pokémon Legends: Z-A,,,,,,,encrypted,,,,,,no Steam version with achievements
+010051F0207B2000,Tomodachi Life: Living the Dream,,,,,,,compressed+binary,,,,,,no Steam version with achievements
+010025A024332000,Kindaichi Mystery Series: The Honjin Murders DEMO Ver.,,,,,,,binary,,,,,,no Steam version with achievements
+010081B0234B8000,DELTARUNE Chapter 1&2 Demo,,,,,,,deltarune,,,,,,no Steam version with achievements
+01006460225C8000,Atelier Yumia: The Alchemist of Memories & the Envisioned Land - Demo,,,,,,,encrypted+binary,,,,,,no Steam version with achievements
+0100A0D022A68000,DELTARUNE,,,,,,,deltarune,,,,,,no Steam version with achievements
+010090C022978000,KINGDOM HEARTS - HD 1.5+2.5 ReMIX -,,,,,,,binary+encrypted,,,,,,no Steam version with achievements
+010003F003A34000,"Pokémon: Let's Go, Pikachu!",,,,,,,binary,,,,,,no Steam version with achievements
+01005140151C2000,TOEM,,,,,,,encrypted+json,,,,,,no Steam version with achievements
+010047700D540000,Clubhouse Games: 51 Worldwide Classics,,,,,,,binary,,,,,,no Steam version with achievements
+0100D2F00D5C0000,Nintendo Switch Sports,,,,,,,binary+encrypted,,,,,,no Steam version with achievements
+01006F900BF8E000,Everybody 1-2-Switch!,,,,,,,binary,,,,,,no Steam version with achievements
+0100E0601C632000,Nintendo 64 – Nintendo Switch Online: CLASSIFICAÇÃO INDICATIVA: 18 ANOS,,,,,,,binary+encrypted+json,,,,,,no Steam version with achievements
+01007960049A0000,Bayonetta 2,,,,,,,binary,,,,,,no Steam version with achievements
+0100965017338000,Super Mario Party Jamboree,,,,,,,binary,,,,,,no Steam version with achievements
+01004D300C5AE000,Kirby and the Forgotten Land,,,,,,,binary,,,,,,no Steam version with achievements
+01006FE013472000,Mario Party Superstars,,,,,,,binary,,,,,,no Steam version with achievements
+0100C090153B4000,Crunchyroll,,,,,,,gvas,,,,,,no Steam version with achievements
+0100A1C00359C000,TowerFall,,,,,,,xml,,,,,,no Steam version with achievements
+0100E66006406000,OCTOPATH TRAVELER,,,,,,,gvas,,,,,,no Steam version with achievements
 0100A3900C3E2000,Paper Mario: The Origami King,,,,,,,json,,,,,,no Steam version with achievements
-0100000000010000,SUPER MARIO ODYSSEY,,,,,,,binary+byml,,,,,,no Steam version with achievements
 010093801237C000,Metroid Dread,,,,,,,binary,,,,,,no Steam version with achievements
-0100E66006406000,OCTOPATH TRAVELER,,,,,,,binary,,,,,,no Steam version with achievements
+01002DA013484000,The Legend of Zelda: Skyward Sword HD,,,,,,,binary+empty,,,,,,no Steam version with achievements
+0100FD8022DAA000,Super Mario Galaxy 2,,,,,,,binary,,,,,,no Steam version with achievements
+01D6ECCC00910000,Another Metroid 2 Remake - Switch Scene,,,,,,,text,,,,,,no Steam version with achievements
+010049900F6D6000,Star Fox Deluxe,,,,,,,binary,,,,,,no Steam version with achievements
+01D6ECCC00370000,Mega Man W - Switch Scene,,,,,,,encrypted+binary+json,,,,,,no Steam version with achievements
+010028600EBDA000,Super Mario 3D World + Bowser's Fury,,,,,,,binary,,,,,,no Steam version with achievements
+010080B00AD66000,Undertale,,,,,,,json+binary,,,,,,no Steam version with achievements
+0100ECD018EBE000,Paper Mario: The Thousand-Year Door,,,,,,,binary+encrypted,,,,,,no Steam version with achievements
+010049900F546000,Super Mario 3D All-Stars,,,,,,,binary,,,,,,no Steam version with achievements
+010012101468C000,Metroid Prime Remastered,,,,,,,binary,,,,,,no Steam version with achievements
+01009D901BC56000,Donkey Kong Country Returns HD,,,,,,,binary,,,,,,no Steam version with achievements
+0100F9F00C696000,Crash™ Team Racing Nitro-Fueled,,,,,,,binary,,,,,,no Steam version with achievements
+01007CF00D5BA000,Devil May Cry 2,,,,,,,binary,,,,,,no Steam version with achievements
+010080D02178A000,Paw Paw Destiny Demo,,,,,,,nrbf,,,,,,no Steam version with achievements
+01000DA0204E8000,CATS BASEBALL_demo,,,,,,,binary,,,,,,no Steam version with achievements
+0100C1500B82E000,The World Ends with You -Final Remix-,,,,,,,binary,,,,,,no Steam version with achievements
+0100187003A36000,"Pokémon: Let's Go, Eevee!",,,,,,,binary,,,,,,no Steam version with achievements
+0100A15026080000,Digimon Story Time Stranger Demo,,,,,,,binary,,,,,,no Steam version with achievements
+0100A3D008C5C000,Pokémon Scarlet,,,,,,,encrypted+binary,,,,,,no Steam version with achievements
+010055D009F78000,Fire Emblem: Three Houses,,,,,,,binary,,,,,,no Steam version with achievements
+010074F013262000,Xenoblade Chronicles 3,,,,,,,binary+text,,,,,,no Steam version with achievements
+0100E95004038000,Xenoblade Chronicles 2,,,,,,,binary,,,,,,no Steam version with achievements
+010015100B514000,Super Mario Bros. Wonder,,,,,,,binary,,,,,,no Steam version with achievements
+010016330BDF2000,Mewgenics,,,,,,,binary+text,,,,,,no Steam version with achievements
+01009CD0167E2000,The Binding of Isaac: Repentance,,,,,,,binary+xml+text,,,,,,no Steam version with achievements
+0100F2200C984000,Mortal Kombat 11,,,,,,,encrypted+binary,,,,,,no Steam version with achievements
+01002B00111A2000,Hyrule Warriors: La era del cataclismo,,,,,,,binary,,,,,,no Steam version with achievements
+0100C9A00ECE6000,Nintendo 64 – Nintendo Switch Online,,,,,,,binary+encrypted+json,,,,,,no Steam version with achievements
+0100B00314710000,Megaman X8 Demake - Switch Scene,,,,,,,binary,,,,,,no Steam version with achievements
+0100316025376000,Dome Keeper,,,,,,,binary,,,,,,no Steam version with achievements
+0100A7C01B792000,Minecraft Dungeons II,,,,,,,json+binary+gvas,,,,,,no Steam version with achievements
+01009B90006DC000,SUPER MARIO MAKER 2,,,,,,,encrypted,,,,,,no Steam version with achievements
+0100A8E016236000,Kirby's Dream Buffet,,,,,,,binary,,,,,,no Steam version with achievements
+0100434022E6A000,Mouthwashing,,,,,,,compressed,,,,,,no Steam version with achievements
+01004C80299B6000,Look Outside,,,,,,,rpgmaker,,,,,,no Steam version with achievements
+0100D9F01D474000,Rhythm Heaven Groove,,,,,,,binary,,,,,,no Steam version with achievements
+010048701995E000,Luigi’s Mansion 2 HD,,,,,,,binary,,,,,,no Steam version with achievements
+0100EA80032EA000,New Super Mario Bros. U Deluxe,,,,,,,binary,,,,,,no Steam version with achievements
+01001CD475D56000,Donkey Kong Bananza,,,,,,,binary,,,,,,no Steam version with achievements

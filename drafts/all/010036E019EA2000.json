@@ -1,0 +1,173 @@
+{
+ "title_id": "010036E019EA2000",
+ "name": "Little Goody Two Shoes",
+ "reader": "json",
+ "save_files": [
+  "Settings/achievements.json",
+  "0_3_1_16_674_639194173037780584.json",
+  "Settings/config.json"
+ ],
+ "_steam_appid": 1812370,
+ "_generated": "pc2switch (review before use)",
+ "achievements": [
+  {
+   "id": "0001",
+   "name": " Fated Encounter",
+   "desc": " Fated Encounter",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "WitchEncounter/Id",
+    "target": 2
+   },
+   "_draft": "maybe",
+   "_api": "0001",
+   "hidden": true,
+   "_steam_percent": 88.6
+  },
+  {
+   "id": "0004",
+   "name": " Sigil of the Crow",
+   "desc": " Sigil of the Crow",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "CrowCurse/Id",
+    "target": 4
+   },
+   "_draft": "maybe",
+   "_api": "0004",
+   "hidden": true,
+   "_steam_percent": 47.4
+  },
+  {
+   "id": "0005",
+   "name": " Mari Lwyd",
+   "desc": " Mari Lwyd",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "EscapeMari/Id",
+    "target": 5
+   },
+   "_draft": "maybe",
+   "_api": "0005",
+   "hidden": true,
+   "_steam_percent": 43.8
+  },
+  {
+   "id": "0026",
+   "name": " Nightly Whisper",
+   "desc": " Find a Golden Maiden.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "GoldenMaiden/Id",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "0026",
+   "_steam_percent": 71.8
+  },
+  {
+   "id": "0027",
+   "name": " Bathed in Gold",
+   "desc": "Uncover the truth of the Golden Maidens.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "GoldenMaiden/Id",
+    "target": 26
+   },
+   "_draft": "maybe",
+   "_api": "0027",
+   "_steam_percent": 6.3
+  },
+  {
+   "id": "0030",
+   "name": " Budding Love",
+   "desc": " Achieve one heart with someone.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "BuddingLove/Id",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "0030",
+   "_steam_percent": 71.7
+  },
+  {
+   "id": "0032",
+   "name": " Full Bloom of the Heart",
+   "desc": " Full Bloom of the Heart",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "FullBloom/Id",
+    "target": 32
+   },
+   "_draft": "maybe",
+   "_api": "0032",
+   "hidden": true,
+   "_steam_percent": 14.8
+  },
+  {
+   "id": "0033",
+   "name": " Fatal Blow",
+   "desc": " Perish from low health.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "LowHealth/Id",
+    "target": 33
+   },
+   "_draft": "maybe",
+   "_api": "0033",
+   "_steam_percent": 66
+  },
+  {
+   "id": "0034",
+   "name": " Blackout",
+   "desc": " Perish from low fullness.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "LowFullness/Id",
+    "target": 34
+   },
+   "_draft": "maybe",
+   "_api": "0034",
+   "_steam_percent": 34.6
+  },
+  {
+   "id": "0035",
+   "name": " Phantasmagoria",
+   "desc": " Perish from low sanity.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "LowSanity/Id",
+    "target": 35
+   },
+   "_draft": "maybe",
+   "_api": "0035",
+   "_steam_percent": 27.3
+  },
+  {
+   "id": "0039",
+   "name": " Star Briber",
+   "desc": " Successfully bribe Muffy for a whole week.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "MuffyBribe/Id",
+    "target": 39
+   },
+   "_draft": "maybe",
+   "_api": "0039",
+   "_steam_percent": 16.5
+  }
+ ],
+ "_compat": "switch"
+}

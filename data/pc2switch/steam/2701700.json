@@ -1,0 +1,377 @@
+{
+ "appid": 2701700,
+ "name": "Maestro",
+ "achievements": [
+  {
+   "name": "Achievements.General.ConcertScore5",
+   "displayName": "Standing Ovation",
+   "description": "Earn a five stars rating in concert mode.",
+   "hidden": 0,
+   "percent": 85.6
+  },
+  {
+   "name": "Achievements.FiveStars.Score_HankLevy_Whiplash",
+   "displayName": "5-Star Performance: Whiplash",
+   "description": "Achieve a perfect 5-star rating on 'Whiplash'.",
+   "hidden": 0,
+   "percent": 20.3
+  },
+  {
+   "name": "Achievements.FiveStars.Score_DukeEllington_Caravan",
+   "displayName": "5-Star Performance: Caravan",
+   "description": "Achieve a perfect 5-star rating on 'Caravan'.",
+   "hidden": 0,
+   "percent": 21.1
+  },
+  {
+   "name": "Achievements.FiveStars.Score_Moussorgski_NightOnABaldMountain_Part1",
+   "displayName": "5-Star Performance: Night on a Bald Mountain",
+   "description": "Achieve a perfect 5-star rating on 'Night on a Bald Mountain'.",
+   "hidden": 0,
+   "percent": 20.3
+  },
+  {
+   "name": "Achievements.FiveStars.Score_Beethoven_5thSymph_Part2",
+   "displayName": "5-Star Performance: The 5th Symphony (Part 2)",
+   "description": "Achieve a perfect 5-star rating on 'The 5th Symphony (Part 2)'.",
+   "hidden": 0,
+   "percent": 20
+  },
+  {
+   "name": "Achievements.FiveStars.Score_Beethoven_5thSymph_Part1",
+   "displayName": "5-Star Performance: The 5th Symphony (Part 1)",
+   "description": "Achieve a perfect 5-star rating on 'The 5th Symphony (Part 1)'.",
+   "hidden": 0,
+   "percent": 28.4
+  },
+  {
+   "name": "Achievements.FiveStars.Score_Prokofiev_DanceOfTheKnights",
+   "displayName": "5-Star Performance: Dance of the Knights",
+   "description": "Achieve a perfect 5-star rating on 'Dance of the Knights'.",
+   "hidden": 0,
+   "percent": 26.6
+  },
+  {
+   "name": "Achievements.FiveStars.Score_Mendelssohn_TheHebrides_Part2",
+   "displayName": "5-Star Performance: The Hebrides",
+   "description": "Achieve a perfect 5-star rating on 'The Hebrides'.",
+   "hidden": 0,
+   "percent": 17.3
+  },
+  {
+   "name": "Achievements.FiveStars.Score_Tchaikovski_SwanLake",
+   "displayName": "5-Star Performance: Swan Lake",
+   "description": "Achieve a perfect 5-star rating on 'Swan Lake'.",
+   "hidden": 0,
+   "percent": 38.2
+  },
+  {
+   "name": "Achievements.FiveStars.Score_SaintSaens_DanseMacabre",
+   "displayName": "5-Star Performance: Danse Macabre",
+   "description": "Achieve a perfect 5-star rating on 'Danse Macabre'.",
+   "hidden": 0,
+   "percent": 20.3
+  },
+  {
+   "name": "Achievements.FiveStars.Score_Wagner_RideOfTheValkyries",
+   "displayName": "5-Star Performance: Ride of the Valkyries",
+   "description": "Achieve a perfect 5-star rating on 'Ride of the Valkyries'.",
+   "hidden": 0,
+   "percent": 28.7
+  },
+  {
+   "name": "Achievements.FiveStars.Score_Prima_SingSingSing",
+   "displayName": "5-Star Performance: Sing Sing Sing",
+   "description": "Achieve a perfect 5-star rating on 'Sing Sing Sing'.",
+   "hidden": 0,
+   "percent": 38.3
+  },
+  {
+   "name": "Achievements.FiveStars.Score_Verdi_DiesIrae",
+   "displayName": "5-Star Performance: Messa Da Requiem",
+   "description": "Achieve a perfect 5-star rating on 'Messa Da Requiem'.",
+   "hidden": 0,
+   "percent": 43.9
+  },
+  {
+   "name": "Achievements.FiveStars.Score_Orff_CarminaBurana_PlangoVulnera",
+   "displayName": "5-Star Performance: Carmina Burana (Part 2)",
+   "description": "Achieve a perfect 5-star rating on 'Carmina Burana (Part 2)'.",
+   "hidden": 0,
+   "percent": 20.4
+  },
+  {
+   "name": "Achievements.FiveStars.Score_Orff_CarminaBurana_OFortuna",
+   "displayName": "5-Star Performance: Carmina Burana (Part 1)",
+   "description": "Achieve a perfect 5-star rating on 'Carmina Burana (Part 1)'.",
+   "hidden": 0,
+   "percent": 47
+  },
+  {
+   "name": "Achievements.FiveStars.Score_Mozart_FigaroWedding",
+   "displayName": "5-Star Performance: The Marriage of Figaro",
+   "description": "Achieve a perfect 5-star rating on 'The Marriage of Figaro'.",
+   "hidden": 0,
+   "percent": 24.2
+  },
+  {
+   "name": "Achievements.FiveStars.Score_Dvorak_FromTheNewWorld",
+   "displayName": "5-Star Performance: From the New World",
+   "description": "Achieve a perfect 5-star rating on 'From the New World'.",
+   "hidden": 0,
+   "percent": 44.2
+  },
+  {
+   "name": "Achievements.General.FailedConcert",
+   "displayName": "Failed concert",
+   "description": "You have failed a concert.",
+   "hidden": 0,
+   "percent": 54.9
+  },
+  {
+   "name": "Achievements.Masterclass.CompletedMasterclass",
+   "displayName": "Tenure",
+   "description": "Complete the Masterclass.",
+   "hidden": 0,
+   "percent": 80.5
+  },
+  {
+   "name": "Achievements.Masterclass.CompletedConcert",
+   "displayName": "Virtuoso",
+   "description": "Beat your stage fright and complete the Concert to unlock this achievement!",
+   "hidden": 0,
+   "percent": 75.2
+  },
+  {
+   "name": "Achievements.FiveStars.Score_Stravinsky_RiteOfSpring",
+   "displayName": "5-Star Performance: The Rite of Spring",
+   "description": "Achieve a perfect 5-star rating on 'The Rite of Spring'.",
+   "hidden": 0,
+   "percent": 11.8
+  },
+  {
+   "name": "Achievements.FiveStars.Score_Berlioz_SymphonieFantastique",
+   "displayName": "5-Star Performance: Symphonie Fantastique",
+   "description": "Achieve a perfect 5-star rating on 'Symphonie Fantastique'.",
+   "hidden": 0,
+   "percent": 17.9
+  },
+  {
+   "name": "Achievements.FiveStars.Score_Dukas_TheSorcererAprentice",
+   "displayName": "5-Star Performance: The Sorcerer's Apprentice",
+   "description": "Achieve a perfect 5-star rating on 'The Sorcerer's Apprentice'.",
+   "hidden": 0,
+   "percent": 25.9
+  },
+  {
+   "name": "Achievements.FiveStars.Score_Falla_ElAmorBrujo",
+   "displayName": "5-Star Performance: El amor brujo",
+   "description": "Achieve a perfect 5-star rating on 'El amor brujo'.",
+   "hidden": 0,
+   "percent": 14.7
+  },
+  {
+   "name": "Achievements.FiveStars.Score_Grieg_InTheHallOfTheMountainKing",
+   "displayName": "5-Star Performance: In the Hall of the Mountain King",
+   "description": "Achieve a perfect 5-star rating on 'In the Hall of the Mountain King'.",
+   "hidden": 0,
+   "percent": 37.3
+  },
+  {
+   "name": "Achievements.FiveStars.Score_Williams_HedwigTheme",
+   "displayName": "5-Star Performance: Hedwig's Theme",
+   "description": "Achieve a perfect 5-star rating on 'Hedwig's Theme'.",
+   "hidden": 0,
+   "percent": 47
+  },
+  {
+   "name": "Achievements.FiveStars.Score_Vivaldi_Winter",
+   "displayName": "5-Star Performance: Winter",
+   "description": "Achieve a perfect 5-star rating on 'Winter'.",
+   "hidden": 0,
+   "percent": 43.9
+  },
+  {
+   "name": "Achievements.FiveStars.Score_Djawadi_GOTMainTitle",
+   "displayName": "5-Star Performance: Game of Thrones Theme",
+   "description": "Achieve a perfect 5-star rating on 'Game of Thrones Theme'.",
+   "hidden": 0,
+   "percent": 45.9
+  },
+  {
+   "name": "Achievements.FiveStars.Score_Shore_BridgeKhazadDum",
+   "displayName": "5-Star Performance: The Bridge of Khazad-dûm",
+   "description": "Achieve a perfect 5-star rating on 'The Bridge of Khazad-dûm'.",
+   "hidden": 0,
+   "percent": 34.3
+  },
+  {
+   "name": "Achievements.FiveStars.Score_Offenbach_OrpheusUnderworld",
+   "displayName": "5-Star Performance: Orpheus in the Underworld",
+   "description": "Achieve a perfect 5-star rating on 'Orpheus in the Underworld'.",
+   "hidden": 0,
+   "percent": 32.8
+  },
+  {
+   "name": "Achievements.FiveStars.Score_Liszt_Totentanz",
+   "displayName": "5-Star Performance: Totentanz",
+   "description": "Achieve a perfect 5-star rating on 'Totentanz'.",
+   "hidden": 0,
+   "percent": 16.7
+  },
+  {
+   "name": "Achievements.FiveStars.Score_Shostakovich_10thSymph",
+   "displayName": "5-Star Performance: Symphony No. 10",
+   "description": "Achieve a perfect 5-star rating on 'Symphony No. 10'.",
+   "hidden": 0,
+   "percent": 13.8
+  },
+  {
+   "name": "Achievements.FiveStars.Score_Williams_DuelFates",
+   "displayName": "5-Star Performance: Duel of the Fates",
+   "description": "Achieve a perfect 5-star rating on 'Duel of the Fates'.",
+   "hidden": 0,
+   "percent": 50.8
+  },
+  {
+   "name": "Achievements.FiveStars.Score_Prokofiev_BattleIce",
+   "displayName": "5-Star Performance: The Battle on the Ice",
+   "description": "Achieve a perfect 5-star rating on 'The Battle on the Ice'.",
+   "hidden": 0,
+   "percent": 10.5
+  },
+  {
+   "name": "Achievements.FiveStars.Score_Beethoven_OdeToJoy",
+   "displayName": "5-Star Performance: Ode to Joy",
+   "description": "Achieve a perfect 5-star rating on 'Ode to Joy'.",
+   "hidden": 0,
+   "percent": 31.1
+  },
+  {
+   "name": "Achievements.FiveStars.Score_Bizet_Toreadors",
+   "displayName": "5-Star Performance: Toreador Song",
+   "description": "Achieve a perfect 5-star rating on 'Toreador Song'.",
+   "hidden": 0,
+   "percent": 31.3
+  },
+  {
+   "name": "Achievements.FiveStars.Score_Brahms_HungarianDance5",
+   "displayName": "5-Star Performance: Hungarian Dance No. 5",
+   "description": "Achieve a perfect 5-star rating on 'Hungarian Dance No. 5'.",
+   "hidden": 0,
+   "percent": 30.7
+  },
+  {
+   "name": "Achievements.FiveStars.Score_Holst_Mars",
+   "displayName": "5-Star Performance: Mars",
+   "description": "Achieve a perfect 5-star rating on 'Mars'.",
+   "hidden": 0,
+   "percent": 16.8
+  },
+  {
+   "name": "Achievements.FiveStars.Score_Mozart_Requiem_DiesIrae",
+   "displayName": "5-Star Performance: Requiem (Dies Irae)",
+   "description": "Achieve a perfect 5-star rating on 'Requiem (Dies Irae)'.",
+   "hidden": 0,
+   "percent": 31.2
+  },
+  {
+   "name": "Achievements.FiveStars.Score_ZimmerBadelt_HesAPirate",
+   "displayName": "5-Star Performance: He's a Pirate",
+   "description": "Achieve a perfect 5-star rating on 'He's a Pirate'.",
+   "hidden": 0,
+   "percent": 55.3
+  },
+  {
+   "name": "Achievements.FiveStars.Score_Zimmer_JackSparrow",
+   "displayName": "5-Star Performance: Jack Sparrow",
+   "description": "Achieve a perfect 5-star rating on 'Jack Sparrow'.",
+   "hidden": 0,
+   "percent": 31.4
+  },
+  {
+   "name": "Achievements.FiveStars.Score_Rimsky_Sheherazade",
+   "displayName": "5-Star Performance: Scheherazade IV",
+   "description": "Achieve a perfect 5-star rating on 'Scheherazade IV'.",
+   "hidden": 0,
+   "percent": 13.9
+  },
+  {
+   "name": "Achievements.FiveStars.Score_Unknown_Wellerman",
+   "displayName": "5-Star Performance: Wellerman",
+   "description": "Achieve a perfect 5-star rating on 'Wellerman'.",
+   "hidden": 0,
+   "percent": 30.1
+  },
+  {
+   "name": "Achievements.FiveStars.Score_WilliamsV_SeaSymphony",
+   "displayName": "5-Star Performance: A Sea Symphony",
+   "description": "Achieve a perfect 5-star rating on 'A Sea Symphony'.",
+   "hidden": 0,
+   "percent": 15.3
+  },
+  {
+   "name": "Achievements.FiveStars.Score_Mendelssohn_TheHebrides_Part1",
+   "displayName": "5-Star Performance: The Hebrides (Part 1)",
+   "description": "Achieve a perfect 5-star rating on 'The Hebrides (Part 1)'.",
+   "hidden": 0,
+   "percent": 4.5
+  },
+  {
+   "name": "Achievements.FiveStars.Score_Moussorgski_NightOnABaldMountain_Part2",
+   "displayName": "5-Star Performance: Night on a Bald Mountain (Part 2)",
+   "description": "Achieve a perfect 5-star rating on 'Night on a Bald Mountain (Part 2)'.",
+   "hidden": 0,
+   "percent": 2.7
+  },
+  {
+   "name": "Achievements.FiveStars.Score_Yamamoto_AshesOnFire",
+   "displayName": "5-Star Performance: Ashes on the Fire",
+   "description": "Achieve a perfect 5-star rating on 'Ashes on the Fire'.",
+   "hidden": 0,
+   "percent": 34.2
+  },
+  {
+   "name": "Achievements.FiveStars.Score_Sawano_SymphonicSuite",
+   "displayName": "5-Star Performance: Attack on Titan",
+   "description": "Achieve a perfect 5-star rating on 'Attack on Titan'.",
+   "hidden": 0,
+   "percent": 47.1
+  },
+  {
+   "name": "Achievements.FiveStars.Score_Przybytowicz_GeraltOfRivia",
+   "displayName": "5-Star Performance: Geralt of Rivia",
+   "description": "Achieve a perfect 5-star rating on 'Geralt of Rivia'.",
+   "hidden": 0,
+   "percent": 34.9
+  },
+  {
+   "name": "Achievements.FiveStars.Score_Przybytowicz_SwordOfDestiny",
+   "displayName": "5-Star Performance: Sword of Destiny",
+   "description": "Achieve a perfect 5-star rating on 'Sword of Destiny'.",
+   "hidden": 0,
+   "percent": 31.7
+  },
+  {
+   "name": "Achievements.FiveStars.Score_Weber_DerFreischutz",
+   "displayName": "5-Star Performance: Der Freischütz",
+   "description": "Achieve a perfect 5-star rating on 'Der Freischütz'.",
+   "hidden": 0,
+   "percent": 10.5
+  },
+  {
+   "name": "Achievements.FiveStars.Score_Stravinsky_Firebird",
+   "displayName": "5-Star Performance: The Firebird",
+   "description": "Achieve a perfect 5-star rating on 'The Firebird'.",
+   "hidden": 0,
+   "percent": 10.5
+  },
+  {
+   "name": "Achievements.FiveStars.Score_Moussorgsky_Gnomus",
+   "displayName": "5-Star Performance: Gnomus",
+   "description": "Achieve a perfect 5-star rating on 'Gnomus'.",
+   "hidden": 0,
+   "percent": 9.5
+  }
+ ]
+}

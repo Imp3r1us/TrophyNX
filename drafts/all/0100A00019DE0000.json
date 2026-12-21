@@ -1,0 +1,15 @@
+{
+ "title_id": "0100A00019DE0000",
+ "name": "Hades II",
+ "reader": "json",
+ "save_files": [
+  "Profile1.sjson",
+  "Profile2.sjson",
+  "Profile3.sjson",
+  "Profile4.sjson"
+ ],
+ "_steam_appid": 1145350,
+ "_generated": "pc2switch (review before use)",
+ "achievements": [],
+ "_compat": "switch"
+}

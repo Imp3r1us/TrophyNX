@@ -1,0 +1,300 @@
+{
+ "appid": 1243830,
+ "name": "Overcooked! All You Can Eat",
+ "achievements": [
+  {
+   "name": "Complete Overcooked! and save the Onion Kingdom",
+   "displayName": "Hero of Thyme",
+   "description": "Complete Overcooked! and save the Onion Kingdom",
+   "hidden": 0,
+   "percent": 15.9
+  },
+  {
+   "name": "Complete Overcooked! 2 and save the Onion Kingdom... again",
+   "displayName": "The Unbread",
+   "description": "Complete Overcooked! 2 and save the Onion Kingdom... again",
+   "hidden": 0,
+   "percent": 11
+  },
+  {
+   "name": "Discover all locations / levels in the main games",
+   "displayName": "World Renowned Chef",
+   "description": "Discover all locations/ levels in the main games",
+   "hidden": 0,
+   "percent": 7.9
+  },
+  {
+   "name": "Complete the Bagel DLC",
+   "displayName": "All You Can Eat",
+   "description": "Complete The Ever Peckish Rises Campaign",
+   "hidden": 0,
+   "percent": 9.4
+  },
+  {
+   "name": "Complete the first level in all World 1s",
+   "displayName": "World Traveler",
+   "description": "Complete the first level in all Worlds 1's",
+   "hidden": 0,
+   "percent": 3.2
+  },
+  {
+   "name": "Throw X ingredients into a cooking pot",
+   "displayName": "Hot Pot Shot",
+   "description": "Throw 100 ingredients into a cooking pot",
+   "hidden": 0,
+   "percent": 14
+  },
+  {
+   "name": "Win a kitchen in versus mode",
+   "displayName": "Rooting for you",
+   "description": "Win a kitchen in Versus Mode",
+   "hidden": 0,
+   "percent": 6.8
+  },
+  {
+   "name": "Complete an Extra Trimming world",
+   "displayName": "Would You Like Fries With That?",
+   "description": "Complete an Extra Trimming world",
+   "hidden": 0,
+   "percent": 19.3
+  },
+  {
+   "name": "Complete Overcooked! and Overcooked! 2 tutorials",
+   "displayName": "Lettuce Begin",
+   "description": "Complete Overcooked! and Overcooked! 2 tutorials",
+   "hidden": 0,
+   "percent": 35.9
+  },
+  {
+   "name": "Complete 'X' tickets in under 'X' seconds",
+   "displayName": "Fast Food",
+   "description": "Complete 5 tickets in under 30 seconds in Classic Mode",
+   "hidden": 0,
+   "percent": 48.2
+  },
+  {
+   "name": "Complete a level by doing the recipes in order",
+   "displayName": "Clockwork Kitchen",
+   "description": "Complete a level in Classic Mode by doing all the recipes in order",
+   "hidden": 0,
+   "percent": 75.6
+  },
+  {
+   "name": "Use every emote",
+   "displayName": "It's Bean Emotional",
+   "description": "Use every emote",
+   "hidden": 0,
+   "percent": 31.2
+  },
+  {
+   "name": "Extinguish a burning kitchen",
+   "displayName": "If You Can't Stand the Heat",
+   "description": "Extinguish a burning kitchen",
+   "hidden": 0,
+   "percent": 67.8
+  },
+  {
+   "name": "Run over Unbread 'X' amount of times",
+   "displayName": "Careful Driver",
+   "description": "Run over Unbread 10 times",
+   "hidden": 0,
+   "percent": 23
+  },
+  {
+   "name": "Complete a kitchen in the Haunted House",
+   "displayName": "Kitchen Nightmares",
+   "description": "Complete a kitchen in the Munch Mansion",
+   "hidden": 0,
+   "percent": 32.3
+  },
+  {
+   "name": "Complete a kitchen in Low Orbit",
+   "displayName": "Out of this World",
+   "description": "Complete a kitchen in Cosmic Canteen",
+   "hidden": 0,
+   "percent": 28.8
+  },
+  {
+   "name": "Complete a kitchen on a Balloon",
+   "displayName": "Pop!",
+   "description": "Complete a kitchen on a Balloon",
+   "hidden": 0,
+   "percent": 43.2
+  },
+  {
+   "name": "Complete a kitchen in the Mines",
+   "displayName": "Get Berried",
+   "description": "Complete a kitchen in the Mines",
+   "hidden": 0,
+   "percent": 35.2
+  },
+  {
+   "name": "Teleport as the Racoon",
+   "displayName": "Racoon Magic",
+   "description": "Teleport as the Racoon",
+   "hidden": 0,
+   "percent": 3.4
+  },
+  {
+   "name": "Have 'X' amount of tiles on fire at a time",
+   "displayName": "This Is Fine",
+   "description": "Have 10 tiles on fire at a time",
+   "hidden": 0,
+   "percent": 40.2
+  },
+  {
+   "name": "Respawn 10 times",
+   "displayName": "Clutz in the Kitchen",
+   "description": "Respawn 10 times",
+   "hidden": 0,
+   "percent": 53.3
+  },
+  {
+   "name": "Deliver a wrong dish 'X' amount of times",
+   "displayName": "It's RAAW",
+   "description": "Deliver a wrong dish 10 times",
+   "hidden": 0,
+   "percent": 23.7
+  },
+  {
+   "name": "Keep a finished meal 30 seconds before serving it",
+   "displayName": "It's COLD",
+   "description": "Keep a finished meal 30 seconds before serving it",
+   "hidden": 0,
+   "percent": 82.2
+  },
+  {
+   "name": "Finish 15 versus games",
+   "displayName": "It's a Cook-Off!",
+   "description": "Finish 15 games in Versus Mode",
+   "hidden": 0,
+   "percent": 1.6
+  },
+  {
+   "name": "Put 99 items in the bin",
+   "displayName": "Bangers and Trash",
+   "description": "Put 99 items in the bin",
+   "hidden": 0,
+   "percent": 9.6
+  },
+  {
+   "name": "Use the Flamethrower to cook X items",
+   "displayName": "Fire Hazard",
+   "description": "Use the Flamethrower to cook 20 items",
+   "hidden": 0,
+   "percent": 9.1
+  },
+  {
+   "name": "Finish 15 party games",
+   "displayName": "Dinner Party Posse",
+   "description": "Finish 15 kitchens in Arcade",
+   "hidden": 0,
+   "percent": 5.2
+  },
+  {
+   "name": "Play a level with 4 chefs wearing glasses",
+   "displayName": "The All Seeing Fry-Cook\t",
+   "description": "Play a level with 4 chefs wearing glasses",
+   "hidden": 0,
+   "percent": 0.9
+  },
+  {
+   "name": "Save An Ingredient From Burning At the Last Possible Second",
+   "displayName": "Calculated Risk",
+   "description": "Save An Ingredient From Burning At the Last Possible Second",
+   "hidden": 0,
+   "percent": 54.7
+  },
+  {
+   "name": "Play a level from Campfire Cookoff with 4 Bear Chefs",
+   "displayName": "Bear Picnic",
+   "description": "Play a level from Campfire with 4 Bear Chefs",
+   "hidden": 0,
+   "percent": 0.6
+  },
+  {
+   "name": "Get 3 Stars in a level where each player is a Box Chef",
+   "displayName": "Boxing Champion",
+   "description": "Get 3 Stars in a level where each player is a Box Chef. Only available in Classic Mode",
+   "hidden": 0,
+   "percent": 1.7
+  },
+  {
+   "name": "Play as an Aquatic creature in a Sushi Level",
+   "displayName": "Something Fishy",
+   "description": "Play as a Aquatic creature in a Sushi Level",
+   "hidden": 0,
+   "percent": 18.6
+  },
+  {
+   "name": "Play a level with 4 Reptile Chefs",
+   "displayName": "New World Order",
+   "description": "Play a level with 4 Reptile Chefs",
+   "hidden": 0,
+   "percent": 0.8
+  },
+  {
+   "name": "Play Overcooked! 4-2 with a Werewolf, a Ghost and a Vampire Chef",
+   "displayName": "Monster Mash",
+   "description": "Play Overcooked! 4-2, with a Werewolf, a Ghost and a Vampire Chef",
+   "hidden": 0,
+   "percent": 0.7
+  },
+  {
+   "name": "Throw and Catch an Ingredient between 4 Alien chefs 15 times without dropping it",
+   "displayName": "Space Jelly",
+   "description": "Throw and Catch an Ingredient between 4 Alien chefs 15 times without dropping it",
+   "hidden": 0,
+   "percent": 0.6
+  },
+  {
+   "name": "Throw 5 Tomatoes at another player",
+   "displayName": "Food Critic",
+   "description": "Throw 5 Tomatoes at another player",
+   "hidden": 0,
+   "percent": 11.9
+  },
+  {
+   "name": "Player Overcooked! 2-2 with 4 players all using the Rat Chef",
+   "displayName": "Infestation",
+   "description": "Play Overcooked! 2-2, with 4 players all using the Rat chef",
+   "hidden": 0,
+   "percent": 0.6
+  },
+  {
+   "name": "Play a level with 4 players, of which 3 are the same chef",
+   "displayName": "They Suspect Nothing...",
+   "description": "Play a level with 4 players, of which 3 are the same chef",
+   "hidden": 0,
+   "percent": 0.9
+  },
+  {
+   "name": "Push someone off a level",
+   "displayName": "You're a Real Pizza-work",
+   "description": "Push someone off a level",
+   "hidden": 0,
+   "percent": 43.7
+  },
+  {
+   "name": "Attempt to throw something in Overcooked!",
+   "displayName": "Back in my day...",
+   "description": "Attempt to throw something in Overcooked!",
+   "hidden": 0,
+   "percent": 74.5
+  },
+  {
+   "name": "Pet Kevin in Overcooked!",
+   "displayName": "Can You Pet The Dog?",
+   "description": "Pet Kevin in Overcooked!",
+   "hidden": 0,
+   "percent": 17.7
+  },
+  {
+   "name": "Pet Kevin in Overcooked! 2",
+   "displayName": "Can You Still Pet The Dog?",
+   "description": "Pet Kevin in Overcooked! 2",
+   "hidden": 0,
+   "percent": 13
+  }
+ ]
+}
