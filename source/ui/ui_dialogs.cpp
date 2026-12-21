@@ -6,6 +6,8 @@ void drawPopup(UI& ui) {
     Canvas& c = ui.cv;
     Library& lib = ui.lib;
     c.fillRect(0, 0, 1280, 720, 0xB0000000);
+    modalHits(ui);
+    addHit(ui, 0, 0, 1280, 660, touch::HIT_BUTTON, plat::BTN_A);   // a tap anywhere closes it
     int n = (int)lib.newlyUnlocked.size();
     int shown = std::min(n, 6);
     int h = 130 + shown * 62 + (n > shown ? 30 : 0);
@@ -37,6 +39,8 @@ void drawDebug(UI& ui) {
     const Game& g = ui.lib.games[ui.sel];
     c.fillRect(0, 0, 1280, 720, 0xC0000000);
     int x = 60, y = 40, w = 1160, h = 616;
+    modalHits(ui);
+    addHit(ui, x, y, w, h, touch::HIT_SCROLL, touch::SCROLL_DEBUG, 24);
     c.fillRound(x, y, w, h, 16, C_PANEL);
     c.fillRound(x, y, w, 5, 2, 0xFF8FE3F5);
     ui.font.draw(c, x + 24, y + 18, 24, i18n::fmt("debug.title", {{"name", ui.sel == 0 ? std::string(TR("overview")) : g.name}}), C_TEXT, w - 260);
@@ -68,6 +72,7 @@ void drawConfirm(UI& ui) {
     Canvas& c = ui.cv;
     const Game& g = ui.lib.games[ui.sel];
     c.fillRect(0, 0, 1280, 720, 0xB0000000);
+    modalHits(ui);
     int w = 700, h = 230, x = (1280 - w) / 2, y = (720 - h) / 2;
     c.fillRound(x, y, w, h, 18, C_PANEL);
     c.fillRound(x, y, w, 6, 3, C_RED);
@@ -115,6 +120,7 @@ void drawShareAsk(UI& ui) {
     const std::vector<ScanGame>& list = ui.shareSum.list;
     c.fillRect(0, 0, 1280, 720, 0xC8000000);
     const int w = 1040, h = 660, x = (1280 - w) / 2, y = 30;
+    modalHits(ui);
     c.fillRound(x, y, w, h, 18, C_PANEL);
     c.fillRound(x, y, w, 6, 3, 0xFF38BDF8);
     ui.font.draw(c, x + 32, y + 24, 26, TR("share.title"), C_TEXT, w - 64);
@@ -124,8 +130,10 @@ void drawShareAsk(UI& ui) {
     uint64_t selBytes = 0;
     int selGames = 0;
     for (size_t i = 0; i < list.size(); i++) if (ui.shareSel[i]) { selBytes += list[i].bytes; selGames++; }
+    addHit(ui, x, ly - 4, w, SHARE_ROWS * 30, touch::HIT_SCROLL, touch::SCROLL_SHARE, 30);
     for (int r = 0; r < SHARE_ROWS && ui.shareTop + r < (int)list.size(); r++) {
         int i = ui.shareTop + r, ry = ly + r * 30;
+        addHit(ui, x + 22, ry - 4, w - 44, 30, touch::HIT_SHARE, i);
         const ScanGame& g = list[i];
         bool big = shareTooBig(g), cur = i == ui.shareCur;
         if (cur) c.fillRound(x + 22, ry - 4, w - 44, 29, 8, C_PANEL_HI);

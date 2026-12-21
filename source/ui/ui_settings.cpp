@@ -309,6 +309,7 @@ void drawPopupSettings(UI& ui) {
     Canvas& c = ui.cv;
     psRenderPreview(ui);
     c.fillRect(0, 0, 1280, 720, 0xC8000000);
+    modalHits(ui);
     const int x = 40, y = 26, w = 1200, h = 636;
     c.fillRound(x, y, w, h, 18, C_PANEL);
     c.fillRound(x, y, w, 6, 3, 0xFF38BDF8);
@@ -326,6 +327,7 @@ void drawPopupSettings(UI& ui) {
             ry += 24;
         }
         bool sel = (int)i == ui.psSel;
+        addHit(ui, x + 22, ry - 5, 588, step, touch::HIT_SETTING, (int)i);
         if (sel) c.fillRound(x + 22, ry - 5, 588, step - 1, 8, C_PANEL_HI);
         ui.font.draw(c, x + 36, ry, 17, psLabel(rows[i]), sel ? C_TEXT : C_SUB);
         std::string v = rows[i] == PS_HIDEGEN ? std::string(ui.prefs.hideGeneric ? TR("set.val.hidden") : TR("set.val.shown"))
@@ -345,6 +347,9 @@ void drawPopupSettings(UI& ui) {
         if (sel) {
             ui.font.draw(c, vx - (rows[i] == PS_ACCENT || rows[i] == PS_CTHEME ? 40 : 18), ry, 17, "<", C_DIM);
             ui.font.draw(c, x + 584, ry, 17, ">", C_DIM);
+            int lx = vx - (rows[i] == PS_ACCENT || rows[i] == PS_CTHEME ? 40 : 18);   // the arrows, over the row
+            addHit(ui, lx - 14, ry - 5, 36, step, touch::HIT_BUTTON, plat::BTN_LEFT);
+            addHit(ui, x + 572, ry - 5, 38, step, touch::HIT_BUTTON, plat::BTN_RIGHT);
         }
         ry += step;
     }

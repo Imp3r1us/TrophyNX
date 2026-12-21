@@ -125,6 +125,10 @@ flowchart TB
 - **The UI** is a small software renderer (`render.h`: shapes, TrueType text, icons) that draws into the 1280×720
   frame buffer. All the state is in `struct UI` (`source/ui/ui.h`). Each frame redraws the whole screen from that
   state, only when something changed.
+- **Touch** (`touch.h`): while drawing, the screens record what a finger can tap (`addHit`: button hints, cards,
+  rows, tabs, lists that scroll; a dialog calls `modalHits` first, so what is under it can't be tapped). The main
+  loop turns the touch state into taps and drags (`touch::update`): a tap selects, or on the selected item / a hint
+  adds the matching button to that frame's buttons, so touch goes through the same code as the buttons.
 - **Texts** come from `romfs/lang/<code>.json` through `TR("key")` (`i18n.h`). English is the fallback. See
   [translating.md](translating.md).
 - **Updates** (`update.h`) install the latest GitHub release, or every build of `main` on the "builds" channel.

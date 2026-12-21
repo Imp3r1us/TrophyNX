@@ -78,6 +78,7 @@ void drawLibrary(UI& ui) {
     ui.font.draw(c, 1256 - ui.font.measure(16, st), 216, 16, st, C_SUB);
 
     int n = (int)ui.order.size();
+    addHit(ui, 0, GRID_Y - GAP_Y / 2, 1280, GRID_ROWS * (CARD_H + GAP_Y), touch::HIT_SCROLL, touch::SCROLL_GRID, CARD_H + GAP_Y);
     for (int r = 0; r < GRID_ROWS; r++) for (int col = 0; col < COLS; col++) {
         int p = (ui.gridScroll + r) * COLS + col;
         if (p >= n) break;
@@ -85,6 +86,7 @@ void drawLibrary(UI& ui) {
         const Game& g = lib.games[gi];
         int x = GRID_X + col * (CARD_W + GAP_X), y = GRID_Y + r * (CARD_H + GAP_Y);
         bool selected = p == ui.gridPos;
+        addHit(ui, x - GAP_X / 2, y - GAP_Y / 2, CARD_W + GAP_X, CARD_H + GAP_Y, touch::HIT_GRID, p);
         if (selected) {
             c.fillRound(x - 3, y - 3, CARD_W + 6, CARD_H + 6, 15, C_GOLD);
             c.fillRound(x, y, CARD_W, CARD_H, 12, C_PANEL_HI);

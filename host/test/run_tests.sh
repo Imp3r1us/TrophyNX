@@ -165,6 +165,7 @@ if begin lang_files; then python3 tools/release/check_lang.py; python3 tools/rel
 if begin support_files; then python3 tools/release/check_support.py; end; fi
 asan support       "$NOEXC -Iinclude host/test/test_support.cpp $CORE"
 t history          "-Iinclude host/test/test_history.cpp source/history.cpp"                         # play history
+t touch            "$NOEXC $UBSAN -Iinclude host/test/test_touch.cpp source/touch.cpp"                # touch screen gestures
 if wanted lists; then gen "$WORK/lists_out" python3 tools/release/make_lists.py romfs/games 1 test "$WORK/lists_out"; fi
 t lists            "$NOEXC -Iinclude host/test/test_lists.cpp source/lists.cpp source/i18n.cpp source/sha256.cpp $CORE" "$WORK/lists_out"
 t sha256           "-Iinclude host/test/test_sha256.cpp source/sha256.cpp"                            # updater

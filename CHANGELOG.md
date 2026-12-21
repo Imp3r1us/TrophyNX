@@ -10,6 +10,13 @@ How to write a section (see `tools/release/changelog.py`):
   written for players: what changed for them, and what they need to do, if anything.
 - A release without a section for its version fails in CI.
 
+## 0.41.0 (2026-12-21)
+
+TrophyNX now works with the touch screen: tap, and drag lists to scroll.
+
+### New
+- **Touch screen.** In handheld mode, tap a game to select it and tap it again to open it; tap an achievement, a sort or filter tab, a settings row (tap it again, or its arrows, to change the value) or a game in the share list to tick it. Drag the game grid, the achievement list, the debug log and the other lists up and down to scroll. Every button shown at the bottom of the screen, and the **LS** / **RS** chips at the top, can be tapped too. The buttons still work as before.
+
 ## 0.40.0 (2026-12-20)
 
 Achievement lists can now combine save and live-memory conditions in one achievement.

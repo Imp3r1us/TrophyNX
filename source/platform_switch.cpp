@@ -37,6 +37,8 @@ static bool ensurePdm(int tries) {
     return g_pdm;
 }
 static uint64_t g_down = 0, g_held = 0;
+static bool g_touching = false;
+static int g_touchX = 0, g_touchY = 0;
 static std::string g_lastError;
 
 static uint32_t mapButtons(uint64_t k) {
@@ -93,6 +95,7 @@ bool plat::init(std::string& err) {
     trace("init: input");
     padConfigureInput(1, HidNpadStyleSet_NpadStandard);
     padInitializeDefault(&g_pad);
+    hidInitializeTouchScreen();
     trace("init: framebuffer");
 
     if (R_FAILED(framebufferCreate(&g_fb, nwindowGetDefault(), 1280, 720, PIXEL_FORMAT_RGBA_8888, 2))) {
@@ -669,6 +672,9 @@ bool plat::poll() {
     padUpdate(&g_pad);
     g_down = padGetButtonsDown(&g_pad);
     g_held = padGetButtons(&g_pad);
+    HidTouchScreenState ts = {};
+    g_touching = hidGetTouchScreenStates(&ts, 1) && ts.count > 0;
+    if (g_touching) { g_touchX = (int)ts.touches[0].x; g_touchY = (int)ts.touches[0].y; }
     return true;
 }
 
@@ -682,5 +688,11 @@ uint32_t* plat::beginDraw(int& stride) {
 void plat::endDraw() { framebufferEnd(&g_fb); }
 uint32_t plat::buttonsDown() { return mapButtons(g_down); }
 uint32_t plat::buttonsHeld() { return mapButtons(g_held); }
+bool plat::touch(int& x, int& y) {
+    if (!g_touching) return false;
+    x = g_touchX;
+    y = g_touchY;
+    return true;
+}
 void plat::sleepMs(int ms) { svcSleepThread((s64)ms * 1000000LL); }
 #endif

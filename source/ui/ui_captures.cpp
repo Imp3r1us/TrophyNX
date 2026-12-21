@@ -64,10 +64,12 @@ static void drawCapDiff(UI& ui) {
         ui.font.draw(c, x + 32, y + 90, 16, count, C_TEXT, w - 64);
         bool manyFiles = r.formats.size() > 1;
         int rowY = y + 120, rowH = 36, pathW = 640, valX = x + 32 + pathW + 24, valW = w - 64 - pathW - 24;
+        addHit(ui, x, rowY - 2, w, CAPDIFF_ROWS * rowH, touch::HIT_SCROLL, touch::SCROLL_CHANGES, rowH);
         for (int i = 0; i < CAPDIFF_ROWS && ui.capDiffTop + i < (int)r.changes.size(); i++) {
             int k = ui.capDiffTop + i;
             const DiffChange& ch = r.changes[k];
             int ry = rowY + i * rowH;
+            addHit(ui, x + 16, ry - 2, w - 32, rowH, touch::HIT_CHANGE, k);
             if (k == ui.capDiffSel) c.fillRound(x + 16, ry - 2, w - 32, rowH - 2, 8, C_PANEL_HI);
             std::string path = (manyFiles ? ch.file + ": " : std::string()) + ch.path;
             ui.font.draw(c, x + 32, ry + 6, 17, ui.font.ellipsize(17, path, pathW), ch.noisy ? C_DIM : C_TEXT);
@@ -102,6 +104,7 @@ void drawCaptures(UI& ui) {
     Canvas& c = ui.cv;
     const Game& g = ui.lib.games[ui.sel];
     c.fillRect(0, 0, 1280, 720, 0xB0000000);
+    modalHits(ui);
     if (ui.cap == 3) { c.fillRect(0, 0, 1280, 720, 0xB0000000); drawCapDiff(ui); return; }
     int w = 900, h = 440, x = (1280 - w) / 2, y = (720 - h) / 2 - 20;
     c.fillRound(x, y, w, h, 18, C_PANEL);
