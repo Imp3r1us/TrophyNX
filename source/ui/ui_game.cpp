@@ -95,12 +95,14 @@ void drawGamePage(UI& ui) {
         return;
     }
     c.setClip(ACH_X, ACH_Y - 6, ACH_W, ACH_H * ACH_ROWS + 12);
+    addHit(ui, ACH_X, ACH_Y - 6, ACH_W, ACH_H * ACH_ROWS + 12, touch::HIT_SCROLL, touch::SCROLL_ACH, ACH_H);
     for (int r = 0; r < ACH_ROWS; r++) {
         int vi = ui.achScroll + r;
         if (vi >= (int)ui.achView.size()) break;
         const Achievement& a = g.achs[ui.achView[vi]];
         int ry = ACH_Y + r * ACH_H;
         bool selr = vi == ui.achSel;
+        addHit(ui, ACH_X, ry, ACH_W, ACH_H, touch::HIT_ACH, vi);
         uint32_t rowBg = selr ? C_PANEL_HI : C_PANEL;
         if (selr) {
             c.fillRound(ACH_X + 8, ry + 1, ACH_W - 26, ACH_H - 2, 10, C_PANEL_HI);

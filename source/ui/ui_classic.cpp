@@ -24,12 +24,14 @@ void classicGameList(UI& ui) {
     Library& lib = ui.lib;
     c.fillRound(LIST_X, LIST_Y - 4, LIST_W, ROW_H * LIST_ROWS + 8, 14, C_PANEL);
     c.setClip(LIST_X, LIST_Y - 4, LIST_W, ROW_H * LIST_ROWS + 8);
+    addHit(ui, LIST_X, LIST_Y - 4, LIST_W, ROW_H * LIST_ROWS + 8, touch::HIT_SCROLL, touch::SCROLL_GAMES, ROW_H);
     for (int r = 0; r < LIST_ROWS; r++) {
         int gi = ui.listScroll + r;
         if (gi >= (int)lib.games.size()) break;
         const Game& g = lib.games[gi];
         int y = LIST_Y + r * ROW_H;
         bool selected = gi == ui.sel;
+        addHit(ui, LIST_X, y, LIST_W, ROW_H, touch::HIT_GAME, gi);
         if (selected) {
             c.fillRound(LIST_X + 6, y + 2, LIST_W - 12, ROW_H - 4, 10, C_PANEL_HI);
             if (!(ui.screen == SCR_GAME)) c.fillRound(LIST_X + 6, y + 14, 4, ROW_H - 28, 2, C_GOLD);
@@ -115,11 +117,13 @@ void classicDetails(UI& ui) {
     c.fillRect(DET_X + 16, CL_ACH_Y - 8, DET_W - 32, 1, C_LINE);
 
     c.setClip(DET_X, CL_ACH_Y - 6, DET_W, CL_ACH_H * CL_ACH_ROWS + 6);
+    addHit(ui, DET_X, CL_ACH_Y - 6, DET_W, CL_ACH_H * CL_ACH_ROWS + 6, touch::HIT_SCROLL, touch::SCROLL_CLASSIC_ACH, CL_ACH_H);
     for (int r = 0; r < CL_ACH_ROWS; r++) {
         int ai = ui.achScroll + r;
         if (ai >= (int)ui.achView.size()) break;
         const Achievement& a = g.achs[ui.achView[ai]];
         int y = CL_ACH_Y + r * CL_ACH_H;
+        addHit(ui, DET_X, y, DET_W, CL_ACH_H, touch::HIT_ACH, ai);
         if ((ui.screen == SCR_GAME) && ai == ui.achSel) {
             c.fillRound(DET_X + 10, y, DET_W - 20, CL_ACH_H - 6, 10, C_PANEL_HI);
             c.fillRound(DET_X + 10, y + 14, 4, CL_ACH_H - 34, 2, C_GOLD);

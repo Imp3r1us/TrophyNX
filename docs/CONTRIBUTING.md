@@ -34,6 +34,7 @@ bash host/test/run_tests.sh                         # every host test (or: run_t
 npm test                                            # Save Lab and Node tools
 make -f Makefile.host && ACH_HOST_ROOT=host ACH_SCRIPT="A,DOWN" ./host/achievements_host
                                                     # the app on a PC: buttons from ACH_SCRIPT, frames in host/out/
+                                                    # ("TAP 640 300" in ACH_SCRIPT: a tap at that point)
 ```
 
 Limit parallel jobs (`-j3`): the build can use a lot of memory under WSL.

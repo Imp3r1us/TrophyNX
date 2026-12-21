@@ -94,6 +94,7 @@ namespace plat {
     void endDraw();
     uint32_t buttonsDown();   ///< newly pressed
     uint32_t buttonsHeld();
+    bool touch(int& x, int& y);   ///< a finger on the touch screen: true, and where (1280x720, same as the drawing)
     void sleepMs(int ms);
 }
 

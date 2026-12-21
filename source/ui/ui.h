@@ -26,6 +26,7 @@
 #include "i18n.h"
 #include "share_server.h"
 #include "rules.h"
+#include "touch.h"
 
 // ---------------------------------------------------------------- theme
 static const uint32_t C_BG = 0xFF12141A, C_PANEL = 0xFF1B1E26, C_PANEL_HI = 0xFF272B36, C_LINE = 0xFF2E3340;
@@ -96,6 +97,8 @@ struct UI {
     std::string psWarn, psKey;   ///< psKey: what the cached preview images show
     Image psBig, psMini;
     int psMiniX = 0, psMiniY = 0;
+    std::vector<touch::Hit> hits;   ///< what a finger can tap on the frame on screen (rebuilt by drawAll)
+    touch::Gesture gesture;
 };
 
 /// Layout constants that the main loop needs too (scrolling, paging)
@@ -123,6 +126,11 @@ void drawLock(Canvas& c, float cx, float cy, float s, uint32_t col);
 void drawCheck(Canvas& c, float cx, float cy, float s, uint32_t col);
 void progressBar(Canvas& c, int x, int y, int w, int h, double frac, uint32_t col);
 void buttonHint(UI& ui, int& x, int y, const char* btn, const char* label);
+/// Touch: a region of the frame being drawn (touch.h). Dialogs call modalHits first: what is under them can't be tapped.
+void addHit(UI& ui, int x, int y, int w, int h, int kind, int value, int step = 0);
+void modalHits(UI& ui);
+/// The plat::Button mask of a hint's button text ("A", "ZR", "-", "L/R" = R...), 0 when unknown.
+uint32_t hintButton(const char* btn);
 void progressRing(Canvas& c, float cx, float cy, float r, float thick, double frac, uint32_t col);
 std::string fmtHours(uint64_t ns);
 const Image* gameIcon(UI& ui, int gi);

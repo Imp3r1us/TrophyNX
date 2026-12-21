@@ -85,8 +85,35 @@ void buttonHint(UI& ui, int& x, int y, const char* btn, const char* label) {
     int bw = std::max(26, tw + 14);   // round for one letter, a pill for "ZR", "L/R"...
     c.fillRound((float)x, (float)y, (float)bw, 26.f, 13.f, C_TEXT);
     ui.font.draw(c, x + bw / 2 - tw / 2, y + 4, 15, btn, C_BG);
+    int x0 = x;
     x += bw + 6;
     x += ui.font.draw(c, x, y + 2, 19, label, C_SUB) + 26;
+    if (!strcmp(btn, "L/R")) {   // two halves: the pill's left half is L, the rest R
+        addHit(ui, x0 - 8, y - 10, bw / 2 + 8, 46, touch::HIT_BUTTON, plat::BTN_L);
+        addHit(ui, x0 + bw / 2, y - 10, x - 18 - x0 - bw / 2, 46, touch::HIT_BUTTON, plat::BTN_R);
+    } else if (uint32_t b = hintButton(btn)) addHit(ui, x0 - 8, y - 10, x - 18 - x0 + 8, 46, touch::HIT_BUTTON, b);
+}
+
+uint32_t hintButton(const char* btn) {
+    static const struct { const char* name; uint32_t mask; } names[] = {
+        {"A", plat::BTN_A}, {"B", plat::BTN_B}, {"X", plat::BTN_X}, {"Y", plat::BTN_Y}, {"+", plat::BTN_PLUS},
+        {"-", plat::BTN_MINUS}, {"L", plat::BTN_L}, {"R", plat::BTN_R}, {"ZL", plat::BTN_ZL}, {"ZR", plat::BTN_ZR},
+        {"L/R", plat::BTN_R}, {"LS", plat::BTN_STICK}, {"RS", plat::BTN_RSTICK}};
+    for (const auto& n : names) if (!strcmp(btn, n.name)) return n.mask;
+    return 0;
+}
+
+void addHit(UI& ui, int x, int y, int w, int h, int kind, int value, int step) {
+    if (w <= 0 || h <= 0) return;
+    touch::Hit hit;
+    hit.x = x; hit.y = y; hit.w = w; hit.h = h;
+    hit.kind = kind; hit.value = value; hit.step = step;
+    ui.hits.push_back(hit);
+}
+
+void modalHits(UI& ui) {
+    ui.hits.clear();
+    addHit(ui, 0, 0, 1280, 720, touch::HIT_BLOCK, 0);
 }
 
 // Clockwise arc from 12 o'clock covering `frac` of a ring, with round ends.
@@ -254,6 +281,7 @@ static int chip(UI& ui, int x, int y, const char* btn, const char* label) {
     c.fillRound(x + 4, y + 4, bw, 20, 10, C_SUB);
     ui.font.draw(c, x + 4 + 6, y + 6, 13, btn, C_BG);
     ui.font.draw(c, x + 6 + bw + 8, y + 5, 15, label, C_TEXT);
+    addHit(ui, x - 4, y - 10, w + 8, 48, touch::HIT_BUTTON, hintButton(btn));
     return w;
 }
 
@@ -289,6 +317,7 @@ void drawTabs(UI& ui, int x, int y, const std::vector<std::string>& tabs, int se
         int tw = ui.font.measure(14, t);
         c.fillRound(x, y + 6, 30, 22, 7, C_LINE);
         ui.font.draw(c, x + 15 - tw / 2, y + 8, 14, t, C_SUB);
+        addHit(ui, x - 6, y - 4, 42, 42, touch::HIT_BUTTON, hintButton(t));
         x += 40;
     };
     shoulder("L");
@@ -297,6 +326,7 @@ void drawTabs(UI& ui, int x, int y, const std::vector<std::string>& tabs, int se
         bool on = (int)i == sel;
         if (on) c.fillRound(x, y, w, 34, 17, C_GOLD);
         ui.font.draw(c, x + 16, y + 6, 17, tabs[i], on ? C_BG : C_SUB);
+        addHit(ui, x, y - 4, w + 4, 42, touch::HIT_TAB, (int)i);
         x += w + 4;
     }
     x += 6;

@@ -153,6 +153,10 @@ console is online. Details, and the test-build channel: [docs/updates.md](docs/u
 
 In the classic look, Up / Down move, A or Right opens the achievement list, B or Left goes back and L / R page up / down.
 
+**Touch screen:** tap a game, an achievement, a tab or a settings row to select it, and tap the selected one again to
+open it (or change the setting's value). Drag a list up or down to scroll it. Every button shown at the bottom of the
+screen, and the LS / RS chips at the top, can be tapped as well.
+
 **Tip:** a game suspended in the background keeps its save locked. Close it before scanning in the app.
 
 ### First test (5 minutes with Breath of the Wild)

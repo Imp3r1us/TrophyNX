@@ -19,6 +19,7 @@ void drawUpdate(UI& ui) {
     Canvas& c = ui.cv;
     const UpdateInfo& u = ui.updInfo;
     c.fillRect(0, 0, 1280, 720, 0xB0000000);
+    modalHits(ui);
     // room for "What's new" (CHANGELOG.md bullets) when an update is available
     size_t notes = (ui.upd != 2 && u.state == UpdateInfo::Available) ? u.notes.size() : 0;
     if (notes > 7) notes = 7;

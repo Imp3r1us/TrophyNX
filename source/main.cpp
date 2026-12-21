@@ -7,6 +7,7 @@ static void drawAll(UI& ui) {
     ui.cv.stride = stride;
     ui.cv.resetClip();
     ui.cv.clear(C_BG);
+    ui.hits.clear();   // the screens add what can be tapped on this frame
     if (ui.classic) { classicHeader(ui); classicGameList(ui); classicDetails(ui); }
     else {
         drawHeader(ui);
@@ -150,6 +151,97 @@ static void clampScroll(UI& ui) {
     ui.achScroll = std::max(0, std::min(ui.achScroll, std::max(0, na - ACH_ROWS)));
 }
 
+// ---------------------------------------------------------------- touch screen
+// A drag over a list scrolls it (the cursor stays on a visible row). Returns true when something moved.
+static bool touchScroll(UI& ui, int list, int rows) {
+    switch (list) {
+    case touch::SCROLL_GRID: {
+        int n = (int)ui.order.size();
+        if (ui.classic || !n) return false;
+        int row = ui.gridPos / COLS, col = ui.gridPos % COLS;
+        if (!touch::scrollWindow(ui.gridScroll, row, (n + COLS - 1) / COLS, GRID_ROWS, rows)) return false;
+        ui.gridPos = std::min(n - 1, row * COLS + col);
+        ui.sel = ui.order[ui.gridPos];
+        return true;
+    }
+    case touch::SCROLL_ACH: return touch::scrollWindow(ui.achScroll, ui.achSel, (int)ui.achView.size(), ACH_ROWS, rows);
+    case touch::SCROLL_GAMES: {
+        int before = ui.sel;
+        bool moved = touch::scrollWindow(ui.listScroll, ui.sel, (int)ui.lib.games.size(), LIST_ROWS, rows);
+        if (ui.sel != before) { ui.achSel = ui.achScroll = 0; buildAchView(ui); }
+        if (ui.screen != SCR_LIBRARY) { ui.screen = SCR_LIBRARY; moved = true; }
+        return moved;
+    }
+    case touch::SCROLL_CLASSIC_ACH: {
+        bool moved = touch::scrollWindow(ui.achScroll, ui.achSel, (int)ui.achView.size(), CL_ACH_ROWS, rows);
+        if (ui.screen != SCR_GAME) { ui.screen = SCR_GAME; moved = true; }
+        return moved;
+    }
+    case touch::SCROLL_SHARE:
+        return ui.shareAsk && touch::scrollWindow(ui.shareTop, ui.shareCur, (int)ui.shareSum.list.size(), SHARE_ROWS, rows);
+    case touch::SCROLL_CHANGES:
+        return ui.cap == 3 && touch::scrollWindow(ui.capDiffTop, ui.capDiffSel, (int)ui.capDiff.changes.size(), CAPDIFF_ROWS, rows);
+    case touch::SCROLL_DEBUG: {
+        if (!ui.debug) return false;
+        int n = (int)ui.lib.games[ui.sel].debug.size(), before = ui.debugScroll;
+        ui.debugScroll = std::max(0, std::min(ui.debugScroll + rows, std::max(0, n - DBG_LINES)));
+        return ui.debugScroll != before;
+    }
+    }
+    return false;
+}
+
+// A tap: selects what is under the finger, or, on what is already selected and on the button hints, presses the
+// button that does the same (returned, added to this frame's buttons).
+static uint32_t touchTap(UI& ui, int x, int y) {
+    const touch::Hit* h = touch::tapTarget(ui.hits, x, y);
+    if (!h) return 0;
+    int v = h->value;
+    switch (h->kind) {
+    case touch::HIT_BUTTON: return (uint32_t)v;
+    case touch::HIT_GRID:
+        if (v < 0 || v >= (int)ui.order.size()) return 0;
+        if (v == ui.gridPos) return plat::BTN_A;   // the selected game: open it
+        ui.gridPos = v;
+        ui.sel = ui.order[v];
+        return 0;
+    case touch::HIT_ACH:
+        if (ui.classic) ui.screen = SCR_GAME;
+        ui.achSel = v;
+        return 0;
+    case touch::HIT_GAME:
+        if (v < 0 || v >= (int)ui.lib.games.size()) return 0;
+        if (v == ui.sel && ui.screen != SCR_GAME) return plat::BTN_A;
+        if (v != ui.sel) { ui.sel = v; ui.achSel = ui.achScroll = 0; buildAchView(ui); }
+        ui.screen = SCR_LIBRARY;
+        return 0;
+    case touch::HIT_TAB:
+        if (ui.screen == SCR_GAME) {
+            if (v < 0 || v >= FILT_COUNT) return 0;
+            ui.achFilter = v;
+            ui.achSel = ui.achScroll = 0;
+            buildAchView(ui);
+        } else {
+            if (v < 0 || v >= SORT_COUNT) return 0;
+            ui.sortMode = v;
+            buildOrder(ui);
+            ui.gridScroll = 0;
+        }
+        return 0;
+    case touch::HIT_SHARE:
+        ui.shareCur = v;
+        return plat::BTN_A;   // tick / untick
+    case touch::HIT_SETTING:
+        if (v == ui.psSel) return plat::BTN_A;   // next value
+        ui.psSel = v;
+        return 0;
+    case touch::HIT_CHANGE:
+        ui.capDiffSel = v;
+        return 0;
+    }
+    return 0;
+}
+
 int main(int argc, char** argv) {
     static UI ui;
     if (argc > 0 && argv[0]) plat::setSelfPath(argv[0]);   // hbloader passes the .nro path
@@ -215,6 +307,22 @@ int main(int argc, char** argv) {
             if (++holdFrames > 24 && holdFrames % 5 == 0) down |= dirs;
         } else holdFrames = 0;
         lastHeld = dirs;
+
+        {   // the touch screen: a tap or a drag does what the buttons do
+            int tx = 0, ty = 0;
+            bool touching = plat::touch(tx, ty);
+            touch::Event te = touch::update(ui.gesture, touching, tx, ty, ui.hits);
+            bool moved = te.scroll && touchScroll(ui, te.scrollList, te.scroll);
+            if (te.tap) {
+                down |= touchTap(ui, te.x, te.y);
+                moved = true;
+            }
+            if (moved) {
+                clampScroll(ui);
+                dirty = true;
+                if (!ui.toast.empty()) ui.toast.clear();
+            }
+        }
 
         if (down & plat::BTN_PLUS) break;
         if (down && !ui.toast.empty()) { ui.toast.clear(); dirty = true; }

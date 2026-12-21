@@ -16,6 +16,8 @@
 static std::vector<uint32_t> g_px(1280 * 720);
 static std::vector<std::string> g_script;
 static size_t g_step = 0;
+static bool g_touching = false;   // script "TAP x y": touching for one step, lifted on the next
+static int g_touchX = 0, g_touchY = 0;
 static uint32_t g_down = 0;
 static int g_frame = 0;
 static std::vector<uint8_t> g_font;
@@ -201,8 +203,13 @@ uint64_t plat::now() { return (uint64_t)time(NULL); }
 
 bool plat::poll() {
     if (g_step >= g_script.size()) return false;
-    const std::string& t = g_script[g_step++];
+    const std::string t = g_script[g_step++];   // a copy: TAP inserts into g_script
     g_down = 0;
+    g_touching = false;
+    if (t.compare(0, 4, "TAP ") == 0 && sscanf(t.c_str() + 4, "%d %d", &g_touchX, &g_touchY) == 2) {
+        g_touching = true;
+        g_script.insert(g_script.begin() + g_step, "LIFT");   // the tap ends on the next step
+    }
     if (t == "A") g_down = BTN_A; else if (t == "B") g_down = BTN_B; else if (t == "X") g_down = BTN_X;
     else if (t == "Y") g_down = BTN_Y; else if (t == "UP") g_down = BTN_UP; else if (t == "DOWN") g_down = BTN_DOWN;
     else if (t == "LEFT") g_down = BTN_LEFT; else if (t == "RIGHT") g_down = BTN_RIGHT; else if (t == "PLUS") g_down = BTN_PLUS;
@@ -219,6 +226,12 @@ void plat::endDraw() {
 }
 uint32_t plat::buttonsDown() { return g_down; }
 uint32_t plat::buttonsHeld() { return 0; }
+bool plat::touch(int& x, int& y) {
+    if (!g_touching) return false;
+    x = g_touchX;
+    y = g_touchY;
+    return true;
+}
 void plat::sleepMs(int) {}
 bool plat::netInit(std::string&) { return true; }
 std::string plat::localIp() { return "127.0.0.1"; }
