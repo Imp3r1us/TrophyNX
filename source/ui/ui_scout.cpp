@@ -1,4 +1,4 @@
-// TrophyNX app UI: Scout, the panel of a game, in three steps always shown: identify the game on Steam (for the names),
+// TrophyNX app UI: Scout, the panel of a game, in three steps always shown: identify the game on Steam or PlayStation (for the names),
 // analyze its code, match what was found to the names and install the hook. The work itself is in scout/, called
 // through scoutlink.h; what fails there is said in plain words here, and in Scout's own words in Tools > Last analysis.
 #include "ui.h"
@@ -33,6 +33,12 @@ int scoutPill(UI& ui, const Achievement& a, int x, int y, uint32_t bg, bool meas
     ui.cv.fillRound(x, y, w, 20, 10, mixColor(bg, col, 0.25f));
     ui.font.draw(ui.cv, x + 7, y + 2, 12, s, a.scout ? theme::CYAN : theme::TEXT2);
     return w;
+}
+
+/// A text about where the names are searched. site: the website asked, when the network is what matters.
+static std::string storeText(const UI& ui, const char* key, bool site = false) {
+    const bool psn = ui.scoutStore == scoutlink::Store::PlayStation;
+    return i18n::fmt(key, {{"store", psn ? site ? "TrueTrophies" : "PlayStation" : "Steam"}});
 }
 
 static void say(UI& ui, const std::string& s, bool bad = false) { ui.scoutMsg = s; ui.scoutMsgBad = bad; }
@@ -97,7 +103,7 @@ static const char* mainLabel(const UI& ui) {
         default: return TR("scout.start");
     }
 }
-/// The other way on: names from another Steam game, or no names at all.
+/// The other way on: names from another game, or no names at all.
 static const char* otherLabel(const UI& ui) {
     return mainAct(ui) == ACT_START ? TR("scout.no_steam") : ui.scoutNames.count ? TR("scout.other_game") : TR("hint.steam_names");
 }
@@ -165,7 +171,7 @@ static void drawBusy(UI& ui, int step, const std::string& what, const std::strin
     ui.cv.resetClip();
     Canvas& c = ui.cv;
     c.clear(theme::BG);
-    const int y = drawSteps(ui, step == 1 ? TR("scout.title_steam") : TR("scout.title_analyze"), step) + 44;
+    const int y = drawSteps(ui, step == 1 ? storeText(ui, "scout.title_steam").c_str() : TR("scout.title_analyze"), step) + 44;
     text(ui, TX, y, theme::T_BODY, what, theme::TEXT, SEMIBOLD, TW);
     if (frac >= 0) {
         bar(c, TX, y + 18, TW, 8, frac, theme::CYAN);
@@ -239,20 +245,31 @@ void scoutUninstall(UI& ui) {
 
 static scoutlink::TickFn steamTick(UI& ui) {
     return [&ui] {
-        drawBusy(ui, 1, TR("loading.steam"), "", -1, "scout.wait_steam");
+        drawBusy(ui, 1, storeText(ui, "loading.steam", true), "", -1, "scout.wait_steam");
         return !plat::stopHeld();
     };
 }
 
-/// False (and what to say) when a request to Steam didn't work. Stopped by the player: nothing to say.
+/// False (and what to say) when a request for names didn't work. Stopped by the player: nothing to say.
 static bool steamOk(UI& ui, scoutlink::Net r, const std::string& why) {
     if (r == scoutlink::Net::Ok) return true;
     if (r == scoutlink::Net::Cancelled) say(ui, "");
-    else sayFailed(ui, r == scoutlink::Net::NoList ? "scout.names_empty" : "scout.steam_offline", why);
+    else {
+        const bool none = r == scoutlink::Net::NoList;
+        say(ui, storeText(ui, none ? "scout.names_empty" : "scout.steam_offline", !none), true);
+        ui.scoutRaw = why;
+    }
     return false;
 }
 
-// Fails: the Steam page stays, where another game can be picked or its name typed.
+static scoutlink::Net search(UI& ui, const std::string& typed, std::vector<scoutlink::SteamApp>& found, int& likely, std::string& why) {
+    const Game& g = ui.lib.games[ui.sel];
+    const std::string& name = typed.empty() ? g.name : typed;
+    if (ui.scoutStore == scoutlink::Store::PlayStation) return scoutlink::psnSearch(g.id, name, !typed.empty(), found, likely, steamTick(ui), why);
+    return scoutlink::steamSearch(name, !typed.empty(), found, likely, steamTick(ui), why);
+}
+
+// Fails: the search page stays, where another game can be picked or its name typed.
 static void fetchNames(UI& ui, const scoutlink::SteamApp& app) {
     std::string why;
     if (!steamOk(ui, scoutlink::steamFetch(app, ui.scoutTid, steamTick(ui), why), why)) return;
@@ -261,40 +278,58 @@ static void fetchNames(UI& ui, const scoutlink::SteamApp& app) {
     ui.scoutRep = scoutlink::Report();   // made without these names
     ui.scoutPending = false;
     if (ui.scoutAuto) { scoutAnalyze(ui); return; }
-    say(ui, i18n::plural("scout.names_ok", ui.scoutNames.count));
+    const bool psn = ui.scoutNames.store == scoutlink::Store::PlayStation;
+    say(ui, i18n::plural("scout.names_ok", ui.scoutNames.count, {{"store", psn ? "PlayStation" : "Steam"}}));
 }
 
-// typed: the player's own words, "" for the game's name. The likely game has the focus, but the player chooses.
-static void searchSteam(UI& ui, const std::string& typed = "") {
+// In ui.scoutStore. typed: the player's own words, "" for the game's name. The likely game has the focus, but the player
+// chooses. False: stopped, nothing changed.
+static bool searchSteam(UI& ui, const std::string& typed) {
     std::string why;
     std::vector<scoutlink::SteamApp> found;
     int exact = -1;
-    if (typed.empty()) ui.scoutAuto = false;
-    else ui.scoutTyped = typed;
     say(ui, "");
-    const scoutlink::Net r = scoutlink::steamSearch(typed.empty() ? ui.lib.games[ui.sel].name : typed, !typed.empty(), found, exact, steamTick(ui), why);
-    if (r == scoutlink::Net::Cancelled) return;   // back where the search was started
+    const scoutlink::Net r = search(ui, typed, found, exact, why);
+    if (r == scoutlink::Net::Cancelled) return false;   // back where the search was started
+    ui.scoutTyped = typed;
     ui.scout = 2;
     ui.scoutSel = ui.scoutTop = 0;
     ui.scoutApps = found;
-    if (!steamOk(ui, r, why)) return;
-    if (found.empty()) say(ui, TR("scout.names_none"), true);
+    if (!steamOk(ui, r, why)) return true;
+    if (found.empty()) say(ui, storeText(ui, "scout.names_none"), true);
     if (exact > 0) ui.scoutSel = exact;
     ui.scoutTop = std::max(0, ui.scoutSel - SCOUT_ROWS + 1);
+    return true;
 }
 
-// The names, then the analysis, without a question when the game is found under its own title. The Steam list opens only
-// when several games could be it. No Steam (offline, unknown there): analyzed without names, and the result says why.
+static scoutlink::Store otherStore(const UI& ui) {
+    return ui.scoutStore == scoutlink::Store::Steam ? scoutlink::Store::PlayStation : scoutlink::Store::Steam;
+}
+/// The same search on the other platform.
+static void switchStore(UI& ui) {
+    const scoutlink::Store before = ui.scoutStore;
+    ui.scoutStore = otherStore(ui);
+    if (!searchSteam(ui, ui.scoutTyped)) ui.scoutStore = before;
+}
+
+// The names, then the analysis, without a question when the game is found under its own title: on Steam, else on
+// PlayStation. The list opens only when several games could be it. No names (offline, unknown on both): analyzed without
+// them, and the result says why.
 void scoutStart(UI& ui) {
     if (ui.scoutNames.count || byScript(ui)) { scoutAnalyze(ui); return; }
     std::string why;
     std::vector<scoutlink::SteamApp> found;
     int likely = -1;
     say(ui, "");
-    scoutlink::Net r = scoutlink::steamSearch(ui.lib.games[ui.sel].name, false, found, likely, steamTick(ui), why);
-    if (r == scoutlink::Net::Ok && !found.empty()) {
+    scoutlink::Net r = scoutlink::Net::Ok;
+    for (scoutlink::Store s : {scoutlink::Store::Steam, scoutlink::Store::PlayStation}) {
+        ui.scoutStore = s;
+        r = search(ui, "", found, likely, why);
+        if (r == scoutlink::Net::Cancelled || r == scoutlink::Net::Offline) break;
+        if (found.empty()) continue;
         if (likely < 0 || !found[likely].sure) {
             ui.scout = 2;
+            ui.scoutTyped.clear();
             ui.scoutAuto = true;
             ui.scoutApps = found;
             ui.scoutSel = std::max(0, likely);
@@ -303,6 +338,7 @@ void scoutStart(UI& ui) {
         }
         r = scoutlink::steamFetch(found[likely], ui.scoutTid, steamTick(ui), why);
         ui.scoutNames = scoutlink::names(ui.scoutTid);
+        if (r != scoutlink::Net::NoList) break;
     }
     if (r == scoutlink::Net::Cancelled) return;
     const bool offline = r == scoutlink::Net::Offline;
@@ -315,11 +351,12 @@ static void steamInput(UI& ui, uint32_t down) {
     const int n = (int)ui.scoutApps.size();
     if ((down & plat::BTN_X) || (!n && (down & plat::BTN_A))) {   // nothing to pick: A types a name too
         std::string name, why;
-        if (plat::keyboard(TR("scout.steam_type"), ui.scoutTyped.empty() ? ui.lib.games[ui.sel].name : ui.scoutTyped, name, why)) searchSteam(ui, name);
+        if (plat::keyboard(storeText(ui, "scout.steam_type"), ui.scoutTyped.empty() ? ui.lib.games[ui.sel].name : ui.scoutTyped, name, why)) searchSteam(ui, name);
         else if (!why.empty()) sayFailed(ui, "scout.no_keyboard", why);
         return;
     }
     if (down & plat::BTN_B) { ui.scout = 1; say(ui, ""); return; }
+    if (down & plat::BTN_R) { switchStore(ui); return; }
     if (ui.scoutAuto && (down & plat::BTN_Y)) { ui.scout = 1; scoutAnalyze(ui); return; }   // none of them
     if (!n) return;
     if (down & plat::BTN_UP) ui.scoutSel = (ui.scoutSel + n - 1) % n;
@@ -344,7 +381,11 @@ void scoutInput(UI& ui, uint32_t down) {
         case ACT_ANALYZE: startAnalysis(ui); break;
         default: scoutStart(ui); break;
     }
-    else if (down & plat::BTN_X) { if (act == ACT_START) startAnalysis(ui); else if (!byScript(ui)) searchSteam(ui); }
+    else if (down & plat::BTN_X) { if (act == ACT_START) startAnalysis(ui); else if (!byScript(ui)) {
+        ui.scoutAuto = false;
+        ui.scoutStore = ui.scoutNames.store;   // Steam when there are none yet
+        searchSteam(ui, "");
+    } }
     else if (down & plat::BTN_Y) openScoutTools(ui);
     else if (down & plat::BTN_B) closeScout(ui, false);
 }
@@ -352,10 +393,11 @@ void scoutInput(UI& ui, uint32_t down) {
 // ---------------------------------------------------------------- screens
 static void drawSteamList(UI& ui) {
     Canvas& c = ui.cv;
-    int y = drawSteps(ui, TR("scout.steam_title"), 1) + 14;
+    int y = drawSteps(ui, storeText(ui, "scout.steam_title").c_str(), 1) + 14;
     if (!ui.scoutMsg.empty()) y = drawMessage(ui, y) + 8;
     const int n = (int)ui.scoutApps.size(), rowH = 40;
-    if (!n) wrapped(ui, TX, y + 26, theme::T_SMALL, TR("scout.steam_none"), theme::TEXT2, TW, 25, 2);
+    if (!n) wrapped(ui, TX, y + 26, theme::T_SMALL, storeText(ui, "scout.steam_none") + " " +
+                    i18n::fmt("scout.try_store", {{"store", ui.scoutStore == scoutlink::Store::Steam ? "PlayStation" : "Steam"}}), theme::TEXT2, TW, 25, 3);
     ui.scoutRows = SCOUT_ROWS;
     ui.scoutCount = n;
     ui.scoutSelect = true;
@@ -372,8 +414,9 @@ static void drawSteamList(UI& ui) {
     }
     std::vector<Action> a;
     if (n) a.push_back({"A", TR("hint.use_names")});
-    a.push_back({"X", TR("hint.type_name")});
-    if (ui.scoutAuto) a.push_back({"Y", TR("scout.no_steam")});
+    a.push_back({"X", TR("hint.type")});
+    a.push_back({"R", ui.scoutStore == scoutlink::Store::Steam ? "PlayStation" : "Steam"});
+    if (ui.scoutAuto) a.push_back({"Y", TR("hint.no_names")});
     a.push_back({"B", TR("hint.back")});
     modalActions(ui, TX, Y + H - 36, a);
 }

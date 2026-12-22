@@ -1,5 +1,5 @@
 // TrueTrophies on the console: the sitemap's game pages (kept on the SD card for 30 days, so the 4.7 MB sitemap is
-// read once a month at most) and up to 4 trophy pages per game, through libcurl (net.h).
+// read once a month at most) and up to 4 trophy pages per game, or the one the player chose, through libcurl (net.h).
 #include "truetrophies.h"
 
 #include "game_selector.h"
@@ -56,7 +56,81 @@ void writeCache(const std::vector<std::string>& paths) {
     std::fclose(fp);
 }
 
+// Every game page: the kept copy, else the site's sitemap. The network is up.
+bool loadGames(std::vector<std::string>& paths, std::string& why) {
+    if (readCache(paths)) return true;
+    paths.clear();
+    std::string xml;
+    if (!net::get(kSitemapUrl, xml, why, {}, 32u << 20)) {
+        why = "TrueTrophies' game list: " + why;
+        return false;
+    }
+    paths = pathsFromSitemap(xml);
+    if (paths.empty()) {
+        why = "TrueTrophies' game list has no game pages (the site changed?)";
+        return false;
+    }
+    writeCache(paths);
+    return true;
+}
+
+// lists/<tid>.txt; a list already there is kept as .bak.
+bool writeList(const std::string& page, const std::string& tid, const std::vector<reflist::Entry>& entries,
+               const Keys* keys, std::string& out_path, std::string& why) {
+    out_path = std::string(selector::kListsDir) + "/" + tid + ".txt";
+    if (FILE* old = std::fopen(out_path.c_str(), "rb")) {
+        std::fclose(old);
+        const std::string bak = out_path + ".bak";
+        std::remove(bak.c_str());
+        std::rename(out_path.c_str(), bak.c_str());
+    }
+    const std::string t = listText(page, utcNow(), tid, entries, keys);
+    FILE* fp = std::fopen(out_path.c_str(), "wb");
+    const bool ok = fp && std::fwrite(t.data(), 1, t.size(), fp) == t.size();
+    if (fp) std::fclose(fp);
+    if (!ok) why = "can't write " + out_path;
+    return ok;
+}
+
 } // namespace
+
+bool searchGames(const std::string& term, std::vector<Page>& out, std::string& why) {
+    out.clear();
+    std::vector<std::string> paths;
+    if (!readCache(paths)) {
+        if (!net::online(why)) return false;
+        net::Session session;
+        if (!session.ok) {
+            why = "couldn't start the network (sockets / curl)";
+            return false;
+        }
+        if (!loadGames(paths, why)) return false;
+    }
+    out = search(paths, term);
+    return true;
+}
+
+bool fetchPage(const std::string& path, const std::string& tid, std::string& out_path, std::string& summary,
+               bool& empty_page, std::string& why) {
+    empty_page = false;
+    if (!net::online(why)) return false;
+    net::Session session;
+    if (!session.ok) {
+        why = "couldn't start the network (sockets / curl)";
+        return false;
+    }
+    std::string html;
+    if (!net::get(pageUrl(path), html, why)) return false;
+    const std::vector<reflist::Entry> entries = parseTrophies(html);
+    if (entries.empty()) {
+        empty_page = true;
+        why = "no trophies on TrueTrophies " + path;
+        return false;
+    }
+    if (!writeList(path, tid, entries, nullptr, out_path, why)) return false;
+    summary = std::to_string(entries.size()) + " trophies from TrueTrophies " + path;
+    return true;
+}
 
 bool fetchList(const std::string& switch_title, const std::string& tid, size_t slots, const Keys* keys,
                std::string& out_path, std::string& summary, std::string& why) {
@@ -67,20 +141,7 @@ bool fetchList(const std::string& switch_title, const std::string& tid, size_t s
         return false;
     }
     std::vector<std::string> paths;
-    if (!readCache(paths)) {
-        paths.clear();
-        std::string xml;
-        if (!net::get(kSitemapUrl, xml, why, {}, 32u << 20)) {
-            why = "TrueTrophies' game list: " + why;
-            return false;
-        }
-        paths = pathsFromSitemap(xml);
-        if (paths.empty()) {
-            why = "TrueTrophies' game list has no game pages (the site changed?)";
-            return false;
-        }
-        writeCache(paths);
-    }
+    if (!loadGames(paths, why)) return false;
     const std::vector<Page> pages = candidates(paths, switch_title);
     if (pages.empty()) {
         why = "no TrueTrophies page is named \"" + switch_title + "\"";
@@ -98,21 +159,7 @@ bool fetchList(const std::string& switch_title, const std::string& tid, size_t s
             tried += (tried.empty() ? "" : ", ") + pages[i].path + " (" + std::to_string(entries.size()) + " trophies)";
             continue;
         }
-        out_path = std::string(selector::kListsDir) + "/" + tid + ".txt";
-        if (FILE* old = std::fopen(out_path.c_str(), "rb")) {   // a list already there is kept as .bak
-            std::fclose(old);
-            const std::string bak = out_path + ".bak";
-            std::remove(bak.c_str());
-            std::rename(out_path.c_str(), bak.c_str());
-        }
-        const std::string t = listText(pages[i].path, utcNow(), tid, entries, keys);
-        FILE* fp = std::fopen(out_path.c_str(), "wb");
-        const bool ok = fp && std::fwrite(t.data(), 1, t.size(), fp) == t.size();
-        if (fp) std::fclose(fp);
-        if (!ok) {
-            why = "can't write " + out_path;
-            return false;
-        }
+        if (!writeList(pages[i].path, tid, entries, keys, out_path, why)) return false;
         summary = std::to_string(entries.size()) + " trophies from TrueTrophies " + pages[i].path;
         return true;
     }

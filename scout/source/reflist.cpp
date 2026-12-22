@@ -558,7 +558,7 @@ size_t apply(const List& list, Analysis& a, const Finder* finder) {
     for (const auto& e : a.achievement_enums) {
         if (!big || e.members.size() > big->members.size()) big = &e;
     }
-    if (big && n * 2 < big->members.size()) {
+    if (big && n * 2 < big->members.size() && !fromPsn(list.source)) {
         std::vector<std::string> ids;
         for (const auto& e : list.entries) ids.push_back(e.id);
         std::vector<long long> values;
@@ -581,6 +581,13 @@ size_t apply(const List& list, Analysis& a, const Finder* finder) {
     }
     if (finder) n += applySightings(*finder, found, a);
     return n;
+}
+
+bool fromPsn(const std::string& source) { return source.compare(0, 12, "TrueTrophies") == 0; }
+
+bool psnNumbers(const std::string& hook_enum, const std::string& source) {
+    if (hook_enum.find("Sony") != std::string::npos) return true;
+    return fromPsn(source) && hook_enum.find("MAGES.") != std::string::npos;   // its command 0 is the Platinum
 }
 
 std::vector<int> byNumber(const std::vector<std::string>& ref_ids, const std::vector<long long>& values) {

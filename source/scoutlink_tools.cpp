@@ -45,6 +45,7 @@ scoutlink::Names scoutlink::names(uint64_t tid) {
     n.count = (int)l.entries.size();
     n.game = l.metaValue("title");
     if (n.game.empty()) n.game = l.source;
+    if (reflist::fromPsn(l.source)) n.store = Store::PlayStation;
     return n;
 }
 

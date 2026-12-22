@@ -133,7 +133,8 @@ bool scoutlink::uninstall(uint64_t tid, std::string& why) {
     return true;
 }
 
-// PC: Hollow Knight = found but without achievements, Super Mario = unknown, Mario Kart = no network. A typed name works.
+// PC, on Steam: Hollow Knight = found but without achievements, Super Mario and Heavenly Bodies = unknown, Mario Kart = no
+// network. On PlayStation: Hollow Knight = found, Heavenly Bodies = several versions, Super Mario = unknown. A typed name works.
 // ACH_STOP: the player stops the request.
 static bool wait(const scoutlink::TickFn& tick) {
     for (int i = 0; i < 3; i++) if (tick && !tick()) return false;
@@ -145,7 +146,7 @@ scoutlink::Net scoutlink::steamSearch(const std::string& game, bool typed, std::
     exact = -1;
     if (!wait(tick)) return Net::Cancelled;
     if (!typed && game.find("Mario Kart") == 0) { why = "Could not resolve host"; return Net::Offline; }
-    if (!typed && game.find("Super Mario") == 0) return Net::Ok;
+    if (!typed && (game.find("Super Mario") == 0 || game.find("Heavenly") == 0)) return Net::Ok;
     if (typed && game == "?") return Net::Ok;
     if (!typed && game.find("Hollow") == 0) { out = {{99, game, true}}; exact = 0; return Net::Ok; }
     if (!typed && game.find("SIGNALIS") == 0) { out = {{4, game + " Remastered"}, {5, game + " II"}}; return Net::Ok; }   // not sure
@@ -154,10 +155,24 @@ scoutlink::Net scoutlink::steamSearch(const std::string& game, bool typed, std::
     return Net::Ok;
 }
 
+scoutlink::Net scoutlink::psnSearch(uint64_t, const std::string& game, bool typed, std::vector<SteamApp>& out, int& exact, const TickFn& tick, std::string& why) {
+    out.clear();
+    exact = -1;
+    if (!wait(tick)) return Net::Cancelled;
+    if (!typed && game.find("Mario Kart") == 0) { why = "Could not resolve host"; return Net::Offline; }
+    if ((!typed && game.find("Super Mario") == 0) || game == "?") return Net::Ok;
+    out = {{0, game, false, "/game/1/trophies"}};
+    exact = 0;
+    if (!typed && game.find("Heavenly") != 0) { out[0].sure = true; return Net::Ok; }
+    out.push_back({0, game + " (Vita)", false, "/game/2/trophies"});
+    out.push_back({0, game + " (Vita, Japanese)", false, "/game/3/trophies"});
+    return Net::Ok;
+}
+
 scoutlink::Net scoutlink::steamFetch(const SteamApp& app, uint64_t tid, const TickFn& tick, std::string& why) {
     if (!wait(tick)) return Net::Cancelled;
     if (app.id == 99) { why = "no achievements on Steam for " + app.name; return Net::NoList; }
-    std::string s = "# source: Steam 1 " + app.name + "\n# title: " + app.name + "\n";
+    std::string s = std::string("# source: ") + (app.page.empty() ? "Steam 1 " : "TrueTrophies ") + app.name + "\n# title: " + app.name + "\n";
     const char* const NAMES[] = {"First steps|Finish the tutorial", "The long way home|Come back without fast travel", "Night owl|Play after midnight"};
     for (int i = 0; i < 21; i++) {
         const std::string t = i < 3 ? NAMES[i] : "Achievement " + std::to_string(i + 1) + "|What to do for it";

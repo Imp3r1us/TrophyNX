@@ -10,6 +10,15 @@ How to write a section (see `tools/release/changelog.py`):
   written for players: what changed for them, and what they need to do, if anything.
 - A release without a section for its version fails in CI.
 
+## 0.49.0 (2026-12-22)
+
+Scout also looks for a game's achievement names on PlayStation.
+
+### New
+- **Names from PlayStation when Steam doesn't have the game**, like THEATRHYTHM FINAL BAR LINE. **Start the analysis** looks on Steam, then on PlayStation, and only asks when several games could be it.
+- **Choose the platform yourself:** in Scout's search, **R** switches between Steam and PlayStation. You can type the name there too, even with a small mistake in it. PlayStation names come from TrueTrophies; the first search downloads its list of games.
+- Unlike Steam's, PlayStation names can't always be matched to what Scout finds by themselves. When they aren't, open the achievement with **A**, then **Link**, to pick the right one.
+
 ## 0.48.0 (2026-12-22)
 
 Scout unlocks STEINS;GATE ELITE's achievements.

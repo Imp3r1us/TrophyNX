@@ -22,14 +22,14 @@ your hooks, lists and searches are kept.
 Open a game's **Scout panel**: **Y** on the game anywhere, or **A** on it in the **Scout** section. (Classic look: **A**
 on the game's page.) The panel shows three steps, and **A** always does the next one:
 
-1. **Identify** the game on Steam and take the names of its achievements. **X** analyzes without Steam instead.
+1. **Identify** the game on Steam or PlayStation and take the names of its achievements. **X** analyzes without names instead.
 2. **Analyze** its code (a few minutes for a big game). One press of **A** does both.
 3. **Match**: check the first names shown, then install the hook.
 
 | Button | Does |
 |---|---|
 | **A** | the next step; once the hook is installed, opens the game's achievements |
-| **X** | the other way on: without Steam, or names from another Steam game |
+| **X** | the other way on: without names, or names from another game |
 | **Y** | Tools (analyze again, last analysis, remove the hook, and those below) |
 | **B** | close |
 
@@ -41,14 +41,19 @@ hook installed are seen, except in some Unity games whose hook can resend earlie
 If a big game fails to analyze with TrophyNX opened from the album, open it by holding **R** while starting a game
 (more memory).
 
-## Names from Steam
+## Names from Steam and PlayStation
 
 The Switch code rarely has the real achievement names. **Start the analysis** first looks the game up on Steam (only
-its name is sent; hold **B** to cancel). A game with the same title is used without asking. If none is a sure match, you pick it with
-**A**, type another name with **X**, or go on without names with **Y**. Offline, it is analyzed without names: some hooks
+its name is sent; hold **B** to cancel), then on PlayStation when Steam doesn't have it or has no achievements for it. A game with
+the same title is used without asking. If none is a sure match, you pick it with **A**, type another name with **X**, switch between
+Steam and PlayStation with **R**, or go on without names with **Y**. Offline, it is analyzed without names: some hooks
 need them, so analyze again once online. Wrong game? **X** in the panel picks another one.
-Check matches marked as guesses in your list. For PlayStation ports, trophy names are fetched from TrueTrophies on
-their own when online.
+Check matches marked as guesses in your list.
+
+PlayStation names come from TrueTrophies. Its list of games is downloaded once a month and searched on the console, so the game's
+name isn't sent. A trophy list has no ids from the game's code, only names: Scout can name the achievements by itself in games that
+kept PlayStation's trophy numbers. In the others, [link them](#linking-an-achievement-without-a-clear-name) yourself. Xbox isn't
+offered: its achievement site doesn't let apps read its list of games.
 
 For another store's list, write `sdmc:/switch/TrophyScout/lists/<TITLEID>.txt`, one achievement a line
 (`id | name | description | hidden`, or `name | description`).

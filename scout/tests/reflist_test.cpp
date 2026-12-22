@@ -157,6 +157,24 @@ int runReflistTests() {
         RCHECK(n[1] == -1);
         n = reflist::forValues(steam, open64, true, how);
         RCHECK(n[1] == -1);
+        RCHECK(reflist::psnNumbers("numbers (Sony trophy id)", "Steam 1 X") && reflist::psnNumbers("numbers (MAGES. script command)", "TrueTrophies X"));
+        RCHECK(!reflist::psnNumbers("numbers (MAGES. script command)", "Steam 1 X") && !reflist::psnNumbers("EAchievement", "TrueTrophies X"));
+        // A PSN list as long as a game's own enum: its numbers say nothing about it.
+        reflist::List psn_list;
+        psn_list.source = "TrueTrophies Some-Game";
+        Analysis an;
+        AchievementEnum en;
+        for (int i = 0; i <= 50; ++i) {
+            reflist::Entry e;
+            e.id = tt[static_cast<size_t>(i)].id;
+            e.name = tt[static_cast<size_t>(i)].name;
+            psn_list.entries.push_back(e);
+            en.members.push_back({"Zz" + std::string(1, static_cast<char>('A' + i % 26)), i});
+        }
+        an.achievement_enums.push_back(en);
+        RCHECK(reflist::apply(psn_list, an) == 0);
+        psn_list.source = "Steam 1 X";
+        RCHECK(reflist::apply(psn_list, an) > 40);
     }
     // apply(): names that don't match, numbered ids -> matched by number.
     {

@@ -157,6 +157,8 @@ After a Sony trophy hook (enum_name "Sony") that no list names (fewer than half 
 
 **Status:** Checked on the real pages from a PC: P4G's Vita page parses to 50 trophies, TROPHY_034 = The Other Self (as the hook found in game); candidates found for P4G (8 versions), Undertale, Ni no Kuni (4), Phoenix Wright, UCH. Not run on the console yet.
 
+**The player's search (app 0.49.0):** `scoutlink::psnSearch` / `steamFetch` with a `page`, for a game Steam doesn't have. `truetrophies::search`: exact title, title + Remastered..., names that start with it, names with all its words, names with 2/3 of its words of 3+ letters; `sure` takes one without asking only on the exact title, main region, and not when a PS3 / Vita version sits beside it. `fetchPage` writes the same lists/<TID>.txt, whatever its size. `reflist::psnNumbers`: these TROPHY_<n> only name Sony hooks and MAGES. command hooks; any other enum that counts as far would get wrong names, so it gets none (the player links). TrueAchievements (Xbox) answers 403 to programs, sitemap included: not offered.
+
 
 ### Level-5 32-bit trophy conditions (0.16.15)
 

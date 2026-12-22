@@ -43,7 +43,11 @@ void nameByNumber(hook::Result& r, const Analysis& a) {
         named += !ach.display.empty();
     }
     if (named * 2 >= values.size()) return;
-    const bool sony = r.enum_name.find("Sony") != std::string::npos;
+    const bool sony = reflist::psnNumbers(r.enum_name, a.reference_source);
+    if (!sony && reflist::fromPsn(a.reference_source)) {
+        r.log.push_back("PlayStation list: its trophy numbers aren't this hook's, so none is named (link them by hand)");
+        return;
+    }
     std::string how;
     const std::vector<int> num = reflist::forValues(a.reference, values, sony, how);
     size_t got = 0;
