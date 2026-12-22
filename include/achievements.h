@@ -52,6 +52,9 @@ struct Rule {
     bool showProgress = true;
     /// "binary_le" reader: little-endian integers at fixed file offsets
     std::vector<uint32_t> offsets;
+    /// "ranges": runs of values, "count" of them from "start", "stride" bytes apart: thousands of flags in a few numbers
+    struct Range { uint32_t start = 0, count = 0, stride = 0; };
+    std::vector<Range> ranges;
     int size = 4;          ///< bytes per value (1, 2 or 4)
     double maxSane = 0;    ///< > 0: values above this are treated as garbage (offset moved in a game update)
     uint32_t mask = 0;     ///< != 0: each value becomes 1 when any of these bits is set, else 0 (bit flags)

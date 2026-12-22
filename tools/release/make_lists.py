@@ -14,6 +14,8 @@ import glob, hashlib, json, os, re, sys
 
 # rule types -> first app version that reads them; older apps drop those achievements
 REQUIRES = {'any': '0.40.0', 'all': '0.40.0'}
+# rule options -> first app version that reads them (alone or inside "any" / "all")
+OPTIONS = {'ranges': '0.50.0'}
 # readers -> first app version that has them
 READERS = {'fez': '0.47.0'}
 
@@ -24,9 +26,12 @@ def needed_min_app(d):
     """The highest version required by the rules of list d ('' when none)."""
     need = READERS.get(d.get('reader'), '')
     for a in d.get('achievements', []) or []:
-        t = (a.get('rule') or {}).get('type') if isinstance(a, dict) else None
-        if t in REQUIRES and (not need or version(REQUIRES[t]) > version(need)):
-            need = REQUIRES[t]
+        rule = (a.get('rule') or {}) if isinstance(a, dict) else {}
+        uses = [REQUIRES.get(rule.get('type'))]
+        uses += [v for k, v in OPTIONS.items() for r in [rule] + (rule.get('rules') or []) if k in r]
+        for v in uses:
+            if v and (not need or version(v) > version(need)):
+                need = v
     return need
 
 def main():

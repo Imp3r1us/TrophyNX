@@ -1049,6 +1049,20 @@ function parseOff(v) {
   if (typeof v === 'string') { const s = v.trim(); return /^0x/i.test(s) ? parseInt(s, 16) : /^0[0-7]+$/.test(s) ? parseInt(s, 8) : parseInt(s, 10) || 0; }
   return 0;
 }
+const RANGES_MIN_APP = '0.50.0';   // first app version that reads "ranges"
+// Same checks as parseRule (rules.cpp): true when "ranges" is there but unusable.
+function rangeError(r) {
+  if (r.ranges === undefined) return false;
+  if (!Array.isArray(r.ranges) || !r.ranges.length) return true;
+  let values = 0;
+  for (const g of r.ranges) {
+    if (!Array.isArray(g) || (g.length !== 2 && g.length !== 3)) return true;
+    const count = parseOff(g[1]);
+    values += count;
+    if (!(count > 0) || (g.length === 3 && !(parseOff(g[2]) > 0)) || values > 65536) return true;
+  }
+  return false;
+}
 function compileRule(r, fn) {
   const rule = { type: r.type, hashes: [], offsets: [], size: 4, target: r.target ?? 1, max: r.max || 0, isFloat: !!r.float };
   const single = r.name || r.hash;
@@ -1059,6 +1073,8 @@ function compileRule(r, fn) {
   if (r.offset !== undefined) rule.offsets.push(parseOff(r.offset));
   if (Array.isArray(r.offsets)) for (const o of r.offsets) rule.offsets.push(parseOff(o));
   rule.size = [1, 2, 4].includes(r.size) ? r.size : 4;
+  // "ranges": [[start, count], [start, count, stride]]: values in a row, after those of offsets (same as the app)
+  rule.ranges = rangeError(r) ? [] : (r.ranges || []).map(g => ({ start: parseOff(g[0]), count: parseOff(g[1]), stride: g.length > 2 ? parseOff(g[2]) : rule.size }));
   rule.mask = r.mask !== undefined ? parseOff(r.mask) >>> 0 : 0;   // bit flags: value -> 1 when any bit of mask is set
   rule.masks = Array.isArray(r.masks) ? r.masks.map(m => parseOff(m) >>> 0) : [];   // one mask per offset
   rule.bits = !!r.bits;   // value -> its number of set bits (within mask, if any), same as the app
@@ -1166,17 +1182,18 @@ function evaluateLeaves(def, files, opts = {}) {
         allSkipped = false;
         let total = 0, bad = false;
         const raws = [];   // what is really at each offset, to check a list against a real save
-        for (let oi = 0; oi < r.offsets.length; oi++) {
-          const o = r.offsets[oi], mask = oi < r.masks.length ? r.masks[oi] : r.mask;
-          if (o + r.size > file.size) { bad = true; continue; }
+        const addValue = (o, mask) => {
+          if (o + r.size > file.size) { bad = true; return; }
           let v = rd(file.data, file.base + o, r.size, !be);
           if (raws.length < 4) raws.push('0x' + o.toString(16) + '=' + v);
-          if (r.max > 0 && v > r.max) { bad = true; continue; }
+          if (r.max > 0 && v > r.max) { bad = true; return; }
           if (r.hasEquals) v = ((mask ? v & mask : v) >>> 0) === r.equals ? 1 : 0;   // "equals": 1 when the value is exactly that, same as the app
           else if (r.bits) { let x = (mask ? v & mask : v) >>> 0, c = 0; while (x) { c += x & 1; x >>>= 1; } v = c; }
           else if (mask) v = (v & mask) ? 1 : 0;
           if (t === 'count') total += v ? 1 : 0; else total += v;
-        }
+        };
+        for (let oi = 0; oi < r.offsets.length; oi++) addValue(r.offsets[oi], oi < r.masks.length ? r.masks[oi] : r.mask);
+        for (const g of r.ranges) for (let k = 0; k < g.count && !bad; k++) addValue(g.start + k * g.stride, r.mask);
         if (bad) { anyBad = true; continue; }
         if (!bestFile || total > best) { best = total; bestFile = file; bestRaw = raws.join(' ') + (files.length > 1 ? ' @ ' + file.path : ''); }
       }
@@ -1500,7 +1517,7 @@ function versionLess(a, b) {
 }
 // A save rule (flag, count, sum) of a list, alone or inside "any" / "all".
 function validateSaveRule(id, r, def, errs) {
-  const hasSrc = r.name || r.hash || (r.names && r.names.length) || r.pattern || r.offset !== undefined || (r.offsets && r.offsets.length) || r.path || (r.paths && r.paths.length);
+  const hasSrc = r.name || r.hash || (r.names && r.names.length) || r.pattern || r.offset !== undefined || (r.offsets && r.offsets.length) || r.ranges !== undefined || r.path || (r.paths && r.paths.length);
   if (!hasSrc) errs.push(id + T(': needs an offset, a hash or a name', ' : il faut un offset, un hash ou un nom'));
   const hasPath = r.path || (r.paths && r.paths.length);
   if ((r.each_min !== undefined || r.each_below !== undefined) && !hasPath) errs.push(id + T(': "each_min" / "each_below" are for path readers', ' : "each_min" / "each_below" sont pour les lecteurs à chemins'));
@@ -1517,6 +1534,11 @@ function validateSaveRule(id, r, def, errs) {
       errs.push(id + T(': each "requires" condition needs a path and min and/or below', ' : chaque condition "requires" a besoin d\'un path et de min et/ou below'));
   }
   if (def.reader === 'binary_le' && (r.name || r.hash || r.names || r.pattern)) errs.push(id + T(': the binary_le reader only uses offsets', ' : le lecteur binary_le n\'utilise que des offsets'));
+  if (r.ranges !== undefined) {
+    if (def.reader !== 'binary_le') errs.push(id + T(': "ranges" only works with the binary_le reader', ' : "ranges" ne sert qu\'au lecteur binary_le'));
+    if (rangeError(r)) errs.push(id + T(': "ranges" is a list of [start, count] or [start, count, stride], 65536 values at most', ' : "ranges" est une liste de [début, nombre] ou [début, nombre, pas], 65536 valeurs au plus'));
+    if (!def.min_app || versionLess(def.min_app, RANGES_MIN_APP)) errs.push(id + T(': "ranges" needs "min_app": "', ' : "ranges" demande "min_app": "') + RANGES_MIN_APP + '"');
+  }
   if (def.reader !== 'binary_le' && !TREE_READERS.includes(def.reader) && (r.offset !== undefined || r.offsets)) errs.push(id + T(': this reader only uses hashes/names', ' : ce lecteur n\'utilise que des hashes/noms'));
   if (!def.reader) errs.push(id + T(': save rule but no reader chosen', ' : règle de sauvegarde mais aucun lecteur (reader) choisi'));
 }

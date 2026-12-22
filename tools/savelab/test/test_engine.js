@@ -357,6 +357,28 @@ ok(E.pathMatches('Hero.d2s', 'JKSV/Hero.d2s') && E.pathMatches('*.d2s', 'x/y.d2s
     ok(E.versionLess('0.39.9', '0.40.0') && !E.versionLess('0.40.0', '0.40.0') && !E.versionLess('1.0.0', '0.40.0') && E.versionLess('', '0.40.0'), 'versionLess');
     ok(E.validate(Object.assign({}, def, { min_app: undefined, achievements: [{ id: 'p', name: 'p', rule: { type: 'flag', path: 'a' } }] })).length === 0, 'validate: lists without any / all need no min_app');
   }
+  // "ranges" (binary_le), same results as host/test/test_katamari.cpp
+  {
+    const def = r => ({ title_id: '0100000000ABC000', name: 'r', min_app: '0.50.0', reader: 'binary_le', save_files: ['s'], achievements: [
+      { id: 'n', name: 'n', rule: { type: 'count', size: 2, offset: '0x00', ranges: r } }, { id: 's', name: 's', rule: { type: 'sum', size: 2, max: 50, ranges: r } }] });
+    const R = [['0x04', 2], [8, 3, 4]], f = new Uint8Array(20);
+    for (const [o, x] of [[0, 1], [2, 40], [4, 2], [6, 3], [8, 4], [10, 40], [12, 5], [16, 6]]) f[o] = x;
+    const vals = data => E.evaluate(def(R), [{ path: 's', data }]).results.map(r => r.value).join();
+    ok(vals(f) === '6,20' && E.validate(def(R)).length === 0, 'ranges: values in a row, added to offset');
+    f[16] = 51; ok(vals(f) === '6,0', 'ranges: one value above max, nothing counts');
+    ok(vals(f.slice(0, 16)) === '0,0', 'ranges: past the end of the file, nothing counts');
+    ok([[], 5, [[1]], [[1, 0]], [[1, 2, 0]], [[1, 2, 3, 4]], [[0, 65537]], [[0, 40000], [0, 40000]], [3, 4]].every(r => E.validate(def(r)).some(m => /"ranges" is a list/.test(m))), 'validate: bad ranges');
+    ok(E.validate(Object.assign(def(R), { min_app: '0.49.0' })).some(m => /min_app/.test(m)) && E.validate(Object.assign(def(R), { reader: 'json' })).some(m => /binary_le/.test(m)), 'validate: ranges need min_app and binary_le');
+    const list = JSON.parse(fs.readFileSync(path.join(__dirname, '../../../romfs/games/0100E71018D1A000.json'), 'utf8'));
+    const d = new Uint8Array(1835105), slot = 4 + 0x2D3E; d.set([0x20, 0x22, 0x12, 0x21]);
+    const met = () => E.evaluate(list, [{ path: 'katamari2_01.bin', data: d }]).results.filter(r => r.met).map(r => r.id.slice(4)).join(' ');
+    ok(E.validate(list).length === 0 && met() === '', 'Katamari: the list is valid, new save: nothing');
+    d.fill(1, slot + 0x156, slot + 0x156 + 3501); d.fill(1, slot + 0x1CB0, slot + 0x1CB0 + 40);
+    ok(met() === '29 30 31 32 33 34', 'Katamari: every object and cousin');
+    for (let i = 1; i < 50; i++) if (i !== 30) d[slot + 0x1D2B + 74 * i] = 1;
+    d[slot + 0x2D3D] = 1;
+    ok(met().split(' ').length === 35, 'Katamari: everything, 35 of 35');
+  }
   // perf: Smash-sized diff
   const big = [0, 1, 2].map(i => { const b = new Uint8Array(5982968); b[0x53FF40 + i * 8] = 1; b[1000] = i; return b; });
   const t = Date.now(); const bd = E.diffBinary(big); ok(bd.total >= 2 && Date.now() - t < 3000, 'diff 6 MB x3 in ' + (Date.now() - t) + ' ms');
