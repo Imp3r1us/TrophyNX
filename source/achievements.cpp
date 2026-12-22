@@ -1,5 +1,7 @@
 #include "achievements.h"
+#include "gamefile.h"
 #include "hookstate.h"
+#include "scripthook.h"
 #include "tnx_paths.h"
 #include "prefs.h"
 #include "i18n.h"
@@ -397,6 +399,8 @@ void buildLibrary(Library& lib, plat::ProgressFn progress, void* ctx, bool reuse
     localizeUniversal(global);
     const Prefs prefs = loadPrefs(plat::dataDir());
     if (prefs.hideGeneric) perGame.clear();   // only each game's own achievements
+    for (const scripthook::Installed& s : scripthook::removeOutdated(plat::sdRoot(), installedGameVersion))   // an old script can crash the new version
+        plat::trace("library: script hook of " + s.name + " taken out, the game was updated");
     const std::map<uint64_t, HookState> hooks = readHookStates(plat::sdRoot(), plat::dataDir());
 
     plat::trace("library: live module status");

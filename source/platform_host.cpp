@@ -55,6 +55,7 @@ void plat::listGames(std::vector<GameInfo>& out, ProgressFn progress, void* ctx)
         {0x01004CA01B77E000ULL, "Heavenly Bodies"},          // support: tested
         {0x0100C22018D20000ULL, "We Love Katamari REROLL+"}, // support: in progress
         {0x010062B01525C000ULL, "Persona 4 Golden"},         // romfs/support.json: requested
+        {0x0100CD801CE5E000ULL, "Balatro"},                  // a script hook
     };
     int n = sizeof(fake) / sizeof(fake[0]);
     for (int i = 0; i < n; i++) {
@@ -223,6 +224,11 @@ std::string plat::sdRoot() { return g_root + "/sd/"; }
 bool openGameFile(uint64_t, const std::string&, GameFile&, std::string& why) {
     why = "not on a Switch";
     return false;
+}
+bool installedGameVersion(uint64_t, uint32_t& version) {   // ACH_GAME_VERSION=2: the games were updated
+    const char* v = getenv("ACH_GAME_VERSION");
+    version = v ? (uint32_t)atoi(v) : 1;
+    return true;
 }
 bool plat::restartLiveModule(std::string& msg) { msg = i18n::tr("live.restart_host"); return true; }
 void plat::relaunchSelf() {}

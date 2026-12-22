@@ -22,3 +22,7 @@ typedef std::function<bool(uint64_t titleId, const std::string& rel, GameFile& o
 
 /// Switch only (source/gamefile_switch.cpp, shared by the app and the live module).
 bool openGameFile(uint64_t titleId, const std::string& rel, GameFile& out, std::string& why);
+
+/// The installed version of a game (its update's, else the base game's; 0 when only a game card has it). False: the
+/// system couldn't tell. Same file.
+bool installedGameVersion(uint64_t titleId, uint32_t& version);

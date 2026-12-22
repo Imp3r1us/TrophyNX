@@ -51,6 +51,23 @@ struct Open {
 
 }  // namespace
 
+bool installedGameVersion(uint64_t titleId, uint32_t& version) {
+    version = 0;
+    if (R_FAILED(ncmInitialize())) return false;
+    bool known = true;
+    for (NcmStorageId sid : {NcmStorageId_SdCard, NcmStorageId_BuiltInUser}) {
+        NcmContentMetaDatabase db;
+        if (R_FAILED(ncmOpenContentMetaDatabase(&db, sid))) { known = false; continue; }
+        for (uint64_t id : {titleId, titleId + 0x800}) {   // the base game, its update
+            NcmContentMetaKey key;
+            if (R_SUCCEEDED(ncmContentMetaDatabaseGetLatestContentMetaKey(&db, &key, id)) && key.version > version) version = key.version;
+        }
+        ncmContentMetaDatabaseClose(&db);
+    }
+    ncmExit();
+    return known;
+}
+
 // Ways to open the romfs, in order (each refused one is listed in `why`):
 // 1. with its update (OpenFileSystemWithPatch; "not implemented" on some firmwares),
 // 2. by program id (OpenDataFileSystemByProgramId, what Atmosphère's own tools use),

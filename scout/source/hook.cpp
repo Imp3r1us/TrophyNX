@@ -6122,6 +6122,15 @@ static bool removeHookPart(json::Value& root) {
     if (const json::Value* meta = root.get("_trophyscout_hook")) {
         const json::Value* c = meta->get("created_list");
         created = c && c->type == json::Value::Bool && c->b;
+        // A script hook (TrophyNX's scriptinstall.cpp) reads one more file of the save.
+        const json::Value* extra = meta->get("save_files_added");
+        json::Value* files = root.get("save_files");
+        if (extra && files && files->isArray()) {
+            auto& f = files->items;
+            f.erase(std::remove_if(f.begin(), f.end(), [&](const json::Value& v) {
+                return std::any_of(extra->items.begin(), extra->items.end(), [&](const json::Value& e) { return e.s == v.s; });
+            }), f.end());
+        }
     }
     root.erase("_trophyscout_hook");
     if (json::Value* achs = root.get("achievements")) {

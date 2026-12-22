@@ -150,6 +150,7 @@ struct UI {
     std::string scoutRaw;     ///< the last failure in Scout's own words, for its details page only
     scoutlink::Names scoutNames;   ///< the Steam names kept for the game
     bool scoutPending = false;     ///< the last analysis made a hook that isn't installed yet
+    bool scoutScript = false; // the game has a script hook: no Steam names, no search in its code
     bool scoutAuto = false;   // the Steam list was opened by the analysis, which goes on afterwards
     std::string scoutTyped;   // the last name typed for Steam
     std::vector<scoutlink::SteamApp> scoutApps;
@@ -160,6 +161,7 @@ struct UI {
     bool scoutRecordAsk = false;   ///< asked once: recording takes the place of a hook that works
     bool scoutRecording = false;   ///< the next analysis makes a recording hook
     livecheck::Report scoutCheck;
+    bool scoutCheckScript = false;   // that game has a script hook instead
     int scoutPick = 0;             ///< function of scoutCheck.ran an achievement is being chosen for
     std::vector<scoutlink::Choice> scoutChoices;
     std::string linkFrom, linkName;   ///< the Scout achievement being linked to one of scoutChoices

@@ -91,7 +91,8 @@ static Page pageOf(UI& ui) {
     } else if (ui.scout == 4) {
         const livecheck::Report& r = ui.scoutCheck;
         p.title = r.tid ? i18n::fmt("scout.check.title", {{"game", gameName(ui, r.tid)}}) : TR("scout.tool.check");
-        top(i18n::fmt((std::string("scout.check.") + stateKey(r.state)).c_str(), {{"n", std::to_string(r.recorded)}, {"total", std::to_string(r.total)}}), 19, stateColor(r.state));
+        if (ui.scoutCheckScript) top(TR("scout.check.script"), 19, theme::TEXT2);
+        else top(i18n::fmt((std::string("scout.check.") + stateKey(r.state)).c_str(), {{"n", std::to_string(r.recorded)}, {"total", std::to_string(r.total)}}), 19, stateColor(r.state));
         if (r.state == livecheck::State::Recording) top(tr(std::string("scout.check.") + "step" + std::to_string(r.step)), 16, theme::TEXT2);
         if (r.new_metadata) top(TR("scout.check.new_metadata"), 16, theme::GOLD);
         if (!r.ran.empty()) {
@@ -243,6 +244,7 @@ static void runCheck(UI& ui) {
     ui.loadingKey = "loading.running_game";
     drawLoading(ui, 0, 0);
     ui.scoutCheck = scoutlink::check();
+    ui.scoutCheckScript = ui.scoutCheck.state == livecheck::State::NoHook && scoutlink::hasScript(ui.scoutCheck.tid);
     for (int i = 0; i < (int)ui.lib.games.size(); i++) {   // the tools go on with the game that runs
         if (i == ui.sel || ui.lib.games[i].id != ui.scoutCheck.tid) continue;
         ui.sel = i;

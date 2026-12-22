@@ -53,6 +53,22 @@ their own when online.
 For another store's list, write `sdmc:/switch/TrophyScout/lists/<TITLEID>.txt`, one achievement a line
 (`id | name | description | hidden`, or `name | description`).
 
+## Games that switch their own achievements off (Balatro)
+
+Balatro still has all its achievements on Switch: one line of a script turns them off. For such a game Scout doesn't search the
+code or need Steam. **Start the analysis** reads that script from your installed game, **Install the hook** puts a copy with the
+line changed in `sdmc:/atmosphere/contents/<TITLEID>/romfs/`. The game then unlocks its achievements, shows its own popups and
+keeps them in its save, where TrophyNX reads them.
+
+- The installed game isn't modified. **Tools > Remove the hook** deletes the copy.
+- If another mod already has that file, Scout leaves it alone and says so.
+- **After a game update** the copy is taken out by itself (an old script could crash the new version), and the panel says **Hook out
+  of date**: analyze and install again. This needs the live module running, or TrophyNX opened before the game.
+- Balatro doesn't count achievements in seeded runs, or in a profile where **Unlock all** was used.
+
+Only games with a recipe in TrophyNX can do this: see
+[custom-achievements.md](custom-achievements.md#script-hooks-switch-a-games-own-achievements-back-on).
+
 ## Achievements earned before the hook
 
 Most hooks only see what is unlocked while they are installed. Some games send the old ones again when a save loads, and Ni no

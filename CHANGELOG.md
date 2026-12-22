@@ -19,9 +19,11 @@ Tell TrophyNX which achievement a Scout one without a clear name really is.
 - **From the hidden ones too:** in **Hidden achievements**, **X** links the selected one.
 - **Unlink**, in the details, undoes it. Your links are kept when you analyze the game again.
 - **Scout takes the Steam names by itself.** **Start the analysis** looks the game up on Steam, takes its achievement names and goes straight on when the title is the same. It only asks when it isn't sure which game it is. Before, a game analyzed without its names could miss its real hook.
+- **All 31 Balatro achievements.** The list goes from 11 to 22, read from your save: stake wins, collection, challenges and the Completionist ones. The other 9 (Royale, Flushed, Speedrunner...) need Scout: Balatro has its own achievements, switched off on Switch, and Scout switches them back on in a copy of the game's script. Open Balatro's Scout panel, start the analysis, install, then start the game again. It then shows its own popups too.
+- **Safe with updates and mods.** Scout never replaces another mod's file, and takes its copy out when the game is updated: install it again afterwards.
 
 ### Live module
-- Module 0.38.0 unlocks the linked achievement and shows its real name in the popup. Update it with the app and restart the console.
+- Module 0.38.0 unlocks the linked achievement and shows its real name in the popup. It also takes out Balatro's changed script when the game is updated. Update it with the app and restart the console.
 
 ## 0.45.0 (2026-12-22)
 

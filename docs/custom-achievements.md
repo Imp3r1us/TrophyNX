@@ -403,6 +403,27 @@ One achievement can combine several rules, from the save and from memory. `"rule
 - A list that uses `any` / `all` needs `"min_app": "0.40.0"`: older apps would drop those achievements (the Save Lab and
   the list publisher refuse it without).
 
+### Script hooks: switch a game's own achievements back on
+
+Some games keep readable scripts (Lua...) in their files, with their achievements switched off on Switch. A built-in list
+(`romfs/games/<TITLEID>.json`) can hold a recipe for Scout to change such a script on the player's console:
+
+```json
+"script_hook": {
+  "file": "globals.lua",
+  "edits": [{ "find": "self.F_NO_ACHIEVEMENTS = true", "put": "self.F_NO_ACHIEVEMENTS = false" }],
+  "achievements": [{ "id": "royale", "name": "Royale", "desc": "Play a Royal Flush", "points": 20,
+                     "rule": { "type": "flag", "path": "ACHIEVEMENTS_EARNED/royale" } }]
+}
+```
+
+- `file`: its path in the game's romfs, up to 4 MB. Each `find` must be in it exactly once, or nothing is installed. Keep it short:
+  never put more of the game's script in a recipe than the text to change.
+- `achievements`: those that only work with the change, with rules on the save. They use the list's `reader` and `save_files`, so
+  add the file they are read from there. They are only in the player's list while the hook is installed. What can be read from the
+  save without it belongs in the normal `achievements`.
+- Recipes are read from the built-in and downloaded lists only, not from the player's own lists. Apps before 0.46.0 ignore them.
+
 ## 6. Test it
 
 1. Copy the file to `sdmc:/switch/TrophyNX/games/`.

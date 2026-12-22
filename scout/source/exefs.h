@@ -20,4 +20,8 @@ bool copyInstalledMain(u64 title_id,
 // base game's program NCA with prod.keys. The returned GameFiles keeps what it needs open.
 bool openGameFiles(u64 title_id, GameFiles& out, std::string& why);
 
+// One file of the game's romfs exactly as the installed version has it (with its update): refused when only the base
+// game's could be read. `max`: larger files are refused.
+bool readInstalledFile(u64 title_id, const std::string& path, size_t max, std::vector<u8>& out, std::string& why);
+
 } // namespace exefs

@@ -23,6 +23,8 @@ struct Report {
     bool recordOnly = false;   ///< only a recording hook: it unlocks nothing, it finds the events to hook (recording())
     std::string target;        ///< what the hook watches, or why there is none
     int achievements = 0, named = 0;
+    bool script = false;       ///< a script hook (scriptinstall.h); !hook: the script isn't the one TrophyNX knows, or...
+    bool otherMod = false;     ///< ...another mod already replaces it
     std::vector<Check> checks;
     std::vector<std::string> first;   ///< names of the first achievements found
 };
@@ -47,6 +49,8 @@ void analyze(uint64_t tid, const std::string& name, const ProgressFn& progress, 
 bool install(uint64_t tid, int& added, int& merged, std::string& why);
 /// Removes the game's hook, whatever its version, and what it added to the game's list.
 bool uninstall(uint64_t tid, std::string& why);
+/// This game's own achievements can be switched back on in one of its scripts: no names or analysis needed.
+bool hasScript(uint64_t tid);
 /// The big buffers of the last analysis.
 void release();
 
