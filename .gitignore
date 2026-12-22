@@ -59,3 +59,5 @@ node_modules/
 /scout/build/
 # Claude Code: personal settings stay local
 .claude/settings.local.json
+# tools/gamescan reports: made from the game's own files
+/gamescan-out/

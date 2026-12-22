@@ -83,7 +83,7 @@ function plan(o, cheatsDb) {
   const steps = [];
   if (!o['skip-tests']) steps.push({ name: 'tests', required: true, run: [
     node('pc2switch/test/test_pc2switch.js'), node('pc2switch/test/test_inbox.js'), node('cheats2memory/test/test_import.js'),
-    node('savelab/test/test_engine.js'), node('savelab/test/test_formats.js'), node('discovery/test/test_discovery.js'), node('test/test_batch.js')] });
+    node('savelab/test/test_engine.js'), node('savelab/test/test_formats.js'), node('discovery/test/test_discovery.js'), node('test/test_batch.js'), node('gamescan/test/test_gamescan.js')] });
   steps.push({ name: 'catalog', required: true, run: [node('pc2switch/catalog.js', '--max-schemas', String(o['max-schemas'] || 3000), ...cache)] });
   if (!o['skip-memory']) steps.push({ name: 'memory', required: true, memory: true, run: [node('cheats2memory/import.js', cheatsDb)] });
   if (o.harvest) steps.push({ name: 'harvest', required: false, timeout: 60 * MIN, run: [

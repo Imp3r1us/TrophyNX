@@ -229,6 +229,7 @@ flowchart LR
 | Save Lab | `tools/savelab/` | Web page that reads a save in the browser, tries rules, makes key files (`python build.py` → `index.html`) |
 | Triage | `tools/triage/` | Saves archive → what is readable → draft lists |
 | PC → Switch | `tools/pc2switch/` | Drafts lists from Steam achievement data |
+| Game scan | `tools/gamescan/` | Reads a Unity game's code on the PC: save class, removed unlocks, achievement tests → report + draft |
 | Discovery | `tools/discovery/` | Drafts lists for PC / Xbox 360 ports: achievement metadata plus evidence found in saves, as unverified candidates |
 | Release checks | `tools/release/` | Changelog, language files, support status, lists bundle |
 
