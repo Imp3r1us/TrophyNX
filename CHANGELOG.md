@@ -10,6 +10,22 @@ How to write a section (see `tools/release/changelog.py`):
   written for players: what changed for them, and what they need to do, if anything.
 - A release without a section for its version fails in CI.
 
+## 0.44.0 (2026-12-22)
+
+Ports of Xbox 360 and PS Vita games: the original game's achievements, with popups.
+
+### New
+- **Unofficial ports show their own achievements.** Many Xbox 360 games ported to the Switch still unlock their Xbox achievements and save them on the SD card. TrophyNX now finds them by itself: names, descriptions, points, secret ones, in your language when the game has it. What you unlocked before counts too.
+- **What you need:** start the port from the HOME menu with an NSP forwarder (made with Sphaira for example), play it once, then open TrophyNX.
+- **God of War Collection (PS Vita port):** the trophies of both games are read the same way. PS3 ports are ready too, for when one saves its trophies.
+
+### Live module
+- Module 0.36.0 shows the popups of these ports while you play. Update it with the app and restart the console.
+
+### Known issues
+- Ports built before December 2026 often save the unlocks without the achievements' names. They need a newer version of the port: Overview > debug log says which ones.
+- This is new and was tested on a PC with made-up files, not yet with every port on a console. If a port shows nothing, send its debug log.
+
 ## 0.43.1 (2026-12-22)
 
 TrophyNX now asks before it removes a game's Scout hook.

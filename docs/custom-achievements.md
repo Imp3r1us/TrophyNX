@@ -197,8 +197,8 @@ Unofficial ports usually write their save to a folder of the SD card, not to the
 `"sd_save_dir": "sdmc:/switch/<port>"` to the definition and put the files relative to that folder in `save_files`.
 Every reader works the same way. For the live module to follow the port (popups while you play), start it through
 an NSP forwarder and use the forwarder's title ID (`05...`) as `title_id`; a port started from hbmenu or by title takeover
-is not recognised. Xbox 360 recompilations made with ReXGlue can report their achievements through a small
-adapter and the `json` reader: see [rexglue-ports.md](rexglue-ports.md).
+is not recognised. Many Xbox 360, PS Vita and PS3 ports need no list at all: TrophyNX reads the achievements they report,
+see [ports.md](ports.md).
 
 ### Big-endian saves (Xbox 360 recompilations)
 

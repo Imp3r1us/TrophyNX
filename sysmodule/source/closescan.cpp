@@ -5,6 +5,7 @@
 #include "rules.h"
 #include "save_formats.h"
 #include "store.h"
+#include "tnx_paths.h"
 #include "i18n.h"
 #include "game_i18n.h"
 #include "games_bin.h"
@@ -141,8 +142,9 @@ bool findDef(uint64_t tid, GameDef& out, std::string& source, void (*logf)(const
     if (found) source = "built-in";
     char hex[17];
     snprintf(hex, sizeof(hex), "%016llX", (unsigned long long)tid);
-    // downloaded lists (the app keeps only those newer than its built-in ones), then the player's own: like the app
-    for (const std::string& dir : {dataDir() + "/lists", dataDir() + "/games"})
+    // downloaded lists (the app keeps only those newer than its built-in ones), the ones it made for ports (ports.h),
+    // then the player's own: like the app
+    for (const std::string& dir : {dataDir() + "/lists", dataDir() + "/" TNX_PORT_LISTS, dataDir() + "/games"})
     for (const std::string& f : listDir(dir)) {   // SD overrides, like the app (later files win)
         if (f.size() < 6 || f.substr(f.size() - 5) != ".json") continue;
         // another game's list: not even read (some are 200 KB; reading each one at every game start made the module
