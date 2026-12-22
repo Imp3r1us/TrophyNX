@@ -69,6 +69,15 @@ keeps them in its save, where TrophyNX reads them.
 Only games with a recipe in TrophyNX can do this: see
 [custom-achievements.md](custom-achievements.md#script-hooks-switch-a-games-own-achievements-back-on).
 
+### Finding more of these games
+
+Every analysis also searches the game's readable scripts (Lua, JavaScript, Ren'Py, Python, GDScript...) for achievement code. When
+there is no hook but such code exists, the panel says so, and **Tools > Last analysis** lists it: switches with **Achievements OFF**,
+the game's unlock functions and their ids. Nothing is changed in the game. Report it on GitHub with that page: the game may only
+need a recipe. A find isn't a promise: the switch can be unused, or the game may not keep what it unlocks.
+
+Compiled scripts (Lua bytecode, `.rpyc`, `.gdc`) and archives (`.love`, `.rpa`) can't be read, and are only counted.
+
 ## Achievements earned before the hook
 
 Most hooks only see what is unlocked while they are installed. Some games send the old ones again when a save loads, and Ni no

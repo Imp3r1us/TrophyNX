@@ -137,6 +137,7 @@ static Page pageOf(UI& ui) {
         if (!ui.scoutRaw.empty()) wrapInto(ui, lines, ui.scoutRaw, 17, TW - 16);
         if (!r.target.empty()) wrapInto(ui, lines, r.target, 17, TW - 16);
         for (const scoutlink::Check& k : r.checks) wrapInto(ui, lines, std::string(k.ok ? "[ok] " : "[!!] ") + k.name + ": " + k.detail, 17, TW - 16);
+        for (const std::string& l : r.scripts) wrapInto(ui, lines, l, 17, TW - 16);
         if (lines.empty()) wrapInto(ui, lines, TR("scout.last_none"), 17, TW - 16);
         for (const std::string& l : lines) p.rows.push_back({l, ""});
         p.hints = {{"B", TR("hint.back")}};

@@ -25,6 +25,9 @@ struct Report {
     int achievements = 0, named = 0;
     bool script = false;       ///< a script hook (scriptinstall.h); !hook: the script isn't the one TrophyNX knows, or...
     bool otherMod = false;     ///< ...another mod already replaces it
+    int scriptOff = 0;         ///< switches that turn achievements off, found in the game's readable scripts (scriptscan.h)
+    bool scriptCode = false;   ///< achievement code found there
+    std::vector<std::string> scripts;   ///< what was found there, in English
     std::vector<Check> checks;
     std::vector<std::string> first;   ///< names of the first achievements found
 };

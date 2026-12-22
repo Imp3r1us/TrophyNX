@@ -197,12 +197,16 @@ void scoutAnalyze(UI& ui) {
     ui.scoutNames = scoutlink::names(g.id);   // the analysis can find a PlayStation list by itself
     Game& m = ui.lib.games[ui.sel];
     if (!ui.scoutRep.done) { sayFailed(ui, "scout.failed", ui.scoutRep.error); return; }
-    ui.scoutPending = ui.scoutRep.hook || ui.scoutRep.recordOnly;
+    // A switch found in the scripts is worth more than a recorder nobody asked for (still in Tools).
+    const bool record = ui.scoutRep.recordOnly && (ui.scoutRecording || !ui.scoutRep.scriptOff);
+    ui.scoutPending = ui.scoutRep.hook || record;
     if (m.hook < HookState::Ready) m.hook = ui.scoutPending ? HookState::Ready : HookState::Analyzed;
     if (ui.scoutRep.script && ui.scoutRep.hook) say(ui, i18n::plural("scout.script_ready", ui.scoutRep.achievements));
     else if (ui.scoutRep.script) say(ui, i18n::fmt(ui.scoutRep.otherMod ? "scout.script_mod" : "scout.script_other", {{"file", ui.scoutRep.target}}), true);
     else if (ui.scoutRep.hook) say(ui, i18n::fmt("scout.can_unlock", {{"n", std::to_string(ui.scoutRep.achievements)}, {"named", std::to_string(ui.scoutRep.named)}}));
-    else if (ui.scoutRep.recordOnly) say(ui, TR(ui.scoutRecording ? "scout.record_ready" : "scout.record_only"));
+    else if (record) say(ui, TR(ui.scoutRecording ? "scout.record_ready" : "scout.record_only"));
+    else if (ui.scoutRep.scriptOff) say(ui, TR("scout.found_switch"));
+    else if (ui.scoutRep.scriptCode) say(ui, TR("scout.found_code"));
     else say(ui, TR("scout.not_found"), true);
 }
 

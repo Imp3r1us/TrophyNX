@@ -155,3 +155,7 @@ Install both files and restart. Do the first two once from the album and once wi
 - [ ] **Keyboard from the album** over a running game (memory search Y, Steam "type a name"): it may refuse to open.
       Then the digit picker still works and the app shows why.
 - [ ] **Touch** (handheld): panel buttons, Tools rows, scrolling the lists, tapping digits in the number picker.
+- [ ] **Script hook (Balatro):** Scout > Start the analysis reads `globals.lua` from the installed game (with its update) >
+      Install > restart: the game starts, shows its own popup, and the achievement unlocks in TrophyNX. Remove the hook:
+      the game is as before. After a game update, the copy is gone and the panel says the hook is out of date.
+- [ ] **Script search:** a game with readable scripts and no recipe: Tools > Last analysis lists them. Note the time it adds.

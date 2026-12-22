@@ -19,6 +19,13 @@ bool scoutlink::hasScript(uint64_t tid) {
     return recipe(tid, r);
 }
 
+void scoutlink::scriptFinds(const scriptscan::Finds& r, Report& out) {
+    out.scriptOff = (int)r.off();
+    out.scriptCode = r.found();
+    out.scripts = scriptscan::describe(r);
+    for (const std::string& l : out.scripts) applog::write("scripts: %s", l.c_str());
+}
+
 void scoutlink::scriptRelease() { g_script = scriptinstall::Prepared(); }
 
 bool scoutlink::scriptAnalyze(uint64_t tid, const std::string& name, const scriptinstall::ReadFn& read, Report& out) {

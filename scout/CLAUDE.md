@@ -44,6 +44,7 @@ Console-only (libnx, not in the host tests): the `*_switch.cpp` files, `scout_en
 | NSO decompress / relocations | `nso.cpp` |
 | NCA decrypt, BKTR update patch, compressed RomFS | `nca.cpp`, `keys.cpp`, `romfs.cpp` |
 | Strings / ids / engine detection | `scanner.cpp`, `analyzer.cpp`, `engines.cpp` |
+| Achievement code in readable scripts (Lua, JS, Ren'Py...): switches, unlock functions; reports only | `scriptscan.cpp` |
 | Unity metadata (v23-v107) | `il2cpp.cpp` |
 | GameMaker bytecode (game.win) | `gmvm.cpp` |
 | External lists (Steam, TrueTrophies, `lists/<TID>.txt`) | `reflist.cpp`, `steam.cpp`, `truetrophies.cpp`, `maps_builtin.h` |

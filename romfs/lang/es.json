@@ -177,6 +177,8 @@
   "scout.wait_stop": "Puede tardar unos minutos. Mantén B para parar.",
   "scout.failed": "El análisis no pudo terminar. Cierra el juego si está abierto e inténtalo de nuevo. El motivo está en Herramientas > Último análisis.",
   "scout.not_found": "No hay código de logros que Scout pueda usar: muchas versiones de Switch lo quitaron. Los nombres de otro juego de Steam pueden ayudar.",
+  "scout.found_switch": "Sin hook, pero los scripts del juego tienen un ajuste que desactiva sus logros. Quizá TrophyNX pueda admitirlo: avisa en GitHub con lo que muestra Herramientas > Último análisis.",
+  "scout.found_code": "Sin hook, pero los scripts del juego contienen código de logros. Avisa en GitHub con lo que muestra Herramientas > Último análisis.",
   "scout.record_only": "No hay código de logros, pero Scout puede grabar lo que hace el juego. Instala el hook y mira Herramientas.",
   "scout.record_ready": "Hook de grabación listo. Al instalarlo reemplaza el hook normal.",
   "scout.record_ask": "Este juego ya tiene un hook que funciona. Grabar lo sustituye y quita sus logros de la lista hasta que lo desactives. Pulsa A otra vez para grabar.",

@@ -422,6 +422,9 @@ Some games keep readable scripts (Lua...) in their files, with their achievement
 - `achievements`: those that only work with the change, with rules on the save. They use the list's `reader` and `save_files`, so
   add the file they are read from there. They are only in the player's list while the hook is installed. What can be read from the
   save without it belongs in the normal `achievements`.
+- To find what to change: Scout's analysis report lists the switches it sees in readable scripts (`Achievements OFF: /globals.lua:79 ...`),
+  and how often the text is in the file when it isn't once. On a PC, `scout/tools/batch.sh` does the same on an extracted game.
+  Read the script before writing a recipe: check that the switch is used, and where the game keeps what it unlocks.
 - Recipes are read from the built-in and downloaded lists only, not from the player's own lists. Apps before 0.46.0 ignore them.
 
 ## 6. Test it

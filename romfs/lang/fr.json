@@ -177,6 +177,8 @@
   "scout.wait_stop": "Cela peut prendre quelques minutes. Maintenez B pour arrêter.",
   "scout.failed": "L'analyse n'a pas pu se terminer. Fermez le jeu s'il est lancé, puis réessayez. La raison est dans Outils > Dernière analyse.",
   "scout.not_found": "Aucun code de succès utilisable dans ce jeu : beaucoup de versions Switch n'en ont plus. Les noms d'un autre jeu Steam peuvent aider.",
+  "scout.found_switch": "Pas de hook, mais les scripts du jeu ont un réglage qui désactive ses succès. TrophyNX pourra peut-être le gérer : signalez le jeu sur GitHub avec ce qu'affiche Outils > Dernière analyse.",
+  "scout.found_code": "Pas de hook, mais les scripts du jeu contiennent du code de succès. Signalez le jeu sur GitHub avec ce qu'affiche Outils > Dernière analyse.",
   "scout.record_only": "Aucun code de succès, mais Scout peut enregistrer ce que fait le jeu. Installez le hook, puis voir Outils.",
   "scout.record_ready": "Hook d'enregistrement prêt. L'installer remplace le hook normal.",
   "scout.record_ask": "Ce jeu a déjà un hook qui marche. L'enregistrement le remplace et retire ses succès de la liste jusqu'à ce que vous l'arrêtiez. Appuyez encore sur A pour enregistrer.",

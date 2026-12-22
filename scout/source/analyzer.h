@@ -8,6 +8,7 @@
 
 #include "gmvm.h"
 #include "nso.h"
+#include "scriptscan.h"
 
 #include <functional>
 #include <unordered_set>
@@ -89,6 +90,7 @@ struct Analysis {
 
     std::vector<std::string> game_files;          // game files worth a look (achievement / save / stats names)
     std::vector<std::string> game_files_notes;    // what was read from the game's files, or why not
+    scriptscan::Finds scripts;                   // achievement code in the game's readable scripts
     gmvm::Script gm_script;                       // GameMaker bytecode: the unlock script in game.win
 
     u64 strings_seen = 0;

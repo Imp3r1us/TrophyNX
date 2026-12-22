@@ -67,6 +67,7 @@ void scoutlink::analyze(uint64_t tid, const std::string& name, const ProgressFn&
         return;
     }
     // Only the hook is needed from here on: the strings and symbols can be tens of MB.
+    scriptFinds(g_last->analysis.scripts, out);
     g_last->analysis = Analysis();
     g_last->scan = ScanResult();
     const hook::Result& h = g_last->hook;

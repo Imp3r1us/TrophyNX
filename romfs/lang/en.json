@@ -177,6 +177,8 @@
   "scout.wait_stop": "This can take a few minutes. Hold B to stop.",
   "scout.failed": "The analysis couldn't finish. Close the game if it is running and try again. The reason is in Tools > Last analysis.",
   "scout.not_found": "No achievement code Scout can use in this game: many Switch versions had it removed. Names from another Steam game can help.",
+  "scout.found_switch": "No hook, but this game's scripts have a switch that turns its achievements off. TrophyNX may be able to support it: report the game on GitHub with what Tools > Last analysis shows.",
+  "scout.found_code": "No hook, but this game's scripts have achievement code. Report the game on GitHub with what Tools > Last analysis shows.",
   "scout.record_only": "No achievement code, but Scout can record what the game does. Install the hook, then see Tools.",
   "scout.record_ready": "Recording hook ready. Installing it replaces the normal hook.",
   "scout.record_ask": "This game already has a hook that works. Recording replaces it and takes its achievements out of the list until you turn it off. Press A again to record.",

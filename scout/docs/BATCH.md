@@ -120,7 +120,7 @@ report unchanged.
 | Unity Mono | `romfs/` | strings of `Assembly-CSharp*.dll` | no hook finder |
 | Unreal Engine | main (reflection data) | achievement UENUMs, `UFUNCTION` thunks, hook | paks are only listed (Oodle / AES) |
 | GameMaker (YYC) | main (+ `romfs/` for `data.win` strings) | achievement script by name, events, recording hook | none of these without the `gml_` table |
-| Godot, Ren'Py, RPG Maker | `romfs/` | engine marker, strings | no hook finder |
+| Godot, Ren'Py, RPG Maker, LÖVE | `romfs/` | engine marker, strings; readable scripts: achievement switches, unlock functions, ids (`game_files_notes`) | no hook finder; compiled scripts and archives |
 | any (native C++) | main with exported symbols, or a PC list | unlock function by symbol or by the ids passed as strings | stripped mains with no list: nothing; reported as `stripped` |
 
 Engine **confidence** is a count of independent sources, not a score: `high` when main and the game's files (or a

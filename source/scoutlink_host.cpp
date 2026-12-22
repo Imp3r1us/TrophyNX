@@ -94,6 +94,18 @@ void scoutlink::analyze(uint64_t tid, const std::string& name, const ProgressFn&
     out.achievements = record ? 0 : 24;
     out.named = record ? 0 : 21;
     if (!record) out.first = {"First steps", "The long way home", "Night owl", "Collector", "No looking back", "Speedrunner"};
+    // ACH_FOUND_SCRIPT=<script>: a game without a hook, with that Lua script in its files (ACH_FOUND_RECORD: it can be recorded)
+    if (const char* text = getenv("ACH_FOUND_SCRIPT")) {
+        scriptscan::Finds r;
+        r.files = 1;
+        scriptscan::scanText("/scripts/main.lua", text, r);
+        out = Report();
+        out.done = true;
+        out.target = "no function that unlocks by number or by name was found";
+        out.recordOnly = getenv("ACH_FOUND_RECORD") != nullptr;
+        scriptFinds(r, out);
+        return;
+    }
     out.checks = {{"metadata", true, "method counts match (35951)"}, {"memory after .bss", true, "1204 bytes free, 9 needed"},
                   {"patch structure", true, "2 branches, 1 cave, every way back checked"}};
 }
