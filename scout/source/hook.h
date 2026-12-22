@@ -41,6 +41,8 @@ struct Achievement {
     std::string display;     // from the PC / PS4 reference list, when it matched
     std::string desc;
     bool hidden = false;
+    int points = 0;          // from its trophy type or rarity (naming.h), 0 = not known
+    bool linked = false;     // the player said which one it is (or that it is none of the list)
 };
 
 // One pre-flight check, shown at the top of the Hook tab and in the log: what passed and what refused the hook.
@@ -232,8 +234,13 @@ struct NativeName {
     char kind = 0;   // first parameter: 'i' integer, 'e' enum, 's' const char*, 'w' const char16_t*, 0 none / other
 };
 bool demangleFirst(const std::string& mangled, NativeName& out);
+// Where the name is when the register doesn't point to it: list >= 0, a structure with an array of names at that offset
+// (its first one is read); percent >= 0, the register of a progress, which only counts at 100.
+struct NameArg {
+    s32 list = -1, percent = -1;
+};
 std::vector<u32> cstrCaveCode(u64 cave, u64 counter, u64 bits, u32 arg_register, bool wide, const std::vector<u32>& table,
-                              u32 displaced, u64 back, u64 report = 0);
+                              u32 displaced, u64 back, u64 report = 0, const NameArg& arg = NameArg());
 
 // Adds a check (or updates the one of that name) and logs it.
 void addCheck(Result& r, const std::string& name, bool ok, const std::string& detail);

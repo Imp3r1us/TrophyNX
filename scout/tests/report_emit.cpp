@@ -47,6 +47,9 @@ int main(int argc, char** argv) {
                    dump(d + "/strobj.bin", hook::stringCaveCode(cave, counter, counter + 8, 1, utf16, moved, back, 0x18, -1, report)) &&
                    dump(d + "/strtrue.bin", hook::stringCaveCode(cave, counter, counter + 8, 1, utf16, moved, back, -1, 2, report)) &&
                    dump(d + "/cstr.bin", hook::cstrCaveCode(cave, counter, counter + 8, 0, false, bytes, moved, back, report)) &&
+                   // Epic: x1 -> options, the array of ids at +16. Xbox: the id in x2, the percent in w3.
+                   dump(d + "/epic.bin", hook::cstrCaveCode(cave, counter, counter + 8, 1, false, bytes, moved, back, report, hook::NameArg{16, -1})) &&
+                   dump(d + "/xbox.bin", hook::cstrCaveCode(cave, counter, counter + 8, 2, false, bytes, moved, back, report, hook::NameArg{-1, 3})) &&
                    dump(d + "/resync.bin", hook::resyncCave(cave, state, resync, {0xAA1F03E0u}, moved, back)) &&
                    dump(d + "/gmyyc.bin", hook::gmStringCaveCode(cave, counter, counter + 8, bytes, moved, back, report)) &&
                    dump(d + "/gmvm.bin", hook::gmStringCaveCode(cave, counter, counter + 8, bytes, moved, back, report, &vm)) &&

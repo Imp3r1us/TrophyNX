@@ -197,7 +197,13 @@ std::vector<reflist::Entry> parseTrophies(const std::string& html) {
         if (p != std::string::npos) {
             const size_t p_gt = li.find('>', p), p_end = li.find("</p>", p);
             if (p_gt != std::string::npos && p_end != std::string::npos && p_end > p_gt) {
-                e.hidden = li.substr(p, p_gt - p).find("Secret") != std::string::npos;
+                const std::string tag = li.substr(p, p_gt - p);
+                e.hidden = tag.find("Secret") != std::string::npos;
+                const size_t t = tag.find("class=\"t ");   // t p, t g, t s, t b: the trophy's type
+                if (t != std::string::npos && t + 10 < tag.size() && tag[t + 10] == '"') {
+                    const char k = tag[t + 9];
+                    e.grade = k == 'p' ? "platinum" : k == 'g' ? "gold" : k == 's' ? "silver" : k == 'b' ? "bronze" : "";
+                }
                 e.desc = text(li.substr(p_gt + 1, p_end - p_gt - 1));
             }
         }
@@ -251,7 +257,8 @@ std::string listText(const std::string& path, const std::string& retrieved, cons
     }
     t += "# fetched by: TrophyScout on the console\n";
     for (const auto& e : entries) {
-        t += clean(e.id) + " | " + clean(e.name) + " | " + clean(e.desc) + (e.hidden ? " | hidden" : "") + "\n";
+        t += clean(e.id) + " | " + clean(e.name) + " | " + clean(e.desc) +
+             (e.grade.empty() ? std::string(e.hidden ? " | hidden" : "") : std::string(e.hidden ? " | hidden | " : " |  | ") + e.grade) + "\n";
     }
     return t;
 }

@@ -359,6 +359,8 @@ void drawScout(UI& ui) {
         text(ui, TX + 24, y + 26, theme::T_BODY, state, col, SEMIBOLD, TW - 24);
         y += 28;
     }
+    if (ui.scoutPending && ui.scoutNames.count && ui.scoutRep.named < ui.scoutRep.achievements)
+        line(i18n::plural("scout.unnamed", ui.scoutRep.achievements - ui.scoutRep.named), theme::GOLD);
     if (g.scoutAdded) line(i18n::plural("scout.added", g.scoutAdded) + (ui.prefs.hideScout ? DOT + TR("scout.hidden_now") : ""), theme::TEXT2);
     if (g.scoutBeside) line(i18n::plural("scout.beside", g.scoutBeside), theme::TEXT2);
     if (ui.scoutRecorder) line(TR(ui.scoutRecording ? "scout.recorder_off" : "scout.is_recorder"), theme::GOLD);

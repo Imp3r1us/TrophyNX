@@ -18,7 +18,7 @@ Paths below are relative to `scout/` unless they start with `../`.
 | What players see: buttons, steps, troubleshooting | `../docs/scout.md` |
 | What still needs a real console | `docs/console-test-checklist.md` |
 
-Prefer `grep -n` + a ranged read over whole files: `source/hook.cpp` alone is ~6,900 lines (~90k tokens).
+Prefer `grep -n` + a ranged read over whole files: the hook engine (`source/hook*.cpp`) is ~7,300 lines (~95k tokens).
 For broad "where is X / how does Y work" questions, use the `code-locator` agent (`.claude/agents/`).
 
 ## Commands (from the repo root)
@@ -46,6 +46,7 @@ Console-only (libnx, not in the host tests): the `*_switch.cpp` files, `scout_en
 | Strings / ids / engine detection | `scanner.cpp`, `analyzer.cpp`, `engines.cpp` |
 | Unity metadata (v23-v107) | `il2cpp.cpp` |
 | GameMaker bytecode (game.win) | `gmvm.cpp` |
+| Points from trophy type / rarity, the player's name links, relinking an installed hook | `naming.cpp` |
 | External lists (Steam, TrueTrophies, `lists/<TID>.txt`) | `reflist.cpp`, `steam.cpp`, `truetrophies.cpp`, `maps_builtin.h` |
 | TrophyNX JSON (keeps key order) | `json.cpp` |
 | Live game check (`Report`, no UI), memory search, its pages without UI (`update(keys)` / `view()`, `toolview.h`) | `livecheck.cpp`, `memsearch.cpp`, `memscreen.cpp` |
@@ -56,14 +57,20 @@ Console-only (libnx, not in the host tests): the `*_switch.cpp` files, `scout_en
 | App side: the only door to the engine; console; PC stand-in; tools | `../include/scoutlink.h`, `../source/scoutlink_switch.cpp`, `scoutlink_host.cpp`, `scoutlink_tools.cpp` |
 | App side: screens, per-game state | `../source/ui/ui_scout.cpp`, `ui_scouttools.cpp`, `../source/hookstate.cpp` |
 
-`source/hook.cpp`, by function (grep the name): image `loadImage`, `findModule`, `findGlobalTable` · Unreal
-`unrealReflection`, `ueAchievementEnums`, `ueRangeSites` · cave code `appendReport`, `appendMoved`, `pcRelative`,
-`planRam` · Unity `make`, `literalArgs`, `addReenable`, `addResync`, `setsFlagByParam`, `spareRoom` · patch room
-`codeRegions`, `placeHooks` · events/recording `parseEvents`, `makeEvents`, `eventScore`, `makeRecord`,
-`recordedNote` · GameMaker `makeGameMaker`, `gmVmRunner`, `makeGameMakerVM` · native `makeNative`, `sonyTrophy`,
-`demangleFirst` · Level-5 32-bit `makeLevel5`, `level5Function`, `verifyLevel5` (rules and A32 cave in `level5.cpp`) ·
-TrophyNX list `mergeList`, `unmergeList`, `writeFiles`, `install`, `uninstall` · `hook.txt` `infoText`, `parseInfo` ·
-checks `verify`, `verifyImage`, `codeFacts` · update signatures `signHooks`, `retarget`.
+The hook engine, one file per part (grep the name); `hook.h` is its interface, `hook_internal.h` what the parts share:
+
+| File | What |
+|---|---|
+| `hook_image.cpp` | `loadImage`, `findModule`, `findGlobalTable`, name rules (`unlockingName`, `otherPlatform`), IPS records |
+| `hook_caves.cpp` | code the hooks run and its room: `reportCode`, `appendReport`, `appendMoved`, `pcRelative`, `planRam`, `codeRegions`, `buildId` |
+| `hook.cpp` | Unity and Unreal: `make`, `literalArgs`, `addReenable`, `addResync`, `setsFlagByParam` |
+| `hook_unreal.cpp` | `unrealReflection`, `ueAchievementEnums`, `ueRangeSites`, name hooks |
+| `hook_gamemaker.cpp` | `makeGameMaker`, `gmVmRunner`, `makeGameMakerVM` |
+| `hook_native.cpp` | `makeNative`, `kStoreCalls`, `sonyTrophy`, `demangleFirst` |
+| `hook_events.cpp` | `parseEvents`, `makeEvents`, `eventScore`, `makeRecord`, `spareRoom` |
+| `hook_level5.cpp` | `makeLevel5`, `level5Function`, `verifyLevel5` (rules and A32 cave in `level5.cpp`) |
+| `hook_files.cpp` | TrophyNX list `mergeList`, `unmergeList`; `infoText`, `parseInfo`; `install`, `uninstall` |
+| `hook_verify.cpp` | `verify`, `verifyImage`, `codeFacts`; update signatures `signHooks`, `retarget` |
 
 An events line whose note ends `@main+0xADDR BUILD16` (made by Tools > Chosen events) hooks that address in that
 exact build and the function's name in any other.

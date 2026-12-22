@@ -1027,7 +1027,7 @@ bool writeTrophyDraft(const std::string& path,
                          "   \"id\": \"%s\",\n"
                          "   \"name\": \"%s\",\n"
                          "   \"desc\": \"%s\",\n"
-                         "   \"points\": 10,%s\n"
+                         "   \"points\": %d,%s\n"
                          "   \"rule\": {\"type\": \"count\", \"path\": \"%s\", \"target\": 1},\n"
                          "   \"_draft\": \"maybe\",%s\n"
                          "   \"_enum\": \"%s\",\n"
@@ -1037,6 +1037,7 @@ bool writeTrophyDraft(const std::string& path,
                          jsonEscape(id).c_str(),
                          jsonEscape(pretty).c_str(),
                          ref ? jsonEscape(ref->desc).c_str() : "",
+                     ref && ref->points ? ref->points : 10,
                          ref && ref->hidden ? " \"hidden\": true," : "",
                          jsonEscape(m.name).c_str(),
                          refNote(ref).c_str(),
@@ -1067,7 +1068,7 @@ bool writeTrophyDraft(const std::string& path,
                      "   \"id\": \"%s\",\n"
                      "   \"name\": \"%s\",\n"
                      "   \"desc\": \"%s\",\n"
-                     "   \"points\": 10,%s\n"
+                     "   \"points\": %d,%s\n"
                      "   \"rule\": {\"type\": \"count\", \"path\": \"%s\", \"target\": 1},\n"
                      "   \"_draft\": \"maybe\",%s\n"
                      "   \"_api\": \"%s\",\n"
@@ -1077,6 +1078,7 @@ bool writeTrophyDraft(const std::string& path,
                      jsonEscape(id).c_str(),
                      jsonEscape(pretty).c_str(),
                      ref ? jsonEscape(ref->desc).c_str() : "",
+                     ref && ref->points ? ref->points : 10,
                      ref && ref->hidden ? " \"hidden\": true," : "",
                      jsonEscape(s.text).c_str(),
                      refNote(ref).c_str(),
@@ -1103,12 +1105,13 @@ bool writeTrophyDraft(const std::string& path,
                      "   \"id\": \"%s\",\n"
                      "   \"name\": \"%s\",\n"
                      "   \"desc\": \"%s\",\n"
-                     "   \"points\": 10,%s\n"
+                     "   \"points\": %d,%s\n"
                      "   \"rule\": {\"type\": \"count\", \"path\": \"?\", \"target\": 1},\n"
                      "   \"_draft\": \"%s\",\n"
                      "   \"_ref\": \"%s\"%s\n"
                      "  }",
                      emitted ? "," : "", jsonEscape(id).c_str(), jsonEscape(r.name).c_str(), jsonEscape(r.desc).c_str(),
+                     r.points ? r.points : 10,
                      r.hidden ? " \"hidden\": true," : "",
                      r.seen_count ? "not matched in the Switch code, but seen in its strings" : "not found in the Switch code",
                      jsonEscape(r.id).c_str(), extra.c_str());

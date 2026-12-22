@@ -4,9 +4,11 @@
 #include "platform.h"
 #include "tnx_paths.h"
 #include "../scout/source/applog.h"
+#include "../scout/source/naming.h"
 #include "../scout/source/net.h"
 #include "../scout/source/scout_engine.h"
 #include "../scout/source/steam.h"
+#include "../scout/source/truetrophies.h"
 #include <memory>
 #include <switch.h>
 
@@ -76,6 +78,18 @@ void scoutlink::analyze(uint64_t tid, const std::string& name, const ProgressFn&
 
 bool scoutlink::install(uint64_t tid, int& added, int& merged, std::string& why) {
     if (!g_last || !g_last->hook.ok || g_last->tid != selector::titleIdHex(tid)) { why = "analyze the game first"; return false; }
+    // The names the player linked since the analysis (link()).
+    std::vector<uint8_t> raw;
+    hook::Info info;
+    std::string ignored;
+    if (readFile(std::string(selector::kHooksDir) + "/" + g_last->tid + "/hook.txt", raw) &&
+        hook::parseInfo(std::string(raw.begin(), raw.end()), info, ignored) && info.build == g_last->hook.build_id_full) {
+        reflist::List list;
+        std::string links;
+        if (readFile(std::string(selector::kRootDir) + "/links/" + g_last->tid + ".txt", raw)) links.assign(raw.begin(), raw.end());
+        if (reflist::load(std::string(selector::kListsDir) + "/" + g_last->tid + ".txt", list, ignored))
+            naming::apply(g_last->hook.achievements, list, naming::parseLinks(links));
+    }
     hook::MergeStats st;
     if (!hook::install(g_last->hook, ROOT, g_last->tid, g_last->game, why, &st)) {
         applog::write("hook: install failed: %s", why.c_str());
@@ -119,6 +133,25 @@ static scoutlink::Net request(const scoutlink::TickFn& tick, std::string& why, c
     if (ok) return scoutlink::Net::Ok;
     applog::write("steam: %s", stopped ? "stopped by the player" : why.c_str());
     return stopped ? scoutlink::Net::Cancelled : scoutlink::Net::Offline;
+}
+
+scoutlink::Grades scoutlink::fetchGrades(const std::string& appid, const std::string& url, const TickFn& tick) {
+    begin();
+    Grades g;
+    const long long app = strtoll(appid.c_str(), nullptr, 10);
+    const bool page = url.compare(0, 28, "https://www.truetrophies.com") == 0;
+    if (app <= 0 && !page) { g.net = Net::NoList; return g; }
+    std::string body, why;
+    g.net = request(tick, why, [&] {
+        if (!net::online(why)) return false;
+        net::Session session;
+        return session.ok && net::get(app > 0 ? naming::percentagesUrl(app) : url, body, why);
+    });
+    if (g.net == Net::Offline && why.compare(0, 5, "HTTP ") == 0) g.net = Net::NoList;   // the site answered: it has nothing for this game
+    if (g.net != Net::Ok) return g;
+    if (app > 0) { g.values = naming::parsePercentages(body); g.byId = true; }
+    else for (const reflist::Entry& e : truetrophies::parseTrophies(body)) if (!e.grade.empty()) g.values[e.name] = e.grade;
+    return g;
 }
 
 scoutlink::Net scoutlink::steamSearch(const std::string& game, bool typed, std::vector<SteamApp>& out, int& exact, const TickFn& tick, std::string& why) {

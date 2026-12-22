@@ -640,5 +640,18 @@
   "scout.tool.last": "Last analysis",
   "scout.tool.last.help": "What Scout checked, or why it failed, in its own technical words.",
   "scout.tool.remove": "Remove the hook",
-  "scout.tool.remove.help": "Takes out the hook and the achievements it added. What you unlocked is kept."
+  "scout.tool.remove.help": "Takes out the hook and the achievements it added. What you unlocked is kept.",
+  "scout.tool.names": "Match names",
+  "scout.tool.names.help": "Say which Steam achievement each name found in the game's code is, when Scout couldn't tell.",
+  "scout.names_help": "Left: the name in the game's code. Right: the achievement it shows as. Those without one come first.",
+  "scout.names_pick": "Which achievement is it?",
+  "scout.names_pick_help": "The most likely ones are first.",
+  "scout.names_no_hook": "Analyze the game first: Scout has found no names in it yet.",
+  "scout.names_no_list": "Identify the game on Steam first, to have names to choose from.",
+  "scout.linked": "{name} is now \"{achievement}\".",
+  "scout.unlinked": "{name} has no achievement name now.",
+  "scout.link_failed": "The link couldn't be saved. Try again, or analyze the game again.",
+  "scout.unnamed.one": "{n} has no Steam name yet: Tools > Match names.",
+  "scout.unnamed.other": "{n} have no Steam name yet: Tools > Match names.",
+  "hint.no_name": "No name"
 }

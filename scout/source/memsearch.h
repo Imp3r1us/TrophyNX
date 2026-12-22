@@ -146,6 +146,7 @@ std::vector<Chain> pointerSearch(const std::vector<Region>& regions, const Bases
 struct Achievement {
     std::string id, name, desc;
     bool hidden = false;
+    int points = 0;     // from its trophy type or rarity (reflist.h), 0 = not known
     std::string from;   // "TrophyNX list", "Steam list"...
 };
 // What a rule can be for: the TrophyNX list's achievements (tnx_json: its text, may be empty), then the reference

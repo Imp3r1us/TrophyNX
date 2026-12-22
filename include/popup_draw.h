@@ -2,6 +2,7 @@
 /// Achievement popup renderer (NinBadges-style card). Portable: no libnx, so it is tested on PC.
 /// Everything is designed in 1280x720 units and drawn at POPUP_SCALE (1.5 = native 1080p, no blur).
 #pragma once
+#include "tier.h"
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -46,7 +47,7 @@ int popupRenderCardBand(const PopupInfo& info, PopupImage& out, int w, int y0, i
 void popupScaleImage(const uint8_t* src, int sw, int sh, int dw, int dh, PopupImage& out);
 
 /// Tier from an explicit name ("bronze", "silver", "gold", "platinum") or from the points value.
-int popupTierFor(const char* name, int points);
+inline int popupTierFor(const char* name, int points) { return tierFor(name, points); }
 
 /// Slide position for time t (ms) in an animation of total duration d: 0 = hidden, 1 = fully shown.
 float popupSlide(uint64_t t, uint64_t d);

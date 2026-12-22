@@ -206,6 +206,20 @@ g = Game("cstr.bin", extra=CSTR)
 r = g.call({0: OBJ + 0x20C0}, port=True)
 check(r["pc"] == BACK and r["svcs"] == [] and g.bytes_at(COUNTER + 8, 1)[0] == 0, "C string not in the table: nothing set, nothing sent")
 
+# ---- Stores' own functions: Epic's options structure (its array of ids at +16), Xbox's progress (100 = unlocked) ----
+OPT, ARR = OBJ + 0x3000, OBJ + 0x3040
+def epic(options, ids): return CSTR + [(OPT, struct.pack("<QQQI", 1, 0, options, 1)), (ARR, struct.pack("<Q", ids))]
+for what, options, ids, want in (("'ACH_B'", ARR, OBJ + 0x2040, 2), ("no array", 0, 0, 0), ("a null id", ARR, 0, 0)):
+    g = Game("epic.bin", extra=epic(options, ids))
+    r = g.call({1: OPT})
+    check(r["pc"] == BACK and g.bytes_at(COUNTER + 8, 1)[0] == want and r["same"] and r["kept"], f"Epic options, {what}: bits {want}")
+g = Game("epic.bin", extra=CSTR)
+check(g.call({1: 0})["pc"] == BACK and g.bytes_at(COUNTER + 8, 1)[0] == 0, "Epic, no options: nothing set")
+for percent, want in ((99, 0), (100, 1), (0, 0)):
+    g = Game("xbox.bin", extra=CSTR)
+    r = g.call({2: OBJ + 0x2000, 3: percent})
+    check(r["pc"] == BACK and g.bytes_at(COUNTER + 8, 1)[0] == want and r["same"] and r["kept"], f"Xbox progress {percent}: bits {want}")
+
 # ---- GameMaker string caves: RValue {RefString* at +0, kind at +12 (1 = string)}, RefString {const char* at +0} ----
 GOT, GMOBJ, GMARR, SCRIPT = 0x3D03000, 0x3D03100, 0x3D03200, 0x5C0000
 def rvalue(at, kind, chars_at):   # the RValue at `at`, its RefString at +0x20

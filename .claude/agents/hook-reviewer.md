@@ -1,6 +1,6 @@
 ---
 name: hook-reviewer
-description: Reviews a change to Scout's hook, cave or patch code (scout/source/hook.cpp, hook.h, livecheck, scout_engine.cpp finder choice) against the project's invariants, and returns only concrete problems. Use before committing any change to how hooks are found, placed or written.
+description: Reviews a change to Scout's hook, cave or patch code (scout/source/hook*.cpp, hook.h, livecheck, scout_engine.cpp finder choice) against the project's invariants, and returns only concrete problems. Use before committing any change to how hooks are found, placed or written.
 tools: Bash, Glob, Grep, Read
 model: sonnet
 ---
@@ -9,7 +9,7 @@ You review diffs to Scout's unlock-hook code (`scout/` in TrophyNX). Read-only: 
 TrophyNX repo root.
 
 Get the change with `git diff` (or `git diff <base>...HEAD` if given a base). Read only the surrounding functions you
-need (ranged reads; hook.cpp is ~6,900 lines). For a finder's intended behaviour, read its `###` section in
+need (ranged reads; the hook*.cpp files are ~7,300 lines). For a finder's intended behaviour, read its `###` section in
 scout/docs/HOOK_FINDERS.md.
 
 Check against these invariants:

@@ -640,5 +640,18 @@
   "scout.tool.last": "Último análisis",
   "scout.tool.last.help": "Lo que Scout comprobó, o por qué falló, en sus propios términos técnicos.",
   "scout.tool.remove": "Quitar el hook",
-  "scout.tool.remove.help": "Quita el hook y los logros que añadió. Lo que desbloqueaste se conserva."
+  "scout.tool.remove.help": "Quita el hook y los logros que añadió. Lo que desbloqueaste se conserva.",
+  "scout.tool.names": "Asociar nombres",
+  "scout.tool.names.help": "Di a qué logro de Steam corresponde cada nombre del código cuando Scout no supo decirlo.",
+  "scout.names_help": "A la izquierda, el nombre en el código. A la derecha, el logro que se muestra. Primero, los que no tienen.",
+  "scout.names_pick": "¿Qué logro es?",
+  "scout.names_pick_help": "Los más probables están primero.",
+  "scout.names_no_hook": "Analiza primero el juego: Scout aún no ha encontrado nombres.",
+  "scout.names_no_list": "Identifica primero el juego en Steam para tener nombres que elegir.",
+  "scout.linked": "{name} ahora es \"{achievement}\".",
+  "scout.unlinked": "{name} ya no tiene nombre de logro.",
+  "scout.link_failed": "No se pudo guardar la asociación. Inténtalo de nuevo o analiza el juego otra vez.",
+  "scout.unnamed.one": "{n} aún no tiene nombre de Steam: Herramientas > Asociar nombres.",
+  "scout.unnamed.other": "{n} aún no tienen nombre de Steam: Herramientas > Asociar nombres.",
+  "hint.no_name": "Sin nombre"
 }

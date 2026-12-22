@@ -2,6 +2,7 @@
 #include "steam.h"
 
 #include "game_selector.h"
+#include "naming.h"
 
 #include "net.h"
 
@@ -58,9 +59,22 @@ bool fetchApp(const App& app, const std::string& tid, std::string& out_path, std
     const std::string url = communityUrl(app.id);
     std::string page;
     if (!net::get(url, page, why)) return false;
-    const std::vector<reflist::Entry> entries = parseCommunity(page);
+    std::vector<reflist::Entry> entries = parseCommunity(page);
     if (entries.empty()) {
         why = "no achievements on Steam for " + app.name + " (app " + std::to_string(app.id) + ")";
+        return false;
+    }
+    // How many players have each one: their points. Without it the names are still good.
+    std::string rarity, ignored;
+    if (!net::cancelled() && net::get(naming::percentagesUrl(app.id), rarity, ignored)) {
+        const auto percent = naming::parsePercentages(rarity);
+        for (auto& e : entries) {
+            const auto it = percent.find(e.id);
+            if (it != percent.end()) e.grade = it->second;
+        }
+    }
+    if (net::cancelled()) {
+        why = "stopped";
         return false;
     }
     const std::string name = app.name.empty() ? titleFromPage(page) : app.name;

@@ -56,6 +56,7 @@ struct RefSighting {
 struct RefAchievement {
     std::string id, name, desc;
     bool hidden = false;
+    int points = 0;          // from its trophy type or rarity, 0 = not known
     std::string found;       // enum member / id it matched, empty = not found in the Switch code
     std::string how;         // "id", "name", "guess", "number", "text" (by the key beside its name in the game's files)
     std::vector<RefSighting> seen;   // first sightings (at most reflist::kMaxSightings)

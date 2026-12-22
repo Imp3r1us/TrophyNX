@@ -46,11 +46,20 @@ If a big game fails to analyze with TrophyNX opened from the album, open it by h
 The Switch code rarely has the real achievement names. **Identify on Steam** searches Steam for the game (only its name
 is sent; hold **B** to cancel). The likely game is selected, but you choose it with **A**; **X** types another name. Then
 press **A** to analyze with the names.
-Check matches marked as guesses in your list. For PlayStation ports, trophy names are fetched from TrueTrophies on
+Check matches marked as guesses in your list.
+
+**When a name wasn't found**, because the code says `ACH_BOSS_1` and Steam says *Giant Slayer*, link them yourself:
+**Tools > Match names**. The names without an achievement come first; **A** on one shows the Steam list, the likeliest at
+the top, and **A** again links it. **X** takes the name off. An installed hook's achievements change at once, your unlocks
+are kept, and the next analyses use your links.
+
+**Points** come from the same lists: the PlayStation trophy (bronze 10, silver 25, gold 50, platinum 100), or how many
+Steam players have the achievement (30 % or more: 10 points, 10 %: 25, 3 %: 50, fewer: 100). 10 when nobody knows.
+ For PlayStation ports, trophy names are fetched from TrueTrophies on
 their own when online.
 
 For another store's list, write `sdmc:/switch/TrophyScout/lists/<TITLEID>.txt`, one achievement a line
-(`id | name | description | hidden`, or `name | description`).
+(`id | name | description | hidden | gold`, the last two optional, or `name | description`).
 
 ## Hiding what Scout added
 
@@ -68,6 +77,7 @@ live module doesn't unlock them.
 | **Memory search** | find a counter in the game's memory and make an achievement unlock from it |
 | **Record what the game does** | on / off: find which function goes with an achievement |
 | **Chosen events** | the achievements you gave a function to |
+| **Match names** | say which Steam achievement a name of the game's code is |
 | **Analyze again** | after a game update, or with other names |
 | **Last analysis** | what Scout checked, or the technical reason of a failure |
 | **Remove the hook** | takes out the hook and the achievements it added |

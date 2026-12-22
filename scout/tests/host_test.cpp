@@ -21,6 +21,7 @@ int runSteamTests();
 int runIl2cppTests();
 int runGmvmTests(const std::string& dir);
 int runTrueTrophiesTests();
+int runNamingTests();
 int runLevel5Tests();
 int runMemsearchTests(const std::string& tmp);
 
@@ -206,6 +207,7 @@ int main(int argc, char** argv) {
     failures += runIl2cppTests();
     failures += runGmvmTests(dir);
     failures += runTrueTrophiesTests();
+    failures += runNamingTests();
     failures += runLevel5Tests();
     failures += runMemsearchTests(dir);
     std::printf(failures ? "%d FAILURE(S)\n" : "all checks passed\n", failures);

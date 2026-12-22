@@ -769,6 +769,7 @@ std::vector<Achievement> achievementsFor(const std::string& tnx_json, const std:
             a.name = r.name;
             a.desc = r.desc;
             a.hidden = r.hidden;
+            a.points = reflist::pointsOf(r.grade);
             a.from = list.source.empty() ? "reference list" : list.source;
             out.push_back(a);
         }
@@ -934,7 +935,7 @@ bool addRule(const std::string& existing, const std::string& tid, const std::str
         e.set("id", json::Value::str(nid));
         e.set("name", json::Value::str(a.name.empty() ? nid : a.name));
         e.set("desc", json::Value::str(a.desc));
-        e.set("points", json::Value::num("10"));
+        e.set("points", json::Value::num(std::to_string(a.points ? a.points : 10)));
         if (a.hidden) e.set("hidden", json::Value::boolean(true));
         e.set("rule", rule);
         e.set("_source", json::Value::str(kMemsearchSource));

@@ -49,7 +49,7 @@ static void writeHookInfo(uint64_t tid, bool record) {
         snprintf(b, sizeof(b), "hook 0x%X 0x%X ", 0x100 + 4 * i, 0x14000010 + i);
         s += b + std::string(record ? RAN[i] : "AchievementManager.Unlock") + "\n";
     }
-    if (!record) s += "ach 0 ACH_ONE\tFirst steps\nach 1 ACH_TWO\tThe long way home\n";
+    if (!record) s += "ach 0 ACH_TUTORIAL_END\tFirst steps\nach 1 ACH_NO_FAST_TRAVEL\t\nach 2 ACH_PLAY_MIDNIGHT\t\n";
     makeDirs(plat::sdRoot() + TNX_SCOUT_DIR "/hooks/" + t);
     writeFile(plat::sdRoot() + TNX_SCOUT_DIR "/hooks/" + t + "/hook.txt", s);
 }
@@ -117,6 +117,8 @@ scoutlink::Net scoutlink::steamSearch(const std::string& game, bool typed, std::
     return Net::Ok;
 }
 
+scoutlink::Grades scoutlink::fetchGrades(const std::string&, const std::string&, const TickFn&) { return Grades(); }   // PC: offline
+
 scoutlink::Net scoutlink::steamFetch(const SteamApp& app, uint64_t tid, const TickFn& tick, std::string& why) {
     if (!wait(tick)) return Net::Cancelled;
     if (app.id == 99) { why = "no achievements on Steam for " + app.name; return Net::NoList; }
@@ -124,7 +126,8 @@ scoutlink::Net scoutlink::steamFetch(const SteamApp& app, uint64_t tid, const Ti
     const char* const NAMES[] = {"First steps|Finish the tutorial", "The long way home|Come back without fast travel", "Night owl|Play after midnight"};
     for (int i = 0; i < 21; i++) {
         const std::string t = i < 3 ? NAMES[i] : "Achievement " + std::to_string(i + 1) + "|What to do for it";
-        s += "ACH_" + std::to_string(i + 1) + " | " + t.substr(0, t.find('|')) + " | " + t.substr(t.find('|') + 1) + "\n";
+        static const char* const RARITY[] = {"64.9%", "21.5%", "7.2%", "1.4%"};
+        s += "ACH_" + std::to_string(i + 1) + " | " + t.substr(0, t.find('|')) + " | " + t.substr(t.find('|') + 1) + " |  | " + RARITY[i % 4] + "\n";
     }
     char id[17];
     snprintf(id, sizeof(id), "%016llX", (unsigned long long)tid);

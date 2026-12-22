@@ -2,6 +2,7 @@
 /// TrophyNX app UI: what every screen shares (state, theme, layout constants, drawing helpers).
 /// The screens are in source/ui/*.cpp; main.cpp holds the main loop (input) and drawAll().
 #pragma once
+#include "tier.h"
 #include <algorithm>
 #include "tnx_paths.h"
 #include <cmath>
@@ -160,6 +161,7 @@ struct UI {
     bool scoutRecording = false;   ///< the next analysis makes a recording hook
     livecheck::Report scoutCheck;
     int scoutPick = 0;             ///< function of scoutCheck.ran an achievement is being chosen for
+    std::vector<scoutlink::Found> scoutFound;     // Tools > Match names
     std::vector<scoutlink::Choice> scoutChoices;
     std::vector<scoutlink::Event> scoutEvents;
     scout::View scoutView;         ///< the memory search's page
@@ -239,6 +241,9 @@ void applyNewLists(UI& ui);
 
 /// What a button or a Settings row starts (ui_actions.cpp), the same in both looks
 void loadProgress(int done, int total, void* ui);   ///< plat::ProgressFn that draws the loading screen
+bool touchScroll(UI& ui, int list, int rows);         ///< a drag over a list; true when something moved (ui_touch.cpp)
+uint32_t touchTap(UI& ui, int x, int y);              ///< a tap: the button it stands for, 0 = none
+void handleButtons(UI& ui, uint32_t down);            ///< gives the buttons to what is on top (ui_input.cpp)
 void clampScroll(UI& ui);                           ///< keeps the cursors and scroll positions valid (main.cpp)
 void actRescan(UI& ui);
 void actCompatScan(UI& ui);
