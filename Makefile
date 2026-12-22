@@ -39,7 +39,7 @@ include $(DEVKITPRO)/libnx/switch_rules
 #---------------------------------------------------------------------------------
 TARGET		:=	TrophyNX
 BUILD		:=	build
-SOURCES		:=	source source/formats source/ui
+SOURCES		:=	source source/formats source/ui scout/source
 DATA		:=	data
 INCLUDES	:=	include
 ROMFS	:=	romfs
@@ -50,7 +50,7 @@ $(shell cp -f tools/savelab/index.html romfs/savelab.html)
 endif
 APP_TITLE	:=	TrophyNX
 APP_AUTHOR	:=	Imp3r1us
-APP_VERSION	:=	0.41.0
+APP_VERSION	:=	0.42.0
 
 #---------------------------------------------------------------------------------
 # options for code generation
@@ -60,7 +60,7 @@ ARCH	:=	-march=armv8-a+crc+crypto -mtune=cortex-a57 -mtp=soft -fPIE
 CFLAGS	:=	-g -Wall -O2 -ffunction-sections \
 			$(ARCH) $(DEFINES)
 
-CFLAGS	+=	$(INCLUDE) -D__SWITCH__
+CFLAGS	+=	$(INCLUDE) -D__SWITCH__ -DAPP_VERSION_STR=\"$(APP_VERSION)\"
 
 CXXFLAGS	:= $(CFLAGS) -std=gnu++17 -fno-rtti -fno-exceptions
 

@@ -107,6 +107,11 @@ struct Achievement {
     /// the live module reads memory). See liveMemRule().
     bool hasHookMem = false;
     mem::MemRule hookMem;
+    /// Made by Scout ("_source": "trophyscout-..."), not written for the game's list. A list achievement that only got a
+    /// hook rule beside its own (hasHookMem) is not one.
+    bool scout = false;
+    /// Ids of the Scout achievements merged into this one (layerHookDef): an unlock saved under one of them counts here.
+    std::vector<std::string> aliases;
     /// runtime
     double value = 0;
     bool unlocked = false;
@@ -125,6 +130,15 @@ struct SlotLayout {
     uint32_t checkOffset = 0;
     int checkSize = 4;
     double checkMin = 1, checkMax = 0;   ///< checkMax 0 = no upper limit
+};
+
+/// What Scout did for a game, from its files on the SD card (hookstate.h).
+enum class HookState {
+    None,        ///< never analyzed
+    Analyzed,    ///< analyzed, no hook could be made
+    Ready,       ///< a hook was made, but its patch isn't installed
+    Installed,   ///< the patch is in atmosphere/exefs_patches
+    Stale,       ///< installed, but for another version of the game (seen by the live module)
 };
 
 enum class SaveStatus { None, Ok, NoSave, Unreadable, NeedsKey };   ///< NeedsKey: encrypted save, its password file is missing
@@ -174,12 +188,16 @@ struct Game {
     bool decryptHeaderless = false;     ///< "decrypt_headerless": the plain save is a bare Unreal property list
     std::string keyFile;                ///< encrypted saves: password file in <data folder>/keys ("key_file")
     bool bigEndian = false;             ///< binary_le: integers are big-endian ("endian": "big")
+    uint64_t defHash = 0;               ///< of the list's files (GameDef::hash): a list that changed reads the save again
     std::string sdSaveDir;              ///< save kept in a folder of the SD card instead of the console's save data ("sd_save_dir")
     std::vector<Achievement> achs;
     SaveStatus saveStatus = SaveStatus::None;
     bool hasDefinition = false;
     SupportInfo support;                ///< the definition's "support", or the romfs/support.json entry of a game without a list
     bool off = false;                  ///< prefs.json "off_games": TrophyNX does not read this game's save
+    HookState hook = HookState::None;
+    int scoutAdded = 0;                 ///< achievements Scout added to the list (also counted when they are hidden)
+    int scoutBeside = 0;                ///< the list's own achievements that also have a hook rule
     int unlocked = 0, points = 0, maxPoints = 0;
     std::vector<std::string> debug;     ///< what happened during the last scan (shown with X)
 };
@@ -202,6 +220,7 @@ uint32_t crc32str(const std::string& s);
 /// (after new achievement lists were downloaded, nothing about the installed games has changed).
 void buildLibrary(Library& lib, plat::ProgressFn progress, void* ctx, bool reuseListing = false);
 /// Re-reads saves and stats for already listed games (Y = rescan).
+/// Reads everything again (the Y button), also the saves that did not change.
 void rescanLibrary(Library& lib, plat::ProgressFn progress, void* ctx);
 /// Re-locks achievements (removes them from the unlock file).
 /// gameIndex = -1 -> everything for this user; achIndex = -1 -> the whole game.

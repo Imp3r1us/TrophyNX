@@ -42,9 +42,11 @@ void drawGamePage(UI& ui) {
         status = overviewStatus(lib, scol);
     } else {
         status = gameStatus(g, scol);
-        if (stalePatch(g.id)) {
-            status += (status.empty() ? "" : "  \xC2\xB7  ") + std::string(TR("game.stale_patch"));
-            scol = C_GOLD;
+        if (g.hook >= HookState::Ready) {
+            uint32_t hc;
+            std::string label = g.hook == HookState::Stale ? std::string(TR("game.stale_patch")) : hookLabel(g.hook, hc);
+            status = label + (status.empty() ? "" : "  \xC2\xB7  ") + status;   // first: the save status can be long
+            if (g.hook == HookState::Stale) scol = C_GOLD;
         }
     }
     ui.font.draw(c, tx, y + 80, 16, status, scol, textW);
@@ -84,6 +86,9 @@ void drawGamePage(UI& ui) {
     int nu = g.unlocked, na = (int)g.achs.size();
     std::vector<std::string> tabs = {i18n::fmt("filter.all", {{"n", std::to_string(na)}}), i18n::fmt("filter.unlocked", {{"n", std::to_string(nu)}}),
                                      i18n::fmt("filter.locked", {{"n", std::to_string(na - nu)}})};
+    int nScout = 0;
+    for (const Achievement& a : g.achs) nScout += a.scout;
+    if (nScout) tabs.push_back(i18n::fmt("filter.scout", {{"n", std::to_string(nScout)}}));
     drawTabs(ui, ACH_X, 272, tabs, ui.achFilter);
     if (ui.achFilter == FILT_UNLOCKED && nu) ui.font.draw(c, 1256 - ui.font.measure(15, TR("game.recent_first")), 281, 15, TR("game.recent_first"), C_DIM);
 
@@ -146,7 +151,11 @@ void drawGamePage(UI& ui) {
 
         int ax = ACH_X + 90, aw = rx - ptw - rightW - ax;
         std::string desc = (a.hidden && !a.unlocked) ? TR("ach.hidden") : a.desc;
-        int nw = ui.font.draw(c, ax, ry + 9, 19, a.name, a.unlocked ? C_TEXT : 0xFFC4C8D2, aw - (a.isNew ? ui.font.measure(15, TR("ach.new")) + 26 : 0));
+        int sp = scoutPill(ui, a, 0, 0, rowBg, true);
+        if (sp) sp += 10;
+        int nw = ui.font.draw(c, ax, ry + 9, 19, a.name, a.unlocked ? C_TEXT : 0xFFC4C8D2, aw - (a.isNew ? ui.font.measure(15, TR("ach.new")) + 26 : 0) - sp);
+        if (sp) scoutPill(ui, a, ax + nw + 10, ry + 11, rowBg);
+        nw += sp;
         if (a.isNew) {
             int nx = ax + nw + 10, bw = ui.font.measure(15, TR("ach.new")) + 16;
             c.fillRound(nx, ry + 10, bw, 22, 11, C_GOLD);
@@ -169,18 +178,22 @@ void drawFooter(UI& ui) {
     c.fillRect(0, 668, 1280, 1, C_LINE);
     int x = 28;
     if (ui.debug) { buttonHint(ui, x, 680, "B", TR("hint.close_debug")); buttonHint(ui, x, 680, "+", TR("hint.exit")); return; }
-    if (ui.upd || ui.cap || ui.pset) { buttonHint(ui, x, 680, "+", TR("hint.exit")); return; }
+    if (ui.upd || ui.cap || ui.pset || ui.scout) { buttonHint(ui, x, 680, "+", TR("hint.exit")); return; }
     bool game = ui.screen == SCR_GAME;
     if (ui.popup) buttonHint(ui, x, 680, "A", TR("hint.close"));
-    else if (game) { buttonHint(ui, x, 680, "B", TR("hint.back")); buttonHint(ui, x, 680, "L/R", TR("hint.filter")); }
+    else if (game) {
+        if (ui.sel != 0) buttonHint(ui, x, 680, "A", TR("hint.scout"));
+        buttonHint(ui, x, 680, "B", TR("hint.back")); buttonHint(ui, x, 680, "L/R", TR("hint.filter")); }
+    else if (ui.sortMode == SORT_SCOUT) { buttonHint(ui, x, 680, "A", TR("hint.scout")); buttonHint(ui, x, 680, "L/R", TR("hint.sort")); }
     else { buttonHint(ui, x, 680, "A", TR("hint.open")); buttonHint(ui, x, 680, "L/R", TR("hint.sort")); }
     buttonHint(ui, x, 680, "Y", TR("hint.rescan"));
     if (ui.sel != 0) buttonHint(ui, x, 680, "ZR", TR("hint.captures"));
     else if (!game) buttonHint(ui, x, 680, "ZR", TR("hint.compat"));
     buttonHint(ui, x, 680, "X", TR("hint.debug"));
     buttonHint(ui, x, 680, "-", game ? TR("hint.relock") : (ui.sel == 0 ? TR("hint.relock_all") : TR("hint.relock_game")));
-    buttonHint(ui, x, 680, "ZL", TR("hint.update"));
+    if (!game) buttonHint(ui, x, 680, "ZL", TR("hint.update"));   // works here too, but there is no room to say so
     buttonHint(ui, x, 680, "+", TR("hint.exit"));
     std::string v = "v" APP_VERSION;
-    ui.font.draw(c, 1256 - ui.font.measure(16, v), 684, 16, v, C_DIM);
+    int vx = 1256 - ui.font.measure(16, v);
+    if (x < vx) ui.font.draw(c, vx, 684, 16, v, C_DIM);   // the hints come first (long in some languages)
 }

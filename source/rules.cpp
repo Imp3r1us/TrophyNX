@@ -338,6 +338,7 @@ static bool parseAchList(cJSON* arr, std::vector<Achievement>& out, std::string&
             if (parseRule(hr, h, he, fn) && h.type == RuleType::Memory) { ach.hasHookMem = true; ach.hookMem = h.mem; }
             else err += "achievement '" + ach.id + "': _hook_rule ignored (" + (he.empty() ? "not a memory rule" : he) + ")\n";
         }
+        ach.scout = jstr(a, "_source").compare(0, 11, "trophyscout") == 0;
         out.push_back(ach);
     }
     return true;
@@ -370,6 +371,99 @@ static void supportFromJson(cJSON* o, SupportInfo& s) {
         st.date = jstr(e, "date");
         s.tested.push_back(st);
     }
+}
+
+// Lower case letters and digits only, accents dropped ("Épée" = "epee"). Other scripts are kept as they are, so Japanese
+// names compare too; their punctuation and spaces are not.
+static std::string matchKey(const std::string& s) {
+    static const char LATIN[] = "aaaaaaaceeeeiiiidnooooo*ouuuuyts";   // U+00C0.. / U+00E0.. (32 each)
+    std::string k;
+    for (size_t i = 0; i < s.size(); i++) {
+        unsigned char c = (unsigned char)s[i], d = i + 1 < s.size() ? (unsigned char)s[i + 1] : 0;
+        if (c < 0x80) { if (isalnum(c)) k += (char)tolower(c); continue; }
+        if (c == 0xC2) { i++; continue; }                               // (R), no-break space...
+        if (c == 0xC3 && d >= 0x80) {
+            char l = LATIN[(d - 0x80) & 31];
+            if (l != '*') k += l;
+            i++;
+            continue;
+        }
+        if ((c == 0xE2 || (c == 0xE3 && d == 0x80)) && i + 2 < s.size()) { i += 2; continue; }   // quotes, dashes, TM, CJK marks
+        k += (char)c;
+    }
+    return k;
+}
+
+// An id without its "ACH_" / "TROPHY_"... : "" when what is left could be anything (no letters, or very short).
+static std::string idKey(const std::string& id) {
+    std::string s = id;
+    for (char& c : s) c = (char)tolower((unsigned char)c);
+    for (const char* p : {"achievement", "achieve", "trophy", "ach"}) {
+        size_t n = strlen(p);
+        if (s.compare(0, n, p) == 0 && s.size() > n && !isalnum((unsigned char)s[n])) { s = s.substr(n); break; }
+    }
+    s = matchKey(s);
+    int letters = 0;
+    for (char c : s) letters += !isdigit((unsigned char)c);
+    return letters >= 4 ? s : "";
+}
+
+static Achievement* sameAchievement(std::vector<Achievement>& achs, const Achievement& h) {
+    for (Achievement& b : achs) if (b.id == h.id) return &b;
+    const std::string id = matchKey(h.id), name = matchKey(h.name);
+    for (Achievement& b : achs) if (!id.empty() && !b.steam.empty() && matchKey(b.steam) == id) return &b;
+    for (Achievement& b : achs) if (!name.empty() && matchKey(b.name) == name) return &b;
+    // Weaker signs: only the list's own achievements, and only when exactly one fits.
+    auto only = [&](const std::string& key, auto&& fits) -> Achievement* {
+        Achievement* one = nullptr;
+        if (key.empty()) return nullptr;
+        for (Achievement& b : achs) {
+            if (b.scout || !fits(b, key)) continue;
+            if (one) return nullptr;
+            one = &b;
+        }
+        return one;
+    };
+    if (Achievement* b = only(idKey(h.id), [](const Achievement& x, const std::string& k) { return idKey(x.id) == k || idKey(x.steam) == k; }))
+        return b;
+    const std::string desc = h.hidden ? "" : matchKey(h.desc);
+    return only(desc.size() >= 12 ? desc : "", [](const Achievement& x, const std::string& k) { return !x.hidden && matchKey(x.desc) == k; });
+}
+
+int layerHookDef(GameDef& base, const GameDef& hook) {
+    int matched = 0;
+    // A description that several hook achievements share says nothing about which one it is.
+    std::map<std::string, int> descs;
+    for (const Achievement& h : hook.achs) descs[matchKey(h.desc)]++;
+    for (const Achievement& h : hook.achs) {
+        const mem::MemRule* hm = liveMemRule(h);
+        Achievement probe;
+        probe.id = h.id;
+        probe.name = h.name;
+        probe.hidden = h.hidden;
+        if (descs[matchKey(h.desc)] == 1) probe.desc = h.desc;
+        Achievement* same = sameAchievement(base.achs, probe);
+        if (!same) { base.achs.push_back(h); continue; }
+        matched++;
+        if (same->id != h.id) same->aliases.push_back(h.id);
+        // beside a save rule or an "any" / "all": one more way to unlock it (a memory rule of its own already is one)
+        if (hm && !same->hasHookMem && same->rule.type != RuleType::Memory) { same->hasHookMem = true; same->hookMem = *hm; }
+    }
+    return matched;
+}
+
+// A list the player had, with Scout's achievements added to it: the ones it already has under another id or name are
+// merged, as when Scout's own list is laid over a built-in one.
+static void mergeScoutDuplicates(GameDef& d) {
+    GameDef own, scout;
+    for (Achievement& a : d.achs) (a.scout ? scout : own).achs.push_back(a);
+    if (own.achs.empty() || scout.achs.empty()) return;
+    layerHookDef(own, scout);
+    d.achs = std::move(own.achs);
+}
+
+void dropScoutAchievements(std::vector<Achievement>& achs) {
+    achs.erase(std::remove_if(achs.begin(), achs.end(), [](const Achievement& a) { return a.scout; }), achs.end());
 }
 
 static bool gameDefFromJson(cJSON* root, GameDef& d, std::string& err) {
@@ -430,31 +524,14 @@ static bool gameDefFromJson(cJSON* root, GameDef& d, std::string& err) {
     supportFromJson(cJSON_GetObjectItemCaseSensitive(root, "support"), d.support);
     cJSON* hook = cJSON_GetObjectItemCaseSensitive(root, "_trophyscout_hook");
     d.hookLayer = cJSON_IsObject(hook) && jbool(hook, "created_list", false);
+    if (d.hookLayer) for (Achievement& x : d.achs) x.scout = true;
+    // Only Scout achievements and no save to read (its memory search writes such a list): also an addition, not the game's list
+    bool onlyScout = !d.achs.empty() && d.reader.empty();
+    for (const Achievement& x : d.achs) onlyScout = onlyScout && x.scout;
+    d.hookLayer = d.hookLayer || onlyScout;
+    if (!d.hookLayer) mergeScoutDuplicates(d);
     if (!d.id) { err += "missing title_id\n"; return false; }
     return true;
-}
-
-static std::string matchKey(const std::string& s) {   // lower case letters and digits only
-    std::string k;
-    for (char c : s) if (isalnum((unsigned char)c)) k += (char)tolower((unsigned char)c);
-    return k;
-}
-
-int layerHookDef(GameDef& base, const GameDef& hook) {
-    int matched = 0;
-    for (const Achievement& h : hook.achs) {
-        const mem::MemRule* hm = liveMemRule(h);
-        Achievement* same = nullptr;
-        for (Achievement& b : base.achs) {
-            if (b.id == h.id || (!b.steam.empty() && matchKey(b.steam) == matchKey(h.id)) ||
-                (!matchKey(b.name).empty() && matchKey(b.name) == matchKey(h.name))) { same = &b; break; }
-        }
-        if (!same) { base.achs.push_back(h); continue; }
-        matched++;
-        // beside a save rule or an "any" / "all": one more way to unlock it (a memory rule of its own already is one)
-        if (hm && !same->hasHookMem && same->rule.type != RuleType::Memory) { same->hasHookMem = true; same->hookMem = *hm; }
-    }
-    return matched;
 }
 
 const mem::MemRule* liveMemRule(const Achievement& a) {
@@ -485,26 +562,42 @@ bool parseGameDef(const char* text, GameDef& out, std::string& err) {
     return ok;
 }
 
-void loadGameDefs(const std::string& dir, std::map<uint64_t, GameDef>& defs, std::string& errors, std::vector<std::string>& loaded) {
+void loadGameDefs(const std::string& dir, std::map<uint64_t, GameDef>& defs, std::string& errors, std::vector<std::string>& loaded,
+                  const std::set<uint64_t>* only) {
     for (const std::string& f : listDir(dir)) {
         if (f.size() < 6 || f.substr(f.size() - 5) != ".json") continue;
-        cJSON* root = loadJson(dir + "/" + f);
+        if (only && f.size() == 21 && f.find_first_not_of("0123456789ABCDEFabcdef") == 16 && !only->count(strtoull(f.c_str(), nullptr, 16)))
+            continue;
+        std::vector<uint8_t> text;
+        cJSON* root = nullptr;
+        if (readFile(dir + "/" + f, text)) {
+            text.push_back(0);
+            root = cJSON_Parse((const char*)text.data());
+        }
         if (!root) { errors += f + ": invalid JSON\n"; continue; }
         GameDef d;
         std::string e;
         bool ok = gameDefFromJson(root, d, e);
+        d.hash = 1469598103934665603ULL;   // FNV-1a
+        for (uint8_t c : text) d.hash = (d.hash ^ c) * 1099511628211ULL;
+        std::vector<uint8_t>().swap(text);
         cJSON_Delete(root);
         if (!e.empty()) errors += f + ": " + e;
         if (!ok) continue;
         loaded.push_back(dir + "/" + f + " (" + std::to_string(d.achs.size()) + " achievements)");
         auto prev = defs.find(d.id);
-        if (d.hookLayer && prev != defs.end()) layerHookDef(prev->second, d);   // a TrophyScout hook adds to the list
+        if (d.hookLayer && prev != defs.end()) {   // a TrophyScout hook adds to the list
+            const uint64_t both = prev->second.hash * 1099511628211ULL ^ d.hash;
+            layerHookDef(prev->second, d);
+            prev->second.hash = both;
+        }
         else defs[d.id] = std::move(d);                                        // later folders override earlier ones
     }
 }
 
 void applyGameDef(Game& g, const GameDef& d) {
     g.hasDefinition = true;
+    g.defHash = d.hash;
     g.reader = d.reader;
     g.fileSize = d.fileSize;
     g.magic = d.magic;

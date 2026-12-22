@@ -1,8 +1,11 @@
 # Builds the app for Linux with a mock platform layer (frames saved as PNG).
 SRC := $(wildcard source/*.cpp source/formats/*.cpp source/ui/*.cpp) host/host_impl.cpp
+# Scout's tools for the running game, on the made-up game of its tests
+SRC += $(addprefix scout/source/,$(addsuffix .cpp,memscreen memsearch livecheck eventsfile sdpaths applog hook level5 gmvm il2cpp json \
+	reflist analyzer nso scanner engines romfs)) scout/tests/fake_dmnt.cpp
 CXXFLAGS := -std=gnu++17 -O2 -g -Wall -Iinclude
 all: host/achievements_host romfs/savelab.html
 romfs/savelab.html: tools/savelab/index.html
 	cp -f $< $@
 host/achievements_host: $(SRC) source/cJSON.c include/*.h source/formats/*.h source/ui/*.h
-	$(CXX) $(CXXFLAGS) $(SRC) -x c source/cJSON.c -o $@
+	$(CXX) $(CXXFLAGS) $(SRC) -x c source/cJSON.c -x none -lz -o $@

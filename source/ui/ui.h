@@ -27,17 +27,20 @@
 #include "share_server.h"
 #include "rules.h"
 #include "touch.h"
+#include "scoutlink.h"
+#include "hookstate.h"
 
 // ---------------------------------------------------------------- theme
 static const uint32_t C_BG = 0xFF12141A, C_PANEL = 0xFF1B1E26, C_PANEL_HI = 0xFF272B36, C_LINE = 0xFF2E3340;
 static const uint32_t C_TEXT = 0xFFEDEFF4, C_SUB = 0xFF9BA1AF, C_DIM = 0xFF5B6170;
 static const uint32_t C_GOLD = 0xFFF2C14E, C_GREEN = 0xFF4CD08A, C_RED = 0xFFE5676B, C_TRACK = 0xFF2C303B;
+static const uint32_t C_SCOUT = 0xFF4FC3D9;   ///< everything that comes from Scout
 
 static const uint32_t TIER_COLORS[4] = {0xFFCD8B4E, 0xFFC3CAD4, 0xFFF2C14E, 0xFF8FE3F5};
 
 enum { SCR_LIBRARY = 0, SCR_GAME = 1 };
-enum { SORT_FEATURED, SORT_RECENT, SORT_PROGRESS, SORT_PLAYTIME, SORT_NAME, SORT_COUNT };
-enum { FILT_ALL, FILT_UNLOCKED, FILT_LOCKED, FILT_COUNT };
+enum { SORT_FEATURED, SORT_RECENT, SORT_PROGRESS, SORT_PLAYTIME, SORT_NAME, SORT_SCOUT, SORT_COUNT };
+enum { FILT_ALL, FILT_UNLOCKED, FILT_LOCKED, FILT_SCOUT, FILT_COUNT };   // FILT_SCOUT: only for games with achievements from Scout
 
 struct UI {
     Canvas cv;
@@ -86,6 +89,26 @@ struct UI {
     int capDiffSel = 0, capDiffTop = 0;   ///< selected change, first one shown
     ShareServer server;
     std::string shareIp, shareErr;
+    int scout = 0;            ///< Scout panel of the selected game: 0 none, 1 panel, 2 Steam's results, 3 tools, 4 live check,
+                              ///< 5 memory search, 6 which achievement, 7 chosen events (ui_scouttools.cpp)
+    scoutlink::Report scoutRep;    ///< last analysis, of game scoutTid
+    uint64_t scoutTid = 0;
+    std::string scoutMsg;     ///< result of the last action, shown in the panel
+    bool scoutMsgBad = false;
+    bool scoutChanged = false;     ///< a hook was installed or removed: read the lists again when the panel closes
+    std::string scoutTyped;   // the last name typed for Steam
+    std::vector<scoutlink::SteamApp> scoutApps;
+    int scoutSel = 0, scoutTop = 0;
+    int scoutRows = 10, scoutCount = 0;   ///< rows shown and in all, of the list drawn last
+    bool scoutSelect = true;       ///< the list drawn last has a selected row (else it is text to scroll)
+    bool scoutRecorder = false;    ///< the installed hook is a recording one
+    bool scoutRecordAsk = false;   ///< asked once: recording takes the place of a hook that works
+    bool scoutRecording = false;   ///< the next analysis makes a recording hook
+    livecheck::Report scoutCheck;
+    int scoutPick = 0;             ///< function of scoutCheck.ran an achievement is being chosen for
+    std::vector<scoutlink::Choice> scoutChoices;
+    std::vector<scoutlink::Event> scoutEvents;
+    scout::View scoutView;         ///< the memory search's page
     bool pset = false;        ///< popup settings panel (right stick)
     int psSel = 0, psKind = 0;   ///< selected row, preview kind (unlock / progress / live check / already unlocked)
     PopupSettings ps;
@@ -110,7 +133,7 @@ static const int DET_X = 464, DET_W = 792, CL_ACH_Y = 236, CL_ACH_H = 84, CL_ACH
 static const int DBG_LINES = 22;
 
 enum { PS_CARD, PS_SHOW, PS_DURATION, PS_LIVE, PS_PROGRESS, PS_POSITION, PS_CTHEME, PS_ACCENT, PS_OPACITY, PS_BORDER,
-       PS_ICON, PS_LABEL, PS_THEME, PS_ICONSIDE, PS_SIZE, PS_SOUND, PS_VOLUME, PS_HIDEGEN, PS_GAMEOFF, PS_LANGUAGE };
+       PS_ICON, PS_LABEL, PS_THEME, PS_ICONSIDE, PS_SIZE, PS_SOUND, PS_VOLUME, PS_HIDEGEN, PS_HIDESCOUT, PS_GAMEOFF, PS_LANGUAGE };
 
 struct TierCount { int got[4] = {0, 0, 0, 0}, all[4] = {0, 0, 0, 0}; };
 
@@ -148,10 +171,13 @@ void drawHeader(UI& ui);
 void drawTabs(UI& ui, int x, int y, const std::vector<std::string>& tabs, int sel);
 std::string overviewStatus(const Library& lib, uint32_t& scol);
 std::string gameStatus(const Game& g, uint32_t& scol);
-bool stalePatch(uint64_t tid);   ///< the live module saw this game's TrophyScout patch is for another version
 const char* supportLabel(SupportLevel lv, bool shortForm, uint32_t& col);
 std::string supportDetails(const Game& g, SupportLevel lv);
 int drawSupportPill(UI& ui, int right, int cy, SupportLevel lv, uint32_t bg);
+
+/// The loading screen and a rebuild of the library with the lists now on the SD card (main.cpp)
+void drawLoading(UI& ui, int done, int total);
+void applyNewLists(UI& ui);
 
 /// Screens (one file each in source/ui/) and what the main loop calls in them
 void drawLibrary(UI& ui);
@@ -185,6 +211,24 @@ void drawCaptures(UI& ui);
 static const int CAPDIFF_ROWS = 11;   ///< changes shown at once
 /// Compares capList[pair - 1] -> capList[pair] (the one before marks what changes every session) and opens the view.
 void openCapDiff(UI& ui, int pair);
+
+/// Scout (ui_scout.cpp): the panel of the selected game, and what the other screens show about hooks
+static const int SCOUT_ROWS = 10;   ///< Steam results shown at once
+void openScout(UI& ui);
+void scoutInput(UI& ui, uint32_t down);
+void drawScout(UI& ui);
+void scoutAnalyze(UI& ui);
+void scoutInstall(UI& ui);   ///< installs the hook the last analysis made
+void drawScoutProgress(UI& ui, const std::string& what, const std::string& detail, double frac);   ///< a loading screen
+/// Its tools for the running game (ui_scouttools.cpp), pages 3 and up of UI::scout
+void openScoutTools(UI& ui);
+void scoutToolInput(UI& ui, uint32_t down);
+void drawScoutTool(UI& ui);
+std::string hookLabel(HookState s, uint32_t& col);
+std::string scoutSummary(const Game& g, uint32_t& col);   ///< "Hook installed · 24 achievements"
+/// Small pill at (x, y): "SCOUT" for an achievement Scout made, "+ SCOUT" for a list's own with a hook rule beside.
+/// Returns its width, 0 for the others. measureOnly: nothing drawn.
+int scoutPill(UI& ui, const Achievement& a, int x, int y, uint32_t bg, bool measureOnly = false);
 
 std::string popupJsonPath();
 std::vector<int> psRows(const PopupSettings& s);

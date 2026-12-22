@@ -6,13 +6,13 @@
 // renderer (source/popup_draw.cpp), so it is exactly what appears in game.
 static const char* PS_STYLES[] = {"custom", "both", "ultrahand", "off"};
 static const char* PS_KINDS[] = {"set.kind.unlock", "set.kind.progress", "set.kind.live", "set.kind.known"};
-static const int PS_GENERAL = 10;                          // rows before the card's own section
+static const int PS_GENERAL = 11;                          // rows before the card's own section
 static const int MINI_W = 512, MINI_H = 288;              // the TV in the preview (1920x1080 scaled down)
 
 std::string popupJsonPath() { return plat::dataDir() + "/popup.json"; }
 
 std::vector<int> psRows(const PopupSettings& s) {
-    std::vector<int> r = {PS_CARD, PS_SHOW, PS_DURATION, PS_LIVE, PS_PROGRESS, PS_SOUND, PS_VOLUME, PS_HIDEGEN, PS_GAMEOFF, PS_LANGUAGE};
+    std::vector<int> r = {PS_CARD, PS_SHOW, PS_DURATION, PS_LIVE, PS_PROGRESS, PS_SOUND, PS_VOLUME, PS_HIDEGEN, PS_HIDESCOUT, PS_GAMEOFF, PS_LANGUAGE};
     if (s.compact) r.insert(r.end(), {PS_SIZE, PS_POSITION, PS_CTHEME, PS_ACCENT, PS_OPACITY, PS_BORDER, PS_ICON, PS_LABEL});
     else r.insert(r.end(), {PS_THEME, PS_ICONSIDE});
     return r;
@@ -28,6 +28,7 @@ static const char* psLabel(int row) {
         case PS_SOUND: return TR("set.row.sound");
         case PS_VOLUME: return TR("set.row.volume");
         case PS_HIDEGEN: return TR("set.row.hidegen");
+        case PS_HIDESCOUT: return TR("set.row.hidescout");
         case PS_GAMEOFF: return TR("set.row.gameoff");
         case PS_POSITION: return TR("set.row.position");
         case PS_SIZE: return TR("set.row.size");
@@ -53,6 +54,7 @@ static const char* psHelp(int row) {
         case PS_SOUND: return TR("set.help.sound");
         case PS_VOLUME: return TR("set.help.volume");
         case PS_HIDEGEN: return TR("set.help.hidegen");
+        case PS_HIDESCOUT: return TR("set.help.hidescout");
         case PS_GAMEOFF: return TR("set.help.gameoff");
         case PS_POSITION: return TR("set.help.position");
         case PS_SIZE: return TR("set.help.size");
@@ -319,7 +321,7 @@ void drawPopupSettings(UI& ui) {
     // settings list
     std::vector<int> rows = psRows(ui.ps);
     int ry = y + 104;
-    const int step = rows.size() > 15 ? 22 : rows.size() > 13 ? 26 : 30;   // compact card: 15 rows must end above the help line
+    const int step = rows.size() > 18 ? 20 : rows.size() > 15 ? 22 : rows.size() > 13 ? 26 : 30;   // compact card: 19 rows must end above the help line
     for (size_t i = 0; i < rows.size(); i++) {
         if ((int)i == PS_GENERAL) {   // the card's own section
             ry += 8;
@@ -328,9 +330,10 @@ void drawPopupSettings(UI& ui) {
         }
         bool sel = (int)i == ui.psSel;
         addHit(ui, x + 22, ry - 5, 588, step, touch::HIT_SETTING, (int)i);
-        if (sel) c.fillRound(x + 22, ry - 5, 588, step - 1, 8, C_PANEL_HI);
+        if (sel) c.fillRound(x + 22, step > 20 ? ry - 5 : ry, 588, step > 20 ? step - 1 : step + 1, 8, C_PANEL_HI);   // tight rows: not over the one above
         ui.font.draw(c, x + 36, ry, 17, psLabel(rows[i]), sel ? C_TEXT : C_SUB);
         std::string v = rows[i] == PS_HIDEGEN ? std::string(ui.prefs.hideGeneric ? TR("set.val.hidden") : TR("set.val.shown"))
+                      : rows[i] == PS_HIDESCOUT ? std::string(ui.prefs.hideScout ? TR("set.val.hidden") : TR("set.val.shown"))
                       : rows[i] == PS_GAMEOFF ? std::string(ui.sel == 0 ? TR("set.val.pick_game") : ui.lib.games[ui.sel].off ? TR("common.off") : TR("common.on"))
                       : rows[i] == PS_LANGUAGE ? languageLabel(ui)
                       : psValue(ui.ps, rows[i]);

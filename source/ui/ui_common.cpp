@@ -145,6 +145,13 @@ std::string fmtHours(uint64_t ns) {
 }
 
 
+// The JPEG is read from the console the first time it is shown (most names come from the cache at start).
+static const std::vector<uint8_t>& iconOf(UI& ui, int gi) {
+    Game& g = ui.lib.games[gi];
+    if (g.iconJpeg.empty() && g.id) plat::gameIcon(g.id, g.iconJpeg);
+    return g.iconJpeg;
+}
+
 const Image* gameIcon(UI& ui, int gi) {
     if (gi <= 0) return nullptr;
     if ((int)ui.icons.size() != (int)ui.lib.games.size()) {
@@ -153,7 +160,7 @@ const Image* gameIcon(UI& ui, int gi) {
     }
     if (!ui.iconTried[gi]) {
         ui.iconTried[gi] = true;
-        decodeIcon(ui.lib.games[gi].iconJpeg, ui.iconSize, ui.icons[gi]);
+        decodeIcon(iconOf(ui, gi), ui.iconSize, ui.icons[gi]);
     }
     return ui.icons[gi].valid() ? &ui.icons[gi] : nullptr;
 }
@@ -165,7 +172,7 @@ const Image* heroIcon(UI& ui, int gi) {
         ui.heroGi = gi;
         ui.heroIcon = Image();
         ui.heroTint = 0;
-        if (decodeIcon(ui.lib.games[gi].iconJpeg, 136, ui.heroIcon)) {
+        if (decodeIcon(iconOf(ui, gi), 136, ui.heroIcon)) {
             uint64_t r = 0, g = 0, b = 0;
             for (uint32_t p : ui.heroIcon.px) { r += p & 255; g += (p >> 8) & 255; b += (p >> 16) & 255; }
             uint64_t n = ui.heroIcon.px.size();
@@ -230,9 +237,15 @@ void buildOrder(UI& ui) {
         case SORT_NAME:
             std::stable_sort(o.begin(), o.end(), [&](int a, int b) { return lower(lib.games[a].name) < lower(lib.games[b].name); });
             break;
+        case SORT_SCOUT:   // what needs doing first: out of date, not installed, then the installed ones
+            std::stable_sort(o.begin(), o.end(), [&](int a, int b) {
+                static const int RANK[] = {4, 3, 1, 2, 0};   // HookState order
+                return RANK[(int)lib.games[a].hook] < RANK[(int)lib.games[b].hook];
+            });
+            break;
         default: break;   // featured: the library's own order (games with a set first, then recently played)
     }
-    o.insert(o.begin(), 0);
+    if (ui.sortMode != SORT_SCOUT || o.empty()) o.insert(o.begin(), 0);   // Overview: nothing to analyze
     ui.gridPos = 0;
     for (size_t i = 0; i < o.size(); i++) if (o[i] == ui.sel) ui.gridPos = (int)i;
 }
@@ -242,6 +255,7 @@ void buildAchView(UI& ui) {
     const Game& g = ui.lib.games[ui.sel];
     ui.achView.clear();
     for (int i = 0; i < (int)g.achs.size(); i++) {
+        if (ui.achFilter == FILT_SCOUT) { if (g.achs[i].scout) ui.achView.push_back(i); continue; }
         if (ui.achFilter == FILT_ALL || (ui.achFilter == FILT_UNLOCKED) == g.achs[i].unlocked) ui.achView.push_back(i);
     }
     if (ui.achFilter == FILT_UNLOCKED)
@@ -338,21 +352,6 @@ std::string overviewStatus(const Library& lib, uint32_t& scol) {
     if (!lib.loadErrors.empty()) { scol = C_RED; return TR("status.errors"); }
     scol = lib.liveTone > 0 ? C_GREEN : lib.liveTone < 0 ? C_RED : C_SUB;
     return i18n::fmt("status.live", {{"status", lib.liveStatus}});
-}
-
-// The live module's <data>/stale_patches.txt: games whose TrophyScout patch is for an older version (patchcheck.h).
-// Read once: the module writes it while the game runs, before the app opens.
-bool stalePatch(uint64_t tid) {
-    static std::string list;
-    static bool loaded = false;
-    if (!loaded) {
-        loaded = true;
-        std::vector<uint8_t> raw;
-        if (readFile(plat::dataDir() + "/stale_patches.txt", raw)) list.assign(raw.begin(), raw.end());
-    }
-    char t[18];
-    snprintf(t, sizeof(t), "%016llX ", (unsigned long long)tid);
-    return list.find(t) != std::string::npos;
 }
 
 std::string gameStatus(const Game& g, uint32_t& scol) {

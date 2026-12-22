@@ -10,6 +10,35 @@ How to write a section (see `tools/release/changelog.py`):
   written for players: what changed for them, and what they need to do, if anything.
 - A release without a section for its version fails in CI.
 
+## 0.42.0 (2026-12-21)
+
+Scout is now part of TrophyNX: find a game's own achievements in its code without leaving the app.
+
+### New
+- **Scout tab.** The last tab of the library (L / R) shows, for every game, whether it was analyzed and whether its unlock hook is installed, out of date or missing. Games with a hook also have a small **S** on their icon in the other tabs.
+- **Analyze and install from here.** Press **A** on a game in the Scout tab, or on a game's page: **A** analyzes it, **Y** installs its hook, **-** removes it, **X** gets the achievement names from Steam (if Steam doesn't find them, type the name yourself). Then close the game and start it again. It needs `prod.keys`.
+- **Check the running game.** **L** (Tools) in a game's Scout panel: open TrophyNX from the album over the game to see whether the hook is working and what it recorded.
+- **Memory search.** In Tools: find a counter in the running game's memory and make an achievement unlock from it. The search for a value the game never shows copies gigabytes to the SD card: it is last in the menu, asks first, and **B** stops it.
+- **Record what the game does.** In Tools: when no hook is found, see which functions run when you do something, give one to an achievement and make the hook from it. No file to edit. If the game already has a hook that works, TrophyNX warns first; turning recording off puts that hook and its achievements back.
+- **See what Scout made.** Achievements added by Scout have a **SCOUT** mark and their own filter on the game's page. **+ SCOUT** marks an achievement of the game's list that the hook can unlock too.
+- **Hide Scout's achievements.** Settings (right stick) > **Scout achievements**: hidden, they are not shown, not counted in a game's 100%, and don't pop up. While they are hidden, the live module doesn't unlock them either.
+
+### Faster start
+- **TrophyNX opens much faster after the first time.** It now reads a save again only when the game was played, the save was written or the achievement list changed. Game names and the play log are kept too. The first start after an update still reads everything, and **Y** always does.
+
+### Fixed
+- **Fewer duplicates.** An achievement found by Scout is merged with the same one in the game's list also when only accents, punctuation or an `ACH_` / `TROPHY_` prefix differ, when the name is Japanese, or when only the description is the same. What you had already unlocked under the duplicate is kept.
+- A list made only by a memory search no longer hides the game's own list.
+
+### Changed
+- You no longer need the TrophyScout app. Its folder (`switch/TrophyScout`) is still used, so your hooks, lists and searches are kept. Dumped game files on the SD card are no longer analyzed: only installed games.
+
+### Live module
+- Live module 0.35.0: the same merging and the new setting. Update `exefs.nsp` and restart the console.
+
+### Known issues
+- Scout inside TrophyNX was tested on a PC only, not yet on a console.
+
 ## 0.41.0 (2026-12-21)
 
 TrophyNX now works with the touch screen: tap, and drag lists to scroll.

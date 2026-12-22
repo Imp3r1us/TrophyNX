@@ -37,6 +37,8 @@ statistics and saves (read-only), unlocks achievements, and shows a popup in gam
 - **In-game menu**: a Tesla / Ultrahand overlay lists the running game's achievements and progress.
 - **Bronze, silver, gold and platinum medals**, points, a profile card and two looks: a game grid or the classic list.
 - **Honest support status**: each game says whether its list is Tested, Unverified, In progress or Requested.
+- **Scout**: for games whose save shows nothing, TrophyNX can read the game's code and make an unlock hook
+  (needs your `prod.keys`; not every game). See [docs/scout.md](docs/scout.md).
 - **Your own lists**: achievement lists are plain JSON. The online [Save Lab](https://imp3r1us.github.io/TrophyNX/)
   compares your saves and drafts them for you.
 - **Updates from the app** (ZL), and new or fixed lists arrive on their own, without an update.
@@ -156,6 +158,9 @@ In the classic look, Up / Down move, A or Right opens the achievement list, B or
 **Touch screen:** tap a game, an achievement, a tab or a settings row to select it, and tap the selected one again to
 open it (or change the setting's value). Drag a list up or down to scroll it. Every button shown at the bottom of the
 screen, and the LS / RS chips at the top, can be tapped as well.
+
+**Scout** (the library's last tab, or **A** on a game's page) finds a game's own achievements in its code: see
+[docs/scout.md](docs/scout.md).
 
 **Tip:** a game suspended in the background keeps its save locked. Close it before scanning in the app.
 
@@ -365,6 +370,7 @@ TrophyNX/
 ├── include/             headers shared by the app, the live module and the overlay
 ├── sysmodule/           the live module sys-trophynx (popups, scans, live save, memory rules)
 ├── overlay/             the Tesla overlay (in-game menu)
+├── scout/               Scout: reads a game's code and builds its unlock hook (its own tests and docs)
 ├── romfs/
 │   ├── games/           built-in achievement lists, one JSON per game (title ID)
 │   ├── lang/            the texts, one JSON per language (en, fr, es)

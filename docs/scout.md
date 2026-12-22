@@ -1,0 +1,121 @@
+# Scout: unlock hooks and tools
+
+Many games keep no trace of their achievements in the save. Scout, part of TrophyNX, reads the game's own code and,
+when it can, makes an **unlock hook**: a small Atmosphère patch for that exact game version that notes each unlock in
+memory, which TrophyNX reads. It doesn't work for every game. Scout has been checked mostly on a PC; try a hook on
+the real game before you trust it.
+
+## What you need
+
+- Atmosphère, with its cheat service on (hooks are read through it).
+- Your console's **`prod.keys`** (Lockpick_RCM) in `sdmc:/switch/`: the system doesn't let homebrew read a game's
+  code, so Scout decrypts it. eShop games also need **`title.keys`** there. Keys are only read, never logged: never
+  share them or put one in an issue.
+- The game installed. Dumped files in SD folders are not analyzed.
+- Internet is only needed for names from Steam and PlayStation trophy names.
+
+If you used the TrophyScout app, you no longer need it. Its folder, `sdmc:/switch/TrophyScout/`, is still used, so
+your hooks, lists and searches are kept.
+
+## Analyze, install, remove
+
+Open a game's **Scout panel**: **A** on it in the library's **Scout** tab (the last tab, **L / R**), or **A** on its
+page.
+
+| Button | Does |
+|---|---|
+| **A** | analyze the game (a few minutes for a big one) |
+| **Y** | install the hook |
+| **-** | remove the hook |
+| **X** | get the achievement names from Steam |
+| **L** | Tools |
+| **B** | close |
+
+After installing or removing, **close the game and start it again**. Installing adds to the game's list and keeps its
+other achievements and rules; removing takes out only what the hook added, and your unlocks are kept. A game update
+changes the code: the panel says **Hook out of date**, so analyze and install again. Only unlocks that happen with the
+hook installed are seen, except in some Unity games whose hook can resend earlier ones.
+
+If a big game fails to analyze with TrophyNX opened from the album, open it by holding **R** while starting a game
+(more memory).
+
+## Names from Steam
+
+The Switch code rarely has the real achievement names. **X** searches Steam for the game (only its name is sent). If
+several games match, pick one, or press **X** again to type another name. Then press **A** to analyze with the names.
+Check matches marked as guesses in your list. For PlayStation ports, trophy names are fetched from TrueTrophies on
+their own when online.
+
+For another store's list, write `sdmc:/switch/TrophyScout/lists/<TITLEID>.txt`, one achievement a line
+(`id | name | description | hidden`, or `name | description`).
+
+## Hiding what Scout added
+
+Scout's achievements carry a **SCOUT** mark (**+ SCOUT**: one of the game's list that the hook unlocks too).
+**Settings** (right stick) > **Scout achievements** hides them: not shown, not counted in 100%, no popup, and the
+live module doesn't unlock them.
+
+## Tools
+
+**L** in the Scout panel.
+
+| Tool | Does |
+|---|---|
+| **Check the running game** | is the patch applied, what did it record |
+| **Memory search** | find a counter in the game's memory and make an achievement unlock from it |
+| **Record what the game does** | on / off: find which function goes with an achievement |
+| **Chosen events** | the achievements you gave a function to |
+
+The first two read the running game: start it, press **HOME**, then open TrophyNX **from the album**.
+
+## Recording: when nothing unlocks
+
+1. **Tools > Record what the game does** (it analyzes and makes a recording hook, which unlocks nothing).
+2. **Y** installs it. Start the game again and go to just before the moment that earns the achievement.
+3. **HOME**, open TrophyNX from the album, **Tools > Check the running game**: the first snapshot.
+4. Back to the game, do nothing for a few seconds, then **Check** again (this shows what always runs).
+5. Back to the game, do the action, **Check** again: the list shows the functions that ran only then.
+6. **A** on one, then pick the achievement. Repeat for others.
+7. **Tools > Chosen events**, **A**: makes the real hook (**-** there removes a line). **Y** installs it; start the
+   game again.
+
+While the recording hook is installed, the achievements of the normal hook are out of the list. Turning recording off in
+Tools puts both back. After a game update a chosen
+function is looked up by its name; if it has none, record again.
+
+## Memory search: a counter, no hook
+
+For achievements such as "collect 100 items" in a game with no hook and an unreadable save.
+
+1. With the game running, **Tools > Memory search**. Pick the **type** (`u32` for most counters, `f32` / `f64` for
+   decimals) and **where** to search (*main + heap*, or *main only*: quicker, addresses that never move).
+2. **New search: a value I can see**, and enter it: **Left / Right** choose a digit, **Up / Down** change it, **X**
+   zero, **R** the sign, **A** OK, **Y** the system keyboard. From the album the keyboard may refuse to open: use the
+   digits. For a value the game never shows, the last
+   line (**Advanced**) copies the game's memory to the SD card, often 1 to 4 GB: it shows the size and asks first,
+   holding **B** stops it, and the first refine deletes the copy.
+3. Go back to the game, change the value, reopen TrophyNX and the search, then **Refine** (equal to, increased,
+   changed...). Repeat until few candidates are left.
+4. **Candidates**: **A** on a `main+...` one makes a rule. A `heap+...` address can move after a restart: **X** looks
+   for **pointer paths**; restart the game, open **Pointer paths found**, press **Y**, type the value, then **A** on
+   a path that still reads it.
+5. Pick the achievement (the game's list; get it from Steam with **X** in the Scout panel if it has none), check the
+   comparison, target and ceiling, then **Write the rule**. Close the game and start it again.
+
+A rule works for one game version: after an update, search again. A search can't be refined after the game restarts.
+
+## Troubleshooting
+
+| You see | Do |
+|---|---|
+| Keys errors, or "titlekek_XX missing" | dump `prod.keys` (and `title.keys`) again with an up-to-date Lockpick_RCM |
+| `2002-6001` in the log | normal: Scout then uses your keys |
+| Analysis fails on a big game | open TrophyNX by holding **R** while starting a game |
+| "Hook installed", nothing unlocks | close the game completely, start it again, then **Check the running game** |
+| "No game is running" | open TrophyNX from the album while the game is suspended |
+| The game crashes after installing a hook | remove the hook (**-**) and report it |
+| No candidate left | try another type (`s32`, `f32`, `f64`) |
+
+The log is `sdmc:/switch/TrophyScout/log.txt`; include the relevant lines in a bug report (no keys). Patches are in
+`sdmc:/atmosphere/exefs_patches/TrophyScout_<TITLEID>/`, and a list TrophyNX had before is kept as `.json.bak` in
+`sdmc:/switch/TrophyNX/games/`. How hooks work: [scout/docs/HOOKS.md](../scout/docs/HOOKS.md).

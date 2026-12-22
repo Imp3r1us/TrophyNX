@@ -1,6 +1,7 @@
 #include "closescan.h"
 #include "popup.h"
 #include "popup_draw.h"
+#include "prefs.h"
 #include "rules.h"
 #include "save_formats.h"
 #include "store.h"
@@ -159,6 +160,10 @@ bool findDef(uint64_t tid, GameDef& out, std::string& source, void (*logf)(const
         err = e;
     }
     if (!err.empty()) logf("close scan: definition warnings: %s", err.c_str());
+    if (found && loadPrefs(dataDir()).hideScout) {   // hidden in the app: no unlocks or popups for them either
+        dropScoutAchievements(out.achs);
+        if (out.achs.empty() && out.reader.empty()) return false;
+    }
     return found;
 }
 

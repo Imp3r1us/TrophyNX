@@ -52,6 +52,10 @@
 
 /// nxdumptool's output: dumped game files, searched for save passwords (CLAUDE.md, "Encrypted saves").
 #define TNX_NXDUMPTOOL_DIR "nxdumptool"
+/// Scout's folder (the Scout tab, and the TrophyScout app it comes from): drafts/, hooks/, lists/, log.txt.
+#define TNX_SCOUT_DIR "switch/TrophyScout"
+/// Atmosphère's code patches: Scout's hooks are in TrophyScout_<TITLEID>/ (patchcheck.h).
+#define TNX_EXEFS_PATCHES "atmosphere/exefs_patches"
 /// Ultrahand overlay: its folder exists = installed; it shows the toasts written in notifications/.
 #define TNX_ULTRAHAND_DIR "config/ultrahand"
 /// Atmosphère's crash reports, read by the module's crash guard.

@@ -147,6 +147,11 @@ asan saveimage    "$NOEXC -Iinclude host/test/test_saveimage.cpp source/saveimag
 asan memrules      "$NOEXC -Iinclude host/test/test_memrules.cpp $CORE"
 # "any" / "all" rules: parsing, the shared fixtures (also read by the Save Lab's test_engine.js), the live module's side
 asan composite     "$NOEXC -Iinclude host/test/test_composite.cpp $CORE" $FIXTURES/composite
+# Scout: duplicates merged with the game's list, hidden achievements, hook state per game (rules.cpp, hookstate.cpp)
+if wanted scout; then rm -rf "$WORK/scout_sd"; fi
+asan scout         "$NOEXC -Iinclude host/test/test_scout.cpp source/hookstate.cpp $CORE" "$WORK/scout_sd"
+# faster start: results of unchanged saves, names, play log (startcache.cpp)
+asan startcache    "$NOEXC -Iinclude host/test/test_startcache.cpp source/startcache.cpp $CORE" "$WORK"
 asan patchcheck    "$NOEXC -Iinclude host/test/test_patchcheck.cpp"                                  # stale TrophyScout patches
 asan overlay_data  "$NOEXC -Iinclude host/test/test_overlay_data.cpp source/overlay_data.cpp $CJSON"   # Tesla overlay
 asan binary_slots  "$NOEXC -Iinclude host/test/test_binary_slots.cpp $CORE"                           # binary_le slots, bits, masks

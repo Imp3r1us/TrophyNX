@@ -20,6 +20,7 @@ static void drawAll(UI& ui) {
     if (ui.shareAsk) drawShareAsk(ui);
     if (ui.upd) drawUpdate(ui);
     if (ui.cap) drawCaptures(ui);
+    if (ui.scout) drawScout(ui);
     if (ui.pset) drawPopupSettings(ui);
     if (ui.classic) classicFooter(ui);
     else drawFooter(ui);
@@ -31,7 +32,7 @@ static void drawAll(UI& ui) {
     plat::endDraw();
 }
 
-static void drawLoading(UI& ui, int done, int total) {
+void drawLoading(UI& ui, int done, int total) {
     int stride;
     ui.cv.px = plat::beginDraw(stride);
     ui.cv.stride = stride;
@@ -67,10 +68,13 @@ static void prepareModuleCache(UI& ui) {
     const std::string dir = plat::dataDir();
     int made = 0;
     for (const Game& g : ui.lib.games)
-        if (g.id && !g.iconJpeg.empty()) {
+        if (g.id) {
             struct stat st;
             if (stat(popupIconCachePath(dir, g.id).c_str(), &st) == 0) continue;
-            if (popupPrepareIcon(dir, g.id, g.iconJpeg.data(), g.iconJpeg.size(), true)) made++;
+            std::vector<uint8_t> own;   // the name came from the cache: the icon was not read
+            if (g.iconJpeg.empty()) plat::gameIcon(g.id, own);
+            const std::vector<uint8_t>& jpeg = g.iconJpeg.empty() ? own : g.iconJpeg;
+            if (!jpeg.empty() && popupPrepareIcon(dir, g.id, jpeg.data(), jpeg.size(), true)) made++;
         }
     PopupSettings ps;
     std::vector<uint8_t> b;
@@ -83,7 +87,7 @@ static void prepareModuleCache(UI& ui) {
 }
 
 // New achievement lists arrived: read the library again with them. The games are the same, so only lists and saves are read.
-static void applyNewLists(UI& ui) {
+void applyNewLists(UI& ui) {
     ui.listsRebuild = false;
     ui.loadingKey = "loading.lists_apply";
     ui.lastProgress = -1;
@@ -181,6 +185,18 @@ static bool touchScroll(UI& ui, int list, int rows) {
         return ui.shareAsk && touch::scrollWindow(ui.shareTop, ui.shareCur, (int)ui.shareSum.list.size(), SHARE_ROWS, rows);
     case touch::SCROLL_CHANGES:
         return ui.cap == 3 && touch::scrollWindow(ui.capDiffTop, ui.capDiffSel, (int)ui.capDiff.changes.size(), CAPDIFF_ROWS, rows);
+    case touch::SCROLL_SCOUT:
+        if (!ui.scout) return false;
+        if (ui.scoutSelect) {
+            if (!touch::scrollWindow(ui.scoutTop, ui.scoutSel, ui.scoutCount, ui.scoutRows, rows)) return false;
+            if (ui.scout == 5) {   // the memory search reads the values around its own selection
+                scoutlink::memSelect(ui.scoutSel);
+                ui.scoutView = scoutlink::memView();
+            }
+            return true;
+        }
+        ui.scoutTop += rows;   // text: clamped when drawn
+        return true;
     case touch::SCROLL_DEBUG: {
         if (!ui.debug) return false;
         int n = (int)ui.lib.games[ui.sel].debug.size(), before = ui.debugScroll;
@@ -235,6 +251,17 @@ static uint32_t touchTap(UI& ui, int x, int y) {
         if (v == ui.psSel) return plat::BTN_A;   // next value
         ui.psSel = v;
         return 0;
+    case touch::HIT_SCOUT:
+        if (ui.scout == 5 && !ui.scoutView.digits.empty()) {   // a digit: the first tap picks it, the next ones raise it
+            if (v == ui.scoutView.caret) return plat::BTN_UP;
+            scoutlink::memSelect(v);
+            ui.scoutView = scoutlink::memView();
+            ui.scoutSel = v;
+            return 0;
+        }
+        if (v == ui.scoutSel) return plat::BTN_A;   // take this one
+        ui.scoutSel = v;
+        return 0;
     case touch::HIT_CHANGE:
         ui.capDiffSel = v;
         return 0;
@@ -286,6 +313,7 @@ int main(int argc, char** argv) {
     buildLibrary(ui.lib, onProgress, &ui);
     prepareModuleCache(ui);
     plat::trace("main screen");
+    plat::traceEnd();
     if (!moved.empty()) ui.toast = TR("toast.renamed");
     else if (!listsToast.empty()) ui.toast = listsToast;
     ui.popup = !ui.lib.newlyUnlocked.empty();
@@ -333,9 +361,10 @@ int main(int argc, char** argv) {
             if (down & plat::BTN_UP) ui.psSel = (ui.psSel + n - 1) % n;
             if (down & plat::BTN_DOWN) ui.psSel = (ui.psSel + 1) % n;
             int dir = (down & (plat::BTN_RIGHT | plat::BTN_A)) ? 1 : (down & plat::BTN_LEFT) ? -1 : 0;
-            if (dir && (rows[ui.psSel] == PS_HIDEGEN || rows[ui.psSel] == PS_GAMEOFF || rows[ui.psSel] == PS_LANGUAGE)) {
+            if (dir && (rows[ui.psSel] == PS_HIDEGEN || rows[ui.psSel] == PS_HIDESCOUT || rows[ui.psSel] == PS_GAMEOFF || rows[ui.psSel] == PS_LANGUAGE)) {
                 if (rows[ui.psSel] == PS_LANGUAGE) changeLanguage(ui, dir);
                 else if (rows[ui.psSel] == PS_HIDEGEN) { ui.prefs.hideGeneric = !ui.prefs.hideGeneric; ui.prefsChanged = true; }
+                else if (rows[ui.psSel] == PS_HIDESCOUT) { ui.prefs.hideScout = !ui.prefs.hideScout; ui.prefsChanged = true; }
                 else if (ui.sel != 0) {
                     uint64_t id = ui.lib.games[ui.sel].id;
                     setGameOff(ui.prefs, id, !gameOff(ui.prefs, id));
@@ -367,6 +396,8 @@ int main(int argc, char** argv) {
                     else ui.toast = TR("toast.prefs_write_fail");
                 }
             }
+        } else if (ui.scout) {
+            if (down) { dirty = true; scoutInput(ui, down); clampScroll(ui); }
         } else if (ui.cap == 3) {
             if (down) dirty = true;
             int n = (int)ui.capDiff.changes.size();
@@ -555,6 +586,7 @@ int main(int argc, char** argv) {
                     if (down & plat::BTN_L) ui.achSel -= CL_ACH_ROWS;
                     if (down & plat::BTN_R) ui.achSel += CL_ACH_ROWS;
                     if (down & (plat::BTN_B | plat::BTN_LEFT)) ui.screen = SCR_LIBRARY;
+                    else if ((down & plat::BTN_A) && ui.sel != 0) openScout(ui);
                 }
                 if (moved) { ui.achSel = ui.achScroll = 0; buildAchView(ui); }
             } else if (ui.screen == SCR_LIBRARY) {
@@ -572,7 +604,9 @@ int main(int argc, char** argv) {
                     buildOrder(ui);
                     ui.gridScroll = 0;
                 }
-                if (down & plat::BTN_A) {
+                if ((down & plat::BTN_A) && ui.sortMode == SORT_SCOUT) {
+                    if (ui.sel != 0) openScout(ui);
+                } else if (down & plat::BTN_A) {
                     ui.screen = SCR_GAME;
                     ui.achFilter = FILT_ALL;
                     ui.achSel = ui.achScroll = 0;
@@ -584,11 +618,14 @@ int main(int argc, char** argv) {
                 if (down & plat::BTN_LEFT) ui.achSel -= ACH_ROWS;
                 if (down & plat::BTN_RIGHT) ui.achSel += ACH_ROWS;
                 if (down & (plat::BTN_L | plat::BTN_R)) {
-                    ui.achFilter = (ui.achFilter + ((down & plat::BTN_R) ? 1 : FILT_COUNT - 1)) % FILT_COUNT;
+                    const std::vector<Achievement>& as = ui.lib.games[ui.sel].achs;
+                    const int tabs = std::any_of(as.begin(), as.end(), [](const Achievement& a) { return a.scout; }) ? FILT_COUNT : FILT_SCOUT;
+                    ui.achFilter = (ui.achFilter + ((down & plat::BTN_R) ? 1 : tabs - 1)) % tabs;
                     ui.achSel = ui.achScroll = 0;
                     buildAchView(ui);
                 }
                 if (down & plat::BTN_B) ui.screen = SCR_LIBRARY;
+                else if ((down & plat::BTN_A) && ui.sel != 0) openScout(ui);
             }
             clampScroll(ui);
         }

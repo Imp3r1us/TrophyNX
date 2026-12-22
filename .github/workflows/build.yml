@@ -41,6 +41,21 @@ jobs:
       - name: Host tests
         # every test, its build line and its data: host/test/run_tests.sh (one log group per test)
         run: bash host/test/run_tests.sh
+  scout:
+    # Scout's engine and tools (scout/): hooks, readers, memory search, live check, PC batch pipeline
+    runs-on: ubuntu-latest
+    container: devkitpro/devkita64:latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools for the tests
+        # unicorn: runs the hook code in an emulator (skipped without it)
+        run: |
+          apt-get update -qq
+          apt-get install -y -qq g++ python3 python3-pip zlib1g-dev >/dev/null
+          pip3 install --break-system-packages unicorn || pip3 install unicorn || true
+      - name: Scout tests
+        run: cd scout && sh tests/run.sh
   build:
     runs-on: ubuntu-latest
     container: devkitpro/devkita64:latest
@@ -119,7 +134,7 @@ jobs:
   # release + "builds" branch only when the tests and the build both passed
   publish:
     if: github.ref == 'refs/heads/main'
-    needs: [tools, tests, build]
+    needs: [tools, tests, scout, build]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
