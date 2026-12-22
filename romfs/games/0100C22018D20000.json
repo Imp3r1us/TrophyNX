@@ -1,15 +1,625 @@
 {
  "title_id": "0100C22018D20000",
  "name": "We Love Katamari REROLL+ Royal Reverie",
- "reader": "",
- "save_files": [],
- "_note": "Play statistics only (issue #35): the save could not be read yet. A Save batch issue with labelled backups can turn this into save-based achievements.",
+ "min_app": "0.50.0",
+ "reader": "binary_le",
+ "endian": "big",
+ "save_files": [
+  "katamari2_01.bin"
+ ],
+ "magic": " \"\u0012!",
+ "file_size": 1835105,
+ "slots": {
+  "katamari2_01.bin": {
+   "base": "0x04",
+   "stride": "0x2D3E",
+   "count": 3
+  }
+ },
+ "_note": "Layout read from the game's own save code (build 8B1BC6D7B367605F) and checked on the save of issue #35. Header 20 22 12 21 (the only version the game accepts), then 3 slots of 0x2D3E bytes. In a slot: 0x156 = 3501 \"rolled up\" flags, one per object; 0x1CB0 = 40 cousins; 0x1D2B = 50 stage records of 74 bytes (byte 0 = cleared); 0x2D3D = endings seen. Conditions are those of SaveMain.TrophyOneCheck, still in the Switch version. \"Types of things\" only count the 2962 objects the game itself counts (the ranges).",
  "support": {
-  "status": "in_progress",
+  "status": "needs_testing",
   "ref": "issue #35",
-  "limits": "The save can't be read yet: play-time achievements only"
+  "limits": "Made from the 0100E71018D1A000 version: this one is expected to save the same way"
  },
  "achievements": [
+  {
+   "id": "ach_01",
+   "name": "We Also Love Soccer Kid",
+   "desc": "Make Soccer Kid's dream come true.",
+   "points": 10,
+   "steam": "ACHIEVEMENT_01",
+   "rule": {
+    "type": "flag",
+    "offset": "0x294F",
+    "size": 1,
+    "max": 1,
+    "target": 1,
+    "show_progress": false
+   }
+  },
+  {
+   "id": "ach_02",
+   "name": "We Also Love Rainbow Girl",
+   "desc": "Make Rainbow Girl's dream come true.",
+   "points": 10,
+   "steam": "ACHIEVEMENT_02",
+   "rule": {
+    "type": "count",
+    "offsets": [
+     "0x1D75",
+     "0x1DBF"
+    ],
+    "size": 1,
+    "max": 1,
+    "target": 2
+   }
+  },
+  {
+   "id": "ach_03",
+   "name": "We Also Love Lazybones",
+   "desc": "Make Lazybones's dream come true.",
+   "points": 10,
+   "steam": "ACHIEVEMENT_03",
+   "rule": {
+    "type": "count",
+    "offsets": [
+     "0x1E09",
+     "0x1E53"
+    ],
+    "size": 1,
+    "max": 1,
+    "target": 2
+   }
+  },
+  {
+   "id": "ach_04",
+   "name": "We Also Love Grandpa",
+   "desc": "Make Grandpa's dream come true.",
+   "points": 10,
+   "steam": "ACHIEVEMENT_04",
+   "rule": {
+    "type": "count",
+    "offsets": [
+     "0x1E9D",
+     "0x1EE7"
+    ],
+    "size": 1,
+    "max": 1,
+    "target": 2
+   }
+  },
+  {
+   "id": "ach_05",
+   "name": "We Also Love Grandma",
+   "desc": "Make Grandma's dream come true.",
+   "points": 10,
+   "steam": "ACHIEVEMENT_05",
+   "rule": {
+    "type": "count",
+    "offsets": [
+     "0x1F31",
+     "0x1F7B"
+    ],
+    "size": 1,
+    "max": 1,
+    "target": 2
+   }
+  },
+  {
+   "id": "ach_06",
+   "name": "We Also Love The Bird and Elephant",
+   "desc": "Make the Bird and Elephant's dream come true.",
+   "points": 10,
+   "steam": "ACHIEVEMENT_06",
+   "rule": {
+    "type": "count",
+    "offsets": [
+     "0x1FC5",
+     "0x200F"
+    ],
+    "size": 1,
+    "max": 1,
+    "target": 2
+   }
+  },
+  {
+   "id": "ach_07",
+   "name": "We Also Love The Dog",
+   "desc": "Make the Dog's dream come true.",
+   "points": 10,
+   "steam": "ACHIEVEMENT_07",
+   "rule": {
+    "type": "flag",
+    "offset": "0x2793",
+    "size": 1,
+    "max": 1,
+    "target": 1,
+    "show_progress": false
+   }
+  },
+  {
+   "id": "ach_08",
+   "name": "We Also Love The Ikebana Teacher",
+   "desc": "Make the Ikebana Teacher's dream come true.",
+   "points": 10,
+   "steam": "ACHIEVEMENT_08",
+   "rule": {
+    "type": "count",
+    "offsets": [
+     "0x21CB",
+     "0x2215"
+    ],
+    "size": 1,
+    "max": 1,
+    "target": 2
+   }
+  },
+  {
+   "id": "ach_09",
+   "name": "We Also Love The Substitute Teacher",
+   "desc": "Make the Substitute Teacher's dream come true.",
+   "points": 10,
+   "steam": "ACHIEVEMENT_09",
+   "rule": {
+    "type": "count",
+    "offsets": [
+     "0x2621",
+     "0x266B"
+    ],
+    "size": 1,
+    "max": 1,
+    "target": 2
+   }
+  },
+  {
+   "id": "ach_10",
+   "name": "We Also Love The F1 Racer",
+   "desc": "Make the F1 Racer's dream come true.",
+   "points": 10,
+   "steam": "ACHIEVEMENT_10",
+   "rule": {
+    "type": "count",
+    "offsets": [
+     "0x24F9",
+     "0x2543"
+    ],
+    "size": 1,
+    "max": 1,
+    "target": 2
+   }
+  },
+  {
+   "id": "ach_11",
+   "name": "We Also Love Rain Coat Girl",
+   "desc": "Make the Rain Coat Girl's dream come true.",
+   "points": 10,
+   "steam": "ACHIEVEMENT_11",
+   "rule": {
+    "type": "flag",
+    "offset": "0x26FF",
+    "size": 1,
+    "max": 1,
+    "target": 1,
+    "show_progress": false
+   }
+  },
+  {
+   "id": "ach_12",
+   "name": "We Also Love Dr. Katamari",
+   "desc": "Make Dr. Katamari's dream come true.",
+   "points": 10,
+   "steam": "ACHIEVEMENT_12",
+   "rule": {
+    "type": "count",
+    "offsets": [
+     "0x2999",
+     "0x29E3"
+    ],
+    "size": 1,
+    "max": 1,
+    "target": 2
+   }
+  },
+  {
+   "id": "ach_13",
+   "name": "We Also Love The Crane Hat Boy",
+   "desc": "Make the Crane Hat Boy's dream come true.",
+   "points": 10,
+   "steam": "ACHIEVEMENT_13",
+   "rule": {
+    "type": "flag",
+    "offset": "0x24AF",
+    "size": 1,
+    "max": 1,
+    "target": 1,
+    "show_progress": false
+   }
+  },
+  {
+   "id": "ach_14",
+   "name": "We Also Love The Just-right Girl",
+   "desc": "Make the Just-right Girl's dream come true.",
+   "points": 10,
+   "steam": "ACHIEVEMENT_14",
+   "rule": {
+    "type": "count",
+    "offsets": [
+     "0x233D",
+     "0x2387",
+     "0x23D1"
+    ],
+    "size": 1,
+    "max": 1,
+    "target": 3
+   }
+  },
+  {
+   "id": "ach_15",
+   "name": "We Also Love The Cowbear Farmer",
+   "desc": "Make the Cowbear Farmer's dream come true.",
+   "points": 10,
+   "steam": "ACHIEVEMENT_15",
+   "rule": {
+    "type": "flag",
+    "offset": "0x2137",
+    "size": 1,
+    "max": 1,
+    "target": 1,
+    "show_progress": false
+   }
+  },
+  {
+   "id": "ach_16",
+   "name": "We Also Love The Excited Baby",
+   "desc": "Make the Excited Baby's dream come true.",
+   "points": 10,
+   "steam": "ACHIEVEMENT_16",
+   "rule": {
+    "type": "flag",
+    "offset": "0x225F",
+    "size": 1,
+    "max": 1,
+    "target": 1,
+    "show_progress": false
+   }
+  },
+  {
+   "id": "ach_17",
+   "name": "We Also Love The Cleanly Mom",
+   "desc": "Make the Cleanly Mom's dream come true.",
+   "points": 10,
+   "steam": "ACHIEVEMENT_17",
+   "rule": {
+    "type": "flag",
+    "offset": "0x258D",
+    "size": 1,
+    "max": 1,
+    "target": 1,
+    "show_progress": false
+   }
+  },
+  {
+   "id": "ach_18",
+   "name": "We Also Love The Fund-raiser",
+   "desc": "Make the Fund-raiser's dream come true.",
+   "points": 10,
+   "steam": "ACHIEVEMENT_18",
+   "rule": {
+    "type": "flag",
+    "offset": "0x26B5",
+    "size": 1,
+    "max": 1,
+    "target": 1,
+    "show_progress": false
+   }
+  },
+  {
+   "id": "ach_19",
+   "name": "We Also Love Hansel & Gretel",
+   "desc": "Make Hansel & Gretel's dream come true.",
+   "points": 10,
+   "steam": "ACHIEVEMENT_19",
+   "rule": {
+    "type": "count",
+    "offsets": [
+     "0x28BB",
+     "0x2905"
+    ],
+    "size": 1,
+    "max": 1,
+    "target": 2
+   }
+  },
+  {
+   "id": "ach_20",
+   "name": "We Also Love The Float Boy",
+   "desc": "Make the Float Boy's dream come true.",
+   "points": 10,
+   "steam": "ACHIEVEMENT_20",
+   "rule": {
+    "type": "count",
+    "offsets": [
+     "0x241B",
+     "0x2465"
+    ],
+    "size": 1,
+    "max": 1,
+    "target": 2
+   }
+  },
+  {
+   "id": "ach_21",
+   "name": "We Also Love The Camper Man",
+   "desc": "Make the Camper Man's dream come true.",
+   "points": 10,
+   "steam": "ACHIEVEMENT_21",
+   "rule": {
+    "type": "count",
+    "offsets": [
+     "0x2059",
+     "0x20A3",
+     "0x20ED"
+    ],
+    "size": 1,
+    "max": 1,
+    "target": 3
+   }
+  },
+  {
+   "id": "ach_22",
+   "name": "We Also Love The Mini-Sumo",
+   "desc": "Make the Mini-Sumo's dream come true.",
+   "points": 10,
+   "steam": "ACHIEVEMENT_22",
+   "rule": {
+    "type": "count",
+    "offsets": [
+     "0x27DD",
+     "0x2827",
+     "0x2871"
+    ],
+    "size": 1,
+    "max": 1,
+    "target": 3
+   }
+  },
+  {
+   "id": "ach_23",
+   "name": "We Also Love The Book Worm",
+   "desc": "Make the Book Worm's dream come true.",
+   "points": 10,
+   "steam": "ACHIEVEMENT_23",
+   "rule": {
+    "type": "flag",
+    "offset": "0x22A9",
+    "size": 1,
+    "max": 1,
+    "target": 1,
+    "show_progress": false
+   }
+  },
+  {
+   "id": "ach_24",
+   "name": "We Also Love The Snow Child",
+   "desc": "Make the Snow Child's dream come true.",
+   "points": 10,
+   "steam": "ACHIEVEMENT_24",
+   "rule": {
+    "type": "flag",
+    "offset": "0x2749",
+    "size": 1,
+    "max": 1,
+    "target": 1,
+    "show_progress": false
+   }
+  },
+  {
+   "id": "ach_25",
+   "name": "We Also Love Michiru Hoshino",
+   "desc": "Make Michiru Hoshino's dream come true.",
+   "points": 10,
+   "steam": "ACHIEVEMENT_25",
+   "rule": {
+    "type": "flag",
+    "offset": "0x2D3D",
+    "size": 1,
+    "target": 1,
+    "show_progress": false
+   }
+  },
+  {
+   "id": "ach_26",
+   "name": "We Also Love Tomio Hoshino",
+   "desc": "Make Tomio Hoshino's dream come true.",
+   "points": 10,
+   "steam": "ACHIEVEMENT_26",
+   "rule": {
+    "type": "flag",
+    "offset": "0x2181",
+    "size": 1,
+    "max": 1,
+    "target": 1,
+    "show_progress": false
+   }
+  },
+  {
+   "id": "ach_27",
+   "name": "We Also Love Mutsuo Hoshino",
+   "desc": "Make Mutsuo Hoshino's dream come true.",
+   "points": 10,
+   "steam": "ACHIEVEMENT_27",
+   "rule": {
+    "type": "flag",
+    "offset": "0x22F3",
+    "size": 1,
+    "max": 1,
+    "target": 1,
+    "show_progress": false
+   }
+  },
+  {
+   "id": "ach_28",
+   "name": "That Was The Prince",
+   "desc": "Listen to all the King's memories of old.",
+   "points": 25,
+   "steam": "ACHIEVEMENT_28",
+   "rule": {
+    "type": "count",
+    "offsets": [
+     "0x2A2D",
+     "0x2A77",
+     "0x2AC1",
+     "0x2B0B",
+     "0x2B55"
+    ],
+    "size": 1,
+    "max": 1,
+    "target": 5
+   }
+  },
+  {
+   "id": "ach_29",
+   "name": "We Also Love The Cousins",
+   "desc": "Roll up every last cousin.",
+   "points": 50,
+   "steam": "ACHIEVEMENT_29",
+   "rule": {
+    "type": "count",
+    "ranges": [["0x1CB0", 40]],
+    "size": 1,
+    "max": 1,
+    "target": 40
+   }
+  },
+  {
+   "id": "ach_30",
+   "name": "We Also Love The King",
+   "desc": "Roll up the King.",
+   "points": 25,
+   "steam": "ACHIEVEMENT_30",
+   "rule": {
+    "type": "flag",
+    "offset": "0x7F5",
+    "size": 1,
+    "max": 1,
+    "target": 1,
+    "show_progress": false
+   }
+  },
+  {
+   "id": "ach_31",
+   "name": "We Also Love The Queen",
+   "desc": "Roll up the Queen.",
+   "points": 25,
+   "steam": "ACHIEVEMENT_31",
+   "rule": {
+    "type": "flag",
+    "offset": "0x7F6",
+    "size": 1,
+    "max": 1,
+    "target": 1,
+    "show_progress": false
+   }
+  },
+  {
+   "id": "ach_32",
+   "name": "We Love Katamari Damacy",
+   "desc": "Roll up 100 types of things.",
+   "points": 10,
+   "steam": "ACHIEVEMENT_32",
+   "rule": {
+    "type": "count",
+    "ranges": [["0x157", 24], ["0x170", 15], ["0x180", 39], ["0x1A8", 5], ["0x1B0", 47], ["0x1E0", 3], ["0x1E4", 25], ["0x200", 20], ["0x217", 16], ["0x228", 17], ["0x23A", 28], ["0x259", 23], ["0x273", 51], ["0x2A7", 39], ["0x2CF", 1], ["0x2D1", 120], ["0x34A", 24], ["0x364", 93], ["0x3C2", 11], ["0x3CE", 12], ["0x3DD", 75], ["0x429", 31], ["0x449", 19], ["0x45D", 10], ["0x468", 1], ["0x46A", 3], ["0x46E", 8], ["0x477", 31], ["0x498", 38], ["0x4BF", 16], ["0x4D0", 31], ["0x4F0", 5], ["0x4F6", 15], ["0x506", 13], ["0x514", 46], ["0x543", 10], ["0x54E", 39], ["0x576", 1], ["0x578", 29], ["0x596", 10], ["0x5A1", 3], ["0x5A6", 5], ["0x5AC", 9], ["0x5B6", 2], ["0x5BA", 26], ["0x5D5", 51], ["0x609", 4], ["0x610", 5], ["0x616", 11], ["0x622", 39], ["0x64A", 8], ["0x655", 5], ["0x65B", 26], ["0x676", 31], ["0x696", 38], ["0x6BE", 67], ["0x702", 1], ["0x704", 4], ["0x712", 8], ["0x732", 197], ["0x807", 13], ["0x818", 17], ["0x82B", 10], ["0x83A", 18], ["0x850", 114], ["0x8C8", 52], ["0x8FD", 24], ["0x916", 53], ["0x94C", 31], ["0x96C", 2], ["0x96F", 28], ["0x98C", 56], ["0x9C6", 33], ["0x9E8", 30], ["0xA0A", 28], ["0xA27", 25], ["0xA41", 34], ["0xA64", 70], ["0xAAB", 40], ["0xAD6", 11], ["0xAE2", 8], ["0xAEB", 7], ["0xAF3", 36], ["0xB1A", 2], ["0xB1D", 103], ["0xB85", 1], ["0xB87", 1], ["0xB89", 51], ["0xBBE", 22], ["0xBDD", 49], ["0xC11", 32], ["0xC32", 2], ["0xC37", 2], ["0xC3A", 1], ["0xC3C", 1], ["0xC46", 24], ["0xC5F", 3], ["0xC63", 26], ["0xC7E", 24], ["0xC97", 11], ["0xCBA", 20], ["0xCE1", 21], ["0xD0F", 10], ["0xD1F", 14], ["0xD2F", 33], ["0xD52", 2], ["0xD59", 32], ["0xD7A", 4], ["0xD7F", 66], ["0xDC2", 2], ["0xDC5", 10], ["0xDD2", 14], ["0xDE7", 3], ["0xDEC", 4], ["0xDF6", 1], ["0xE1C", 7], ["0xE7F", 15], ["0xE90", 1], ["0xE93", 3], ["0xE98", 1], ["0xE9D", 1], ["0xE9F", 3], ["0xEA4", 1], ["0xEA6", 2], ["0xEAA", 4], ["0xEAF", 1], ["0xEB6", 2], ["0xEC4", 1], ["0xED0", 2], ["0xED6", 1], ["0xEF5", 1], ["0xF02", 1]],
+    "size": 1,
+    "max": 1,
+    "target": 100
+   }
+  },
+  {
+   "id": "ach_33",
+   "name": "We Love Katamari Damacy So Much",
+   "desc": "Roll up 1,000 types of things.",
+   "points": 25,
+   "steam": "ACHIEVEMENT_33",
+   "rule": {
+    "type": "count",
+    "ranges": [["0x157", 24], ["0x170", 15], ["0x180", 39], ["0x1A8", 5], ["0x1B0", 47], ["0x1E0", 3], ["0x1E4", 25], ["0x200", 20], ["0x217", 16], ["0x228", 17], ["0x23A", 28], ["0x259", 23], ["0x273", 51], ["0x2A7", 39], ["0x2CF", 1], ["0x2D1", 120], ["0x34A", 24], ["0x364", 93], ["0x3C2", 11], ["0x3CE", 12], ["0x3DD", 75], ["0x429", 31], ["0x449", 19], ["0x45D", 10], ["0x468", 1], ["0x46A", 3], ["0x46E", 8], ["0x477", 31], ["0x498", 38], ["0x4BF", 16], ["0x4D0", 31], ["0x4F0", 5], ["0x4F6", 15], ["0x506", 13], ["0x514", 46], ["0x543", 10], ["0x54E", 39], ["0x576", 1], ["0x578", 29], ["0x596", 10], ["0x5A1", 3], ["0x5A6", 5], ["0x5AC", 9], ["0x5B6", 2], ["0x5BA", 26], ["0x5D5", 51], ["0x609", 4], ["0x610", 5], ["0x616", 11], ["0x622", 39], ["0x64A", 8], ["0x655", 5], ["0x65B", 26], ["0x676", 31], ["0x696", 38], ["0x6BE", 67], ["0x702", 1], ["0x704", 4], ["0x712", 8], ["0x732", 197], ["0x807", 13], ["0x818", 17], ["0x82B", 10], ["0x83A", 18], ["0x850", 114], ["0x8C8", 52], ["0x8FD", 24], ["0x916", 53], ["0x94C", 31], ["0x96C", 2], ["0x96F", 28], ["0x98C", 56], ["0x9C6", 33], ["0x9E8", 30], ["0xA0A", 28], ["0xA27", 25], ["0xA41", 34], ["0xA64", 70], ["0xAAB", 40], ["0xAD6", 11], ["0xAE2", 8], ["0xAEB", 7], ["0xAF3", 36], ["0xB1A", 2], ["0xB1D", 103], ["0xB85", 1], ["0xB87", 1], ["0xB89", 51], ["0xBBE", 22], ["0xBDD", 49], ["0xC11", 32], ["0xC32", 2], ["0xC37", 2], ["0xC3A", 1], ["0xC3C", 1], ["0xC46", 24], ["0xC5F", 3], ["0xC63", 26], ["0xC7E", 24], ["0xC97", 11], ["0xCBA", 20], ["0xCE1", 21], ["0xD0F", 10], ["0xD1F", 14], ["0xD2F", 33], ["0xD52", 2], ["0xD59", 32], ["0xD7A", 4], ["0xD7F", 66], ["0xDC2", 2], ["0xDC5", 10], ["0xDD2", 14], ["0xDE7", 3], ["0xDEC", 4], ["0xDF6", 1], ["0xE1C", 7], ["0xE7F", 15], ["0xE90", 1], ["0xE93", 3], ["0xE98", 1], ["0xE9D", 1], ["0xE9F", 3], ["0xEA4", 1], ["0xEA6", 2], ["0xEAA", 4], ["0xEAF", 1], ["0xEB6", 2], ["0xEC4", 1], ["0xED0", 2], ["0xED6", 1], ["0xEF5", 1], ["0xF02", 1]],
+    "size": 1,
+    "max": 1,
+    "target": 1000
+   }
+  },
+  {
+   "id": "ach_34",
+   "name": "We Love Katamari Damacy So So So Much",
+   "desc": "Roll up 2,000 types of things.",
+   "points": 50,
+   "steam": "ACHIEVEMENT_34",
+   "rule": {
+    "type": "count",
+    "ranges": [["0x157", 24], ["0x170", 15], ["0x180", 39], ["0x1A8", 5], ["0x1B0", 47], ["0x1E0", 3], ["0x1E4", 25], ["0x200", 20], ["0x217", 16], ["0x228", 17], ["0x23A", 28], ["0x259", 23], ["0x273", 51], ["0x2A7", 39], ["0x2CF", 1], ["0x2D1", 120], ["0x34A", 24], ["0x364", 93], ["0x3C2", 11], ["0x3CE", 12], ["0x3DD", 75], ["0x429", 31], ["0x449", 19], ["0x45D", 10], ["0x468", 1], ["0x46A", 3], ["0x46E", 8], ["0x477", 31], ["0x498", 38], ["0x4BF", 16], ["0x4D0", 31], ["0x4F0", 5], ["0x4F6", 15], ["0x506", 13], ["0x514", 46], ["0x543", 10], ["0x54E", 39], ["0x576", 1], ["0x578", 29], ["0x596", 10], ["0x5A1", 3], ["0x5A6", 5], ["0x5AC", 9], ["0x5B6", 2], ["0x5BA", 26], ["0x5D5", 51], ["0x609", 4], ["0x610", 5], ["0x616", 11], ["0x622", 39], ["0x64A", 8], ["0x655", 5], ["0x65B", 26], ["0x676", 31], ["0x696", 38], ["0x6BE", 67], ["0x702", 1], ["0x704", 4], ["0x712", 8], ["0x732", 197], ["0x807", 13], ["0x818", 17], ["0x82B", 10], ["0x83A", 18], ["0x850", 114], ["0x8C8", 52], ["0x8FD", 24], ["0x916", 53], ["0x94C", 31], ["0x96C", 2], ["0x96F", 28], ["0x98C", 56], ["0x9C6", 33], ["0x9E8", 30], ["0xA0A", 28], ["0xA27", 25], ["0xA41", 34], ["0xA64", 70], ["0xAAB", 40], ["0xAD6", 11], ["0xAE2", 8], ["0xAEB", 7], ["0xAF3", 36], ["0xB1A", 2], ["0xB1D", 103], ["0xB85", 1], ["0xB87", 1], ["0xB89", 51], ["0xBBE", 22], ["0xBDD", 49], ["0xC11", 32], ["0xC32", 2], ["0xC37", 2], ["0xC3A", 1], ["0xC3C", 1], ["0xC46", 24], ["0xC5F", 3], ["0xC63", 26], ["0xC7E", 24], ["0xC97", 11], ["0xCBA", 20], ["0xCE1", 21], ["0xD0F", 10], ["0xD1F", 14], ["0xD2F", 33], ["0xD52", 2], ["0xD59", 32], ["0xD7A", 4], ["0xD7F", 66], ["0xDC2", 2], ["0xDC5", 10], ["0xDD2", 14], ["0xDE7", 3], ["0xDEC", 4], ["0xDF6", 1], ["0xE1C", 7], ["0xE7F", 15], ["0xE90", 1], ["0xE93", 3], ["0xE98", 1], ["0xE9D", 1], ["0xE9F", 3], ["0xEA4", 1], ["0xEA6", 2], ["0xEAA", 4], ["0xEAF", 1], ["0xEB6", 2], ["0xEC4", 1], ["0xED0", 2], ["0xED6", 1], ["0xEF5", 1], ["0xF02", 1]],
+    "size": 1,
+    "max": 1,
+    "target": 2000
+   }
+  },
+  {
+   "id": "ach_35",
+   "name": "We Love Katamari Damacy!",
+   "desc": "Unlock all achievements.",
+   "points": 100,
+   "steam": "ACHIEVEMENT_35",
+   "rule": {
+    "type": "all",
+    "rules": [
+     {
+      "type": "count",
+      "ranges": [["0x1D75", 29, 74], ["0x2621", 19, 74]],
+      "size": 1,
+      "max": 1,
+      "target": 48
+     },
+     {
+      "type": "flag",
+      "offset": "0x2D3D",
+      "size": 1,
+      "target": 1,
+      "show_progress": false
+     },
+     {
+      "type": "count",
+      "ranges": [["0x1CB0", 40]],
+      "size": 1,
+      "max": 1,
+      "target": 40
+     },
+     {
+      "type": "flag",
+      "offset": "0x7F5",
+      "size": 1,
+      "max": 1,
+      "target": 1,
+      "show_progress": false
+     },
+     {
+      "type": "flag",
+      "offset": "0x7F6",
+      "size": 1,
+      "max": 1,
+      "target": 1,
+      "show_progress": false
+     },
+     {
+      "type": "count",
+      "ranges": [["0x157", 24], ["0x170", 15], ["0x180", 39], ["0x1A8", 5], ["0x1B0", 47], ["0x1E0", 3], ["0x1E4", 25], ["0x200", 20], ["0x217", 16], ["0x228", 17], ["0x23A", 28], ["0x259", 23], ["0x273", 51], ["0x2A7", 39], ["0x2CF", 1], ["0x2D1", 120], ["0x34A", 24], ["0x364", 93], ["0x3C2", 11], ["0x3CE", 12], ["0x3DD", 75], ["0x429", 31], ["0x449", 19], ["0x45D", 10], ["0x468", 1], ["0x46A", 3], ["0x46E", 8], ["0x477", 31], ["0x498", 38], ["0x4BF", 16], ["0x4D0", 31], ["0x4F0", 5], ["0x4F6", 15], ["0x506", 13], ["0x514", 46], ["0x543", 10], ["0x54E", 39], ["0x576", 1], ["0x578", 29], ["0x596", 10], ["0x5A1", 3], ["0x5A6", 5], ["0x5AC", 9], ["0x5B6", 2], ["0x5BA", 26], ["0x5D5", 51], ["0x609", 4], ["0x610", 5], ["0x616", 11], ["0x622", 39], ["0x64A", 8], ["0x655", 5], ["0x65B", 26], ["0x676", 31], ["0x696", 38], ["0x6BE", 67], ["0x702", 1], ["0x704", 4], ["0x712", 8], ["0x732", 197], ["0x807", 13], ["0x818", 17], ["0x82B", 10], ["0x83A", 18], ["0x850", 114], ["0x8C8", 52], ["0x8FD", 24], ["0x916", 53], ["0x94C", 31], ["0x96C", 2], ["0x96F", 28], ["0x98C", 56], ["0x9C6", 33], ["0x9E8", 30], ["0xA0A", 28], ["0xA27", 25], ["0xA41", 34], ["0xA64", 70], ["0xAAB", 40], ["0xAD6", 11], ["0xAE2", 8], ["0xAEB", 7], ["0xAF3", 36], ["0xB1A", 2], ["0xB1D", 103], ["0xB85", 1], ["0xB87", 1], ["0xB89", 51], ["0xBBE", 22], ["0xBDD", 49], ["0xC11", 32], ["0xC32", 2], ["0xC37", 2], ["0xC3A", 1], ["0xC3C", 1], ["0xC46", 24], ["0xC5F", 3], ["0xC63", 26], ["0xC7E", 24], ["0xC97", 11], ["0xCBA", 20], ["0xCE1", 21], ["0xD0F", 10], ["0xD1F", 14], ["0xD2F", 33], ["0xD52", 2], ["0xD59", 32], ["0xD7A", 4], ["0xD7F", 66], ["0xDC2", 2], ["0xDC5", 10], ["0xDD2", 14], ["0xDE7", 3], ["0xDEC", 4], ["0xDF6", 1], ["0xE1C", 7], ["0xE7F", 15], ["0xE90", 1], ["0xE93", 3], ["0xE98", 1], ["0xE9D", 1], ["0xE9F", 3], ["0xEA4", 1], ["0xEA6", 2], ["0xEAA", 4], ["0xEAF", 1], ["0xEB6", 2], ["0xEC4", 1], ["0xED0", 2], ["0xED6", 1], ["0xEF5", 1], ["0xF02", 1]],
+      "size": 1,
+      "max": 1,
+      "target": 2000
+     }
+    ]
+   }
+  },
   {
    "id": "t_launch",
    "name": "Fan Mail",

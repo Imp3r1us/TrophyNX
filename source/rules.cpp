@@ -279,6 +279,26 @@ static bool parseRule(cJSON* r, Rule& rule, std::string& err, HashFn fn) {
     rule.size = (int)jnum(r, "size", 4);
     if (rule.size != 1 && rule.size != 2 && rule.size != 4) rule.size = 4;
     rule.maxSane = jnum(r, "max", 0);
+    // "ranges": [ [start, count], [start, count, stride], ... ]: values in a row, added to those of "offsets"
+    cJSON* ranges = cJSON_GetObjectItemCaseSensitive(r, "ranges");
+    if (ranges) {
+        bool ok = cJSON_IsArray(ranges) && cJSON_GetArraySize(ranges) > 0;
+        uint64_t values = 0;
+        cJSON* e;
+        if (ok) cJSON_ArrayForEach(e, ranges) {
+            const int n = cJSON_IsArray(e) ? cJSON_GetArraySize(e) : 0;
+            Rule::Range g;
+            if (n == 2 || n == 3) {
+                g.start = parseOff(cJSON_GetArrayItem(e, 0));
+                g.count = parseOff(cJSON_GetArrayItem(e, 1));
+                g.stride = n == 3 ? parseOff(cJSON_GetArrayItem(e, 2)) : (uint32_t)rule.size;
+            }
+            values += g.count;
+            if (!g.count || !g.stride || values > 65536) { ok = false; break; }
+            rule.ranges.push_back(g);
+        }
+        if (!ok) { err = "\"ranges\" is a list of [start, count] or [start, count, stride], 65536 values at most"; return false; }
+    }
     cJSON* mask = cJSON_GetObjectItemCaseSensitive(r, "mask");
     if (mask) rule.mask = parseOff(mask);
     rule.bits = jbool(r, "bits", false);
@@ -294,7 +314,7 @@ static bool parseRule(cJSON* r, Rule& rule, std::string& err, HashFn fn) {
     }
     rule.file = jstr(r, "file");
     bool saveRule = rule.type == RuleType::Flag || rule.type == RuleType::Count || rule.type == RuleType::Sum;
-    if (saveRule && rule.hashes.empty() && rule.offsets.empty() && rule.paths.empty()) { err = "rule needs name, hash, names, pattern, offset(s) or path(s)"; return false; }
+    if (saveRule && rule.hashes.empty() && rule.offsets.empty() && rule.ranges.empty() && rule.paths.empty()) { err = "rule needs name, hash, names, pattern, offset(s), ranges or path(s)"; return false; }
     cJSON* reqs = cJSON_GetObjectItemCaseSensitive(r, "requires");
     if (reqs) {
         if (!cJSON_IsArray(reqs) || rule.paths.empty()) { err = "\"requires\" is a list of conditions for path rules"; return false; }
@@ -922,17 +942,24 @@ static void evaluateBinary(Game& g, SaveSource& src) {
             allSkipped = false;
             double total = 0;
             bool bad = false;
-            for (size_t oi = 0; oi < a.rule.offsets.size(); oi++) {
-                uint32_t off = a.rule.offsets[oi], v = 0;
-                uint32_t mask = oi < a.rule.masks.size() ? a.rule.masks[oi] : a.rule.mask;
-                if (!readLe(off, a.rule.size, v)) { bad = true; continue; }
-                if (a.rule.maxSane > 0 && v > a.rule.maxSane) { bad = true; continue; }
+            auto addValue = [&](uint32_t off, uint32_t mask) {
+                uint32_t v = 0;
+                if (!readLe(off, a.rule.size, v)) { bad = true; return; }
+                if (a.rule.maxSane > 0 && v > a.rule.maxSane) { bad = true; return; }
                 if (a.rule.hasEquals) v = (mask ? v & mask : v) == a.rule.equals ? 1 : 0;   // "equals": 1 when the value is exactly that (a class id, a mode)
                 else if (a.rule.bits) v = (uint32_t)__builtin_popcount(mask ? v & mask : v);
                 else if (mask) v = (v & mask) ? 1 : 0;
                 if (t == RuleType::Count) total += v ? 1 : 0;
                 else total += v;
-            }
+            };
+            for (size_t oi = 0; oi < a.rule.offsets.size(); oi++)
+                addValue(a.rule.offsets[oi], oi < a.rule.masks.size() ? a.rule.masks[oi] : a.rule.mask);
+            for (const Rule::Range& r : a.rule.ranges)
+                for (uint32_t k = 0; k < r.count && !bad; k++) {
+                    const uint64_t off = r.start + (uint64_t)k * r.stride;
+                    if (off > UINT32_MAX) bad = true;
+                    else addValue((uint32_t)off, a.rule.mask);
+                }
             if (bad) { anyBad = true; continue; }   // a suspicious value never unlocks anything
             if (bestFile < 0 || total > best) { best = total; bestFile = (int)fi; }
         }

@@ -10,6 +10,16 @@ How to write a section (see `tools/release/changelog.py`):
   written for players: what changed for them, and what they need to do, if anything.
 - A release without a section for its version fails in CI.
 
+## 0.50.0 (2026-12-22)
+
+We Love Katamari REROLL+ gets its 35 real achievements.
+
+### New
+- **We Love Katamari REROLL+ Royal Reverie: all 35 achievements**, read from your save. Everything you already did counts straight away: requests, cousins, the King and Queen, the types of things you rolled up. The 7 play-time ones stay. Nobody has tried it on a console yet: tell us in issue #35 if something looks wrong.
+
+### Live module
+- Module 0.40.0 reads We Love Katamari REROLL+'s save, for popups when the game saves. Update it with the app and restart the console.
+
 ## 0.49.0 (2026-12-22)
 
 Scout also looks for a game's achievement names on PlayStation.
