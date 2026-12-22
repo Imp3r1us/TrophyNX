@@ -316,6 +316,8 @@ if (process.env.CPP_DUMP) {
     ok(b.achievements.length === 12 && b.cubes === 32 && b.artifacts === 4 && c.achievements.length === 0, 'fez: finished slot, new slot');
     ok(F.isFez(slot('SaveSlot0')) && F.isFez(slot('SaveSlot1')) && !F.isFez(slot('SaveSlot2')) && !F.isFez(new Uint8Array(400)), 'fez: recognised by its content only once started');
     let refused = 0;
+    const longer = (x) => { const y = new Uint8Array(x.length + 8); y.set(x.slice(0, 8)); y.set([0x80, 0x4f, 0x89, 0x97, 0xe1], 8); y.set(x.slice(8), 16); return y; };   // as in real saves
+    ok(F.isFez(longer(slot('SaveSlot1'))) && !F.isFez(longer(slot('SaveSlot2'))) && JSON.stringify(F.parseFez(longer(slot('SaveSlot1'))).tree) === JSON.stringify(b), 'fez: 8 more bytes before the version, same tree');
     for (let n = 0; n < 150; n++) { try { F.parseFez(slot('SaveSlot0').slice(0, n)); } catch (e) { refused++; } }
     ok(refused === 150, 'fez: a cut save is refused');
   }

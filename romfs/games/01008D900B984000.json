@@ -1,7 +1,7 @@
 {
  "title_id": "01008D900B984000",
  "name": "FEZ",
- "min_app": "0.47.0",
+ "min_app": "0.50.1",
  "reader": "fez",
  "save_files": [
   "SaveSlot*"
@@ -9,7 +9,7 @@
  "_note": "Steam achievements (app 224760). The game still awards them on Switch and keeps the ids earned in each save slot (read from the game's code, 1.0.2: main build A6C1048B45634152). Best slot counts.",
  "support": {
   "status": "needs_testing",
-  "limits": "Made from the game's code: not checked with a real save yet"
+  "limits": "Checked on a PC with a finished save: not tried on a console yet"
  },
  "achievements": [
   {

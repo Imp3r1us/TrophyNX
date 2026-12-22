@@ -10,6 +10,16 @@ How to write a section (see `tools/release/changelog.py`):
   written for players: what changed for them, and what they need to do, if anything.
 - A release without a section for its version fails in CI.
 
+## 0.50.1 (2026-12-22)
+
+FEZ's achievements are now read from real saves.
+
+### Fixed
+- **FEZ: the 12 achievements stayed locked**, because the start of a real save is longer than expected. They are now read: checked on a PC with a finished save, where all 12 count. Nobody has tried it on a console yet: tell us in issue #86 if something looks wrong.
+
+### Live module
+- Module 0.40.1 has the same fix, for popups when FEZ saves. Update it with the app and restart the console.
+
 ## 0.50.0 (2026-12-22)
 
 We Love Katamari REROLL+ gets its 35 real achievements.

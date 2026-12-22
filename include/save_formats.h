@@ -99,7 +99,7 @@ bool isDrifter(const uint8_t* data, size_t size);
 cJSON* drifterToJson(const uint8_t* data, size_t size, std::string& error, SaveFormatInfo* info = nullptr,
                      const std::vector<std::string>* keepPaths = nullptr, size_t memoryBudget = 0);
 
-/// FEZ (Switch) "SaveSlot<n>": the time of the save (8 bytes), then the game's fields one after the other (version 6,
+/// FEZ (Switch) "SaveSlot<n>": the time of the save (8 bytes), 8 more bytes in real saves (a time in ticks), then the game's fields one after the other (version 6,
 /// little-endian, strings with a 7-bit encoded length). Tree:
 ///   level, cubes, anti_cubes, artifacts (how many), achievements (list of the ids earned: "Achievement_01"...)
 /// isFez is for files nobody named: it also wants a started game (a new slot has no level yet).

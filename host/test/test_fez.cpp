@@ -57,10 +57,22 @@ int main(int argc, char** argv) {
     check(d0.parse(std::vector<uint8_t>(s0)) && d1.parse(std::vector<uint8_t>(s1)) && d2.parse(std::vector<uint8_t>(s2)), "the three slots parse");
     check(one(d0, "cubes") == 1 && one(d1, "cubes") == 32 && one(d1, "anti_cubes") == 32 && one(d1, "artifacts") == 4, "cubes and artifacts");
     printf("     %s\n", d1.info.summary.c_str());
+    // real saves have 8 more bytes before the version (seen in the save of issue #86)
+    auto longer = [](std::vector<uint8_t> b) {
+        const uint8_t t[8] = {0x80, 0x4f, 0x89, 0x97, 0xe1, 0, 0, 0};
+        b.insert(b.begin() + 8, t, t + 8);
+        return b;
+    };
+    std::vector<uint8_t> r0 = longer(s0), r1 = longer(s1), r2 = longer(s2);
+    FezDoc e1;
+    check(isFez(r0.data(), r0.size()) && isFez(r1.data(), r1.size()) && !isFez(r2.data(), r2.size()), "the longer header is recognised");
+    check(e1.parse(std::vector<uint8_t>(r1)) && one(e1, "cubes") == 32 && one(e1, "artifacts") == 4, "the longer header parses the same");
     bool refused = true;
     for (size_t n = 0; n < 150; n++) {   // exact-size buffers: the sanitizer sees any read past the end
         FezDoc cut;
         refused = refused && !cut.parse(std::vector<uint8_t>(s0.begin(), s0.begin() + n));
+        FezDoc cut2;
+        refused = refused && !cut2.parse(std::vector<uint8_t>(r0.begin(), r0.begin() + n));
     }
     check(refused, "a save cut anywhere is refused");
     unsigned seed = 1;
@@ -83,6 +95,8 @@ int main(int argc, char** argv) {
         {"new game: nothing", {{"SaveSlot2", s2}}, 0},
         {"started: 2 achievements", {{"SaveSlot0", s0}, {"SaveSlot2", s2}}, 2},
         {"every achievement, the best slot counts", {{"SaveSlot0", s0}, {"SaveSlot1", s1}, {"SaveSlot2", s2}, {"options", zeros}}, 12},
+        {"longer header: started", {{"SaveSlot0", r0}, {"SaveSlot2", r2}}, 2},
+        {"longer header: every achievement", {{"SaveSlot0", r0}, {"SaveSlot1", r1}}, 12},
     };
     for (Case& c : cases) {
         MemSource src;
