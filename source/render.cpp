@@ -142,13 +142,105 @@ void Canvas::blitAlpha(const Image& img, int x, int y) {
 }
 
 void Canvas::blitRounded(const Image& img, int x, int y, float radius, bool gray) {
-    for (int j = 0; j < img.h; j++) for (int i = 0; i < img.w; i++) {
-        float px_ = i + 0.5f, py_ = j + 0.5f;
-        float qx = std::max(std::max(radius - px_, px_ - (img.w - radius)), 0.0f);
-        float qy = std::max(std::max(radius - py_, py_ - (img.h - radius)), 0.0f);
-        float cov = (qx > 0 && qy > 0) ? radius - sqrtf(qx * qx + qy * qy) + 0.5f : 1.0f;
-        blend(x + i, y + j, toArgb(img.px[j * img.w + i], gray), cov);
+    const int edge = std::min((int)ceilf(radius), img.w / 2);
+    for (int j = std::max(0, cy0 - y); j < std::min(img.h, cy1 - y); j++) {
+        float py_ = j + 0.5f, qy = std::max(std::max(radius - py_, py_ - (img.h - radius)), 0.0f);
+        const uint32_t* src = &img.px[j * img.w];
+        int i0 = qy > 0 ? edge : 0, i1 = img.w - i0;   // [i0, i1): fully covered, copied
+        if (gray) i0 = i1 = 0;
+        else {
+            int a = std::max(i0, cx0 - x), b = std::min(i1, cx1 - x);
+            uint32_t* d = px + (y + j) * stride + x;
+            for (int i = a; i < b; i++) d[i] = src[i] | 0xFF000000u;
+        }
+        for (int i = 0; i < img.w; i++) {
+            if (i == i0 && i1 > i0) { i = i1 - 1; continue; }
+            float px_ = i + 0.5f, qx = std::max(std::max(radius - px_, px_ - (img.w - radius)), 0.0f);
+            float cov = (qx > 0 && qy > 0) ? radius - sqrtf(qx * qx + qy * qy) + 0.5f : 1.0f;
+            blend(x + i, y + j, toArgb(src[i], gray), cov);
+        }
     }
+}
+
+// How much of a pixel (its centre at dx, dy from the corner's circle centre) is inside a radius r.
+static inline float cornerCov(float dx, float dy, float r) {
+    return std::max(0.0f, std::min(1.0f, r - sqrtf(dx * dx + dy * dy) + 0.5f));
+}
+
+void Canvas::strokeRound(int x, int y, int rw, int rh, float r, int thick, uint32_t c) {
+    const int k = (int)ceilf(r);
+    fillRect(x + k, y, rw - 2 * k, thick, c);
+    fillRect(x + k, y + rh - thick, rw - 2 * k, thick, c);
+    fillRect(x, y + k, thick, rh - 2 * k, c);
+    fillRect(x + rw - thick, y + k, thick, rh - 2 * k, c);
+    for (int j = 0; j < k; j++) for (int i = 0; i < k; i++) {
+        float cov = cornerCov(r - i - 0.5f, r - j - 0.5f, r) - cornerCov(r - i - 0.5f, r - j - 0.5f, r - thick);
+        if (cov <= 0) continue;
+        blend(x + i, y + j, c, cov);
+        blend(x + rw - 1 - i, y + j, c, cov);
+        blend(x + i, y + rh - 1 - j, c, cov);
+        blend(x + rw - 1 - i, y + rh - 1 - j, c, cov);
+    }
+}
+
+void Canvas::cutCorners(int x, int y, int rw, int rh, float r, uint32_t c) {
+    const int k = (int)ceilf(r);
+    for (int j = 0; j < k; j++) for (int i = 0; i < k; i++) {
+        float cov = 1 - cornerCov(r - i - 0.5f, r - j - 0.5f, r);
+        if (cov <= 0) continue;
+        blend(x + i, y + j, c, cov);
+        blend(x + rw - 1 - i, y + j, c, cov);
+        blend(x + i, y + rh - 1 - j, c, cov);
+        blend(x + rw - 1 - i, y + rh - 1 - j, c, cov);
+    }
+}
+
+void Canvas::gradientDiag(int x, int y, int rw, int rh, uint32_t from, uint32_t to) {
+    if (rw <= 0 || rh <= 0) return;
+    uint32_t lut[256];
+    for (int i = 0; i < 256; i++) lut[i] = pack(lerpColor(from, to, i / 255.0f) | 0xFF000000u);
+    const uint32_t sx = (127u << 16) / (uint32_t)rw, sy = (127u << 16) / (uint32_t)rh;   // each side is half of the way
+    int x0 = std::max(x, cx0), x1 = std::min(x + rw, cx1);
+    for (int yy = std::max(y, cy0); yy < std::min(y + rh, cy1); yy++) {
+        uint32_t t = (uint32_t)(yy - y) * sy + (uint32_t)(x0 - x) * sx;
+        uint32_t* d = px + yy * stride;
+        for (int xx = x0; xx < x1; xx++, t += sx) d[xx] = lut[t >> 16];
+    }
+}
+
+void Canvas::fadeDown(int x, int y, int rw, int rh, uint32_t c) {
+    for (int j = 0; j < rh; j++) {
+        uint32_t a = (uint32_t)(255 * (j + 1) / rh);
+        fillRect(x, y + j, rw, 1, (c & 0xFFFFFFu) | (a << 24));
+    }
+}
+
+void Canvas::copy(const Image& img, int x, int y, const Image* over, float t) {
+    int i0 = std::max(0, cx0 - x), i1 = std::min(img.w, cx1 - x);
+    if (i1 <= i0) return;
+    const bool mix = over && t < 1 && over->w == img.w && over->h == img.h;
+    const uint32_t k = (uint32_t)(std::max(0.0f, std::min(1.0f, t)) * 256);
+    for (int j = std::max(0, cy0 - y); j < std::min(img.h, cy1 - y); j++) {
+        const uint32_t* s = &img.px[j * img.w];
+        uint32_t* d = px + (y + j) * stride + x;
+        if (!mix) { memcpy(d + i0, s + i0, (i1 - i0) * sizeof(uint32_t)); continue; }
+        const uint32_t* o = &over->px[j * img.w];
+        for (int i = i0; i < i1; i++) {   // two channels at a time
+            uint32_t rb = (((s[i] & 0xFF00FF) * k + (o[i] & 0xFF00FF) * (256 - k)) >> 8) & 0xFF00FF;
+            uint32_t g = (((s[i] & 0x00FF00) * k + (o[i] & 0x00FF00) * (256 - k)) >> 8) & 0x00FF00;
+            d[i] = 0xFF000000u | rb | g;
+        }
+    }
+}
+
+void Canvas::target(Image& img, int iw, int ih) {
+    img.w = iw;
+    img.h = ih;
+    img.px.resize((size_t)iw * ih);
+    px = img.px.data();
+    w = stride = iw;
+    h = ih;
+    resetClip();
 }
 
 // ---------------------------------------------------------------- text
@@ -179,8 +271,8 @@ int Font::ascent(int px) {
     return (int)lroundf(asc * stbtt_ScaleForMappingEmToPixels(fi, (float)px));
 }
 
-const Font::Glyph& Font::glyph(int px, uint32_t cp) {
-    uint64_t key = ((uint64_t)px << 32) | cp;
+const Font::Glyph& Font::glyph(int px, uint32_t cp, int weight) {
+    uint64_t key = ((uint64_t)weight << 56) | ((uint64_t)px << 32) | cp;
     auto it = cache.find(key);
     if (it != cache.end()) return it->second;
     Glyph g;
@@ -202,23 +294,39 @@ const Font::Glyph& Font::glyph(int px, uint32_t cp) {
         }
         break;
     }
+    if (weight && g.w > 0 && g.h > 0) {   // widened: each pixel takes the darkest of its left neighbours
+        const float e = px * (weight == BOLD ? 0.05f : 0.026f);
+        const int full = (int)e, w2 = g.w + full + 1;
+        std::vector<uint8_t> b((size_t)w2 * g.h, 0);
+        for (int y = 0; y < g.h; y++) for (int x = 0; x < w2; x++) {
+            float v = 0;
+            for (int k = 0; k <= full + 1; k++) {
+                if (x - k < 0 || x - k >= g.w) continue;
+                v = std::max(v, g.bmp[y * g.w + x - k] * (k <= full ? 1.0f : e - full));
+            }
+            b[(size_t)y * w2 + x] = (uint8_t)v;
+        }
+        g.bmp.swap(b);
+        g.w = w2;
+        g.advance += e * 0.7f;
+    }
     return cache.emplace(key, std::move(g)).first->second;
 }
 
-int Font::measure(int px, const std::string& text) {
+int Font::measure(int px, const std::string& text, int weight) {
     float x = 0;
-    for (size_t i = 0; i < text.size();) x += glyph(px, decodeUtf8(text, i)).advance;
+    for (size_t i = 0; i < text.size();) x += glyph(px, decodeUtf8(text, i), weight).advance;
     return (int)ceilf(x);
 }
 
-std::string Font::ellipsize(int px, const std::string& text, int maxWidth) {
-    if (maxWidth < 0 || measure(px, text) <= maxWidth) return text;
-    int ell = measure(px, "...");
+std::string Font::ellipsize(int px, const std::string& text, int maxWidth, int weight) {
+    if (maxWidth < 0 || measure(px, text, weight) <= maxWidth) return text;
+    int ell = measure(px, "...", weight);
     float x = 0;
     size_t i = 0, cut = 0;
     while (i < text.size()) {
         size_t start = i;
-        float a = glyph(px, decodeUtf8(text, i)).advance;
+        float a = glyph(px, decodeUtf8(text, i), weight).advance;
         if (x + a + ell > maxWidth) { cut = start; break; }
         x += a;
         cut = i;
@@ -226,13 +334,13 @@ std::string Font::ellipsize(int px, const std::string& text, int maxWidth) {
     return text.substr(0, cut) + "...";
 }
 
-int Font::draw(Canvas& c, int x, int y, int px, const std::string& text0, uint32_t color, int maxWidth) {
+int Font::draw(Canvas& c, int x, int y, int px, const std::string& text0, uint32_t color, int maxWidth, int weight) {
     if (!faces[0].ok) return 0;
-    std::string text = ellipsize(px, text0, maxWidth);
+    std::string text = ellipsize(px, text0, maxWidth, weight);
     int base = y + ascent(px);
     float pen = (float)x;
     for (size_t i = 0; i < text.size();) {
-        const Glyph& g = glyph(px, decodeUtf8(text, i));
+        const Glyph& g = glyph(px, decodeUtf8(text, i), weight);
         int gx = (int)lroundf(pen) + g.xoff, gy = base + g.yoff;
         for (int j = 0; j < g.h; j++) for (int k = 0; k < g.w; k++) {
             uint8_t a = g.bmp[j * g.w + k];
@@ -259,14 +367,10 @@ bool decodeCompressedTitles(const uint8_t* langData, size_t langSize, std::vecto
 }
 
 // ---------------------------------------------------------------- icons
-bool decodeIcon(const std::vector<uint8_t>& jpeg, int size, Image& out) {
-    if (jpeg.empty()) return false;
-    int w, h, n;
-    unsigned char* d = stbi_load_from_memory(jpeg.data(), (int)jpeg.size(), &w, &h, &n, 3);
-    if (!d) return false;
+// Box filter downscale of a w x h RGB picture to a size x size icon.
+static void scaleIcon(const unsigned char* d, int w, int h, int size, Image& out) {
     out.w = out.h = size;
     out.px.assign(size * size, 0);
-    // Box filter downscale
     for (int y = 0; y < size; y++) for (int x = 0; x < size; x++) {
         int sx0 = x * w / size, sx1 = std::max(sx0 + 1, (x + 1) * w / size);
         int sy0 = y * h / size, sy1 = std::max(sy0 + 1, (y + 1) * h / size);
@@ -277,6 +381,29 @@ bool decodeIcon(const std::vector<uint8_t>& jpeg, int size, Image& out) {
         }
         out.px[y * size + x] = 0xFF000000u | ((b / cnt) << 16) | ((g / cnt) << 8) | (r / cnt);
     }
+}
+
+bool decodeIcon(const std::vector<uint8_t>& jpeg, int size, Image& out) {
+    if (jpeg.empty()) return false;
+    int w, h, n;
+    unsigned char* d = stbi_load_from_memory(jpeg.data(), (int)jpeg.size(), &w, &h, &n, 3);
+    if (!d) return false;
+    scaleIcon(d, w, h, size, out);
     stbi_image_free(d);
+    return true;
+}
+
+bool decodeIcon2(const std::vector<uint8_t>& jpeg, int size1, Image& out1, int size2, Image& out2, uint32_t& average) {
+    if (jpeg.empty()) return false;
+    int w, h, n;
+    unsigned char* d = stbi_load_from_memory(jpeg.data(), (int)jpeg.size(), &w, &h, &n, 3);
+    if (!d) return false;
+    scaleIcon(d, w, h, size1, out1);
+    scaleIcon(d, w, h, size2, out2);
+    stbi_image_free(d);
+    uint64_t r = 0, g = 0, b = 0;
+    for (uint32_t p : out1.px) { r += p & 255; g += (p >> 8) & 255; b += (p >> 16) & 255; }
+    const uint64_t cnt = out1.px.size();
+    average = 0xFF000000u | (uint32_t)(r / cnt) << 16 | (uint32_t)(g / cnt) << 8 | (uint32_t)(b / cnt);
     return true;
 }
