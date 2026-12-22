@@ -1,7 +1,11 @@
-# TrophyNX
+<div align="center">
 
-**Achievements for your Nintendo Switch games.** A homebrew app for a Switch running Atmosphère that reads your play
-statistics and saves (read-only), unlocks achievements, and shows a popup in game the moment you earn one.
+# 🏆 TrophyNX
+
+**Achievements for your Nintendo Switch games.**
+
+Your Switch never had trophies. TrophyNX adds them: it reads your play time and saves, unlocks achievements,
+and shows a popup in game the moment you earn one.
 
 [![Latest release](https://img.shields.io/github/v/release/Imp3r1us/TrophyNX?label=release)](https://github.com/Imp3r1us/TrophyNX/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/Imp3r1us/TrophyNX/total)](https://github.com/Imp3r1us/TrophyNX/releases)
@@ -9,15 +13,34 @@ statistics and saves (read-only), unlocks achievements, and shows a popup in gam
 [![License: GPL v2+](https://img.shields.io/badge/license-GPL--2.0--or--later-blue)](LICENSE)
 [![Save Lab](https://img.shields.io/badge/Save%20Lab-online-8a2be2)](https://imp3r1us.github.io/TrophyNX/)
 
-![Achievement popup in Breath of the Wild](docs/popup-botw.jpg)
+**[Download](https://github.com/Imp3r1us/TrophyNX/releases/latest)** ·
+**[Install](#install)** ·
+**[Supported games](#supported-games)** ·
+**[Help the project](#how-you-can-help)**
 
-> Formerly "Switch Achievements". Since 0.9.0 the app is `sdmc:/switch/TrophyNX.nro` and its data folder
-> `sdmc:/switch/TrophyNX/`. On first launch the app moves the old `sdmc:/switch/SwitchAchievements/` folder there
-> (unlocks, settings, definitions) and deletes the old `SwitchAchievements.nro`; the live module (same program id
-> 420000000000AC01) keeps using the old folder until then.
+![Overview: the last games played, points, latest unlocks and games almost finished](docs/ui-overview.png)
 
-> **Help wanted!** TrophyNX is a one-person project and grows with its players: save files, achievement ideas and
-> tests on more games. See [How you can help](#how-you-can-help).
+</div>
+
+It is a homebrew app for a Switch running Atmosphère. Saves are only ever read, and your unlocks stay on your SD card.
+
+## In your games
+
+| Breath of the Wild | Poppy Playtime | Ni no Kuni |
+|---|---|---|
+| ![Achievement popup in Breath of the Wild](docs/popup-botw.jpg) | ![Popup in Poppy Playtime: Hands On unlocked](docs/popup-poppy.jpg) | ![Popup in Ni no Kuni: Out of this World unlocked](docs/popup-ninokuni.jpg) |
+
+*The last two were captured on a console with the app in French.*
+
+> ### 🙌 Help wanted
+> TrophyNX is a one-person project, and there are far more games than one person can play. **You don't need to code:**
+> - 🎮 **Played a game marked Unverified?** [Tell us what unlocked](https://github.com/Imp3r1us/TrophyNX/issues/new?template=tested.yml).
+> - 💾 **Have a save?** [Share it](#1-share-batches-of-saves-most-useful): lists are made by comparing saves.
+> - 💡 **Want a game supported?** [Suggest its achievements](https://github.com/Imp3r1us/TrophyNX/issues/new?template=achievement-idea.yml).
+> - 🐛 **Something is wrong?** [Report it](https://github.com/Imp3r1us/TrophyNX/issues/new?template=bug.yml).
+> - 🌍 **Speak another language?** [Translate the app](docs/translating.md): it is one text file.
+>
+> A ⭐ on the repository also helps others find it.
 
 ## Contents
 
@@ -35,10 +58,11 @@ statistics and saves (read-only), unlocks achievements, and shows a popup in gam
 - **Popups while you play**: the live module unlocks during play (when the game saves, when it closes, from its
   memory) and draws a card over the game, with a sound. Card, colours, position, size and sound are yours to choose.
 - **In-game menu**: a Tesla / Ultrahand overlay lists the running game's achievements and progress.
-- **Bronze, silver, gold and platinum medals**, points, a profile card and two looks: a game grid or the classic list.
+- **Bronze, silver, gold and platinum medals**, a profile card and two looks: a game grid or the classic list. Achievements
+  found by Scout are worth what they are on PlayStation, or more points the fewer Steam players have them.
 - **Honest support status**: each game says whether its list is Tested, Unverified, In progress or Requested.
 - **Scout**: for games whose save shows nothing, TrophyNX can read the game's code and make an unlock hook
-  (needs your `prod.keys`; not every game). See [docs/scout.md](docs/scout.md).
+  (needs your `prod.keys`; not every game), then name its achievements from Steam. See [docs/scout.md](docs/scout.md).
 - **Your own lists**: achievement lists are plain JSON. The online [Save Lab](https://imp3r1us.github.io/TrophyNX/)
   compares your saves and drafts them for you.
 - **Updates from the app**, and new or fixed lists arrive on their own, without an update.
@@ -46,11 +70,11 @@ statistics and saves (read-only), unlocks achievements, and shows a popup in gam
 - **Read-only**: saves are opened with the system's read-only save API and game memory is only ever read.
   Unlocks stay on your SD card.
 
-| Overview | Library |
+| Library | Game page |
 |---|---|
-| ![Overview: the last games played, points, latest unlocks and games almost finished](docs/ui-overview.png) | ![Library: the selected game shown large, then every game as a card](docs/ui-library.png) |
-| **Game page** | **Scout** |
-| ![Game page: progress, the achievement list, the next goal and the game's tools](docs/ui-game.png) | ![Scout: identify the game, analyze it, match its achievements](docs/ui-scout.png) |
+| ![Library: the selected game shown large, then every game as a card](docs/ui-library.png) | ![Game page: progress, the achievement list, the next goal and the game's tools](docs/ui-game.png) |
+| **Scout** | **Match names** |
+| ![Scout: identify the game, analyze it, match its achievements](docs/ui-scout.png) | ![Match names: the Steam achievements for a name found in the game's code, the likeliest first](docs/ui-names.png) |
 
 Prefer the original layout? **Settings > Theme** switches to the classic look and back.
 
@@ -278,6 +302,10 @@ game's title ID in `sdmc:/switch/TrophyNX/games/`.
 
 ## Troubleshooting
 
+- **Coming from "Switch Achievements"** (before 0.9.0)? On first launch the app moves `sdmc:/switch/SwitchAchievements/`
+  (unlocks, settings, lists) to `sdmc:/switch/TrophyNX/` and deletes the old `.nro`. The live module keeps using the
+  old folder until then.
+
 Open the game and its **debug log**: it shows what was read. With Breath of the Wild, for example:
 
 | Debug line | Meaning |
@@ -297,7 +325,8 @@ lines mean: [docs/live-module.md](docs/live-module.md#popups). Still stuck? Open
 ## How you can help
 
 Every game needs someone to work out *where* its progress is stored and *which* achievements make sense.
-That is where help is needed most, and you don't need to know how to code.
+That is where help is needed most, and you don't need to know how to code. Five minutes with a game you already own is
+enough: start with [Test and report](#3-test-and-report).
 
 ### Share your saves from the app
 
@@ -345,6 +374,8 @@ Things like "beat the game without taking damage" or speedruns usually can't be 
   [List works / tested issue](https://github.com/Imp3r1us/TrophyNX/issues/new?template=tested.yml) with the game
   version and what unlocked: it turns the list into **Tested** for that version
   ([what counts as evidence](docs/custom-achievements.md#what-counts-as-evidence)).
+- **Scout hooks** need testers the most: most were only checked on a PC. Install one, unlock something, and say which game
+  and version it was, whether it worked or not.
 - Especially wanted: **Mario Kart 8 Deluxe** (offsets probably wrong on the current version), **Smash Ultimate**,
   **Super Mario Odyssey**, **Tears of the Kingdom**.
 - If an achievement unlocks too early, too late or never, open a

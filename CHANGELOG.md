@@ -10,6 +10,21 @@ How to write a section (see `tools/release/changelog.py`):
   written for players: what changed for them, and what they need to do, if anything.
 - A release without a section for its version fails in CI.
 
+## 0.44.0 (2026-12-22)
+
+Points that mean something, and a way to match Scout's names with Steam's yourself.
+
+### New
+- **Points found automatically.** What Scout adds is worth what it is on PlayStation (bronze 10, silver 25, gold 50, platinum 100), or, with a Steam list, more points the fewer players have it. Achievements Scout already added are updated when the app starts with internet, a few games a day. Your own lists are not changed.
+- **Match names.** When a name in the game's code is too different from Steam's, link them in Scout: **Y** > Match names. Pick the name, then the achievement: the likeliest are first. Unlocks are kept, and so are your links when you analyze again.
+- **More games for Scout.** It recognizes the achievement functions of Epic Games, GOG, Steam, Xbox and PlayStation when a game kept them in its Switch version. Few games do.
+
+### Changed
+- Menus with see-through panels, the Overview most of all, are drawn faster.
+
+### Known issues
+- All of this was tested on a PC only, not yet on a console.
+
 ## 0.43.0 (2026-12-22)
 
 A new look, with everything one or two buttons away and nothing hidden behind a stick press.
