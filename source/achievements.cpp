@@ -421,9 +421,10 @@ void buildLibrary(Library& lib, plat::ProgressFn progress, void* ctx, bool reuse
             auto si = supportIndex.find(g.id);
             if (si != supportIndex.end()) g.support = si->second;
         }
+        applyScoutLinks(g.achs, scoutLinks(prefs, g.id));
         for (const Achievement& a : g.achs) {
             if (a.scout) g.scoutAdded++;
-            else if (a.hasHookMem) g.scoutBeside++;
+            else if (a.hookBeside()) g.scoutBeside++;
         }
         if (g.scoutAdded) {
             if (prefs.hideScout) dropScoutAchievements(g.achs);

@@ -60,6 +60,35 @@ int main(int argc, char** argv) {
         dropScoutAchievements(d.achs);
         ok(d.achs.size() == 4 && find(d, "epee")->hasHookMem, "hidden: only Scout's own one goes, merged ones keep their hook rule");
     }
+    {   // links the player made
+        const std::string list = own("boss", "The Boss", "x") + "," + own("end", "The End", "y") + "," + bit("trophy_1", "Trophy 1", "", 1) + "," +
+                                 bit("trophy_2", "Trophy 2", "", 2) + "," + bit("trophy_3", "Trophy 3", "", 4) + "," + bit("trophy_4", "Trophy 4", "", 8);
+        std::vector<const mem::MemRule*> rules;
+        GameDef d = parse(READER, list);
+        applyScoutLinks(d.achs, {{"trophy_1", {"boss", "The Boss", ""}}, {"trophy_2", {"boss", "The Boss", ""}}, {"trophy_3", {"", "Real name", "Do it"}},
+                                 {"boss", {"end", "The End", ""}}, {"gone", {"end", "", ""}}});
+        const Achievement* a = find(d, "boss");
+        if (a) liveMemRules(*a, rules);
+        ok(a && d.achs.size() == 4 && !find(d, "trophy_1") && a->rule.type == RuleType::Flag && a->hookBeside() && rules.size() == 2 && rules[0]->all[0].target == 1 &&
+           rules[1]->all[0].target == 2, "two linked to one of the list: it keeps its rule, and each hook bit unlocks it");
+        ok(a && a->aliases.size() == 2 && a->linked.size() == 2, "their ids are kept: old unlocks count, and the link can be undone");
+        a = find(d, "trophy_3");
+        ok(a && a->name == "Real name" && a->desc == "Do it" && a->linked.size() == 1 && a->scout, "linked to a name only: it takes it");
+        ok(find(d, "end") && !find(d, "end")->hookBeside(), "only Scout's achievements can be linked away");
+
+        d = parse(READER, list);
+        applyScoutLinks(d.achs, {{"trophy_1", {"trophy_2", "Trophy 2", ""}}, {"trophy_2", {"end", "The End", ""}}});
+        ok(find(d, "end")->linked.size() == 2 && d.achs.size() == 4, "a chain of links ends in the last one");
+        d = parse(READER, list);
+        applyScoutLinks(d.achs, {{"trophy_2", {"trophy_1", "Trophy 1", ""}}, {"trophy_1", {"end", "The End", ""}}});
+        ok(find(d, "end")->linked.size() == 2, "whatever their order");
+        d = parse(READER, list);
+        applyScoutLinks(d.achs, {{"trophy_1", {"trophy_2", "", ""}}, {"trophy_2", {"trophy_1", "", ""}}});
+        ok(d.achs.size() >= 5, "a circle (a file edited by hand) loses nothing more");
+        d = parse(READER, list);
+        applyScoutLinks(d.achs, {{"trophy_1", {"old_id", "THE BOSS!", ""}}, {"trophy_2", {"old_id", "", ""}}});
+        ok(find(d, "boss")->linked.size() == 1 && find(d, "trophy_2") && find(d, "trophy_2")->linked.empty(), "the list changed: found by its name, or left alone");
+    }
     {   // never merge on a doubtful sign
         GameDef d = parse(READER,
             own("a", "One", "Complete the chapter") + "," + own("b", "Two", "Complete the chapter") + "," + own("ach_01", "Three", "x") + "," +

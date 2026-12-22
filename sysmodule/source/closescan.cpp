@@ -164,6 +164,7 @@ bool findDef(uint64_t tid, GameDef& out, std::string& source, void (*logf)(const
     if (!err.empty()) logf("close scan: definition warnings: %s", err.c_str());
     if (found) {   // hidden in the app, all of Scout's or single ones: no unlocks or popups for them either
         const Prefs prefs = loadPrefs(dataDir());
+        applyScoutLinks(out.achs, scoutLinks(prefs, tid));   // before the hidden ones, like the app
         const size_t before = out.achs.size();
         if (prefs.hideScout) dropScoutAchievements(out.achs);
         else dropHiddenAchievements(out.achs, hiddenAchievements(prefs, tid));

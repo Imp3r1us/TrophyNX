@@ -58,6 +58,13 @@ Most hooks only see what is unlocked while they are installed. Some games send t
 Kuni's hook tests its conditions on the game in progress: play a little first. For the others, **A** on the achievement >
 **Mark as unlocked**. It counts from now, without a popup; **Re-lock**, in the same place, undoes it.
 
+## Linking an achievement without a clear name
+
+Scout sometimes finds an achievement but not its name ("Trophy 12"). When you know which one it is: **A** on it > **Link**, then
+pick the real one, from the game's list and the names Scout fetched. In the game's list, the two become one, which the hook
+unlocks; otherwise Scout's one takes the name. **X** in **Hidden achievements** does the same for a hidden one. **Unlink** undoes
+it. What was unlocked through the link stays unlocked: use **Re-lock** if it was a mistake.
+
 ## Hiding what Scout added
 
 Scout's achievements carry a **SCOUT** mark (**+ SCOUT**: one of the game's list that the hook unlocks too).

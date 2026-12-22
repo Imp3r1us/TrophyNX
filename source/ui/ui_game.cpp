@@ -16,6 +16,8 @@ std::vector<int> infoButtons(const UI& ui) {
     const Achievement& a = ui.lib.games[ui.sel].achs[ui.achView[ui.achSel]];
     std::vector<int> v = {INFO_CLOSE};
     if (a.scout && !a.unlocked) v.push_back(INFO_MARK);   // earned before the hook: nothing else can tell
+    if (!a.linked.empty()) v.push_back(INFO_UNLINK);
+    else if (a.scout) v.push_back(INFO_LINK);
     if (a.scout) v.push_back(INFO_HIDE);
     if (a.unlocked) v.push_back(INFO_RELOCK);
     return v;
@@ -240,13 +242,14 @@ void drawAchInfo(UI& ui) {
     Canvas& c = ui.cv;
     const Game& g = ui.lib.games[ui.sel];
     const Achievement& a = g.achs[ui.achView[ui.achSel]];
-    const int w = 760;
+    const std::vector<int> buttons = infoButtons(ui);
+    const int w = buttons.size() > 3 ? 920 : 760;
     std::string how = steamText(ui, ui.achView[ui.achSel]);   // the list's own words, then Steam's when they say something else
     if (secret(a) || how == a.desc) how.clear();
     const std::vector<std::string> desc = ov::wrap(secret(a) ? std::string(TR("ach.hidden")) : a.desc.empty() ? how : a.desc, w - 64, [&](const std::string& s) { return ui.font.measure(theme::T_BODY, s); }, 6);
     const std::vector<std::string> fromSteam = how.empty() || a.desc.empty() ? std::vector<std::string>()
         : ov::wrap(i18n::fmt("ach.steam_says", {{"text", how}}), w - 64, [&](const std::string& s) { return ui.font.measure(theme::T_SMALL, s); }, 4);
-    const int h = 270 + (int)desc.size() * 30 + (hasProgress(a) ? 44 : 0) + (a.scout || a.hasHookMem ? 30 : 0) + (fromSteam.empty() ? 0 : 20 + (int)fromSteam.size() * 26);
+    const int h = 270 + (int)desc.size() * 30 + (hasProgress(a) ? 44 : 0) + (a.scout || a.hookBeside() ? 30 : 0) + (fromSteam.empty() ? 0 : 20 + (int)fromSteam.size() * 26);
     int x, y;
     modalFrame(ui, w, h, theme::MEDALS[tierOf(a)], x, y);
     if (secret(a)) c.fillCircle(x + 56, y + 60, 24, theme::TRACK), textCenter(ui, x + 56, y + 68, theme::T_SECTION, "?", theme::MUTED, BOLD);
@@ -267,8 +270,19 @@ void drawAchInfo(UI& ui) {
         const int pw = text(ui, x + 32, ly, theme::T_SMALL, progressText(a), theme::TEXT2);
         bar(c, x + 48 + pw, ly - 9, w - 80 - pw, theme::BAR_H, a.value / a.rule.target, theme::MEDALS[tierOf(a)]);
     }
-    if (a.scout || a.hasHookMem) { ly += 30; text(ui, x + 32, ly, theme::T_SMALL, TR(a.scout ? "ach.from_scout" : "ach.also_scout"), theme::CYAN, REGULAR, w - 64); }
+    if (a.scout || a.hookBeside()) {
+        std::string s = TR(a.scout ? "ach.from_scout" : "ach.also_scout"), ids;
+        for (const std::string& id : a.linked) ids += (ids.empty() ? "" : ", ") + id;
+        if (!ids.empty()) s = i18n::fmt("ach.linked", {{"ids", ids}});
+        ly += 30;
+        text(ui, x + 32, ly, theme::T_SMALL, s, theme::CYAN, REGULAR, w - 64);
+    }
     std::vector<std::string> labels;
-    for (int b : infoButtons(ui)) labels.push_back(TR(b == INFO_CLOSE ? "hint.close" : b == INFO_HIDE ? "hint.hide" : b == INFO_MARK ? "hint.mark" : "hint.relock"));
-    choiceButtons(ui, x + 32, y + h - 80, labels, ui.infoSel, theme::GOLD, theme::DANGER, infoButtons(ui).size() > 1 && infoButtons(ui)[1] == INFO_MARK ? 1 : -1);
+    static const char* const KEYS[] = {"hint.close", "hint.relock", "hint.hide", "hint.mark", "hint.link", "hint.unlink"};   // by INFO_
+    int good = 0;
+    for (int b : buttons) {
+        labels.push_back(TR(KEYS[b]));
+        if (b == INFO_MARK || b == INFO_LINK || b == INFO_UNLINK) good++;   // they come first
+    }
+    choiceButtons(ui, x + 32, y + h - 80, labels, ui.infoSel, theme::GOLD, theme::DANGER, good);
 }

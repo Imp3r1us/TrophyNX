@@ -20,6 +20,9 @@ int main() {
     setGameOff(p, 0x0100ABCD00012000ULL, true);   // twice: still one entry
     setGameOff(p, 0x01000000000AA000ULL, true);
     CHECK(p.offGames.size() == 2);
+    p.links[0x010062B01525C000ULL]["trophy_7"] = {"boss", "A \"boss\"", ""};
+    p.links[0x010062B01525C000ULL]["trophy_8"] = {"", "Name only", "How"};
+    p.links[2];
     setAchievementHidden(p, 0x010062B01525C000ULL, "trophy_50", true);
     setAchievementHidden(p, 0x010062B01525C000ULL, "trophy_51", true);
     setAchievementHidden(p, 0x0100ABCD00012000ULL, "x", true);
@@ -28,6 +31,8 @@ int main() {
     CHECK(savePrefs(dir, p));
     Prefs q = loadPrefs(dir);
     CHECK(q.hideGeneric && q.hideScout && q.language == "fr");
+    CHECK(q.links.size() == 1 && scoutLinks(q, 0x010062B01525C000ULL).size() == 2 && scoutLinks(q, 2).empty());
+    CHECK(q.links[0x010062B01525C000ULL]["trophy_7"].name == "A \"boss\"" && q.links[0x010062B01525C000ULL]["trophy_8"].desc == "How");
     CHECK(q.hiddenAchs.size() == 1 && hiddenAchievements(q, 0x010062B01525C000ULL) == std::set<std::string>({"trophy_50", "trophy_51"}) && hiddenAchievements(q, 1).empty());
     writeFile(dir + "/prefs.json", "{\"language\": \"auto\"}");
     CHECK(loadPrefs(dir).language.empty());   // "auto" and "" both mean automatic

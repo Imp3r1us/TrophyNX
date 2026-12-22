@@ -25,7 +25,7 @@ std::string scoutSummary(const Game& g, uint32_t& col) {
 }
 
 int scoutPill(UI& ui, const Achievement& a, int x, int y, uint32_t bg, bool measureOnly) {
-    if (!a.scout && !a.hasHookMem) return 0;
+    if (!a.scout && !a.hookBeside()) return 0;
     const std::string s = a.scout ? "SCOUT" : "+ SCOUT";
     int w = ui.font.measure(12, s) + 14;
     if (measureOnly) return w;

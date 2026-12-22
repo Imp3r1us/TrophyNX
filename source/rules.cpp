@@ -466,6 +466,40 @@ void dropScoutAchievements(std::vector<Achievement>& achs) {
     achs.erase(std::remove_if(achs.begin(), achs.end(), [](const Achievement& a) { return a.scout; }), achs.end());
 }
 
+void applyScoutLinks(std::vector<Achievement>& achs, const ScoutLinks& links) {
+    for (const auto& l : links) {
+        auto find = [&](auto&& fits) { return std::find_if(achs.begin(), achs.end(), fits); };
+        auto from = find([&](const Achievement& a) { return a.scout && a.id == l.first; });
+        if (from == achs.end()) continue;
+        std::string to = l.second.to;   // its target may be linked itself, and already be gone
+        for (int i = 0; i < 16; i++) {
+            auto next = links.find(to);
+            if (next == links.end() || next->second.to.empty()) break;
+            if (find([&](const Achievement& a) { return !a.scout && a.id == to; }) != achs.end()) break;   // the list's own are never linked away
+            to = next->second.to;
+        }
+        const std::string name = matchKey(l.second.name);
+        auto target = find([&](const Achievement& a) { return !to.empty() && a.id == to && a.id != l.first; });
+        if (target == achs.end()) target = find([&](const Achievement& a) { return !name.empty() && a.id != l.first && matchKey(a.name) == name; });
+        if (target == achs.end()) {
+            if (l.second.name.empty()) continue;
+            from->name = l.second.name;
+            from->desc = l.second.desc;
+            from->hidden = false;
+            from->linked.push_back(from->id);
+            continue;
+        }
+        std::vector<const mem::MemRule*> rules;
+        liveMemRules(*from, rules);
+        for (const mem::MemRule* m : rules) target->linkedMem.push_back(*m);
+        target->aliases.push_back(from->id);
+        target->aliases.insert(target->aliases.end(), from->aliases.begin(), from->aliases.end());
+        target->linked.push_back(from->id);
+        for (const std::string& id : from->linked) if (id != from->id) target->linked.push_back(id);
+        achs.erase(from);
+    }
+}
+
 void dropHiddenAchievements(std::vector<Achievement>& achs, const std::set<std::string>& ids, std::vector<Achievement>* dropped) {
     if (ids.empty()) return;
     std::vector<Achievement> keep;
@@ -549,7 +583,7 @@ const mem::MemRule* liveMemRule(const Achievement& a) {
     if (a.rule.type == RuleType::All && !a.rule.mem.all.empty()) return &a.rule.mem;
     if (a.rule.type == RuleType::Any)
         for (const Rule& b : a.rule.branches) if (b.type == RuleType::Memory) return &b.mem;
-    return a.hasHookMem ? &a.hookMem : nullptr;
+    return a.hasHookMem ? &a.hookMem : a.linkedMem.empty() ? nullptr : &a.linkedMem[0];
 }
 
 void liveMemRules(const Achievement& a, std::vector<const mem::MemRule*>& out) {
@@ -558,6 +592,7 @@ void liveMemRules(const Achievement& a, std::vector<const mem::MemRule*>& out) {
     if (a.rule.type == RuleType::Any)
         for (const Rule& b : a.rule.branches) if (b.type == RuleType::Memory) out.push_back(&b.mem);
     if (a.hasHookMem) out.push_back(&a.hookMem);
+    for (const mem::MemRule& m : a.linkedMem) out.push_back(&m);
 }
 
 bool liveNeedsSave(const Achievement& a, const mem::MemRule* m) {
@@ -684,13 +719,9 @@ std::vector<std::string> supportLog(const Game& g) {
     return out;
 }
 
-void dropPlayLogAchievements(std::vector<Achievement>& achs) {
-    achs.erase(std::remove_if(achs.begin(), achs.end(),
-                              [](const Achievement& a) {
-                                  return !isSaveRule(a.rule.type) && a.rule.type != RuleType::Memory && !isCompositeRule(a.rule.type);
-                              }),
-               achs.end());
-}
+bool playLogOnly(const Achievement& a) { return !isSaveRule(a.rule.type) && a.rule.type != RuleType::Memory && !isCompositeRule(a.rule.type); }
+
+void dropPlayLogAchievements(std::vector<Achievement>& achs) { achs.erase(std::remove_if(achs.begin(), achs.end(), playLogOnly), achs.end()); }
 
 void addTestReadAchievement(Game& g, const std::string& dataDir) {
     if (g.reader.empty() || g.saveFiles.empty()) return;   // no save to read

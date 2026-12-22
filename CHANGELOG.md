@@ -10,6 +10,18 @@ How to write a section (see `tools/release/changelog.py`):
   written for players: what changed for them, and what they need to do, if anything.
 - A release without a section for its version fails in CI.
 
+## 0.46.0 (2026-12-22)
+
+Tell TrophyNX which achievement a Scout one without a clear name really is.
+
+### New
+- **Link a Scout achievement to the real one.** When you recognize what "Trophy 12" stands for, open its details with **A**, choose **Link**, then pick the real achievement. If it is in the game's list, the two become one and Scout's hook unlocks it. If only its name is known, from Steam or PlayStation, Scout's one takes that name and description.
+- **From the hidden ones too:** in **Hidden achievements**, **X** links the selected one.
+- **Unlink**, in the details, undoes it. Your links are kept when you analyze the game again.
+
+### Live module
+- Module 0.38.0 unlocks the linked achievement and shows its real name in the popup. Update it with the app and restart the console.
+
 ## 0.45.0 (2026-12-22)
 
 Hide a single Scout achievement, or mark the ones you already had as unlocked.

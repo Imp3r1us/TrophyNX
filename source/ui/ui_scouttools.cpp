@@ -123,6 +123,11 @@ static Page pageOf(UI& ui) {
         top(ui.scoutCheck.ran[ui.scoutPick].function, 16, theme::TEXT2);
         for (const scoutlink::Choice& c : ui.scoutChoices) p.rows.push_back({c.name, c.desc});
         p.hints = {{"A", TR("hint.mem.pick")}, {"B", TR("hint.back")}};
+    } else if (ui.scout == 9) {
+        p.title = TR("link.title");
+        top(i18n::fmt("link.help", {{"name", ui.linkName}}), 16, theme::TEXT2);
+        for (const scoutlink::Choice& c : ui.scoutChoices) p.rows.push_back({c.name, c.desc});
+        p.hints = {{"A", TR("hint.link")}, {"B", TR("hint.cancel")}};
     } else if (ui.scout == 8) {   // Scout's own words, in English like its log
         const scoutlink::Report& r = ui.scoutRep;
         p.title = TR("scout.tool.last");
@@ -339,10 +344,32 @@ static void memoryInput(UI& ui, uint32_t down) {
     ui.scoutSel = ui.scoutView.digits.empty() ? ui.scoutView.sel : ui.scoutView.caret;
 }
 
+// The real achievements it can be: the ones of the game's page, then the names Scout keeps for the game.
+void openLink(UI& ui, const std::string& achId, const std::string& name) {
+    const Game& g = ui.lib.games[ui.sel];
+    std::vector<scoutlink::Choice> shown;
+    for (const Achievement& a : g.achs) if (a.id != achId && !playLogOnly(a) && a.id != TEST_READ_ID) shown.push_back({a.id, a.name, a.desc});
+    const size_t own = shown.size();
+    scoutlink::start();
+    std::vector<scoutlink::Choice> all = scoutlink::choices(g.id, shown);
+    const ScoutLinks links = scoutLinks(loadPrefs(plat::dataDir()), g.id);
+    auto known = [&](const std::string& id) {   // in the list's file, but left out above, hidden, or linked already
+        return id == achId || links.count(id) || std::any_of(g.achs.begin(), g.achs.end(), [&](const Achievement& a) { return a.id == id; }) ||
+               std::any_of(g.hiddenAchs.begin(), g.hiddenAchs.end(), [&](const Achievement& a) { return a.id == id; });
+    };
+    ui.scoutChoices.clear();
+    for (size_t i = 0; i < all.size(); i++) if (i < own || !known(all[i].id)) ui.scoutChoices.push_back(all[i]);
+    if (ui.scoutChoices.empty()) { ui.toast = TR("link.none"); return; }
+    ui.linkFrom = achId;
+    ui.linkName = name;
+    ui.scoutMsg.clear();
+    go(ui, 9);
+}
+
 void scoutToolInput(UI& ui, uint32_t down) {
     if (ui.scout == 5) { memoryInput(ui, down); return; }
     const int n = ui.scout == 3 ? (int)TOOL_COUNT : ui.scout == 4 ? (int)ui.scoutCheck.ran.size()
-                : ui.scout == 8 ? 0 : ui.scout == 6 ? (int)ui.scoutChoices.size() : (int)ui.scoutEvents.size();
+                : ui.scout == 8 ? 0 : ui.scout == 6 || ui.scout == 9 ? (int)ui.scoutChoices.size() : (int)ui.scoutEvents.size();
     const int step = (down & plat::BTN_DOWN ? 1 : 0) - (down & plat::BTN_UP ? 1 : 0);
     const int page = (down & plat::BTN_RIGHT ? 1 : 0) - (down & plat::BTN_LEFT ? 1 : 0);
     if (n) {
@@ -381,6 +408,11 @@ void scoutToolInput(UI& ui, uint32_t down) {
     case 6:
         if (down & plat::BTN_A) useFunction(ui);
         else if (down & plat::BTN_B) { go(ui, 4); ui.scoutSel = ui.scoutPick; }
+        break;
+    case 9:
+        if (!(down & (plat::BTN_A | plat::BTN_B))) break;
+        ui.scout = 0;
+        if (down & plat::BTN_A) { const scoutlink::Choice c = ui.scoutChoices[ui.scoutSel]; actLink(ui, c); }
         break;
     case 7:
         if ((down & plat::BTN_A) && n) setRecording(ui, false);

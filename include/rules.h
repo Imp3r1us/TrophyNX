@@ -3,6 +3,7 @@
 /// parsing and save evaluation. Nothing in here touches Switch services directly; saves are read
 /// through a SaveSource.
 #pragma once
+#include "prefs.h"
 #include "achievements.h"
 #include "gamefile.h"
 #include <cstddef>
@@ -74,6 +75,12 @@ int layerHookDef(GameDef& base, const GameDef& hook);
 /// "Scout achievements: hidden" (Prefs::hideScout): drops the ones Scout added, so they count nowhere. The list's own
 /// achievements stay, with their hook rules.
 void dropScoutAchievements(std::vector<Achievement>& achs);
+/// The player's links (Prefs::links): a Scout achievement linked to another one of the list disappears into it, with its
+/// memory rules and its id as an alias; one linked to a name only takes that name. A link whose achievement or target
+/// is gone (list changed, hook removed) does nothing, or falls back to the name.
+void applyScoutLinks(std::vector<Achievement>& achs, const ScoutLinks& links);
+/// Only from the play log (hours, days...): no save, no memory.
+bool playLogOnly(const Achievement& a);
 /// The single ones the player hid (Prefs::hiddenAchs): the same, for the achievements Scout added with one of these ids.
 /// dropped: gets the ones taken out.
 void dropHiddenAchievements(std::vector<Achievement>& achs, const std::set<std::string>& ids, std::vector<Achievement>* dropped = nullptr);
