@@ -109,7 +109,8 @@ struct UI {
     bool achInfo = false;     ///< a game's page: the details of the selected achievement
     int infoSel = 0;          ///< their button with the focus
     uint64_t steamTid = 0;    ///< game steamDesc is for
-    std::vector<std::string> steamDesc;   ///< by achievement: how to unlock it, from the game's Steam list ("" = not in it)
+    std::vector<std::string> steamDesc;   ///< by achievement: how to unlock it, from the names kept for it ("" = not in them)
+    bool steamPsn = false;    ///< those names are PlayStation's
     int setSel = 0, setScroll = 0;     ///< Settings: selected row, pixels scrolled
     uint32_t viewGen = 1;     ///< raised by viewChanged(): what is drawn from the library must be made again
     std::vector<CardText> cards;       ///< by index in lib.games
@@ -148,11 +149,12 @@ struct UI {
     bool scoutMsgBad = false;
     bool scoutChanged = false;     ///< a hook was installed or removed: read the lists again when the panel closes
     std::string scoutRaw;     ///< the last failure in Scout's own words, for its details page only
-    scoutlink::Names scoutNames;   ///< the Steam names kept for the game
+    scoutlink::Names scoutNames;   ///< the names kept for the game, from Steam or PlayStation
     bool scoutPending = false;     ///< the last analysis made a hook that isn't installed yet
     bool scoutScript = false; // the game has a script hook: no Steam names, no search in its code
     bool scoutAuto = false;   // the Steam list was opened by the analysis, which goes on afterwards
-    std::string scoutTyped;   // the last name typed for Steam
+    std::string scoutTyped;   // the last name typed in the search
+    scoutlink::Store scoutStore = scoutlink::Store::Steam;   // where the names are searched
     std::vector<scoutlink::SteamApp> scoutApps;
     int scoutSel = 0, scoutTop = 0;
     int scoutRows = 10, scoutCount = 0;   ///< rows shown and in all, of the list drawn last
@@ -344,7 +346,7 @@ static const int CAPDIFF_ROWS = 11;   ///< changes shown at once
 void openCapDiff(UI& ui, int pair);
 
 /// Scout (ui_scout.cpp): the panel of the selected game, and what the other screens show about hooks
-static const int SCOUT_ROWS = 5;   ///< Steam results shown at once
+static const int SCOUT_ROWS = 5;   ///< search results shown at once
 void openScout(UI& ui);
 void scoutInput(UI& ui, uint32_t down);
 void drawScout(UI& ui);

@@ -42,6 +42,39 @@ int runTrueTrophiesTests() {
     TCHECK(truetrophies::candidates(paths, "Persona").empty());   // a prefix alone is another game
     TCHECK(truetrophies::key("Assassin's Creed\xC2\xAE II") == "assassinscreedii");
 
+    // The player's search: typos, partial names, accents, versions to choose from.
+    {
+        std::vector<std::string> all;
+        for (const char* slug : {"Theatrhythm-Final-Bar-Line", "Bar-Tycoon", "Final-Line-European", "Assassins-Creed-II", "Sea-of-Stars-PS4",
+                                 "Sea-of-Stars", "Chaos-Child", "CHAOSCHILD-Love-ChuChu-Vita", "God-of-War-Ragnarok",
+                                 "Nier-Japanese"}) all.push_back("/game/" + std::string(slug) + "/trophies");
+        all.insert(all.end(), paths.begin(), paths.end());
+        auto s = truetrophies::search(all, "THEATRHYTHM FINAL BAR LINE");
+        TCHECK(s.size() == 1 && truetrophies::sure(s) == 0 && truetrophies::label(s[0]) == "Theatrhythm Final Bar Line");
+        s = truetrophies::search(all, "THEATRYTHM FINAL BAR LINE");
+        TCHECK(s.size() == 1 && s[0].path == all[0] && truetrophies::sure(s) == -1);   // a typo: shown, not taken
+        TCHECK(truetrophies::search(all, "theatr").size() == 1);
+        s = truetrophies::search(all, "Sea of Stars Dawn of the Long Edition");   // a longer title than the site's
+        TCHECK(s.size() == 2 && truetrophies::sure(s) == -1);
+        TCHECK(truetrophies::search(all, "Mario Kart 8 Deluxe").empty() && truetrophies::search(all, "\xE3\x82\xBC").empty());
+        s = truetrophies::search(all, "Assassin\xE2\x80\x99s Creed\xC2\xAE II");
+        TCHECK(s.size() == 1 && truetrophies::sure(s) == 0);
+        s = truetrophies::search(all, "God of War Ragnar\xC3\xB6k");
+        TCHECK(!s.empty() && truetrophies::sure(s) == 0 && s[0].name == "God of War Ragnarok");
+        s = truetrophies::search(all, "Sea of Stars");
+        TCHECK(s.size() == 2 && truetrophies::sure(s) >= 0 && s[(size_t)truetrophies::sure(s)].platform.empty());
+        s = truetrophies::search(all, "CHAOS;CHILD");
+        TCHECK(s.size() == 2 && truetrophies::sure(s) == 0 && s[0].name == "Chaos Child");
+        s = truetrophies::search(all, "Persona 4 Golden");
+        TCHECK(s.size() == 3 && s[0].platform == "Vita" && truetrophies::label(s[2]) == "Persona 4 Golden (Vita, Japanese)");
+        s = truetrophies::search(all, "NieR");   // only another region's
+        TCHECK(s.size() == 1 && truetrophies::sure(s) == -1);
+        TCHECK(truetrophies::search(all, "Persona", 2).size() == 2);
+        all.push_back("/game/Undertale-Vita/trophies");
+        TCHECK(truetrophies::sure(truetrophies::search(all, "Undertale")) == -1);   // the Vita list can be another one
+        TCHECK(truetrophies::key("Pok\xC3\xA9mon \xC3\x9C" "ber") == "pokemonuber");
+    }
+
     const std::string html =
         "<ul class=\"ach-panels\"><li style=\"--t:0;--y:0;--w:0\" id=\"0_0_0\"  ><a class=\"title\" data-af=\"880\" "
         "href=\"/t1/all-trophy\">Golden Completed</a><p class=\"t p\">Earn all trophies</p><span class=\"tile\"> "
@@ -60,6 +93,7 @@ int runTrueTrophiesTests() {
     const std::string t = truetrophies::listText("/game/Persona-4-Golden-Vita/trophies", "2026-12-21T00:00:00Z",
                                                  "010062B01525C000", e);
     TCHECK(t.find("# source: TrueTrophies Persona-4-Golden-Vita\n") != std::string::npos);
+    TCHECK(t.find("# title: Persona 4 Golden (Vita)\n") != std::string::npos);
     TCHECK(t.find("TROPHY_001 | A Prince Appears | Rescue Yukiko Amagi | hidden\n") != std::string::npos);
     TCHECK(truetrophies::fits(50, 50) && truetrophies::fits(49, 50) && truetrophies::fits(7, 0));
     TCHECK(!truetrophies::fits(51, 50) && !truetrophies::fits(0, 0) && !truetrophies::fits(30, 50));

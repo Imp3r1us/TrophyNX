@@ -25,16 +25,27 @@ struct Page {
     std::string path;       // "/game/Persona-4-Golden-Vita/trophies"
     std::string platform;   // "Vita", "PS3", "PS4", "PS5" or "" (not said)
     std::string region;     // "European", "Japanese"... or "" (the main one)
+    std::string name;       // "Persona 4 Golden": the slug's words without those two
     int rank = 0;           // lower = tried first
 };
 
-// Letters and digits only, lower case: "Ni no Kuni: Wrath of the White Witch™" -> "ninokuniwrathofthewhitewitch".
+// Letters and digits only, lower case, accents dropped as the site's addresses do ("Ragnarök" -> "ragnarok"):
+// "Ni no Kuni: Wrath of the White Witch™" -> "ninokuniwrathofthewhitewitch".
 std::string key(const std::string& s);
 
 // The pages for a Switch title: slugs whose name, without its platform and region words, is the title (or the
 // title + Remastered / HD...). The main region first, then European, Asian, the rest; a Switch remaster's
 // "Remastered" pages after the exact ones.
 std::vector<Page> candidates(const std::vector<std::string>& paths, const std::string& switch_title);
+
+// The pages to show for a name (a Switch title, or what the player typed), best first: the exact title, the title +
+// Remastered..., names with all its words, then names with most of them (a typo, a subtitle that differs).
+std::vector<Page> search(const std::vector<std::string>& paths, const std::string& term, size_t limit = 30);
+// The page to take without asking, -1 when the player should choose: the exact title, without a PS3 or Vita version
+// whose list can be another one.
+int sure(const std::vector<Page>& pages);
+// "Persona 4 Golden (Vita, Japanese)".
+std::string label(const Page& page);
 
 // A trophy page: one entry per trophy in page order, id TROPHY_<nnn> from its position (--t), hidden when secret.
 std::vector<reflist::Entry> parseTrophies(const std::string& html);
@@ -65,5 +76,11 @@ bool fits(size_t entries, size_t slots);
 // keys: for a hook by key, the page must fit them (rekey) and the list gets the game's keys as ids.
 bool fetchList(const std::string& switch_title, const std::string& tid, size_t slots, const Keys* keys,
                std::string& out_path, std::string& summary, std::string& why);
+
+// The same in two steps, for the player's own search: the pages found (none: true and empty), then the chosen one's
+// list, whatever its size. empty_page: the page was read, but it has no trophies.
+bool searchGames(const std::string& term, std::vector<Page>& out, std::string& why);
+bool fetchPage(const std::string& path, const std::string& tid, std::string& out_path, std::string& summary,
+               bool& empty_page, std::string& why);
 
 } // namespace truetrophies

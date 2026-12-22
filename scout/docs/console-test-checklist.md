@@ -160,6 +160,12 @@ Install both files and restart. Do the first two once from the album and once wi
       the game is as before. After a game update, the copy is gone and the panel says the hook is out of date.
 - [ ] **Unlock log text (Castle Crashers Remastered):** Scout > Start the analysis finds main+0x1C1550 and names 12 of 12; install,
       restart the game, then beat the Barbarian Boss, or dig up items, and check the popup and its name.
+- [ ] **MAGES. script command (STEINS;GATE ELITE):** Scout > Start the analysis finds main+0x4E3F8 and names 26 of 26; install,
+      restart the game, finish the prologue: "Prologue of the Beginning and the End" pops up. Opening and closing the menus unlocks
+      nothing ("Cruel Sister" would be the wrong one).
+- [ ] **PlayStation names (0.49.0):** THEATRHYTHM FINAL BAR LINE: Scout > Start the analysis finds nothing on Steam, then takes the
+      PlayStation names by itself. Note how long the first search takes (it downloads the list of games). In the search, R switches
+      between Steam and PlayStation, and "theatrythm final bar line" typed with that mistake still finds it.
 - [ ] **Script search:** a game with readable scripts and no recipe: Tools > Last analysis lists them. Note the time it adds.
 - [ ] **Other platforms' APIs (0.46.0):** a port that unlocks through Epic EOS / Xbox / GOG Galaxy / Google Play
       (no Steam function): analyze, install, earn one achievement in game: it pops up. For a progress game

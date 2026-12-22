@@ -125,6 +125,11 @@ std::vector<int> byNumber(const std::vector<std::string>& ref_ids, const std::ve
 std::vector<int> forValues(const std::vector<RefAchievement>& ref, const std::vector<long long>& values, bool sony,
                            std::string& how);
 
+// A PlayStation list from TrueTrophies: TROPHY_<n> is the PSN number, not an id of the game. Its numbers name a hook
+// that passes PSN numbers, never another enum that happens to count as far.
+bool fromPsn(const std::string& source);
+bool psnNumbers(const std::string& hook_enum, const std::string& source);
+
 // Exposed for the tests.
 std::vector<std::string> words(const std::string& s);
 int similarity(const std::string& found, const Entry& ref, std::string& how);

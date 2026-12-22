@@ -1,0 +1,6 @@
+COMPLETE_ALL | Everything | Every other one
+PASS_00 | Prologue | 
+PASS_01 | Chapter 1 | 
+CLEAR_A | Ending A | 
+CLEAR_B | Ending B | 
+READ_ALL | Tips | 

@@ -10,6 +10,7 @@
 #include "../scout/source/net.h"
 #include "../scout/source/scout_engine.h"
 #include "../scout/source/steam.h"
+#include "../scout/source/truetrophies.h"
 #include <memory>
 #include <switch.h>
 
@@ -124,12 +125,12 @@ bool scoutlink::uninstall(uint64_t tid, std::string& why) {
 
 // Runs one request with the player able to stop it.
 static scoutlink::Net request(const scoutlink::TickFn& tick, std::string& why, const std::function<bool()>& work) {
-    if (!network(why)) { applog::write("steam: %s", why.c_str()); return scoutlink::Net::Offline; }
+    if (!network(why)) { applog::write("names: %s", why.c_str()); return scoutlink::Net::Offline; }
     net::setTick(tick);
     const bool ok = work(), stopped = net::cancelled();
     net::setTick(nullptr);
     if (ok) return scoutlink::Net::Ok;
-    applog::write("steam: %s", stopped ? "stopped by the player" : why.c_str());
+    applog::write("names: %s", stopped ? "stopped by the player" : why.c_str());
     return stopped ? scoutlink::Net::Cancelled : scoutlink::Net::Offline;
 }
 
@@ -149,7 +150,36 @@ scoutlink::Net scoutlink::steamSearch(const std::string& game, bool typed, std::
     return r;
 }
 
+scoutlink::Net scoutlink::psnSearch(uint64_t tid, const std::string& game, bool typed, std::vector<SteamApp>& out, int& exact, const TickFn& tick, std::string& why) {
+    begin();
+    out.clear();
+    exact = -1;
+    std::vector<truetrophies::Page> pages;
+    std::string term = game;
+    Net r = request(tick, why, [&] { return truetrophies::searchGames(term, pages, why); });
+    if (r != Net::Ok) return r;
+    GameTarget target;
+    if (!typed && truetrophies::sure(pages) < 0 && selector::installedTarget(tid, target) && !target.english_name.empty()) {
+        std::vector<truetrophies::Page> english;   // the console's language names it otherwise
+        r = request(tick, why, [&] { return truetrophies::searchGames(target.english_name, english, why); });
+        if (r != Net::Ok) return r;
+        if (!english.empty()) { pages = english; term = target.english_name; }
+    }
+    applog::write("truetrophies: search \"%s\"%s: %u result(s)", term.c_str(), typed ? " (typed)" : "", static_cast<unsigned>(pages.size()));
+    exact = truetrophies::sure(pages);
+    for (const truetrophies::Page& p : pages) out.push_back({0, truetrophies::label(p), false, p.path});
+    if (exact >= 0) out[(size_t)exact].sure = true;
+    return r;
+}
+
 scoutlink::Net scoutlink::steamFetch(const SteamApp& app, uint64_t tid, const TickFn& tick, std::string& why) {
+    if (!app.page.empty()) {
+        std::string path, summary;
+        bool none = false;
+        const Net r = request(tick, why, [&] { return truetrophies::fetchPage(app.page, selector::titleIdHex(tid), path, summary, none, why); });
+        if (r == Net::Ok) applog::write("truetrophies: %s -> %s", summary.c_str(), path.c_str());
+        return r == Net::Offline && none ? Net::NoList : r;
+    }
     steam::App a;
     a.id = app.id;
     a.name = app.name;

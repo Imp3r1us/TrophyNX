@@ -101,6 +101,81 @@ bool oneOf(const std::string& w, std::initializer_list<const char*> words) {
     return false;
 }
 
+// Latin-1's accented letters without their accent (UTF-8 C3 80..BF), 0 for the others.
+char plainLetter(unsigned char second) {
+    static const char kPlain[] = "aaaaaa.ceeeeiiii.nooooo.ouuuuy..aaaaaa.ceeeeiiii.nooooo.ouuuuy.y";
+    const char c = second >= 0x80 && second < 0xC0 ? kPlain[second - 0x80] : '.';
+    return c == '.' ? 0 : c;
+}
+
+std::string cleanTitle(std::string title) {
+    for (const char* sign : {"\xE2\x84\xA2", "\xC2\xAE", "\xC2\xA9"}) {   // TM, (R), (C)
+        for (size_t at; (at = title.find(sign)) != std::string::npos;) title.erase(at, std::strlen(sign));
+    }
+    for (const char* suf : {" for Nintendo Switch", " Nintendo Switch Edition", " Nintendo Switch"}) {
+        const size_t n = std::strlen(suf);
+        if (title.size() > n && title.compare(title.size() - n, n, suf) == 0) title.erase(title.size() - n);
+    }
+    return title;
+}
+
+// A path's name, platform and region.
+Page pageOf(const std::string& path) {
+    std::vector<std::string> words;   // the slug's words
+    const std::string slug = path.size() > 15 ? path.substr(6, path.size() - 6 - 9) : std::string();
+    for (size_t b = 0; b <= slug.size();) {
+        size_t e = slug.find('-', b);
+        if (e == std::string::npos) e = slug.size();
+        if (e > b) words.push_back(slug.substr(b, e - b));
+        b = e + 1;
+    }
+    Page p;
+    p.path = path;
+    // Platform and region words come last ("Persona-4-Golden-Japanese-Vita").
+    while (words.size() > 1) {
+        const std::string& w = words.back();
+        if (p.platform.empty() && p.region.empty() && oneOf(w, {"PS3", "PS4", "PS5", "Vita"})) p.platform = w;
+        else if (p.region.empty() && oneOf(w, {"European", "Asian", "Japanese", "Korean", "Chinese", "NA", "EU", "JP"})) p.region = w;
+        else break;
+        words.pop_back();
+    }
+    for (const auto& w : words) p.name += (p.name.empty() ? "" : " ") + w;
+    return p;
+}
+
+int regionRank(const Page& p) {
+    return p.region.empty() ? 0 : p.region == "European" ? 1 : p.region == "Asian" ? 2 : 3;
+}
+
+// 0: the exact title, 1: the title + Remastered / HD..., -1: another name.
+int titleMatch(const std::string& name_key, const std::string& want) {
+    if (name_key == want) return 0;
+    if (name_key.compare(0, want.size(), want) != 0) return -1;
+    return oneOf(name_key.substr(want.size()), {"remastered", "hd", "remaster", "definitiveedition", "completeedition",
+                                                "goldenedition", "deluxeedition", "gameoftheyearedition"}) ? 1 : -1;
+}
+
+// A name's words, as key() writes them. Apostrophes join ("Assassin's" -> "assassins"), the rest separates.
+std::vector<std::string> wordsOf(const std::string& s) {
+    std::vector<std::string> out;
+    std::string raw;
+    auto end = [&] {
+        const std::string k = key(raw);
+        if (!k.empty()) out.push_back(k);
+        raw.clear();
+    };
+    for (size_t i = 0; i < s.size(); ++i) {
+        const unsigned char c = static_cast<unsigned char>(s[i]);
+        if (c == '\'') continue;
+        if (c == 0xE2 && s.compare(i, 3, "\xE2\x80\x99") == 0) i += 2;   // a curly apostrophe
+        else if (c == 0xC3 && i + 1 < s.size()) raw += s.substr(i++, 2);
+        else if (c < 0x80 && key(std::string(1, s[i])).empty()) end();
+        else raw.push_back(s[i]);
+    }
+    end();
+    return out;
+}
+
 } // namespace
 
 std::string pageUrl(const std::string& path) { return kHost + path; }
@@ -121,62 +196,88 @@ std::vector<std::string> pathsFromSitemap(const std::string& xml) {
 
 std::string key(const std::string& s) {
     std::string out;
-    for (char c : s) {
-        if (c >= 'A' && c <= 'Z') out.push_back(static_cast<char>(c + 32));
+    for (size_t i = 0; i < s.size(); ++i) {
+        const char c = s[i];
+        if (static_cast<unsigned char>(c) == 0xC3 && i + 1 < s.size()) {
+            if (const char plain = plainLetter(static_cast<unsigned char>(s[++i]))) out.push_back(plain);
+        } else if (c >= 'A' && c <= 'Z') out.push_back(static_cast<char>(c + 32));
         else if ((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9')) out.push_back(c);
     }
     return out;
 }
 
 std::vector<Page> candidates(const std::vector<std::string>& paths, const std::string& switch_title) {
-    std::string title = switch_title;
-    for (const char* sign : {"\xE2\x84\xA2", "\xC2\xAE", "\xC2\xA9"}) {   // TM, (R), (C)
-        for (size_t at; (at = title.find(sign)) != std::string::npos;) title.erase(at, std::strlen(sign));
-    }
-    for (const char* suf : {" for Nintendo Switch", " Nintendo Switch Edition", " Nintendo Switch"}) {
-        const size_t n = std::strlen(suf);
-        if (title.size() > n && title.compare(title.size() - n, n, suf) == 0) title.erase(title.size() - n);
-    }
-    const std::string want = key(title);
+    const std::string want = key(cleanTitle(switch_title));
     std::vector<Page> out;
     if (want.size() < 3) return out;
     for (const auto& path : paths) {
-        std::vector<std::string> words;   // the slug's words
-        const std::string slug = path.substr(6, path.size() - 6 - 9);
-        for (size_t b = 0; b <= slug.size();) {
-            size_t e = slug.find('-', b);
-            if (e == std::string::npos) e = slug.size();
-            if (e > b) words.push_back(slug.substr(b, e - b));
-            b = e + 1;
-        }
-        Page p;
-        p.path = path;
-        // Platform and region words come last ("Persona-4-Golden-Japanese-Vita").
-        while (words.size() > 1) {
-            const std::string& w = words.back();
-            if (p.platform.empty() && p.region.empty() && oneOf(w, {"PS3", "PS4", "PS5", "Vita"})) p.platform = w;
-            else if (p.region.empty() && oneOf(w, {"European", "Asian", "Japanese", "Korean", "Chinese", "NA", "EU", "JP"})) p.region = w;
-            else break;
-            words.pop_back();
-        }
-        std::string name;
-        for (const auto& w : words) name += w;
-        const std::string k = key(name);
-        int extra = -1;   // 0: the exact title, 1: + Remastered / HD...
-        if (k == want) {
-            extra = 0;
-        } else if (k.compare(0, want.size(), want) == 0) {
-            const std::string rest = k.substr(want.size());
-            if (oneOf(rest, {"remastered", "hd", "remaster", "definitiveedition", "completeedition", "goldenedition",
-                             "deluxeedition", "gameoftheyearedition"})) extra = 1;
-        }
+        Page p = pageOf(path);
+        const int extra = titleMatch(key(p.name), want);
         if (extra < 0) continue;
-        const int region = p.region.empty() ? 0 : p.region == "European" ? 1 : p.region == "Asian" ? 2 : 3;
-        p.rank = extra * 10 + region;
+        p.rank = extra * 10 + regionRank(p);
         out.push_back(p);
     }
     std::stable_sort(out.begin(), out.end(), [](const Page& a, const Page& b) { return a.rank < b.rank; });
     return out;
+}
+
+std::vector<Page> search(const std::vector<std::string>& paths, const std::string& term, size_t limit) {
+    const std::string title = cleanTitle(term);
+    const std::string want = key(title);
+    std::vector<Page> out;
+    if (want.size() < 2) return out;
+    const std::vector<std::string> all = wordsOf(title);
+    std::vector<std::string> main;   // the words that tell games apart
+    for (const auto& w : all) {
+        if (w.size() >= 3 && !oneOf(w, {"the", "and", "for", "edition"})) main.push_back(w);
+    }
+    for (const auto& path : paths) {
+        Page p = pageOf(path);
+        const std::vector<std::string> have = wordsOf(p.name);
+        std::string joined;
+        for (const auto& w : have) joined += w;
+        // A word of 3 letters or more can be the start of one ("theatr"), or be joined on the site ("CHAOSCHILD").
+        auto has = [&](const std::string& w) {
+            if (w.size() >= 5 && joined.find(w) != std::string::npos) return true;
+            return std::any_of(have.begin(), have.end(), [&](const std::string& h) {
+                return h == w || (w.size() >= 3 && h.compare(0, w.size(), w) == 0);
+            });
+        };
+        const int extra = titleMatch(joined, want);
+        const size_t found = static_cast<size_t>(std::count_if(main.begin(), main.end(), has));
+        int tier;
+        if (extra >= 0) tier = extra;
+        else if (want.size() >= 3 && joined.compare(0, want.size(), want) == 0) tier = 2;
+        else if (std::all_of(all.begin(), all.end(), has)) tier = 3;
+        else if (have.size() >= 2 && joined.size() >= 6 && want.compare(0, joined.size(), joined) == 0) tier = 4;   // "... The End of YoRHa Edition"
+        else if (main.size() >= 2 && found * 3 >= main.size() * 2) tier = 4 + static_cast<int>(main.size() - found);
+        else continue;
+        p.rank = tier * 10 + regionRank(p);
+        out.push_back(p);
+    }
+    std::stable_sort(out.begin(), out.end(), [](const Page& a, const Page& b) {
+        return a.rank != b.rank ? a.rank < b.rank : a.name.size() < b.name.size();
+    });
+    if (out.size() > limit) out.resize(limit);
+    return out;
+}
+
+int sure(const std::vector<Page>& pages) {
+    int best = -1;
+    size_t exact = 0;
+    bool old = false;
+    for (size_t i = 0; i < pages.size() && pages[i].rank == 0; ++i) {
+        ++exact;
+        old = old || oneOf(pages[i].platform, {"PS3", "Vita"});
+        if (best < 0 || (pages[i].platform.empty() && !pages[static_cast<size_t>(best)].platform.empty())) best = static_cast<int>(i);
+    }
+    return exact > 1 && old ? -1 : best;
+}
+
+std::string label(const Page& page) {
+    std::string s = page.platform;
+    if (!page.region.empty()) s += (s.empty() ? "" : ", ") + page.region;
+    return s.empty() ? page.name : page.name + " (" + s + ")";
 }
 
 std::vector<reflist::Entry> parseTrophies(const std::string& html) {
@@ -239,7 +340,7 @@ std::string listText(const std::string& path, const std::string& retrieved, cons
                      const std::vector<reflist::Entry>& entries, const Keys* keys) {
     std::string slug = path.size() > 15 ? path.substr(6, path.size() - 15) : path;
     std::string t = "# TrophyScout reference list: id | name | description | hidden\n";
-    t += "# source: TrueTrophies " + slug + "\n";
+    t += "# source: TrueTrophies " + slug + "\n# title: " + label(pageOf(path)) + "\n";
     t += "# url: " + pageUrl(path) + "\n# retrieved: " + retrieved + "\n";
     if (!tid.empty()) t += "# tid: " + tid + "\n";
     if (keys) {

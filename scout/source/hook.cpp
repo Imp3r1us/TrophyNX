@@ -6016,6 +6016,134 @@ static std::vector<LogPick> logTextUnlocks(const Image& img, const Xrefs& xr, Re
     return out;
 }
 
+// MAGES. visual novels (the "SC3" script engine: STEINS;GATE, CHAOS;CHILD, ROBOTICS;NOTES...). Scripts unlock with
+// `00 2F 01 <number>`: command 0x2F of the engine's main table, "achievement", with type 1. The number is the same in
+// every game of the engine (the impacto reimplementation lists 11). A port keeps the command and empties what it
+// calls, a function menus call too with numbers of their own: the hook goes on the command's own call.
+static std::vector<Target> magesUnlock(const Image& img, const Xrefs& xr, Result& r) {
+    constexpr u64 kCommand = 0x2F;       // set achievement
+    constexpr size_t kReaderCalls = 16;  // the argument reader: nearly every command calls it
+    std::vector<Target> out;
+    const u64 text_end = img.text_off + img.text_size;
+    std::unordered_map<u64, u64> code;   // a pointer to code: slot -> function
+    for (const auto& x : img.relative) {
+        if (x.second >= img.text_off && x.second < text_end && !(x.second & 3)) code.emplace(x.first, x.second);
+    }
+    std::vector<std::pair<u64, u64>> tables;   // (table, its command 0x2F)
+    for (const auto& x : code) {
+        const u64 table = x.first - kCommand * 8;
+        if (x.first < kCommand * 8 || (table & 7)) continue;
+        bool full = true;
+        for (u64 k = 0; k <= kCommand + 1 && full; ++k) full = code.count(table + k * 8) != 0;
+        if (full) tables.emplace_back(table, x.second);
+    }
+    if (tables.empty()) return out;
+    std::sort(tables.begin(), tables.end());
+    std::unordered_set<u64> starts;   // the tables' starts: what a pointer or adrp + add leads to
+    std::unordered_set<u64> wanted;
+    for (const auto& t : tables) wanted.insert(t.first);
+    for (const auto& x : img.relative) {
+        if (wanted.count(x.second)) starts.insert(x.second);
+    }
+    for (u64 a = img.text_off; a + 4 <= text_end; a += 4) {
+        const u32 w = img.rd32(a);
+        if ((w & 0x9F000000u) != 0x90000000u) continue;
+        const u32 rd = w & 31;
+        for (u64 b = a + 4; b < a + 32 && b + 4 <= text_end; b += 4) {
+            const u32 x = img.rd32(b);
+            if (((x >> 5) & 31) == rd && (x & 0xFFC00000u) == 0x91000000u) {
+                const u64 at = sPage(a, w) + ((x >> 10) & 0xFFF);
+                if (wanted.count(at)) starts.insert(at);
+                break;
+            }
+            if (sWrites(x, rd) || sB(x) || sBr(x)) break;
+        }
+    }
+    for (const auto& t : tables) {
+        if (!starts.count(t.first)) continue;
+        // The command: a byte (the type) compared with 1, then on that path one argument read into a local and
+        // passed on as the only thing: ldrb wT; cmp wT, #1; b.ne out; bl read; ldr wN, [local]; bl unlock.
+        u32 bytes = 0;            // registers holding a byte of the script
+        bool typed = false, bad = false;
+        u64 reader = 0, site = 0;
+        u32 args = 0, reg = 0;    // registers w0-w3 loaded from a local since the reader's call
+        u64 a = t.second;
+        for (int n = 0; n < 64 && a >= img.text_off && a + 8 <= text_end && !site && !bad; ++n) {
+            const u32 w = img.rd32(a);
+            const u32 rd = w & 31, rn = (w >> 5) & 31;
+            if (!typed) {
+                if (sBl(w) || sB(w) || sBr(w) || sRet(w)) break;
+                if ((w & 0xFFC00000u) == 0x39400000u || (w & 0xFFE00C00u) == 0x38400400u || (w & 0xFFE00C00u) == 0x38400000u ||
+                    (w & 0xFFE00C00u) == 0x38400C00u) {
+                    bytes |= 1u << rd;
+                } else if ((w & 0xFFFFFC1Fu) == 0x7100041Fu && (bytes >> rn & 1)) {   // cmp wT, #1
+                    u64 b = a + 4;
+                    while (b < a + 16 && (img.rd32(b) & 0xFF000010u) != 0x54000000u) b += 4;   // what the compiler put between
+                    const u32 y = img.rd32(b);
+                    if ((y & 0xFF000010u) != 0x54000000u || (y & 15) > 1) break;
+                    typed = true;
+                    a = (y & 15) == 1 ? b + 4 : condTarget(y, b);   // b.ne: goes on; b.eq: its target
+                    continue;
+                } else if (sWrites(w, rd)) {
+                    bytes &= ~(1u << rd);
+                }
+                a += 4;
+                continue;
+            }
+            if (!reader) {
+                if (sBl(w)) reader = a + static_cast<u64>(branchOffset(w));
+                else if (sB(w) || sBr(w) || sRet(w) || isCondBranch(w)) bad = true;
+            } else if (sBl(w) || sB(w)) {
+                site = a;
+            } else if (sBr(w) || sRet(w) || isCondBranch(w)) {
+                bad = true;
+            } else {
+                const bool local = ((w & 0xFFC00000u) == 0xB9400000u || (w & 0xFFE00C00u) == 0xB8400000u ||
+                                    (w & 0xFFC00000u) == 0xB9800000u || (w & 0xFFE00C00u) == 0xB8800000u) && (rn == 31 || rn == 29);
+                for (u32 k = 0; k < 4; ++k) {
+                    if (sWrites(w, k)) args |= local && rd == k ? 1u << k : 16u;   // 16: another value goes in too
+                }
+            }
+            a += 4;
+        }
+        const std::string what = "script command 0x2F of the table at main+" + hexOf(t.first) + " (handler main+" + hexOf(t.second) + ")";
+        for (u32 k = 0; k < 4; ++k) reg = args == 1u << k ? k + 1 : reg;
+        if (!site || !reg) {
+            r.log.push_back("  left out " + what + ": not \"type 1, one number, one call\"");
+            continue;
+        }
+        if (xr.sites(reader).size() < kReaderCalls) {
+            r.log.push_back("  left out " + what + ": what reads its number is hardly used by the other commands");
+            continue;
+        }
+        Target p;
+        p.address = site;
+        p.arg_register = reg - 1;
+        p.first_instruction = img.rd32(site);
+        const u64 to = site + static_cast<u64>(branchOffset(p.first_instruction));
+        const bool emptied = to >= img.text_off && to + 4 <= text_end && sRet(img.rd32(to));
+        p.method = "script command achievement at main+" + hexOf(t.second) + "(number)";
+        r.log.push_back("candidate " + what + ": MAGES. script engine, its number in w" + std::to_string(p.arg_register) +
+                        " at the call main+" + hexOf(site) + " to main+" + hexOf(to) + (emptied ? ", emptied on Switch" : ""));
+        out.push_back(p);
+    }
+    if (out.size() > 1) {   // one engine, one main table: never a guess between two
+        r.log.push_back("  left out all " + std::to_string(out.size()) + " script tables: only one can be the engine's");
+        out.clear();
+    }
+    return out;
+}
+
+// Does a PC list start with the trophy for all the others (the Platinum, number 0)? Then it keeps the PlayStation
+// numbers' order. By whole words of its id: COMPLETE_ALL, PLATINUM.
+static bool platinumFirst(const std::vector<std::string>& ids) {
+    if (ids.size() < 5) return false;
+    std::string l = lower(ids[0]);
+    for (char& ch : l) ch = (ch >= 'a' && ch <= 'z') ? ch : ' ';
+    l = " " + l + " ";
+    return contains(l, " platinum ") || contains(l, " complete all ") || contains(l, " all complete ");
+}
+
 // Ids that end in the numbers 0 to N-1, each once.
 static bool numberedFromZero(const std::vector<std::string>& ids) {
     std::vector<bool> seen(ids.size(), false);
@@ -6840,10 +6968,28 @@ static Result nativeOnce(const std::string& main_nso, const std::vector<std::str
         }
         if (!all_counted) own_count = -1;
     }
+    // 7. MAGES. visual novels: see magesUnlock. The numbers are in the scripts; the list names them when it is in the
+    //    trophies' order, else they stay numbers (the player can link them).
+    bool mages = false, mages_named = false;
+    if (picks.empty()) {
+        for (const Target& t : magesUnlock(img, xr, r)) {
+            Pick p;
+            p.kind = 'i';
+            p.t = t;
+            picks.push_back(p);
+            mages = true;
+        }
+        mages_named = mages && platinumFirst(string_ids);
+        if (mages_named) own_count = static_cast<s64>(string_ids.size());
+        if (mages) {
+            r.log.push_back(mages_named ? "the list starts with the trophy for all the others: number n is its n-th id, from 0"
+                                        : "the list doesn't show the trophies' order: numbers without names");
+        }
+    }
     if (picks.empty()) {
         r.why = "no function that unlocks by number or by name was found (no exported symbol, no platform "
                 "achievement API, no id passed as a string, no script command that unlocks, no id literals from "
-                "main, no Sony trophy unlock, no unlock log text)";
+                "main, no Sony trophy unlock, no unlock log text, no MAGES. script command)";
         return r;
     }
     std::stable_sort(picks.begin(), picks.end(), [](const Pick& a, const Pick& b) { return a.rank > b.rank; });
@@ -6937,11 +7083,12 @@ static Result nativeOnce(const std::string& main_nso, const std::vector<std::str
                             : "names (C string)";
         for (size_t i = 0; i < ids.size(); ++i) r.achievements.push_back(Achievement{ids[i], static_cast<s64>(i), "", "", false});
     } else {
-        r.enum_name = trophy_command ? "numbers (Sony trophy id, script command)" : sony_slots > 0 ? "numbers (Sony trophy id)" : "numbers";
+        r.enum_name = trophy_command ? "numbers (Sony trophy id, script command)" : sony_slots > 0 ? "numbers (Sony trophy id)"
+                      : mages ? "numbers (MAGES. script command)" : "numbers";
         for (u32 v = 0; v < nbits; ++v) {
             char b[24];
             std::snprintf(b, sizeof(b), sony_slots > 0 ? "TROPHY_%u" : "ACHIEVEMENT_%u", v);
-            r.achievements.push_back(Achievement{b, static_cast<s64>(v), "", "", false});
+            r.achievements.push_back(Achievement{mages_named && v < string_ids.size() ? string_ids[v] : std::string(b), static_cast<s64>(v), "", "", false});
         }
     }
     r.log.push_back("hooked " + std::to_string(fit) + " function(s), " + std::to_string(r.achievements.size()) + " achievements; counter at main+" +

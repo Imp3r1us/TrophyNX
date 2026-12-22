@@ -40,6 +40,7 @@ void loadSteamDetails(UI& ui) {
     std::vector<scoutlink::Choice> shown;
     for (const Achievement& a : g.achs) shown.push_back({a.steam.empty() ? a.id : a.steam, a.name, a.desc});
     ui.steamDesc = scoutlink::steamDetails(g.id, shown);
+    ui.steamPsn = scoutlink::names(g.id).store == scoutlink::Store::PlayStation;
 }
 
 static const std::string& steamText(const UI& ui, int ach) {
@@ -248,7 +249,7 @@ void drawAchInfo(UI& ui) {
     if (secret(a) || how == a.desc) how.clear();
     const std::vector<std::string> desc = ov::wrap(secret(a) ? std::string(TR("ach.hidden")) : a.desc.empty() ? how : a.desc, w - 64, [&](const std::string& s) { return ui.font.measure(theme::T_BODY, s); }, 6);
     const std::vector<std::string> fromSteam = how.empty() || a.desc.empty() ? std::vector<std::string>()
-        : ov::wrap(i18n::fmt("ach.steam_says", {{"text", how}}), w - 64, [&](const std::string& s) { return ui.font.measure(theme::T_SMALL, s); }, 4);
+        : ov::wrap(i18n::fmt("ach.steam_says", {{"text", how}, {"store", ui.steamPsn ? "PlayStation" : "Steam"}}), w - 64, [&](const std::string& s) { return ui.font.measure(theme::T_SMALL, s); }, 4);
     const int h = 270 + (int)desc.size() * 30 + (hasProgress(a) ? 44 : 0) + (a.scout || a.hookBeside() ? 30 : 0) + (fromSteam.empty() ? 0 : 20 + (int)fromSteam.size() * 26);
     int x, y;
     modalFrame(ui, w, h, theme::MEDALS[tierOf(a)], x, y);

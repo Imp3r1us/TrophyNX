@@ -35,6 +35,12 @@ for v in build switch ifs; do
         tests/native/list_game.cpp -L$L/lib -lnx -o "$out/list_$v.elf"
     /opt/devkitpro/tools/bin/elf2nso "$out/list_$v.elf" "$out/list_$v.nso" >/dev/null
 done
+for v in empty live other; do
+    def=-DMAGES_$(echo $v | tr a-z A-Z)
+    $B/aarch64-none-elf-g++ -O2 -march=armv8-a+crc+crypto -mtp=soft -fPIE -specs=$L/switch.specs -I$L/include $def \
+        tests/native/mages_game.cpp -L$L/lib -lnx -o "$out/mages_$v.elf"
+    /opt/devkitpro/tools/bin/elf2nso "$out/mages_$v.elf" "$out/mages_$v.nso" >/dev/null
+done
 # A YoYo VM runner (GameMaker bytecode games): -fPIC, so its globals go through the GOT like the real runner's.
 mkdir -p "$out/gm" "$out/gm_nowin"
 $B/aarch64-none-elf-g++ -O2 -fPIC -march=armv8-a+crc+crypto -mtp=soft -specs=$L/switch.specs -I$L/include \
@@ -137,6 +143,24 @@ for want in "that logs an unlock: the number it logs isn't one of its arguments"
     grep -q "$want" "$out/log_dead.txt" || { echo "FAIL (log text dead): $want"; cat "$out/log_dead.txt"; fail=1; }
 done
 ! grep -q "log text .*\(achievements\|Failed\|points\)" "$out/log_dead.txt" || { echo "FAIL (log text dead): a look-alike text was read"; cat "$out/log_dead.txt"; fail=1; }
+# The MAGES. script engine: command 0x2F hooked at its own call (the menu's call to the same function stays out), named
+# by a list that starts with the trophy for all the others; another list leaves numbers.
+for v in empty live other; do
+    "$out/hook_cli" "$out/mages_$v.nso" native "$out/mages_$v" FAKE fake tests/native/list_mages.txt > "$out/mages_$v.txt" 2>&1 || true
+done
+for v in empty live; do
+    for want in "candidate script command 0x2F of the table at main+.*its number in w0 at the call main+" "check patch structure: ok" \
+                "hooked 1 function(s), 6 achievements" "^hook script command achievement at main+.*(number) at .* (w0)" "3 CLEAR_A .*Ending A"; do
+        grep -q "$want" "$out/mages_$v.txt" || { echo "FAIL (mages $v): $want"; cat "$out/mages_$v.txt"; fail=1; }
+    done
+done
+grep -q "candidate .*emptied on Switch" "$out/mages_empty.txt" && ! grep -q "emptied on Switch" "$out/mages_live.txt" ||
+    { echo "FAIL (mages): emptied or not"; fail=1; }
+"$out/hook_cli" "$out/mages_empty.nso" native "$out/mages_six" FAKE fake tests/native/list_six.txt > "$out/mages_six.txt" 2>&1 || true
+grep -q "numbers without names" "$out/mages_six.txt" && grep -q "^hook " "$out/mages_six.txt" && ! grep -q "[0-9] ACH_" "$out/mages_six.txt" ||
+    { echo "FAIL (mages): named by a list in another order"; cat "$out/mages_six.txt"; fail=1; }
+grep -q 'left out script command 0x2F of the table .*: not "type 1, one number, one call"' "$out/mages_other.txt" && ! grep -q "^hook " "$out/mages_other.txt" ||
+    { echo "FAIL (mages other): hooked, or not seen"; cat "$out/mages_other.txt"; fail=1; }
 # GameMaker bytecode: game.win's trophy_unlock (script 2) hooked at the runner's script entry, found from DoCall.
 "$out/hook_cli" "$out/gm/main.nso" gamemaker "$out/gm/out" FAKE fake > "$out/gm.txt" 2>&1 || true
 for want in "game.win: left out script achievement_get_state" \
