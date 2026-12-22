@@ -2,7 +2,7 @@
 # End to end for makeNative: builds tests/native/fake_game.cpp into an NSO (devkitA64 + libnx, symbols exported)
 # and checks that both of its unlock functions are found: Achievements::Unlock(int) by symbol, UnlockByName by
 # the ids of tests/native/list.txt passed as strings. Then tests/native/sony_game.cpp, built stripped (no exported
-# symbols), for the Sony NP Trophy step. Run in the devkitpro/devkita64 image.
+# symbols), for the Sony NP Trophy step, and tests/native/log_game.cpp for unlocks that log themselves. Run in the devkitpro/devkita64 image.
 set -e
 B=/opt/devkitpro/devkitA64/bin
 L=/opt/devkitpro/libnx
@@ -19,6 +19,12 @@ for v in queue direct dead; do
     $B/aarch64-none-elf-g++ -O2 -march=armv8-a+crc+crypto -mtp=soft -fPIE -specs=$L/switch.specs -I$L/include $def \
         tests/native/sony_game.cpp -L$L/lib -lnx -o "$out/sony_$v.elf"
     /opt/devkitpro/tools/bin/elf2nso "$out/sony_$v.elf" "$out/sony_$v.nso" >/dev/null
+done
+for v in unlock dead; do
+    def=-DLOG_$(echo $v | tr a-z A-Z)
+    $B/aarch64-none-elf-g++ -O2 -march=armv8-a+crc+crypto -mtp=soft -fPIE -specs=$L/switch.specs -I$L/include $def \
+        tests/native/log_game.cpp -L$L/lib -lnx -o "$out/log_$v.elf"
+    /opt/devkitpro/tools/bin/elf2nso "$out/log_$v.elf" "$out/log_$v.nso" >/dev/null
 done
 # A YoYo VM runner (GameMaker bytecode games): -fPIC, so its globals go through the GOT like the real runner's.
 mkdir -p "$out/gm" "$out/gm_nowin"
@@ -76,6 +82,21 @@ for want in "left out sceNpTrophyUnlockTrophy stub at main+.*: disabled on Switc
     grep -q "$want" "$out/sony_dead.txt" || { echo "FAIL (sony dead): $want"; cat "$out/sony_dead.txt"; fail=1; }
 done
 ! grep -qi "atrophy\|^hook \|Trophy unlocked" "$out/sony_dead.txt" || { echo "FAIL (sony dead): hooked, or a look-alike string taken as a seed"; cat "$out/sony_dead.txt"; fail=1; }
+# A stripped game that logs its own unlocks: the logged number leads to the function's parameter (w2), its range check
+# gives the 12 numbers; with a list numbered the same way every one is named.
+"$out/hook_cli" "$out/log_unlock.nso" native "$out/log_unlock" FAKE fake > "$out/log_unlock.txt" 2>&1 || true
+for want in "unlock log text \"Achievement %d unlocked.\" at main+.*: 1 code ref" \
+            "candidate the function at main+.* with its number in w2, 2 call(s), numbers 0..11 (its range check)" \
+            "hooked 1 function(s), 12 achievements" "check patch structure: ok" "^hook sub_.*(number) at .* (w2)"; do
+    grep -q "$want" "$out/log_unlock.txt" || { echo "FAIL (log text): $want"; cat "$out/log_unlock.txt"; fail=1; }
+done
+! grep -q "log text .*guest" "$out/log_unlock.txt" || { echo "FAIL (log text): the guest line was taken as an unlock"; fail=1; }
+# Negative: a count, a failure, points, a number from memory, a function nothing calls: no hook.
+"$out/hook_cli" "$out/log_dead.nso" native "$out/log_dead" FAKE fake > "$out/log_dead.txt" 2>&1 || true
+for want in "that logs an unlock: the number it logs isn't one of its arguments" "that logs an unlock: nothing calls it on Switch" "^no hook: "; do
+    grep -q "$want" "$out/log_dead.txt" || { echo "FAIL (log text dead): $want"; cat "$out/log_dead.txt"; fail=1; }
+done
+! grep -q "log text .*\(achievements\|Failed\|points\)" "$out/log_dead.txt" || { echo "FAIL (log text dead): a look-alike text was read"; cat "$out/log_dead.txt"; fail=1; }
 # GameMaker bytecode: game.win's trophy_unlock (script 2) hooked at the runner's script entry, found from DoCall.
 "$out/hook_cli" "$out/gm/main.nso" gamemaker "$out/gm/out" FAKE fake > "$out/gm.txt" 2>&1 || true
 for want in "game.win: left out script achievement_get_state" \

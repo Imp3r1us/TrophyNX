@@ -158,4 +158,6 @@ Install both files and restart. Do the first two once from the album and once wi
 - [ ] **Script hook (Balatro):** Scout > Start the analysis reads `globals.lua` from the installed game (with its update) >
       Install > restart: the game starts, shows its own popup, and the achievement unlocks in TrophyNX. Remove the hook:
       the game is as before. After a game update, the copy is gone and the panel says the hook is out of date.
+- [ ] **Unlock log text (Castle Crashers Remastered):** Scout > Start the analysis finds main+0x1C1550 and names 12 of 12; install,
+      restart the game, then beat the Barbarian Boss, or dig up items, and check the popup and its name.
 - [ ] **Script search:** a game with readable scripts and no recipe: Tools > Last analysis lists them. Note the time it adds.

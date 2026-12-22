@@ -6,6 +6,7 @@
 #include "nso.h"
 
 #include <algorithm>
+#include <array>
 #include <functional>
 #include <map>
 #include <set>
@@ -5339,6 +5340,345 @@ static std::vector<SonyPick> sonyTrophy(const Image& img, const Xrefs& xr, Resul
     return out;
 }
 
+// Stripped games whose unlock logs itself: "Achievement %d unlocked." (Castle Crashers Remastered). The number the
+// text prints is followed back to the function's own parameter, so the hook goes at the function's entry: it also
+// runs when the game's achievements are switched off for Switch and the function returns at once.
+namespace {
+
+// The unlock texts this step reads: one number, printed right after "achievement" / "trophy" (Achievement %d unlocked)
+// or after the verb and before the noun (Unlocked %d achievement). Not counts (%d achievements unlocked), failures or
+// texts about something else. `arg`: the number's place among the text's arguments (0 = the first).
+bool unlockLogText(const std::string& s, u32& arg) {
+    if (s.size() < 10 || s.size() > 160) return false;
+    const std::string l = lower(s);
+    if (contains(l, "achievements") || contains(l, "trophies") || contains(l, "%%") || contains(l, "*")) return false;
+    std::vector<std::string> words;   // letters only; a conversion is "%d" or "%?"
+    size_t numbers = 0, conversions = 0, at = 0;
+    for (size_t i = 0; i < l.size();) {
+        if (l[i] == '%') {
+            size_t e = i + 1;
+            while (e < l.size() && (std::strchr("0123456789.-+ #lhzjt", l[e]) != nullptr)) ++e;
+            if (e >= l.size() || !std::strchr("diuxscpfg", l[e])) return false;
+            if (std::strchr("fg", l[e])) return false;   // a float goes in another register: the count would be off
+            const bool number = std::strchr("diu", l[e]) != nullptr;
+            if (number) {
+                ++numbers;
+                at = words.size();
+                arg = static_cast<u32>(conversions);
+            }
+            ++conversions;
+            words.push_back(number ? "%d" : "%?");
+            i = e + 1;
+        } else if (l[i] >= 'a' && l[i] <= 'z') {
+            size_t e = i;
+            while (e < l.size() && ((l[e] >= 'a' && l[e] <= 'z') || l[e] == '\'')) ++e;
+            words.push_back(l.substr(i, e - i));
+            i = e;
+        } else {
+            ++i;
+        }
+    }
+    if (numbers != 1) return false;
+    auto noun = [](const std::string& w) { return w == "achievement" || w == "trophy"; };
+    auto verb = [](const std::string& w) {
+        for (const char* v : {"unlock", "award", "grant", "earn"}) {
+            if (w.rfind(v, 0) == 0) return true;
+        }
+        return false;
+    };
+    bool has_noun = false, has_verb = false;
+    for (const std::string& w : words) {
+        for (const char* no : {"not", "fail", "failed", "failure", "error", "cannot", "can't", "couldn't", "unable", "invalid",
+                               "already", "progress", "guest", "is", "if", "lock", "locked", "reset", "clear"}) {
+            if (w == no) return false;
+        }
+        has_noun = has_noun || noun(w);
+        has_verb = has_verb || verb(w);
+    }
+    if (!has_noun || !has_verb || at == 0) return false;
+    size_t before = at - 1;
+    while (before > 0 && (words[before] == "id" || words[before] == "number" || words[before] == "no" ||
+                          words[before] == "index" || words[before] == "num")) --before;
+    if (noun(words[before])) return true;
+    if (!verb(words[before])) return false;
+    return before + 1 != at || at + 1 == words.size() || noun(words[at + 1]);   // "unlocked id %d", "unlocked: %d"
+}
+
+struct LogPick {
+    Target t;
+    s64 count = -1;   // the function's own range check (cmp number, #count); -1: none
+    std::string text;
+};
+
+} // namespace
+
+static std::vector<LogPick> logTextUnlocks(const Image& img, const Xrefs& xr, Result& r,
+                                           const std::function<bool(u64, const std::string&)>& usable) {
+    std::vector<LogPick> out;
+    const u64 text_end = img.text_off + img.text_size, ro_end = img.ro_off + img.ro_size;
+    std::unordered_map<u64, std::pair<std::string, u32>> texts;   // address -> (text, the number's argument)
+    for (u64 a = img.ro_off; a < ro_end; ++a) {
+        if (!img.mem[a]) continue;
+        size_t n = 0;
+        bool printable = true;
+        while (a + n < ro_end && img.mem[a + n]) {
+            const u8 ch = img.mem[a + n++];
+            printable = printable && ((ch >= ' ' && ch <= '~') || ch == '\n' || ch == '\r' || ch == '\t');
+        }
+        u32 arg = 0;
+        if (printable && n <= 160) {
+            const std::string s(reinterpret_cast<const char*>(&img.mem[a]), n);
+            if (unlockLogText(s, arg)) texts.emplace(a, std::make_pair(s, arg));
+        }
+        a += n;
+    }
+    if (texts.empty()) return out;
+    std::unordered_map<u64, u64> slot;   // a pointer to such a text
+    for (const auto& x : img.relative) {
+        if (texts.count(x.second)) slot.emplace(x.first, x.second);
+    }
+
+    // Where the texts are used, and function starts: call targets, pointers, code after padding.
+    std::vector<u64> starts;
+    std::vector<std::pair<u64, u64>> refs;   // (site, text)
+    for (const auto& x : img.relative) {
+        if (x.second >= img.text_off && x.second < text_end) starts.push_back(x.second);
+    }
+    for (u64 a = img.text_off; a + 4 <= text_end; a += 4) {
+        const u32 w = img.rd32(a);
+        if (sBl(w)) {
+            starts.push_back(a + static_cast<u64>(branchOffset(w)));
+        } else if ((sRet(w) || sB(w)) && a + 8 <= text_end && (img.rd32(a + 4) == 0 || img.rd32(a + 4) == 0xD503201Fu)) {
+            u64 b = a + 4;
+            while (b + 4 <= text_end && b < a + 64 && (img.rd32(b) == 0 || img.rd32(b) == 0xD503201Fu)) b += 4;
+            starts.push_back(b);
+        } else if ((w & 0x9F000000u) == 0x10000000u) {   // adr
+            const u64 t = static_cast<u64>(static_cast<s64>(a) + signExtend(((w >> 29) & 3) | (((w >> 5) & 0x7FFFF) << 2), 21));
+            if (texts.count(t)) refs.emplace_back(a, t);
+        } else if ((w & 0x9F000000u) == 0x90000000u) {   // adrp + add, adrp + ldr
+            const u32 rd = w & 31;
+            const u64 page = sPage(a, w);
+            for (u64 b = a + 4; b < a + 32 && b + 4 <= text_end; b += 4) {
+                const u32 x = img.rd32(b);
+                if (((x >> 5) & 31) == rd && (x & 0xFFC00000u) == 0x91000000u) {
+                    if (texts.count(page + ((x >> 10) & 0xFFF))) refs.emplace_back(b, page + ((x >> 10) & 0xFFF));
+                    break;
+                }
+                if (((x >> 5) & 31) == rd && (x & 0xFFC00000u) == 0xF9400000u) {
+                    auto it = slot.find(page + ((x >> 10) & 0xFFF) * 8);
+                    if (it != slot.end()) refs.emplace_back(b, it->second);
+                    break;
+                }
+                if (sWrites(x, rd) || sB(x) || sBr(x)) break;
+            }
+        }
+    }
+    std::sort(starts.begin(), starts.end());
+    starts.erase(std::unique(starts.begin(), starts.end()), starts.end());
+    for (const auto& t : texts) {
+        size_t n = 0;
+        for (const auto& x : refs) n += x.second == t.first;
+        std::string shown = t.second.first;
+        for (char& ch : shown) ch = ch < ' ' ? ' ' : ch;
+        r.log.push_back("  unlock log text \"" + shown + "\" at main+" + hexOf(t.first) + ": " + std::to_string(n) + " code ref(s)");
+    }
+
+    // What a register or a stack slot holds: a parameter of the function, a constant address, a place on the
+    // stack (from sp at the entry), or nothing known.
+    struct Val {
+        u8 kind = 0;   // 0 unknown, 1 parameter, 2 address, 3 stack
+        u64 v = 0;
+        bool operator==(const Val& o) const { return kind == o.kind && v == o.v; }
+    };
+    struct State {
+        std::array<Val, 32> regs;     // 31: sp
+        std::map<s64, Val> stack;     // only slots with something known
+        Val& operator[](size_t k) { return regs[k]; }
+        const Val& operator[](size_t k) const { return regs[k]; }
+    };
+    std::set<u64> done;
+    for (const auto& ref : refs) {
+        auto st = std::upper_bound(starts.begin(), starts.end(), ref.first);
+        if (st == starts.begin()) continue;
+        const u64 f = *std::prev(st);
+        const u64 end = std::min<u64>(st == starts.end() ? text_end : *st, f + 0x8000);
+        if (f < img.text_off || ref.first >= end || !done.insert(f).second) continue;
+        // Forward over the function's paths; where two meet, a register keeps its value only when both agree.
+        std::unordered_map<u64, State> in;
+        std::vector<u64> todo{f};
+        State first;
+        for (u32 k = 0; k < 8; ++k) first[k] = Val{1, k};
+        first[31] = Val{3, 0};
+        in.emplace(f, first);
+        auto flow = [&](u64 to, const State& regs) {
+            if (to < f || to >= end) return;
+            auto it = in.find(to);
+            if (it == in.end()) {
+                in.emplace(to, regs);
+                todo.push_back(to);
+                return;
+            }
+            bool changed = false;
+            for (size_t k = 0; k < 32; ++k) {
+                if (it->second[k].kind && !(it->second[k] == regs[k])) {
+                    it->second[k] = Val{};
+                    changed = true;
+                }
+            }
+            for (auto sl = it->second.stack.begin(); sl != it->second.stack.end();) {
+                auto other = regs.stack.find(sl->first);
+                if (other != regs.stack.end() && other->second == sl->second) {
+                    ++sl;
+                    continue;
+                }
+                sl = it->second.stack.erase(sl);
+                changed = true;
+            }
+            if (changed) todo.push_back(to);
+        };
+        while (!todo.empty()) {
+            const u64 a = todo.back();
+            todo.pop_back();
+            const u32 w = img.rd32(a);
+            State g = in[a];
+            if (sRet(w) || (sBr(w) && (w & 0xFFFFFC1Fu) != 0xD63F0000u)) continue;   // ret, br
+            if (sB(w)) {
+                flow(a + static_cast<u64>(branchOffset(w)), g);
+                continue;
+            }
+            if ((w & 0xFF000010u) == 0x54000000u || (w & 0x7E000000u) == 0x34000000u) {        // b.cond, cbz, cbnz
+                flow(static_cast<u64>(static_cast<s64>(a) + signExtend((w >> 5) & 0x7FFFF, 19) * 4), g);
+                flow(a + 4, g);
+                continue;
+            }
+            if ((w & 0x7E000000u) == 0x36000000u) {                                            // tbz, tbnz
+                flow(static_cast<u64>(static_cast<s64>(a) + signExtend((w >> 5) & 0x3FFF, 14) * 4), g);
+                flow(a + 4, g);
+                continue;
+            }
+            const u32 rd = w & 31, rn = (w >> 5) & 31, rm = (w >> 16) & 31;
+            if (sBl(w) || (w & 0xFFFFFC1Fu) == 0xD63F0000u) {                                  // a call
+                for (u32 k = 0; k <= 18; ++k) g[k] = Val{};
+                g[30] = Val{};
+            } else if ((w & 0x9F000000u) == 0x90000000u) {
+                g[rd] = Val{2, sPage(a, w)};
+            } else if ((w & 0x9F000000u) == 0x10000000u) {
+                g[rd] = Val{2, static_cast<u64>(static_cast<s64>(a) + signExtend(((w >> 29) & 3) | (((w >> 5) & 0x7FFFF) << 2), 21))};
+            } else if ((w & 0xFFC00000u) == 0x91000000u && g[rn].kind == 2 && rn != 31) {      // add xD, xN, #imm
+                g[rd] = Val{2, g[rn].v + ((w >> 10) & 0xFFF)};
+            } else if ((w & 0xBF800000u) == 0x91000000u && g[rn].kind == 3) {                  // add / sub xD, sp, #imm
+                const u64 n = static_cast<u64>((w >> 10) & 0xFFF) << ((w >> 22) & 1 ? 12 : 0);
+                g[rd] = Val{3, (w >> 30) & 1 ? g[rn].v - n : g[rn].v + n};
+                if (rd < 29) g.stack.erase(static_cast<s64>(g[rd].v));   // its address goes out: anyone can change it
+            } else if ((w & 0x0A000000u) == 0x08000000u && g[rn].kind == 3) {                  // a stack access
+                const bool pair = (w & 0x3A000000u) == 0x28000000u, simd = ((w >> 26) & 1) != 0;
+                const bool scaled = (w & 0x3B000000u) == 0x39000000u, near = (w & 0x3B200000u) == 0x38000000u;
+                const u32 size = w >> 30;
+                s64 off = 0, bytes = 16;
+                bool load = false, back = false, post = false;
+                if (pair) {
+                    const s64 each = simd ? 4ll << size : (size & 2) ? 8 : 4;
+                    off = signExtend((w >> 15) & 0x7F, 7) * each;
+                    bytes = each;
+                    load = ((w >> 22) & 1) != 0;
+                    back = ((w >> 23) & 1) != 0;
+                    post = back && !((w >> 24) & 1);
+                } else if (scaled || near) {
+                    if (!simd) bytes = 1ll << size;
+                    off = scaled ? static_cast<s64>((w >> 10) & 0xFFF) * (simd && ((w >> 23) & 1) ? 16 : 1ll << size)
+                                 : signExtend((w >> 12) & 0x1FF, 9);
+                    load = ((w >> 22) & 3) != 0 && !(simd && ((w >> 22) & 1) == 0);
+                    back = near && ((w >> 10) & 1);
+                    post = back && !((w >> 11) & 1);
+                } else {
+                    g.stack.clear();   // an indexed or exclusive access: any slot
+                    load = true;
+                }
+                const s64 base = static_cast<s64>(g[rn].v), at = post ? base : base + off;
+                const u32 count = pair ? 2 : 1;
+                const Val stored[2] = {rd == 31 || simd ? Val{} : g[rd],
+                                       ((w >> 10) & 31) == 31 || simd ? Val{} : g[(w >> 10) & 31]};
+                for (u32 k = 0; k < count && (pair || scaled || near); ++k) {
+                    const s64 slot_at = at + static_cast<s64>(k) * bytes;
+                    const u32 reg = k ? (w >> 10) & 31 : rd;
+                    if (load) {
+                        if (simd || reg == 31) continue;
+                        auto sl = g.stack.find(slot_at);
+                        g[reg] = sl == g.stack.end() || bytes < 4 ? Val{} : sl->second;
+                    } else {
+                        g.stack.erase(g.stack.upper_bound(slot_at - 4), g.stack.lower_bound(slot_at + bytes));
+                        if (stored[k].kind && bytes >= 4) g.stack[slot_at] = stored[k];
+                    }
+                }
+                if (!pair && !scaled && !near && rd != 31) g[rd] = Val{};
+                if (back) g[rn] = Val{3, static_cast<u64>(base + off)};
+            } else if ((w & 0xFFC00000u) == 0xF9400000u && g[rn].kind == 2 && rn != 31) {      // ldr xD, [xN, #imm]
+                auto it = slot.find(g[rn].v + ((w >> 10) & 0xFFF) * 8);
+                g[rd] = it == slot.end() ? Val{} : Val{2, it->second};
+            } else if ((w & 0x7FE0FFE0u) == 0x2A0003E0u && rm != 31 && rd != 31) {             // mov D, M
+                g[rd] = g[rm];
+            } else {
+                for (u32 k = 0; k < 31; ++k) {
+                    if (g[k].kind && sWrites(w, k)) g[k] = Val{};
+                }
+                // Written-back addresses (ldr x0, [x1], #8) and pairs' second register: forget both.
+                if ((w & 0x0A000000u) == 0x08000000u) {
+                    const bool pair = (w & 0x3A000000u) == 0x28000000u;
+                    if (rn != 31 && (pair ? ((w >> 23) & 1) != 0 : (w & 0x3B200400u) == 0x38000400u)) g[rn] = Val{};
+                }
+            }
+            flow(a + 4, g);
+        }
+        // The calls (or the final jump) that get the text, and the register its number is in.
+        std::map<u32, std::string> params;
+        bool other = false;
+        for (const auto& x : in) {
+            const u32 w = img.rd32(x.first);
+            const u64 to = x.first + static_cast<u64>(branchOffset(w));
+            if (!sBl(w) && (w & 0xFFFFFC1Fu) != 0xD63F0000u && !(sB(w) && (to < f || to >= end))) continue;
+            for (u32 k = 0; k < 7; ++k) {
+                if (x.second[k].kind != 2) continue;
+                auto t = texts.find(x.second[k].v);
+                if (t == texts.end()) continue;
+                const u32 reg = k + 1 + t->second.second;
+                if (reg <= 7 && x.second[reg].kind == 1) params.emplace(static_cast<u32>(x.second[reg].v), t->second.first);
+                else other = true;
+            }
+        }
+        const std::string what = "the function at main+" + hexOf(f) + " that logs an unlock";
+        if (params.size() != 1) {
+            r.log.push_back("  left out " + what + ": " +
+                            (params.size() > 1 ? "it logs several of its arguments"
+                             : other           ? "the number it logs isn't one of its arguments"
+                                               : "the text isn't passed on in a way that can be followed"));
+            continue;
+        }
+        if (!usable(f, what)) continue;
+        LogPick p;
+        const u32 reg = params.begin()->first;
+        for (const auto& x : in) {   // cmp number, #n; b.hs / b.lo (n values), b.hi / b.ls (n + 1)
+            const u32 w = img.rd32(x.first), y = img.rd32(x.first + 4);
+            if ((w & 0x7FC0001Fu) != 0x7100001Fu || (y & 0xFF000010u) != 0x54000000u) continue;
+            const Val& v = x.second[(w >> 5) & 31];
+            if (v.kind != 1 || v.v != reg) continue;
+            const s64 n = (w >> 10) & 0xFFF;
+            const u32 cond = y & 15;
+            if (cond == 2 || cond == 3) p.count = std::max(p.count, n);
+            if (cond == 8 || cond == 9) p.count = std::max(p.count, n + 1);
+        }
+        p.text = params.begin()->second;
+        p.t.address = f;
+        p.t.arg_register = reg;
+        p.t.first_instruction = img.rd32(f);
+        p.t.method = "sub_" + hexOf(f).substr(2) + "(number)";
+        r.log.push_back("candidate " + what + " with its number in w" + std::to_string(reg) + ", " +
+                        std::to_string(xr.sites(f).size()) + " call(s)" +
+                        (p.count > 0 ? ", numbers 0.." + std::to_string(p.count - 1) + " (its range check)" : std::string()));
+        out.push_back(p);
+    }
+    return out;
+}
+
 // Ids that end in the numbers 0 to N-1, each once.
 static bool numberedFromZero(const std::vector<std::string>& ids) {
     std::vector<bool> seen(ids.size(), false);
@@ -5993,9 +6333,24 @@ Result makeNative(const std::string& main_nso, const std::vector<std::string>& s
                                                   : std::string("Sony trophy ids unknown: TROPHY_0 is id 0 (the Platinum on PSN / Vita lists)"));
         }
     }
+    // 6. A function that logs its own unlocks by number: see logTextUnlocks. The list's size, or its range check's.
+    s64 own_count = -1;
+    if (picks.empty()) {
+        bool all_counted = true;
+        for (const LogPick& l : logTextUnlocks(img, xr, r, usable)) {
+            Pick p;
+            p.kind = 'i';
+            p.t = l.t;
+            p.max_value = l.count > 0 ? l.count - 1 : -1;
+            own_count = std::max(own_count, l.count);
+            all_counted = all_counted && l.count > 0;
+            picks.push_back(p);
+        }
+        if (!all_counted) own_count = -1;
+    }
     if (picks.empty()) {
         r.why = "no function that unlocks by number or by name was found (no exported symbol, no id passed as a string, "
-                "no script command that unlocks, no id literals from main, no Sony trophy unlock)";
+                "no script command that unlocks, no id literals from main, no Sony trophy unlock, no unlock log text)";
         return r;
     }
     std::stable_sort(picks.begin(), picks.end(), [](const Pick& a, const Pick& b) { return a.rank > b.rank; });
@@ -6041,7 +6396,7 @@ Result makeNative(const std::string& main_nso, const std::vector<std::string>& s
     } else {
         s64 top = static_cast<s64>(string_ids.size()) - 1;   // a PC list's size, the constants callers pass
         for (const auto& p : picks) top = std::max(top, p.max_value);
-        nbits = static_cast<u32>(std::min<s64>(std::max<s64>(top + 1, 64), 1024));
+        nbits = static_cast<u32>(std::min<s64>(std::max<s64>(top + 1, own_count > 1 ? 1 : 64), 1024));
         if (sony_slots > 0) nbits = static_cast<u32>(sony_slots);
         if (nbits > room) r.log.push_back("only " + std::to_string(room) + " of " + std::to_string(nbits) + " ids fit in the free memory after .bss");
         nbits = static_cast<u32>(std::min<u64>(nbits, room));
