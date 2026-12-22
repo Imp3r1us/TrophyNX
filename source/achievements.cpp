@@ -59,7 +59,7 @@ static void loadStore(std::map<std::string, uint64_t>& store) {
     cJSON_Delete(root);
 }
 
-static void saveStore(const std::map<std::string, uint64_t>& store) {
+static bool saveStore(const std::map<std::string, uint64_t>& store) {
     makeDirs(plat::dataDir() + "/unlocks");
     std::string out = "{\n";
     size_t i = 0;
@@ -69,7 +69,7 @@ static void saveStore(const std::map<std::string, uint64_t>& store) {
         out += "  \"" + kv.first + "\": " + buf + (++i < store.size() ? ",\n" : "\n");
     }
     out += "}\n";
-    writeFile(storePath(), out);
+    return writeFile(storePath(), out);
 }
 
 static void applyUnlocksGame(Game& g, bool global, std::map<std::string, uint64_t>& store, bool& changed) {
@@ -425,8 +425,9 @@ void buildLibrary(Library& lib, plat::ProgressFn progress, void* ctx, bool reuse
             if (a.scout) g.scoutAdded++;
             else if (a.hasHookMem) g.scoutBeside++;
         }
-        if (prefs.hideScout && g.scoutAdded) {
-            dropScoutAchievements(g.achs);
+        if (g.scoutAdded) {
+            if (prefs.hideScout) dropScoutAchievements(g.achs);
+            else dropHiddenAchievements(g.achs, hiddenAchievements(prefs, g.id), &g.hiddenAchs);
             if (g.achs.empty() && g.reader.empty()) g.hasDefinition = false;   // the list was Scout's alone
         }
         auto hs = hooks.find(g.id);
@@ -479,6 +480,24 @@ int relockAchievements(Library& lib, int gameIndex, int achIndex) {
     }
     saveStore(store);
     return removed;
+}
+
+bool markUnlocked(Library& lib, int gameIndex, int achIndex) {
+    Game& g = lib.games[gameIndex];
+    Achievement& a = g.achs[achIndex];
+    if (a.unlocked) return true;
+    std::map<std::string, uint64_t> store;
+    loadStore(store);   // again: the live module may have written it
+    const uint64_t t = store.insert({storeKey(lib, gameIndex, a), plat::now()}).first->second;
+    if (!saveStore(store)) return false;
+    a.unlocked = true;
+    a.unlockTime = t;
+    g.unlocked++;
+    g.points += a.points;
+    lib.totalUnlocked++;
+    lib.totalPoints += a.points;
+    g.debug.push_back("MARKED UNLOCKED by the player: " + a.id + " (" + a.name + ")");
+    return true;
 }
 
 void rescanLibrary(Library& lib, plat::ProgressFn progress, void* ctx) {

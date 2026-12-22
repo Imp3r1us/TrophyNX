@@ -232,22 +232,30 @@ void drawMenu(UI& ui) {
     Canvas& c = ui.cv;
     const std::vector<int> items = menuItems(ui);
     const bool sort = ui.menu == MENU_SORT;
-    const int n = (int)items.size(), now = sort ? ui.librarySort : ui.achFilter;
+    const bool hidden = ui.menu == MENU_HIDDEN;   // achievements to show again: any number of them, 8 at a time
+    const int total = (int)items.size(), n = std::min(8, total), top = std::max(0, std::min(ui.menuCur - n / 2, total - n));
+    const int now = hidden ? -1 : sort ? ui.librarySort : ui.achFilter;
     int x, y;
-    const int w = 420, h = 84 + n * 52 + 72;
+    const int w = hidden ? 640 : 420, h = 84 + n * 52 + 72;
     modalFrame(ui, w, h, theme::GOLD, x, y);
-    text(ui, x + 32, y + 52, theme::T_SECTION, TR(sort ? "sort.title" : "filter.title"), theme::TEXT, SEMIBOLD);
-    for (int i = 0; i < n; i++) {
-        const int ry = y + 76 + i * 52;
+    text(ui, x + 32, y + 52, theme::T_SECTION, TR(hidden ? "hidden.title" : sort ? "sort.title" : "filter.title"), theme::TEXT, SEMIBOLD);
+    if (total > n) textRight(ui, x + w - 32, y + 50, theme::T_SMALL, std::to_string(ui.menuCur + 1) + " / " + std::to_string(total), theme::TEXT2);
+    for (int i = top; i < top + n; i++) {
+        const int ry = y + 76 + (i - top) * 52;
         if (i == ui.menuCur) {
             c.fillRound(x + 20, ry, w - 40, 48, theme::R_TILE, theme::RAISED);
             c.strokeRound(x + 20, ry, w - 40, 48, theme::R_TILE, theme::FOCUS, theme::GOLD);
         }
-        text(ui, x + 40, ry + 31, theme::T_BODY, TR(sort ? SORT_KEYS[items[i]] : filterKey(items[i])), i == ui.menuCur ? theme::TEXT : theme::TEXT2, SEMIBOLD);
+        std::string label;
+        if (hidden) {
+            const Achievement& a = ui.lib.games[ui.sel].hiddenAchs[items[i]];
+            label = a.hidden ? std::string(TR("ach.hidden_name")) + " (" + a.id + ")" : a.name;
+        } else label = TR(sort ? SORT_KEYS[items[i]] : filterKey(items[i]));
+        text(ui, x + 40, ry + 31, theme::T_BODY, label, i == ui.menuCur ? theme::TEXT : theme::TEXT2, SEMIBOLD, w - 80);
         if (items[i] == now) drawCheck(c, x + w - 52, ry + 24, 26, theme::GOLD);
         addHit(ui, x + 20, ry, w - 40, 52, touch::HIT_MENU, i);
     }
-    modalActions(ui, x + 32, y + h - 38, {{"A", TR("hint.apply")}, {"B", TR("hint.close")}});
+    modalActions(ui, x + 32, y + h - 38, {{"A", TR(hidden ? "hint.show_again" : "hint.apply")}, {"B", TR("hint.close")}});
 }
 
 void drawSkeleton(UI& ui, const std::string& what, double frac) {

@@ -466,6 +466,16 @@ void dropScoutAchievements(std::vector<Achievement>& achs) {
     achs.erase(std::remove_if(achs.begin(), achs.end(), [](const Achievement& a) { return a.scout; }), achs.end());
 }
 
+void dropHiddenAchievements(std::vector<Achievement>& achs, const std::set<std::string>& ids, std::vector<Achievement>* dropped) {
+    if (ids.empty()) return;
+    std::vector<Achievement> keep;
+    for (Achievement& a : achs) {
+        if (!a.scout || !ids.count(a.id)) keep.push_back(std::move(a));
+        else if (dropped) dropped->push_back(std::move(a));
+    }
+    achs = std::move(keep);
+}
+
 static bool gameDefFromJson(cJSON* root, GameDef& d, std::string& err) {
     d = GameDef();
     d.id = strtoull(jstr(root, "title_id").c_str(), nullptr, 16);

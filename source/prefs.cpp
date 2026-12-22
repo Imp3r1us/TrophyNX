@@ -25,6 +25,11 @@ Prefs loadPrefs(const std::string& dataDir) {
         uint64_t id = strtoull(e->valuestring, nullptr, 16);
         if (id) p.offGames.push_back(id);
     }
+    cJSON_ArrayForEach(e, cJSON_GetObjectItem(root, "hidden_achievements")) {
+        const uint64_t id = e->string ? strtoull(e->string, nullptr, 16) : 0;
+        const cJSON* a;
+        cJSON_ArrayForEach(a, e) if (id && cJSON_IsString(a) && a->valuestring[0]) p.hiddenAchs[id].insert(a->valuestring);
+    }
     cJSON_Delete(root);
     return p;
 }
@@ -39,6 +44,13 @@ bool savePrefs(const std::string& dataDir, const Prefs& p) {
         char b[24];
         snprintf(b, sizeof(b), "%016llX", (unsigned long long)id);
         cJSON_AddItemToArray(g, cJSON_CreateString(b));
+    }
+    cJSON* hidden = cJSON_AddObjectToObject(root, "hidden_achievements");
+    for (const auto& h : p.hiddenAchs) {
+        char b[24];
+        snprintf(b, sizeof(b), "%016llX", (unsigned long long)h.first);
+        cJSON* list = cJSON_AddArrayToObject(hidden, b);
+        for (const std::string& a : h.second) cJSON_AddItemToArray(list, cJSON_CreateString(a.c_str()));
     }
     char* txt = cJSON_Print(root);
     cJSON_Delete(root);
@@ -55,4 +67,18 @@ void setGameOff(Prefs& p, uint64_t id, bool off) {
     auto it = std::find(p.offGames.begin(), p.offGames.end(), id);
     if (off && it == p.offGames.end()) p.offGames.push_back(id);
     if (!off && it != p.offGames.end()) p.offGames.erase(it);
+}
+
+void setAchievementHidden(Prefs& p, uint64_t id, const std::string& achId, bool hidden) {
+    if (hidden) { p.hiddenAchs[id].insert(achId); return; }
+    auto it = p.hiddenAchs.find(id);
+    if (it == p.hiddenAchs.end()) return;
+    it->second.erase(achId);
+    if (it->second.empty()) p.hiddenAchs.erase(it);
+}
+
+const std::set<std::string>& hiddenAchievements(const Prefs& p, uint64_t id) {
+    static const std::set<std::string> none;
+    auto it = p.hiddenAchs.find(id);
+    return it == p.hiddenAchs.end() ? none : it->second;
 }

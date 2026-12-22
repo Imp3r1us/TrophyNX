@@ -74,6 +74,9 @@ int layerHookDef(GameDef& base, const GameDef& hook);
 /// "Scout achievements: hidden" (Prefs::hideScout): drops the ones Scout added, so they count nowhere. The list's own
 /// achievements stay, with their hook rules.
 void dropScoutAchievements(std::vector<Achievement>& achs);
+/// The single ones the player hid (Prefs::hiddenAchs): the same, for the achievements Scout added with one of these ids.
+/// dropped: gets the ones taken out.
+void dropHiddenAchievements(std::vector<Achievement>& achs, const std::set<std::string>& ids, std::vector<Achievement>* dropped = nullptr);
 /// The memory rule the live module watches for an achievement: its rule when that is a memory rule, else its hook rule
 /// ("_hook_rule"), else none. With "any" / "all" rules: the first of liveMemRules().
 const mem::MemRule* liveMemRule(const Achievement& a);

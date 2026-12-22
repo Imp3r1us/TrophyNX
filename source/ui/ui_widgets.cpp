@@ -64,15 +64,15 @@ void actionFooter(UI& ui, const std::vector<Action>& actions) {
 
 int modalActions(UI& ui, int x, int cy, const std::vector<Action>& actions) { return actionRow(ui, x, cy, actions, actions.size(), 28); }
 
-void choiceButtons(UI& ui, int x, int y, const std::vector<std::string>& labels, int sel, uint32_t safe, uint32_t danger) {
+void choiceButtons(UI& ui, int x, int y, const std::vector<std::string>& labels, int sel, uint32_t safe, uint32_t danger, int good) {
     Canvas& c = ui.cv;
     for (int i = 0; i < (int)labels.size(); i++) {
         const bool on = sel == i;
         const int w = ui.font.measure(theme::T_BODY, labels[i], SEMIBOLD) + 60;
-        const uint32_t col = i ? danger : safe;
-        c.fillRound(x, y, w, 48, 24, i && on ? danger : theme::RAISED);
+        const uint32_t col = i && i != good ? danger : safe;
+        c.fillRound(x, y, w, 48, 24, i && on ? col : theme::RAISED);
         if (on) c.strokeRound(x - 5, y - 5, w + 10, 58, 29, theme::FOCUS, col);
-        text(ui, x + 30, y + 31, theme::T_BODY, labels[i], !i ? theme::TEXT : on ? theme::GOLD_TEXT : danger, SEMIBOLD);
+        text(ui, x + 30, y + 31, theme::T_BODY, labels[i], !i ? theme::TEXT : on ? theme::GOLD_TEXT : col, SEMIBOLD);
         addHit(ui, x - 6, y - 6, w + 12, 60, touch::HIT_CHOICE, i);
         x += w + 24;
     }
