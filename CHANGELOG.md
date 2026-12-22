@@ -10,6 +10,14 @@ How to write a section (see `tools/release/changelog.py`):
   written for players: what changed for them, and what they need to do, if anything.
 - A release without a section for its version fails in CI.
 
+## 0.48.0 (2026-12-22)
+
+Scout unlocks STEINS;GATE ELITE's achievements.
+
+### New
+- **STEINS;GATE ELITE: 24 of the 26 achievements, with Scout.** The story still sends them but nothing receives them on Switch. Open its Scout panel, start the analysis, install, then restart the game. Those you earned before don't count until you play that part again. Missing: all TIPS seen, and everything done.
+- **Other visual novels on the same engine** (CHAOS;CHILD, ROBOTICS;NOTES...) should be found the same way, but none has been tried yet. Achievements shown as numbers can be linked to the real ones: open the details with **A**, then **Link**.
+
 ## 0.47.0 (2026-12-22)
 
 Tell TrophyNX which achievement a Scout one without a clear name really is.
