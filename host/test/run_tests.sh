@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Host unit tests: builds each test with plain g++ and runs it. CI (.github/workflows/build.yml) runs exactly this.
+# Host unit tests: builds every test with plain g++ and runs it. CI (.github/workflows/build.yml) runs exactly this.
 #
 #   host/test/run_tests.sh                 every test
 #   host/test/run_tests.sh saveimage lua   only the tests whose name contains one of the words
@@ -8,6 +8,9 @@
 # Needs g++, python3 and zlib headers; fonts-dejavu-core for the popup tests (Debian names). From Windows, run it in
 # the devkitpro/devkita64 Docker image (see CLAUDE.md). Binaries ($WORK/bin) and generated saves go to $WORK (default
 # /tmp/trophynx-tests). The app is built without exceptions, so most tests are too (-fno-exceptions).
+#
+# The list of tests below is read twice: first to build all of them together (tools/cxx.sh: in parallel, and a source
+# used by many tests is compiled once per set of flags), then to run them one after the other. JOBS=<n>: compilers at once.
 #
 # Sanitizers: "asan" tests build with AddressSanitizer + UBSan and run without ASLR, because ASan on the GitHub
 # runners' high-entropy ASLR can loop forever on "DEADLYSIGNAL" (it hung a main build for over an hour). If that run
@@ -22,6 +25,11 @@ FONT=${FONT:-/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf}
 FIXTURES=tools/savelab/test/fixtures
 BIN="$WORK/bin"                                  # test binaries; the generated saves go in other folders of $WORK
 mkdir -p "$BIN"
+CXX_OBJ="$WORK/obj"                              # objects shared by the tests of this run (never of an older one)
+rm -rf "$CXX_OBJ"
+export CXX
+# shellcheck source=../../tools/cxx.sh
+. tools/cxx.sh
 
 # ---------------------------------------------------------------------------------------------- source groups
 # cJSON.c goes last: "-x c" makes g++ read every later file as C.
@@ -38,6 +46,7 @@ FILTERS=()
 LIST=0
 for a in "$@"; do if [ "$a" = "--list" ]; then LIST=1; else FILTERS+=("$a"); fi; done
 RAN=0
+PASS=build       # build: only notes what to compile; run: runs the tests
 
 wanted() {   # <name>: true when no filter is given or one of them is part of the name
     [ ${#FILTERS[@]} -eq 0 ] && return 0
@@ -47,6 +56,7 @@ wanted() {   # <name>: true when no filter is given or one of them is part of th
 
 begin() {    # <name>: false (skip) when not wanted; prints a log group on GitHub Actions
     wanted "$1" || return 1
+    [ "$PASS" = run ] || return 1
     if [ "$LIST" = 1 ]; then echo "$1"; return 1; fi
     RAN=$((RAN + 1))
     if [ -n "${GITHUB_ACTIONS:-}" ]; then echo "::group::$1"; else echo "== $1"; fi
@@ -54,17 +64,25 @@ begin() {    # <name>: false (skip) when not wanted; prints a log group on GitHu
 
 end() { if [ -n "${GITHUB_ACTIONS:-}" ]; then echo "::endgroup::"; fi; }
 
-build() {    # <binary> <compiler flags and sources...> (the words of the variables above are split on purpose)
+add() {      # <binary> <compiler flags and sources...> (the words of the variables above are split on purpose)
     local out=$1; shift
     # shellcheck disable=SC2068
-    $CXX -std=gnu++17 $@ -o "$BIN/$out"
+    cxx_add -std=gnu++17 $@ -o "$BIN/$out"
+}
+
+build() { add "$@"; cxx_build; }      # at once, for the few built while the tests run
+
+# <name> <binary> <flags and sources>: true in the first pass, where a wanted test is only added to the build
+building() {
+    [ "$PASS" = build ] || return 1
+    if [ "$LIST" = 0 ] && wanted "$1"; then add "$2" $3; fi
 }
 
 # t <name> "<flags and sources>" [args...]: build, then run with the args
 t() {
     local name=$1 src=$2; shift 2
+    building "$name" "$name" "$src" && return 0
     begin "$name" || return 0
-    build "$name" $src
     "$BIN/$name" "$@"
     end
 }
@@ -77,14 +95,14 @@ if setarch "$(uname -m)" -R true >/dev/null 2>&1; then NO_ASLR=1; fi
 # asan <name> "<flags and sources>" [args...]: ASan + UBSan without ASLR, or UBSan only (see the top of the file)
 asan() {
     local name=$1 src=$2; shift 2
+    if [ "$NO_ASLR" = 0 ]; then building "$name" "${name}_ub" "$UBSAN $src" && return 0
+    else building "$name" "$name" "$ASAN $src" && return 0; fi
     begin "$name" || return 0
     if [ "$NO_ASLR" = 0 ]; then
-        build "${name}_ub" "$UBSAN $src"
         timeout 300 "$BIN/${name}_ub" "$@"
         end
         return 0
     fi
-    build "$name" "$ASAN $src"
     if ! timeout 300 setarch "$(uname -m)" -R "$BIN/$name" "$@"; then
         echo "ASan run failed or ASLR could not be disabled: retrying with UBSan only"
         build "${name}_ub" "$UBSAN $src"
@@ -97,10 +115,11 @@ asan() {
 # Only made when a test that needs it is selected.
 gen() {      # <dir> <command...>: run the generator once per run
     local dir=$1; shift
-    [ "$LIST" = 1 ] && return 0
+    if [ "$LIST" = 1 ] || [ "$PASS" = build ]; then return 0; fi
     rm -rf "$dir"; "$@"
 }
 
+tests() {   # every test, in order (called once per pass)
 # ---------------------------------------------------------------------------------------------- save readers
 t title_id        "-Iinclude host/test/test_title_id.cpp"
 t es3_key         "$NOEXC $UBSAN -Iinclude host/test/test_es3_key.cpp $CORE"
@@ -197,6 +216,18 @@ t store_file       "$UBSAN -Iinclude -Isysmodule/include host/test/test_store_fi
 t stackmark        "-Isysmodule/include sysmodule/test/test_stackmark.cpp sysmodule/source/stackmark.cpp"
 t flagscan         "$UBSAN -Isysmodule/include sysmodule/test/test_flagscan.cpp sysmodule/source/flagscan.cpp -lz"     # heap scanner
 
+}
+
+if [ "$LIST" = 0 ]; then
+    tests
+    if [ -n "${GITHUB_ACTIONS:-}" ]; then echo "::group::Build"; else echo "== build"; fi
+    start=$SECONDS
+    cxx_build
+    echo "built in $((SECONDS - start)) s"
+    end
+fi
+PASS=run
+tests
 if [ "$LIST" = 0 ]; then
     if [ "$RAN" = 0 ]; then echo "no test matches: $*" >&2; exit 1; fi
     echo "ALL PASSED ($RAN)"
