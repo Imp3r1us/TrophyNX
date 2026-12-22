@@ -259,6 +259,7 @@
   "confirm.single": "Reverrouiller ce succès ?",
   "confirm.game": "Reverrouiller tous les succès de ce jeu ?",
   "confirm.all": "Reverrouiller TOUS les succès de cet utilisateur ?",
+  "confirm.hook": "Retirer le hook de ce jeu ?",
   "confirm.game_line": "{name}  ({n} débloqués)",
   "confirm.all_line": "{n} succès débloqués seront effacés",
   "confirm.note": "Ils se débloquent de nouveau à la prochaine analyse si la sauvegarde le permet encore.",

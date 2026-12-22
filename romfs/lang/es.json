@@ -259,6 +259,7 @@
   "confirm.single": "¿Rebloquear este logro?",
   "confirm.game": "¿Rebloquear todos los logros de este juego?",
   "confirm.all": "¿Rebloquear TODOS los logros de este usuario?",
+  "confirm.hook": "¿Quitar el hook de este juego?",
   "confirm.game_line": "{name}  ({n} desbloqueados)",
   "confirm.all_line": "Se borrarán {n} logros desbloqueados",
   "confirm.note": "Se desbloquean de nuevo en el próximo análisis si el guardado aún lo cumple.",

@@ -65,10 +65,11 @@ void drawDebug(UI& ui) {
 // Cancel on the left, the action on the right; confirmInput() gives the focus to Cancel when something would be lost.
 void drawConfirm(UI& ui) {
     const Game& g = ui.lib.games[ui.sel];
-    const bool quit = ui.confirm == CONFIRM_QUIT;
+    const bool quit = ui.confirm == CONFIRM_QUIT, hook = ui.confirm == CONFIRM_HOOK;
     const uint32_t accent = quit ? theme::GOLD : theme::DANGER;
-    std::string title, line1, line2 = quit ? "" : TR("confirm.note");
+    std::string title, line1, line2 = quit ? "" : TR(hook ? "scout.tool.remove.help" : "confirm.note");
     if (quit) { title = TR("confirm.quit"); line1 = TR("confirm.quit_line"); }
+    else if (hook) { title = TR("confirm.hook"); line1 = g.name; }
     else if (ui.confirm == CONFIRM_ACH) {
         title = TR("confirm.single");
         line1 = g.achs[ui.relockAch].name + "  (" + (ui.sel == 0 ? std::string(TR("overview")) : g.name) + ")";
@@ -86,7 +87,7 @@ void drawConfirm(UI& ui) {
     text(ui, x + 32, y + 56, theme::T_SECTION, title, theme::TEXT, SEMIBOLD, w - 64);
     text(ui, x + 32, y + 94, theme::T_SMALL, line1, quit ? theme::TEXT2 : theme::TEXT, REGULAR, w - 64);
     if (!quit) for (size_t i = 0; i < note.size(); i++) text(ui, x + 32, y + 128 + (int)i * 26, theme::T_SMALL, note[i], theme::TEXT2);
-    choiceButtons(ui, x + 32, y + h - 80, {TR("hint.cancel"), quit ? TR("hint.exit") : TR("hint.relock")}, ui.confirmSel, theme::GOLD, accent);
+    choiceButtons(ui, x + 32, y + h - 80, {TR("hint.cancel"), TR(quit ? "hint.exit" : hook ? "hint.remove_hook" : "hint.relock")}, ui.confirmSel, theme::GOLD, accent);
 }
 
 // Text wrapped to the width (never cut with "..."): returns the y below it.

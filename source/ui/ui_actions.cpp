@@ -62,6 +62,7 @@ void confirmInput(UI& ui, uint32_t down) {
     ui.confirm = 0;
     if (!ui.confirmSel) return;
     if (what == CONFIRM_QUIT) { ui.quit = true; return; }
+    if (what == CONFIRM_HOOK) { scoutUninstall(ui); viewChanged(ui); clampScroll(ui); return; }
     const int n = what == CONFIRM_ACH ? relockAchievements(ui.lib, ui.sel, ui.relockAch) : relockAchievements(ui.lib, what == CONFIRM_GAME ? ui.sel : -1, -1);
     ui.toast = i18n::plural("toast.relocked", n);
     buildAchView(ui);

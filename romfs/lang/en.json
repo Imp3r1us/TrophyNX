@@ -259,6 +259,7 @@
   "confirm.single": "Re-lock this achievement?",
   "confirm.game": "Re-lock every achievement of this game?",
   "confirm.all": "Re-lock ALL achievements for this user?",
+  "confirm.hook": "Remove this game's hook?",
   "confirm.game_line": "{name}  ({n} unlocked)",
   "confirm.all_line": "{n} unlocked achievements will be cleared",
   "confirm.note": "They unlock again at the next scan if the save still qualifies.",

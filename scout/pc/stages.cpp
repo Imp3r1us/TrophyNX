@@ -1172,12 +1172,12 @@ GameFiles folderGameFiles(const std::string& root) {
     gf.how = "extracted RomFS folder";
     std::error_code ec;
     for (const auto& f : listFiles(root, true)) {
-        GameFile x;
+        RomfsFile x;
         x.path = "/" + f;
         x.size = std::filesystem::file_size(std::filesystem::u8path(root + "/" + f), ec);
         if (!ec) gf.files.push_back(x);
     }
-    gf.read = [root](const GameFile& f, u64 offset, void* buf, size_t n) {
+    gf.read = [root](const RomfsFile& f, u64 offset, void* buf, size_t n) {
         FILE* fp = std::fopen((root + f.path).c_str(), "rb");
         if (!fp) return false;
 #ifdef _WIN32

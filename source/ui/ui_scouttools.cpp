@@ -364,7 +364,7 @@ void scoutToolInput(UI& ui, uint32_t down) {
             case TOOL_AGAIN: ui.scout = 1; scoutAnalyze(ui); break;
             case TOOL_LAST: ui.scoutMsg.clear(); go(ui, 8); break;
             case TOOL_REMOVE:
-                if (scoutCanRemove(ui.lib.games[ui.sel])) scoutUninstall(ui);
+                if (scoutCanRemove(ui.lib.games[ui.sel])) { ui.scoutMsg.clear(); actConfirm(ui, CONFIRM_HOOK); }
                 else say(ui, TR("scout.remove_none"), true);
                 break;
         }

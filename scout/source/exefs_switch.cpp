@@ -254,7 +254,7 @@ void walkDir(FsFileSystem* fs, const std::string& dir, GameFiles& out, int depth
             if (ents[i].type == FsDirEntryType_Dir) {
                 subdirs.push_back(full);
             } else {
-                GameFile f;
+                RomfsFile f;
                 f.path = full;
                 f.size = static_cast<u64>(ents[i].file_size);
                 out.files.push_back(std::move(f));
@@ -283,7 +283,7 @@ bool openMounted(u64 title_id, GameFiles& out, std::string& why) {
     }
     st->fs_open = true;
     walkDir(&st->fs, "", out, 0);
-    out.read = [st](const GameFile& f, u64 off, void* buf, size_t n) {
+    out.read = [st](const RomfsFile& f, u64 off, void* buf, size_t n) {
         if (!st->has_file || st->open_path != f.path) {
             if (st->has_file) fsFileClose(&st->file);
             st->has_file = false;

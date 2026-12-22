@@ -33,6 +33,6 @@ size_t addAchievementEnums(const std::vector<Il2cppEnum>& enums, const std::stri
 std::vector<std::string> il2cppStrings(const std::vector<u8>& metadata, std::string& why);
 // Numbered ids that only count as a series of 5+ (AC01..AC46, TR_1..): sorted.
 std::vector<std::string> numberedSeries(const std::vector<std::string>& strs);
-std::vector<std::string> gameMakerStrings(const GameFiles& gf, const GameFile& f, std::string& why);
+std::vector<std::string> gameMakerStrings(const GameFiles& gf, const RomfsFile& f, std::string& why);
 
 } // namespace engines
