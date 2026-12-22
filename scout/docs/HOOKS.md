@@ -201,6 +201,17 @@ it. One that nothing calls was disabled for the Switch: the log says so, since a
 run. A survey of the 19 corpus games found no PS4/PS5 unlock code left in any Switch build: Unity compiles it out
 (`#if UNITY_PS4`), and native ports don't link Sony's trophy library.
 
+**Stores' own functions (TrophyNX 0.44.0).** A game that kept the achievement call of Epic, GOG, Steam, Xbox or
+PlayStation in its Switch version is hooked there first. Most ports drop these calls, so few games are expected.
+
+**Points (TrophyNX 0.44.0).** They follow the PlayStation trophy (bronze 10, silver 25, gold 50, platinum 100), or how
+many Steam players have the achievement (30 % or more: 10; 10 %: 25; 3 %: 50; fewer: 100), and stay at 10 when neither
+is known. The lists in `lists/<TID>.txt` keep it as a fifth field: `id | name | description | hidden | gold` or `12.3%`.
+
+**Match names (TrophyNX 0.44.0).** When the name in the game's code is too different from Steam's, Tools > Match names
+links them: pick the name, then the achievement (the likeliest are first). The links are kept in `links/<TID>.txt` and
+used again by the next analyses; what is already unlocked stays unlocked.
+
 **Direct report to TrophyNX (0.15.20).** The hook still sets its bit, and now, the first time a bit goes from 0 to 1,
 it also tells TrophyNX's live module directly: it connects to the module's `tnx:hook` port and sends the game's
 build, the bit's place and its mask (one message, closed at once). The module (sys-trophynx 0.32.0 or later) unlocks

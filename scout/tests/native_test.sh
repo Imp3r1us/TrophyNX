@@ -79,6 +79,26 @@ for want in "game.win: left out script achievement_get_state" \
 done
 "$out/hook_cli" "$out/gm_nowin/main.nso" gamemaker "$out/gm_nowin/out" FAKE fake > "$out/gm_nowin.txt" 2>&1 || true
 grep -q "bytecode games need game.win's scripts" "$out/gm_nowin.txt" || { echo "FAIL (gamemaker vm): no game.win"; cat "$out/gm_nowin.txt"; fail=1; }
+# A store's own unlock function: Epic's imported from another module (hooked at main's import stub), Xbox's with a
+# progress, PlayStation's by number, GOG's and Steam's by name; one nothing calls is left out.
+for v in epic xbox sony gog steam dead; do
+    ( $B/aarch64-none-elf-g++ -O2 -march=armv8-a+crc+crypto -mtp=soft -fPIE -specs=$L/switch.specs -I$L/include -DSTORE_$(echo $v | tr a-z A-Z) \
+        -Wl,--export-dynamic -Wl,--unresolved-symbols=ignore-all tests/native/store_game.cpp -L$L/lib -lnx -o "$out/store_$v.elf"
+    /opt/devkitpro/tools/bin/elf2nso "$out/store_$v.elf" "$out/store_$v.nso" >/dev/null
+    "$out/hook_cli" "$out/store_$v.nso" native "$out/store_$v" FAKE fake tests/native/list.txt > "$out/store_$v.txt" 2>&1 || true ) &
+done
+wait
+storeHas() { grep -q "$2" "$out/store_$1.txt" || { echo "FAIL (store $1): $2"; cat "$out/store_$1.txt"; fail=1; }; }
+storeHas epic "^hook EOS_Achievements_UnlockAchievements(name) at .* (w1)"
+storeHas xbox "^hook XblAchievementsUpdateAchievementAsync(name) at .* (w2)"
+storeHas xbox "Xbox achievements are numbers: 1..3"
+storeHas sony "^hook sceNpTrophyUnlockTrophy(number) at .* (w2)"
+storeHas sony "PlayStation trophy ids"
+storeHas gog "^hook galaxy::api::IStats::SetAchievement(name) at .* (w1)"
+storeHas steam "^hook SteamAPI_ISteamUserStats_SetAchievement(name) at .* (w1)"
+storeHas dead "left out Steam's SteamAPI_ISteamUserStats_SetAchievement: nothing calls it on Switch"
+storeHas dead "^no hook: "
+for v in epic xbox sony gog steam; do storeHas $v "check patch structure: ok"; done
 # SHOW=1: print the Sony logs too
 [ -n "$SHOW" ] && grep -h -E "seed|Sony|stub|candidate|left out|fallback|^hook|no hook|slots" "$out"/sony_*.txt
 [ $fail = 0 ] && echo "native: all checks passed"

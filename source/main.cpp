@@ -336,6 +336,7 @@ int main(int argc, char** argv) {
             drawLoading(ui, 0, 0);
             ListsResult lr = updateAchievementLists();
             if (lr.updated) listsToast = lr.message;
+            scoutlink::refreshPoints([] { return !plat::stopHeld(); });
             ui.loadingKey = "loading.reading";
         }
     }

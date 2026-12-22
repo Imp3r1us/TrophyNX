@@ -5,6 +5,7 @@
 #include "exefs.h"
 #include "level5.h"
 #include "nca.h"
+#include "naming.h"
 #include "reflist.h"
 #include "truetrophies.h"
 
@@ -53,12 +54,27 @@ void nameByNumber(hook::Result& r, const Analysis& a) {
         r.achievements[k].display = x.name;
         r.achievements[k].desc = x.desc;
         r.achievements[k].hidden = x.hidden;
+        r.achievements[k].points = x.points;
         ++got;
     }
     r.log.push_back(got ? "names from the reference list by " + how + ": " + std::to_string(got) + " of " +
                               std::to_string(values.size())
                         : std::string("reference list: its ids aren't numbered like the hook's ") +
                               (sony ? "Sony trophy ids (nor a PSN list of the same count)" : "values"));
+}
+
+// The links the player made (Tools > Match names) and the points, from the game's list.
+void playerNames(hook::Result& r, const std::string& tid) {
+    reflist::List list;
+    std::string why;
+    if (r.record || !reflist::load(std::string(selector::kListsDir) + "/" + tid + ".txt", list, why)) return;
+    std::string text;
+    if (FILE* fp = std::fopen((std::string(selector::kRootDir) + "/links/" + tid + ".txt").c_str(), "rb")) {
+        char buf[4096];
+        for (size_t n; (n = std::fread(buf, 1, sizeof(buf), fp)) > 0;) text.append(buf, n);
+        std::fclose(fp);
+    }
+    naming::apply(r.achievements, list, naming::parseLinks(text));
 }
 
 // A PlayStation port's trophy names from TrueTrophies, for a hook that no list names: a Sony trophy hook (by
@@ -127,6 +143,7 @@ void psnListFor(hook::Result& r, Analysis& a, const std::string& title, const st
             ach.display = x.name;
             ach.desc = x.desc;
             ach.hidden = x.hidden;
+            ach.points = x.points;
             ++got;
         }
     }
@@ -497,6 +514,7 @@ bool analyzeGame(const GameTarget& target, const std::vector<std::string>& keywo
                             ach.display = x.name;
                             ach.desc = x.desc;
                             ach.hidden = x.hidden;
+                            ach.points = x.points;
                         }
                     }
                     const size_t us = id.rfind('_');
@@ -512,6 +530,7 @@ bool analyzeGame(const GameTarget& target, const std::vector<std::string>& keywo
                            target.title_name.empty() ? target.display_name : target.title_name,
                            draft_id, target.english_name);
             }
+            playerNames(out.hook, draft_id);
             if (!out.analysis.reference.empty() && !out.hook.achievements.empty()) {
                 size_t named = 0;
                 for (const auto& a : out.hook.achievements) named += !a.display.empty();
@@ -575,9 +594,11 @@ bool analyzeGame(const GameTarget& target, const std::vector<std::string>& keywo
                     ach.display = r->name;
                     ach.desc = r->desc;
                     ach.hidden = r->hidden;
+                    ach.points = r->points;
                 }
             }
             nameByNumber(out.hook, out.analysis);
+            playerNames(out.hook, draft_id);
             if (!out.analysis.reference.empty() && !out.hook.achievements.empty()) {
                 size_t named = 0;
                 for (const auto& a : out.hook.achievements) named += !a.display.empty();

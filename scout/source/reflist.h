@@ -4,7 +4,7 @@
 // tools/fetch_steam.py or pasted from a trophy list), matched to what the analysis found in the Switch code.
 //
 // File format, one achievement per line ('#' starts a comment, "# source: ..." names the list):
-//     id | name | description | hidden        (Steam: the id is the API name, e.g. ACH_CLK_MOON_4)
+//     id | name | description | hidden | grade  (grade: bronze..platinum or "12.3%", naming.h) (Steam: the id is the API name, e.g. ACH_CLK_MOON_4)
 //     name | description                       (no id: PS4 lists)
 // A file with no '|' at all is read as name / description line pairs (a trophy list copied from a web page).
 //
@@ -35,6 +35,7 @@ struct Entry {
     std::string name;
     std::string desc;
     bool hidden = false;
+    std::string grade{};   // the trophy's type ("gold") or how many players have it ("12.3%"), when the source says (naming.h)
 };
 
 struct List {
@@ -44,6 +45,10 @@ struct List {
     std::vector<std::pair<std::string, std::string>> meta;
     std::string metaValue(const std::string& key) const;
 };
+
+// The points of an entry's grade. TrophyNX's scale: bronze 10, silver 25, gold 50, platinum 100. A percentage: 30 or more is bronze, 10 silver, 3 gold,
+// fewer platinum. 0 = the grade says nothing.
+int pointsOf(const std::string& grade);
 
 bool parse(const std::string& text, List& out, std::string& why);
 bool load(const std::string& path, List& out, std::string& why);

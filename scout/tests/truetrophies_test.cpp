@@ -51,6 +51,7 @@ int runTrueTrophiesTests() {
         "href=\"/t3/y\">A True Man&#39;s Stand</a><p class=\"t s\">Rescue <b>Kanji</b> &amp; | friends&#x2122;</p>"
         "</li><li style=\"--t:3\"><a class=\"title\" href=\"/t4/z\"></a><p>no name: left out</p></li></ul>";
     const auto e = truetrophies::parseTrophies(html);
+    TCHECK(e.size() >= 3 && e[0].grade == "platinum" && e[1].grade == "bronze" && e[1].hidden && e[2].grade == "silver");
     TCHECK(e.size() == 3);
     if (e.size() == 3) {
         TCHECK(e[0].id == "TROPHY_000" && e[0].name == "Golden Completed" && e[0].desc == "Earn all trophies" && !e[0].hidden);
@@ -60,7 +61,7 @@ int runTrueTrophiesTests() {
     const std::string t = truetrophies::listText("/game/Persona-4-Golden-Vita/trophies", "2026-12-21T00:00:00Z",
                                                  "010062B01525C000", e);
     TCHECK(t.find("# source: TrueTrophies Persona-4-Golden-Vita\n") != std::string::npos);
-    TCHECK(t.find("TROPHY_001 | A Prince Appears | Rescue Yukiko Amagi | hidden\n") != std::string::npos);
+    TCHECK(t.find("TROPHY_001 | A Prince Appears | Rescue Yukiko Amagi | hidden | bronze\n") != std::string::npos);
     TCHECK(truetrophies::fits(50, 50) && truetrophies::fits(49, 50) && truetrophies::fits(7, 0));
     TCHECK(!truetrophies::fits(51, 50) && !truetrophies::fits(0, 0) && !truetrophies::fits(30, 50));
 
@@ -93,7 +94,7 @@ int runTrueTrophiesTests() {
         const std::string kt = truetrophies::listText("/game/Undertale/trophies", "2026-12-21T00:00:00Z", "010080B00AD66000",
                                                       keyed, &k);
         TCHECK(kt.find("# ids: the game's own keys (order from gml_Script_trophy_init), by PSN number") != std::string::npos);
-        TCHECK(kt.find("\nruins | A Prince Appears | Rescue Yukiko Amagi | hidden\n") != std::string::npos);
+        TCHECK(kt.find("\nruins | A Prince Appears | Rescue Yukiko Amagi | hidden | bronze\n") != std::string::npos);
     }
 
     if (!failures) std::printf("truetrophies: all checks passed\n");

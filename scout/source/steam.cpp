@@ -261,7 +261,8 @@ std::string listText(long long appid, const std::string& name, const std::string
     }
     t += "# fetched by: TrophyScout on the console\n";
     for (const auto& e : entries) {
-        t += clean(e.id) + " | " + clean(e.name) + " | " + clean(e.desc) + (e.hidden ? " | hidden" : "") + "\n";
+        t += clean(e.id) + " | " + clean(e.name) + " | " + clean(e.desc) +
+             (e.grade.empty() ? std::string(e.hidden ? " | hidden" : "") : std::string(e.hidden ? " | hidden | " : " |  | ") + e.grade) + "\n";
     }
     return t;
 }

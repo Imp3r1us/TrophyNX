@@ -3,6 +3,7 @@
 #include "analyzer.h"
 
 #include <algorithm>
+#include <cstdlib>
 #include <cstdio>
 #include <cstring>
 #include <map>
@@ -544,6 +545,7 @@ size_t apply(const List& list, Analysis& a, const Finder* finder) {
         r.name = e.name;
         r.desc = e.desc;
         r.hidden = e.hidden;
+        r.points = pointsOf(e.grade);
         a.reference.push_back(r);
     }
     size_t n = 0;
@@ -670,6 +672,19 @@ std::vector<int> forValues(const std::vector<RefAchievement>& ref, const std::ve
     return out;
 }
 
+int pointsOf(const std::string& grade) {
+    const std::string g = lower(trim(grade));
+    if (g == "bronze") return 10;
+    if (g == "silver") return 25;
+    if (g == "gold") return 50;
+    if (g == "platinum") return 100;
+    if (g.size() < 2 || g.back() != '%') return 0;
+    char* end = nullptr;
+    const double p = std::strtod(g.c_str(), &end);
+    if (end != g.c_str() + g.size() - 1 || !(p >= 0) || p > 100) return 0;
+    return p >= 30 ? 10 : p >= 10 ? 25 : p >= 3 ? 50 : 100;
+}
+
 bool parse(const std::string& text_in, List& out, std::string& why) {
     std::string text = text_in;
     if (text.size() >= 3 && static_cast<unsigned char>(text[0]) == 0xEF) text.erase(0, 3);   // UTF-8 BOM
@@ -719,6 +734,7 @@ bool parse(const std::string& text_in, List& out, std::string& why) {
                 e.name = f[1];
                 e.desc = f[2];
                 e.hidden = f.size() > 3 && lower(f[3]) == "hidden";
+                if (f.size() > 4) e.grade = f[4];
             }
             if (e.name.empty()) e.name = e.id;
             if (!e.name.empty()) out.entries.push_back(e);

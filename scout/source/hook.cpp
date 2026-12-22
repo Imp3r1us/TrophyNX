@@ -42,6 +42,7 @@ struct Image {
     u64 dynsym = 0, dynsym_size = 0, dynstr = 0, dynstr_size = 0;   // in main (exported symbols, when kept)
     u8 build_id[32] = {};
     std::vector<std::pair<u64, u64>> relative;   // slot -> target (R_AARCH64_RELATIVE)
+    std::vector<std::pair<u64, u64>> imports;    // GOT slot -> name (offset in dynstr) of a function in another module
     bool aarch32 = false;                        // a 32-bit main (loadImage with allow32): no relocations applied
 
     u32 rd32(u64 at) const {
@@ -230,7 +231,13 @@ bool loadImage(const std::string& path, Image& img, std::string& why, bool allow
                 value = addend;   // RELATIVE
             } else if (type == 0x101 || type == 0x401 || type == 0x402) {
                 const u64 sym = symbolValue(info >> 32);
-                if (!sym) continue;
+                if (!sym) {
+                    const u64 at = img.dynsym + (info >> 32) * 24;
+                    if (type != 0x101 && (info >> 32) && (info >> 32) * 24 + 24 <= img.dynsym_size && at + 24 <= img.mem.size() &&
+                        img.rd32(at) < img.dynstr_size)
+                        img.imports.emplace_back(slot, img.rd32(at));
+                    continue;
+                }
                 value = sym + (type == 0x101 ? addend : 0);
             } else {
                 continue;
@@ -4548,7 +4555,7 @@ Result makeGameMaker(const std::string& main_nso, const std::vector<std::string>
 
 // Any engine: a C string (or UTF-16, wide) in x<a>; FNV-1a over its bytes (units), as bytesHash (stringHash) give.
 std::vector<u32> cstrCaveCode(u64 cave, u64 counter, u64 bits, u32 a, bool wide, const std::vector<u32>& table,
-                              u32 displaced, u64 back, u64 report) {
+                              u32 displaced, u64 back, u64 report, const NameArg& arg) {
     std::vector<u32> c;
     const s64 page = static_cast<s64>((counter & ~0xFFFull) - (cave & ~0xFFFull)) >> 12;
     const u32 immlo = static_cast<u32>(page) & 3, immhi = (static_cast<u32>(page) >> 2) & 0x7FFFF;
@@ -4561,9 +4568,22 @@ std::vector<u32> cstrCaveCode(u64 cave, u64 counter, u64 bits, u32 a, bool wide,
     c.push_back(0xB9400000u | (9 << 5) | 10);                                            // ldr  w10, [x9]
     c.push_back(0x11000400u | (10 << 5) | 10);                                           // add  w10, w10, #1
     c.push_back(0xB9000000u | (9 << 5) | 10);                                            // str  w10, [x9]
+    if (arg.percent >= 0) {   // a progress call: only the full amount unlocks
+        c.push_back(0x71000000u | (100u << 10) | (static_cast<u32>(arg.percent) << 5) | 31);   // cmp  wP, #100
+        to_done.push_back(at());
+        c.push_back(0x54000003u);                                                        // b.lo done
+    }
     c.push_back(0xAA0003E0u | (a << 16) | 11);                                           // mov  x11, xA
     to_done.push_back(at());
     c.push_back(0xB4000000u | 11);                                                       // cbz  x11, done
+    if (arg.list >= 0) {   // xA is a structure holding an array of names: its first one
+        c.push_back(0xF9400000u | (static_cast<u32>(arg.list / 8) << 10) | (11 << 5) | 11);   // ldr  x11, [x11, #list]
+        to_done.push_back(at());
+        c.push_back(0xB4000000u | 11);                                                   // cbz  x11, done
+        c.push_back(0xF9400000u | (11 << 5) | 11);                                       // ldr  x11, [x11]
+        to_done.push_back(at());
+        c.push_back(0xB4000000u | 11);                                                   // cbz  x11, done
+    }
     c.push_back(0x52800000u | (0x9DC5 << 5) | 12);                                      // mov  w12, #0x9dc5
     c.push_back(0x72A00000u | (0x811C << 5) | 12);                                      // movk w12, #0x811c, lsl #16
     c.push_back(0x52800000u | (0x0193 << 5) | 13);                                      // mov  w13, #0x193
@@ -5339,6 +5359,49 @@ static std::vector<SonyPick> sonyTrophy(const Image& img, const Xrefs& xr, Resul
     return out;
 }
 
+// The stores' own unlock functions, by the name their SDK gives them. A port that still calls one (over a stub, or a
+// real SDK: Epic's exists for Switch, in its own module) tells exactly when an achievement unlocks.
+namespace {
+struct StoreCall {
+    const char* symbol;
+    const char* store;
+    u32 reg;          // the id's register
+    char kind;        // 's' its name, 'i' a trophy number, 'x' a number written as text (Xbox)
+    s32 list;         // >= 0: the register points to a structure with an array of names at this offset
+    s32 percent;      // >= 0: the register that holds the progress, 100 = unlocked
+};
+// Signatures from each SDK's public headers.
+const StoreCall kStoreCalls[] = {
+    // (EOS_HAchievements, const EOS_Achievements_UnlockAchievementsOptions*, ...): {int32 ApiVersion; UserId; const char** AchievementIds; uint32 count}
+    {"EOS_Achievements_UnlockAchievements", "Epic", 1, 's', 16, -1},
+    {"SteamAPI_ISteamUserStats_SetAchievement", "Steam", 1, 's', -1, -1},
+    {"XblAchievementsUpdateAchievementAsync", "Xbox", 2, 'x', -1, 3},       // (context, xuid, id, percent, async)
+    {"XblAchievementsManagerUpdateAchievement", "Xbox", 1, 'x', -1, 2},     // (xuid, id, percent)
+    {"sceNpTrophyUnlockTrophy", "PlayStation", 2, 'i', -1, -1},             // (context, handle, id, platinum)
+    {"sceNpTrophy2UnlockTrophy", "PlayStation", 2, 'i', -1, -1},
+};
+const StoreCall* storeCall(const std::string& symbol) {
+    for (const StoreCall& s : kStoreCalls) if (symbol == s.symbol) return &s;
+    return nullptr;
+}
+// GOG's is a C++ method: galaxy::api::IStats::SetAchievement(const char* name).
+const StoreCall kGalaxy = {"galaxy::api::IStats::SetAchievement", "GOG", 1, 's', -1, -1};
+
+// The stub that calls an imported function: adrp x16, slot; ldr x17, [x16, #lo]; add x16, x16, #lo; br x17.
+std::map<u64, u64> importStubs(const Image& img, const std::set<u64>& slots) {   // slot -> stub
+    std::map<u64, u64> out;
+    if (slots.empty()) return out;
+    for (u64 a = img.text_off; a + 16 <= img.text_off + img.text_size; a += 4) {
+        const u32 w = img.rd32(a), x = img.rd32(a + 4);
+        if ((w & 0x9F00001Fu) != 0x90000010u || (x & 0xFFC003FFu) != 0xF9400211u) continue;
+        if (img.rd32(a + 12) != 0xD61F0220u) continue;
+        const u64 slot = sPage(a, w) + ((x >> 10) & 0xFFF) * 8;
+        if (slots.count(slot)) out.emplace(slot, a);
+    }
+    return out;
+}
+} // namespace
+
 Result makeNative(const std::string& main_nso, const std::vector<std::string>& string_ids) {
     Result r;
     r.engine = "native";
@@ -5363,6 +5426,7 @@ Result makeNative(const std::string& main_nso, const std::vector<std::string>& s
         int rank = 0;
         s64 max_value = -1;
         bool trophy_command = false;   // a script command named TROPHY_..: Sony's word, its numbers are PSN trophy ids
+        const StoreCall* store = nullptr;   // a store's own function
     };
     std::vector<Pick> picks;
     auto usable = [&](u64 addr, const std::string& what) {
@@ -5415,6 +5479,58 @@ Result makeNative(const std::string& main_nso, const std::vector<std::string>& s
     }
     std::sort(sym_at.begin(), sym_at.end());
 
+    // 0. The stores' own functions, defined in main (a stub) or imported from an SDK's module.
+    {
+        std::vector<std::pair<u64, const StoreCall*>> found;
+        auto known = [&](const std::string& mangled) -> const StoreCall* {
+            if (const StoreCall* s = storeCall(mangled)) return s;
+            NativeName n;
+            return mangled.rfind("_ZN6galaxy3api", 0) == 0 && demangleFirst(mangled, n) && n.name == "SetAchievement" && n.kind == 's' ? &kGalaxy : nullptr;
+        };
+        for (u64 o = img.dynsym; img.dynsym_size && o + 24 <= img.dynsym + img.dynsym_size; o += 24) {
+            const u64 value = img.rd64(o + 8);
+            if (img.rd32(o + 4) >> 16 == 0 || value <= img.text_off || value >= text_end || img.rd32(o) >= img.dynstr_size) continue;
+            if (const StoreCall* s = known(cstrAt(img, img.dynstr + img.rd32(o), 512))) found.emplace_back(value, s);
+        }
+        std::map<u64, const StoreCall*> slots;
+        for (const auto& x : img.imports)
+            if (const StoreCall* s = known(cstrAt(img, img.dynstr + x.second, 512))) slots.emplace(x.first, s);
+        std::set<u64> want;
+        for (const auto& x : slots) want.insert(x.first);
+        const std::map<u64, u64> stubs = importStubs(img, want);
+        for (const auto& x : slots) {
+            const auto it = stubs.find(x.first);
+            if (it != stubs.end()) found.emplace_back(it->second, x.second);
+            else r.log.push_back(std::string("  left out ") + x.second->symbol + ": imported, but main has no stub that calls it");
+        }
+        for (const auto& x : found) {
+            const StoreCall& s = *x.second;
+            const std::string what = std::string(s.store) + "'s " + s.symbol;
+            const size_t calls = xr.sites(x.first).size();
+            if (!calls && !xr.pointed(x.first)) {
+                r.log.push_back("  left out " + what + ": nothing calls it on Switch");
+                continue;
+            }
+            if (!movable(img.rd32(x.first))) {
+                r.log.push_back("  left out " + what + ": starts with a PC-relative instruction");
+                continue;
+            }
+            if (std::any_of(picks.begin(), picks.end(), [&](const Pick& p) { return p.t.address == x.first; })) continue;
+            Pick p;
+            p.kind = s.kind == 'i' ? 'i' : 's';
+            p.store = &s;
+            p.trophy_command = s.kind == 'i';
+            p.rank = 1;   // after the game's own function, when that one has a name
+            p.t.address = x.first;
+            p.t.first_instruction = img.rd32(x.first);
+            p.t.arg_register = s.reg;
+            p.t.method = std::string(s.symbol) + (p.kind == 'i' ? "(number)" : "(name)");
+            r.log.push_back("candidate " + p.t.method + " at main+" + hexOf(x.first) + " (" + s.store + "'s own function, " +
+                            std::to_string(calls) + " call(s))");
+            picks.push_back(p);
+        }
+    }
+
     // 1. Exported symbols: Achievements::Unlock(int), UnlockTrophy(const char*)...
     // Another platform's (PS4Trophy::Unlock, SteamAchievements::Set...): a port from PS4 / PS5 can keep that code with
     // a Switch stub under it. Kept, after every other candidate, when the game calls it from a function that isn't
@@ -5429,6 +5545,7 @@ Result makeNative(const std::string& main_nso, const std::vector<std::string>& s
         const std::string mangled = cstrAt(img, img.dynstr + name, 512);
         NativeName n;
         if (!demangleFirst(mangled, n) || !n.kind) continue;
+        if (std::any_of(picks.begin(), picks.end(), [&](const Pick& p) { return p.store && p.t.address == value; })) continue;
         const std::string full = n.scope.empty() ? n.name : n.scope + "::" + n.name;
         if (!analyzer::achievementWord(lower(full))) continue;
         std::string reason;
@@ -5993,8 +6110,17 @@ Result makeNative(const std::string& main_nso, const std::vector<std::string>& s
         // The scripts hold the numbers, so their range isn't known: the default slots, named by the PSN list's numbers.
         trophy_command = true;
         sony_slots = std::min<s64>(std::max<s64>(64, static_cast<s64>(string_ids.size()) + 1), 1024);
-        r.log.push_back("script command named for trophies: its numbers are PlayStation trophy ids (range not in main: " +
+        r.log.push_back(std::string(picks[0].store ? "PlayStation's own unlock function" : "script command named for trophies") + ": its numbers are PlayStation trophy ids (range not in main: " +
                         std::to_string(sony_slots) + " slots)");
+    }
+    if (by_name && picks[0].store && picks[0].store->kind == 'x' &&
+        std::none_of(ids.begin(), ids.end(), [](const std::string& s) { return s.find_first_not_of("0123456789") == std::string::npos; })) {
+        // Xbox passes a number as text ("1", "2"...), in the order of its own list; another store's ids never match.
+        const size_t n = ids.empty() ? 64 : ids.size();
+        ids.clear();
+        for (size_t i = 1; i <= n; ++i) ids.push_back(std::to_string(i));
+        picks.erase(std::remove_if(picks.begin(), picks.end(), [](const Pick& p) { return !p.store || p.store->kind != 'x'; }), picks.end());
+        r.log.push_back("Xbox achievements are numbers: 1.." + std::to_string(n));
     }
     if (by_name && ids.empty()) {
         r.why = picks[0].t.method + " unlocks by name, but no names are known: add its PC list (tools/fetch_steam.py)";
@@ -6043,8 +6169,9 @@ Result makeNative(const std::string& main_nso, const std::vector<std::string>& s
         const Target& t = targets[i];
         if (picks[i].kind == 'o')
             return stringCaveCode(cave, r.counter, r.bits, t.arg_register, table, t.first_instruction, t.address + 4, -1, -1, report);
+        const NameArg arg = picks[i].store ? NameArg{picks[i].store->list, picks[i].store->percent} : NameArg{};
         return by_name ? cstrCaveCode(cave, r.counter, r.bits, t.arg_register, picks[i].kind == 'w', table, t.first_instruction, t.address + 4,
-                                      report)
+                                      report, arg)
                        : caveCode(cave, r.counter, r.bits, t.arg_register, nbits, t.first_instruction, t.address + 4, report);
     }, fit);
     if (!fit) {
@@ -6161,7 +6288,7 @@ bool mergeList(const std::string& existing, const Result& r, const std::string& 
     // far came from those); the others go in "_hook_alt_rules", which TrophyNX doesn't read.
     bool only_listed = false;
     if (r.by_name) {
-        for (const Achievement& a : r.achievements) only_listed = only_listed || (!a.display.empty() && a.name.rfind("probe_", 0) != 0);
+        for (const Achievement& a : r.achievements) only_listed = only_listed || (!a.display.empty() && !a.linked && a.name.rfind("probe_", 0) != 0);
     }
     std::map<std::string, json::Value*> by_display;   // matchKey(display) -> its entry, in the list or added
     std::map<std::string, size_t> added_display;      // matchKey(display) -> index in `added`
@@ -6215,7 +6342,7 @@ bool mergeList(const std::string& existing, const Result& r, const std::string& 
             }
             continue;
         }
-        if (only_listed && a.display.empty()) {
+        if (only_listed && a.display.empty() && !a.linked) {
             ++st.left_out;
             continue;
         }
@@ -6226,7 +6353,7 @@ bool mergeList(const std::string& existing, const Result& r, const std::string& 
         e.set("id", json::Value::str(id));
         e.set("name", json::Value::str(pretty));
         e.set("desc", json::Value::str(a.desc));
-        e.set("points", json::Value::num("10"));
+        e.set("points", json::Value::num(std::to_string(a.points ? a.points : 10)));
         if (a.hidden) e.set("hidden", json::Value::boolean(true));
         e.set("rule", hookRule(r, a));
         e.set("_source", json::Value::str(kHookSource));

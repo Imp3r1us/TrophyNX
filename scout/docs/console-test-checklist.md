@@ -1,11 +1,11 @@
-# Console test checklist: Scout (TrophyNX 0.42.0)
+# Console test checklist: Scout (TrophyNX 0.44.0)
 
 Everything below was built and checked on the PC (corpus table, emulator) but never run in a game. One pass on the
 Switch turns each line into a yes or a no. Tick the box, and note the result beside it.
 
 ## Before starting
 
-- [ ] TrophyNX **0.42.0** with its live module (0.35.0), from the same build.
+- [ ] TrophyNX **0.44.0** with its live module (0.35.0), from the same build.
 - [ ] Atmosphère's cheat service on (the running-game check reads memory through it).
 - [ ] Each game updated to the version that is in the corpus. After an update, analyze again and reinstall the hook
       (the build changes).
@@ -130,20 +130,25 @@ SUPERHOT gets 0x10801 (no session left) and still unlocks through memory. Check 
 | 9 | SUPERHOT subway | | |
 | 10 | Steam-made list, no duplicates | | |
 
-## Scout inside TrophyNX (TrophyNX 0.42.0, module 0.35.0; PC only so far)
+## Scout inside TrophyNX (TrophyNX 0.44.0, module 0.35.0; PC only so far)
 
 Install both files and restart. Do the first two once from the album and once with R held on a game.
 
 - [ ] **Scout tab** (L / R): a game hooked earlier by TrophyScout shows "Hook installed".
-- [ ] **Analyze and install:** A on a game, A to analyze, Y to install, restart the game, unlock one. For a game
+- [ ] **Analyze and install:** A on a game, then A at each step (names, analyze, install), restart the game, unlock one. For a game
       TrophyScout 0.16.19 hooked: is it the same hook? A big Unity or Unreal game from the album: does it finish?
-- [ ] **Names:** X (Steam), then ZL (update check) still reaches the network: the shared connection wasn't closed.
+- [ ] **Names:** A on "Identify on Steam", then Settings > Check for updates still reaches the network: the shared connection wasn't closed.
 - [ ] **Hiding:** Settings > Scout achievements hidden: gone from the list and the 100%, no popup. Shown: back.
-- [ ] **Remove:** `-` deletes the patch folder and Scout's achievements; the unlocks stay.
-- [ ] **Live check** (L > Check the running game): over a hooked game, it says the patch is applied and counts
+- [ ] **Remove:** Tools > Remove the hook deletes the patch folder and Scout's achievements; the unlocks stay.
+- [ ] **Live check** (Y > Check the running game): over a hooked game, it says the patch is applied and counts
       unlocks; with no game, with a game without a hook and after a game update it says so.
+- [ ] **Points:** a game whose Scout achievements were all 10: after the daily check with the console online (up to 5
+      lists a day), they follow Steam's rarity or the trophies. A new analysis has them at once.
+- [ ] **Match names** (Tools): link a name to a Steam achievement: the game's page shows it at once, its unlock is kept,
+      and a new analysis keeps the link.
+- [ ] **Store functions:** a game whose hook says EOS, galaxy, SteamAPI, Xbl or sceNp: does its achievement unlock?
 - [ ] **Recording, whole flow:** Record > Y > restart game > Check (snapshot) > idle > Check > action > Check > A on a
-      function > pick the achievement > Chosen events > A > Y > restart > the achievement unlocks. `-` in Chosen
+      function > pick the achievement > Chosen events > A > Y > restart > the achievement unlocks. X in Chosen
       events removes a line.
 - [ ] **Memory search to a rule:** new search on a visible value, go back to the game, change it, refine, make a rule
       from a `main+` candidate (and from a pointer path, after a game restart); the achievement unlocks. Note how long

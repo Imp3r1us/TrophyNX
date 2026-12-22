@@ -10,9 +10,9 @@ python3 tests/make_test_nso.py "$out/test.nso"
 python3 tests/make_test_gamewin.py "$out/game.win"
 python3 tests/make_test_gamewin.py "$out/game14.win" 14
 g++ -std=gnu++17 -fno-exceptions -fno-rtti -Wall -Wextra -O1 -Isource \
-    tests/host_test.cpp tests/nca_test.cpp tests/engines_test.cpp tests/hook_test.cpp tests/reflist_test.cpp tests/steam_test.cpp tests/tools_test.cpp tests/fake_dmnt.cpp tests/memsearch_test.cpp tests/il2cpp_test.cpp tests/discovery_test.cpp tests/gmvm_test.cpp tests/truetrophies_test.cpp tests/level5_test.cpp tests/crypto_host.cpp \
+    tests/host_test.cpp tests/nca_test.cpp tests/engines_test.cpp tests/hook_test.cpp tests/reflist_test.cpp tests/steam_test.cpp tests/tools_test.cpp tests/fake_dmnt.cpp tests/memsearch_test.cpp tests/il2cpp_test.cpp tests/discovery_test.cpp tests/gmvm_test.cpp tests/truetrophies_test.cpp tests/level5_test.cpp tests/naming_test.cpp tests/crypto_host.cpp \
     source/nso.cpp source/scanner.cpp source/analyzer.cpp source/keys.cpp source/nca.cpp \
-    source/romfs.cpp source/engines.cpp source/il2cpp.cpp source/hook.cpp source/level5.cpp source/gmvm.cpp source/json.cpp source/reflist.cpp source/steam.cpp source/truetrophies.cpp source/memscreen.cpp source/livecheck.cpp source/eventsfile.cpp source/sdpaths.cpp source/applog.cpp source/memsearch.cpp source/discovery.cpp source/observe.cpp -o "$out/host_test"
+    source/romfs.cpp source/engines.cpp source/il2cpp.cpp source/hook.cpp source/level5.cpp source/gmvm.cpp source/json.cpp source/reflist.cpp source/naming.cpp source/steam.cpp source/truetrophies.cpp source/memscreen.cpp source/livecheck.cpp source/eventsfile.cpp source/sdpaths.cpp source/applog.cpp source/memsearch.cpp source/discovery.cpp source/observe.cpp -o "$out/host_test"
 "$out/host_test" "$out"
 
 # NACP names ([21.0.0+] Deflate-compressed titles): zlib's header from the Switch portlibs, the host's libz.

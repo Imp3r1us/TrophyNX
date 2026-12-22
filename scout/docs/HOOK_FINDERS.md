@@ -101,6 +101,26 @@ A by-name hook (GameMaker VM/YYC string ids) also gets the TrueTrophies list whe
 
 **Status:** Tested only on a small libnx test program (`tests/native_test.sh`). No real game hooked by it yet.
 
+### Stores' own functions (TrophyNX 0.44.0)
+
+`makeNative` step 0, before every other native candidate: the achievement function of a store's library, found by its
+exact name in the module's symbols, defined there or only imported (`importStubs`: the PLT stub whose GOT slot is
+relocated to that symbol; `Image.imports`). `kStoreCalls` / `kGalaxy` in `hook.cpp`:
+
+| Store | Function | Name read from |
+|---|---|---|
+| Epic | `EOS_Achievements_UnlockAchievements` | the options struct: its list of ids at +16, first entry |
+| GOG | `galaxy::api::IStats::SetAchievement` | x1 |
+| Steam | `SteamAPI_ISteamUserStats_SetAchievement` | x1 |
+| Xbox | `XblAchievementsUpdateAchievementAsync`, `XblAchievementsManagerUpdateAchievement` | the id text ("1".."N"); the first also has a percentage in w3, and only 100 counts |
+| PlayStation | `sceNpTrophyUnlockTrophy`, `sceNpTrophy2UnlockTrophy` | the trophy number |
+
+A function nothing calls is left out. Unity and Unreal games keep their own finders.
+
+**Status:** PC only: a made-up program with the five stores (`tests/native_test.sh`) and its patches run in the emulator
+(`tests/report_emu.py`). No game of the 21-game corpus uses this path: one imports Epic's library without its
+achievement functions, one names Steam's function in Unity metadata only.
+
 ### Native script commands (0.15.8)
 
 `makeNative` step 3: `{name, handler}` pairs in .data whose name is about achievements/trophies (not get/is/check/reset…); the handler's last `bl` before `ret`, id register from `mov wN, w0` just before; hooked by number. Also 0.15.8: GOT/PLT relocations (ABS64, GLOB_DAT, JUMP_SLOT to main's own symbols) count as pointers, so exported functions called through the PLT aren't "uncalled".

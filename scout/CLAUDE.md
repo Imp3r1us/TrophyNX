@@ -46,6 +46,7 @@ Console-only (libnx, not in the host tests): the `*_switch.cpp` files, `scout_en
 | Strings / ids / engine detection | `scanner.cpp`, `analyzer.cpp`, `engines.cpp` |
 | Unity metadata (v23-v107) | `il2cpp.cpp` |
 | GameMaker bytecode (game.win) | `gmvm.cpp` |
+| Points from trophy type / rarity, the player's name links, relinking an installed hook | `naming.cpp` |
 | External lists (Steam, TrueTrophies, `lists/<TID>.txt`) | `reflist.cpp`, `steam.cpp`, `truetrophies.cpp`, `maps_builtin.h` |
 | TrophyNX JSON (keeps key order) | `json.cpp` |
 | Live game check (`Report`, no UI), memory search, its pages without UI (`update(keys)` / `view()`, `toolview.h`) | `livecheck.cpp`, `memsearch.cpp`, `memscreen.cpp` |

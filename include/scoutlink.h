@@ -6,6 +6,7 @@
 #pragma once
 #include <cstdint>
 #include <functional>
+#include <map>
 #include <string>
 #include <vector>
 #include "../scout/source/livecheck.h"
@@ -46,6 +47,9 @@ bool uninstall(uint64_t tid, std::string& why);
 /// The big buffers of the last analysis.
 void release();
 
+/// An achievement a name, a rule or an event can be for.
+struct Choice { std::string id, name, desc; };
+
 /// Scout's folders and log, before the tools below are used (analyze() does it too).
 void start();
 
@@ -57,6 +61,21 @@ Net steamFetch(const SteamApp& app, uint64_t tid, const TickFn& tick, std::strin
 struct Names { int count = 0; std::string game; };
 Names names(uint64_t tid);
 
+/// What the last hook watches for: each name in the game's code, and the achievement it is shown as ("" none).
+struct Found { std::string name, shown; bool linked = false; };   ///< linked: the player said so
+std::vector<Found> found(uint64_t tid);
+/// The names list's achievements for one of those, the likeliest first.
+std::vector<Choice> linkChoices(uint64_t tid, const std::string& name);
+/// The player says that `name` is that achievement (id: Choice::id; "": none of them). Kept for the next analyses; an
+/// installed hook's achievements change right away. inList: the game's list changed.
+bool link(uint64_t tid, const std::string& name, const std::string& id, bool& inList, std::string& why);
+/// Points of what older versions added at a flat 10: fetches the trophy types and rarities still missing, a few lists
+/// at a time. Returns how many achievements changed. Needs the network up; called with the daily check.
+int refreshPoints(const TickFn& tick);
+/// The grades (scout/source/reflist.h) behind it, from Steam (appid) or else the TrueTrophies page (url).
+struct Grades { Net net = Net::Offline; std::map<std::string, std::string> values; bool byId = false; };
+Grades fetchGrades(const std::string& appid, const std::string& url, const TickFn& tick);
+
 // ---- the running game: TrophyNX opened from the album over it (scoutlink_tools.cpp)
 
 /// PC build only: lets the made-up game run a little, before each check.
@@ -65,8 +84,6 @@ void hostPlay();
 /// Reads the running game's hook (livecheck.h). Several seconds the first time for a Unity game.
 livecheck::Report check();
 
-/// An achievement a rule or an event can be for.
-struct Choice { std::string id, name, desc; };
 /// shown (the app's list of the game), then what Scout's Steam list has more.
 std::vector<Choice> choices(uint64_t tid, const std::vector<Choice>& shown);
 /// For each of `shown`, its description in the Steam list kept for the game ("" when it isn't in it).

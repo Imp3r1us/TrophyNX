@@ -160,6 +160,7 @@ struct UI {
     bool scoutRecording = false;   ///< the next analysis makes a recording hook
     livecheck::Report scoutCheck;
     int scoutPick = 0;             ///< function of scoutCheck.ran an achievement is being chosen for
+    std::vector<scoutlink::Found> scoutFound;     // Tools > Match names
     std::vector<scoutlink::Choice> scoutChoices;
     std::vector<scoutlink::Event> scoutEvents;
     scout::View scoutView;         ///< the memory search's page

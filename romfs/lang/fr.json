@@ -640,5 +640,18 @@
   "scout.tool.last": "Dernière analyse",
   "scout.tool.last.help": "Ce que Scout a vérifié, ou pourquoi il a échoué, dans ses termes techniques.",
   "scout.tool.remove": "Retirer le hook",
-  "scout.tool.remove.help": "Retire le hook et les succès qu'il a ajoutés. Ce que vous avez débloqué est conservé."
+  "scout.tool.remove.help": "Retire le hook et les succès qu'il a ajoutés. Ce que vous avez débloqué est conservé.",
+  "scout.tool.names": "Associer les noms",
+  "scout.tool.names.help": "Indiquez à quel succès Steam correspond chaque nom trouvé dans le code, quand Scout n'a pas su le dire.",
+  "scout.names_help": "À gauche : le nom dans le code du jeu. À droite : le succès affiché. Ceux qui n'en ont pas sont en premier.",
+  "scout.names_pick": "Quel est ce succès ?",
+  "scout.names_pick_help": "Les plus probables sont en premier.",
+  "scout.names_no_hook": "Analysez d'abord le jeu : Scout n'y a encore trouvé aucun nom.",
+  "scout.names_no_list": "Identifiez d'abord le jeu sur Steam, pour avoir des noms à choisir.",
+  "scout.linked": "{name} est maintenant « {achievement} ».",
+  "scout.unlinked": "{name} n'a plus de nom de succès.",
+  "scout.link_failed": "L'association n'a pas pu être enregistrée. Réessayez, ou réanalysez le jeu.",
+  "scout.unnamed.one": "{n} n'a pas encore de nom Steam : Outils > Associer les noms.",
+  "scout.unnamed.other": "{n} n'ont pas encore de nom Steam : Outils > Associer les noms.",
+  "hint.no_name": "Aucun nom"
 }
