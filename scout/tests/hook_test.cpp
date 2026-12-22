@@ -412,6 +412,45 @@ int runHookTests() {
         HCHECK(!hook::parseEvents("# nothing\n", ev, why));
     }
 
+    {   // On the SD card: a recording hook over one that unlocks takes the old rules out of the list (same memory).
+        char dir[] = "/tmp/scout_install_XXXXXX";
+        HCHECK(mkdtemp(dir) != nullptr);
+        const std::string root = dir, tid = "0100000000001234", list = root + "/switch/TrophyNX/games/" + tid + ".json";
+        auto text = [&]() {
+            std::string s;
+            if (FILE* f = std::fopen(list.c_str(), "rb")) {
+                char b[4096];
+                for (size_t n; (n = std::fread(b, 1, sizeof(b), f)) > 0;) s.append(b, n);
+                std::fclose(f);
+            }
+            return s;
+        };
+        hook::Result unlock;
+        unlock.ok = true;
+        unlock.build_id = "0123456789ABCDEF";
+        unlock.build_id_full = "0123456789ABCDEF0123456789ABCDEF";
+        unlock.ips = {1, 2, 3};
+        unlock.achievements.push_back(hook::Achievement{"ACH_ONE", 0, "One", "", false});
+        hook::Result rec = unlock;
+        rec.achievements.clear();
+        rec.record = true;
+        rec.ips = {4, 5, 6};
+        std::string why;
+        hook::MergeStats st;
+        HCHECK(hook::install(unlock, root, tid, "Game", why, &st) && st.added == 1 && text().find("trophyscout-hook") != std::string::npos);
+        HCHECK(hook::install(rec, root, tid, "Game", why, &st) && text().empty() && hook::installed(rec, root, tid));
+        HCHECK(hook::install(unlock, root, tid, "Game", why, &st) && st.added == 1 && !text().empty());   // and back
+        // A list of the player's own stays, without the hook's part
+        FILE* f = std::fopen(list.c_str(), "wb");
+        HCHECK(f != nullptr);
+        if (f) {
+            std::fputs("{\"title_id\":\"0100000000001234\",\"achievements\":[{\"id\":\"mine\",\"name\":\"Mine\",\"rule\":{\"type\":\"launches\",\"target\":1}}]}", f);
+            std::fclose(f);
+        }
+        HCHECK(hook::install(unlock, root, tid, "Game", why, &st) && hook::install(rec, root, tid, "Game", why, &st));
+        HCHECK(text().find("\"mine\"") != std::string::npos && text().find("trophyscout-hook") == std::string::npos);
+    }
+
     {   // Name rules (judged on the corpus table, tests/corpus.sh): each case is a mistake seen in a real game.
         HCHECK(hook::eventScore("OnBossDefeated") > 0 && hook::eventScore("HandleChallengeSuccess") > 0);
         HCHECK(hook::eventScore("Achievement_Completed") > hook::eventScore("FinishDialog"));   // strong over weak

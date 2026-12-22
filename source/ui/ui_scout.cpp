@@ -117,6 +117,7 @@ void scoutInstall(UI& ui) {
     ui.scoutChanged = true;
     ui.scoutRecorder = scoutlink::recorderInstalled(g.id);
     if (ui.scoutRep.recordOnly) say(ui, TR("scout.installed_record"));
+    else if (ui.prefs.hideScout && added) say(ui, i18n::fmt("scout.installed_hidden", {{"n", std::to_string(added)}}), true);
     else say(ui, i18n::fmt("scout.installed", {{"added", std::to_string(added)}, {"merged", std::to_string(merged)}}));
 }
 
@@ -138,7 +139,7 @@ static void fetchNames(UI& ui, const scoutlink::SteamApp& app) {
     std::string summary, why;
     if (scoutlink::steamFetch(app, ui.lib.games[ui.sel].id, summary, why)) {
         ui.scout = 1;
-        say(ui, i18n::fmt(ui.scoutRecording ? "scout.names_recording" : "scout.names_ok", {{"list", summary}}));
+        say(ui, i18n::fmt("scout.names_ok", {{"list", summary}}));
     } else {
         ui.scout = 2;
         say(ui, i18n::fmt("scout.names_failed", {{"error", why}}), true);
@@ -191,7 +192,9 @@ void scoutInput(UI& ui, uint32_t down) {
         if (down & plat::BTN_A) { fetchNames(ui, ui.scoutApps[ui.scoutSel]); }
         return;
     }
-    if (down & plat::BTN_A) scoutAnalyze(ui);
+    // Recording is only asked for in Tools: analyzing from here makes the hook that unlocks
+    if ((down & plat::BTN_A) && ui.scoutRecording) scoutRecordOff(ui);
+    else if (down & plat::BTN_A) scoutAnalyze(ui);
     else if ((down & plat::BTN_Y) && canInstall(ui)) scoutInstall(ui);
     else if ((down & plat::BTN_MINUS) && canRemove(g)) uninstall(ui);
     else if (down & plat::BTN_X) { ui.scoutTyped.clear(); searchSteam(ui); }
@@ -253,7 +256,7 @@ void drawScout(UI& ui) {
     auto line = [&](const std::string& s, uint32_t lc) { ui.font.draw(c, tx + 24, ly, 16, s, lc, tw - 24); ly += 24; };
     if (g.scoutAdded) line(i18n::plural("scout.added", g.scoutAdded) + (ui.prefs.hideScout ? DOT + TR("scout.hidden_now") : ""), C_SUB);
     if (g.scoutBeside) line(i18n::plural("scout.beside", g.scoutBeside), C_SUB);
-    if (ui.scoutRecorder) { line(TR("scout.is_recorder"), C_GOLD); line(TR("scout.recorder_off"), C_GOLD); }
+    if (ui.scoutRecorder) { line(TR("scout.is_recorder"), C_GOLD); if (ui.scoutRecording) line(TR("scout.recorder_off"), C_GOLD); }
     if (g.hook == HookState::Stale) line(TR("scout.stale_help"), C_GOLD);
 
     const scoutlink::Report& r = ui.scoutRep;

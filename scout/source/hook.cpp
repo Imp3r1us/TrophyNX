@@ -6517,6 +6517,29 @@ bool installed(const Result& r, const std::string& root, const std::string& titl
            samePatch(legacyDir(root, title_id) + "/" + r.build_id_full + ".ips", r.ips);
 }
 
+// The hook's achievements out of TrophyNX's list; what the list had before stays.
+static bool takeOutOfList(const std::string& root, const std::string& title_id, std::string& why) {
+    const std::string list = root + "/switch/TrophyNX/games/" + title_id + ".json";
+    const std::string bak = list + ".bak";
+    if (legacyList(list)) {
+        std::remove(list.c_str());   // before 0.15 the list was the hook's alone: the original comes back
+        if (exists(bak)) std::rename(bak.c_str(), list.c_str());
+        return true;
+    }
+    std::string text;
+    if (!exists(list) || !readText(list, text) || text.find("_trophyscout_hook") == std::string::npos) return true;
+    std::string out;
+    bool remove_file = false;
+    if (!unmergeList(text, out, remove_file, why)) return false;
+    if (remove_file) {
+        std::remove(list.c_str());
+    } else if (!writeFile(list, out.data(), out.size())) {
+        why = "can't write " + list;
+        return false;
+    }
+    return true;
+}
+
 bool install(const Result& r, const std::string& root, const std::string& title_id, const std::string& game_name,
              std::string& why, MergeStats* stats) {
     const std::string list = root + "/switch/TrophyNX/games/" + title_id + ".json";
@@ -6547,6 +6570,10 @@ bool install(const Result& r, const std::string& root, const std::string& title_
             why = "can't write " + list;
             return false;
         }
+    } else if (!takeOutOfList(root, title_id, why)) {
+        // A recording hook takes the place of the one that unlocks and counts in the same memory: the old hook's rules
+        // would read its counters and unlock for nothing.
+        return false;
     }
     if (stats) *stats = st;
     removeLegacy(r, root, title_id);
@@ -6561,25 +6588,7 @@ bool uninstall(const Result& r, const std::string& root, const std::string& titl
     }
     rmdir((root + "/atmosphere/exefs_patches/TrophyScout_" + title_id).c_str());   // only if empty
     removeLegacy(r, root, title_id);
-    const std::string list = root + "/switch/TrophyNX/games/" + title_id + ".json";
-    const std::string bak = list + ".bak";
-    if (legacyList(list)) {
-        std::remove(list.c_str());   // before 0.15 the list was the hook's alone: the original comes back
-        if (exists(bak)) std::rename(bak.c_str(), list.c_str());
-        return true;
-    }
-    std::string text;
-    if (!exists(list) || !readText(list, text) || text.find("_trophyscout_hook") == std::string::npos) return true;
-    std::string out;
-    bool remove_file = false;
-    if (!unmergeList(text, out, remove_file, why)) return false;
-    if (remove_file) {
-        std::remove(list.c_str());
-    } else if (!writeFile(list, out.data(), out.size())) {
-        why = "can't write " + list;
-        return false;
-    }
-    return true;
+    return takeOutOfList(root, title_id, why);
 }
 
 // ---- structural check of a finished patch, and code facts for ranking ------------------------------------------

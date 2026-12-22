@@ -219,6 +219,7 @@ void scoutInput(UI& ui, uint32_t down);
 void drawScout(UI& ui);
 void scoutAnalyze(UI& ui);
 void scoutInstall(UI& ui);   ///< installs the hook the last analysis made
+void scoutRecordOff(UI& ui);   ///< recording off: the normal hook is made again, and installed if the recorder was
 void drawScoutProgress(UI& ui, const std::string& what, const std::string& detail, double frac);   ///< a loading screen
 /// Its tools for the running game (ui_scouttools.cpp), pages 3 and up of UI::scout
 void openScoutTools(UI& ui);

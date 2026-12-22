@@ -283,6 +283,8 @@ static void setRecording(UI& ui, bool on) {
     if (!on && recorder && ui.scoutRep.done && ui.scoutRep.hook) scoutInstall(ui);   // it takes the recorder's place
 }
 
+void scoutRecordOff(UI& ui) { setRecording(ui, false); }
+
 static void pickFunction(UI& ui) {
     ui.scoutPick = ui.scoutSel;
     ui.scoutChoices = scoutlink::choices(ui.scoutCheck.tid, shownChoices(ui, ui.scoutCheck.tid));
