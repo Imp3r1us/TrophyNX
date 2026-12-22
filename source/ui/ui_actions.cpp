@@ -7,7 +7,6 @@ void actRescan(UI& ui) {
     const uint64_t keepId = ui.lib.games[ui.sel].id;
     rescanLibrary(ui.lib, loadProgress, &ui);
     ui.icons.clear();   // order may have changed
-    ui.heroGi = -1;
     for (size_t i = 0; i < ui.lib.games.size(); i++) if (ui.lib.games[i].id == keepId) ui.sel = (int)i;
     buildOrder(ui);
     buildAchView(ui);

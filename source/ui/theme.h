@@ -17,7 +17,7 @@ static const uint32_t DANGER = 0xFFE5534B, SUCCESS = 0xFF3FB68B;
 static const uint32_t MEDALS[4] = {BRONZE, SILVER, GOLD, PLATINUM};
 
 // Text sizes (px at 720p). Nothing that informs goes under T_SMALL; T_TINY is for asides only.
-static const int T_POINTS = 56, T_STAT = 40, T_TITLE = 36, T_HERO = 34, T_LOGO = 28, T_SECTION = 24, T_BODY = 20, T_SMALL = 18, T_TINY = 16;
+static const int T_POINTS = 56, T_GAME = 44, T_STAT = 40, T_TITLE = 36, T_HERO = 34, T_LOGO = 28, T_SECTION = 24, T_BODY = 20, T_SMALL = 18, T_TINY = 16;
 
 static const int R_MODAL = 20, R_CARD = 16, R_TILE = 12;
 static const int BAR_H = 6, BAR_CARD_H = 4;

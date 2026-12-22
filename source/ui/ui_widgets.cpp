@@ -33,26 +33,48 @@ int buttonGlyph(UI& ui, int x, int cy, const char* btn) {
     return w;
 }
 
-// The only place that says what the buttons do: 5 actions at most. Too long in a language: less space, never a cut word.
-void actionFooter(UI& ui, const std::vector<Action>& actions) {
-    const int cy = FOOTER_Y + 34, right = 1264;
-    const int x0 = ui.screen == SCR_GAME && !ui.classic ? 48 : CONTENT_X;
-    int need = 0;
-    const size_t n = std::min<size_t>(actions.size(), 5);
-    for (size_t i = 0; i < n; i++)
-        need += std::max(28, ui.font.measure(16, actions[i].btn, BOLD) + 18) + 8 + ui.font.measure(theme::T_SMALL, actions[i].label, SEMIBOLD);
-    const int gap = n > 1 ? std::max(8, std::min(30, (right - x0 - need) / (int)(n - 1))) : 0;
-    int x = x0;
+static int actionWidth(UI& ui, const Action& a) {
+    return std::max(28, ui.font.measure(16, a.btn, BOLD) + 18) + 8 + ui.font.measure(theme::T_SMALL, a.label, SEMIBOLD);
+}
+
+// Buttons and what they do, `gap` apart, centred on cy. Returns the x after the last one.
+static int actionRow(UI& ui, int x, int cy, const std::vector<Action>& actions, size_t n, int gap) {
     for (size_t i = 0; i < n; i++) {
         const Action& a = actions[i];
         const int from = x, bw = buttonGlyph(ui, x, cy, a.btn);
         x += bw + 8;
         x += text(ui, x, cy + 6, theme::T_SMALL, a.label, theme::TEXT2, SEMIBOLD);
-        if (!strcmp(a.btn, "L/R")) {
-            addHit(ui, from - 6, FOOTER_Y + 8, bw / 2 + 6, 60, touch::HIT_BUTTON, plat::BTN_L);
-            addHit(ui, from + bw / 2, FOOTER_Y + 8, x + 6 - from - bw / 2, 60, touch::HIT_BUTTON, plat::BTN_R);
-        } else if (uint32_t b = hintButton(a.btn)) addHit(ui, from - 6, FOOTER_Y + 8, x - from + 12, 60, touch::HIT_BUTTON, b);
+        if (!strcmp(a.btn, "L/R")) {   // two halves: L, then R
+            addHit(ui, from - 6, cy - 26, bw / 2 + 6, 56, touch::HIT_BUTTON, plat::BTN_L);
+            addHit(ui, from + bw / 2, cy - 26, x + 6 - from - bw / 2, 56, touch::HIT_BUTTON, plat::BTN_R);
+        } else if (uint32_t b = hintButton(a.btn)) addHit(ui, from - 6, cy - 26, x - from + 12, 56, touch::HIT_BUTTON, b);
         x += gap;
+    }
+    return x;
+}
+
+// The only place that says what the buttons do: 5 actions at most. Too long in a language: less space, never a cut word.
+void actionFooter(UI& ui, const std::vector<Action>& actions) {
+    const int x0 = ui.screen == SCR_GAME && !ui.classic ? 48 : CONTENT_X, right = 1264;
+    const size_t n = std::min<size_t>(actions.size(), 5);
+    int need = 0;
+    for (size_t i = 0; i < n; i++) need += actionWidth(ui, actions[i]);
+    actionRow(ui, x0, FOOTER_Y + 34, actions, n, n > 1 ? std::max(8, std::min(30, (right - x0 - need) / (int)(n - 1))) : 0);
+}
+
+int modalActions(UI& ui, int x, int cy, const std::vector<Action>& actions) { return actionRow(ui, x, cy, actions, actions.size(), 28); }
+
+void choiceButtons(UI& ui, int x, int y, const std::vector<std::string>& labels, int sel, uint32_t safe, uint32_t danger) {
+    Canvas& c = ui.cv;
+    for (int i = 0; i < (int)labels.size(); i++) {
+        const bool on = sel == i;
+        const int w = ui.font.measure(theme::T_BODY, labels[i], SEMIBOLD) + 60;
+        const uint32_t col = i ? danger : safe;
+        c.fillRound(x, y, w, 48, 24, i && on ? danger : theme::RAISED);
+        if (on) c.strokeRound(x - 5, y - 5, w + 10, 58, 29, theme::FOCUS, col);
+        text(ui, x + 30, y + 31, theme::T_BODY, labels[i], !i ? theme::TEXT : on ? theme::GOLD_TEXT : danger, SEMIBOLD);
+        addHit(ui, x - 6, y - 6, w + 12, 60, touch::HIT_CHOICE, i);
+        x += w + 24;
     }
 }
 
@@ -61,15 +83,19 @@ void screenTitle(UI& ui, const std::string& title, const std::string& sub) {
     if (!sub.empty()) text(ui, CONTENT_X, 102, theme::T_SMALL, sub, theme::TEXT2, REGULAR, CONTENT_W);
 }
 
-void modalFrame(UI& ui, int w, int h, uint32_t accent, int& x, int& y) {
+void dialogFrame(UI& ui, int x, int y, int w, int h, uint32_t accent) {
     Canvas& c = ui.cv;
-    x = (c.w - w) / 2;
-    y = (c.h - h) / 2;
     c.fillRect(0, 0, c.w, c.h, theme::VEIL);
     modalHits(ui);
     c.fillRound(x, y, w, h, theme::R_MODAL, theme::MODAL);
     c.strokeRound(x, y, w, h, theme::R_MODAL, 1, theme::BORDER);
     c.fillRect(x + theme::R_MODAL, y, w - 2 * theme::R_MODAL, 4, accent);
+}
+
+void modalFrame(UI& ui, int w, int h, uint32_t accent, int& x, int& y) {
+    x = (ui.cv.w - w) / 2;
+    y = (ui.cv.h - h) / 2;
+    dialogFrame(ui, x, y, w, h, accent);
 }
 
 void drawToast(UI& ui) {

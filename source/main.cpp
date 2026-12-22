@@ -7,7 +7,7 @@ static void drawAll(UI& ui) {
     ui.cv.stride = stride;
     ui.cv.resetClip();
     const bool sections = !ui.classic && ui.screen == SCR_LIBRARY;   // the new look's rail and what is beside it
-    ui.cv.clear(sections ? theme::BG : C_BG);
+    ui.cv.clear(ui.classic ? C_BG : theme::BG);
     ui.hits.clear();   // the screens add what can be tapped on this frame
     ui.iconBudget = plat::ticksMs() ? 1 : ICON_CACHE;   // no clock (PC): nothing to keep smooth, everything at once
     ui.iconsPending = false;
@@ -18,8 +18,9 @@ static void drawAll(UI& ui) {
         else if (ui.section == SEC_SETTINGS) drawSettings(ui);
         else drawLibrary(ui);
         drawSectionFooter(ui);   // under the dialogs, which show their own buttons
-    } else { drawHeader(ui); drawGamePage(ui); }
-    if (ui.sortMenu) drawSortMenu(ui);
+    } else { drawGamePage(ui); drawGameFooter(ui); }
+    if (ui.menu) drawMenu(ui);
+    if (ui.achInfo) drawAchInfo(ui);
     if (ui.popup) drawPopup(ui);
     if (ui.debug) drawDebug(ui);
     if (ui.confirm) drawConfirm(ui);
@@ -29,12 +30,12 @@ static void drawAll(UI& ui) {
     if (ui.scout) drawScout(ui);
     if (ui.pset) drawPopupSettings(ui);
     if (ui.classic) classicFooter(ui);
-    else if (!sections) drawFooter(ui);
-    else if (ui.popup || ui.debug) {   // over the section's own, which doesn't answer now
-        ui.cv.fillRect(RAIL_W, FOOTER_Y, 1280 - RAIL_W, 720 - FOOTER_Y, theme::BG);
+    else if (ui.popup || ui.debug) {   // over the page's own, which doesn't answer now
+        const int x = sections ? RAIL_W : 0;
+        ui.cv.fillRect(x, FOOTER_Y, 1280 - x, 720 - FOOTER_Y, theme::BG);
         actionFooter(ui, {ui.popup ? Action{"A", TR("hint.close")} : Action{"B", TR("hint.close_debug")}});
     }
-    if (sections) drawToast(ui);
+    if (!ui.classic) drawToast(ui);
     else if (!ui.toast.empty()) {
         int tw = ui.font.measure(18, ui.toast) + 40;
         ui.cv.fillRound(640 - tw / 2, 616, tw, 40, 20, 0xFF2F3545);
@@ -43,22 +44,26 @@ static void drawAll(UI& ui) {
     plat::endDraw();
 }
 
+// Long work: the shape of the library, what is being done and how far. The classic look keeps its logo screen.
 void drawLoading(UI& ui, int done, int total) {
     int stride;
     ui.cv.px = plat::beginDraw(stride);
     ui.cv.stride = stride;
     ui.cv.resetClip();
     Canvas& c = ui.cv;
-    c.clear(C_BG);
-    c.fillCircle(640, 280, 56, 0xFF232733);
-    drawTrophy(c, 640, 286, 68, C_GOLD);
-    std::string t = "TrophyNX";
-    ui.font.draw(c, 640 - ui.font.measure(34, t) / 2, 360, 34, t, C_TEXT);
     std::string label = TR(ui.loadingKey);
     if (!strcmp(ui.loadingKey, "loading.reading") && !ui.lib.phase.empty()) label = ui.lib.phase;   // "Loading games" then "Checking saves"
-    std::string s = label + (total > 0 ? "  " + std::to_string(done) + " / " + std::to_string(total) : "");
-    ui.font.draw(c, 640 - ui.font.measure(19, s) / 2, 412, 19, s, C_SUB);
-    progressBar(c, 440, 450, 400, 8, total > 0 ? (double)done / total : 0, C_GOLD);
+    const std::string s = label + (total > 0 ? "  " + std::to_string(done) + " / " + std::to_string(total) : "");
+    const double frac = total > 0 ? (double)done / total : 0;
+    if (ui.classic) {
+        c.clear(C_BG);
+        c.fillCircle(640, 280, 56, 0xFF232733);
+        drawTrophy(c, 640, 286, 68, C_GOLD);
+        const std::string t = "TrophyNX";
+        ui.font.draw(c, 640 - ui.font.measure(34, t) / 2, 360, 34, t, C_TEXT);
+        ui.font.draw(c, 640 - ui.font.measure(19, s) / 2, 412, 19, s, C_SUB);
+        progressBar(c, 440, 450, 400, 8, frac, C_GOLD);
+    } else drawSkeleton(ui, s, frac);
     plat::endDraw();
 }
 
@@ -106,7 +111,6 @@ void applyNewLists(UI& ui) {
     ui.sel = 0;
     for (size_t i = 0; i < ui.lib.games.size(); i++) if (ui.lib.games[i].id == keepId) ui.sel = (int)i;
     ui.icons.clear();
-    ui.heroGi = -1;
     buildOrder(ui);
     buildAchView(ui);
     clampScroll(ui);
@@ -239,18 +243,27 @@ static uint32_t touchTap(UI& ui, int x, int y) {
         if (v != ui.section) setSection(ui, v);
         return 0;
     case touch::HIT_CHOICE:
-        ui.confirmSel = v;
+        (ui.achInfo ? ui.infoSel : ui.confirmSel) = v;
         return plat::BTN_A;
-    case touch::HIT_SORT:
-        ui.sortCur = v;
+    case touch::HIT_MENU:
+        ui.menuCur = v;
         return plat::BTN_A;
     case touch::HIT_OPTION:
         ui.railFocus = false;
-        if (v == ui.setSel) return plat::BTN_A;
-        ui.setSel = v;
+        {
+            int& cur = ui.section == SEC_OVERVIEW ? ui.ovSel : ui.setSel;
+            if (v == cur) return plat::BTN_A;
+            cur = v;
+        }
         return 0;
+    case touch::HIT_TOOL:
+        ui.toolFocus = true;
+        ui.toolSel = v;
+        return plat::BTN_A;
     case touch::HIT_ACH:
         if (ui.classic) ui.screen = SCR_GAME;
+        else if (v == ui.achSel && !ui.toolFocus) return plat::BTN_A;   // its details
+        ui.toolFocus = false;
         ui.achSel = v;
         return 0;
     case touch::HIT_GAME:
@@ -258,12 +271,6 @@ static uint32_t touchTap(UI& ui, int x, int y) {
         if (v == ui.sel && ui.screen != SCR_GAME) return plat::BTN_A;
         if (v != ui.sel) { ui.sel = v; ui.achSel = ui.achScroll = 0; buildAchView(ui); }
         ui.screen = SCR_LIBRARY;
-        return 0;
-    case touch::HIT_TAB:
-        if (v < 0 || v >= FILT_COUNT) return 0;
-        ui.achFilter = v;
-        ui.achSel = ui.achScroll = 0;
-        buildAchView(ui);
         return 0;
     case touch::HIT_SHARE:
         ui.shareCur = v;
@@ -317,6 +324,7 @@ int main(int argc, char** argv) {
     std::string self = plat::selfPath(), oldNro = plat::sdRoot() + TNX_LEGACY_NRO;
     if (self.size() >= 12 && self.compare(self.size() - 12, 12, "TrophyNX.nro") == 0 && self != oldNro && pathExists(oldNro))
         remove(oldNro.c_str());   // installed by the old updater next to the old name: one app entry only
+    ui.classic = savedClassic();   // which loading screen
     plat::trace("first frame");
     drawLoading(ui, 0, 0);
     std::string listsToast;
@@ -475,7 +483,9 @@ int main(int argc, char** argv) {
             } else if (ui.upd == 2 && ui.updInfo.appChanged && (down & plat::BTN_A)) {
                 plat::relaunchSelf();
                 break;
-            } else if ((down & plat::BTN_B) && !(ui.upd == 2 && ui.updInfo.appChanged)) {
+            } else if ((down & plat::BTN_B) && ui.upd == 2 && ui.updInfo.appChanged) {   // its own file is gone: the app can only close
+                break;
+            } else if (down & plat::BTN_B) {
                 ui.upd = 0;
                 dirty = true;
                 if (ui.listsRebuild) applyNewLists(ui);
@@ -496,7 +506,7 @@ int main(int argc, char** argv) {
                 for (char s : ui.shareSel) any = any || s;
                 for (int i = 0; i < n; i++) ui.shareSel[i] = !any && !shareTooBig(list[i]);
             }
-            if (down & plat::BTN_X) {   // not +: + quits the app
+            if (down & plat::BTN_X) {
                 std::vector<ScanGame> pick;
                 for (int i = 0; i < n; i++) if (ui.shareSel[i]) pick.push_back(list[i]);
                 if (pick.empty()) ui.toast = TR("toast.share_none");
@@ -515,8 +525,10 @@ int main(int argc, char** argv) {
         } else if (ui.confirm) {
             if (down) { dirty = true; confirmInput(ui, down); }
             if (ui.quit) break;
-        } else if (ui.sortMenu) {
-            if (down) { dirty = true; sortMenuInput(ui, down); }
+        } else if (ui.menu) {
+            if (down) { dirty = true; menuInput(ui, down); clampScroll(ui); }
+        } else if (ui.achInfo) {
+            if (down) { dirty = true; achInfoInput(ui, down); }
         } else if (ui.popup) {
             if (down & (plat::BTN_A | plat::BTN_B)) { ui.popup = false; dirty = true; }
         } else if (ui.debug) {
@@ -534,7 +546,11 @@ int main(int argc, char** argv) {
             dirty = true;
             sectionInput(ui, down);
             clampScroll(ui);
-        } else if (down) {   // the classic look, and a game's page
+        } else if (down && !ui.classic) {
+            dirty = true;
+            gameInput(ui, down);
+            clampScroll(ui);
+        } else if (down) {   // the classic look
             dirty = true;
             if (down & plat::BTN_RSTICK) openPopupSettings(ui);
             if (down & plat::BTN_Y) actRescan(ui);
@@ -552,7 +568,7 @@ int main(int argc, char** argv) {
                 } else actConfirm(ui, ui.sel == 0 ? CONFIRM_ALL : CONFIRM_GAME);
             } else if (down & plat::BTN_X) { ui.debug = true; ui.debugScroll = 0; }
             else if (down & plat::BTN_STICK) actToggleLook(ui);
-            else if (ui.classic) {
+            else {
                 bool moved = false;
                 if (ui.screen != SCR_GAME) {
                     int before = ui.sel;
@@ -573,20 +589,6 @@ int main(int argc, char** argv) {
                     else if ((down & plat::BTN_A) && ui.sel != 0) openScout(ui);
                 }
                 if (moved) { ui.achSel = ui.achScroll = 0; buildAchView(ui); }
-            } else {
-                if (down & plat::BTN_UP) ui.achSel--;
-                if (down & plat::BTN_DOWN) ui.achSel++;
-                if (down & plat::BTN_LEFT) ui.achSel -= ACH_ROWS;
-                if (down & plat::BTN_RIGHT) ui.achSel += ACH_ROWS;
-                if (down & (plat::BTN_L | plat::BTN_R)) {
-                    const std::vector<Achievement>& as = ui.lib.games[ui.sel].achs;
-                    const int tabs = std::any_of(as.begin(), as.end(), [](const Achievement& a) { return a.scout; }) ? FILT_COUNT : FILT_SCOUT;
-                    ui.achFilter = (ui.achFilter + ((down & plat::BTN_R) ? 1 : tabs - 1)) % tabs;
-                    ui.achSel = ui.achScroll = 0;
-                    buildAchView(ui);
-                }
-                if (down & plat::BTN_B) ui.screen = SCR_LIBRARY;
-                else if ((down & plat::BTN_A) && ui.sel != 0) openScout(ui);
             }
             clampScroll(ui);
         }

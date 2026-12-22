@@ -60,6 +60,13 @@ std::string fmtDateShort(uint64_t t) {
     return p && p->tm_year == d.tm_year ? s : s + " " + std::to_string(1900 + d.tm_year);
 }
 
+std::string fmtAgo(uint64_t t) {
+    const uint64_t now = plat::now();
+    if (!t || t > now || now - t >= 7 * 86400) return fmtDateShort(t);
+    const long long days = (long long)(now / 86400) - (long long)(t / 86400);
+    return days == 0 ? std::string(TR("date.today")) : i18n::plural("date.ago", days);
+}
+
 int percent(int done, int total) {
     if (total <= 0) return 0;
     if (done >= total) return 100;
@@ -138,27 +145,6 @@ void modalHits(UI& ui) {
     addHit(ui, 0, 0, 1280, 720, touch::HIT_BLOCK, 0);
 }
 
-// Clockwise arc from 12 o'clock covering `frac` of a ring, with round ends.
-void progressRing(Canvas& c, float cx, float cy, float r, float thick, double frac, uint32_t col) {
-    c.ring(cx, cy, r, thick, C_TRACK);
-    frac = std::max(0.0, std::min(1.0, frac));
-    if (frac <= 0) return;
-    const float PI2 = 6.2831853f;
-    float end = (float)frac * PI2;
-    int x0 = (int)floorf(cx - r - 1), x1 = (int)ceilf(cx + r + 1), y0 = (int)floorf(cy - r - 1), y1 = (int)ceilf(cy + r + 1);
-    for (int y = y0; y < y1; y++) for (int x = x0; x < x1; x++) {
-        float dx = x + 0.5f - cx, dy = y + 0.5f - cy, d = sqrtf(dx * dx + dy * dy);
-        float cov = std::min(r - d + 0.5f, d - (r - thick) + 0.5f);
-        if (cov <= 0) continue;
-        float a = atan2f(dx, -dy);
-        if (a < 0) a += PI2;
-        if (a <= end) c.blend(x, y, col, cov);
-    }
-    float mr = r - thick / 2;
-    c.fillCircle(cx, cy - mr, thick / 2, col);
-    c.fillCircle(cx + mr * sinf(end), cy - mr * cosf(end), thick / 2, col);
-}
-
 std::string fmtHours(uint64_t ns) {
     double h = ns / 3.6e12;
     if (h < 1) return i18n::fmt("fmt.minutes", {{"n", std::to_string((int)(ns / 6e10))}});
@@ -185,23 +171,6 @@ const Image* gameIcon(UI& ui, int gi) {
         decodeIcon(iconOf(ui, gi), ui.iconSize, ui.icons[gi]);
     }
     return ui.icons[gi].valid() ? &ui.icons[gi] : nullptr;
-}
-
-// Large icon of the game page (one at a time) and its average colour, used to tint the page header.
-const Image* heroIcon(UI& ui, int gi) {
-    if (gi <= 0) return nullptr;
-    if (ui.heroGi != gi) {
-        ui.heroGi = gi;
-        ui.heroIcon = Image();
-        ui.heroTint = 0;
-        if (decodeIcon(iconOf(ui, gi), 136, ui.heroIcon)) {
-            uint64_t r = 0, g = 0, b = 0;
-            for (uint32_t p : ui.heroIcon.px) { r += p & 255; g += (p >> 8) & 255; b += (p >> 16) & 255; }
-            uint64_t n = ui.heroIcon.px.size();
-            ui.heroTint = 0xFF000000u | (uint32_t)(r / n) << 16 | (uint32_t)(g / n) << 8 | (uint32_t)(b / n);
-        }
-    }
-    return ui.heroIcon.valid() ? &ui.heroIcon : nullptr;
 }
 
 void drawIconTile(UI& ui, int gi, int x, int y, int size, const Image* img) {
@@ -273,16 +242,25 @@ void buildOrder(UI& ui) {
     viewChanged(ui);
 }
 
-// Achievements of the selected game shown with the current filter (unlocked: most recent first).
+const char* filterKey(int filter) {
+    static const char* const KEYS[FILT_COUNT] = {"filter.all", "filter.unlocked", "filter.locked", "filter.hidden", "filter.scout"};
+    return KEYS[filter];
+}
+
+// Achievements of the selected game shown with the current filter: the latest unlocks first, then the locked ones.
 void buildAchView(UI& ui) {
     const Game& g = ui.lib.games[ui.sel];
     ui.achView.clear();
     for (int i = 0; i < (int)g.achs.size(); i++) {
-        if (ui.achFilter == FILT_SCOUT) { if (g.achs[i].scout) ui.achView.push_back(i); continue; }
-        if (ui.achFilter == FILT_ALL || (ui.achFilter == FILT_UNLOCKED) == g.achs[i].unlocked) ui.achView.push_back(i);
+        const Achievement& a = g.achs[i];
+        const bool shown = ui.achFilter == FILT_SCOUT ? a.scout : ui.achFilter == FILT_HIDDEN ? a.hidden : ui.achFilter == FILT_ALL || (ui.achFilter == FILT_UNLOCKED) == a.unlocked;
+        if (shown) ui.achView.push_back(i);
     }
-    if (ui.achFilter == FILT_UNLOCKED)
-        std::stable_sort(ui.achView.begin(), ui.achView.end(), [&](int a, int b) { return g.achs[a].unlockTime > g.achs[b].unlockTime; });
+    if (!ui.classic)   // the classic look keeps the list's own order
+        std::stable_sort(ui.achView.begin(), ui.achView.end(), [&](int a, int b) {
+            const Achievement &x = g.achs[a], &y = g.achs[b];
+            return x.unlocked != y.unlocked ? x.unlocked : x.unlocked && x.unlockTime > y.unlockTime;
+        });
 }
 
 // ---------------------------------------------------------------- look (theme)
@@ -298,11 +276,11 @@ void setLook(UI& ui, bool classic) {
     buildOrder(ui);     // new look: put the grid cursor on the selected game
 }
 
-void loadLook(UI& ui) {
+bool savedClassic() {
     std::vector<uint8_t> d;
-    bool classic = readFile(themePath(), d) && std::string(d.begin(), d.end()).find("classic") == 0;
-    setLook(ui, classic);
+    return readFile(themePath(), d) && std::string(d.begin(), d.end()).find("classic") == 0;
 }
+void loadLook(UI& ui) { setLook(ui, savedClassic()); }
 
 bool saveLook(UI& ui) {
     makeDirs(plat::dataDir());
@@ -325,49 +303,6 @@ static int chip(UI& ui, int x, int y, const char* btn, const char* label) {
 void themeChip(UI& ui, int x, int y) {
     int w = chip(ui, x, y, "LS", ui.classic ? TR("look.new") : TR("look.classic"));
     chip(ui, x + w + 10, y, "RS", TR("chip.settings"));
-}
-
-// ---------------------------------------------------------------- screens
-void drawHeader(UI& ui) {
-    Canvas& c = ui.cv;
-    c.gradientV(0, 0, 1280, 76, 0xFF1F2330, C_BG);
-    c.fillCircle(48, 38, 24, 0xFF2A2F3D);
-    drawTrophy(c, 48, 40, 28, C_GOLD);
-    int tw = ui.font.draw(c, 84, 18, 28, "TrophyNX", C_TEXT);
-    themeChip(ui, 84 + tw + 24, 24);
-    std::string user = ui.font.ellipsize(20, plat::userName(), 300);
-    int uw = ui.font.measure(20, user);
-    ui.font.draw(c, 1256 - uw, 24, 20, user, C_TEXT);
-    // avatar: first letter of the user name
-    float ax = 1256 - uw - 28;
-    c.fillCircle(ax, 38, 18, C_PANEL_HI);
-    size_t i = 0;
-    std::string ini = user.empty() ? "?" : (decodeUtf8(user, i), user.substr(0, i));
-    ui.font.draw(c, (int)ax - ui.font.measure(18, ini) / 2, 26, 18, ini, C_GOLD);
-    c.fillRect(0, 76, 1280, 1, C_LINE);
-}
-
-// L [tab][tab][tab] R
-void drawTabs(UI& ui, int x, int y, const std::vector<std::string>& tabs, int sel) {
-    Canvas& c = ui.cv;
-    auto shoulder = [&](const char* t) {
-        int tw = ui.font.measure(14, t);
-        c.fillRound(x, y + 6, 30, 22, 7, C_LINE);
-        ui.font.draw(c, x + 15 - tw / 2, y + 8, 14, t, C_SUB);
-        addHit(ui, x - 6, y - 4, 42, 42, touch::HIT_BUTTON, hintButton(t));
-        x += 40;
-    };
-    shoulder("L");
-    for (size_t i = 0; i < tabs.size(); i++) {
-        int tw = ui.font.measure(17, tabs[i]), w = tw + 32;
-        bool on = (int)i == sel;
-        if (on) c.fillRound(x, y, w, 34, 17, C_GOLD);
-        ui.font.draw(c, x + 16, y + 6, 17, tabs[i], on ? C_BG : C_SUB);
-        addHit(ui, x, y - 4, w + 4, 42, touch::HIT_TAB, (int)i);
-        x += w + 4;
-    }
-    x += 6;
-    shoulder("R");
 }
 
 // Status line under the game name (also in the classic look).

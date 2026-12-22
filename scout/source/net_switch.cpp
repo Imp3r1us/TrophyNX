@@ -13,6 +13,15 @@ struct Sink {
     size_t max;
 };
 
+std::function<bool()> g_tick;
+bool g_cancelled = false;
+
+int onProgress(void*, curl_off_t, curl_off_t, curl_off_t, curl_off_t) {
+    if (!g_tick || g_tick()) return 0;
+    g_cancelled = true;
+    return 1;   // aborts the transfer
+}
+
 size_t onData(char* p, size_t size, size_t n, void* user) {
     Sink* s = static_cast<Sink*>(user);
     const size_t len = size * n;
@@ -37,6 +46,9 @@ bool online(std::string& why) {
     }
     return true;
 }
+
+void setTick(std::function<bool()> tick) { g_tick = std::move(tick); g_cancelled = false; }
+bool cancelled() { return g_cancelled; }
 
 static bool g_host_network = false;
 
@@ -75,6 +87,10 @@ bool get(const std::string& url, std::string& body, std::string& why, const std:
     curl_easy_setopt(c, CURLOPT_WRITEFUNCTION, onData);
     curl_easy_setopt(c, CURLOPT_WRITEDATA, &sink);
     curl_easy_setopt(c, CURLOPT_ERRORBUFFER, err);
+    if (g_tick) {
+        curl_easy_setopt(c, CURLOPT_NOPROGRESS, 0L);
+        curl_easy_setopt(c, CURLOPT_XFERINFOFUNCTION, onProgress);
+    }
     const CURLcode rc = curl_easy_perform(c);
     long status = 0;
     curl_easy_getinfo(c, CURLINFO_RESPONSE_CODE, &status);

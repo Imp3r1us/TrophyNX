@@ -67,6 +67,10 @@ void scoutlink::analyze(uint64_t tid, const std::string& name, const ProgressFn&
     out.target = h.ok ? h.enum_name : h.why.empty() ? g_last->hook_why : h.why;
     out.achievements = (int)h.achievements.size();
     for (const hook::Achievement& a : h.achievements) out.named += !a.display.empty();
+    for (const hook::Achievement& a : h.achievements) {
+        if (out.first.size() >= 6) break;
+        if (!a.display.empty()) out.first.push_back(a.display);
+    }
     for (const hook::Check& c : h.checks) out.checks.push_back({c.name, c.ok, c.detail});
 }
 
@@ -106,31 +110,38 @@ bool scoutlink::uninstall(uint64_t tid, std::string& why) {
     return true;
 }
 
-bool scoutlink::steamSearch(const std::string& game, bool typed, std::vector<SteamApp>& out, int& exact, std::string& why) {
+// Runs one request with the player able to stop it.
+static scoutlink::Net request(const scoutlink::TickFn& tick, std::string& why, const std::function<bool()>& work) {
+    if (!network(why)) { applog::write("steam: %s", why.c_str()); return scoutlink::Net::Offline; }
+    net::setTick(tick);
+    const bool ok = work(), stopped = net::cancelled();
+    net::setTick(nullptr);
+    if (ok) return scoutlink::Net::Ok;
+    applog::write("steam: %s", stopped ? "stopped by the player" : why.c_str());
+    return stopped ? scoutlink::Net::Cancelled : scoutlink::Net::Offline;
+}
+
+scoutlink::Net scoutlink::steamSearch(const std::string& game, bool typed, std::vector<SteamApp>& out, int& exact, const TickFn& tick, std::string& why) {
     begin();
     out.clear();
     exact = -1;
     const std::string term = typed ? game : steam::searchTerm(game);
     std::vector<steam::App> apps;
-    if (!network(why) || !steam::searchApps(term, apps, why)) {
-        applog::write("steam: search \"%s\" failed: %s", term.c_str(), why.c_str());
-        return false;
-    }
+    const Net r = request(tick, why, [&] { return steam::searchApps(term, apps, why); });
+    if (r != Net::Ok) return r;
     applog::write("steam: search \"%s\"%s: %u result(s)", term.c_str(), typed ? " (typed)" : "", static_cast<unsigned>(apps.size()));
     std::string several;
     exact = steam::pick(term, apps, several);
     for (const steam::App& a : apps) out.push_back({a.id, a.name});
-    return true;
+    return r;
 }
 
-bool scoutlink::steamFetch(const SteamApp& app, uint64_t tid, std::string& summary, std::string& why) {
-    if (!network(why)) return false;
+scoutlink::Net scoutlink::steamFetch(const SteamApp& app, uint64_t tid, const TickFn& tick, std::string& why) {
     steam::App a;
     a.id = app.id;
     a.name = app.name;
-    std::string path;
-    const bool ok = steam::fetchApp(a, selector::titleIdHex(tid), path, summary, why);
-    if (!ok) applog::write("steam: app %lld %s: %s", app.id, app.name.c_str(), why.c_str());
-    return ok;
+    std::string path, summary;
+    const Net r = request(tick, why, [&] { return steam::fetchApp(a, selector::titleIdHex(tid), path, summary, why); });
+    return r == Net::Offline && why.compare(0, 24, "no achievements on Steam") == 0 ? Net::NoList : r;
 }
 #endif

@@ -41,7 +41,9 @@ static const uint32_t TIER_COLORS[4] = {0xFFCD8B4E, 0xFFC3CAD4, 0xFFF2C14E, 0xFF
 
 enum { SCR_LIBRARY = 0, SCR_GAME = 1 };
 enum { SORT_FEATURED, SORT_RECENT, SORT_PROGRESS, SORT_PLAYTIME, SORT_NAME, SORT_SCOUT, SORT_COUNT };
-enum { FILT_ALL, FILT_UNLOCKED, FILT_LOCKED, FILT_SCOUT, FILT_COUNT };   // FILT_SCOUT: only for games with achievements from Scout
+enum { MENU_NONE, MENU_SORT, MENU_FILTER };   ///< the small menus of the new look
+enum { TOOL_SCOUT, TOOL_CAPTURES, TOOL_DEBUG, TOOL_RELOCK };   ///< on a game's page
+enum { FILT_ALL, FILT_UNLOCKED, FILT_LOCKED, FILT_HIDDEN, FILT_SCOUT, FILT_COUNT };   // FILT_SCOUT: only for games with achievements from Scout
 
 /// New look: the sections of the left rail, from top to bottom.
 enum Section { SEC_OVERVIEW, SEC_LIBRARY, SEC_RECENT, SEC_SCOUT, SEC_SETTINGS, SEC_COUNT };
@@ -84,9 +86,6 @@ struct UI {
     std::vector<int> achView; ///< achievement indices of the selected game shown with the current filter
     int achSel = 0, achScroll = 0;     ///< position in achView
     int relockAch = -1;       ///< achievement index for confirm == 1
-    int heroGi = -1;          ///< game whose large icon is in heroIcon
-    Image heroIcon;
-    uint32_t heroTint = 0;
     bool popup = false;
     bool debug = false;
     int confirm = 0;          ///< 0 none, 1 one achievement, 2 whole game, 3 everything
@@ -103,8 +102,14 @@ struct UI {
     int section = SEC_LIBRARY;
     bool railFocus = false;   ///< the focus is on the rail, not in the section
     int librarySort = SORT_FEATURED;   ///< the Library's own order (Recent and Scout have theirs): sortMode is the one in use
-    bool sortMenu = false;
-    int sortCur = 0;
+    int menu = MENU_NONE, menuCur = 0; ///< the small menu open, its row with the focus
+    int ovSel = 0;            ///< Overview: focused item of overviewItems()
+    bool toolFocus = false;   ///< a game's page: the focus is on its tools
+    int toolSel = 0;
+    bool achInfo = false;     ///< a game's page: the details of the selected achievement
+    int infoSel = 0;          ///< their button with the focus
+    uint64_t steamTid = 0;    ///< game steamDesc is for
+    std::vector<std::string> steamDesc;   ///< by achievement: how to unlock it, from the game's Steam list ("" = not in it)
     int setSel = 0, setScroll = 0;     ///< Settings: selected row, pixels scrolled
     uint32_t viewGen = 1;     ///< raised by viewChanged(): what is drawn from the library must be made again
     std::vector<CardText> cards;       ///< by index in lib.games
@@ -136,12 +141,15 @@ struct UI {
     ShareServer server;
     std::string shareIp, shareErr;
     int scout = 0;            ///< Scout panel of the selected game: 0 none, 1 panel, 2 Steam's results, 3 tools, 4 live check,
-                              ///< 5 memory search, 6 which achievement, 7 chosen events (ui_scouttools.cpp)
+                              ///< 5 memory search, 6 which achievement, 7 chosen events, 8 last analysis (ui_scouttools.cpp)
     scoutlink::Report scoutRep;    ///< last analysis, of game scoutTid
     uint64_t scoutTid = 0;
     std::string scoutMsg;     ///< result of the last action, shown in the panel
     bool scoutMsgBad = false;
     bool scoutChanged = false;     ///< a hook was installed or removed: read the lists again when the panel closes
+    std::string scoutRaw;     ///< the last failure in Scout's own words, for its details page only
+    scoutlink::Names scoutNames;   ///< the Steam names kept for the game
+    bool scoutPending = false;     ///< the last analysis made a hook that isn't installed yet
     std::string scoutTyped;   // the last name typed for Steam
     std::vector<scoutlink::SteamApp> scoutApps;
     int scoutSel = 0, scoutTop = 0;
@@ -172,7 +180,7 @@ struct UI {
 
 /// Layout constants that the main loop needs too (scrolling, paging)
 static const int COLS = 5, GRID_PAGE_ROWS = 3;   ///< library grid; ZL / ZR move by GRID_PAGE_ROWS rows
-static const int ACH_X = 24, ACH_W = 1232, ACH_Y = 320, ACH_H = 66, ACH_ROWS = 5;
+static const int ACH_X = 48, ACH_W = 840, ACH_Y = 168, ACH_H = 58, ACH_ROWS = 8;
 static const int LIST_X = 24, LIST_Y = 100, LIST_W = 420, ROW_H = 78, LIST_ROWS = 7;
 static const int DET_X = 464, DET_W = 792, CL_ACH_Y = 236, CL_ACH_H = 84, CL_ACH_ROWS = 5;
 static const int DBG_LINES = 22;
@@ -199,10 +207,8 @@ void addHit(UI& ui, int x, int y, int w, int h, int kind, int value, int step = 
 void modalHits(UI& ui);
 /// The plat::Button mask of a hint's button text ("A", "ZR", "-", "L/R" = R...), 0 when unknown.
 uint32_t hintButton(const char* btn);
-void progressRing(Canvas& c, float cx, float cy, float r, float thick, double frac, uint32_t col);
 std::string fmtHours(uint64_t ns);
 const Image* gameIcon(UI& ui, int gi);
-const Image* heroIcon(UI& ui, int gi);
 void drawIconTile(UI& ui, int gi, int x, int y, int size, const Image* img);
 void addTiers(TierCount& t, const Game& g);
 bool isComplete(const Game& g);
@@ -217,9 +223,10 @@ void viewChanged(UI& ui);
 /// "49 %": rounded, and never 100 % while something is left.
 int percent(int done, int total);
 std::string fmtPercent(int pct);
+std::string fmtAgo(uint64_t t);         ///< "today", "3 days ago", then fmtDateShort
 std::string fmtDateShort(uint64_t t);   ///< "17 Nov", with the year when it is not this one
-void drawHeader(UI& ui);
-void drawTabs(UI& ui, int x, int y, const std::vector<std::string>& tabs, int sel);
+const char* filterKey(int filter);
+bool savedClassic();      ///< the look saved in theme.txt
 std::string overviewStatus(const Library& lib, uint32_t& scol);
 std::string gameStatus(const Game& g, uint32_t& scol);
 const char* supportLabel(SupportLevel lv, bool shortForm, uint32_t& col);
@@ -250,10 +257,15 @@ struct Action { const char* btn; std::string label; };
 void actionFooter(UI& ui, const std::vector<Action>& actions);   ///< 5 at most, always what the buttons do now
 int buttonGlyph(UI& ui, int x, int cy, const char* btn);         ///< the button's round or pill, returns its width
 void screenTitle(UI& ui, const std::string& title, const std::string& sub);
-void modalFrame(UI& ui, int w, int h, uint32_t accent, int& x, int& y);
+void modalFrame(UI& ui, int w, int h, uint32_t accent, int& x, int& y);   ///< centred
+void dialogFrame(UI& ui, int x, int y, int w, int h, uint32_t accent);    ///< veil, box, accent line; blocks the taps under it
+int modalActions(UI& ui, int x, int cy, const std::vector<Action>& actions);   ///< a dialog's own footer; returns where it ends
+/// Buttons side by side, the first the safe one; the others take `danger` when focused.
+void choiceButtons(UI& ui, int x, int y, const std::vector<std::string>& labels, int sel, uint32_t safe, uint32_t danger);
 /// 0..1 since `start` (theme::ANIM_MS long, eased); 1 when over or when there is no clock.
 float animPos(uint64_t start);
 void drawToast(UI& ui);
+void drawSkeleton(UI& ui, const std::string& what, double frac);   ///< the loading screen (ui_library.cpp)
 
 /// Icons of the new look (ui_icons.cpp)
 static const int TILE_W = 150, TILE_H = 88, HERO_ICON = 184;
@@ -267,21 +279,31 @@ void drawRail(UI& ui);
 void setSection(UI& ui, int section);
 void applySort(UI& ui, int mode);
 void sectionInput(UI& ui, uint32_t down);
-void sortMenuInput(UI& ui, uint32_t down);
-void drawSortMenu(UI& ui);
+void openMenu(UI& ui, int menu);
+void menuInput(UI& ui, uint32_t down);
+void drawMenu(UI& ui);
+std::vector<int> menuItems(const UI& ui);          ///< sort modes or filters, in the order shown
+void gameInput(UI& ui, uint32_t down);
+void drawGameFooter(UI& ui);
+void achInfoInput(UI& ui, uint32_t down);
+struct OverviewItems { std::vector<int> recent, almost; int count() const { return (int)(recent.size() + almost.size()) + 1; } };   ///< then the whole-library set
+OverviewItems overviewItems(const UI& ui);
+void drawCard(UI& ui, int gi, int x, int y, bool sel);   ///< a game card, CARD_W x CARD_H
+static const int CARD_W = 174, CARD_H = 186, CARD_PITCH = 190;
 void drawOverview(UI& ui);
 void drawSettings(UI& ui);
 int settingsCount(UI& ui);
 void settingsActivate(UI& ui);
 void drawSectionFooter(UI& ui);
-void openOverviewList(UI& ui);
 void openGamePage(UI& ui);
+std::vector<int> gameTools(const UI& ui);
+void drawAchInfo(UI& ui);
+void loadSteamDetails(UI& ui);      ///< ui.steamDesc for the selected game
 
 /// Screens (one file each in source/ui/) and what the main loop calls in them
 void drawLibrary(UI& ui);
 
 void drawGamePage(UI& ui);
-void drawFooter(UI& ui);
 
 void classicHeader(UI& ui);
 void classicGameList(UI& ui);
@@ -311,11 +333,13 @@ static const int CAPDIFF_ROWS = 11;   ///< changes shown at once
 void openCapDiff(UI& ui, int pair);
 
 /// Scout (ui_scout.cpp): the panel of the selected game, and what the other screens show about hooks
-static const int SCOUT_ROWS = 10;   ///< Steam results shown at once
+static const int SCOUT_ROWS = 5;   ///< Steam results shown at once
 void openScout(UI& ui);
 void scoutInput(UI& ui, uint32_t down);
 void drawScout(UI& ui);
 void scoutAnalyze(UI& ui);
+void scoutUninstall(UI& ui);
+bool scoutCanRemove(const Game& g);   ///< a hook, or achievements one left in the list
 void scoutInstall(UI& ui);   ///< installs the hook the last analysis made
 void scoutRecordOff(UI& ui);   ///< recording off: the normal hook is made again, and installed if the recorder was
 void drawScoutProgress(UI& ui, const std::string& what, const std::string& detail, double frac);   ///< a loading screen

@@ -1,12 +1,12 @@
 // TrophyNX app UI: the library of the new look (Library, Recent and Scout sections): the selected game as a banner,
-// the grid of cards under it, and the sort menu. Only the rows on screen are drawn.
+// the grid of cards under it, and the small menus. Only the rows on screen are drawn.
 #include "ui.h"
 
 static const char* SORT_KEYS[SORT_COUNT] = {"sort.featured", "sort.recent", "sort.progress", "sort.playtime", "sort.name", "sort.scout"};
 static const std::string DOT = " \xC2\xB7 ";
 
 static const int HERO_Y = 118, HERO_H = 232, HERO_PIC = 300;
-static const int GRID_Y = 368, CARD_W = 174, CARD_H = 186, GAP = 16, PITCH_X = CARD_W + GAP, PITCH_Y = CARD_H + GAP;
+static const int GRID_Y = 368, PITCH_Y = CARD_H + 16;
 static const int CLIP_Y = HERO_Y + HERO_H + 6;   // the focus outline and the lift stay inside
 
 static std::string achCount(const Game& g) {
@@ -121,11 +121,10 @@ static const CardText& cardText(UI& ui, int gi) {
     return t;
 }
 
-static void drawCard(UI& ui, int p, int x, int y) {
+void drawCard(UI& ui, int gi, int x, int y, bool sel) {
     Canvas& c = ui.cv;
-    const int gi = ui.order[p];
+    if (ui.cards.size() != ui.lib.games.size()) viewChanged(ui);
     const CardText& t = cardText(ui, gi);
-    const bool sel = p == ui.gridPos;
     if (sel) y -= 2;
     c.fillRound(x, y, CARD_W, CARD_H, theme::R_CARD, sel ? theme::RAISED : theme::SURFACE);
     if (sel) c.strokeRound(x, y, CARD_W, CARD_H, theme::R_CARD, theme::FOCUS, ui.railFocus ? theme::BORDER_STRONG : theme::GOLD);
@@ -159,8 +158,8 @@ static void drawGrid(UI& ui) {
         const int y = GRID_Y + (int)lroundf((r - pos) * PITCH_Y);
         if (y >= FOOTER_Y) break;
         for (int col = 0; col < COLS && r * COLS + col < n; col++) {
-            const int x = CONTENT_X + col * PITCH_X;
-            drawCard(ui, r * COLS + col, x, y);
+            const int x = CONTENT_X + col * CARD_PITCH;
+            drawCard(ui, ui.order[r * COLS + col], x, y, r * COLS + col == ui.gridPos);
             const int top = std::max(y, CLIP_Y);
             addHit(ui, x, top, CARD_W, std::min(y + CARD_H, FOOTER_Y) - top, touch::HIT_GRID, r * COLS + col);
         }
@@ -229,29 +228,46 @@ void drawLibrary(UI& ui) {
     drawGrid(ui);
 }
 
-void drawSortMenu(UI& ui) {
+void drawMenu(UI& ui) {
     Canvas& c = ui.cv;
+    const std::vector<int> items = menuItems(ui);
+    const bool sort = ui.menu == MENU_SORT;
+    const int n = (int)items.size(), now = sort ? ui.librarySort : ui.achFilter;
     int x, y;
-    const int w = 420, h = 84 + SORT_COUNT * 52 + 72;
+    const int w = 420, h = 84 + n * 52 + 72;
     modalFrame(ui, w, h, theme::GOLD, x, y);
-    text(ui, x + 32, y + 52, theme::T_SECTION, TR("sort.title"), theme::TEXT, SEMIBOLD);
-    for (int i = 0; i < SORT_COUNT; i++) {
+    text(ui, x + 32, y + 52, theme::T_SECTION, TR(sort ? "sort.title" : "filter.title"), theme::TEXT, SEMIBOLD);
+    for (int i = 0; i < n; i++) {
         const int ry = y + 76 + i * 52;
-        if (i == ui.sortCur) {
+        if (i == ui.menuCur) {
             c.fillRound(x + 20, ry, w - 40, 48, theme::R_TILE, theme::RAISED);
             c.strokeRound(x + 20, ry, w - 40, 48, theme::R_TILE, theme::FOCUS, theme::GOLD);
         }
-        text(ui, x + 40, ry + 31, theme::T_BODY, TR(SORT_KEYS[i]), i == ui.sortCur ? theme::TEXT : theme::TEXT2, SEMIBOLD);
-        if (i == ui.librarySort) drawCheck(c, x + w - 52, ry + 24, 26, theme::GOLD);
-        addHit(ui, x + 20, ry, w - 40, 52, touch::HIT_SORT, i);
+        text(ui, x + 40, ry + 31, theme::T_BODY, TR(sort ? SORT_KEYS[items[i]] : filterKey(items[i])), i == ui.menuCur ? theme::TEXT : theme::TEXT2, SEMIBOLD);
+        if (items[i] == now) drawCheck(c, x + w - 52, ry + 24, 26, theme::GOLD);
+        addHit(ui, x + 20, ry, w - 40, 52, touch::HIT_MENU, i);
     }
-    int bx = x + 32;
-    const int by = y + h - 38;
-    for (const Action& a : {Action{"A", TR("hint.apply")}, Action{"B", TR("hint.close")}}) {
-        const int from = bx;
-        bx += buttonGlyph(ui, bx, by, a.btn) + 8;
-        bx += text(ui, bx, by + 6, theme::T_SMALL, a.label, theme::TEXT2, SEMIBOLD);
-        addHit(ui, from - 6, by - 24, bx - from + 12, 48, touch::HIT_BUTTON, hintButton(a.btn));
-        bx += 30;
+    modalActions(ui, x + 32, y + h - 38, {{"A", TR("hint.apply")}, {"B", TR("hint.close")}});
+}
+
+void drawSkeleton(UI& ui, const std::string& what, double frac) {
+    Canvas& c = ui.cv;
+    c.clear(theme::BG);
+    c.fillRect(0, 0, RAIL_W, 720, theme::BG_RAIL);
+    c.fillRect(RAIL_W - 1, 0, 1, 720, theme::BORDER);
+    drawTrophy(c, 45, 52, 28, theme::GOLD);
+    text(ui, 72, 60, theme::T_LOGO, "TrophyNX", theme::TEXT, BOLD);
+    for (int i = 0; i < 4; i++) c.fillRound(28, 292 + i * 56, 208 - (i % 2) * 40, 32, theme::R_TILE, theme::SURFACE);
+    text(ui, CONTENT_X, 66, theme::T_SECTION, what, theme::TEXT, SEMIBOLD, CONTENT_W);
+    bar(c, CONTENT_X, 86, CONTENT_W, theme::BAR_H, frac, theme::GOLD);
+    c.fillRound(CONTENT_X, HERO_Y, CONTENT_W, HERO_H, theme::R_CARD, theme::SURFACE);
+    c.fillRound(CONTENT_X + 24, HERO_Y + 24, HERO_H - 48, HERO_H - 48, theme::R_TILE, theme::RAISED);
+    for (int i = 0; i < 3; i++) c.fillRound(CONTENT_X + 250, HERO_Y + 50 + i * 48, 420 - i * 110, 24, theme::R_TILE, theme::RAISED);
+    for (int i = 0; i < COLS; i++) {
+        const int x = CONTENT_X + i * CARD_PITCH;
+        c.fillRound(x, GRID_Y, CARD_W, CARD_H, theme::R_CARD, theme::SURFACE);
+        c.fillRound(x + 12, GRID_Y + 12, TILE_W, TILE_H, theme::R_TILE, theme::RAISED);
+        c.fillRound(x + 12, GRID_Y + 112, TILE_W, 16, 8, theme::RAISED);
+        c.fillRound(x + 12, GRID_Y + 140, TILE_W / 2, 14, 7, theme::RAISED);
     }
 }
