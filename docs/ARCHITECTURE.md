@@ -114,19 +114,24 @@ flowchart TB
     lists --> build["buildLibrary<br/>(achievements.cpp)"]
     build --> cache["prepareModuleCache<br/>(popup icons + sounds)"]
     cache --> loop{{"main loop<br/>poll buttons → update UI state → drawAll"}}
-    loop --> lib["ui_library / ui_classic<br/>library"]
+    loop --> lib["ui_rail + ui_library / ui_menu<br/>sections (ui_classic: the old look)"]
     loop --> game["ui_game / ui_classic<br/>a game's page"]
-    loop --> panels["panels: ui_settings (RS), ui_update (ZL),<br/>ui_captures (ZR), ui_dialogs"]
+    loop --> panels["panels: ui_scout, ui_settings, ui_update,<br/>ui_captures, ui_dialogs"]
 ```
 
 - **`buildLibrary`** (`achievements.cpp`) lists the games, loads the definitions in order (built-in, then `lists/`,
   then the player's `games/`, so the player's own lists win), reads each save and the play statistics, evaluates
   everything, saves new unlocks and writes the overlay snapshots. To start fast it reuses the last result of a save
-  whose commit id, play time and list did not change (`startcache.h`); anything it can't tell is read, and **Y**
+  whose commit id, play time and list did not change (`startcache.h`); anything it can't tell is read, and **Rescan**
   (`rescanLibrary`) reads every save. A reader change needs a new `APP_VERSION`, which empties this cache.
 - **The UI** is a small software renderer (`render.h`: shapes, TrueType text, icons) that draws into the 1280×720
   frame buffer. All the state is in `struct UI` (`source/ui/ui.h`). Each frame redraws the whole screen from that
   state, only when something changed.
+  - `theme.h` has every colour, size, radius and duration; `ui_widgets.cpp` the shared parts (pills, bars, dialogs,
+    footer, buttons). A screen uses those, never its own values. The classic look keeps the `C_*` colours of `ui.h`.
+  - `ui_nav.cpp` says what each button does, in one table at the top, and handles the sections and the game page.
+    **+** is never used.
+  - Icons are scaled once, then kept (`ui_icons.cpp`, the least used go first); a list only draws the rows on screen.
 - **Touch** (`touch.h`): while drawing, the screens record what a finger can tap (`addHit`: button hints, cards,
   rows, tabs, lists that scroll; a dialog calls `modalHits` first, so what is under it can't be tapped). The main
   loop turns the touch state into taps and drags (`touch::update`): a tap selects, or on the selected item / a hint

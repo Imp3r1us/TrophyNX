@@ -1,11 +1,11 @@
 # Updates and achievement lists
 
-How the app updates itself (ZL) and how new achievement lists arrive without an update.
+How the app updates itself and how new achievement lists arrive without an update.
 Back to the [README](../README.md).
 
-## Updating from the app (ZL)
+## Updating from the app
 
-Press **ZL** on the main screen: the app asks GitHub for the **latest release** (one per version, `vX.Y.Z`,
+**Settings > Check for updates** (classic look: **ZL**): the app asks GitHub for the **latest release** (one per version, `vX.Y.Z`,
 created by CI when `include/version.h` changes; its notes come from `CHANGELOG.md`), compares every file with what is installed (SHA-256) and offers
 to download the changed ones: the app itself and/or the live module (restarted right away). Downloads go to
 `<file>.new` and are checked against the release's `version.json`; nothing is replaced unless every file arrived
@@ -14,7 +14,7 @@ The update screen shows the new version's summary and its "What's new" list (the
 
 **Achievement lists update on their own.** New games and fixed lists don't wait for a new version: every build of
 `main` publishes all lists (`lists.json` + `lists_bundle.json` on the `builds` branch). The app fetches them once a day
-when the console is online, and with every ZL check: 2 requests at most, the lists bundle only when something
+when the console is online, and with every update check: 2 requests at most, the lists bundle only when something
 changed. Each list is checked (SHA-256, it must load) and saved to `sdmc:/switch/TrophyNX/lists/`; the live module
 reads that folder too, so it never needs an update for a new list. Lists are used only while they are newer than the
 ones built into the app (after an app update, older downloads are removed), a list that needs a newer app

@@ -37,7 +37,7 @@ Two places to look:
 
 1. Open the game's `drafts/<TITLEID>.json` on GitHub, press **Raw**, save the file.
 2. Copy it to `sdmc:/switch/TrophyNX/games/` (create the `games` folder if it isn't there).
-3. Close the game completely (HOME → X → Close), open TrophyNX, press **Y**.
+3. Close the game completely (HOME → X → Close), open TrophyNX (**Settings > Rescan** if it was already open).
 
 The matching `drafts/<TITLEID>.md` says how sure each rule is: **sure** rules were checked on a real save,
 **maybe** rules point at the right place but nobody has unlocked them yet to confirm. Fields starting with `_`
@@ -45,7 +45,7 @@ The matching `drafts/<TITLEID>.md` says how sure each rule is: **sure** rules we
 
 ## 3. Find your game's title ID and save files
 
-Press **ZR** on the Overview screen (compatibility scan). It writes `sdmc:/switch/TrophyNX/scan_report.txt`, one
+Run **Settings > Compatibility scan**. It writes `sdmc:/switch/TrophyNX/scan_report.txt`, one
 block per game:
 
 ```
@@ -165,7 +165,7 @@ If the save is JSON scrambled with a repeating key (SIGNALIS does this), the Sav
 
 Encrypted saves whose password is a text of the game itself (THEATRHYTHM FINAL BAR LINE) never ship it: the
 definition names a file with `"key_file"`, and the app reads the password from `sdmc:/switch/TrophyNX/keys/<that file>`
-(one line). Without it the game shows "password file ... is missing" in its log (X) and only the play-time
+(one line). Without it the game shows "password file ... is missing" in its debug log and only the play-time
 achievements count. In the Save Lab, paste the password in *Captures → Encrypted saves*; it stays in your browser.
 Step by step for beginners: [Getting game files from your Switch](dumping-guide.md). In short, without a PC: dump the game's `global-metadata.dat` (romfs `Data/Managed/Metadata/`) with nxdumptool and
 leave it where nxdumptool saves it (`sdmc:/nxdumptool/...`), or copy it to `sdmc:/switch/TrophyNX/keys/`: the app finds the password in it and
@@ -273,8 +273,8 @@ boss fight the game never writes down) still can't be checked.
 
 ### Getting saves without JKSV: save captures
 
-TrophyNX can record the saves for you: **ZR** on the game in the app, **A** to turn recording on, then play and close
-the game (HOME, X) after each step worth comparing. Each close adds a capture. **ZR → Y** shares them over Wi-Fi:
+TrophyNX can record the saves for you: open the game, **Save captures**, **A** to turn recording on, then play and close
+the game (HOME, X) after each step worth comparing. Each close adds a capture. **Save captures → Y** shares them over Wi-Fi:
 open the address shown on the screen on your phone, the Save Lab opens with a **From your Switch** panel. See
 [Save captures](../README.md#save-captures-record-a-game-share-over-wi-fi).
 
@@ -399,7 +399,7 @@ One achievement can combine several rules, from the save and from memory. `"rule
 - The progress shown is 0 or 1 for `any`, and how many save rules are met for `all` ("2 / 3").
 - An `all` with memory rules needs the live module to read the save while the game runs (not `"live_save": false`):
   until its save rules are met on a read, its memory part can't unlock it.
-- The log (**X**) shows each save rule on its own line (`<id>.rules[0]`, `<id>.rules[1]`...) and then the result.
+- The debug log shows each save rule on its own line (`<id>.rules[0]`, `<id>.rules[1]`...) and then the result.
 - A list that uses `any` / `all` needs `"min_app": "0.40.0"`: older apps would drop those achievements (the Save Lab and
   the list publisher refuse it without).
 
@@ -407,14 +407,14 @@ One achievement can combine several rules, from the save and from memory. `"rule
 
 1. Copy the file to `sdmc:/switch/TrophyNX/games/`.
 2. **Close the game** (a suspended game keeps its save locked).
-3. Open TrophyNX and press **Y** (rescan).
-4. Select the game and press **X**: the debug view shows, for each achievement, the value read from the save
+3. Open TrophyNX, **Settings > Rescan**.
+4. Open the game and its **debug log**: it shows, for each achievement, the value read from the save
    (`grubs_23: 12 / 23 [not yet]`), and any file that couldn't be opened or read.
 
 The background module picks up your file too: from then on, achievements also unlock with a popup a few seconds
 after you close the game.
 
-To test an achievement again, select it, press **−** to re-lock it, then **Y**.
+To test an achievement again, re-lock it in its details (**A**), then **Settings > Rescan**.
 
 ## 7. Troubleshooting
 
@@ -450,7 +450,7 @@ JKSV backups from **the same game version**, and say what you did between them.
 
 ## 9. Support status: mark a list as tested
 
-Every game shows how far its support goes, on its library card and under its name on the game page (press **X** for
+Every game shows how far its support goes, on its library card and under its name on the game page (the debug log has
 the full details). The app only claims what the repository can back up:
 
 | Shown | Card | When |

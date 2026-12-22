@@ -14,11 +14,15 @@ enum Kind {
     HIT_GRID,      ///< library card: value = position in UI::order
     HIT_ACH,       ///< achievement row: value = position in UI::achView
     HIT_GAME,      ///< classic look game list row: value = index in lib.games
-    HIT_TAB,       ///< sort tab (library) or filter tab (game page): value = tab index
     HIT_SHARE,     ///< share list row: value = index in shareSum.list
     HIT_SETTING,   ///< settings row: value = row position
     HIT_CHANGE,    ///< capture diff row: value = index in capDiff.changes
     HIT_SCOUT,     ///< Scout, a row of its lists (or a digit of the number picker): value = its index
+    HIT_NAV,       ///< new look, rail item: value = Section
+    HIT_CHOICE,    ///< button of a dialog: value = its place (0 = the safe one)
+    HIT_MENU,      ///< row of a small menu (sort, filter): value = its place
+    HIT_OPTION,    ///< new look, Settings row: value = its index
+    HIT_TOOL,      ///< new look, a tool of the game page: value = its place in the list
     HIT_BLOCK,     ///< a dialog's background: taps there do nothing (covers what is under it)
     HIT_SCROLL,    ///< a list a finger can drag: value = Scroll, step = pixels per row
 };

@@ -18,17 +18,14 @@ static std::string fileLabel(const std::string& path) {
 void drawUpdate(UI& ui) {
     Canvas& c = ui.cv;
     const UpdateInfo& u = ui.updInfo;
-    c.fillRect(0, 0, 1280, 720, 0xB0000000);
-    modalHits(ui);
     // room for "What's new" (CHANGELOG.md bullets) when an update is available
     size_t notes = (ui.upd != 2 && u.state == UpdateInfo::Available) ? u.notes.size() : 0;
     if (notes > 7) notes = 7;
     int w = 960, h = 380 + (notes ? 34 + 34 * (int)notes : 0), x = (1280 - w) / 2, y = (720 - h) / 2 - 20;
     if (h > 680) h = 680;
     if (y < 10) y = 10;
-    c.fillRound(x, y, w, h, 18, C_PANEL);
     std::string title;
-    uint32_t accent = C_GOLD;
+    uint32_t accent = theme::GOLD;
     std::vector<std::pair<std::string, uint32_t>> lines;   // text, colour ('\n' splits)
     std::vector<std::pair<const char*, const char*>> btns;
     std::string build = (u.fromRelease ? i18n::fmt("update.release", {{"version", u.source.substr(u.source.find(' ') + 1)}})
@@ -36,48 +33,48 @@ void drawUpdate(UI& ui) {
                         (u.date.empty() ? "" : "  ·  " + u.date);
     if (ui.upd == 2) {
         title = ui.updOk ? TR("update.installed") : TR("update.failed");
-        accent = ui.updOk ? C_GREEN : C_RED;
-        lines.push_back({ui.updResult, C_TEXT});
+        accent = ui.updOk ? theme::SUCCESS : theme::DANGER;
+        lines.push_back({ui.updResult, theme::TEXT});
         if (u.appChanged) {   // the app released its own file to replace it: it has to restart
-            lines.push_back({ui.updOk ? TR("update.restart_ok") : TR("update.restart_fail"), C_SUB});
+            lines.push_back({ui.updOk ? TR("update.restart_ok") : TR("update.restart_fail"), theme::TEXT2});
             btns.push_back({"A", TR("update.btn_restart")});
-            btns.push_back({"+", TR("hint.exit")});
+            btns.push_back({"B", TR("hint.exit")});
         } else btns.push_back({"B", TR("hint.close")});
     } else if (u.state == UpdateInfo::Error) {
         title = TR("update.check_failed");
-        accent = C_RED;
-        lines.push_back({u.error, C_TEXT});
+        accent = theme::DANGER;
+        lines.push_back({u.error, theme::TEXT});
         btns.push_back({"B", TR("hint.close")});
     } else if (u.state == UpdateInfo::UpToDate) {
         title = TR("update.uptodate");
-        accent = C_GREEN;
-        lines.push_back({build, C_SUB});
-        if (!u.message.empty()) lines.push_back({u.message, C_SUB});
+        accent = theme::SUCCESS;
+        lines.push_back({build, theme::TEXT2});
+        if (!u.message.empty()) lines.push_back({u.message, theme::TEXT2});
         btns.push_back({"B", TR("hint.close")});
     } else {
         title = TR("update.available");
-        lines.push_back({build, C_GOLD});
-        if (!u.message.empty()) lines.push_back({u.message, C_TEXT});
+        lines.push_back({build, theme::GOLD});
+        if (!u.message.empty()) lines.push_back({u.message, theme::TEXT});
         std::string vers;
         if (!u.appVersion.empty()) vers = i18n::fmt("update.ver_app", {{"version", u.appVersion}});
         if (!u.moduleVersion.empty()) vers += (vers.empty() ? "" : "  ·  ") + i18n::fmt("update.ver_module", {{"version", u.moduleVersion}});
-        if (!vers.empty()) lines.push_back({vers, C_SUB});
+        if (!vers.empty()) lines.push_back({vers, theme::TEXT2});
         if (notes) {
-            lines.push_back({TR("update.whats_new"), C_GOLD});
-            for (size_t i = 0; i < notes; i++) lines.push_back({"\xC2\xB7 " + u.notes[i], C_TEXT});
+            lines.push_back({TR("update.whats_new"), theme::GOLD});
+            for (size_t i = 0; i < notes; i++) lines.push_back({"\xC2\xB7 " + u.notes[i], theme::TEXT});
         }
         std::string ch;
         for (const UpdateFile& f : u.files)
             if (f.changed) ch += (ch.empty() ? "" : ", ") + fileLabel(f.path) + " (" + fmtSize(f.size) + ")";
-        lines.push_back({i18n::fmt("update.changes", {{"list", ch}}), C_SUB});
-        if (u.moduleChanged) lines.push_back({TR("update.module_restart"), C_SUB});
-        lines.push_back({TR("update.lists_note"), C_SUB});
+        lines.push_back({i18n::fmt("update.changes", {{"list", ch}}), theme::TEXT2});
+        if (u.moduleChanged) lines.push_back({TR("update.module_restart"), theme::TEXT2});
+        lines.push_back({TR("update.lists_note"), theme::TEXT2});
         btns.push_back({"A", TR("update.btn_update")});
         btns.push_back({"B", TR("update.btn_lists")});
     }
-    if (ui.upd == 1 && !ui.listsMsg.empty()) lines.push_back({ui.listsMsg, C_SUB});
-    c.fillRound(x, y, w, 6, 3, accent);
-    ui.font.draw(c, x + 32, y + 30, 26, title, C_TEXT, w - 64);
+    if (ui.upd == 1 && !ui.listsMsg.empty()) lines.push_back({ui.listsMsg, theme::TEXT2});
+    dialogFrame(ui, x, y, w, h, accent);
+    ui.font.draw(c, x + 32, y + 30, 26, title, theme::TEXT, w - 64);
     int ly = y + 84;
     for (auto& l : lines) {
         size_t a = 0;

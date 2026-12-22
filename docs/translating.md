@@ -4,7 +4,7 @@ TrophyNX speaks English, French and Spanish. Every text the app and the live mod
 messages) lives in a **language file**: nothing is written in the code, so adding or fixing a language means editing
 one JSON file. No programming needed.
 
-Players pick the language in **right stick > Settings > Language**. *Auto* follows the console's language when TrophyNX
+Players pick the language in **Settings > Popups, sound and language > Language**. *Auto* follows the console's language when TrophyNX
 has a file for it, and English otherwise. The live module (popups) follows the same choice, within about ten seconds.
 
 ## Where the files are

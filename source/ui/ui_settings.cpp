@@ -310,13 +310,10 @@ void openPopupSettings(UI& ui) {
 void drawPopupSettings(UI& ui) {
     Canvas& c = ui.cv;
     psRenderPreview(ui);
-    c.fillRect(0, 0, 1280, 720, 0xC8000000);
-    modalHits(ui);
     const int x = 40, y = 26, w = 1200, h = 636;
-    c.fillRound(x, y, w, h, 18, C_PANEL);
-    c.fillRound(x, y, w, 6, 3, 0xFF38BDF8);
-    ui.font.draw(c, x + 32, y + 24, 26, TR("set.title"), C_TEXT);
-    ui.font.draw(c, x + 32, y + 62, 16, TR("set.subtitle"), C_SUB, 560);
+    dialogFrame(ui, x, y, w, h, theme::GOLD);
+    ui.font.draw(c, x + 32, y + 24, 26, TR("set.title"), theme::TEXT);
+    ui.font.draw(c, x + 32, y + 62, 16, TR("set.subtitle"), theme::TEXT2, 560);
 
     // settings list
     std::vector<int> rows = psRows(ui.ps);
@@ -325,13 +322,13 @@ void drawPopupSettings(UI& ui) {
     for (size_t i = 0; i < rows.size(); i++) {
         if ((int)i == PS_GENERAL) {   // the card's own section
             ry += 8;
-            ui.font.draw(c, x + 36, ry, 14, ui.ps.compact ? TR("set.compact_card") : TR("set.classic_card"), C_DIM);
+            ui.font.draw(c, x + 36, ry, 14, ui.ps.compact ? TR("set.compact_card") : TR("set.classic_card"), theme::MUTED);
             ry += 24;
         }
         bool sel = (int)i == ui.psSel;
         addHit(ui, x + 22, ry - 5, 588, step, touch::HIT_SETTING, (int)i);
-        if (sel) c.fillRound(x + 22, step > 20 ? ry - 5 : ry, 588, step > 20 ? step - 1 : step + 1, 8, C_PANEL_HI);   // tight rows: not over the one above
-        ui.font.draw(c, x + 36, ry, 17, psLabel(rows[i]), sel ? C_TEXT : C_SUB);
+        if (sel) c.fillRound(x + 22, step > 20 ? ry - 5 : ry, 588, step > 20 ? step - 1 : step + 1, 8, theme::RAISED);   // tight rows: not over the one above
+        ui.font.draw(c, x + 36, ry, 17, psLabel(rows[i]), sel ? theme::TEXT : theme::TEXT2);
         std::string v = rows[i] == PS_HIDEGEN ? std::string(ui.prefs.hideGeneric ? TR("set.val.hidden") : TR("set.val.shown"))
                       : rows[i] == PS_HIDESCOUT ? std::string(ui.prefs.hideScout ? TR("set.val.hidden") : TR("set.val.shown"))
                       : rows[i] == PS_GAMEOFF ? std::string(ui.sel == 0 ? TR("set.val.pick_game") : ui.lib.games[ui.sel].off ? TR("common.off") : TR("common.on"))
@@ -346,10 +343,10 @@ void drawPopupSettings(UI& ui) {
             c.fillCircle(vx - 14, ry + 11, 7, 0xFF000000 | col);
             c.ring(vx - 14, ry + 11, 7, 1, 0x40FFFFFF);
         }
-        ui.font.draw(c, vx, ry, 17, v, sel ? C_GOLD : C_TEXT);
+        ui.font.draw(c, vx, ry, 17, v, sel ? theme::GOLD : theme::TEXT);
         if (sel) {
-            ui.font.draw(c, vx - (rows[i] == PS_ACCENT || rows[i] == PS_CTHEME ? 40 : 18), ry, 17, "<", C_DIM);
-            ui.font.draw(c, x + 584, ry, 17, ">", C_DIM);
+            ui.font.draw(c, vx - (rows[i] == PS_ACCENT || rows[i] == PS_CTHEME ? 40 : 18), ry, 17, "<", theme::MUTED);
+            ui.font.draw(c, x + 584, ry, 17, ">", theme::MUTED);
             int lx = vx - (rows[i] == PS_ACCENT || rows[i] == PS_CTHEME ? 40 : 18);   // the arrows, over the row
             addHit(ui, lx - 14, ry - 5, 36, step, touch::HIT_BUTTON, plat::BTN_LEFT);
             addHit(ui, x + 572, ry - 5, 38, step, touch::HIT_BUTTON, plat::BTN_RIGHT);
@@ -357,19 +354,19 @@ void drawPopupSettings(UI& ui) {
         ry += step;
     }
     if (ui.psSel >= 0 && ui.psSel < (int)rows.size())
-        ui.font.draw(c, x + 32, y + h - 104, 15, psHelp(rows[ui.psSel]), C_SUB, 580);
-    if (!ui.psWarn.empty()) ui.font.draw(c, x + 32, y + h - 80, 14, ui.psWarn, C_RED, 580);
+        ui.font.draw(c, x + 32, y + h - 104, 15, psHelp(rows[ui.psSel]), theme::TEXT2, 580);
+    if (!ui.psWarn.empty()) ui.font.draw(c, x + 32, y + h - 80, 14, ui.psWarn, theme::DANGER, 580);
 
     // preview: the TV with the card where it appears, then the card itself
     const int px = x + 648, py = y + 104;
-    ui.font.draw(c, px, py - 34, 17, i18n::fmt("set.preview", {{"kind", TR(PS_KINDS[ui.psKind])}}), C_TEXT);
+    ui.font.draw(c, px, py - 34, 17, i18n::fmt("set.preview", {{"kind", TR(PS_KINDS[ui.psKind])}}), theme::TEXT);
     c.fillRound(px - 6, py - 6, MINI_W + 12, MINI_H + 12, 10, 0xFF0B0C10);
     c.gradientV(px, py, MINI_W, MINI_H, 0xFF3B6EA5, 0xFF7FB07A);   // a bright game scene
     c.fillRect(px, py + MINI_H - 70, MINI_W, 70, 0xFF4F7A3E);
     c.fillCircle(px + 400, py + 70, 26, 0xFFF6E7A6);
     c.blitAlpha(ui.psMini, px + ui.psMiniX, py + ui.psMiniY);
     int cy = py + MINI_H + 28;
-    ui.font.draw(c, px, cy, 14, TR("set.real_size"), C_DIM);
+    ui.font.draw(c, px, cy, 14, TR("set.real_size"), theme::MUTED);
     cy += 24;
     c.gradientV(px - 6, cy - 6, MINI_W + 12, ui.psBig.h + 12, 0xFF2B3A55, 0xFF41573C);
     c.blitAlpha(ui.psBig, px, cy);

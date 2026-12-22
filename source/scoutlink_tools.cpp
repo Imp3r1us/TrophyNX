@@ -7,6 +7,8 @@
 #include "../scout/source/eventsfile.h"
 #include "../scout/source/game_selector.h"
 #include "../scout/source/memscreen.h"
+#include "../scout/source/reflist.h"
+#include <map>
 
 namespace {
 
@@ -28,7 +30,40 @@ std::vector<memsearch::Achievement> toScout(const std::vector<scoutlink::Choice>
     return out;
 }
 
+bool steamList(uint64_t tid, reflist::List& out) {
+    std::string why;
+    const std::string path = root() + "/" TNX_SCOUT_DIR "/lists/" + selector::titleIdHex(tid) + ".txt";
+    return pathExists(path) && reflist::load(path, out, why);
+}
+
 }  // namespace
+
+scoutlink::Names scoutlink::names(uint64_t tid) {
+    Names n;
+    reflist::List l;
+    if (!steamList(tid, l)) return n;
+    n.count = (int)l.entries.size();
+    n.game = l.metaValue("title");
+    if (n.game.empty()) n.game = l.source;
+    return n;
+}
+
+std::vector<std::string> scoutlink::steamDetails(uint64_t tid, const std::vector<Choice>& shown) {
+    std::vector<std::string> out(shown.size());
+    reflist::List l;
+    if (!steamList(tid, l)) return out;
+    std::map<std::string, const reflist::Entry*> byId, byName;
+    for (const reflist::Entry& e : l.entries) {
+        if (!e.id.empty()) byId.emplace(reflist::plainNormalise(e.id), &e);
+        if (!e.name.empty()) byName.emplace(reflist::plainNormalise(e.name), &e);
+    }
+    for (size_t i = 0; i < shown.size(); i++) {
+        auto it = byId.find(reflist::plainNormalise(shown[i].id));
+        if (it == byId.end()) { it = byName.find(reflist::plainNormalise(shown[i].name)); if (it == byName.end()) continue; }
+        out[i] = it->second->desc;
+    }
+    return out;
+}
 
 livecheck::Report scoutlink::check() {
     start();

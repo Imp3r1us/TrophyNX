@@ -197,21 +197,20 @@ void classicFooter(UI& ui) {
     Canvas& c = ui.cv;
     c.fillRect(0, 668, 1280, 1, C_LINE);
     int x = 28;
-    if (ui.debug) { buttonHint(ui, x, 680, "B", TR("hint.close_debug")); buttonHint(ui, x, 680, "+", TR("hint.exit")); return; }
-    if (ui.upd || ui.cap || ui.pset || ui.scout) { buttonHint(ui, x, 680, "+", TR("hint.exit")); return; }
+    if (ui.debug) { buttonHint(ui, x, 680, "B", TR("hint.close_debug")); return; }
+    if (ui.upd || ui.cap || ui.pset || ui.scout || ui.confirm) return;   // they show their own buttons
     if (ui.popup) buttonHint(ui, x, 680, "A", TR("hint.close"));
     else if (ui.screen == SCR_GAME) {
         if (ui.sel != 0) buttonHint(ui, x, 680, "A", TR("hint.scout"));
         buttonHint(ui, x, 680, "B", TR("hint.back_games"));
     }
-    else buttonHint(ui, x, 680, "A", TR("hint.open"));
+    else { buttonHint(ui, x, 680, "A", TR("hint.open")); buttonHint(ui, x, 680, "B", TR("hint.exit")); }   // first: the row can be too long
     buttonHint(ui, x, 680, "Y", TR("hint.rescan_saves"));
     if (ui.sel == 0 && !(ui.screen == SCR_GAME)) buttonHint(ui, x, 680, "ZR", TR("hint.compat"));
     if (ui.sel != 0) buttonHint(ui, x, 680, "ZR", TR("hint.captures"));
     buttonHint(ui, x, 680, "X", TR("hint.debug"));
     buttonHint(ui, x, 680, "-", (ui.screen == SCR_GAME) ? TR("hint.relock") : (ui.sel == 0 ? TR("hint.relock_all") : TR("hint.relock_game")));
     if (ui.screen != SCR_GAME) buttonHint(ui, x, 680, "ZL", TR("hint.update"));
-    buttonHint(ui, x, 680, "+", TR("hint.exit"));
     std::string v = "v" APP_VERSION;
     int vx = 1256 - ui.font.measure(16, v);
     if (x < vx) ui.font.draw(c, vx, 684, 16, v, C_DIM);   // the hints come first (long in some languages)

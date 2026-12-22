@@ -24,7 +24,13 @@ struct Report {
     std::string target;        ///< what the hook watches, or why there is none
     int achievements = 0, named = 0;
     std::vector<Check> checks;
+    std::vector<std::string> first;   ///< names of the first achievements found
 };
+
+/// How a request to Steam ended. Every reason is also written to Scout's log.
+enum class Net { Ok, Offline, Cancelled, NoList };   ///< NoList: that game has no achievements there
+/// Called while a request runs (at least about once a second); false stops it.
+using TickFn = std::function<bool()>;
 
 struct SteamApp { long long id = 0; std::string name; };
 
@@ -44,9 +50,12 @@ void release();
 void start();
 
 /// Steam's store search for the game's name (typed: the player's own words, searched as they are). exact: the index of the one that is surely this game, else -1.
-bool steamSearch(const std::string& game, bool typed, std::vector<SteamApp>& out, int& exact, std::string& why);
+Net steamSearch(const std::string& game, bool typed, std::vector<SteamApp>& out, int& exact, const TickFn& tick, std::string& why);
 /// Downloads that game's achievement names for the next analysis.
-bool steamFetch(const SteamApp& app, uint64_t tid, std::string& summary, std::string& why);
+Net steamFetch(const SteamApp& app, uint64_t tid, const TickFn& tick, std::string& why);
+/// The names kept for a game (lists/<TID>.txt): how many, and the game they are from.
+struct Names { int count = 0; std::string game; };
+Names names(uint64_t tid);
 
 // ---- the running game: TrophyNX opened from the album over it (scoutlink_tools.cpp)
 
@@ -60,6 +69,8 @@ livecheck::Report check();
 struct Choice { std::string id, name, desc; };
 /// shown (the app's list of the game), then what Scout's Steam list has more.
 std::vector<Choice> choices(uint64_t tid, const std::vector<Choice>& shown);
+/// For each of `shown`, its description in the Steam list kept for the game ("" when it isn't in it).
+std::vector<std::string> steamDetails(uint64_t tid, const std::vector<Choice>& shown);
 
 /// Recording: the next analysis makes a hook that counts which functions run instead of an unlock hook.
 bool recording(uint64_t tid);

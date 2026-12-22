@@ -41,17 +41,18 @@ statistics and saves (read-only), unlocks achievements, and shows a popup in gam
   (needs your `prod.keys`; not every game). See [docs/scout.md](docs/scout.md).
 - **Your own lists**: achievement lists are plain JSON. The online [Save Lab](https://imp3r1us.github.io/TrophyNX/)
   compares your saves and drafts them for you.
-- **Updates from the app** (ZL), and new or fixed lists arrive on their own, without an update.
+- **Updates from the app**, and new or fixed lists arrive on their own, without an update.
 - **English, French and Spanish**, and more through a language file.
 - **Read-only**: saves are opened with the system's read-only save API and game memory is only ever read.
   Unlocks stay on your SD card.
 
-| Library | Game page |
+| Overview | Library |
 |---|---|
-| ![Library: profile card, medals by tier, latest unlocks and the game grid](docs/ui-library.png) | ![Game page: completion ring, medals by tier, filters and the achievement list](docs/ui-game.png) |
-| Your points, medals and latest unlocks, then every game as a card. **L / R** sorts the grid. | **A** on a game: play stats, save status, completion ring and its achievements, filtered with **L / R**. |
+| ![Overview: the last games played, points, latest unlocks and games almost finished](docs/ui-overview.png) | ![Library: the selected game shown large, then every game as a card](docs/ui-library.png) |
+| **Game page** | **Scout** |
+| ![Game page: progress, the achievement list, the next goal and the game's tools](docs/ui-game.png) | ![Scout: identify the game, analyze it, match its achievements](docs/ui-scout.png) |
 
-Prefer the original layout? **Press the left stick** to switch to the classic look and back.
+Prefer the original layout? **Settings > Theme** switches to the classic look and back.
 
 ![Classic look: game list on the left, achievements on the right](docs/ui-classic.png)
 
@@ -107,7 +108,7 @@ several save slots, the best slot counts.
 **How sure is each list?** Every game shows its support status on its card and its page: **Tested** (a player
 confirmed the achievements unlock correctly, on the game version shown), **Unverified** (the list reads the save,
 but nobody has confirmed it yet: most lists today), **In progress** or **Requested** (no list yet, an issue asks for
-one). The game page also shows the save reader and known limits; press **X** for the full details. Only confirmations on record count:
+one). The game page also shows the save reader and known limits; its **debug log** has the full details. Only confirmations on record count:
 see [Support status](docs/custom-achievements.md#9-support-status-mark-a-list-as-tested).
 
 ## Install
@@ -129,7 +130,7 @@ You need a Switch running [Atmosphère](https://github.com/Atmosphere-NX/Atmosph
 The app also starts the live module if it isn't running; the Overview's status line says whether it runs, or why
 it couldn't start.
 
-**Updating:** press **ZL** in the app. It installs the newest release (the app and/or the live module, every file
+**Updating:** Settings > **Check for updates**. It installs the newest release (the app and/or the live module, every file
 checked before anything is replaced), and new or fixed achievement lists arrive on their own once a day when the
 console is online. Details, and the test-build channel: [docs/updates.md](docs/updates.md).
 
@@ -137,29 +138,30 @@ console is online. Details, and the test-build channel: [docs/updates.md](docs/u
 
 ### Controls
 
+The buttons that do something are always written at the bottom of the screen.
+
 | Button | Action |
 |---|---|
-| D-pad (or stick) | Move in the game grid / the achievement list (Left / Right: page up / down in a list) |
-| A | Open a game's page: completion ring, medals by tier, play stats and its achievements |
-| B | Back to the library |
-| L / R | Library: sort the games (Featured, Recent, Progress, Playtime, A-Z). Game page: show All / Unlocked (most recent first) / Locked |
-| ZR (on a game) | Save captures: record the game's save each time it closes, share captures over Wi-Fi |
-| ZR (on Overview) | Compatibility scan: checks every game's save format and writes `scan_bundle.json`, then lists your games to share their saves (X) or not (B) (see [Share your saves from the app](#share-your-saves-from-the-app)) |
-| ZL | Check for updates |
-| Y | Rescan saves (after playing) |
-| X | Debug view for the selected game (what was read, values, errors) |
-| − | Re-lock: the selected achievement (on a game page), the whole game (in the library) or everything (Overview), with confirmation |
-| Press the left stick (LS) | Switch between the new look and the classic look |
-| Press the right stick (RS) | **Settings**: popup card, colours, position, what is shown (with a live preview), sound, **language**, play-time achievements, TrophyNX off per game |
-| + | Exit |
+| D-pad (or stick) | Move. Left from the first column goes to the sections; on a game's page, Right goes to its tools |
+| A | Open, confirm. On an achievement: its details |
+| B | Back. In the Library: quit (asks first) |
+| X | Library: sort. Game page: filter (all, unlocked, locked, hidden, from Scout) |
+| Y | Scout, for the selected game |
+| L / R | Previous / next section (Overview, Library, Recent, Scout, Settings). Game page: previous / next game |
+| ZL / ZR | Page up / down |
 
-In the classic look, Up / Down move, A or Right opens the achievement list, B or Left goes back and L / R page up / down.
+- **Game page, on the right:** Scout, **save captures** (record the save each time the game closes), the **debug log** (what
+  was read, values, errors) and **re-lock**. To re-lock one achievement, open its details.
+- **Settings:** the look, popups / sound / **language**, **rescan** (after playing), **compatibility scan** (which saves could get
+  their own achievements, see [Share your saves from the app](#share-your-saves-from-the-app)), **updates**, debug log, re-lock everything.
+- **Classic look** (Settings > Theme): the first design, with its own buttons: Y rescan, X debug, − re-lock, ZL update, ZR save
+  captures (compatibility scan on Overview), left stick press for the new look, right stick press for the settings.
 
-**Touch screen:** tap a game, an achievement, a tab or a settings row to select it, and tap the selected one again to
+**Touch screen:** tap a game, an achievement, a section or a settings row to select it, and tap the selected one again to
 open it (or change the setting's value). Drag a list up or down to scroll it. Every button shown at the bottom of the
-screen, and the LS / RS chips at the top, can be tapped as well.
+screen can be tapped as well.
 
-**Scout** (the library's last tab, or **A** on a game's page) finds a game's own achievements in its code: see
+**Scout** (**Y** on a game) finds a game's own achievements in its code: see
 [docs/scout.md](docs/scout.md).
 
 **Tip:** a game suspended in the background keeps its save locked. Close it before scanning in the app.
@@ -174,8 +176,8 @@ screen, and the LS / RS chips at the top, can be tapped as well.
    seconds later.
 4. Open TrophyNX. Expected: **Rise and Shine**, **Sheikah Slate** and **Out of the Cave**.
 
-Already-unlocked achievements never re-lock on their own. To replay a test, press **−** to re-lock (one achievement,
-a game, or everything from Overview), then **Y**: anything the save still qualifies for unlocks again.
+Already-unlocked achievements never re-lock on their own. To replay a test, re-lock it (one achievement in its details,
+a game on its page, or everything in Settings), then **rescan** in Settings: anything the save still qualifies for unlocks again.
 
 ### Files on the SD card
 
@@ -185,7 +187,7 @@ sdmc:/switch/TrophyNX/
   games/<TITLEID>.json          optional: your own achievement sets (override the built-in ones)
   lists/                        achievement lists downloaded without an app update
   universal.json                optional: replace the play-time achievements
-  theme.txt                     the look you picked with a stick press ("new" or "classic")
+  theme.txt                     the look you picked ("new" or "classic")
   prefs.json                    the Settings page: language ("" = automatic, "en", "fr", "es"), play-time sets hidden, games switched off
   popup.json                    popup settings (docs/live-module.md, "Popups")
   keys/<name>.txt               passwords of encrypted saves (docs/encrypted-saves.md): yours only, never share them
@@ -199,10 +201,10 @@ sdmc:/switch/TrophyNX/
   popups_force.flag             the overlay's "Keep popups on" switch (delete it to go back to automatic)
   cache/                        icons and unlock sounds prepared for the live module (safe to delete: made again)
   update_log.txt                last in-app update: each file replaced (or why not) and the live module restart
-  scan_bundle.json              written by ZR: save formats + copies of readable saves (upload for drafts)
-  scan_report.txt               written by ZR: the same verdicts in plain text, with the time each game took
+  scan_bundle.json              written by the compatibility scan: save formats + copies of readable saves (upload for drafts)
+  scan_report.txt               written by the compatibility scan: the same verdicts in plain text, with the time each game took
   shared_scans.txt              the ids of your save shares (ask for deletion with them)
-  captures/settings.json        games recorded on close (ZR on a game, then A) and how many captures to keep
+  captures/settings.json        games recorded on close and how many captures to keep
   captures/<TITLEID>/<stamp>/   one save capture (the save's files) + <stamp>.json (time, session length, CRC32s)
 ```
 
@@ -218,7 +220,7 @@ The live module `sys-trophynx` unlocks achievements without opening the app, wit
 | **Every minute** | every game | play-time and launch achievements |
 
 - **Popups**: a card drawn on its own layer above the game (also in screenshots and recordings), or an Ultrahand
-  toast when the layer can't be created. Press the **right stick** in the app to choose the card, colours,
+  toast when the layer can't be created. **Settings > Popups, sound and language** in the app chooses the card, colours,
   position, size, duration, sound and what is shown, with a live preview.
 - **In-game menu**: open the Tesla / Ultrahand menu (default **L + D-pad Down + right stick**), pick **TrophyNX**:
   the running game's achievements, in progress first, with their progress. **Open the app once** after installing,
@@ -232,17 +234,17 @@ Everything about it, from `popup.json` to its log lines: [docs/live-module.md](d
 
 To make achievements for a game, the Save Lab compares saves taken at different moments. TrophyNX can take them for you:
 
-1. In the app, select the game and press **ZR**, then **A**: recording is on for that game.
+1. In the app, open the game, **Save captures**, then **A**: recording is on for that game.
 2. Play. Each time you **close** the game (HOME, then X), the live module copies its whole save to
    `sdmc:/switch/TrophyNX/captures/<TITLEID>/<date-time>/` (with the length of the session that just ended).
    A running game keeps its save locked, so closing it is the moment a copy can be taken: close it after each step
    worth comparing (a boss, a new item, a chapter). A save that didn't change since the last capture is not kept twice;
    the last 20 captures per game are kept (`"keep"` in `captures/settings.json`, up to 200); saves above 128 MB are skipped.
-3. Back in the app, **ZR** on the game, then **Y** (*Share over Wi-Fi*): the screen shows an address such as
+3. Back in the app, **Save captures** on the game, then **Y** (*Share over Wi-Fi*): the screen shows an address such as
    `http://192.168.1.20:8080`. Open it on your phone or computer, on the same Wi-Fi: the Switch serves the Save Lab
    itself, with a **From your Switch** panel listing the captures. Pick some, **Load**, then ⚡ Auto or Differences.
    **Download .zip** packs the selected captures, to attach them to a [Save batch issue](https://github.com/Imp3r1us/TrophyNX/issues/new?template=save-batch.yml).
-4. Or stay on the console: **ZR** on the game, then **X** (*What changed*) compares the last two captures. Every value
+4. Or stay on the console: **Save captures**, then **X** (*What changed*) compares the last two captures. Every value
    that changed is listed, the likeliest achievement conditions first (a name added to a list, false -> true, a small
    counter going up); values that also changed in the session before (play time, seeds) are greyed out at the bottom.
    **L / R** go to older / newer sessions, and the selected change shows its rule (`{"type":"count","path":...}`).
@@ -266,7 +268,7 @@ game's title ID in `sdmc:/switch/TrophyNX/games/`.
   checked pull request, so everyone can use it (your saves are never sent).
 - **Encrypted saves** (THEATRHYTHM, Heavenly Bodies): [Getting game files from your Switch](docs/dumping-guide.md)
   and [encrypted saves](docs/encrypted-saves.md).
-- **PC → Switch**: many Switch games keep their PC save format. **ZR** on the Overview writes `scan_bundle.json`;
+- **PC → Switch**: many Switch games keep their PC save format. the **compatibility scan** (Settings) writes `scan_bundle.json`;
   it holds each game's save format and verdict (supported, draftable, text, binary, encrypted) plus copies of the
   readable saves. Upload it to `samples/` and the *PC to Switch* workflow (no Steam key needed) opens a pull request
   with drafts made from the games' Steam achievements, with a confidence for each rule (no AI involved). Or do the
@@ -276,12 +278,12 @@ game's title ID in `sdmc:/switch/TrophyNX/games/`.
 
 ## Troubleshooting
 
-Select the game and press **X**: the debug view shows what was read. With Breath of the Wild, for example:
+Open the game and its **debug log**: it shows what was read. With Breath of the Wild, for example:
 
 | Debug line | Meaning |
 |---|---|
 | `Save mount failed: rc=0x7D402 ... no save data` | this user has no save for the game (wrong user picked?) |
-| `Save mount failed: rc=...` (other code) | the game is probably still running or suspended: close it and press Y |
+| `Save mount failed: rc=...` (other code) | the game is probably still running or suspended: close it and rescan |
 | `N/game_data.sav: not present` for every slot | save folders are named differently than expected |
 | `... NOT RECOGNISED` | file found but the header is unknown (game version?) |
 | `old_shirt: 0 / 1 [not yet]` | save read fine, the flag isn't set yet in that save: save again in game |
@@ -299,7 +301,7 @@ That is where help is needed most, and you don't need to know how to code.
 
 ### Share your saves from the app
 
-The quickest help, no account needed. After the compatibility scan (**ZR** on the Overview), the app lists your games
+The quickest help, no account needed. After the compatibility scan (Settings), the app lists your games
 that have a save. Tick the ones to share (**A**, **Y** for all / none) and press **X**, or **B** to keep them to
 yourself: nothing is sent otherwise.
 
@@ -314,7 +316,7 @@ yourself: nothing is sent otherwise.
 
 Achievements are made by comparing saves of the same game at different moments. For a game you'd like supported:
 
-1. Easiest: turn on **save captures** for the game (ZR on the game in TrophyNX, then A, see
+1. Easiest: turn on **save captures** for the game (on its page in TrophyNX, see
    [Save captures](#save-captures-record-a-game-share-over-wi-fi)), play, close the game after each step, then
    share them over Wi-Fi and press **Download .zip** in the Save Lab. Or back up your save with
    [JKSV](https://github.com/J-D-K/JKSV) (or another save manager) at a few points:
@@ -347,7 +349,7 @@ Things like "beat the game without taking damage" or speedruns usually can't be 
   **Super Mario Odyssey**, **Tears of the Kingdom**.
 - If an achievement unlocks too early, too late or never, open a
   [Bug report](https://github.com/Imp3r1us/TrophyNX/issues/new?template=bug.yml) with
-  `sdmc:/switch/TrophyNX/log.txt` (press X in the app to see the values read for each game).
+  `sdmc:/switch/TrophyNX/log.txt` (open the debug log in the app to see the values read for each game).
 
 ### 4. Know a save format? Write a definition
 

@@ -92,10 +92,13 @@ namespace plat {
     bool fontData(int which, const uint8_t** data, size_t* size); ///< 0 = standard, 1 = Nintendo extended
     uint64_t now();
 
-    /// Input (polled once per frame)
+    /// Milliseconds since some moment, for animations and key repeat. 0 = no clock: nothing is animated (PC build).
+    uint64_t ticksMs();
+
+    /// Input (polled once per frame). + is left out on purpose: the app never uses it.
     enum Button : uint32_t {
         BTN_A = 1, BTN_B = 2, BTN_X = 4, BTN_Y = 8, BTN_UP = 16, BTN_DOWN = 32,
-        BTN_LEFT = 64, BTN_RIGHT = 128, BTN_PLUS = 256, BTN_MINUS = 512, BTN_L = 1024, BTN_R = 2048, BTN_ZR = 4096, BTN_ZL = 8192,
+        BTN_LEFT = 64, BTN_RIGHT = 128, BTN_MINUS = 512, BTN_L = 1024, BTN_R = 2048, BTN_ZR = 4096, BTN_ZL = 8192,
         BTN_STICK = 16384,   ///< left stick pressed in (switches the look)
         BTN_RSTICK = 32768,  ///< right stick pressed in (popup settings)
     };

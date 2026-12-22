@@ -1,199 +1,263 @@
-// TrophyNX app UI: a game's page (new look) and the footer of the new look.
+// TrophyNX app UI: a game's page (new look): its achievements on the left, its progress and its tools on the right, and
+// the details of one achievement. The buttons are in ui_nav.cpp.
 #include "ui.h"
+#include "overlay_data.h"
 
+static const char* const DOT = " \xC2\xB7 ";
+static const int SIDE_X = 912, SIDE_W = 320, LIST_H = ACH_H * ACH_ROWS + 8;
 
-void drawGamePage(UI& ui) {
+std::vector<int> gameTools(const UI& ui) {
+    if (ui.sel == 0) return {TOOL_DEBUG, TOOL_RELOCK};
+    return {TOOL_SCOUT, TOOL_CAPTURES, TOOL_DEBUG, TOOL_RELOCK};
+}
+
+static const char* const TIER_KEYS[4] = {"tier.bronze", "tier.silver", "tier.gold", "tier.platinum"};
+
+static bool secret(const Achievement& a) { return a.hidden && !a.unlocked; }
+static bool hasProgress(const Achievement& a) { return !a.unlocked && !a.hidden && a.rule.showProgress && a.rule.target > 0; }
+static std::string progressText(const Achievement& a) {
+    const Rule& r = a.rule;
+    return fmtNum(floor(std::min(a.value, r.target) / r.divisor * 10) / 10) + " / " + fmtNum(r.target / r.divisor);
+}
+
+void loadSteamDetails(UI& ui) {
+    const Game& g = ui.lib.games[ui.sel];
+    ui.steamTid = g.id;
+    ui.steamDesc.clear();
+    if (!g.id) return;
+    std::vector<scoutlink::Choice> shown;
+    for (const Achievement& a : g.achs) shown.push_back({a.steam.empty() ? a.id : a.steam, a.name, a.desc});
+    ui.steamDesc = scoutlink::steamDetails(g.id, shown);
+}
+
+static const std::string& steamText(const UI& ui, int ach) {
+    static const std::string none;
+    return ui.steamTid == ui.lib.games[ui.sel].id && ach < (int)ui.steamDesc.size() ? ui.steamDesc[ach] : none;
+}
+
+/// The locked achievement closest to its goal, -1 when none has started.
+static int nextGoal(const Game& g) {
+    int best = -1;
+    double most = 0;
+    for (size_t i = 0; i < g.achs.size(); i++) {
+        const Achievement& a = g.achs[i];
+        if (!hasProgress(a)) continue;
+        const double f = a.value / a.rule.target;
+        if (f > most && f < 1) { most = f; best = (int)i; }
+    }
+    return best;
+}
+
+static void drawMedal(Canvas& c, float x, float y, const Achievement& a, uint32_t bg) {
+    const uint32_t col = theme::MEDALS[tierOf(a)];
+    c.fillCircle(x, y, 20, a.unlocked ? mixColor(bg, col, 0.22f) : theme::TRACK);
+    if (a.unlocked) drawTrophy(c, x, y + 2, 20, col);
+    else drawLock(c, x, y + 2, 19, theme::MUTED);
+}
+
+// steam: how to unlock it, from the Steam list, for an achievement whose own list says nothing (Scout's often do).
+static void drawRow(UI& ui, const Achievement& a, const std::string& steam, int y, bool sel, bool first) {
     Canvas& c = ui.cv;
-    Library& lib = ui.lib;
-    const Game& g = lib.games[ui.sel];
-    bool complete = isComplete(g);
-    double frac = g.achs.empty() ? 0 : (double)g.unlocked / g.achs.size();
+    const uint32_t bg = sel ? theme::RAISED : theme::SURFACE;
+    if (sel) {
+        c.fillRound(ACH_X + 6, y + 2, ACH_W - 12, ACH_H - 4, theme::R_TILE, bg);
+        c.strokeRound(ACH_X + 6, y + 2, ACH_W - 12, ACH_H - 4, theme::R_TILE, theme::FOCUS, ui.toolFocus ? theme::BORDER_STRONG : theme::GOLD);
+    } else if (!first) c.fillRect(ACH_X + 22, y, ACH_W - 44, 1, theme::BORDER);
+    if (secret(a)) {
+        c.fillCircle(ACH_X + 44, y + ACH_H / 2.f, 20, theme::TRACK);
+        textCenter(ui, ACH_X + 44, y + ACH_H / 2 + 7, theme::T_BODY, "?", theme::MUTED, BOLD);
+    } else drawMedal(c, ACH_X + 44, y + ACH_H / 2.f, a, bg);
 
-    // header card: icon, name, play stats, save status, medals, completion ring
-    int x = 24, y = 88, w = 1232, h = 172;
-    const Image* img = heroIcon(ui, ui.sel);
-    c.fillRound(x, y, w, h, 16, img ? mixColor(C_PANEL, ui.heroTint, 0.22f) : C_PANEL);
-    drawIconTile(ui, ui.sel, x + 18, y + 18, 136, img);
-    int tx = x + 18 + 136 + 24, textW = x + w - 190 - tx;
-    ui.font.draw(c, tx, y + 14, 30, g.name, C_TEXT, textW);
+    const int right = ACH_X + ACH_W - 26, tx = ACH_X + 80;
+    int used = textRight(ui, right, y + 25, theme::T_SMALL, i18n::fmt("game.plus_points", {{"n", std::to_string(a.points)}}), a.unlocked ? theme::GOLD : theme::TEXT2, SEMIBOLD);
+    if (hasProgress(a)) {
+        used = std::max(used, textRight(ui, right, y + 45, theme::T_SMALL, progressText(a), theme::TEXT2));
+        bar(c, right - 120, y + 50, 120, theme::BAR_CARD_H, a.value / a.rule.target, theme::MEDALS[tierOf(a)]);
+        used = std::max(used, 120);
+    } else used = std::max(used, textRight(ui, right, y + 48, theme::T_SMALL, a.unlocked ? fmtDateShort(a.unlockTime) : std::string(TR("ach.locked")), theme::TEXT2));
 
-    std::string meta;
-    const std::string dot = "  \xC2\xB7  ";
-    if (ui.sel == 0) {
-        int played = 0, completed = 0;
-        uint64_t ns = 0;
-        for (size_t i = 1; i < lib.games.size(); i++) {
-            if (lib.games[i].stats.launches > 0) played++;
-            if (isComplete(lib.games[i])) completed++;
-            ns += lib.games[i].stats.playtimeNs;
-        }
-        meta = i18n::fmt("game.overview_meta", {{"played", std::to_string(played)}, {"time", fmtHours(ns)}, {"completed", std::to_string(completed)}});
-    } else if (!g.stats.valid || g.stats.launches == 0) {
-        meta = TR("game.not_played");
-    } else {
-        meta = i18n::fmt("game.played_time", {{"time", fmtHours(g.stats.playtimeNs)}}) + dot + i18n::plural("game.launches", g.stats.launches);
-        if (g.stats.lastPlayed) meta += dot + i18n::fmt("game.last_played", {{"date", fmtDate(g.stats.lastPlayed)}});
+    const int room = right - used - 20 - tx, pill = scoutPill(ui, a, 0, 0, bg, true), fresh = a.isNew ? ui.font.measure(theme::T_TINY, TR("ach.new"), BOLD) + 16 : 0;
+    int x = tx + text(ui, tx, y + 25, theme::T_BODY, secret(a) ? TR("ach.hidden_name") : a.name, a.unlocked ? theme::TEXT : theme::TEXT2, SEMIBOLD,
+                      room - (pill ? pill + 10 : 0) - (fresh ? fresh + 10 : 0)) + 10;
+    if (pill) { scoutPill(ui, a, x, y + 8, bg); x += pill + 10; }
+    if (fresh) {
+        c.fillRound(x, y + 7, fresh, 23, 11, theme::GOLD);
+        text(ui, x + 8, y + 24, theme::T_TINY, TR("ach.new"), theme::GOLD_TEXT, BOLD);
     }
-    ui.font.draw(c, tx, y + 56, 17, meta, C_SUB, textW);
+    text(ui, tx, y + 48, theme::T_SMALL, secret(a) ? std::string(TR("ach.hidden")) : a.desc.empty() ? steam : a.desc, theme::TEXT2, REGULAR, room);
+}
 
-    std::string status;
-    uint32_t scol = C_SUB;
-    if (ui.sel == 0) {
-        status = overviewStatus(lib, scol);
-    } else {
-        status = gameStatus(g, scol);
-        if (g.hook >= HookState::Ready) {
-            uint32_t hc;
-            std::string label = g.hook == HookState::Stale ? std::string(TR("game.stale_patch")) : hookLabel(g.hook, hc);
-            status = label + (status.empty() ? "" : "  \xC2\xB7  ") + status;   // first: the save status can be long
-            if (g.hook == HookState::Stale) scol = C_GOLD;
-        }
-    }
-    ui.font.draw(c, tx, y + 80, 16, status, scol, textW);
-    if (ui.sel != 0) {   // support status and what the repository knows about it (full text: X)
-        SupportLevel lv = supportLevel(g);
-        uint32_t col;
-        std::string label = supportLabel(lv, false, col);
-        int lw = ui.font.draw(c, tx, y + 102, 15, label, col, textW);
-        std::string det = supportDetails(g, lv);
-        if (!det.empty() && lw + 24 < textW)
-            ui.font.draw(c, tx + lw + 12, y + 102, 15, "\xC2\xB7  " + det, C_DIM, textW - lw - 12);
-    }
-
-    TierCount t;
-    addTiers(t, g);
-    int px = tx;
-    for (int k = 0; k < 4; k++) {
-        if (!t.all[k]) continue;
-        float mx = px + 13, my = y + 136;
-        c.fillCircle(mx, my, 13, TIER_COLORS[k]);
-        c.fillCircle(mx, my, 10, img ? mixColor(C_PANEL, ui.heroTint, 0.22f) : C_PANEL);
-        drawTrophy(c, mx, my + 1, 13, TIER_COLORS[k]);
-        std::string s = std::to_string(t.got[k]) + "/" + std::to_string(t.all[k]);
-        px += 32 + ui.font.draw(c, px + 32, y + 125, 17, s, t.got[k] == t.all[k] ? TIER_COLORS[k] : C_TEXT) + 22;
-    }
-    ui.font.draw(c, px + 6, y + 126, 16, i18n::fmt("game.points", {{"points", fmtInt(g.points)}, {"max", fmtInt(g.maxPoints)}}), C_GOLD);
-
-    float rcx = x + w - 96, rcy = y + h / 2.f;
-    uint32_t rc = complete ? C_GREEN : C_GOLD;
-    progressRing(c, rcx, rcy, 64, 10, frac, rc);
-    std::string pct = std::to_string((int)floor(frac * 100)) + "%";
-    ui.font.draw(c, (int)rcx - ui.font.measure(30, pct) / 2, (int)rcy - 26, 30, pct, rc);
-    std::string cnt = std::to_string(g.unlocked) + " / " + std::to_string(g.achs.size());
-    ui.font.draw(c, (int)rcx - ui.font.measure(15, cnt) / 2, (int)rcy + 12, 15, cnt, C_SUB);
-
-    // filter tabs
-    int nu = g.unlocked, na = (int)g.achs.size();
-    std::vector<std::string> tabs = {i18n::fmt("filter.all", {{"n", std::to_string(na)}}), i18n::fmt("filter.unlocked", {{"n", std::to_string(nu)}}),
-                                     i18n::fmt("filter.locked", {{"n", std::to_string(na - nu)}})};
-    int nScout = 0;
-    for (const Achievement& a : g.achs) nScout += a.scout;
-    if (nScout) tabs.push_back(i18n::fmt("filter.scout", {{"n", std::to_string(nScout)}}));
-    drawTabs(ui, ACH_X, 272, tabs, ui.achFilter);
-    if (ui.achFilter == FILT_UNLOCKED && nu) ui.font.draw(c, 1256 - ui.font.measure(15, TR("game.recent_first")), 281, 15, TR("game.recent_first"), C_DIM);
-
-    // achievement list
-    c.fillRound(ACH_X, ACH_Y - 6, ACH_W, ACH_H * ACH_ROWS + 12, 14, C_PANEL);
-    if (ui.achView.empty()) {
-        const char* e = na == 0 ? TR("empty.none") : ui.achFilter == FILT_UNLOCKED ? TR("empty.unlocked") : TR("empty.all");
-        ui.font.draw(c, 640 - ui.font.measure(19, e) / 2, ACH_Y + ACH_H * ACH_ROWS / 2 - 12, 19, e, C_SUB);
+static void drawList(UI& ui, const Game& g) {
+    Canvas& c = ui.cv;
+    c.fillRound(ACH_X, ACH_Y, ACH_W, LIST_H, theme::R_CARD, theme::SURFACE);
+    c.strokeRound(ACH_X, ACH_Y, ACH_W, LIST_H, theme::R_CARD, 1, theme::BORDER);
+    const int n = (int)ui.achView.size(), cx = ACH_X + ACH_W / 2;
+    if (!n) {
+        const bool none = g.achs.empty(), scout = none && ui.sel != 0;
+        const char* title = none ? "empty.none" : ui.achFilter == FILT_UNLOCKED ? "empty.unlocked" : ui.achFilter == FILT_LOCKED ? "empty.all" : "empty.filter";
+        textCenter(ui, cx, ACH_Y + 180, theme::T_BODY, TR(title), theme::TEXT, SEMIBOLD);
+        if (!scout) return;
+        textCenter(ui, cx, ACH_Y + 214, theme::T_SMALL, TR("empty.scout_help"), theme::TEXT2);
+        const std::string label = TR("empty.scout");
+        const int w = ui.font.measure(theme::T_BODY, label, SEMIBOLD) + 86, x = cx - w / 2, y = ACH_Y + 246;
+        c.fillRound(x, y, w, 48, 24, theme::CYAN);
+        text(ui, x + 30, y + 31, theme::T_BODY, "A", theme::CYAN_TEXT, BOLD);
+        text(ui, x + 56, y + 31, theme::T_BODY, label, theme::CYAN_TEXT, SEMIBOLD);
+        addHit(ui, x, y, w, 48, touch::HIT_BUTTON, plat::BTN_A);
         return;
     }
-    c.setClip(ACH_X, ACH_Y - 6, ACH_W, ACH_H * ACH_ROWS + 12);
-    addHit(ui, ACH_X, ACH_Y - 6, ACH_W, ACH_H * ACH_ROWS + 12, touch::HIT_SCROLL, touch::SCROLL_ACH, ACH_H);
-    for (int r = 0; r < ACH_ROWS; r++) {
-        int vi = ui.achScroll + r;
-        if (vi >= (int)ui.achView.size()) break;
-        const Achievement& a = g.achs[ui.achView[vi]];
-        int ry = ACH_Y + r * ACH_H;
-        bool selr = vi == ui.achSel;
-        addHit(ui, ACH_X, ry, ACH_W, ACH_H, touch::HIT_ACH, vi);
-        uint32_t rowBg = selr ? C_PANEL_HI : C_PANEL;
-        if (selr) {
-            c.fillRound(ACH_X + 8, ry + 1, ACH_W - 26, ACH_H - 2, 10, C_PANEL_HI);
-            c.fillRound(ACH_X + 8, ry + 15, 4, ACH_H - 30, 2, C_GOLD);
-        } else if (r > 0) c.fillRect(ACH_X + 92, ry, ACH_W - 116, 1, C_LINE);
-        float bx = ACH_X + 50, by = ry + ACH_H / 2.f;
-        uint32_t tc = tierColor(a);
-        if (a.unlocked) {
-            c.fillCircle(bx, by, 23, tc);
-            c.fillCircle(bx, by, 19, rowBg);
-            drawTrophy(c, bx, by + 2, 22, tc);
-        } else {
-            c.fillCircle(bx, by, 23, 0xFF2C303B);
-            c.ring(bx, by, 23, 2, mixColor(rowBg, tc, 0.45f));   // which medal it will be
-            drawLock(c, bx, by + 2, 22, C_DIM);
-        }
-
-        // right side: points pill, then date / progress
-        int rx = ACH_X + ACH_W - 24;
-        std::string pts = std::to_string(a.points);
-        int ptw = std::max(54, ui.font.measure(15, pts) + 22);   // fixed width keeps the dates/progress aligned
-        c.fillRound(rx - ptw, by - 13, ptw, 26, 13, a.unlocked ? mixColor(rowBg, tc, 0.22f) : C_TRACK);
-        ui.font.draw(c, rx - ptw / 2 - ui.font.measure(15, pts) / 2, (int)by - 11, 15, pts, a.unlocked ? tc : C_DIM);
-        int rx2 = rx - ptw - 20;
-        int rightW = 230;
-        if (a.unlocked) {
-            std::string d = fmtDate(a.unlockTime);
-            int dw = ui.font.measure(16, d);
-            c.fillCircle(rx2 - dw - 14, by, 9, C_GREEN);
-            drawCheck(c, rx2 - dw - 14, by, 15, C_BG);
-            ui.font.draw(c, rx2 - dw, (int)by - 11, 16, d, C_GREEN);
-        } else if (a.rule.showProgress && !a.hidden && a.rule.target > 0) {
-            const Rule& rl = a.rule;
-            double cur = std::min(a.value, rl.target) / rl.divisor, tgt = rl.target / rl.divisor;
-            std::string p = fmtNum(floor(cur * 10) / 10) + " / " + fmtNum(tgt);
-            ui.font.draw(c, rx2 - ui.font.measure(15, p), ry + 12, 15, p, C_TEXT);
-            progressBar(c, rx2 - 170, ry + 40, 170, 6, a.value / rl.target, tc);
-        } else {
-            ui.font.draw(c, rx2 - ui.font.measure(16, TR("ach.locked")), (int)by - 11, 16, TR("ach.locked"), C_DIM);
-        }
-
-        int ax = ACH_X + 90, aw = rx - ptw - rightW - ax;
-        std::string desc = (a.hidden && !a.unlocked) ? TR("ach.hidden") : a.desc;
-        int sp = scoutPill(ui, a, 0, 0, rowBg, true);
-        if (sp) sp += 10;
-        int nw = ui.font.draw(c, ax, ry + 9, 19, a.name, a.unlocked ? C_TEXT : 0xFFC4C8D2, aw - (a.isNew ? ui.font.measure(15, TR("ach.new")) + 26 : 0) - sp);
-        if (sp) scoutPill(ui, a, ax + nw + 10, ry + 11, rowBg);
-        nw += sp;
-        if (a.isNew) {
-            int nx = ax + nw + 10, bw = ui.font.measure(15, TR("ach.new")) + 16;
-            c.fillRound(nx, ry + 10, bw, 22, 11, C_GOLD);
-            ui.font.draw(c, nx + 8, ry + 12, 15, TR("ach.new"), C_BG);
-        }
-        ui.font.draw(c, ax, ry + 36, 16, desc, C_SUB, aw);
+    addHit(ui, ACH_X, ACH_Y, ACH_W, LIST_H, touch::HIT_SCROLL, touch::SCROLL_ACH, ACH_H);
+    for (int r = 0; r < ACH_ROWS && ui.achScroll + r < n; r++) {
+        const int vi = ui.achScroll + r, y = ACH_Y + 4 + r * ACH_H;
+        drawRow(ui, g.achs[ui.achView[vi]], steamText(ui, ui.achView[vi]), y, vi == ui.achSel, r == 0 || vi == ui.achSel + 1);
+        addHit(ui, ACH_X, y, ACH_W, ACH_H, touch::HIT_ACH, vi);
     }
-    c.resetClip();
-    int n = (int)ui.achView.size();
     if (n > ACH_ROWS) {
-        int track = ACH_H * ACH_ROWS - 16;
-        int th = std::max(30, track * ACH_ROWS / n);
-        int ty = ACH_Y + 8 + (track - th) * ui.achScroll / std::max(1, n - ACH_ROWS);
-        c.fillRound(ACH_X + ACH_W - 9, ty, 4, th, 2, C_DIM);
+        const int track = LIST_H - 32, th = std::max(28, track * ACH_ROWS / n);
+        c.fillRound(ACH_X + ACH_W + 7, ACH_Y + 16, 4, track, 2, theme::TRACK);
+        c.fillRound(ACH_X + ACH_W + 7, ACH_Y + 16 + (track - th) * ui.achScroll / (n - ACH_ROWS), 4, th, 2, theme::MUTED);
     }
 }
 
-void drawFooter(UI& ui) {
+static void drawSide(UI& ui, const Game& g) {
     Canvas& c = ui.cv;
-    c.fillRect(0, 668, 1280, 1, C_LINE);
-    int x = 28;
-    if (ui.debug) { buttonHint(ui, x, 680, "B", TR("hint.close_debug")); buttonHint(ui, x, 680, "+", TR("hint.exit")); return; }
-    if (ui.upd || ui.cap || ui.pset || ui.scout) { buttonHint(ui, x, 680, "+", TR("hint.exit")); return; }
-    bool game = ui.screen == SCR_GAME;
-    if (ui.popup) buttonHint(ui, x, 680, "A", TR("hint.close"));
-    else if (game) {
-        if (ui.sel != 0) buttonHint(ui, x, 680, "A", TR("hint.scout"));
-        buttonHint(ui, x, 680, "B", TR("hint.back")); buttonHint(ui, x, 680, "L/R", TR("hint.filter")); }
-    else if (ui.sortMode == SORT_SCOUT) { buttonHint(ui, x, 680, "A", TR("hint.scout")); buttonHint(ui, x, 680, "L/R", TR("hint.sort")); }
-    else { buttonHint(ui, x, 680, "A", TR("hint.open")); buttonHint(ui, x, 680, "L/R", TR("hint.sort")); }
-    buttonHint(ui, x, 680, "Y", TR("hint.rescan"));
-    if (ui.sel != 0) buttonHint(ui, x, 680, "ZR", TR("hint.captures"));
-    else if (!game) buttonHint(ui, x, 680, "ZR", TR("hint.compat"));
-    buttonHint(ui, x, 680, "X", TR("hint.debug"));
-    buttonHint(ui, x, 680, "-", game ? TR("hint.relock") : (ui.sel == 0 ? TR("hint.relock_all") : TR("hint.relock_game")));
-    if (!game) buttonHint(ui, x, 680, "ZL", TR("hint.update"));   // works here too, but there is no room to say so
-    buttonHint(ui, x, 680, "+", TR("hint.exit"));
-    std::string v = "v" APP_VERSION;
-    int vx = 1256 - ui.font.measure(16, v);
-    if (x < vx) ui.font.draw(c, vx, 684, 16, v, C_DIM);   // the hints come first (long in some languages)
+    const int x = SIDE_X + 22, iw = SIDE_W - 44;
+    c.fillRound(SIDE_X, ACH_Y, SIDE_W, LIST_H, theme::R_CARD, theme::SURFACE);
+    c.strokeRound(SIDE_X, ACH_Y, SIDE_W, LIST_H, theme::R_CARD, 1, theme::BORDER);
+    TierCount t;
+    addTiers(t, g);
+    int mx = x, y = ACH_Y + 32;
+    for (int k = 3; k >= 0; k--) {
+        if (!t.all[k]) continue;
+        c.fillCircle(mx + 7, y - 6, 7, theme::MEDALS[k]);
+        mx += 20 + text(ui, mx + 20, y, theme::T_SMALL, std::to_string(t.got[k]) + "/" + std::to_string(t.all[k]), theme::TEXT, SEMIBOLD) + 14;
+    }
+    y += 28;
+    text(ui, x, y, theme::T_SMALL, i18n::fmt("game.points", {{"points", fmtInt(g.points)}, {"max", fmtInt(g.maxPoints)}}), theme::GOLD, SEMIBOLD, iw);
+
+    const std::vector<int> tools = gameTools(ui);
+    const int toolsY = ACH_Y + LIST_H - 8 - (int)tools.size() * 46;
+    auto lines = [&](const std::string& s, uint32_t col, int px, int step, int w, int lx, size_t most) {
+        for (const std::string& l : ov::wrap(s, w, [&](const std::string& p) { return ui.font.measure(px, p); }, most)) { text(ui, lx, y, px, l, col, REGULAR, w); y += step; }
+    };
+    // how the save was read, or the hook that needs a new analysis
+    uint32_t col = theme::TEXT2;
+    std::string status = ui.sel == 0 ? overviewStatus(ui.lib, col) : g.hook == HookState::Stale ? std::string(TR("scout.stale_help")) : gameStatus(g, col);
+    if (g.hook == HookState::Stale) col = theme::GOLD;
+    if (col == C_SUB) col = theme::TEXT2;
+    y += 28;
+    const int goal = nextGoal(g);
+    lines(status, col, theme::T_SMALL, 23, iw, x, goal >= 0 ? 3 : 5);
+    if (goal >= 0 && y + 84 <= toolsY) {
+        const Achievement& a = g.achs[goal];
+        const int by = y - 10, bh = 84;
+        c.fillRound(x - 8, by, iw + 16, bh, theme::R_TILE, theme::RAISED);
+        text(ui, x + 6, by + 25, theme::T_TINY, TR("game.next_goal"), theme::GOLD, SEMIBOLD, iw - 12);
+        const int pw = textRight(ui, x + iw - 6, by + 51, theme::T_SMALL, progressText(a), theme::TEXT2);
+        text(ui, x + 6, by + 51, theme::T_SMALL, a.name, theme::TEXT, SEMIBOLD, iw - 24 - pw);
+        bar(c, x + 6, by + 66, iw - 12, theme::BAR_H, a.value / a.rule.target, theme::GOLD);
+    }
+    static const char* const KEYS[] = {"hint.scout", "hint.captures", "settings.debug", "hint.relock_game"};
+    for (size_t i = 0; i < tools.size(); i++) {
+        const int ty = toolsY + (int)i * 46, k = tools[i];
+        const bool sel = ui.toolFocus && (int)i == ui.toolSel;
+        c.fillRect(x, ty, iw, 1, theme::BORDER);
+        if (sel) {
+            c.fillRound(SIDE_X + 8, ty + 2, SIDE_W - 16, 43, theme::R_TILE, theme::RAISED);
+            c.strokeRound(SIDE_X + 8, ty + 2, SIDE_W - 16, 43, theme::R_TILE, theme::FOCUS, theme::GOLD);
+        }
+        uint32_t tc = k == TOOL_SCOUT ? theme::CYAN : k == TOOL_RELOCK ? theme::DANGER : theme::TEXT;
+        int vw = 0;
+        if (k == TOOL_SCOUT) {
+            static const char* const SHORT[] = {"scout.short.none", "scout.short.analyzed", "scout.short.ready", "scout.short.installed", "scout.short.stale"};
+            vw = textRight(ui, x + iw, ty + 30, theme::T_SMALL, TR(SHORT[(int)g.hook]), theme::TEXT2) + 12;
+        }
+        text(ui, x, ty + 30, theme::T_SMALL, TR(KEYS[k]), tc, SEMIBOLD, iw - vw);
+        addHit(ui, SIDE_X, ty, SIDE_W, 46, touch::HIT_TOOL, (int)i);
+    }
+}
+
+void drawGamePage(UI& ui) {
+    Canvas& c = ui.cv;
+    const Game& g = ui.lib.games[ui.sel];
+    static const char* const FROM[] = {"overview", "nav.library", "sort.recent", "hint.scout", "nav.library"};
+    text(ui, 48, 44, theme::T_SMALL, "B", theme::TEXT2, BOLD);
+    const int fw = text(ui, 72, 44, theme::T_SMALL, TR(FROM[ui.section]), theme::TEXT2, SEMIBOLD);
+    addHit(ui, 36, 12, fw + 60, 48, touch::HIT_BUTTON, plat::BTN_B);
+    if (ui.achFilter != FILT_ALL) {   // what the list leaves out must be visible
+        const std::string f = TR(filterKey(ui.achFilter));
+        const int w = ui.font.measure(theme::T_SMALL, f, SEMIBOLD) + 32, x = 72 + fw + 24;
+        c.fillRound(x, 22, w, 32, 16, theme::RAISED);
+        text(ui, x + 16, 44, theme::T_SMALL, f, theme::GOLD, SEMIBOLD);
+        addHit(ui, x, 12, w, 48, touch::HIT_BUTTON, plat::BTN_X);
+    }
+
+    const int total = (int)g.achs.size();
+    const bool done = isComplete(g);
+    const uint32_t col = done ? theme::PLATINUM : theme::GOLD;
+    int rw = 0;
+    if (total) {
+        rw = textRight(ui, 1232, 96, theme::T_STAT, fmtPercent(percent(g.unlocked, total)), col, BOLD);
+        rw = std::max(rw, textRight(ui, 1232, 130, theme::T_SMALL, i18n::fmt("profile.achievements", {{"unlocked", fmtInt(g.unlocked)}, {"total", fmtInt(total)}}), theme::TEXT2));
+    }
+    const int room = 1184 - rw - 32;
+    text(ui, 48, 98, theme::T_GAME, ui.sel ? g.name : TR("overview.library_set"), theme::TEXT, BOLD, room);
+    std::string meta;
+    if (ui.sel == 0) meta = TR("overview.library_help");
+    else {
+        if (!g.stats.valid || !g.stats.launches) meta = TR("game.not_played");
+        else {
+            meta = i18n::fmt("game.played_time", {{"time", fmtHours(g.stats.playtimeNs)}});
+            meta += DOT + i18n::plural("game.launches", g.stats.launches);
+            if (g.stats.lastPlayed) meta += DOT + i18n::fmt("game.last_played", {{"date", fmtDateShort(g.stats.lastPlayed)}});
+        }
+        uint32_t sc;   // support status, and what the repository knows about it
+        const SupportLevel lv = supportLevel(g);
+        meta += DOT + std::string(supportLabel(lv, false, sc));
+        const std::string det = supportDetails(g, lv);
+        if (!det.empty()) meta += DOT + det;
+    }
+    text(ui, 48, 130, theme::T_SMALL, meta, theme::TEXT2, REGULAR, room);
+    bar(c, 48, 148, 1184, theme::BAR_H, total ? (double)g.unlocked / total : 0, col);
+    drawList(ui, g);
+    drawSide(ui, g);
+}
+
+// ---------------------------------------------------------------- one achievement
+void drawAchInfo(UI& ui) {
+    if (ui.achView.empty()) return;
+    Canvas& c = ui.cv;
+    const Game& g = ui.lib.games[ui.sel];
+    const Achievement& a = g.achs[ui.achView[ui.achSel]];
+    const int w = 760;
+    std::string how = steamText(ui, ui.achView[ui.achSel]);   // the list's own words, then Steam's when they say something else
+    if (secret(a) || how == a.desc) how.clear();
+    const std::vector<std::string> desc = ov::wrap(secret(a) ? std::string(TR("ach.hidden")) : a.desc.empty() ? how : a.desc, w - 64, [&](const std::string& s) { return ui.font.measure(theme::T_BODY, s); }, 6);
+    const std::vector<std::string> fromSteam = how.empty() || a.desc.empty() ? std::vector<std::string>()
+        : ov::wrap(i18n::fmt("ach.steam_says", {{"text", how}}), w - 64, [&](const std::string& s) { return ui.font.measure(theme::T_SMALL, s); }, 4);
+    const int h = 270 + (int)desc.size() * 30 + (hasProgress(a) ? 44 : 0) + (a.scout || a.hasHookMem ? 30 : 0) + (fromSteam.empty() ? 0 : 20 + (int)fromSteam.size() * 26);
+    int x, y;
+    modalFrame(ui, w, h, theme::MEDALS[tierOf(a)], x, y);
+    if (secret(a)) c.fillCircle(x + 56, y + 60, 24, theme::TRACK), textCenter(ui, x + 56, y + 68, theme::T_SECTION, "?", theme::MUTED, BOLD);
+    else drawMedal(c, x + 56, y + 60, a, theme::MODAL);
+    text(ui, x + 96, y + 55, theme::T_SECTION, secret(a) ? TR("ach.hidden_name") : a.name, theme::TEXT, SEMIBOLD, w - 128);
+    text(ui, x + 96, y + 82, theme::T_SMALL, std::string(TR(TIER_KEYS[tierOf(a)])) + DOT + i18n::fmt("game.plus_points", {{"n", std::to_string(a.points)}}), theme::GOLD, SEMIBOLD);
+    int ly = y + 132;
+    for (const std::string& l : desc) { text(ui, x + 32, ly, theme::T_BODY, l, theme::TEXT); ly += 30; }
+    if (!fromSteam.empty()) {
+        ly += 6;
+        for (const std::string& l : fromSteam) { text(ui, x + 32, ly, theme::T_SMALL, l, theme::TEXT2); ly += 26; }
+        ly += 6;
+    }
+    ly += 6;
+    text(ui, x + 32, ly, theme::T_SMALL, a.unlocked ? i18n::fmt("ach.unlocked_on", {{"date", fmtDate(a.unlockTime)}}) : std::string(TR("ach.locked")), a.unlocked ? theme::SUCCESS : theme::TEXT2, SEMIBOLD);
+    if (hasProgress(a)) {
+        ly += 32;
+        const int pw = text(ui, x + 32, ly, theme::T_SMALL, progressText(a), theme::TEXT2);
+        bar(c, x + 48 + pw, ly - 9, w - 80 - pw, theme::BAR_H, a.value / a.rule.target, theme::MEDALS[tierOf(a)]);
+    }
+    if (a.scout || a.hasHookMem) { ly += 30; text(ui, x + 32, ly, theme::T_SMALL, TR(a.scout ? "ach.from_scout" : "ach.also_scout"), theme::CYAN, REGULAR, w - 64); }
+    std::vector<std::string> labels = {TR("hint.close")};
+    if (a.unlocked) labels.push_back(TR("hint.relock"));
+    choiceButtons(ui, x + 32, y + h - 80, labels, ui.infoSel, theme::GOLD, theme::DANGER);
 }

@@ -1,4 +1,4 @@
-// TrophyNX app UI: Scout's tools (+ in a game's Scout panel): the live check of the running game, the memory search, and
+// TrophyNX app UI: Scout's tools (Y in a game's Scout panel): the live check of the running game, the memory search, and
 // recording a game's functions to choose which one unlocks an achievement. The work is in scout/, through scoutlink.h.
 #include "ui.h"
 #include "overlay_data.h"
@@ -29,8 +29,8 @@ static std::vector<scoutlink::Choice> shownChoices(const UI& ui, uint64_t tid) {
 
 // ------------------------------------------------------------------------------------------------ what each page shows
 
-enum { TOOL_CHECK, TOOL_MEM, TOOL_RECORD, TOOL_EVENTS, TOOL_COUNT };
-static const char* const TOOL_KEYS[TOOL_COUNT] = {"check", "mem", "record", "events"};
+enum { TOOL_CHECK, TOOL_MEM, TOOL_RECORD, TOOL_EVENTS, TOOL_AGAIN, TOOL_LAST, TOOL_REMOVE, TOOL_COUNT };
+static const char* const TOOL_KEYS[TOOL_COUNT] = {"check", "mem", "record", "events", "again", "last", "remove"};
 
 static const char* stateKey(livecheck::State s) {
     using S = livecheck::State;
@@ -52,8 +52,8 @@ static const char* stateKey(livecheck::State s) {
 
 static uint32_t stateColor(livecheck::State s) {
     using S = livecheck::State;
-    if (s == S::Works || s == S::Recording || s == S::Waiting) return C_GREEN;
-    return s == S::NoGame || s == S::NoHook ? C_SUB : C_GOLD;
+    if (s == S::Works || s == S::Recording || s == S::Waiting) return theme::SUCCESS;
+    return s == S::NoGame || s == S::NoHook ? theme::TEXT2 : theme::GOLD;
 }
 
 struct Line { std::string text; int px; uint32_t col; };
@@ -79,8 +79,8 @@ static Page pageOf(UI& ui) {
     if (ui.scout == 3) {
         const Game& g = ui.lib.games[ui.sel];
         p.title = i18n::fmt("scout.tools", {{"game", g.name}});
-        top(tr(std::string("scout.tool.") + TOOL_KEYS[ui.scoutSel] + ".help"), 16, C_SUB);
-        while (p.top.size() < 2) p.top.push_back({"", 16, C_SUB});   // the list stays in place
+        top(tr(std::string("scout.tool.") + TOOL_KEYS[ui.scoutSel] + ".help"), 16, theme::TEXT2);
+        while (p.top.size() < 2) p.top.push_back({"", 16, theme::TEXT2});   // the list stays in place
         for (int i = 0; i < TOOL_COUNT; i++) {
             std::string v;
             if (i == TOOL_RECORD) v = TR(ui.scoutRecording ? "scout.on" : "scout.off");
@@ -92,8 +92,8 @@ static Page pageOf(UI& ui) {
         const livecheck::Report& r = ui.scoutCheck;
         p.title = r.tid ? i18n::fmt("scout.check.title", {{"game", gameName(ui, r.tid)}}) : TR("scout.tool.check");
         top(i18n::fmt((std::string("scout.check.") + stateKey(r.state)).c_str(), {{"n", std::to_string(r.recorded)}, {"total", std::to_string(r.total)}}), 19, stateColor(r.state));
-        if (r.state == livecheck::State::Recording) top(tr(std::string("scout.check.") + "step" + std::to_string(r.step)), 16, C_SUB);
-        if (r.new_metadata) top(TR("scout.check.new_metadata"), 16, C_GOLD);
+        if (r.state == livecheck::State::Recording) top(tr(std::string("scout.check.") + "step" + std::to_string(r.step)), 16, theme::TEXT2);
+        if (r.new_metadata) top(TR("scout.check.new_metadata"), 16, theme::GOLD);
         if (!r.ran.empty()) {
             for (const livecheck::Ran& x : r.ran) p.rows.push_back({x.function, "\xC3\x97 " + std::to_string(x.times)});
             p.hints.push_back({"A", TR("hint.choose_ach")});
@@ -108,7 +108,7 @@ static Page pageOf(UI& ui) {
     } else if (ui.scout == 5) {
         const scout::View& v = ui.scoutView;
         p.title = tr("scout.mem." + v.page);
-        for (size_t i = 0; i < v.top.size(); i++) top(v.top[i], 16, i ? C_SUB : C_TEXT);
+        for (size_t i = 0; i < v.top.size(); i++) top(v.top[i], 16, i ? theme::TEXT2 : theme::TEXT);
         p.rows = v.rows;
         p.select = v.sel >= 0;
         if (!p.select) {
@@ -120,18 +120,29 @@ static Page pageOf(UI& ui) {
         for (const scout::Hint& h : v.hints) p.hints.push_back({h.button, tr("hint.mem." + h.id)});
     } else if (ui.scout == 6) {
         p.title = TR("scout.pick_title");
-        top(ui.scoutCheck.ran[ui.scoutPick].function, 16, C_SUB);
+        top(ui.scoutCheck.ran[ui.scoutPick].function, 16, theme::TEXT2);
         for (const scoutlink::Choice& c : ui.scoutChoices) p.rows.push_back({c.name, c.desc});
         p.hints = {{"A", TR("hint.mem.pick")}, {"B", TR("hint.back")}};
+    } else if (ui.scout == 8) {   // Scout's own words, in English like its log
+        const scoutlink::Report& r = ui.scoutRep;
+        p.title = TR("scout.tool.last");
+        p.select = false;
+        std::vector<std::string> lines;
+        if (!ui.scoutRaw.empty()) wrapInto(ui, lines, ui.scoutRaw, 17, TW - 16);
+        if (!r.target.empty()) wrapInto(ui, lines, r.target, 17, TW - 16);
+        for (const scoutlink::Check& k : r.checks) wrapInto(ui, lines, std::string(k.ok ? "[ok] " : "[!!] ") + k.name + ": " + k.detail, 17, TW - 16);
+        if (lines.empty()) wrapInto(ui, lines, TR("scout.last_none"), 17, TW - 16);
+        for (const std::string& l : lines) p.rows.push_back({l, ""});
+        p.hints = {{"B", TR("hint.back")}};
     } else {
         p.title = TR("scout.tool.events");
-        top(TR("scout.events_help"), 16, C_SUB);
+        top(TR("scout.events_help"), 16, theme::TEXT2);
         for (const scoutlink::Event& e : ui.scoutEvents) {
             std::string name = e.id;
             for (const Achievement& a : ui.lib.games[ui.sel].achs) if (a.id == e.id) name = a.name;
             p.rows.push_back({name, e.function});
         }
-        p.hints = {{"A", TR("hint.make_hook")}, {"-", TR("hint.remove_hook")}, {"B", TR("hint.back")}};
+        p.hints = {{"A", TR("hint.make_hook")}, {"X", TR("hint.remove_hook")}, {"B", TR("hint.back")}};
     }
     return p;
 }
@@ -148,24 +159,23 @@ static void drawDigits(UI& ui, int y) {
         const bool sel = i == ui.scoutView.caret;
         const std::string s(1, d[i]);
         if (isdigit((unsigned char)d[i])) {
-            c.fillRound(x + 2, y, w - 4, 60, 8, sel ? C_SCOUT : C_PANEL_HI);
+            c.fillRound(x + 2, y, w - 4, 60, 8, sel ? theme::CYAN : theme::RAISED);
             addHit(ui, x, y - 10, w, 80, touch::HIT_SCOUT, i);
         }
-        ui.font.draw(c, x + w / 2 - ui.font.measure(32, s) / 2, y + 12, 32, s, sel ? C_BG : C_TEXT);
+        ui.font.draw(c, x + w / 2 - ui.font.measure(32, s) / 2, y + 12, 32, s, sel ? theme::BG : theme::TEXT);
     }
     const std::string help = TR("scout.mem.digits");
-    ui.font.draw(c, 640 - ui.font.measure(16, help) / 2, y + 84, 16, help, C_DIM);
+    ui.font.draw(c, 640 - ui.font.measure(16, help) / 2, y + 84, 16, help, theme::MUTED);
 }
 
 void drawScoutTool(UI& ui) {
     Canvas& c = ui.cv;
     const Page p = pageOf(ui);
-    c.fillRound(PX, PY, PW, PH, 18, C_PANEL);
-    c.fillRound(PX, PY, PW, 6, 3, C_SCOUT);
-    ui.font.draw(c, TX, PY + 20, 24, p.title, C_TEXT, TW);
+    dialogFrame(ui, PX, PY, PW, PH, theme::CYAN);
+    ui.font.draw(c, TX, PY + 20, 24, p.title, theme::TEXT, TW);
     int y = PY + 60;
     for (const Line& l : p.top) { ui.font.draw(c, TX, y, l.px, l.text, l.col, TW); y += l.px + 8; }
-    c.fillRect(TX, y + 4, TW, 1, C_LINE);
+    c.fillRect(TX, y + 4, TW, 1, theme::BORDER);
     y += 14;
 
     const int bottom = PY + PH - 100;
@@ -186,23 +196,23 @@ void drawScoutTool(UI& ui) {
             const scout::Row& r = p.rows[k];
             const bool sel = p.select && k == ui.scoutSel;
             if (p.select) addHit(ui, TX - 16, y, TW + 32, LINE_H, touch::HIT_SCOUT, k);
-            if (sel) c.fillRound(TX - 12, y, TW + 24, LINE_H - 2, 8, C_PANEL_HI);
+            if (sel) c.fillRound(TX - 12, y, TW + 24, LINE_H - 2, 8, theme::RAISED);
             // the name gets the room the value leaves, at least half of the line
             const int vw = r.value.empty() ? 0 : std::min(ui.font.measure(16, r.value), TW / 2);
-            ui.font.draw(c, TX, y + 4, 17, r.text, sel || !p.select ? C_TEXT : C_SUB, TW - (vw ? vw + 20 : 0));
-            if (vw) ui.font.draw(c, TX + TW - vw, y + 5, 16, r.value, sel ? C_SCOUT : C_DIM, vw + 2);
+            ui.font.draw(c, TX, y + 4, 17, r.text, sel || !p.select ? theme::TEXT : theme::TEXT2, TW - (vw ? vw + 20 : 0));
+            if (vw) ui.font.draw(c, TX + TW - vw, y + 5, 16, r.value, sel ? theme::CYAN : theme::MUTED, vw + 2);
         }
         if (n > ui.scoutRows) {   // where we are in the list
             const int track = ui.scoutRows * LINE_H, top = y - std::min(n, ui.scoutRows) * LINE_H;
             const int h = std::max(24, track * ui.scoutRows / n);
-            c.fillRound(PX + PW - 12, top + (track - h) * ui.scoutTop / std::max(1, n - ui.scoutRows), 4, h, 2, C_LINE);
+            c.fillRound(PX + PW - 12, top + (track - h) * ui.scoutTop / std::max(1, n - ui.scoutRows), 4, h, 2, theme::BORDER);
         }
     }
     const std::string msg = ui.scout == 5 ? ui.scoutView.msg : ui.scoutMsg;
     if (!msg.empty()) {
         std::vector<std::string> lines;
         wrapInto(ui, lines, msg, 16, TW);
-        const uint32_t col = ui.scout == 5 ? C_SCOUT : ui.scoutMsgBad ? C_RED : C_GREEN;
+        const uint32_t col = ui.scout == 5 ? theme::CYAN : ui.scoutMsgBad ? theme::DANGER : theme::SUCCESS;
         for (size_t i = 0; i < lines.size() && i < 2; i++) ui.font.draw(c, TX, PY + PH - 94 + (int)i * 22, 16, lines[i], col, TW);
     }
     int hx = TX;
@@ -332,7 +342,7 @@ static void memoryInput(UI& ui, uint32_t down) {
 void scoutToolInput(UI& ui, uint32_t down) {
     if (ui.scout == 5) { memoryInput(ui, down); return; }
     const int n = ui.scout == 3 ? (int)TOOL_COUNT : ui.scout == 4 ? (int)ui.scoutCheck.ran.size()
-                : ui.scout == 6 ? (int)ui.scoutChoices.size() : (int)ui.scoutEvents.size();
+                : ui.scout == 8 ? 0 : ui.scout == 6 ? (int)ui.scoutChoices.size() : (int)ui.scoutEvents.size();
     const int step = (down & plat::BTN_DOWN ? 1 : 0) - (down & plat::BTN_UP ? 1 : 0);
     const int page = (down & plat::BTN_RIGHT ? 1 : 0) - (down & plat::BTN_LEFT ? 1 : 0);
     if (n) {
@@ -351,6 +361,12 @@ void scoutToolInput(UI& ui, uint32_t down) {
                 if (ui.scoutEvents.empty()) say(ui, TR("scout.events_none"), true);
                 else { ui.scoutMsg.clear(); go(ui, 7); }
                 break;
+            case TOOL_AGAIN: ui.scout = 1; scoutAnalyze(ui); break;
+            case TOOL_LAST: ui.scoutMsg.clear(); go(ui, 8); break;
+            case TOOL_REMOVE:
+                if (scoutCanRemove(ui.lib.games[ui.sel])) scoutUninstall(ui);
+                else say(ui, TR("scout.remove_none"), true);
+                break;
         }
         else if (down & plat::BTN_B) { ui.scoutMsg.clear(); ui.scout = 1; }
         break;
@@ -359,13 +375,16 @@ void scoutToolInput(UI& ui, uint32_t down) {
         else if (down & plat::BTN_X) runCheck(ui);
         else if (down & plat::BTN_B) { ui.scoutMsg.clear(); go(ui, 3); }
         break;
+    case 8:
+        if (down & plat::BTN_B) { go(ui, 3); ui.scoutSel = TOOL_LAST; }
+        break;
     case 6:
         if (down & plat::BTN_A) useFunction(ui);
         else if (down & plat::BTN_B) { go(ui, 4); ui.scoutSel = ui.scoutPick; }
         break;
     case 7:
         if ((down & plat::BTN_A) && n) setRecording(ui, false);
-        else if ((down & plat::BTN_MINUS) && n) {
+        else if ((down & plat::BTN_X) && n) {
             std::string why;
             if (!scoutlink::removeEvent(ui.lib.games[ui.sel].id, ui.scoutEvents[ui.scoutSel].id, why)) say(ui, why, true);
             openTools(ui);

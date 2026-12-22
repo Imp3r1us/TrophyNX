@@ -78,6 +78,7 @@ void scoutlink::analyze(uint64_t tid, const std::string&, const ProgressFn& prog
     out.target = record ? "GameMaker recording" : "names (System.String)";
     out.achievements = record ? 0 : 24;
     out.named = record ? 0 : 21;
+    if (!record) out.first = {"First steps", "The long way home", "Night owl", "Collector", "No looking back", "Speedrunner"};
     out.checks = {{"metadata", true, "method counts match (35951)"}, {"memory after .bss", true, "1204 bytes free, 9 needed"},
                   {"patch structure", true, "2 branches, 1 cave, every way back checked"}};
 }
@@ -97,20 +98,37 @@ bool scoutlink::uninstall(uint64_t tid, std::string&) {
 }
 
 // PC: Hollow Knight = found but without achievements, Super Mario = unknown, Mario Kart = no network. A typed name works.
-bool scoutlink::steamSearch(const std::string& game, bool typed, std::vector<SteamApp>& out, int& exact, std::string& why) {
-    out.clear();
-    exact = -1;
-    if (!typed && game.find("Mario Kart") == 0) { why = "Could not resolve host"; return false; }
-    if (!typed && game.find("Super Mario") == 0) return true;
-    if (!typed && game.find("Hollow") == 0) { out = {{99, game}}; exact = 0; return true; }
-    out = {{1, game}, {2, game + " Demo"}, {3, game + " Soundtrack"}};
-    exact = -1;
+// ACH_STOP: the player stops the request.
+static bool wait(const scoutlink::TickFn& tick) {
+    for (int i = 0; i < 3; i++) if (tick && !tick()) return false;
     return true;
 }
 
-bool scoutlink::steamFetch(const SteamApp& app, uint64_t, std::string& summary, std::string& why) {
-    if (app.id == 99) { why = "no achievements on Steam for " + app.name; return false; }
-    summary = app.name + ": 21 achievements";
-    return true;
+scoutlink::Net scoutlink::steamSearch(const std::string& game, bool typed, std::vector<SteamApp>& out, int& exact, const TickFn& tick, std::string& why) {
+    out.clear();
+    exact = -1;
+    if (!wait(tick)) return Net::Cancelled;
+    if (!typed && game.find("Mario Kart") == 0) { why = "Could not resolve host"; return Net::Offline; }
+    if (!typed && game.find("Super Mario") == 0) return Net::Ok;
+    if (typed && game == "?") return Net::Ok;
+    if (!typed && game.find("Hollow") == 0) { out = {{99, game}}; exact = 0; return Net::Ok; }
+    out = {{3, game + " Soundtrack"}, {1, game}, {2, game + " Demo"}};
+    exact = 1;
+    return Net::Ok;
+}
+
+scoutlink::Net scoutlink::steamFetch(const SteamApp& app, uint64_t tid, const TickFn& tick, std::string& why) {
+    if (!wait(tick)) return Net::Cancelled;
+    if (app.id == 99) { why = "no achievements on Steam for " + app.name; return Net::NoList; }
+    std::string s = "# source: Steam 1 " + app.name + "\n# title: " + app.name + "\n";
+    const char* const NAMES[] = {"First steps|Finish the tutorial", "The long way home|Come back without fast travel", "Night owl|Play after midnight"};
+    for (int i = 0; i < 21; i++) {
+        const std::string t = i < 3 ? NAMES[i] : "Achievement " + std::to_string(i + 1) + "|What to do for it";
+        s += "ACH_" + std::to_string(i + 1) + " | " + t.substr(0, t.find('|')) + " | " + t.substr(t.find('|') + 1) + "\n";
+    }
+    char id[17];
+    snprintf(id, sizeof(id), "%016llX", (unsigned long long)tid);
+    makeDirs(plat::sdRoot() + TNX_SCOUT_DIR "/lists");
+    return writeFile(plat::sdRoot() + TNX_SCOUT_DIR "/lists/" + id + ".txt", s) ? Net::Ok : Net::Offline;
 }
 #endif

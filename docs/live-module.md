@@ -115,7 +115,7 @@ The module draws the popup itself, on its own small display layer above the game
 overlays do; it also shows in screenshots and recordings). If that layer can't be created, it falls back
 to an **Ultrahand Overlay 2.1+** toast (notifications enabled); without Ultrahand it unlocks silently.
 
-**Settings in the app:** press the **right stick** (the *RS* chip in the header). Up / Down picks a
+**Settings in the app:** **Settings > Popups, sound and language** (classic look: press the **right stick**). Up / Down picks a
 setting, Left / Right or A changes it, Y switches the preview (Unlock, Progress, Live save check, Already
 unlocked), X restores the defaults, B saves, - leaves without saving. The preview is drawn by the live module's
 own renderer, with the selected game's icon and achievements: a small TV shows where the popup appears, and a
@@ -163,7 +163,7 @@ points (up to 10 bronze, up to 25 silver, up to 50 gold, above that platinum, as
 Known limit: if a Tesla/Ultrahand menu is open at the same moment, the two layers compete for the top;
 use `"style": "both"` if you often play with an overlay open.
 
-Checking it: open the app, press **X** on Overview or BotW. The bottom shows the module's log
+Checking it: open the app, **Settings > Debug log**. The bottom shows the module's log
 (`live_log.txt`): when it saw the game, how much memory it scanned, how many flags it found, each unlock.
 
 | Live log line | Meaning |

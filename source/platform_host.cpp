@@ -9,6 +9,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <ctime>
+#include <algorithm>
 #include <sstream>
 #include <unistd.h>
 #include "stb_image_write.h"
@@ -64,6 +65,18 @@ void plat::listGames(std::vector<GameInfo>& out, ProgressFn progress, void* ctx)
         char p[256];
         snprintf(p, sizeof(p), "%s/icons/%016llX.jpg", g_root.c_str(), (unsigned long long)g.id);
         readFile(p, g.iconJpeg);
+        out.push_back(g);
+    }
+    // ACH_GAMES=120: made-up games up to that many (scrolling, icon cache); 0: an empty library
+    const char* want = getenv("ACH_GAMES");
+    if (!want) return;
+    if (atoi(want) < (int)out.size()) out.resize(std::max(0, atoi(want)));
+    static const char* const NAMES[] = {"Test Quest", "\xE3\x82\xBC\xE3\x83\xAB\xE3\x83\x80", "A Very Long Game Title That Never Seems To End: The Definitive Complete Edition",
+                                        "Zero", "\xC3\x89toile & C\xC5\x93ur", "Island Racer"};
+    for (int i = (int)out.size(); i < atoi(want); i++) {
+        GameInfo g;
+        g.id = 0x0100AAAA00000000ULL + (uint64_t)i * 0x2000;
+        g.name = std::string(NAMES[i % 6]) + " " + std::to_string(i);
         out.push_back(g);
     }
 }
@@ -224,7 +237,10 @@ bool plat::fontData(int which, const uint8_t** data, size_t* size) {
 }
 uint64_t plat::now() { return (uint64_t)time(NULL); }
 
+static uint64_t g_ticks = 0;   // ACH_TICKS=40: each script step lasts 40 ms (animations; a step can be WAIT)
+uint64_t plat::ticksMs() { return g_ticks; }
 bool plat::poll() {
+    g_ticks += getenv("ACH_TICKS") ? atoi(getenv("ACH_TICKS")) : 0;
     if (g_step >= g_script.size()) return false;
     const std::string t = g_script[g_step++];   // a copy: TAP inserts into g_script
     g_down = 0;
@@ -235,7 +251,7 @@ bool plat::poll() {
     }
     if (t == "A") g_down = BTN_A; else if (t == "B") g_down = BTN_B; else if (t == "X") g_down = BTN_X;
     else if (t == "Y") g_down = BTN_Y; else if (t == "UP") g_down = BTN_UP; else if (t == "DOWN") g_down = BTN_DOWN;
-    else if (t == "LEFT") g_down = BTN_LEFT; else if (t == "RIGHT") g_down = BTN_RIGHT; else if (t == "PLUS") g_down = BTN_PLUS;
+    else if (t == "LEFT") g_down = BTN_LEFT; else if (t == "RIGHT") g_down = BTN_RIGHT;
     else if (t == "R") g_down = BTN_R; else if (t == "ZR") g_down = BTN_ZR; else if (t == "ZL") g_down = BTN_ZL; else if (t == "L") g_down = BTN_L; else if (t == "MINUS") g_down = BTN_MINUS;
     else if (t == "LS") g_down = BTN_STICK;
     else if (t == "RS") g_down = BTN_RSTICK;

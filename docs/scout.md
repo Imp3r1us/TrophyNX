@@ -19,16 +19,18 @@ your hooks, lists and searches are kept.
 
 ## Analyze, install, remove
 
-Open a game's **Scout panel**: **A** on it in the library's **Scout** tab (the last tab, **L / R**), or **A** on its
-page.
+Open a game's **Scout panel**: **Y** on the game anywhere, or **A** on it in the **Scout** section. (Classic look: **A**
+on the game's page.) The panel shows three steps, and **A** always does the next one:
+
+1. **Identify** the game on Steam, for the names of its achievements. **X** analyzes without Steam instead.
+2. **Analyze** its code (a few minutes for a big game; it can't be stopped).
+3. **Match**: check the first names shown, then install the hook.
 
 | Button | Does |
 |---|---|
-| **A** | analyze the game (a few minutes for a big one) |
-| **Y** | install the hook |
-| **-** | remove the hook |
-| **X** | get the achievement names from Steam |
-| **L** | Tools |
+| **A** | the next step; once the hook is installed, opens the game's achievements |
+| **X** | the other way on: without Steam, or names from another Steam game |
+| **Y** | Tools (analyze again, last analysis, remove the hook, and those below) |
 | **B** | close |
 
 After installing or removing, **close the game and start it again**. Installing adds to the game's list and keeps its
@@ -41,8 +43,9 @@ If a big game fails to analyze with TrophyNX opened from the album, open it by h
 
 ## Names from Steam
 
-The Switch code rarely has the real achievement names. **X** searches Steam for the game (only its name is sent). If
-several games match, pick one, or press **X** again to type another name. Then press **A** to analyze with the names.
+The Switch code rarely has the real achievement names. **Identify on Steam** searches Steam for the game (only its name
+is sent; hold **B** to cancel). The likely game is selected, but you choose it with **A**; **X** types another name. Then
+press **A** to analyze with the names.
 Check matches marked as guesses in your list. For PlayStation ports, trophy names are fetched from TrueTrophies on
 their own when online.
 
@@ -52,12 +55,12 @@ For another store's list, write `sdmc:/switch/TrophyScout/lists/<TITLEID>.txt`, 
 ## Hiding what Scout added
 
 Scout's achievements carry a **SCOUT** mark (**+ SCOUT**: one of the game's list that the hook unlocks too).
-**Settings** (right stick) > **Scout achievements** hides them: not shown, not counted in 100%, no popup, and the
+**Settings** > **Popups, sound and language** > **Scout achievements** hides them: not shown, not counted in 100%, no popup, and the
 live module doesn't unlock them.
 
 ## Tools
 
-**L** in the Scout panel.
+**Y** in the Scout panel.
 
 | Tool | Does |
 |---|---|
@@ -65,18 +68,21 @@ live module doesn't unlock them.
 | **Memory search** | find a counter in the game's memory and make an achievement unlock from it |
 | **Record what the game does** | on / off: find which function goes with an achievement |
 | **Chosen events** | the achievements you gave a function to |
+| **Analyze again** | after a game update, or with other names |
+| **Last analysis** | what Scout checked, or the technical reason of a failure |
+| **Remove the hook** | takes out the hook and the achievements it added |
 
-The first two read the running game: start it, press **HOME**, then open TrophyNX **from the album**.
+The first two tools read the running game: start it, press **HOME**, then open TrophyNX **from the album**.
 
 ## Recording: when nothing unlocks
 
 1. **Tools > Record what the game does** (it analyzes and makes a recording hook, which unlocks nothing).
-2. **Y** installs it. Start the game again and go to just before the moment that earns the achievement.
+2. **A** installs it. Start the game again and go to just before the moment that earns the achievement.
 3. **HOME**, open TrophyNX from the album, **Tools > Check the running game**: the first snapshot.
 4. Back to the game, do nothing for a few seconds, then **Check** again (this shows what always runs).
 5. Back to the game, do the action, **Check** again: the list shows the functions that ran only then.
 6. **A** on one, then pick the achievement. Repeat for others.
-7. **Tools > Chosen events**, **A**: makes the real hook (**-** there removes a line). **Y** installs it; start the
+7. **Tools > Chosen events**, **A**: makes the real hook (**X** there removes a line). **A** installs it; start the
    game again.
 
 While the recording hook is installed, the achievements of the normal hook are out of the list. Turning recording off in
@@ -99,7 +105,7 @@ For achievements such as "collect 100 items" in a game with no hook and an unrea
 4. **Candidates**: **A** on a `main+...` one makes a rule. A `heap+...` address can move after a restart: **X** looks
    for **pointer paths**; restart the game, open **Pointer paths found**, press **Y**, type the value, then **A** on
    a path that still reads it.
-5. Pick the achievement (the game's list; get it from Steam with **X** in the Scout panel if it has none), check the
+5. Pick the achievement (the game's list; get it from Steam in the Scout panel if it has none), check the
    comparison, target and ceiling, then **Write the rule**. Close the game and start it again.
 
 A rule works for one game version: after an update, search again. A search can't be refined after the game restarts.
@@ -113,7 +119,7 @@ A rule works for one game version: after an update, search again. A search can't
 | Analysis fails on a big game | open TrophyNX by holding **R** while starting a game |
 | "Hook installed", nothing unlocks | close the game completely, start it again, then **Check the running game** |
 | "No game is running" | open TrophyNX from the album while the game is suspended |
-| The game crashes after installing a hook | remove the hook (**-**) and report it |
+| The game crashes after installing a hook | remove the hook (**Tools > Remove the hook**) and report it |
 | No candidate left | try another type (`s32`, `f32`, `f64`) |
 
 The log is `sdmc:/switch/TrophyScout/log.txt`; include the relevant lines in a bug report (no keys). Patches are in
