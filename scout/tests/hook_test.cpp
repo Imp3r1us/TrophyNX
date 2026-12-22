@@ -48,6 +48,38 @@ int runHookTests() {
         HCHECK(sc[i] == want_s[i]);
     }
 
+    // The other platforms' unlock names (games without Steam's functions): kept only when the game calls
+    // them, which the finders check; here the name rules and the backend owners.
+    {
+        std::string why;
+        auto unlocks = [&](const char* method, const char* owner) {
+            return hook::unlockingAchievementName(method, owner, why);
+        };
+        HCHECK(unlocks("UnlockAchievement", "Game.Achievements"));
+        HCHECK(unlocks("UpdateAchievementAsync", "Game.XboxAchievements") == false && why == "other platform's code");
+        HCHECK(unlocks("ReportProgress", "GooglePlayGames.PlayGamesPlatform") == false && why == "other platform's code");
+        HCHECK(unlocks("ReportProgress", "UnityEngine.SocialPlatforms.GameCenter.GameCenterPlatform") == false &&
+               why == "other platform's code");
+        HCHECK(unlocks("SetAchievement", "galaxy::api::IStats") == false && why == "other platform's code");
+        HCHECK(unlocks("EOS_Achievements_UnlockAchievements", "Epic EOS") == false && why == "other platform's code");
+        HCHECK(unlocks("psn_unlock_trophy", ""));
+        HCHECK(unlocks("steam_set_achievement", ""));
+        HCHECK(unlocks("UnlockMedal", "Game.Medals"));
+        HCHECK(!unlocks("IncrementAchievement", "GooglePlayGames.PlayGamesPlatform"));   // steps, not the unlock
+        HCHECK(!unlocks("RevealAchievement", "Game.Achievements"));                       // shows a hidden one
+        HCHECK(!unlocks("ReportProgress", "Game.Loading"));                               // a loading bar
+        HCHECK(!unlocks("ResetAchievement", "Game.Achievements"));
+        HCHECK(hook::otherPlatformAchievementOwner("GooglePlayGames.PlayGamesPlatform"));
+        HCHECK(hook::otherPlatformAchievementOwner("Microsoft.Xbox.Services.Achievements"));
+        HCHECK(!hook::otherPlatformAchievementOwner("Game.AchievementManager"));
+        // A C++ progress call's second parameter, for the percentage guard.
+        hook::NativeName n;
+        HCHECK(hook::demangleFirst("_ZN12XboxAchiever17UpdateAchievementEPKcj", n) && n.kind == 's' && n.second_kind == 'i');
+        HCHECK(hook::demangleFirst("_ZN6galaxy3api6IStats14SetAchievementEPKc", n) && n.scope == "galaxy::api::IStats" &&
+               n.kind == 's' && n.second_kind == 0);
+        HCHECK(hook::demangleFirst("_ZN4Game14ReportProgressEPKcd", n) && n.kind == 's' && n.second_kind == 'd');
+    }
+
     // hook.txt round trip (the console's running-game check reads it).
     {
         hook::Result r;

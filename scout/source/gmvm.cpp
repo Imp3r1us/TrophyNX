@@ -80,9 +80,12 @@ u32 instrSize(u32 w) {
 } // namespace
 
 bool unlockScriptName(const std::string& l) {
-    static const char* const verbs[] = {"trigger", "unlock", "award", "grant", "give", "earn", "set_", "post", "complete"};
+    // trigger_steam_achievement, psn_unlock_trophy, report_achievement, post_achievement... A progress
+    // script stays out: its second argument is a percentage this hook can't read, so it would unlock early.
+    static const char* const verbs[] = {"trigger", "unlock", "award", "grant", "give", "earn", "set_", "post",
+                                        "complete", "report", "submit", "achieve_achiev", "achieve_troph"};
     static const char* const not_words[] = {"save", "load", "reset", "clear", "show", "check", "get_", "init", "draw",
-                                            "display", "sync", "progress", "stat"};
+                                            "display", "sync", "progress", "stat", "increment", "reveal"};
     if (!analyzer::achievementWord(l)) return false;
     bool verb = false;
     for (const char* v : verbs) verb = verb || has(l, v);

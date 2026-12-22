@@ -38,6 +38,9 @@ int runGmvmTests(const std::string& dir) {
     GCHECK(!gmvm::unlockScriptName("trophy_get_state"));
     GCHECK(!gmvm::unlockScriptName("trophy_init"));
     GCHECK(!gmvm::unlockScriptName("unlock_door"));   // no achievement word
+    GCHECK(gmvm::unlockScriptName("psn_unlock_trophy"));
+    GCHECK(gmvm::unlockScriptName("report_achievement"));
+    GCHECK(!gmvm::unlockScriptName("xboxlive_achievements_set_progress"));   // a percentage this hook can't read
 
     const std::vector<u8> d = readAll(dir + "/game.win");
     GCHECK(!d.empty());

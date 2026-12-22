@@ -134,6 +134,22 @@ void psnListFor(hook::Result& r, Analysis& a, const std::string& title, const st
                     std::to_string(r.achievements.size()));
 }
 
+// No unlock in the engine's own layer: the game may call a platform backend directly (Epic EOS, Xbox,
+// GOG Galaxy, Google Play...), which the any-engine finder hooks. Before the recording, which only watches.
+void nativeInstead(hook::Result& r, const std::string& main_nso, const std::vector<std::string>& ids) {
+    if (r.ok) return;
+    hook::Result native = hook::makeNative(main_nso, ids);
+    if (!native.ok) {
+        r.log.push_back("no platform achievement API either: " + native.why);
+        return;
+    }
+    std::vector<std::string> log = r.log;
+    log.push_back("no unlock in the game's own layer (" + r.why + "): a platform achievement API instead");
+    log.insert(log.end(), native.log.begin(), native.log.end());
+    native.log = log;
+    r = native;
+}
+
 void recordingInstead(hook::Result& r, const std::string& main_nso, const std::vector<u8>& metadata) {
     if (r.ok) return;
     hook::Result rec = hook::makeRecord(main_nso, metadata);
@@ -564,6 +580,7 @@ bool analyzeGame(const GameTarget& target, const std::vector<std::string>& keywo
             for (const auto& s : out.analysis.achievement_ids) ids.push_back(s.text);
             out.hook = hook::make(work_nso, metadata, ids, list_ids);
             out.hook_tried = true;
+            nativeInstead(out.hook, work_nso, ids);
             recordingInstead(out.hook, work_nso, metadata);
             for (auto& ach : out.hook.achievements) {
                 const RefAchievement* r = nullptr;

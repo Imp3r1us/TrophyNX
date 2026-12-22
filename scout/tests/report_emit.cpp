@@ -6,6 +6,8 @@
 //   str16.bin    System.String* in x0 (UTF-16 at +0x14)             strobj.bin   an object in x1, its id string at +0x18
 //   strtrue.bin  System.String* in x1, only when w2 (a bool) is true
 //   cstr.bin     a C string in x0                                   resync.bin   the resync trigger's cave (calls RESYNC)
+//   strpct.bin   System.String* in x1, only at 100% in d0           strpctf.bin  the same, percentage in s0
+//   cstrpct.bin  a C string in x2, only at 100 in w3 (Xbox)         eos.bin      Epic EOS options struct in x1
 //   gmyyc.bin    GameMaker YYC script (argc w3, RValue** x4)        gmvm.bin     VM script entry (CScript* x0, argc w1, RValue* x2)
 //   gmvmbig.bin  the same for script number 5000                    gmvmpage.bin gmvm.bin's cave at 0x266BFE0 (page end)
 // The string caves look names up in a table of hashes: ACH_A, ACH_B, Ünï (stringHash / bytesHash).
@@ -47,6 +49,10 @@ int main(int argc, char** argv) {
                    dump(d + "/strobj.bin", hook::stringCaveCode(cave, counter, counter + 8, 1, utf16, moved, back, 0x18, -1, report)) &&
                    dump(d + "/strtrue.bin", hook::stringCaveCode(cave, counter, counter + 8, 1, utf16, moved, back, -1, 2, report)) &&
                    dump(d + "/cstr.bin", hook::cstrCaveCode(cave, counter, counter + 8, 0, false, bytes, moved, back, report)) &&
+                   dump(d + "/strpct.bin", hook::stringCaveCode(cave, counter, counter + 8, 1, utf16, moved, back, -1, -1, report, 0, 2)) &&
+                   dump(d + "/strpctf.bin", hook::stringCaveCode(cave, counter, counter + 8, 1, utf16, moved, back, -1, -1, report, 0, 1)) &&
+                   dump(d + "/cstrpct.bin", hook::cstrCaveCode(cave, counter, counter + 8, 2, false, bytes, moved, back, report, 3, 3)) &&
+                   dump(d + "/eos.bin", hook::eosCaveCode(cave, counter, counter + 8, bytes, moved, back, report)) &&
                    dump(d + "/resync.bin", hook::resyncCave(cave, state, resync, {0xAA1F03E0u}, moved, back)) &&
                    dump(d + "/gmyyc.bin", hook::gmStringCaveCode(cave, counter, counter + 8, bytes, moved, back, report)) &&
                    dump(d + "/gmvm.bin", hook::gmStringCaveCode(cave, counter, counter + 8, bytes, moved, back, report, &vm)) &&

@@ -63,9 +63,14 @@ bool hasTroph(const std::string& l) {
 
 } // namespace
 
-// achievement, with the misspellings games ship with (Ittle Dew: UnlockAchivement, Achivement), or trophy.
+// achievement, with the misspellings games ship with (Ittle Dew: UnlockAchivement, Achivement), trophy, or
+// medal (Newgrounds / Kongregate's word for an achievement; not a medallion).
 bool achievementWord(const std::string& l) {
-    return contains(l, "achiev") || contains(l, "achiv") || contains(l, "acheiv") || hasTroph(l);
+    if (contains(l, "achiev") || contains(l, "achiv") || contains(l, "acheiv") || hasTroph(l)) return true;
+    for (size_t at = l.find("medal"); at != std::string::npos; at = l.find("medal", at + 1)) {
+        if (l.compare(at, 9, "medallion") != 0) return true;
+    }
+    return false;
 }
 
 namespace {
@@ -200,6 +205,8 @@ const char* kApiWords[] = {
     "received", "list", "launched", "filter", "all", "players", "only", "favorites", "alt", "type", "info", "event",
     "status", "progress", "our", "stat", "stats", "available", "cache", "unlock", "unlocked", "state", "setup",
     "init", "clear", "yoyo", "yo", "psn", "steam", "xbox", "xboxone", "xboxlive", "gml", "of", "add", "remove", "id",
+    "epic", "eos", "gog", "galaxy", "googleplay", "playgames", "gpgs", "gamecenter", "gamekit", "gamecircle",
+    "amazon", "huawei", "oculus", "metaquest", "ubisoft", "uplay", "medal", "medals", "xbl", "gdk", "playstation",
     "ids", "name", "names", "count", "data", "manager", "system", "core", "api", "callback", "handler", "user",
     "users", "query", "request", "response", "result", "is", "has", "on", "and", "the", "to", "for", "new", "update",
     "write", "read", "delegate", "signature", "notify", "db", "table", "utility", "util", "proxy", "library",

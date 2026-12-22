@@ -32,6 +32,11 @@ struct Target {
     u64 cave = 0;            // where its cave code goes
     s32 id_field = -1;       // >= 0: the register holds an object; its id (System.String) is at this offset
     s32 require_true = -1;   // >= 0: counts only when this register (a bool parameter) is true
+    // A platform progress call (Xbox UpdateAchievement, Google Play / Game Center ReportProgress): counts only
+    // when its percentage reaches 100, so a 50% report doesn't unlock early. percent_kind: 1 = float in s<reg>,
+    // 2 = double in d<reg>, 3 = integer in w<reg>; -1 / 0 = no percentage parameter.
+    s32 percent_register = -1;
+    u32 percent_kind = 0;
     bool mid = false;        // hooked inside a function (not at its entry): the cave keeps x8-x17 and the flags
 };
 
@@ -207,8 +212,10 @@ struct GmVmRunner {
 bool gmVmRunner(const std::string& main_nso, GmVmRunner& out, std::string& why);
 u32 bytesHash(const std::string& s);   // FNV-1a over the bytes (GameMaker strings)
 
-// Any engine, when the others found nothing: (1) exported C++ symbols that unlock (Achievements::Unlock(int),
-// UnlockTrophy(const char*)), with the register the callers fill; (2) else the known ids (PC list) as C or
+// Any engine, when the others found nothing: (1) exported symbols that unlock (Achievements::Unlock(int),
+// UnlockTrophy(const char*), and the other platforms' C APIs: Epic's EOS_Achievements_UnlockAchievements with
+// its options struct, Xbox's XblAchievementsUpdateAchievementAsync with its percentage, GOG Galaxy's
+// IStats::SetAchievement), with the register the callers fill; (2) else the known ids (PC list) as C or
 // UTF-16 strings in main and the one function they are passed to. A number sets that bit, a name its own bit.
 // Functions nothing calls on Switch are left out.
 Result makeNative(const std::string& main_nso, const std::vector<std::string>& string_ids);
@@ -230,10 +237,23 @@ struct NativeName {
     std::string scope, name;
     bool nested = false;
     char kind = 0;   // first parameter: 'i' integer, 'e' enum, 's' const char*, 'w' const char16_t*, 0 none / other
+    char second_kind = 0;   // second parameter, same codes plus 'f' float / 'd' double (a progress percentage)
 };
 bool demangleFirst(const std::string& mangled, NativeName& out);
+// The name rules every finder shares, exposed for the tests: a method that unlocks (Unlock / Award /
+// SetAchievement, and the other platforms' UpdateAchievement / ReportProgress-to-100 forms), and a class that
+// belongs to another platform's backend (Steam, Xbox, PSN, GOG Galaxy, Epic EOS, Google Play, Game Center...).
+// unlockingAchievementName refuses another platform's code with reason "other platform's code": the finders keep
+// such a method only when the game's own code calls it on Switch.
+bool unlockingAchievementName(const std::string& method, const std::string& owner, std::string& reason);
+bool otherPlatformAchievementOwner(const std::string& owner);
 std::vector<u32> cstrCaveCode(u64 cave, u64 counter, u64 bits, u32 arg_register, bool wide, const std::vector<u32>& table,
-                              u32 displaced, u64 back, u64 report = 0);
+                              u32 displaced, u64 back, u64 report = 0, s32 percent_register = -1, u32 percent_kind = 0);
+// Epic EOS: EOS_Achievements_UnlockAchievements(handle, options, ...), options in x1 =
+// {int32 ApiVersion, ProductUserId, const char** AchievementIds, uint32 AchievementsCount}: every id in the
+// array is hashed (bytes, as cstrCaveCode) and its bit set. A count over 64 or a misaligned array is refused.
+std::vector<u32> eosCaveCode(u64 cave, u64 counter, u64 bits, const std::vector<u32>& table, u32 displaced, u64 back,
+                             u64 report = 0);
 
 // Adds a check (or updates the one of that name) and logs it.
 void addCheck(Result& r, const std::string& name, bool ok, const std::string& detail);
@@ -262,7 +282,8 @@ std::vector<u32> caveCode(u64 cave, u64 counter, u64 bits, u32 arg_register, u32
 std::vector<u32> midCaveCode(u64 cave, u64 counter, u64 bits, u32 arg_register, u32 limit, u32 displaced, u64 back,
                              u64 report = 0);
 std::vector<u32> stringCaveCode(u64 cave, u64 counter, u64 bits, u32 arg_register, const std::vector<u32>& table,
-                                u32 displaced, u64 back, s32 id_field = -1, s32 require_true = -1, u64 report = 0);
+                                u32 displaced, u64 back, s32 id_field = -1, s32 require_true = -1, u64 report = 0,
+                                s32 percent_register = -1, u32 percent_kind = 0);
 u32 stringHash(const std::string& utf8);
 bool pcRelative(u32 instruction);
 bool movable(u32 instruction);   // can start a hooked function (PC-relative ones are rebuilt; literal SIMD loads can't)

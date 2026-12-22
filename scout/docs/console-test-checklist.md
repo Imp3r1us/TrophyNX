@@ -155,3 +155,8 @@ Install both files and restart. Do the first two once from the album and once wi
 - [ ] **Keyboard from the album** over a running game (memory search Y, Steam "type a name"): it may refuse to open.
       Then the digit picker still works and the app shows why.
 - [ ] **Touch** (handheld): panel buttons, Tools rows, scrolling the lists, tapping digits in the number picker.
+
+- [ ] **Other platforms' APIs (0.46.0):** a port that unlocks through Epic EOS / Xbox / GOG Galaxy / Google Play
+      (no Steam function): analyze, install, earn one achievement in game: it pops up. For a progress game
+      (Xbox / Google Play / Game Center), check a halfway report does **not** unlock it and the 100% one does.
+      Also re-analyze one game that hooked before 0.46.0: same hook as before.

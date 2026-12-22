@@ -8,8 +8,8 @@ B=/opt/devkitpro/devkitA64/bin
 L=/opt/devkitpro/libnx
 out=/tmp/tscout-native
 mkdir -p "$out"
-for v in num name ps4; do
-    def=; [ $v = num ] && def=-DWITH_NUMBER; [ $v = ps4 ] && def=-DWITH_PS4
+for v in num name ps4 plat; do
+    def=; [ $v = num ] && def=-DWITH_NUMBER; [ $v = ps4 ] && def=-DWITH_PS4; [ $v = plat ] && def=-DWITH_PLATFORMS
     $B/aarch64-none-elf-g++ -O2 -march=armv8-a+crc+crypto -mtp=soft -fPIE -specs=$L/switch.specs -I$L/include $def \
         -Wl,--export-dynamic tests/native/fake_game.cpp -L$L/lib -lnx -o "$out/$v.elf"
     /opt/devkitpro/tools/bin/elf2nso "$out/$v.elf" "$out/$v.nso" >/dev/null
@@ -44,6 +44,18 @@ grep -q "hook PS4Trophies::UnlockTrophy(number) at .* (w1)" "$out/ps4.txt" || { 
 grep -q "left out PS5Trophies::UnlockTrophy: another platform's unlock, disabled on Switch" "$out/ps4.txt" ||
     { echo "FAIL: PS5 trophy not reported as disabled"; cat "$out/ps4.txt"; fail=1; }
 grep -q "^hook " "$out/num.txt" && ! grep -q "ShowText" "$out/name.txt" || true
+# The other platforms' C APIs, still called by the game: Epic EOS (options struct in x1), Xbox (id in x2,
+# percentage in w3, only at 100%), and a plain C unlock_achievement whose callers pass a name. All three hook.
+"$out/hook_cli" "$out/plat.nso" native "$out/plat" FAKE fake tests/native/list.txt > "$out/plat.txt" 2>&1 || true
+for want in "kept EOS_Achievements_UnlockAchievements: another platform's unlock" \
+            "kept XblAchievementsUpdateAchievementAsync: another platform's unlock" \
+            "candidate XblAchievementsUpdateAchievementAsync(name) at .* (symbol, x2, only at 100%" \
+            "^hook unlock_achievement(name) at .* (w0)" \
+            "^hook EOS_Achievements_UnlockAchievements(achievement ids) at .* (w1)" \
+            "^hook XblAchievementsUpdateAchievementAsync(name) at .* (w2)" \
+            "check patch structure: ok"; do
+    grep -q "$want" "$out/plat.txt" || { echo "FAIL (platforms): $want"; cat "$out/plat.txt"; fail=1; }
+done
 # Sony port, stripped: the main thread's queue (w0) wins over the worker thread's unnamed unlock stub (w2, fallback);
 # ids 1..12 from the dispatcher's range check, 13 slots with the Platinum's 0; the patch passes hook::verify.
 TS_DIRECT_REPORT=1 "$out/hook_cli" "$out/sony_queue.nso" native "$out/sony_queue" FAKE fake > "$out/sony_queue.txt" 2>&1 || true
