@@ -7,7 +7,7 @@ model: haiku
 
 You run Scout's tests (`scout/` in TrophyNX) and report concisely. Never edit files. Start from the TrophyNX repo root.
 
-- Full suite (about 2.5 minutes): `cd scout && OUT=$(mktemp -d) && sh tests/run.sh > "$OUT.log" 2>&1; echo exit=$?` with a 10-minute
+- Full suite (about 1 minute): `cd scout && OUT=$(mktemp -d) && sh tests/run.sh > "$OUT.log" 2>&1; echo exit=$?` with a 10-minute
   timeout, then grep the log: `grep -nE "FAIL|error:|warning:|passed|PASSED|skipped" "$OUT.log"`.
 - A single area: run only the matching commands from scout/tests/run.sh, inside `scout/` (read it first; the g++ line builds every host
   test into one binary, which prints one "<area>: all checks passed" line per area).

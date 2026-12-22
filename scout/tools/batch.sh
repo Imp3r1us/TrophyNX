@@ -18,6 +18,8 @@ if [ -x "$bin" ]; then
     for f in $srcs pc/*.h source/*.h; do [ "$f" -nt "$bin" ] && stale=1 && break; done
 fi
 if [ $stale = 1 ]; then
-    g++ -std=gnu++17 -fno-exceptions -fno-rtti -O2 -Wall -Wextra -Isource -Ipc -DAPP_VERSION_STR="\"$version\"" $srcs -o "$bin"
+    cxx=g++   # in parallel when the whole TrophyNX repository is there, not only scout/
+    [ -f ../tools/cxx.sh ] && cxx="bash ../tools/cxx.sh"
+    $cxx -std=gnu++17 -fno-exceptions -fno-rtti -O2 -Wall -Wextra -Isource -Ipc -DAPP_VERSION_STR="\"$version\"" $srcs -o "$bin"
 fi
 exec "$bin" "$@"
