@@ -112,6 +112,12 @@ struct Achievement {
     bool scout = false;
     /// Ids of the Scout achievements merged into this one (layerHookDef): an unlock saved under one of them counts here.
     std::vector<std::string> aliases;
+    /// Scout achievements the player linked to this one (applyScoutLinks): their ids (its own id when it only took a name),
+    /// and their memory rules: each unlocks it too.
+    std::vector<std::string> linked;
+    std::vector<mem::MemRule> linkedMem;
+    /// One of the list's own that a Scout hook unlocks too.
+    bool hookBeside() const { return !scout && (hasHookMem || !linkedMem.empty()); }
     /// runtime
     double value = 0;
     bool unlocked = false;

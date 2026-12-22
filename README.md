@@ -95,7 +95,7 @@ Prefer the original layout? **Settings > Theme** switches to the classic look an
 | **Surgeon Simulator CPR** | 2 + 4 play-time | "Doctor Doctor" and "Pinky Swear", each in its own save file |
 | **BALL x PIT** | 66 + 4 play-time | 66 of 82 Steam achievements: every level, with 10 / 30 characters, with each character, the DLC levels, kills, buildings… |
 | **Katana ZERO** | 9 + 4 play-time | 9 of 22 Steam achievements: the five keys, beating the story, Hard Mode, the speedrun Gold Medal |
-| **And more** | | Balatro, Celeste, Cat Quest, CrossCode, Diablo II: Resurrected, DRAGON BALL Z: KAKAROT, Enter the Gungeon, The Binding of Isaac: Afterbirth+, Skyward Sword HD, Sifu, Moonlighter, Overcooked!, Reigns, The Drifter, Heavenly Bodies, THEATRHYTHM FINAL BAR LINE… |
+| **And more** | | Balatro, Celeste, Cat Quest, CrossCode, FEZ, Diablo II: Resurrected, DRAGON BALL Z: KAKAROT, Enter the Gungeon, The Binding of Isaac: Afterbirth+, Skyward Sword HD, Sifu, Moonlighter, Overcooked!, Reigns, The Drifter, Heavenly Bodies, THEATRHYTHM FINAL BAR LINE… |
 
 Every list is in [`romfs/games/`](romfs/games) (one file per title ID), and each game's page in the app shows its
 status. Heavenly Bodies and THEATRHYTHM have encrypted saves, and DELTARUNE's trophy patch needs a file from your own

@@ -36,7 +36,9 @@
 #include "guard.h"
 #include "memrules.h"
 #include "hookport.h"
+#include "gamefile.h"
 #include "patchcheck.h"
+#include "scripthook.h"
 #include "overlay_data.h"
 #include "playlog.h"
 #include "prefs.h"
@@ -44,7 +46,7 @@
 #include "stackmark.h"
 #include "lang_json.h"
 
-#define MODULE_VERSION "0.37.0"
+#define MODULE_VERSION "0.39.0"
 static const u64 BOTW_ID = 0x01007EF00011E000ULL;
 
 extern "C" {
@@ -514,6 +516,7 @@ struct LiveModule {
             if (quietUntil > now + 120) quietUntil = now;   // clock set back: don't wait for hours
             const bool quiet = now < quietUntil;
             popupSetHold(quiet);
+            if (!quiet) scriptTick(now);
             if (closeScanTick(now, quiet)) continue;
             if (!running) { hookTick(now); gameGone(now); continue; }
             if (pid != curPid) gameStarted(pid, now);
@@ -604,12 +607,31 @@ struct LiveModule {
         return false;
     }
 
+    // A script hook made for another version of its game can crash it: taken out as soon as the update is seen
+    // (scripthook.h), at best before the game starts. Nothing is looked up without such a hook.
+    void scriptTick(u64 now) {
+        if (now < scriptAt && scriptAt - now <= 60) return;
+        scriptAt = now + 20;
+        for (const scripthook::Installed& s : scripthook::removeOutdated(TNX_SD, installedGameVersion)) {
+            logf("script hook of %016llX taken out: the game was updated", (unsigned long long)s.tid);
+            PopupRequest pr;
+            pr.titleId = s.tid;
+            pr.kind = POPUP_NOTICE;
+            pr.achId = "stale-patch";
+            pr.game = s.name;
+            pr.title = TR("pop.stale_patch.title");
+            pr.line = i18n::fmt("pop.stale_patch.line", {{"game", s.name}});
+            popupEnqueue(pr);
+        }
+    }
+
     // No game running: the session that was running (if any) ends.
     void gameGone(u64 now) {
         if (curPid) {
             logf("game closed (pid %llu)", (unsigned long long)curPid);
             healthCheck("game closed", true);
             if (curReal) gameEnded(curTid, now);
+            scriptAt = 0;
         }
         liveSaveStop();
         playlogStop();
@@ -1032,6 +1054,7 @@ struct LiveModule {
 
     // ---- memory rules (any game with "type": "memory" achievements)
     GameDef memDef;                 // definition of the running game (memWatch points into its rules)
+    u64 scriptAt = 0;               // next scriptTick
     bool patchChecked = false;      // stalePatchCheck ran for this game session
     mem::Watcher memWatch;
     mem::Bases memBases;

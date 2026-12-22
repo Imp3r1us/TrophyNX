@@ -1,6 +1,7 @@
 // Scout's state for each game, from the files it leaves on the SD card (hookstate.h).
 #include "hookstate.h"
 #include "patchcheck.h"
+#include "scripthook.h"
 #include "platform.h"
 #include "tnx_paths.h"
 #include <cstdlib>
@@ -47,6 +48,11 @@ std::map<uint64_t, HookState> readHookStates(const std::string& sdRoot, const st
         auto it = out.find(titleOf(stale.substr(at, 16), ""));
         if (it != out.end() && it->second == HookState::Installed) it->second = HookState::Stale;
         at = end + 1;
+    }
+    for (uint64_t id : scripthook::list(sdRoot)) {   // a note without its copy: taken out after a game update (removeOutdated)
+        scripthook::Installed in;
+        if (scripthook::readNote(sdRoot, id, in))
+            raise(id, pathExists(scripthook::copyPath(sdRoot, id, in.file)) ? HookState::Installed : HookState::Stale);
     }
     return out;
 }

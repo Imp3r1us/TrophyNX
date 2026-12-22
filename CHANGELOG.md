@@ -10,6 +10,28 @@ How to write a section (see `tools/release/changelog.py`):
   written for players: what changed for them, and what they need to do, if anything.
 - A release without a section for its version fails in CI.
 
+## 0.47.0 (2026-12-22)
+
+Tell TrophyNX which achievement a Scout one without a clear name really is.
+
+### New
+- **Link a Scout achievement to the real one.** When you recognize what "Trophy 12" stands for, open its details with **A**, choose **Link**, then pick the real achievement. If it is in the game's list, the two become one and Scout's hook unlocks it. If only its name is known, from Steam or PlayStation, Scout's one takes that name and description.
+- **From the hidden ones too:** in **Hidden achievements**, **X** links the selected one.
+- **Unlink**, in the details, undoes it. Your links are kept when you analyze the game again.
+- **Scout takes the Steam names by itself.** **Start the analysis** looks the game up on Steam, takes its achievement names and goes straight on when the title is the same. It only asks when it isn't sure which game it is. Before, a game analyzed without its names could miss its real hook.
+- **All 31 Balatro achievements.** The list goes from 11 to 22, read from your save: stake wins, collection, challenges and the Completionist ones. The other 9 (Royale, Flushed, Speedrunner...) need Scout: Balatro has its own achievements, switched off on Switch, and Scout switches them back on in a copy of the game's script. Open Balatro's Scout panel, start the analysis, install, then start the game again. It then shows its own popups too.
+- **Scout reads scripts too.** When a game keeps its scripts readable (Lua, RPG Maker, Ren'Py...), the analysis looks in them for achievement code and for a switch that turns achievements off, as in Balatro. It changes nothing: if it finds one, report the game with what **Tools > Last analysis** shows, so it can be added.
+- **FEZ: 12 achievements.** All the Steam ones, read from your save: those you already earned count, and nothing needs installing in the game.
+- **Castle Crashers Remastered: all 12 achievements, with Scout.** They are still in the game but do nothing on Switch. Open its Scout panel, start the analysis, install, then restart the game. Those you earned before don't count until you meet their condition again.
+- **Scout finds more hooks in games with their own engine**, thanks to messages like "Achievement 3 unlocked" left in the game's code.
+- **Safe with updates and mods.** Scout never replaces another mod's file, and takes its copy out when the game is updated: install it again afterwards.
+
+### Fixed
+- **Scout no longer unlocks everything at launch in games like FEZ**, where it took the code that builds the achievement list for the one that unlocks them. If you installed Scout's hook for FEZ, uninstall it.
+
+### Live module
+- Module 0.39.0 unlocks the linked achievement and shows its real name in the popup. It also takes out Balatro's changed script when the game is updated. Update it with the app and restart the console.
+
 ## 0.46.0 (2026-12-22)
 
 Games that unlock through another platform's system (Epic, Xbox, GOG, Google Play...) can now be hooked too.

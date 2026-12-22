@@ -7,6 +7,7 @@
 #include "../../source/formats/deltarune.cpp"
 #include "../../source/formats/drifter.cpp"
 #include "../../source/formats/es3.cpp"
+#include "../../source/formats/fez.cpp"
 #include "../../source/formats/gamemaker.cpp"
 #include "../../source/formats/gvas.cpp"
 #include "../../source/formats/inflate.cpp"

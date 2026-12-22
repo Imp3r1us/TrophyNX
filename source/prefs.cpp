@@ -30,6 +30,15 @@ Prefs loadPrefs(const std::string& dataDir) {
         const cJSON* a;
         cJSON_ArrayForEach(a, e) if (id && cJSON_IsString(a) && a->valuestring[0]) p.hiddenAchs[id].insert(a->valuestring);
     }
+    cJSON_ArrayForEach(e, cJSON_GetObjectItem(root, "linked_achievements")) {
+        const uint64_t id = e->string ? strtoull(e->string, nullptr, 16) : 0;
+        const cJSON* a;
+        cJSON_ArrayForEach(a, e) {
+            auto str = [&](const char* k) { const cJSON* s = cJSON_GetObjectItem(a, k); return std::string(cJSON_IsString(s) ? s->valuestring : ""); };
+            const ScoutLink l = {str("to"), str("name"), str("desc")};
+            if (id && a->string && a->string[0] && (!l.to.empty() || !l.name.empty())) p.links[id][a->string] = l;
+        }
+    }
     cJSON_Delete(root);
     return p;
 }
@@ -51,6 +60,19 @@ bool savePrefs(const std::string& dataDir, const Prefs& p) {
         snprintf(b, sizeof(b), "%016llX", (unsigned long long)h.first);
         cJSON* list = cJSON_AddArrayToObject(hidden, b);
         for (const std::string& a : h.second) cJSON_AddItemToArray(list, cJSON_CreateString(a.c_str()));
+    }
+    cJSON* linked = cJSON_AddObjectToObject(root, "linked_achievements");
+    for (const auto& g : p.links) {
+        if (g.second.empty()) continue;
+        char b[24];
+        snprintf(b, sizeof(b), "%016llX", (unsigned long long)g.first);
+        cJSON* list = cJSON_AddObjectToObject(linked, b);
+        for (const auto& l : g.second) {
+            cJSON* o = cJSON_AddObjectToObject(list, l.first.c_str());
+            cJSON_AddStringToObject(o, "to", l.second.to.c_str());
+            cJSON_AddStringToObject(o, "name", l.second.name.c_str());
+            cJSON_AddStringToObject(o, "desc", l.second.desc.c_str());
+        }
     }
     char* txt = cJSON_Print(root);
     cJSON_Delete(root);
@@ -75,6 +97,12 @@ void setAchievementHidden(Prefs& p, uint64_t id, const std::string& achId, bool 
     if (it == p.hiddenAchs.end()) return;
     it->second.erase(achId);
     if (it->second.empty()) p.hiddenAchs.erase(it);
+}
+
+const ScoutLinks& scoutLinks(const Prefs& p, uint64_t id) {
+    static const ScoutLinks none;
+    auto it = p.links.find(id);
+    return it == p.links.end() ? none : it->second;
 }
 
 const std::set<std::string>& hiddenAchievements(const Prefs& p, uint64_t id) {

@@ -5,9 +5,10 @@
  "reader": "lua",
  "save_files": [
   "*profile.jkr",
-  "*meta.jkr"
+  "*meta.jkr",
+  "*settings.jkr"
  ],
- "_note": "From issue #102 (one early save). The .jkr files are Lua tables compressed with raw DEFLATE (reader \"lua\"). profile.jkr: career_stats (c_wins, c_cards_played, ...), high_scores (furthest_ante, hand = best hand, most_money). meta.jkr: discovered / unlocked card ids. The Steam achievements that these counters give are read; the best value over the 3 profile slots counts. Not read yet: the discover-every-card ones (the ids are not told apart by name), the stake wins (the wins table is a list or an object depending on its keys), and the run-state ones (Royale, Retrograde, Shattered, Big Hands, Tiny Hands, ROI, Speedrunner, You Get What You Get).",
+ "_note": "From issue #102 (one early save) and the game's scripts (1.0.1o). The .jkr files are Lua tables compressed with raw DEFLATE (reader \"lua\"); the best value over the 3 profile slots counts. profile.jkr: career_stats, high_scores, progress (the game's own totals: discovered of 340, deck_stakes of 15 decks x 8 stakes, joker_stickers of 150 jokers x 8 stakes), deck_usage[*].wins (keys 1..highest stake won, read as a list when they are saved in order, else as an object: both paths are given). meta.jkr: discovered card ids. 'Unlock all' in the game's profile menu discovers everything: the collection ones count then. script_hook: the 9 that depend on a single run are not in the save. The game has its whole achievement code, switched off on Switch by one line of globals.lua; switched on, it keeps what it unlocks in settings.jkr, ACHIEVEMENTS_EARNED.",
  "achievements": [
   {
    "id": "ante_up",
@@ -154,6 +155,348 @@
     "show_progress": false
    },
    "steam": "Rule Bender"
+  },
+  {
+   "id": "low_stakes",
+   "name": "Low Stakes",
+   "desc": "Win a run on at least Red Stake difficulty",
+   "points": 20,
+   "rule": {
+    "type": "flag",
+    "paths": [
+     "deck_usage[*]/wins[1]",
+     "deck_usage[*]/wins/2"
+    ],
+    "target": 1,
+    "show_progress": false
+   },
+   "steam": "Low Stakes"
+  },
+  {
+   "id": "mid_stakes",
+   "name": "Mid Stakes",
+   "desc": "Win a run on at least Black Stake difficulty",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "paths": [
+     "deck_usage[*]/wins[3]",
+     "deck_usage[*]/wins/4"
+    ],
+    "target": 1,
+    "show_progress": false
+   },
+   "steam": "Mid Stakes"
+  },
+  {
+   "id": "high_stakes",
+   "name": "High Stakes",
+   "desc": "Win a run on at least Gold Stake difficulty",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "paths": [
+     "deck_usage[*]/wins[7]",
+     "deck_usage[*]/wins/8"
+    ],
+    "target": 1,
+    "show_progress": false
+   },
+   "steam": "High Stakes"
+  },
+  {
+   "id": "rule_breaker",
+   "name": "Rule Breaker",
+   "desc": "Complete every challenge run",
+   "points": 75,
+   "rule": {
+    "type": "count",
+    "path": "challenge_progress/completed[*]",
+    "target": 20
+   },
+   "steam": "Rule Breaker"
+  },
+  {
+   "id": "astronomy",
+   "name": "Astronomy",
+   "desc": "Discover every Planet card",
+   "points": 20,
+   "rule": {
+    "type": "count",
+    "paths": [
+     "discovered/c_mercury",
+     "discovered/c_venus",
+     "discovered/c_earth",
+     "discovered/c_mars",
+     "discovered/c_jupiter",
+     "discovered/c_saturn",
+     "discovered/c_uranus",
+     "discovered/c_neptune",
+     "discovered/c_pluto",
+     "discovered/c_planet_x",
+     "discovered/c_ceres",
+     "discovered/c_eris"
+    ],
+    "target": 12
+   },
+   "steam": "Astronomy"
+  },
+  {
+   "id": "cartomancy",
+   "name": "Cartomancy",
+   "desc": "Discover every Tarot card",
+   "points": 20,
+   "rule": {
+    "type": "count",
+    "paths": [
+     "discovered/c_fool",
+     "discovered/c_magician",
+     "discovered/c_high_priestess",
+     "discovered/c_empress",
+     "discovered/c_emperor",
+     "discovered/c_heirophant",
+     "discovered/c_lovers",
+     "discovered/c_chariot",
+     "discovered/c_justice",
+     "discovered/c_hermit",
+     "discovered/c_wheel_of_fortune",
+     "discovered/c_strength",
+     "discovered/c_hanged_man",
+     "discovered/c_death",
+     "discovered/c_temperance",
+     "discovered/c_devil",
+     "discovered/c_tower",
+     "discovered/c_star",
+     "discovered/c_moon",
+     "discovered/c_sun",
+     "discovered/c_judgement",
+     "discovered/c_world"
+    ],
+    "target": 22
+   },
+   "steam": "Cartomancy"
+  },
+  {
+   "id": "clairvoyance",
+   "name": "Clairvoyance",
+   "desc": "Discover every Spectral card",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "paths": [
+     "discovered/c_familiar",
+     "discovered/c_grim",
+     "discovered/c_incantation",
+     "discovered/c_talisman",
+     "discovered/c_aura",
+     "discovered/c_wraith",
+     "discovered/c_sigil",
+     "discovered/c_ouija",
+     "discovered/c_ectoplasm",
+     "discovered/c_immolate",
+     "discovered/c_ankh",
+     "discovered/c_deja_vu",
+     "discovered/c_hex",
+     "discovered/c_trance",
+     "discovered/c_medium",
+     "discovered/c_cryptid",
+     "discovered/c_soul",
+     "discovered/c_black_hole"
+    ],
+    "target": 18
+   },
+   "steam": "Clairvoyance"
+  },
+  {
+   "id": "extreme_couponer",
+   "name": "Extreme Couponer",
+   "desc": "Discover every Voucher",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "paths": [
+     "discovered/v_overstock_norm",
+     "discovered/v_clearance_sale",
+     "discovered/v_hone",
+     "discovered/v_reroll_surplus",
+     "discovered/v_crystal_ball",
+     "discovered/v_telescope",
+     "discovered/v_grabber",
+     "discovered/v_wasteful",
+     "discovered/v_tarot_merchant",
+     "discovered/v_planet_merchant",
+     "discovered/v_seed_money",
+     "discovered/v_blank",
+     "discovered/v_magic_trick",
+     "discovered/v_hieroglyph",
+     "discovered/v_directors_cut",
+     "discovered/v_paint_brush",
+     "discovered/v_overstock_plus",
+     "discovered/v_liquidation",
+     "discovered/v_glow_up",
+     "discovered/v_reroll_glut",
+     "discovered/v_omen_globe",
+     "discovered/v_observatory",
+     "discovered/v_nacho_tong",
+     "discovered/v_recyclomancy",
+     "discovered/v_tarot_tycoon",
+     "discovered/v_planet_tycoon",
+     "discovered/v_money_tree",
+     "discovered/v_antimatter",
+     "discovered/v_illusion",
+     "discovered/v_petroglyph",
+     "discovered/v_retcon",
+     "discovered/v_palette"
+    ],
+    "target": 32
+   },
+   "steam": "Extreme Couponer"
+  },
+  {
+   "id": "completionist",
+   "name": "Completionist",
+   "desc": "Discover 100% of your collection",
+   "points": 75,
+   "rule": {
+    "type": "flag",
+    "path": "progress/discovered/tally",
+    "target": 340
+   },
+   "steam": "Completionist"
+  },
+  {
+   "id": "completionist_plus",
+   "name": "Completionist+",
+   "desc": "Win with every deck on Gold Stake difficulty",
+   "points": 100,
+   "rule": {
+    "type": "flag",
+    "path": "progress/deck_stakes/tally",
+    "target": 120
+   },
+   "steam": "Completionist+"
+  },
+  {
+   "id": "completionist_plus_plus",
+   "name": "Completionist++",
+   "desc": "Earn a Gold Sticker on every Joker",
+   "points": 100,
+   "rule": {
+    "type": "flag",
+    "path": "progress/joker_stickers/tally",
+    "target": 1200
+   },
+   "steam": "Completionist++"
   }
- ]
+ ],
+ "script_hook": {
+  "file": "globals.lua",
+  "edits": [
+   {
+    "find": "self.F_NO_ACHIEVEMENTS = true",
+    "put": "self.F_NO_ACHIEVEMENTS = false"
+   }
+  ],
+  "achievements": [
+   {
+    "id": "flushed",
+    "name": "Flushed",
+    "desc": "Play a Flush with 5 Wild Cards",
+    "points": 20,
+    "rule": {
+     "type": "flag",
+     "path": "ACHIEVEMENTS_EARNED/flushed"
+    },
+    "steam": "Flushed"
+   },
+   {
+    "id": "speedrunner",
+    "name": "Speedrunner",
+    "desc": "Win a run in 12 or fewer rounds",
+    "points": 25,
+    "rule": {
+     "type": "flag",
+     "path": "ACHIEVEMENTS_EARNED/speedrunner"
+    },
+    "steam": "Speedrunner"
+   },
+   {
+    "id": "roi",
+    "name": "ROI",
+    "desc": "Buy 5 Vouchers by Ante 4",
+    "points": 20,
+    "rule": {
+     "type": "flag",
+     "path": "ACHIEVEMENTS_EARNED/roi"
+    },
+    "steam": "ROI"
+   },
+   {
+    "id": "shattered",
+    "name": "Shattered",
+    "desc": "Break 2 Glass Cards in a single hand",
+    "points": 15,
+    "rule": {
+     "type": "flag",
+     "path": "ACHIEVEMENTS_EARNED/shattered"
+    },
+    "steam": "Shattered"
+   },
+   {
+    "id": "royale",
+    "name": "Royale",
+    "desc": "Play a Royal Flush",
+    "points": 20,
+    "rule": {
+     "type": "flag",
+     "path": "ACHIEVEMENTS_EARNED/royale"
+    },
+    "steam": "Royale"
+   },
+   {
+    "id": "retrograde",
+    "name": "Retrograde",
+    "desc": "Get any poker hand to level 10",
+    "points": 25,
+    "rule": {
+     "type": "flag",
+     "path": "ACHIEVEMENTS_EARNED/retrograde"
+    },
+    "steam": "Retrograde"
+   },
+   {
+    "id": "tiny_hands",
+    "name": "Tiny Hands",
+    "desc": "Thin your deck down to 20 or fewer cards",
+    "points": 25,
+    "rule": {
+     "type": "flag",
+     "path": "ACHIEVEMENTS_EARNED/tiny_hands"
+    },
+    "steam": "Tiny Hands"
+   },
+   {
+    "id": "big_hands",
+    "name": "Big Hands",
+    "desc": "Have 80 or more cards in your deck",
+    "points": 25,
+    "rule": {
+     "type": "flag",
+     "path": "ACHIEVEMENTS_EARNED/big_hands"
+    },
+    "steam": "Big Hands"
+   },
+   {
+    "id": "you_get_what_you_get",
+    "name": "You Get What You Get",
+    "desc": "Win a run without rerolling the shop",
+    "points": 20,
+    "rule": {
+     "type": "flag",
+     "path": "ACHIEVEMENTS_EARNED/you_get_what_you_get"
+    },
+    "steam": "You Get What You Get"
+   }
+  ]
+ }
 }

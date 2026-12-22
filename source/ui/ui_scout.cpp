@@ -25,7 +25,7 @@ std::string scoutSummary(const Game& g, uint32_t& col) {
 }
 
 int scoutPill(UI& ui, const Achievement& a, int x, int y, uint32_t bg, bool measureOnly) {
-    if (!a.scout && !a.hasHookMem) return 0;
+    if (!a.scout && !a.hookBeside()) return 0;
     const std::string s = a.scout ? "SCOUT" : "+ SCOUT";
     int w = ui.font.measure(12, s) + 14;
     if (measureOnly) return w;
@@ -55,6 +55,7 @@ void openScout(UI& ui) {
     ui.scoutMsg.clear();
     ui.scoutMsgBad = false;
     ui.scoutTyped.clear();
+    ui.scoutScript = scoutlink::hasScript(ui.scoutTid);
     ui.scoutNames = scoutlink::names(ui.scoutTid);
     ui.scoutRecorder = scoutlink::recorderInstalled(ui.scoutTid);
     ui.scoutRecording = scoutlink::recording(ui.scoutTid);
@@ -74,28 +75,31 @@ void closeScout(UI& ui, bool seeAchievements) {
 bool scoutCanRemove(const Game& g) { return g.hook == HookState::Installed || g.hook == HookState::Stale || g.scoutAdded || g.scoutBeside; }
 
 // ---------------------------------------------------------------- what the main button does now
-enum Act { ACT_IDENTIFY, ACT_ANALYZE, ACT_INSTALL, ACT_SEE };
+enum Act { ACT_START, ACT_ANALYZE,   // START: no names yet, taken from Steam first
+            ACT_INSTALL, ACT_SEE };
 
 static bool analyzed(const UI& ui) { return ui.scoutRep.done && ui.scoutTid == ui.lib.games[ui.sel].id; }
+
+static bool byScript(const UI& ui) { return ui.scoutScript && !ui.scoutRecording; }
 
 static Act mainAct(const UI& ui) {
     const Game& g = ui.lib.games[ui.sel];
     if (ui.scoutPending) return ACT_INSTALL;
     if (ui.scoutRecording) return ACT_ANALYZE;   // makes the normal hook again
     if (g.hook == HookState::Installed && !g.achs.empty()) return ACT_SEE;
-    return ui.scoutNames.count ? ACT_ANALYZE : ACT_IDENTIFY;
+    return ui.scoutNames.count || byScript(ui) ? ACT_ANALYZE : ACT_START;
 }
 static const char* mainLabel(const UI& ui) {
     switch (mainAct(ui)) {
         case ACT_INSTALL: return TR("hint.install_hook");
         case ACT_SEE: return TR("library.see");
         case ACT_ANALYZE: return analyzed(ui) || ui.lib.games[ui.sel].hook != HookState::None ? TR("hint.analyze_again") : TR("scout.start");
-        default: return TR("scout.identify");
+        default: return TR("scout.start");
     }
 }
 /// The other way on: names from another Steam game, or no names at all.
 static const char* otherLabel(const UI& ui) {
-    return mainAct(ui) == ACT_IDENTIFY ? TR("scout.no_steam") : ui.scoutNames.count ? TR("scout.other_game") : TR("hint.steam_names");
+    return mainAct(ui) == ACT_START ? TR("scout.no_steam") : ui.scoutNames.count ? TR("scout.other_game") : TR("hint.steam_names");
 }
 
 // ---------------------------------------------------------------- drawing
@@ -116,9 +120,9 @@ static int drawSteps(UI& ui, const char* title, int now) {
     dialogFrame(ui, X, Y, W, H, theme::CYAN);
     text(ui, TX, Y + 46, theme::T_SMALL, "SCOUT" + DOT + g.name, theme::CYAN, SEMIBOLD, TW);
     text(ui, TX, Y + 90, theme::T_TITLE, title, theme::TEXT, SEMIBOLD, TW);
-    const bool done[3] = {ui.scoutNames.count > 0, analyzed(ui) || g.hook != HookState::None, g.hook == HookState::Installed && !ui.scoutPending};
+    const bool done[3] = {ui.scoutNames.count > 0 || byScript(ui), analyzed(ui) || g.hook != HookState::None, g.hook == HookState::Installed && !ui.scoutPending};
     if (!now) now = !done[0] && !done[1] ? 1 : !done[1] ? 2 : !done[2] && ui.scoutPending ? 3 : 0;
-    const std::string what[3] = {done[0] ? ui.scoutNames.game : std::string(TR("scout.step1")), TR("scout.step2"), TR("scout.step3")};
+    const std::string what[3] = {byScript(ui) ? std::string(TR("scout.script_known")) : done[0] ? ui.scoutNames.game : std::string(TR("scout.step1")), TR("scout.step2"), TR("scout.step3")};
     static const char* const NAMES[3] = {"scout.step1_name", "scout.step2_name", "scout.step3_name"};
     const int w = (TW - 32) / 3, h = 104, y = Y + 112;
     for (int i = 0; i < 3; i++) {
@@ -193,10 +197,16 @@ void scoutAnalyze(UI& ui) {
     ui.scoutNames = scoutlink::names(g.id);   // the analysis can find a PlayStation list by itself
     Game& m = ui.lib.games[ui.sel];
     if (!ui.scoutRep.done) { sayFailed(ui, "scout.failed", ui.scoutRep.error); return; }
-    ui.scoutPending = ui.scoutRep.hook || ui.scoutRep.recordOnly;
+    // A switch found in the scripts is worth more than a recorder nobody asked for (still in Tools).
+    const bool record = ui.scoutRep.recordOnly && (ui.scoutRecording || !ui.scoutRep.scriptOff);
+    ui.scoutPending = ui.scoutRep.hook || record;
     if (m.hook < HookState::Ready) m.hook = ui.scoutPending ? HookState::Ready : HookState::Analyzed;
-    if (ui.scoutRep.hook) say(ui, i18n::fmt("scout.can_unlock", {{"n", std::to_string(ui.scoutRep.achievements)}, {"named", std::to_string(ui.scoutRep.named)}}));
-    else if (ui.scoutRep.recordOnly) say(ui, TR(ui.scoutRecording ? "scout.record_ready" : "scout.record_only"));
+    if (ui.scoutRep.script && ui.scoutRep.hook) say(ui, i18n::plural("scout.script_ready", ui.scoutRep.achievements));
+    else if (ui.scoutRep.script) say(ui, i18n::fmt(ui.scoutRep.otherMod ? "scout.script_mod" : "scout.script_other", {{"file", ui.scoutRep.target}}), true);
+    else if (ui.scoutRep.hook) say(ui, i18n::fmt("scout.can_unlock", {{"n", std::to_string(ui.scoutRep.achievements)}, {"named", std::to_string(ui.scoutRep.named)}}));
+    else if (record) say(ui, TR(ui.scoutRecording ? "scout.record_ready" : "scout.record_only"));
+    else if (ui.scoutRep.scriptOff) say(ui, TR("scout.found_switch"));
+    else if (ui.scoutRep.scriptCode) say(ui, TR("scout.found_code"));
     else say(ui, TR("scout.not_found"), true);
 }
 
@@ -212,6 +222,7 @@ void scoutInstall(UI& ui) {
     ui.scoutRecorder = scoutlink::recorderInstalled(g.id);
     if (ui.scoutRep.recordOnly) say(ui, TR("scout.installed_record"));
     else if (ui.prefs.hideScout && added) say(ui, i18n::fmt("scout.installed_hidden", {{"n", std::to_string(added)}}), true);
+    else if (ui.scoutRep.script) say(ui, TR("scout.script_installed"));
     else say(ui, i18n::fmt("scout.installed", {{"added", std::to_string(added)}, {"merged", std::to_string(merged)}}));
 }
 
@@ -249,6 +260,7 @@ static void fetchNames(UI& ui, const scoutlink::SteamApp& app) {
     ui.scoutNames = scoutlink::names(ui.scoutTid);
     ui.scoutRep = scoutlink::Report();   // made without these names
     ui.scoutPending = false;
+    if (ui.scoutAuto) { scoutAnalyze(ui); return; }
     say(ui, i18n::plural("scout.names_ok", ui.scoutNames.count));
 }
 
@@ -257,7 +269,8 @@ static void searchSteam(UI& ui, const std::string& typed = "") {
     std::string why;
     std::vector<scoutlink::SteamApp> found;
     int exact = -1;
-    if (!typed.empty()) ui.scoutTyped = typed;
+    if (typed.empty()) ui.scoutAuto = false;
+    else ui.scoutTyped = typed;
     say(ui, "");
     const scoutlink::Net r = scoutlink::steamSearch(typed.empty() ? ui.lib.games[ui.sel].name : typed, !typed.empty(), found, exact, steamTick(ui), why);
     if (r == scoutlink::Net::Cancelled) return;   // back where the search was started
@@ -270,6 +283,33 @@ static void searchSteam(UI& ui, const std::string& typed = "") {
     ui.scoutTop = std::max(0, ui.scoutSel - SCOUT_ROWS + 1);
 }
 
+// The names, then the analysis, without a question when the game is found under its own title. The Steam list opens only
+// when several games could be it. No Steam (offline, unknown there): analyzed without names, and the result says why.
+void scoutStart(UI& ui) {
+    if (ui.scoutNames.count || byScript(ui)) { scoutAnalyze(ui); return; }
+    std::string why;
+    std::vector<scoutlink::SteamApp> found;
+    int likely = -1;
+    say(ui, "");
+    scoutlink::Net r = scoutlink::steamSearch(ui.lib.games[ui.sel].name, false, found, likely, steamTick(ui), why);
+    if (r == scoutlink::Net::Ok && !found.empty()) {
+        if (likely < 0 || !found[likely].sure) {
+            ui.scout = 2;
+            ui.scoutAuto = true;
+            ui.scoutApps = found;
+            ui.scoutSel = std::max(0, likely);
+            ui.scoutTop = std::max(0, ui.scoutSel - SCOUT_ROWS + 1);
+            return;
+        }
+        r = scoutlink::steamFetch(found[likely], ui.scoutTid, steamTick(ui), why);
+        ui.scoutNames = scoutlink::names(ui.scoutTid);
+    }
+    if (r == scoutlink::Net::Cancelled) return;
+    const bool offline = r == scoutlink::Net::Offline;
+    scoutAnalyze(ui);
+    if (!ui.scoutNames.count && ui.scoutRep.done) say(ui, ui.scoutMsg + " " + TR(offline ? "scout.no_names_offline" : "scout.no_names"), ui.scoutMsgBad);
+}
+
 // ---------------------------------------------------------------- input
 static void steamInput(UI& ui, uint32_t down) {
     const int n = (int)ui.scoutApps.size();
@@ -280,6 +320,7 @@ static void steamInput(UI& ui, uint32_t down) {
         return;
     }
     if (down & plat::BTN_B) { ui.scout = 1; say(ui, ""); return; }
+    if (ui.scoutAuto && (down & plat::BTN_Y)) { ui.scout = 1; scoutAnalyze(ui); return; }   // none of them
     if (!n) return;
     if (down & plat::BTN_UP) ui.scoutSel = (ui.scoutSel + n - 1) % n;
     if (down & plat::BTN_DOWN) ui.scoutSel = (ui.scoutSel + 1) % n;
@@ -301,9 +342,9 @@ void scoutInput(UI& ui, uint32_t down) {
         case ACT_INSTALL: scoutInstall(ui); break;
         case ACT_SEE: closeScout(ui, true); break;
         case ACT_ANALYZE: startAnalysis(ui); break;
-        default: searchSteam(ui); break;
+        default: scoutStart(ui); break;
     }
-    else if (down & plat::BTN_X) { if (act == ACT_IDENTIFY) startAnalysis(ui); else searchSteam(ui); }
+    else if (down & plat::BTN_X) { if (act == ACT_START) startAnalysis(ui); else if (!byScript(ui)) searchSteam(ui); }
     else if (down & plat::BTN_Y) openScoutTools(ui);
     else if (down & plat::BTN_B) closeScout(ui, false);
 }
@@ -332,6 +373,7 @@ static void drawSteamList(UI& ui) {
     std::vector<Action> a;
     if (n) a.push_back({"A", TR("hint.use_names")});
     a.push_back({"X", TR("hint.type_name")});
+    if (ui.scoutAuto) a.push_back({"Y", TR("scout.no_steam")});
     a.push_back({"B", TR("hint.back")});
     modalActions(ui, TX, Y + H - 36, a);
 }
@@ -347,7 +389,7 @@ void drawScout(UI& ui) {
     if (!ui.scoutMsg.empty()) y += 6;
     const int bottom = Y + H - 126;
     auto line = [&](const std::string& s, uint32_t col) { if (y + 26 <= bottom) y = wrapped(ui, TX, y + 26, theme::T_SMALL, s, col, TW, 25, 2) - 26; };
-    if (fresh) line(TR("scout.subtitle"), theme::TEXT2);
+    if (fresh) line(TR(byScript(ui) ? "scout.script_subtitle" : "scout.subtitle"), theme::TEXT2);
     if (ui.scoutPending && !ui.scoutRep.first.empty()) {   // the first names, to see that they make sense
         std::string names;
         for (const std::string& s : ui.scoutRep.first) names += (names.empty() ? "" : DOT) + s;
@@ -371,5 +413,7 @@ void drawScout(UI& ui) {
     text(ui, TX + 26, by + 31, theme::T_BODY, "A", theme::CYAN_TEXT, BOLD);
     text(ui, TX + 54, by + 31, theme::T_BODY, label, theme::CYAN_TEXT, SEMIBOLD);
     addHit(ui, TX, by, bw, 48, touch::HIT_BUTTON, plat::BTN_A);
-    modalActions(ui, TX, Y + H - 36, {{"X", otherLabel(ui)}, {"Y", TR("hint.tools")}, {"B", TR("hint.close")}});
+    std::vector<Action> a = {{"Y", TR("hint.tools")}, {"B", TR("hint.close")}};
+    if (!byScript(ui)) a.insert(a.begin(), {"X", otherLabel(ui)});
+    modalActions(ui, TX, Y + H - 36, a);
 }

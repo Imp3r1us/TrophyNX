@@ -143,6 +143,7 @@ When several save files are listed (slots), **the best one counts**.
 | Balatro `profile.jkr` / `meta.jkr` (a Lua table `return {["key"]=...}`, raw DEFLATE compressed) | `lua` |
 | XML saves (Ittle Dew `global.ittlesave`, `save1.ittlesave`): attributes become fields, every child tag a list, so `<p k="Name" v="1"/>` is `Progress[0]/p[k=Name]/v` | `xml` |
 | The Drifter `Save<n>.sav` (.NET streams, then a gzip block; list them with `"save_files": ["Save*.sav"]`) | `drifter` (tree: `Global/m_chapter`, `Global/m_deathCount`, …) |
+| FEZ `SaveSlot<n>` (list them with `"save_files": ["SaveSlot*"]`) | `fez` (tree: `achievements[=Achievement_02]`, `cubes`, `anti_cubes`, `artifacts`, `level`) |
 | RPG Maker MV / MZ `fileN.rpgsave` / `fileN.rmmzsave` (LZString base64 or zlib) | `rpgmaker` |
 | GameMaker text save: INI (`[Section]` / `key="value"`, also base64), or one value per line | `gamemaker` |
 | THEATRHYTHM FINAL BAR LINE `backup.inf` / `musicBackup.inf` (encrypted MessagePack) | `theatrhythm` + `"key_file": "theatrhythm.txt"` |
@@ -402,6 +403,30 @@ One achievement can combine several rules, from the save and from memory. `"rule
 - The debug log shows each save rule on its own line (`<id>.rules[0]`, `<id>.rules[1]`...) and then the result.
 - A list that uses `any` / `all` needs `"min_app": "0.40.0"`: older apps would drop those achievements (the Save Lab and
   the list publisher refuse it without).
+
+### Script hooks: switch a game's own achievements back on
+
+Some games keep readable scripts (Lua...) in their files, with their achievements switched off on Switch. A built-in list
+(`romfs/games/<TITLEID>.json`) can hold a recipe for Scout to change such a script on the player's console:
+
+```json
+"script_hook": {
+  "file": "globals.lua",
+  "edits": [{ "find": "self.F_NO_ACHIEVEMENTS = true", "put": "self.F_NO_ACHIEVEMENTS = false" }],
+  "achievements": [{ "id": "royale", "name": "Royale", "desc": "Play a Royal Flush", "points": 20,
+                     "rule": { "type": "flag", "path": "ACHIEVEMENTS_EARNED/royale" } }]
+}
+```
+
+- `file`: its path in the game's romfs, up to 4 MB. Each `find` must be in it exactly once, or nothing is installed. Keep it short:
+  never put more of the game's script in a recipe than the text to change.
+- `achievements`: those that only work with the change, with rules on the save. They use the list's `reader` and `save_files`, so
+  add the file they are read from there. They are only in the player's list while the hook is installed. What can be read from the
+  save without it belongs in the normal `achievements`.
+- To find what to change: Scout's analysis report lists the switches it sees in readable scripts (`Achievements OFF: /globals.lua:79 ...`),
+  and how often the text is in the file when it isn't once. On a PC, `scout/tools/batch.sh` does the same on an extracted game.
+  Read the script before writing a recipe: check that the switch is used, and where the game keeps what it unlocks.
+- Recipes are read from the built-in and downloaded lists only, not from the player's own lists. Apps before 0.47.0 ignore them.
 
 ## 6. Test it
 

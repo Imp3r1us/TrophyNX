@@ -8,6 +8,7 @@
 ///   "lua" reader: LOVE / Lua table saves (Balatro .jkr), see luaToJson below
 ///   "xml" reader: XML saves (Ittle Dew 2), see xmlToJson below
 ///   "drifter" reader: The Drifter Save<n>.sav (gzip of .NET streams; see drifterToJson below)
+///   "fez" reader: FEZ SaveSlot<n> (see fezToJson below)
 ///   "deltarune" reader: DELTARUNE deltarune.sav (JSON of GameMaker text files; see deltaruneToJson below)
 ///   "theatrhythm" reader: THEATRHYTHM FINAL BAR LINE (AES + raw DEFLATE + MessagePack; see theatrhythmToJson below)
 /// Mapping, in short: properties / class members -> object keys; arrays, sets, List<T>, HashSet<T> -> lists;
@@ -97,6 +98,13 @@ bool isDrifter(const uint8_t* data, size_t size);
 /// keepPaths / memoryBudget: only the values the rule paths reach inside "Global" are built.
 cJSON* drifterToJson(const uint8_t* data, size_t size, std::string& error, SaveFormatInfo* info = nullptr,
                      const std::vector<std::string>* keepPaths = nullptr, size_t memoryBudget = 0);
+
+/// FEZ (Switch) "SaveSlot<n>": the time of the save (8 bytes), then the game's fields one after the other (version 6,
+/// little-endian, strings with a 7-bit encoded length). Tree:
+///   level, cubes, anti_cubes, artifacts (how many), achievements (list of the ids earned: "Achievement_01"...)
+/// isFez is for files nobody named: it also wants a started game (a new slot has no level yet).
+bool isFez(const uint8_t* data, size_t size);
+cJSON* fezToJson(const uint8_t* data, size_t size, std::string& error, SaveFormatInfo* info = nullptr);
 
 /// DELTARUNE (Switch) "deltarune.sav": a JSON object {file name: file text} written by GameMaker. Tree:
 ///   files[*]: one object per "filechN_S" text (chapter N, slot S; S >= 3 = the completion save of slot S - 3):
@@ -234,6 +242,12 @@ public:
     bool parse(std::vector<uint8_t>&& data);
     std::vector<std::string> keepPaths;   ///< non-empty: build only what these paths reach (live module)
     size_t memoryBudget = 0;              ///< > 0: give up cleanly (error) if decoding would need more bytes than this
+    SaveFormatInfo info;
+};
+
+class FezDoc : public JsonDoc {
+public:
+    bool parse(std::vector<uint8_t>&& data);
     SaveFormatInfo info;
 };
 

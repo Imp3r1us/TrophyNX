@@ -308,6 +308,17 @@ if (process.env.CPP_DUMP) {
     try { F.parseDrifter(slot('Settings.sav')); } catch (e) { refused = true; }
     ok(refused, 'drifter: a non-slot file is refused');
   }
+  // FEZ: the fields up to the achievements earned (same tree as the app)
+  {
+    const slot = (n) => new Uint8Array(fs.readFileSync(path.join(fx, 'fez', n)));
+    const a = F.parseFez(slot('SaveSlot0')).tree, b = F.parseFez(slot('SaveSlot1')).tree, c = F.parseFez(slot('SaveSlot2')).tree;
+    ok(a.level === 'NATURE_HUB' && a.cubes === 1 && a.anti_cubes === 1 && a.artifacts === 0 && a.achievements.join() === 'Achievement_02,Achievement_09', 'fez: started slot');
+    ok(b.achievements.length === 12 && b.cubes === 32 && b.artifacts === 4 && c.achievements.length === 0, 'fez: finished slot, new slot');
+    ok(F.isFez(slot('SaveSlot0')) && F.isFez(slot('SaveSlot1')) && !F.isFez(slot('SaveSlot2')) && !F.isFez(new Uint8Array(400)), 'fez: recognised by its content only once started');
+    let refused = 0;
+    for (let n = 0; n < 150; n++) { try { F.parseFez(slot('SaveSlot0').slice(0, n)); } catch (e) { refused++; } }
+    ok(refused === 150, 'fez: a cut save is refused');
+  }
   // Balatro (.jkr = a Lua table compressed with raw DEFLATE) and the generic unwrap layers; same results as the app
   {
     const bd = path.join(fx, 'balatro');

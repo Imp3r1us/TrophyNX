@@ -4,7 +4,9 @@
 #ifndef __SWITCH__
 #include "scoutlink.h"
 #include "platform.h"
+#include "scoutlink_script.h"
 #include "tnx_paths.h"
+#include "../scout/source/hook.h"
 #include "../scout/tests/fake_dmnt.h"
 #include <cstdio>
 #include <cstdlib>
@@ -17,7 +19,18 @@ static std::string patchDir(uint64_t tid) {
     return plat::sdRoot() + TNX_EXEFS_PATCHES "/TrophyScout_" + t;
 }
 
-void scoutlink::release() { g_ready = 0; }
+void scoutlink::release() { g_ready = 0; scriptRelease(); }
+
+// The installed game's script: <sd>/host_script.lua, else one with the line Balatro's recipe looks for.
+static bool readScript(uint64_t, const std::string&, std::vector<uint8_t>& out, uint32_t& version, std::string& why) {
+    version = 1;
+    if (!readFile(plat::sdRoot() + "host_script.lua", out)) {
+        const std::string s = "if love.system.getOS() == 'Nintendo Switch' then\n  self.F_NO_ACHIEVEMENTS = true\nend\n";
+        out.assign(s.begin(), s.end());
+    }
+    if (out.size() < 8) { why = "read error"; return false; }
+    return true;
+}
 
 static const char* const BUILD = "C32A27E10515B7B8000000000000000000000000000000000000000000000000";
 static const char* const RAN[] = {"gml_Object_obj_coffinhead_Destroy_0", "gml_Object_obj_cat_Other_24", "gml_Script_scr_level_complete",
@@ -66,8 +79,10 @@ void scoutlink::hostPlay() {
     fakegame::game().poke32(0x7100008010ull, 12 + (uint32_t)round);
 }
 
-void scoutlink::analyze(uint64_t tid, const std::string&, const ProgressFn& progress, Report& out) {
+void scoutlink::analyze(uint64_t tid, const std::string& name, const ProgressFn& progress, Report& out) {
     out = Report();
+    release();
+    if (scriptAnalyze(tid, name, readScript, out)) return;
     for (int i = 1; i <= 7; i++) progress(i, 7, "Stand-in step", "nothing is read on a PC", 0.5);
     g_ready = tid;
     const bool record = recording(tid);
@@ -79,11 +94,24 @@ void scoutlink::analyze(uint64_t tid, const std::string&, const ProgressFn& prog
     out.achievements = record ? 0 : 24;
     out.named = record ? 0 : 21;
     if (!record) out.first = {"First steps", "The long way home", "Night owl", "Collector", "No looking back", "Speedrunner"};
+    // ACH_FOUND_SCRIPT=<script>: a game without a hook, with that Lua script in its files (ACH_FOUND_RECORD: it can be recorded)
+    if (const char* text = getenv("ACH_FOUND_SCRIPT")) {
+        scriptscan::Finds r;
+        r.files = 1;
+        scriptscan::scanText("/scripts/main.lua", text, r);
+        out = Report();
+        out.done = true;
+        out.target = "no function that unlocks by number or by name was found";
+        out.recordOnly = getenv("ACH_FOUND_RECORD") != nullptr;
+        scriptFinds(r, out);
+        return;
+    }
     out.checks = {{"metadata", true, "method counts match (35951)"}, {"memory after .bss", true, "1204 bytes free, 9 needed"},
                   {"patch structure", true, "2 branches, 1 cave, every way back checked"}};
 }
 
 bool scoutlink::install(uint64_t tid, int& added, int& merged, std::string& why) {
+    if (scriptReady(tid)) return scriptInstall(added, merged, why);
     if (g_ready != tid) { why = "analyze the game first"; return false; }
     makeDirs(patchDir(tid));
     const bool record = recording(tid);
@@ -92,7 +120,15 @@ bool scoutlink::install(uint64_t tid, int& added, int& merged, std::string& why)
     return writeFile(patchDir(tid) + "/" + BUILD + ".ips", "IPS32");
 }
 
-bool scoutlink::uninstall(uint64_t tid, std::string&) {
+bool scoutlink::uninstall(uint64_t tid, std::string& why) {
+    if (hasScript(tid)) {
+        char t[17];
+        snprintf(t, sizeof(t), "%016llX", (unsigned long long)tid);
+        std::string root = plat::sdRoot();
+        if (!scriptinstall::uninstall(root, tid, why)) return false;
+        root.pop_back();
+        return hook::uninstall(hook::Result(), root, t, why);
+    }
     remove((patchDir(tid) + "/" + BUILD + ".ips").c_str());
     return true;
 }
@@ -111,8 +147,9 @@ scoutlink::Net scoutlink::steamSearch(const std::string& game, bool typed, std::
     if (!typed && game.find("Mario Kart") == 0) { why = "Could not resolve host"; return Net::Offline; }
     if (!typed && game.find("Super Mario") == 0) return Net::Ok;
     if (typed && game == "?") return Net::Ok;
-    if (!typed && game.find("Hollow") == 0) { out = {{99, game}}; exact = 0; return Net::Ok; }
-    out = {{3, game + " Soundtrack"}, {1, game}, {2, game + " Demo"}};
+    if (!typed && game.find("Hollow") == 0) { out = {{99, game, true}}; exact = 0; return Net::Ok; }
+    if (!typed && game.find("SIGNALIS") == 0) { out = {{4, game + " Remastered"}, {5, game + " II"}}; return Net::Ok; }   // not sure
+    out = {{3, game + " Soundtrack"}, {1, game, true}, {2, game + " Demo"}};
     exact = 1;
     return Net::Ok;
 }

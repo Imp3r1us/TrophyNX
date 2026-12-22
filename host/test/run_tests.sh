@@ -138,6 +138,7 @@ t glob            "$NOEXC $UBSAN -Iinclude host/test/test_glob.cpp $CORE"       
 t xml             "$NOEXC $UBSAN -Iinclude host/test/test_xml.cpp $CORE" $FIXTURES/xml romfs/games/01005070088E0000.json
 t lua             "$NOEXC $UBSAN -Iinclude host/test/test_lua.cpp $CORE" $FIXTURES/balatro romfs/games/0100CD801CE5E000.json
 t drifter         "$NOEXC $UBSAN -Iinclude host/test/test_drifter.cpp $CORE" $FIXTURES/drifter romfs/games/010073202069A000.json
+asan fez          "$NOEXC -Iinclude host/test/test_fez.cpp $CORE" $FIXTURES/fez romfs/games/01008D900B984000.json
 if wanted sdsave; then gen "$WORK/sdsave" mkdir -p "$WORK/sdsave"; fi
 asan sdsave       "$NOEXC -Iinclude host/test/test_sdsave.cpp $CORE" "$WORK/sdsave"         # save folder on the SD card
 if wanted rexglue_bridge; then gen "$WORK/rexglue_bridge" mkdir -p "$WORK/rexglue_bridge"; fi
@@ -172,7 +173,10 @@ asan memrules      "$NOEXC -Iinclude host/test/test_memrules.cpp $CORE"
 asan composite     "$NOEXC -Iinclude host/test/test_composite.cpp $CORE" $FIXTURES/composite
 # Scout: duplicates merged with the game's list, hidden achievements, hook state per game (rules.cpp, hookstate.cpp)
 if wanted scout; then rm -rf "$WORK/scout_sd"; fi
-asan scout         "$NOEXC -Iinclude host/test/test_scout.cpp source/hookstate.cpp $CORE" "$WORK/scout_sd"
+asan scout         "$NOEXC -Iinclude host/test/test_scout.cpp source/hookstate.cpp source/scripthook.cpp source/sha256.cpp $CORE" "$WORK/scout_sd"
+# script hooks (Balatro): the recipe, the game's list, other mods, game updates
+if wanted scripthook; then rm -rf "$WORK/script_sd"; fi
+t scripthook       "-Iinclude host/test/test_scripthook.cpp source/scriptinstall.cpp source/scripthook.cpp source/hookstate.cpp source/sha256.cpp $(echo scout/source/{hook,level5,gmvm,il2cpp,json,reflist,analyzer,nso,scanner,engines,scriptscan,romfs,applog}.cpp) $CORE" "$WORK/script_sd" romfs/games
 # faster start: results of unchanged saves, names, play log (startcache.cpp)
 asan startcache    "$NOEXC -Iinclude host/test/test_startcache.cpp source/startcache.cpp $CORE" "$WORK"
 asan patchcheck    "$NOEXC -Iinclude host/test/test_patchcheck.cpp"                                  # stale TrophyScout patches

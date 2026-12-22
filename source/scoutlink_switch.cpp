@@ -1,9 +1,12 @@
 // The Scout tab's calls into Scout's engine, on the console (scoutlink.h).
 #ifdef __SWITCH__
 #include "scoutlink.h"
+#include "gamefile.h"
 #include "platform.h"
+#include "scoutlink_script.h"
 #include "tnx_paths.h"
 #include "../scout/source/applog.h"
+#include "../scout/source/exefs.h"
 #include "../scout/source/net.h"
 #include "../scout/source/scout_engine.h"
 #include "../scout/source/steam.h"
@@ -39,12 +42,18 @@ bool network(std::string& why) {
 }  // namespace
 
 void scoutlink::start() { begin(); }
-void scoutlink::release() { g_last.reset(); }
+void scoutlink::release() { g_last.reset(); scriptRelease(); }
+
+static bool readScript(uint64_t tid, const std::string& file, std::vector<uint8_t>& out, uint32_t& version, std::string& why) {
+    if (!installedGameVersion(tid, version)) { why = "the game's version can't be read"; return false; }
+    return exefs::readInstalledFile(tid, file, 4u << 20, out, why);
+}
 
 void scoutlink::analyze(uint64_t tid, const std::string& name, const ProgressFn& progress, Report& out) {
     begin();
     out = Report();
     release();
+    if (scriptAnalyze(tid, name, readScript, out)) return;
     std::string ignored;
     network(ignored);   // offline: only the PlayStation names are missing
     GameTarget target;
@@ -58,6 +67,7 @@ void scoutlink::analyze(uint64_t tid, const std::string& name, const ProgressFn&
         return;
     }
     // Only the hook is needed from here on: the strings and symbols can be tens of MB.
+    scriptFinds(g_last->analysis.scripts, out);
     g_last->analysis = Analysis();
     g_last->scan = ScanResult();
     const hook::Result& h = g_last->hook;
@@ -75,6 +85,7 @@ void scoutlink::analyze(uint64_t tid, const std::string& name, const ProgressFn&
 }
 
 bool scoutlink::install(uint64_t tid, int& added, int& merged, std::string& why) {
+    if (scriptReady(tid)) return scriptInstall(added, merged, why);
     if (!g_last || !g_last->hook.ok || g_last->tid != selector::titleIdHex(tid)) { why = "analyze the game first"; return false; }
     hook::MergeStats st;
     if (!hook::install(g_last->hook, ROOT, g_last->tid, g_last->game, why, &st)) {
@@ -94,6 +105,7 @@ bool scoutlink::install(uint64_t tid, int& added, int& merged, std::string& why)
 bool scoutlink::uninstall(uint64_t tid, std::string& why) {
     begin();
     const std::string id = selector::titleIdHex(tid);
+    if (!scriptinstall::uninstall(plat::sdRoot(), tid, why)) { applog::write("script: uninstall failed: %s", why.c_str()); return false; }
     std::vector<std::string> builds;
     for (const char* prefix : {"/TrophyScout_", "/GameUnlockNX_"})
         for (const std::string& f : listDir(std::string(TNX_SD TNX_EXEFS_PATCHES) + prefix + id))
@@ -133,6 +145,7 @@ scoutlink::Net scoutlink::steamSearch(const std::string& game, bool typed, std::
     std::string several;
     exact = steam::pick(term, apps, several);
     for (const steam::App& a : apps) out.push_back({a.id, a.name});
+    if (exact >= 0) out[(size_t)exact].sure = steam::sameTitle(term, out[(size_t)exact].name);
     return r;
 }
 

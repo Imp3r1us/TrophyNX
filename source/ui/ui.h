@@ -141,7 +141,7 @@ struct UI {
     ShareServer server;
     std::string shareIp, shareErr;
     int scout = 0;            ///< Scout panel of the selected game: 0 none, 1 panel, 2 Steam's results, 3 tools, 4 live check,
-                              ///< 5 memory search, 6 which achievement, 7 chosen events, 8 last analysis (ui_scouttools.cpp)
+                              ///< 5 memory search, 6 which achievement, 7 chosen events, 8 last analysis, 9 link to an achievement (ui_scouttools.cpp)
     scoutlink::Report scoutRep;    ///< last analysis, of game scoutTid
     uint64_t scoutTid = 0;
     std::string scoutMsg;     ///< result of the last action, shown in the panel
@@ -150,6 +150,8 @@ struct UI {
     std::string scoutRaw;     ///< the last failure in Scout's own words, for its details page only
     scoutlink::Names scoutNames;   ///< the Steam names kept for the game
     bool scoutPending = false;     ///< the last analysis made a hook that isn't installed yet
+    bool scoutScript = false; // the game has a script hook: no Steam names, no search in its code
+    bool scoutAuto = false;   // the Steam list was opened by the analysis, which goes on afterwards
     std::string scoutTyped;   // the last name typed for Steam
     std::vector<scoutlink::SteamApp> scoutApps;
     int scoutSel = 0, scoutTop = 0;
@@ -159,8 +161,10 @@ struct UI {
     bool scoutRecordAsk = false;   ///< asked once: recording takes the place of a hook that works
     bool scoutRecording = false;   ///< the next analysis makes a recording hook
     livecheck::Report scoutCheck;
+    bool scoutCheckScript = false;   // that game has a script hook instead
     int scoutPick = 0;             ///< function of scoutCheck.ran an achievement is being chosen for
     std::vector<scoutlink::Choice> scoutChoices;
+    std::string linkFrom, linkName;   ///< the Scout achievement being linked to one of scoutChoices
     std::vector<scoutlink::Event> scoutEvents;
     scout::View scoutView;         ///< the memory search's page
     bool pset = false;        ///< popup settings panel (right stick)
@@ -246,8 +250,11 @@ void actCheckUpdate(UI& ui);
 void actToggleLook(UI& ui);
 void actConfirm(UI& ui, int what);                  ///< opens the confirmation (UI::confirm), focus on the safe button
 void confirmInput(UI& ui, uint32_t down);
-enum { INFO_CLOSE, INFO_RELOCK, INFO_HIDE, INFO_MARK };   ///< buttons of an achievement's details
+enum { INFO_CLOSE, INFO_RELOCK, INFO_HIDE, INFO_MARK, INFO_LINK, INFO_UNLINK };   ///< buttons of an achievement's details
 std::vector<int> infoButtons(const UI& ui);
+void openLink(UI& ui, const std::string& achId, const std::string& name);   ///< page 9 of the Scout panel: which achievement is it?
+void actLink(UI& ui, const scoutlink::Choice& target);   ///< ui.linkFrom is this one
+void actUnlink(UI& ui, int ach);
 void actHide(UI& ui, const std::string& achId, bool hide);   ///< one of the selected game's Scout achievements
 
 enum { CONFIRM_ACH = 1, CONFIRM_GAME, CONFIRM_ALL, CONFIRM_QUIT, CONFIRM_HOOK };
@@ -265,7 +272,7 @@ void modalFrame(UI& ui, int w, int h, uint32_t accent, int& x, int& y);   ///< c
 void dialogFrame(UI& ui, int x, int y, int w, int h, uint32_t accent);    ///< veil, box, accent line; blocks the taps under it
 int modalActions(UI& ui, int x, int cy, const std::vector<Action>& actions);   ///< a dialog's own footer; returns where it ends
 /// Buttons side by side, the first the safe one; the others take `danger` when focused.
-void choiceButtons(UI& ui, int x, int y, const std::vector<std::string>& labels, int sel, uint32_t safe, uint32_t danger, int good = -1);   ///< good: a button after the first that takes nothing away
+void choiceButtons(UI& ui, int x, int y, const std::vector<std::string>& labels, int sel, uint32_t safe, uint32_t danger, int good = 0);   ///< good: how many buttons after the first take nothing away
 /// 0..1 since `start` (theme::ANIM_MS long, eased); 1 when over or when there is no clock.
 float animPos(uint64_t start);
 void drawToast(UI& ui);
@@ -342,6 +349,7 @@ void openScout(UI& ui);
 void scoutInput(UI& ui, uint32_t down);
 void drawScout(UI& ui);
 void scoutAnalyze(UI& ui);
+void scoutStart(UI& ui);   ///< takes the names from Steam first, when there are none
 void scoutUninstall(UI& ui);
 bool scoutCanRemove(const Game& g);   ///< a hook, or achievements one left in the list
 void scoutInstall(UI& ui);   ///< installs the hook the last analysis made

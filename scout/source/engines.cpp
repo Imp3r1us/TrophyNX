@@ -563,6 +563,11 @@ void scanGameFiles(const GameFiles& gf, Analysis& a, const std::function<void(do
         scanFile(*f, kMaxTextFile, achievementNamed(l) && textExtension(l));
     }
 
+    // 7. Readable scripts (Lua, JavaScript, Ren'Py...): the game's own switches and unlock functions
+    a.scripts = scriptscan::scan(gf, [&](u64 n) { return budget.take(n); },
+                                 [&](double p, const std::string& what) { if (progress) progress(0.9 + 0.1 * p, what); });
+    for (const auto& l : scriptscan::describe(a.scripts)) a.game_files_notes.push_back(l);
+
     a.game_files_notes.push_back("Found in the game's files: " +
                                  std::to_string(a.achievement_ids.size() - before_ids) + " achievement ids, " +
                                  std::to_string(a.achievement_strings.size() - before_texts) + " other texts; " +

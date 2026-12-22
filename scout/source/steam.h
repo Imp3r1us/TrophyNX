@@ -38,6 +38,9 @@ bool parseSearch(const std::string& body, std::vector<App>& out, std::string& wh
 // The app to use: the one exact title, or the only result. -1 when there is none or several (never guessed): why
 // then lists the candidates.
 int pick(const std::string& term, const std::vector<App>& apps, std::string& why);
+// The same title, so its names can be taken without asking (pick()'s only result can be another game). norm() drops
+// what isn't ASCII: a Japanese, Chinese or Korean title must be the same text.
+bool sameTitle(const std::string& term, const std::string& steam_name);
 
 // The community achievements page: one entry per achievement (archived ones left out), in the page's order.
 // Older pages without the JSON give names and descriptions only.

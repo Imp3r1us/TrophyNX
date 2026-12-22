@@ -44,6 +44,7 @@ Console-only (libnx, not in the host tests): the `*_switch.cpp` files, `scout_en
 | NSO decompress / relocations | `nso.cpp` |
 | NCA decrypt, BKTR update patch, compressed RomFS | `nca.cpp`, `keys.cpp`, `romfs.cpp` |
 | Strings / ids / engine detection | `scanner.cpp`, `analyzer.cpp`, `engines.cpp` |
+| Achievement code in readable scripts (Lua, JS, Ren'Py...): switches, unlock functions; reports only | `scriptscan.cpp` |
 | Unity metadata (v23-v107) | `il2cpp.cpp` |
 | GameMaker bytecode (game.win) | `gmvm.cpp` |
 | External lists (Steam, TrueTrophies, `lists/<TID>.txt`) | `reflist.cpp`, `steam.cpp`, `truetrophies.cpp`, `maps_builtin.h` |
@@ -60,8 +61,8 @@ Console-only (libnx, not in the host tests): the `*_switch.cpp` files, `scout_en
 `unrealReflection`, `ueAchievementEnums`, `ueRangeSites` · cave code `appendReport`, `appendMoved`, `pcRelative`,
 `planRam` · Unity `make`, `literalArgs`, `addReenable`, `addResync`, `setsFlagByParam`, `spareRoom` · patch room
 `codeRegions`, `placeHooks` · events/recording `parseEvents`, `makeEvents`, `eventScore`, `makeRecord`,
-`recordedNote` · GameMaker `makeGameMaker`, `gmVmRunner`, `makeGameMakerVM` · native `makeNative`, `sonyTrophy`,
-`demangleFirst` · other platforms' APIs (second search, only when the usual rules find nothing)
+`recordedNote` · GameMaker `makeGameMaker`, `gmVmRunner`, `makeGameMakerVM` · native `makeNative`, `sonyTrophy`, `logTextUnlocks`,
+`listBuiltInARow`, `demangleFirst` · other platforms' APIs (second search, only when the usual rules find nothing)
 `thenPlatforms`, `platformProgressName`, `appendPercentGuard`, `eosCaveCode` · Level-5 32-bit `makeLevel5`, `level5Function`, `verifyLevel5` (rules and A32 cave in `level5.cpp`) ·
 TrophyNX list `mergeList`, `unmergeList`, `writeFiles`, `install`, `uninstall` · `hook.txt` `infoText`, `parseInfo` ·
 checks `verify`, `verifyImage`, `codeFacts` · update signatures `signHooks`, `retarget`.

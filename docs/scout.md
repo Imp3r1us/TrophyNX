@@ -22,8 +22,8 @@ your hooks, lists and searches are kept.
 Open a game's **Scout panel**: **Y** on the game anywhere, or **A** on it in the **Scout** section. (Classic look: **A**
 on the game's page.) The panel shows three steps, and **A** always does the next one:
 
-1. **Identify** the game on Steam, for the names of its achievements. **X** analyzes without Steam instead.
-2. **Analyze** its code (a few minutes for a big game; it can't be stopped).
+1. **Identify** the game on Steam and take the names of its achievements. **X** analyzes without Steam instead.
+2. **Analyze** its code (a few minutes for a big game). One press of **A** does both.
 3. **Match**: check the first names shown, then install the hook.
 
 | Button | Does |
@@ -43,20 +43,53 @@ If a big game fails to analyze with TrophyNX opened from the album, open it by h
 
 ## Names from Steam
 
-The Switch code rarely has the real achievement names. **Identify on Steam** searches Steam for the game (only its name
-is sent; hold **B** to cancel). The likely game is selected, but you choose it with **A**; **X** types another name. Then
-press **A** to analyze with the names.
+The Switch code rarely has the real achievement names. **Start the analysis** first looks the game up on Steam (only
+its name is sent; hold **B** to cancel). A game with the same title is used without asking. If none is a sure match, you pick it with
+**A**, type another name with **X**, or go on without names with **Y**. Offline, it is analyzed without names: some hooks
+need them, so analyze again once online. Wrong game? **X** in the panel picks another one.
 Check matches marked as guesses in your list. For PlayStation ports, trophy names are fetched from TrueTrophies on
 their own when online.
 
 For another store's list, write `sdmc:/switch/TrophyScout/lists/<TITLEID>.txt`, one achievement a line
 (`id | name | description | hidden`, or `name | description`).
 
+## Games that switch their own achievements off (Balatro)
+
+Balatro still has all its achievements on Switch: one line of a script turns them off. For such a game Scout doesn't search the
+code or need Steam. **Start the analysis** reads that script from your installed game, **Install the hook** puts a copy with the
+line changed in `sdmc:/atmosphere/contents/<TITLEID>/romfs/`. The game then unlocks its achievements, shows its own popups and
+keeps them in its save, where TrophyNX reads them.
+
+- The installed game isn't modified. **Tools > Remove the hook** deletes the copy.
+- If another mod already has that file, Scout leaves it alone and says so.
+- **After a game update** the copy is taken out by itself (an old script could crash the new version), and the panel says **Hook out
+  of date**: analyze and install again. This needs the live module running, or TrophyNX opened before the game.
+- Balatro doesn't count achievements in seeded runs, or in a profile where **Unlock all** was used.
+
+Only games with a recipe in TrophyNX can do this: see
+[custom-achievements.md](custom-achievements.md#script-hooks-switch-a-games-own-achievements-back-on).
+
+### Finding more of these games
+
+Every analysis also searches the game's readable scripts (Lua, JavaScript, Ren'Py, Python, GDScript...) for achievement code. When
+there is no hook but such code exists, the panel says so, and **Tools > Last analysis** lists it: switches with **Achievements OFF**,
+the game's unlock functions and their ids. Nothing is changed in the game. Report it on GitHub with that page: the game may only
+need a recipe. A find isn't a promise: the switch can be unused, or the game may not keep what it unlocks.
+
+Compiled scripts (Lua bytecode, `.rpyc`, `.gdc`) and archives (`.love`, `.rpa`) can't be read, and are only counted.
+
 ## Achievements earned before the hook
 
 Most hooks only see what is unlocked while they are installed. Some games send the old ones again when a save loads, and Ni no
 Kuni's hook tests its conditions on the game in progress: play a little first. For the others, **A** on the achievement >
 **Mark as unlocked**. It counts from now, without a popup; **Re-lock**, in the same place, undoes it.
+
+## Linking an achievement without a clear name
+
+Scout sometimes finds an achievement but not its name ("Trophy 12"). When you know which one it is: **A** on it > **Link**, then
+pick the real one, from the game's list and the names Scout fetched. In the game's list, the two become one, which the hook
+unlocks; otherwise Scout's one takes the name. **X** in **Hidden achievements** does the same for a hidden one. **Unlink** undoes
+it. What was unlocked through the link stays unlocked: use **Re-lock** if it was a mistake.
 
 ## Hiding what Scout added
 

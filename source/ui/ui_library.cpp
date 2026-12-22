@@ -255,7 +255,10 @@ void drawMenu(UI& ui) {
         if (items[i] == now) drawCheck(c, x + w - 52, ry + 24, 26, theme::GOLD);
         addHit(ui, x + 20, ry, w - 40, 52, touch::HIT_MENU, i);
     }
-    modalActions(ui, x + 32, y + h - 38, {{"A", TR(hidden ? "hint.show_again" : "hint.apply")}, {"B", TR("hint.close")}});
+    std::vector<Action> actions = {{"A", TR(hidden ? "hint.show_again" : "hint.apply")}};
+    if (hidden) actions.push_back({"X", TR("hint.link")});
+    actions.push_back({"B", TR("hint.close")});
+    modalActions(ui, x + 32, y + h - 38, actions);
 }
 
 void drawSkeleton(UI& ui, const std::string& what, double frac) {

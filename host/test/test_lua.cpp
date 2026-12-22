@@ -122,7 +122,7 @@ int main(int argc, char** argv) {
     js.push_back(0);
     GameDef def;
     err.clear();
-    check(parseGameDef((const char*)js.data(), def, err) && err.empty() && def.reader == "lua" && def.saveFiles.size() == 2, "the built-in Balatro list parses");
+    check(parseGameDef((const char*)js.data(), def, err) && err.empty() && def.reader == "lua" && def.saveFiles.size() == 3, "the built-in Balatro list parses");
     struct Case { const char* name; std::vector<std::pair<std::string, const std::vector<uint8_t>*>> files; int met; };
     Case cases[] = {
         {"a new profile (slot 2 only): only the discovered Legendary Joker", {{".lovegame/2/profile.jkr", &prof2}, {".lovegame/2/meta.jkr", &meta2}}, 1},
@@ -132,7 +132,7 @@ int main(int argc, char** argv) {
     for (const Case& c : cases) {
         MemSource s;
         for (const auto& f : c.files) s.files[f.first] = *f.second;
-        s.files[".lovegame/settings.jkr"] = prof2;   // not a profile: must not be read
+        s.files[".lovegame/save.jkr"] = prof1;   // the run in progress: must not be read
         Game g;
         applyGameDef(g, def);
         evaluateSave(g, s);
@@ -141,6 +141,33 @@ int main(int argc, char** argv) {
         char what[160];
         snprintf(what, sizeof(what), "%s (%d met)", c.name, met);
         check(met == c.met, what);
+    }
+    // ---- what the game's own totals and stake wins give (the wins table is a list or an object, in any order)
+    {
+        const char* tpl = "return {[\"deck_usage\"]={[\"b_red\"]={[\"wins\"]={},},[\"b_blue\"]={[\"wins\"]=%s,},},[\"progress\"]={[\"discovered\"]={[\"tally\"]=%d,[\"of\"]=340,},"
+                          "[\"deck_stakes\"]={[\"tally\"]=%d,},[\"joker_stickers\"]={[\"tally\"]=%d,},},}";
+        struct Stakes { const char* wins; int tally[3]; const char* met; };
+        const Stakes stakes[] = {
+            {"{}", {339, 119, 1199}, ""},
+            {"{[1]=4,}", {0, 0, 0}, ""},
+            {"{[1]=1,[2]=1,}", {0, 0, 0}, "low_stakes "},
+            {"{[3]=1,[1]=1,[2]=1,}", {0, 0, 0}, "low_stakes "},
+            {"{[4]=1,[1]=2,[2]=1,[3]=1,}", {340, 0, 0}, "low_stakes mid_stakes completionist "},
+            {"{[1]=2,[2]=1,[3]=1,[4]=1,[5]=1,[6]=1,[7]=1,}", {0, 120, 0}, "low_stakes mid_stakes completionist_plus "},
+            {"{[8]=1,[2]=1,[1]=2,[3]=1,[4]=1,[5]=1,[6]=1,[7]=1,}", {0, 0, 1200}, "low_stakes mid_stakes high_stakes completionist_plus_plus "},
+        };
+        for (const Stakes& c : stakes) {
+            char b[600];
+            snprintf(b, sizeof(b), tpl, c.wins, c.tally[0], c.tally[1], c.tally[2]);
+            MemSource s;
+            s.files["1/profile.jkr"] = std::vector<uint8_t>(b, b + strlen(b));
+            Game g;
+            applyGameDef(g, def);
+            evaluateSave(g, s);
+            std::string met;
+            for (const Achievement& x : g.achs) if (x.value + 1e-9 >= x.rule.target) met += x.id + " ";
+            check(met == c.met, (std::string("wins ") + c.wins + ": " + met).c_str());
+        }
     }
     if (fails) { printf("%d FAILED\n", fails); return 1; }
     puts("lua: all tests passed");

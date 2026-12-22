@@ -23,6 +23,11 @@ struct Report {
     bool recordOnly = false;   ///< only a recording hook: it unlocks nothing, it finds the events to hook (recording())
     std::string target;        ///< what the hook watches, or why there is none
     int achievements = 0, named = 0;
+    bool script = false;       ///< a script hook (scriptinstall.h); !hook: the script isn't the one TrophyNX knows, or...
+    bool otherMod = false;     ///< ...another mod already replaces it
+    int scriptOff = 0;         ///< switches that turn achievements off, found in the game's readable scripts (scriptscan.h)
+    bool scriptCode = false;   ///< achievement code found there
+    std::vector<std::string> scripts;   ///< what was found there, in English
     std::vector<Check> checks;
     std::vector<std::string> first;   ///< names of the first achievements found
 };
@@ -32,7 +37,11 @@ enum class Net { Ok, Offline, Cancelled, NoList };   ///< NoList: that game has 
 /// Called while a request runs (at least about once a second); false stops it.
 using TickFn = std::function<bool()>;
 
-struct SteamApp { long long id = 0; std::string name; };
+struct SteamApp {
+    long long id = 0;
+    std::string name;
+    bool sure = false;   ///< the only one with the game's own title: no need to ask
+};
 
 /// step 1..steps, frac: of that step. Called often: the caller limits its redraws.
 using ProgressFn = std::function<void(int step, int steps, const std::string& title, const std::string& detail, double frac)>;
@@ -43,13 +52,15 @@ void analyze(uint64_t tid, const std::string& name, const ProgressFn& progress, 
 bool install(uint64_t tid, int& added, int& merged, std::string& why);
 /// Removes the game's hook, whatever its version, and what it added to the game's list.
 bool uninstall(uint64_t tid, std::string& why);
+/// This game's own achievements can be switched back on in one of its scripts: no names or analysis needed.
+bool hasScript(uint64_t tid);
 /// The big buffers of the last analysis.
 void release();
 
 /// Scout's folders and log, before the tools below are used (analyze() does it too).
 void start();
 
-/// Steam's store search for the game's name (typed: the player's own words, searched as they are). exact: the index of the one that is surely this game, else -1.
+/// Steam's store search for the game's name (typed: the player's own words, searched as they are). exact: the index of the likely one, else -1.
 Net steamSearch(const std::string& game, bool typed, std::vector<SteamApp>& out, int& exact, const TickFn& tick, std::string& why);
 /// Downloads that game's achievement names for the next analysis.
 Net steamFetch(const SteamApp& app, uint64_t tid, const TickFn& tick, std::string& why);

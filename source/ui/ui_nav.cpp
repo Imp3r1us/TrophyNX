@@ -80,6 +80,12 @@ void menuInput(UI& ui, uint32_t down) {
     const int n = (int)items.size(), menu = ui.menu;
     if (down & plat::BTN_UP) ui.menuCur = (ui.menuCur + n - 1) % n;
     if (down & plat::BTN_DOWN) ui.menuCur = (ui.menuCur + 1) % n;
+    if (menu == MENU_HIDDEN && (down & plat::BTN_X)) {   // it is a real one after all
+        const Achievement& s = ui.lib.games[ui.sel].hiddenAchs[items[ui.menuCur]];
+        ui.menu = MENU_NONE;
+        openLink(ui, s.id, s.name);
+        return;
+    }
     if (down & (plat::BTN_A | plat::BTN_B)) ui.menu = MENU_NONE;
     if ((down & plat::BTN_B) || !(down & plat::BTN_A)) return;
     if (menu == MENU_SORT) { applySort(ui, items[ui.menuCur]); return; }
@@ -253,6 +259,8 @@ void achInfoInput(UI& ui, uint32_t down) {
         clampScroll(ui);
         return;
     }
+    if (buttons[ui.infoSel] == INFO_LINK) { const Achievement& s = ui.lib.games[ui.sel].achs[a]; openLink(ui, s.id, s.name); return; }
+    if (buttons[ui.infoSel] == INFO_UNLINK) { actUnlink(ui, a); return; }
     if (buttons[ui.infoSel] == INFO_HIDE) { actHide(ui, std::string(ui.lib.games[ui.sel].achs[a].id), true); return; }
     ui.relockAch = a;
     actConfirm(ui, CONFIRM_ACH);

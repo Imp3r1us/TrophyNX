@@ -421,4 +421,65 @@ bool openGameFiles(u64 title_id, GameFiles& out, std::string& why) {
     return false;
 }
 
+static bool readWhole(const std::function<bool(u64, void*, size_t)>& read, u64 size, size_t max, std::vector<u8>& out, std::string& why) {
+    if (!size || size > max) {
+        why = "unexpected size " + std::to_string(size);
+        return false;
+    }
+    out.resize(static_cast<size_t>(size));
+    if (read(0, out.data(), out.size())) return true;
+    out.clear();
+    why = "read error";
+    return false;
+}
+
+bool readInstalledFile(u64 title_id, const std::string& path, size_t max, std::vector<u8>& out, std::string& why) {
+    why.clear();
+    out.clear();
+    char p[FS_MAX_PATH] = {0};
+    std::snprintf(p, sizeof(p), "/%s", path.c_str());
+    applog::write("romfs: %s of %016llX", p, static_cast<unsigned long long>(title_id));
+    FsFileSystem fs;
+    const Result rc = fsOpenFileSystemWithPatch(&fs, title_id, FsFileSystemType_ContentData);
+    applog::write("  romfs: mount with its update: %s", R_SUCCEEDED(rc) ? "ok" : rcText(rc).c_str());
+    if (R_SUCCEEDED(rc)) {
+        FsFile f;
+        s64 size = 0;
+        bool ok = false;
+        if (R_FAILED(fsFsOpenFile(&fs, p, FsOpenMode_Read, &f))) {
+            why = "not in this game";
+        } else {
+            if (R_SUCCEEDED(fsFileGetSize(&f, &size))) {
+                ok = readWhole([&](u64 off, void* buf, size_t n) {
+                    for (size_t done = 0; done < n;) {
+                        u64 got = 0;
+                        if (R_FAILED(fsFileRead(&f, static_cast<s64>(off + done), static_cast<u8*>(buf) + done, n - done,
+                                                FsReadOption_None, &got)) || !got) return false;
+                        done += static_cast<size_t>(got);
+                    }
+                    return true;
+                }, static_cast<u64>(size), max, out, why);
+            }
+            fsFileClose(&f);
+        }
+        fsFsClose(&fs);
+        return ok;
+    }
+    // Decrypted with prod.keys. Only the base game's files: fine without an update, else another version's script.
+    GameFiles files;
+    if (!openRaw(title_id, files, why)) return false;
+    applog::write("  romfs: %s", files.how.c_str());
+    if (files.how.find("not included") != std::string::npos) {
+        why = "the update's files can't be read: " + why;
+        return false;
+    }
+    why.clear();
+    const RomfsFile* f = files.find(p);
+    if (!f) {
+        why = "not in this game";
+        return false;
+    }
+    return readWhole([&](u64 off, void* buf, size_t n) { return files.read(*f, off, buf, n); }, f->size, max, out, why);
+}
+
 } // namespace exefs
