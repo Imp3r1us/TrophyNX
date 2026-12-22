@@ -163,6 +163,17 @@ void roleTests() {
     DCHECK(discovery::classify("UI.AchievementPopup.ShowAchievementUnlocked(a)", why) == Role::Ui);
     DCHECK(discovery::classify("OnAchievementUnlocked", why) == Role::Ui);
     DCHECK(discovery::classify("IncrementAchievementProgress", why) == Role::Progress);
+    // The other platforms' calls (no Steam function): Xbox, Google Play, Game Center, GOG Galaxy, Epic EOS.
+    DCHECK(discovery::classify("Microsoft.Xbox.Services.Achievements.AchievementService.UpdateAchievementAsync(id)", why) ==
+           Role::Unlock);
+    DCHECK(discovery::classify("GooglePlayGames.PlayGamesPlatform.ReportProgress(id)", why) == Role::Progress);
+    DCHECK(discovery::classify("UnityEngine.SocialPlatforms.GameCenter.GameCenterPlatform.ReportProgress(id)", why) ==
+           Role::Progress);
+    DCHECK(discovery::classify("galaxy::api::IStats::SetAchievement", why) == Role::Unlock);
+    DCHECK(discovery::classify("EOS_Achievements_UnlockAchievements", why) == Role::Unlock);
+    DCHECK(discovery::classify("AchievementPanel.UpdateAchievementList(list)", why) != Role::Unlock);
+    DCHECK(discovery::classify("Race.GiveMedal(id)", why) != Role::Unlock);
+    DCHECK(discovery::classify("Game.Loading.ReportProgress(level)", why) != Role::Progress);
     DCHECK(discovery::classify("SyncAchievementUnlockState", why) == Role::Restore);
     DCHECK(discovery::classify("BossController.OnBossDefeated", why) == Role::EventProxy);
     DCHECK(discovery::classify("StartBossFight", why) != Role::Reset);

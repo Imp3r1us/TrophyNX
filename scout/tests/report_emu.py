@@ -58,7 +58,7 @@ class Game:
         # keeps in them across a call is lost on the console (0.15.20-0.15.21 sent mask 0, offset 0: ignored)
         for r in range(8, 18): uc.reg_write(UC_ARM64_REG_X0 + r, 0)
 
-    def call(self, regs_in, port=False, nzcv=0, preset=()):
+    def call(self, regs_in, port=False, nzcv=0, preset=(), fp_in=None):
         mu = self.mu
         self.port, self.svcs, self.msg = port, [], {}
         mu.mem_write(TLS, b"\xAA" * 0x100)
@@ -67,6 +67,9 @@ class Game:
         for i in range(29):
             v = regs_in.get(i, 0x1000 + i * 0x111)
             mu.reg_write(UC_ARM64_REG_X0 + i, v); regs[i] = v
+        for (kind, i), v in (fp_in or {}).items():   # a progress call's percentage: ("d", 0) / ("s", 0), as bits
+            bits = struct.unpack("<Q" if kind == "d" else "<I", struct.pack("<d" if kind == "d" else "<f", v))[0]
+            mu.reg_write((UC_ARM64_REG_D0 if kind == "d" else UC_ARM64_REG_S0) + i, bits)
         mu.reg_write(UC_ARM64_REG_X29, 0x2929); mu.reg_write(UC_ARM64_REG_X30, 0x3030)
         mu.reg_write(UC_ARM64_REG_SP, STACK)
         mu.reg_write(UC_ARM64_REG_NZCV, nzcv)
@@ -205,6 +208,36 @@ for i, n in enumerate(NAMES):
 g = Game("cstr.bin", extra=CSTR)
 r = g.call({0: OBJ + 0x20C0}, port=True)
 check(r["pc"] == BACK and r["svcs"] == [] and g.bytes_at(COUNTER + 8, 1)[0] == 0, "C string not in the table: nothing set, nothing sent")
+# The other platforms' progress calls: only the 100% call sets the bit (Google Play / Game Center double,
+# a float percentage, Xbox's integer percentComplete in w3 with the id in x2)
+g = Game("strpct.bin", extra=STRINGS)
+strcheck("ReportProgress 50.0", g, g.call({1: STR[1]}, port=True, fp_in={("d", 0): 50.0}), None, [])
+strcheck("ReportProgress 100.0", g, g.call({1: STR[1]}, port=True, fp_in={("d", 0): 100.0}), 1, [0x1F, 0x21, 0x16], name="ACH_B")
+g = Game("strpctf.bin", extra=STRINGS)
+strcheck("progress 99.0f", g, g.call({1: STR[0]}, port=True, fp_in={("s", 0): 99.0}), None, [])
+strcheck("progress 100.0f", g, g.call({1: STR[0]}, port=True, fp_in={("s", 0): 100.0}), 0, [0x1F, 0x21, 0x16], name="ACH_A")
+g = Game("cstrpct.bin", extra=CSTR)
+r = g.call({2: OBJ + 0x2040, 3: 50}, port=True)
+check(r["pc"] == BACK and r["svcs"] == [] and g.bytes_at(COUNTER + 8, 1)[0] == 0, "Xbox UpdateAchievement 50%: nothing set")
+r = g.call({2: OBJ + 0x2040, 3: 100}, port=True)
+check(r["pc"] == BACK and r["svcs"] == [0x1F, 0x21, 0x16] and g.bytes_at(COUNTER + 8, 1)[0] == 2 and
+      r["same"] and r["kept"] and r["fp"] and r["sp"] == STACK - 0x20, "Xbox UpdateAchievement 100%: bit 1, registers and stack kept")
+# Epic EOS: options {ApiVersion, user, const char** ids at +16, count at +24}; every id in the array counts
+EOSOPT, EOSIDS = OBJ + 0x3000, OBJ + 0x3100
+def eos_options(ids, count=None):
+    # {int32 ApiVersion, padding, ProductUserId, const char** ids at +16, uint32 count at +24}
+    return [(EOSOPT, struct.pack("<iIQQI", 1, 0, 0x1234, EOSIDS, len(ids) if count is None else count)),
+            (EOSIDS, b"".join(struct.pack("<Q", OBJ + 0x2000 + 0x40 * i) for i in ids))]
+g = Game("eos.bin", extra=CSTR + eos_options([1, 0, 3]))   # ACH_B, ACH_A, ACH_Z (not in the table)
+r = g.call({1: EOSOPT}, port=True)
+check(r["pc"] == BACK and g.bytes_at(COUNTER + 8, 1)[0] == 0b011 and r["same"] and r["kept"] and r["fp"] and
+      r["sp"] == STACK - 0x20, f"EOS UnlockAchievements [ACH_B, ACH_A, ACH_Z]: bits 0 and 1, registers and stack kept (svcs {r['svcs']})")
+g = Game("eos.bin", extra=CSTR + eos_options([0], count=65))
+r = g.call({1: EOSOPT}, port=True)
+check(r["pc"] == BACK and r["svcs"] == [] and g.bytes_at(COUNTER + 8, 1)[0] == 0, "EOS count 65 (not EOS's struct): nothing set")
+g = Game("eos.bin", extra=CSTR)
+r = g.call({1: 0}, port=True)
+check(r["pc"] == BACK and r["svcs"] == [] and g.bytes_at(COUNTER + 8, 1)[0] == 0, "EOS null options: nothing set")
 
 # ---- GameMaker string caves: RValue {RefString* at +0, kind at +12 (1 = string)}, RefString {const char* at +0} ----
 GOT, GMOBJ, GMARR, SCRIPT = 0x3D03000, 0x3D03100, 0x3D03200, 0x5C0000

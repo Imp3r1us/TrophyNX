@@ -29,7 +29,7 @@ struct Script {
 
 // A script name that unlocks an achievement: an achievement word and an unlocking verb, no query / save / UI word.
 // Shared with the YYC hook (gml_Script_ names, lower case).
-bool unlockScriptName(const std::string& lower_name);
+bool unlockScriptName(const std::string& lower_name, bool more = true);   // more: also report_ / submit_ / achieve_
 
 // Reads the FORM file through `read` (offsets in the file). Only bytecode 15-17 (GameMaker Studio 1.4 / 2.x).
 Script findUnlockScript(u64 size, const std::function<bool(u64 offset, void* buf, size_t n)>& read);

@@ -88,11 +88,21 @@ void splitName(const std::string& full, std::string& owner, std::string& name) {
 
 bool otherPlatformOwner(const std::string& owner) {
     for (const auto& x : tokens(owner)) {
-        static const char* const kStores[] = {"steam", "xbox", "gdk", "psn", "ps4", "ps5", "orbis", "prospero", "gog",
-                                              "galaxy", "epic", "eos", "stadia", "uwp", "origin"};
+        static const char* const kStores[] = {"steam", "xbox", "xbl", "xsapi", "gdk", "psn", "ps4", "ps5", "orbis",
+                                              "prospero", "gog", "galaxy", "epic", "eos", "stadia", "uwp", "origin",
+                                              "googleplay", "playgames", "gpgs", "gamecenter", "gamekit", "gamecircle",
+                                              "amazon", "huawei", "oculus", "metaquest", "ubisoft", "uplay",
+                                              "battlenet", "rockstar", "kongregate", "newgrounds", "retroachievements"};
         for (const char* st : kStores) {
             if (x == st) return true;
         }
+    }
+    // Compound names the token split breaks up (PlayGamesPlatform -> play games platform). Not the short ones:
+    // "vita" is in Vitality, "origin" in Original.
+    const std::string l = lower(owner);
+    for (const char* c : {"googleplay", "playgames", "gamecenter", "gamekit", "gamecircle", "metaquest", "battlenet",
+                          "retroachievements"}) {
+        if (l.find(c) != std::string::npos) return true;
     }
     return false;
 }
@@ -123,7 +133,9 @@ Role classify(const std::string& method, std::string& reason) {
         reason = "asks (\"" + (w.empty() ? name : w) + "\")";
         return Role::Query;
     }
-    if (hook::resyncName(name)) {
+    std::string sync = ln;   // UpdateAchievementAsync isn't a "sync"
+    for (size_t at = sync.find("async"); at != std::string::npos; at = sync.find("async", at)) sync.erase(at, 5);
+    if (hook::resyncName(sync)) {
         reason = "resends earned achievements (\"" + name + "\")";
         return Role::Restore;
     }
@@ -139,6 +151,20 @@ Role classify(const std::string& method, std::string& reason) {
         (!t.empty() && t[0] == "on" && ach)) {
         reason = w.empty() ? "notification callback (\"On...\": runs after an unlock elsewhere)" : "presents (\"" + w + "\")";
         return Role::Ui;
+    }
+    // The other platforms' progress calls: Xbox's UpdateAchievement unlocks at 100% (the finder guards the
+    // percentage); Google Play's / Game Center's ReportProgress has no achievement word in its name at all.
+    // Only on a platform's class: a game's own UpdateAchievementList refreshes a menu.
+    if ((ln.find("updateachievement") != std::string::npos || ln.find("reportachievement") != std::string::npos) &&
+        otherPlatformOwner(owner)) {
+        reason = "unlocks at 100% (a platform progress call, percentage guarded)";
+        return Role::Unlock;
+    }
+    if ((ln.find("reportprogress") != std::string::npos || ln.find("updateprogress") != std::string::npos ||
+         ln.find("writeachievementprogress") != std::string::npos) &&
+        (ach || otherPlatformOwner(owner) || lower(owner).find("social") != std::string::npos)) {
+        reason = "reports progress (unlocks at 100%, percentage guarded)";
+        return Role::Progress;
     }
     if (has(t, {"unlock", "award", "grant", "earn", "trigger", "give", "achieve", "report", "post", "submit", "complete",
                 "write", "set", "send", "activate"}, w) && (ach || w == "unlock" || w == "award" || w == "grant" || w == "earn")) {

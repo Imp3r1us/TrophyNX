@@ -161,3 +161,7 @@ Install both files and restart. Do the first two once from the album and once wi
 - [ ] **Unlock log text (Castle Crashers Remastered):** Scout > Start the analysis finds main+0x1C1550 and names 12 of 12; install,
       restart the game, then beat the Barbarian Boss, or dig up items, and check the popup and its name.
 - [ ] **Script search:** a game with readable scripts and no recipe: Tools > Last analysis lists them. Note the time it adds.
+- [ ] **Other platforms' APIs (0.46.0):** a port that unlocks through Epic EOS / Xbox / GOG Galaxy / Google Play
+      (no Steam function): analyze, install, earn one achievement in game: it pops up. For a progress game
+      (Xbox / Google Play / Game Center), check a halfway report does **not** unlock it and the 100% one does.
+      Also re-analyze one game that hooked before 0.46.0: same hook as before.

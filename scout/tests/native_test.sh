@@ -8,9 +8,12 @@ B=/opt/devkitpro/devkitA64/bin
 L=/opt/devkitpro/libnx
 out=/tmp/tscout-native
 mkdir -p "$out"
-for v in num name ps4; do
-    def=; [ $v = num ] && def=-DWITH_NUMBER; [ $v = ps4 ] && def=-DWITH_PS4
-    $B/aarch64-none-elf-g++ -O2 -march=armv8-a+crc+crypto -mtp=soft -fPIE -specs=$L/switch.specs -I$L/include $def \
+for v in num name ps4 plat both cvar cnum; do
+    def=; [ $v = num ] && def=-DWITH_NUMBER; [ $v = ps4 ] && def=-DWITH_PS4; [ $v = plat ] && def=-DWITH_PLATFORMS
+    [ $v = both ] && def="-DWITH_NUMBER -DWITH_PLATFORMS"
+    [ $v = cvar ] && def=-DWITH_VARIABLE_ID; [ $v = cnum ] && def=-DWITH_C_NUMBERS
+    # -fno-ipa-ra: as in a real port, where the callee is in another file, a call loses x0-x17
+    $B/aarch64-none-elf-g++ -O2 -march=armv8-a+crc+crypto -mtp=soft -fPIE -specs=$L/switch.specs -I$L/include -fno-ipa-ra $def \
         -Wl,--export-dynamic tests/native/fake_game.cpp -L$L/lib -lnx -o "$out/$v.elf"
     /opt/devkitpro/tools/bin/elf2nso "$out/$v.elf" "$out/$v.nso" >/dev/null
 done
@@ -66,6 +69,27 @@ grep -q "hook PS4Trophies::UnlockTrophy(number) at .* (w1)" "$out/ps4.txt" || { 
 grep -q "left out PS5Trophies::UnlockTrophy: another platform's unlock, disabled on Switch" "$out/ps4.txt" ||
     { echo "FAIL: PS5 trophy not reported as disabled"; cat "$out/ps4.txt"; fail=1; }
 grep -q "^hook " "$out/num.txt" && ! grep -q "ShowText" "$out/name.txt" || true
+# The other platforms' C APIs, still called by the game: Epic EOS (options struct in x1), Xbox (id in x2,
+# percentage in w3, only at 100%), and a plain C unlock_achievement whose callers pass a name. All three hook.
+"$out/hook_cli" "$out/plat.nso" native "$out/plat" FAKE fake tests/native/list.txt > "$out/plat.txt" 2>&1 || true
+for want in "kept EOS_Achievements_UnlockAchievements: another platform's unlock" \
+            "kept XblAchievementsUpdateAchievementAsync: another platform's unlock" \
+            "candidate XblAchievementsUpdateAchievementAsync(name) at .* (symbol, x2, only at 100%" \
+            "^hook unlock_achievement(name) at .* (w0)" \
+            "^hook EOS_Achievements_UnlockAchievements(achievement ids) at .* (w1)" \
+            "^hook XblAchievementsUpdateAchievementAsync(name) at .* (w2)" \
+            "check patch structure: ok"; do
+    grep -q "$want" "$out/plat.txt" || { echo "FAIL (platforms): $want"; cat "$out/plat.txt"; fail=1; }
+done
+# The platforms' rules only add: a game whose own Achievements::Unlock(int) hooks keeps exactly that hook.
+"$out/hook_cli" "$out/both.nso" native "$out/both" FAKE fake tests/native/list.txt > "$out/both.txt" 2>&1 || true
+[ "$(grep -c '^hook ' "$out/both.txt")" = 1 ] && grep -q "^hook Achievements::Unlock(number)" "$out/both.txt" ||
+    { echo "FAIL: the platforms' rules changed an existing hook"; cat "$out/both.txt"; fail=1; }
+# A plain C unlock: constants are its ids; a variable id is not guessed from what the previous call left behind.
+for v in cvar cnum; do "$out/hook_cli" "$out/$v.nso" native "$out/$v" FAKE fake > "$out/$v.txt" 2>&1 || true; done
+grep -q "^hook unlock_trophy_c(number) at .* (w0)" "$out/cnum.txt" || { echo "FAIL: C unlock by number"; cat "$out/cnum.txt"; fail=1; }
+grep -q "left out unlock_trophy_c: a C unlock, but its callers" "$out/cvar.txt" && ! grep -q "^hook " "$out/cvar.txt" ||
+    { echo "FAIL: C unlock with a variable id was guessed"; cat "$out/cvar.txt"; fail=1; }
 # Sony port, stripped: the main thread's queue (w0) wins over the worker thread's unnamed unlock stub (w2, fallback);
 # ids 1..12 from the dispatcher's range check, 13 slots with the Platinum's 0; the patch passes hook::verify.
 TS_DIRECT_REPORT=1 "$out/hook_cli" "$out/sony_queue.nso" native "$out/sony_queue" FAKE fake > "$out/sony_queue.txt" 2>&1 || true
