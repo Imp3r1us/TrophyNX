@@ -1017,7 +1017,8 @@ function parseFez(buf) {
   const bool = () => { if (r.u8() > 1) bad('not a yes/no value', 'valeur oui/non attendue'); };
   const count = () => { const n = r.u32(); if (n > 4096) bad('list too long', 'liste trop longue'); return n; };
   r.skip(8);
-  if (r.i64() !== 6) bad('not a FEZ save (SaveSlot<n>, version 6)', 'pas une sauvegarde FEZ (SaveSlot<n>, version 6)');
+  // real saves have 8 more bytes (a time in 100 ns ticks) before the version
+  if (r.i64() !== 6 && r.i64() !== 6) bad('not a FEZ save (SaveSlot<n>, version 6)', 'pas une sauvegarde FEZ (SaveSlot<n>, version 6)');
   const created = r.i64();
   for (let k = 0; k < 6; k++) bool();
   for (let k = count(); k > 0; k--) { str(); bool(); }

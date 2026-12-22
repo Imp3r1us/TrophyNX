@@ -46,7 +46,9 @@ struct FezSave {
 bool fezRead(const uint8_t* data, size_t size, FezSave& s, std::string& error) {
     Reader r(data, size);
     r.skip(8);   // time of the save
-    if (r.get<int64_t>() != 6) { error = r.bad ? r.err : "not a FEZ save (SaveSlot<n>, version 6)"; return false; }
+    int64_t version = r.get<int64_t>();
+    if (!r.bad && version != 6) version = r.get<int64_t>();   // real saves have 8 more bytes here (a time in 100 ns ticks)
+    if (version != 6) { error = r.bad ? r.err : "not a FEZ save (SaveSlot<n>, version 6)"; return false; }
     int64_t created = r.get<int64_t>();
     for (int k = 0; k < 6; k++) fezBool(r);
     for (uint32_t k = fezCount(r); k-- && !r.bad;) { fezStr(r); fezBool(r); }   // tutorials seen
