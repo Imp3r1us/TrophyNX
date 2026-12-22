@@ -1,0 +1,148 @@
+{
+ "title_id": "01008D900B984000",
+ "name": "FEZ",
+ "min_app": "0.47.0",
+ "reader": "fez",
+ "save_files": [
+  "SaveSlot*"
+ ],
+ "_note": "Steam achievements (app 224760). The game still awards them on Switch and keeps the ids earned in each save slot (read from the game's code, 1.0.2: main build A6C1048B45634152). Best slot counts.",
+ "support": {
+  "status": "needs_testing",
+  "limits": "Made from the game's code: not checked with a real save yet"
+ },
+ "achievements": [
+  {
+   "id": "achievement_02",
+   "name": "Get a cube",
+   "desc": "Find your very first cube shard",
+   "points": 5,
+   "steam": "Achievement_02",
+   "rule": {
+    "type": "flag",
+    "path": "achievements[=Achievement_02]"
+   }
+  },
+  {
+   "id": "achievement_09",
+   "name": "Equal and opposite",
+   "desc": "Find an anti-cube",
+   "points": 10,
+   "steam": "Achievement_09",
+   "rule": {
+    "type": "flag",
+    "path": "achievements[=Achievement_09]"
+   }
+  },
+  {
+   "id": "achievement_10",
+   "name": "Warp zone",
+   "desc": "Reactivate all 5 warp gates",
+   "points": 20,
+   "steam": "Achievement_10",
+   "rule": {
+    "type": "flag",
+    "path": "achievements[=Achievement_10]"
+   }
+  },
+  {
+   "id": "achievement_03",
+   "name": "Kill screen",
+   "desc": "Get to the end",
+   "points": 30,
+   "steam": "Achievement_03",
+   "rule": {
+    "type": "flag",
+    "path": "achievements[=Achievement_03]"
+   }
+  },
+  {
+   "id": "achievement_04",
+   "name": "Hexahedronaut",
+   "desc": "Collect all 32 golden cubes and all 32 anti-cubes",
+   "points": 50,
+   "steam": "Achievement_04",
+   "rule": {
+    "type": "flag",
+    "path": "achievements[=Achievement_04]"
+   }
+  },
+  {
+   "id": "achievement_01",
+   "name": "Sum total",
+   "desc": "Find every collectible",
+   "points": 50,
+   "steam": "Achievement_01",
+   "rule": {
+    "type": "flag",
+    "path": "achievements[=Achievement_01]"
+   }
+  },
+  {
+   "id": "achievement_08",
+   "name": "A numbers game",
+   "desc": "Find the Counting Cube artifact",
+   "points": 20,
+   "steam": "Achievement_08",
+   "rule": {
+    "type": "flag",
+    "path": "achievements[=Achievement_08]"
+   }
+  },
+  {
+   "id": "achievement_07",
+   "name": "Mightier than the sword",
+   "desc": "Find the Writing Cube artifact",
+   "points": 20,
+   "steam": "Achievement_07",
+   "rule": {
+    "type": "flag",
+    "path": "achievements[=Achievement_07]"
+   }
+  },
+  {
+   "id": "achievement_06",
+   "name": "Phrenologist",
+   "desc": "Find the Skull artifact",
+   "points": 20,
+   "steam": "Achievement_06",
+   "rule": {
+    "type": "flag",
+    "path": "achievements[=Achievement_06]"
+   }
+  },
+  {
+   "id": "achievement_05",
+   "name": "Haikus not epics",
+   "desc": "Find the Tome artifact",
+   "points": 20,
+   "steam": "Achievement_05",
+   "rule": {
+    "type": "flag",
+    "path": "achievements[=Achievement_05]"
+   }
+  },
+  {
+   "id": "achievement_11",
+   "name": "Cryptographer",
+   "desc": "Break the code",
+   "points": 30,
+   "steam": "Achievement_11",
+   "rule": {
+    "type": "flag",
+    "path": "achievements[=Achievement_11]"
+   }
+  },
+  {
+   "id": "achievement_12",
+   "name": "Achievement unlocked",
+   "desc": "RTRTLTRTRTLTLTLT",
+   "points": 10,
+   "steam": "Achievement_12",
+   "rule": {
+    "type": "flag",
+    "path": "achievements[=Achievement_12]"
+   }
+  }
+ ]
+}

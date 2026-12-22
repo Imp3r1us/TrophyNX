@@ -143,6 +143,7 @@ When several save files are listed (slots), **the best one counts**.
 | Balatro `profile.jkr` / `meta.jkr` (a Lua table `return {["key"]=...}`, raw DEFLATE compressed) | `lua` |
 | XML saves (Ittle Dew `global.ittlesave`, `save1.ittlesave`): attributes become fields, every child tag a list, so `<p k="Name" v="1"/>` is `Progress[0]/p[k=Name]/v` | `xml` |
 | The Drifter `Save<n>.sav` (.NET streams, then a gzip block; list them with `"save_files": ["Save*.sav"]`) | `drifter` (tree: `Global/m_chapter`, `Global/m_deathCount`, …) |
+| FEZ `SaveSlot<n>` (list them with `"save_files": ["SaveSlot*"]`) | `fez` (tree: `achievements[=Achievement_02]`, `cubes`, `anti_cubes`, `artifacts`, `level`) |
 | RPG Maker MV / MZ `fileN.rpgsave` / `fileN.rmmzsave` (LZString base64 or zlib) | `rpgmaker` |
 | GameMaker text save: INI (`[Section]` / `key="value"`, also base64), or one value per line | `gamemaker` |
 | THEATRHYTHM FINAL BAR LINE `backup.inf` / `musicBackup.inf` (encrypted MessagePack) | `theatrhythm` + `"key_file": "theatrhythm.txt"` |
@@ -425,7 +426,7 @@ Some games keep readable scripts (Lua...) in their files, with their achievement
 - To find what to change: Scout's analysis report lists the switches it sees in readable scripts (`Achievements OFF: /globals.lua:79 ...`),
   and how often the text is in the file when it isn't once. On a PC, `scout/tools/batch.sh` does the same on an extracted game.
   Read the script before writing a recipe: check that the switch is used, and where the game keeps what it unlocks.
-- Recipes are read from the built-in and downloaded lists only, not from the player's own lists. Apps before 0.46.0 ignore them.
+- Recipes are read from the built-in and downloaded lists only, not from the player's own lists. Apps before 0.47.0 ignore them.
 
 ## 6. Test it
 

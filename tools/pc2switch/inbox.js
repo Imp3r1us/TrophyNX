@@ -21,7 +21,7 @@ const TID_RE = /^01[0-9A-F]{14}$/, B64_RE = /^[A-Za-z0-9+/]*={0,2}$/, ID_RE = /^
 const str = (v, max) => typeof v === 'string' ? v.slice(0, max) : '';
 // Formats draft.js and bulk.js can use. Shared backups also hold binary and encrypted saves: they stay in the collector
 // (the save database, for Save Lab work), and only these reach samples/, so a run's memory does not grow with them.
-const USABLE = new Set(['json', 'json-xor', 'byml', 'gvas', 'nrbf', 'sgb', 'deltarune', 'drifter', 'rpgmaker', 'gamemaker', 'xml', 'text']);
+const USABLE = new Set(['json', 'json-xor', 'byml', 'gvas', 'nrbf', 'sgb', 'deltarune', 'drifter', 'fez', 'rpgmaker', 'gamemaker', 'xml', 'text']);
 
 // A shared scan -> the bundle samples/ gets, or throws with the reason. Only known fields are kept: no "user".
 function sanitize(b) {

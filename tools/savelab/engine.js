@@ -290,6 +290,11 @@ function identify(buf, path = '') {
       notes.push(T('The Drifter Save<n>.sav: the game state is a gzip block of .NET streams after the thumbnail; the Global object (m_chapter, m_deathCount, story flags…) is decoded. Use save_files "Save*.sav". App reader “drifter”.', 'Save<n>.sav de The Drifter : l\'état du jeu est un bloc gzip de flux .NET après la miniature ; l\'objet Global (m_chapter, m_deathCount, drapeaux d\'histoire…) est décodé. Utilisez save_files « Save*.sav ». Lecteur « drifter » de l\'app.'));
     } catch (e) { r.treeError = e.message; }
   }
+  if (!bh && !r.known && F.isFez(buf)) {
+    r.known = r.reader = 'fez'; r.meta = F.parseFez(buf).meta;
+    r.format = T('FEZ save (', 'Sauvegarde FEZ (') + r.meta.achievements + T(' achievements, ', ' succès, ') + r.meta.cubes + ' cubes)';
+    notes.push(T('FEZ SaveSlot<n>: the ids of the achievements earned are in the list "achievements" (achievements[=Achievement_02]), with cubes, anti_cubes and artifacts. App reader “fez”.', 'SaveSlot<n> de FEZ : les identifiants des succès obtenus sont dans la liste « achievements » (achievements[=Achievement_02]), avec cubes, anti_cubes et artifacts. Lecteur « fez » de l\'app.'));
+  }
   if (!bh && !r.known && F.isDeltarune(buf)) {   // a JSON object of GameMaker text files: before the plain JSON reader
     try {
       const d = F.parseDeltarune(buf);
@@ -575,6 +580,7 @@ const TREE_FORMATS = [
   { reader: 'lua', label: 'Lua table (LOVE games: Balatro .jkr)', parse: (b, explicit) => { if (!explicit && !F.isLua(b)) return null; return F.parseLua(b); } },
   { reader: 'xml', label: 'XML (Ittle Dew 2, XNA / Unity games)', parse: (b, explicit) => { if (!explicit && !F.isXml(b)) return null; return F.parseXml(b); } },
   { reader: 'drifter', label: 'The Drifter (Save<n>.sav)', parse: (b, explicit) => { if (!explicit && !F.isDrifter(b)) return null; return F.parseDrifter(b); } },
+  { reader: 'fez', label: 'FEZ (SaveSlot<n>)', parse: (b, explicit) => { if (!explicit && !F.isFez(b)) return null; return F.parseFez(b); } },
   { reader: 'nrbf', label: 'NRBF (.NET / Unity)', parse: (b) => F.parseNrbf(b) },
   { reader: 'sgb', label: 'Supergiant SGB1 (Hades)', parse: (b) => F.parseSgb(b) },
   { reader: 'deltarune', label: 'DELTARUNE (deltarune.sav)', parse: (b) => F.parseDeltarune(b) },

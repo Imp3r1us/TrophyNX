@@ -5404,6 +5404,53 @@ bool unlockLogText(const std::string& s, u32& arg) {
     return before + 1 != at || at + 1 == words.size() || noun(words[at + 1]);   // "unlocked id %d", "unlocked: %d"
 }
 
+// The ids passed to a function one after the other, always all of them: the code that builds the achievement list, not
+// unlocks (FEZ makes its 12 at startup: hooked, they would all unlock at launch). True when nearly every call leads to
+// another one whichever way the code goes. A switch over the ids or a chain of `if (done) Unlock("X")` can leave
+// without one, so they aren't lists.
+static bool listBuiltInARow(const Image& img, const std::vector<std::pair<u64, size_t>>& calls) {
+    std::unordered_map<u64, size_t> id_at(calls.begin(), calls.end());
+    if (id_at.size() < 5) return false;
+    const u64 text_end = img.text_off + img.text_size;
+    size_t forced = 0;
+    for (const auto& from : id_at) {
+        std::vector<u64> todo{from.first + 4};
+        std::unordered_set<u64> seen;
+        bool next = false, leaves = false;
+        while (!todo.empty() && !leaves) {
+            u64 a = todo.back();
+            todo.pop_back();
+            for (;; a += 4) {
+                if (a < img.text_off || a + 4 > text_end || seen.size() > 2000) { leaves = true; break; }
+                if (!seen.insert(a).second) break;
+                const auto at = id_at.find(a);
+                if (at != id_at.end()) {   // the next id (or this one again: a loop)
+                    if (at->second != from.second) next = true;
+                    break;
+                }
+                const u32 w = img.rd32(a);
+                if ((w & 0xFC000000u) == 0x14000000u) {   // b
+                    todo.push_back(a + static_cast<u64>(branchOffset(w)));
+                    break;
+                }
+                if ((w & 0xFFFF0000u) == 0 || (w & 0xFFE0001Fu) == 0xD4200000u) break;   // udf, brk: never goes on
+                if ((w & 0xFE000000u) == 0xD6000000u && (w & 0xFFFFFC1Fu) != 0xD63F0000u) { leaves = true; break; }   // ret, br
+                s64 off = 0;
+                if ((w & 0xFF000010u) == 0x54000000u || (w & 0x7E000000u) == 0x34000000u) {   // b.cond, cbz / cbnz
+                    off = static_cast<s64>((w >> 5) & 0x7FFFF);
+                    if (off & 0x40000) off -= 0x80000;
+                } else if ((w & 0x7E000000u) == 0x36000000u) {   // tbz / tbnz
+                    off = static_cast<s64>((w >> 5) & 0x3FFF);
+                    if (off & 0x2000) off -= 0x4000;
+                }
+                if (off) todo.push_back(a + static_cast<u64>(off * 4));
+            }
+        }
+        if (next && !leaves) ++forced;
+    }
+    return forced * 5 >= id_at.size() * 4;
+}
+
 struct LogPick {
     Target t;
     s64 count = -1;   // the function's own range check (cmp number, #count); -1: none
@@ -5941,6 +5988,10 @@ Result makeNative(const std::string& main_nso, const std::vector<std::string>& s
             if (distinct.size() < std::min<size_t>(2, str.size())) continue;
             if (all > u.second.ids.size() * 3 + 2) {
                 r.log.push_back("  left out " + what + ": called with much else (a string helper)");
+                continue;
+            }
+            if (listBuiltInARow(img, u.second.calls)) {
+                r.log.push_back("  left out " + what + ": always called for one id after the other (the list being built, not unlocks)");
                 continue;
             }
             if (!usable(f, what)) continue;

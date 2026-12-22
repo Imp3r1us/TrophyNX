@@ -41,6 +41,7 @@ static cJSON* parseTree(const std::vector<uint8_t>& data, std::string& format, s
     size_t n = data.size();
     cJSON* t = nullptr;
     if (isDrifter(p, n) && (t = drifterToJson(p, n, err))) { format = "drifter"; return t; }
+    if (isFez(p, n) && (t = fezToJson(p, n, err))) { format = "fez"; return t; }
     if (isDeltarune(p, n) && (t = deltaruneToJson(p, n, err))) { format = "deltarune"; return t; }
     if (isSgb(p, n) && (t = sgbToJson(p, n, err))) { format = "sgb"; return t; }
     if (isGvas(p, n) && (t = gvasToJson(p, n, err))) { format = "gvas"; return t; }

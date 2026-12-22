@@ -994,6 +994,53 @@ function parseDrifter(buf) {
   return { drifter: true, tree, meta: { chapter: typeof global.m_chapter === 'number' ? global.m_chapter : null } };
 }
 
+// ================================================================== FEZ (SaveSlot<n>)
+// Same tree as fezToJson in source/formats/fez.cpp (see include/save_formats.h): the time of the save, then the
+// game's fields one after the other, read up to the list of achievements earned.
+function parseFez(buf) {
+  const r = new Reader(buf);
+  const bad = (en, fr) => { throw new Error(T(en, fr)); };
+  const str = () => {
+    let n = 0;
+    for (let k = 0; ; k++) {
+      const c = r.u8();
+      n += (c & 0x7F) * 2 ** (7 * k);
+      if (!(c & 0x80)) break;
+      if (k === 4) bad('bad string length', 'longueur de texte invalide');
+    }
+    if (n > 4096) bad('string too long', 'chaîne trop longue');
+    r.need(n);
+    const s = cut(utf8.decode(r.b.subarray(r.o, r.o + n)));
+    r.o += n;
+    return s;
+  };
+  const bool = () => { if (r.u8() > 1) bad('not a yes/no value', 'valeur oui/non attendue'); };
+  const count = () => { const n = r.u32(); if (n > 4096) bad('list too long', 'liste trop longue'); return n; };
+  r.skip(8);
+  if (r.i64() !== 6) bad('not a FEZ save (SaveSlot<n>, version 6)', 'pas une sauvegarde FEZ (SaveSlot<n>, version 6)');
+  const created = r.i64();
+  for (let k = 0; k < 6; k++) bool();
+  for (let k = count(); k > 0; k--) { str(); bool(); }
+  const level = str();
+  r.skip(4 + 12 + 8);
+  for (let k = count(); k > 0; k--) str();
+  r.skip(4);
+  const cubes = r.i32(), antiCubes = r.i32();
+  r.skip(12);
+  for (let k = count(); k > 0; k--) str();
+  const artifacts = count();
+  r.skip(artifacts * 4);
+  const achievements = [];
+  for (let k = count(); k > 0; k--) achievements.push(str());
+  const named = created !== 0 && level !== '' && !/[\x00-\x1f]/.test(level);
+  return { fez: true, tree: { level, cubes, anti_cubes: antiCubes, artifacts, achievements }, meta: { achievements: achievements.length, cubes, named } };
+}
+// For files nobody named: a started game too (a new slot has no level yet).
+function isFez(buf) {
+  if (buf.length <= 16) return false;
+  try { return parseFez(buf).meta.named; } catch (e) { return false; }
+}
+
 // ================================================================== DELTARUNE (deltarune.sav)
 // Same tree as deltaruneToJson in source/formats/deltarune.cpp (see include/save_formats.h): a JSON object
 // {file name: file text}; "filechN_S" texts are the lines of scr_saveprocess (console branch), arrays as
@@ -1898,7 +1945,7 @@ function aesSaveFindKey(main, save, skip, headerless) {
   return null;
 }
 
-const api = { aesEcbDecrypt, aesSaveUnwrap, aesSaveKeyOk, aesSaveFindKey, nsoSegments, decryptEs3, parseEs3, es3FindPassword, Reader, parseRpgMaker, isRpgMaker, parseGameMaker, isGameMaker, lzStringDecompressB64, parseGvas, isGvas, parseNrbf, isNrbf, parseOdin, isOdin, parseSgb, isSgb, parseDeltarune, isDeltarune, parseDrifter, isDrifter, parseLua, isLua, parseXml, isXml, unwrapLayers, lz4Block, KNOWN_XOR_KEYS, xorBytes, looksXorText, guessXorKey, unwrapXor,
+const api = { aesEcbDecrypt, aesSaveUnwrap, aesSaveKeyOk, aesSaveFindKey, nsoSegments, decryptEs3, parseEs3, es3FindPassword, Reader, parseRpgMaker, isRpgMaker, parseGameMaker, isGameMaker, lzStringDecompressB64, parseGvas, isGvas, parseNrbf, isNrbf, parseOdin, isOdin, parseSgb, isSgb, parseDeltarune, isDeltarune, parseDrifter, isDrifter, parseFez, isFez, parseLua, isLua, parseXml, isXml, unwrapLayers, lz4Block, KNOWN_XOR_KEYS, xorBytes, looksXorText, guessXorKey, unwrapXor,
   parseMsgpack, inflateRawSync, sha1, pbkdf2Sha1, aes128CbcDecrypt, setPassword, isTheatrhythm, parseTheatrhythm, decryptTheatrhythm, theatrhythmFindPassword, TH_FILES };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else root.SaveFormats = api;

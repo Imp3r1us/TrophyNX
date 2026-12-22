@@ -109,6 +109,10 @@ A by-name hook (GameMaker VM/YYC string ids) also gets the TrueTrophies list whe
 
 0.16.18: a command whose name says "trophy" (PlayStation's word: Persona 5 Royal's `TROPHY_REQUEST`) is a Sony trophy hook, `numbers (Sony trophy id, script command)`: its numbers aren't in main, so 64 slots, and `psnListFor` takes a TrueTrophies list of any size (slots 0). `reflist::forValues` names slot n by the list's `TROPHY_<n>` when the hook covers nearly every trophy. Before, P5R tried only Steam's 53 keys (no match) and showed "Achievement 0"... PC only: whether P5R's numbers follow the PSN page's order isn't checked in game.
 
+### A list being built isn't an unlock (0.47.0)
+
+makeNative step 2 (ids as strings): a function that gets 5 ids or more, where nearly every call leads to the next id's call whichever way the code goes (`listBuiltInARow`), is the achievement list being made at startup, not unlocks. FEZ: main+0x3D76A0 makes its 12 `MockAchievement` objects in the constructor 0x3D18C0; hooked, all 12 unlocked at launch. The distance between the calls isn't used here: a `switch` over the ids or a chain of `if (done) Unlock("X")` is as compact and is a real unlock. tests/native/list_game.cpp has the three shapes. FEZ needs no hook: its save holds the ids earned (`fez` reader).
+
 ### Native string objects (0.15.11)
 
 MonoGame "BRUTE" C# ports (Slay the Spire, TowerFall): each id literal goes through a string helper once at startup and the object is kept in a global; makeNative step 2b follows loads of those globals to the next call and votes (kind 'o', hooked with the System.String cave: length at +16, UTF-16 at +20). Functions whose id calls all sit within 8 KB (a list built in one place) are left out. Slay the Spire → main+0xC8EC40 (x0).
@@ -133,7 +137,7 @@ makeNative step 5 (`sonyTrophy`), when steps 1-4 found nothing. Seeds in .rodata
 
 **Status:** Persona 4 Golden 010062B01525C000 base build 66B2B6D5: seeds `sceNpTrophyInit`, `sceNpTrophyCreateContext`, `.../net/netTrophy.c`; module of 6 functions; hook main+0x29AE20 (queue, w0, node +0x10, read back by netTrophyProc), fallback main+0x32D820 (unnamed 4-instruction stub, w2, called by the UNLOCK thread 0x29AEC0); ids 1..49 (dispatcher main+0x2B7AD0: range check 1..46 and `mov w0, #47..49; b`), 50 slots; 11 of 1936 bytes after the MOD0 .bss end; direct report; patch check passes. Corpus: no other change. **Tested in-game:** "The Other Self" set TROPHY_34, Steam's ACHIEVEMENT_034 (Steam list 1113000: 50 entries, 000 = Golden Completed, the Platinum), so the names attach by number.
 
-### Unlocks that log themselves (0.46.0+)
+### Unlocks that log themselves (0.47.0)
 
 makeNative step 6 (`logTextUnlocks`), when steps 1-5 found nothing. Seeds: C strings in .rodata that say one achievement / trophy was unlocked / awarded / granted / earned and print exactly one integer right next to it (`unlockLogText`: "Achievement %d unlocked.", "Unlocked trophy id %d"; not counts, failures, points, plurals, floats). In the function that uses the text, register and stack values are followed along every path from the entry (parameters, constant addresses, stack slots; where paths meet, both must agree). At the call that gets the text, the variadic register after the format (+ the number's place) must hold a parameter: the hook goes at the entry with that register, so it runs even when the function returns at once because achievements are off on Switch. Range: `cmp number, #n` + unsigned branch gives the exact count (no 64 default slots, so `byNumber` can name them); else 64. The same `usable` filters as other steps (called, movable first instruction, not a check). Names: an id map `maps/<TID>.txt` with `<Steam id> = ACHIEVEMENT_<number>`.
 

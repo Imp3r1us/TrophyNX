@@ -26,6 +26,12 @@ for v in unlock dead; do
         tests/native/log_game.cpp -L$L/lib -lnx -o "$out/log_$v.elf"
     /opt/devkitpro/tools/bin/elf2nso "$out/log_$v.elf" "$out/log_$v.nso" >/dev/null
 done
+for v in build switch ifs; do
+    def=-DLIST_$(echo $v | tr a-z A-Z)
+    $B/aarch64-none-elf-g++ -O2 -march=armv8-a+crc+crypto -mtp=soft -fPIE -specs=$L/switch.specs -I$L/include $def \
+        tests/native/list_game.cpp -L$L/lib -lnx -o "$out/list_$v.elf"
+    /opt/devkitpro/tools/bin/elf2nso "$out/list_$v.elf" "$out/list_$v.nso" >/dev/null
+done
 # A YoYo VM runner (GameMaker bytecode games): -fPIC, so its globals go through the GOT like the real runner's.
 mkdir -p "$out/gm" "$out/gm_nowin"
 $B/aarch64-none-elf-g++ -O2 -fPIC -march=armv8-a+crc+crypto -mtp=soft -specs=$L/switch.specs -I$L/include \
@@ -42,6 +48,16 @@ grep -q "hook Achievements::Unlock(number) at .* (w1)" "$out/num.txt" || { echo 
 "$out/hook_cli" "$out/name.nso" native "$out/name" FAKE fake tests/native/list.txt > "$out/name.txt" 2>&1 || true
 grep -q "3 of 3 known ids are strings in main" "$out/name.txt" || { echo "FAIL: ids not found as strings"; cat "$out/name.txt"; fail=1; }
 grep -q "^hook sub_.*(id string) at .* (w0)" "$out/name.txt" || { echo "FAIL: UnlockByName not hooked"; cat "$out/name.txt"; fail=1; }
+# Six ids passed to one function from one place: hooked for a switch or a chain of ifs, not when they are all passed in a
+# row (the achievement list being built at startup).
+for v in build switch ifs; do
+    "$out/hook_cli" "$out/list_$v.nso" native "$out/list_$v" FAKE fake tests/native/list_six.txt > "$out/list_$v.txt" 2>&1 || true
+done
+grep -q "left out .*(6 ids in x0.*always called for one id after the other" "$out/list_build.txt" && ! grep -q "^hook " "$out/list_build.txt" ||
+    { echo "FAIL (list build): taken as an unlock"; cat "$out/list_build.txt"; fail=1; }
+for v in switch ifs; do
+    grep -q "^hook sub_.*(id string) at .* (w0)" "$out/list_$v.txt" || { echo "FAIL (list $v): not hooked"; cat "$out/list_$v.txt"; fail=1; }
+done
 # A PS4 port: the trophy function the game still calls is hooked, the PS5 one nothing calls is reported as disabled.
 "$out/hook_cli" "$out/ps4.nso" native "$out/ps4" FAKE fake > "$out/ps4.txt" 2>&1 || true
 grep -q "kept PS4Trophies::UnlockTrophy: another platform's unlock, called by Progress::Finish" "$out/ps4.txt" ||

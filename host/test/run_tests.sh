@@ -138,6 +138,7 @@ t glob            "$NOEXC $UBSAN -Iinclude host/test/test_glob.cpp $CORE"       
 t xml             "$NOEXC $UBSAN -Iinclude host/test/test_xml.cpp $CORE" $FIXTURES/xml romfs/games/01005070088E0000.json
 t lua             "$NOEXC $UBSAN -Iinclude host/test/test_lua.cpp $CORE" $FIXTURES/balatro romfs/games/0100CD801CE5E000.json
 t drifter         "$NOEXC $UBSAN -Iinclude host/test/test_drifter.cpp $CORE" $FIXTURES/drifter romfs/games/010073202069A000.json
+asan fez          "$NOEXC -Iinclude host/test/test_fez.cpp $CORE" $FIXTURES/fez romfs/games/01008D900B984000.json
 if wanted sdsave; then gen "$WORK/sdsave" mkdir -p "$WORK/sdsave"; fi
 asan sdsave       "$NOEXC -Iinclude host/test/test_sdsave.cpp $CORE" "$WORK/sdsave"         # save folder on the SD card
 if wanted rexglue_bridge; then gen "$WORK/rexglue_bridge" mkdir -p "$WORK/rexglue_bridge"; fi

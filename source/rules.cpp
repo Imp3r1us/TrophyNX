@@ -1036,6 +1036,7 @@ static std::string describeDoc(const NrbfDoc& d) { return "NRBF, " + d.info.summ
 static std::string describeDoc(const SgbDoc& d) { return d.info.summary; }
 static std::string describeDoc(const DeltaruneDoc& d) { return d.info.summary; }
 static std::string describeDoc(const DrifterDoc& d) { return d.info.summary; }
+static std::string describeDoc(const FezDoc& d) { return d.info.summary; }
 static std::string describeDoc(const LuaDoc& d) { return d.info.summary; }
 static std::string describeDoc(const XmlDoc& d) { return d.info.summary; }
 static std::string describeDoc(const TheatrhythmDoc& d) { return d.info.summary; }
@@ -1053,6 +1054,7 @@ static size_t memoryFactor(const SgbDoc*) { return 160; }   // LZ4 (x4..x40) the
 static size_t memoryFactor(const XmlDoc*) { return 2; }   // streaming (live module): only the rule values are built, and it fails cleanly past its budget
 static size_t memoryFactor(const LuaDoc*) { return 12; }   // raw DEFLATE (~x3..x10) then only the rule values (the text is kept whole)
 static size_t memoryFactor(const DrifterDoc*) { return 6; }   // gzip (~x4) of .NET streams, only the rule values of the Global object are kept
+static size_t memoryFactor(const FezDoc*) { return 2; }   // a handful of values and the achievement ids
 static size_t memoryFactor(const DeltaruneDoc*) { return 3; }   // parsed JSON text (~1x) + a small tree (flags kept sparse)
 static size_t memoryFactor(const RpgMakerDoc*) { return 48; }   // LZString / zlib (x3..x10) then a JSON tree
 static size_t memoryFactor(const GameMakerDoc*) { return 16; }
@@ -1540,6 +1542,7 @@ static void evaluateSaveFrom(Game& g, SaveSource& src) {
     else if (g.reader == "sgb") evaluateTree<SgbDoc>(g, src);
     else if (g.reader == "deltarune") evaluateTree<DeltaruneDoc>(g, src);
     else if (g.reader == "drifter") evaluateTree<DrifterDoc>(g, src);
+    else if (g.reader == "fez") evaluateTree<FezDoc>(g, src);
     else if (g.reader == "lua") evaluateTree<LuaDoc>(g, src);
     else if (g.reader == "xml") evaluateTree<XmlDoc>(g, src);
     else if (g.reader == "theatrhythm") evaluateTree<TheatrhythmDoc>(g, src);
