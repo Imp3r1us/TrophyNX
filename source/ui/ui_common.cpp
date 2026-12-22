@@ -2,17 +2,7 @@
 #include "ui.h"
 #include "patchcheck.h"
 
-// 0 bronze .. 3 platinum: the definition's "tier" if it has one, else from the points (same as popupTierFor and ov::tierFor)
-int tierOf(const Achievement& a) {
-    if (a.tier == "bronze") return 0;
-    if (a.tier == "silver") return 1;
-    if (a.tier == "gold") return 2;
-    if (a.tier == "platinum") return 3;
-    if (a.points <= 10) return 0;
-    if (a.points <= 25) return 1;
-    if (a.points <= 50) return 2;
-    return 3;
-}
+int tierOf(const Achievement& a) { return tierFor(a.tier.c_str(), a.points); }
 uint32_t tierColor(const Achievement& a) { return TIER_COLORS[tierOf(a)]; }
 
 uint32_t mixColor(uint32_t a, uint32_t b, float t) {   // t = 0 -> a, 1 -> b (opaque result)

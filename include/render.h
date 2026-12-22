@@ -31,6 +31,7 @@ public:
     void blitRounded(const Image& img, int x, int y, float radius, bool grayscale = false);
     void blitAlpha(const Image& img, int x, int y);   ///< uses each pixel's own alpha (rendered cards, not JPEG icons)
     void blend(int x, int y, uint32_t c, float cov);  ///< c = 0xAARRGGBB
+    void blendRow(int x0, int x1, int y, uint32_t c);   ///< the same on a row's [x0, x1), already clipped
     /// Outline inside the rectangle (x, y, rw, rh), `thick` px wide, with rounded corners.
     void strokeRound(int x, int y, int rw, int rh, float r, int thick, uint32_t c);
     /// Top-left to bottom-right gradient (opaque, 256 steps computed once: no maths per pixel).

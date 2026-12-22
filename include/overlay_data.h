@@ -11,6 +11,7 @@
 /// The overlay merges the three, so unlocks and progress made during play show without opening the app.
 /// Pure code (no Switch services): shared by the app, the live module, the overlay and the host tests.
 #pragma once
+#include "tier.h"
 #include <cstdint>
 #include <functional>
 #include <map>
@@ -40,8 +41,7 @@ struct GameData {
     int unlocked = 0, points = 0, maxPoints = 0;
 };
 
-/// Same default as the live module's popups: 50+ points gold, 25+ silver, otherwise bronze.
-int tierFor(const std::string& name, int points);
+inline int tierFor(const std::string& name, int points) { return ::tierFor(name.c_str(), points); }
 const char* tierName(int tier);
 
 std::string titleHex(uint64_t titleId);   ///< "0100ABCD12345000"

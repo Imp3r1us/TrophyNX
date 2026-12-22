@@ -27,7 +27,7 @@ mkdir -p "$BIN"
 # cJSON.c goes last: "-x c" makes g++ read every later file as C.
 CJSON="-x c source/cJSON.c"
 TREES="source/save_formats.cpp $(echo source/formats/*.cpp) source/json_doc.cpp source/byml.cpp $CJSON"   # save readers -> trees
-CORE="source/rules.cpp source/memrules.cpp source/fileutil.cpp $TREES"           # + rule evaluation
+CORE="source/rules.cpp source/rules_def.cpp source/memrules.cpp source/fileutil.cpp $TREES"           # + rule evaluation
 NOEXC="-fno-exceptions"
 UBSAN="-g -fsanitize=undefined -fno-sanitize-recover=undefined"
 ASAN="-g -fsanitize=address,undefined -fno-sanitize-recover=undefined"

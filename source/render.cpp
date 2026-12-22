@@ -40,6 +40,23 @@ void Canvas::blend(int x, int y, uint32_t c, float cov) {
     d = 0xFF000000u | (b << 16) | (g << 8) | r;
 }
 
+// blend() of one colour on the pixels [x0, x1) of row y, inside the clip. What is behind a panel is mostly one colour:
+// a pixel like the one before gives the same result.
+void Canvas::blendRow(int x0, int x1, int y, uint32_t c) {
+    const float a = (c >> 24) / 255.0f;
+    if (a <= 0.002f || x0 >= x1) return;
+    const float sr = (float)((c >> 16) & 255), sg = (float)((c >> 8) & 255), sb = (float)(c & 255);
+    uint32_t* d = px + y * stride;
+    uint32_t was = ~d[x0], now = 0;
+    for (int x = x0; x < x1; x++) {
+        if (d[x] != was) {
+            was = d[x];
+            const float dr = (float)(was & 255), dg = (float)((was >> 8) & 255), db = (float)((was >> 16) & 255);
+            now = 0xFF000000u | ((uint32_t)(db + (sb - db) * a) << 16) | ((uint32_t)(dg + (sg - dg) * a) << 8) | (uint32_t)(dr + (sr - dr) * a);
+        }
+        d[x] = now;
+    }
+}
 void Canvas::fillRect(int x, int y, int rw, int rh, uint32_t c) {
     int x0 = std::max(x, cx0), y0 = std::max(y, cy0), x1 = std::min(x + rw, cx1), y1 = std::min(y + rh, cy1);
     if ((c >> 24) == 255) {
@@ -47,7 +64,7 @@ void Canvas::fillRect(int x, int y, int rw, int rh, uint32_t c) {
         for (int yy = y0; yy < y1; yy++) std::fill(px + yy * stride + x0, px + yy * stride + std::max(x0, x1), p);
         return;
     }
-    for (int yy = y0; yy < y1; yy++) for (int xx = x0; xx < x1; xx++) blend(xx, yy, c, 1);
+    for (int yy = y0; yy < y1; yy++) blendRow(x0, x1, yy, c);
 }
 
 static uint32_t lerpColor(uint32_t a, uint32_t b, float t) {
@@ -74,10 +91,11 @@ void Canvas::fillRound(float x, float y, float rw, float rh, float r, uint32_t c
         float qy = std::max(std::max(y + r - py, py - (y + rh - r)), 0.0f);
         float ey = std::min(py - y, y + rh - py);
         // Fast path: rows away from the corners are a solid span with 1px AA edges.
-        if (qy <= 0 && ey >= 1.0f && opaque) {
+        if (qy <= 0 && ey >= 1.0f) {
             int sx0 = std::max(x0, (int)ceilf(x + 0.5f)), sx1 = std::min(x1, (int)floorf(x + rw - 0.5f));
             for (int xx = x0; xx < sx0; xx++) blend(xx, yy, c, std::min(xx + 1.0f - x, 1.0f));
-            if (sx1 > sx0) std::fill(px + yy * stride + sx0, px + yy * stride + sx1, packed);
+            if (!opaque) blendRow(sx0, sx1, yy, c);
+            else if (sx1 > sx0) std::fill(px + yy * stride + sx0, px + yy * stride + sx1, packed);
             for (int xx = std::max(sx1, sx0); xx < x1; xx++) blend(xx, yy, c, std::min(x + rw - xx, 1.0f));
             continue;
         }

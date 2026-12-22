@@ -3,7 +3,7 @@
 Developer reference: how each finder picks its target and what it was checked on. Split out of
 [AI_BRIEF.md](AI_BRIEF.md) (section 3) so one finder can be read without loading the others. Version numbers say when a
 finder came in. "Tested in-game" means checked on a real console; everything else is PC only. The user-facing
-explanation is [HOOKS.md](HOOKS.md). Paths are relative to `scout/`. Code: almost all of it is in `source/hook.cpp` (`grep -n` a name below).
+explanation is [HOOKS.md](HOOKS.md). Paths are relative to `scout/`. Code: almost all of it is in `source/hook*.cpp`, one file per engine (`grep -n` a name below).
 
 Achievement words accept misspellings (`achiev`, `achiv`, `acheiv`, `troph`, excluding "apostrophe" and
 "catastrophe").
@@ -45,7 +45,7 @@ il2cpp.cpp reads string literals (`literal(i)`, {length, dataIndex}; v35+ also {
 
 ### Resync of past achievements (0.15.16)
 
-hook.cpp `addResync` (Unity hooks): a method named like a resync (`resyncName`: sync/restore/retry/resend... + achievement/trophy, not debug/reset) that nothing calls (no bl) and that reaches an unlock hook (its body or one call down). Its x0 use is checked (`readsX0`, conservative). It is called from the most-called instance method of its parameter's type (that method's x0 is the argument), or of its own type when it takes none, on that method's 16th, 256th, 4096th... run (u32 run counter + "running" flag after the bits); the resent unlocks go through the hooks. Result::resync names it.
+`addResync` (Unity hooks): a method named like a resync (`resyncName`: sync/restore/retry/resend... + achievement/trophy, not debug/reset) that nothing calls (no bl) and that reaches an unlock hook (its body or one call down). Its x0 use is checked (`readsX0`, conservative). It is called from the most-called instance method of its parameter's type (that method's x0 is the argument), or of its own type when it takes none, on that method's 16th, 256th, 4096th... run (u32 run counter + "running" flag after the bits); the resent unlocks go through the hooks. Result::resync names it.
 
 **Status:** Cocoon: StartupSequence.SyncAchievementUnlockState(saveSystem), dead on Switch, called from SaveSystem.get_GameProgressSave. An exception thrown inside it would unwind through the cave (no unwind info): uninstall if the game crashes at load.
 
@@ -105,7 +105,7 @@ A by-name hook (GameMaker VM/YYC string ids) also gets the TrueTrophies list whe
 
 `makeNative` step 0, before every other native candidate: the achievement function of a store's library, found by its
 exact name in the module's symbols, defined there or only imported (`importStubs`: the PLT stub whose GOT slot is
-relocated to that symbol; `Image.imports`). `kStoreCalls` / `kGalaxy` in `hook.cpp`:
+relocated to that symbol; `Image.imports`). `kStoreCalls` / `kGalaxy` in `hook_native.cpp`:
 
 | Store | Function | Name read from |
 |---|---|---|
@@ -195,7 +195,7 @@ scout_engine.cpp `recordingInstead`: when the hook search (Unity/Unreal `make`, 
 
 ### Direct report (0.15.20)
 
-hook.cpp `reportCode(at, build, status)` (`kReportSize`, 64 words, at the start of the cave room): saves x0/x1, connects to the named port "tnx:hook" (svc 0x1F), writes a raw HIPC request in TLS (type 4, 6 data words, send-PID special header; data 'TNXH', 1, build id 0-7, main offset of the byte = x9 - main, mask w13), svc 0x21, closes (0x16); no port = skip. `appendReport`: each bit cave gets `tst old, mask` before its orr and `b.ne; add x9, #off; [mov w13]; stp x29,x30; bl report; ldp` after the strb (only 0 -> 1 reports). Unity's layout and placeHooks try with it first and keep the plain patch when it fits fewer hooks (Unity: or loses the resync for room); recordings never. Server: TrophyNX `sysmodule/source/hookport.cpp` (thread on svcReplyAndReceive, queue of 16) + `mem::hookMatch` (the `&` rule at main+offset with that mask for the build) in `LiveModule::hookTick`.
+hook_caves.cpp `reportCode(at, build, status)` (`kReportSize`, 64 words, at the start of the cave room): saves x0/x1, connects to the named port "tnx:hook" (svc 0x1F), writes a raw HIPC request in TLS (type 4, 6 data words, send-PID special header; data 'TNXH', 1, build id 0-7, main offset of the byte = x9 - main, mask w13), svc 0x21, closes (0x16); no port = skip. `appendReport`: each bit cave gets `tst old, mask` before its orr and `b.ne; add x9, #off; [mov w13]; stp x29,x30; bl report; ldp` after the strb (only 0 -> 1 reports). Unity's layout and placeHooks try with it first and keep the plain patch when it fits fewer hooks (Unity: or loses the resync for room); recordings never. Server: TrophyNX `sysmodule/source/hookport.cpp` (thread on svcReplyAndReceive, queue of 16) + `mem::hookMatch` (the `&` rule at main+offset with that mask for the build) in `LiveModule::hookTick`.
 
 **Status:** Every hooked corpus game gets it. 0.15.20-0.15.21 were wrong on the console: the kernel zeroes x8-x17 on return from every svc (Atmosphere SvcHandler64), so the message carried offset 0 / mask 0 (TrophyNX ignored it), CloseHandle got 0 and the game's x8 was lost. 0.16.0 keeps x8, mask, offset and session in a 48-byte stack frame; tests/report_emu.py zeroes x8-x17 after each svc like the kernel.
 
@@ -215,13 +215,13 @@ hook.cpp `reportCode(at, build, status)` (`kReportSize`, 64 words, at the start 
 
 ### Patch check, ranked candidates (0.16.1)
 
-`hook::verify` (hook.cpp) re-reads main and checks any finished patch independently of its finder: IPS parses, records inside the code segment and consistent, each hooked entry still has the moved instruction (same build) and becomes a `b` to its cave, the cave leads back, patched branches land in code, counter/bits in the slack after .bss. A failing patch is refused (ok = false). Called by scout_engine.cpp before the package is written, by the batch hook stage and by hook_cli (so corpus.sh catches it). `hook::codeFacts`: callers, tail calls, pointers, callers testing the result, empty body. `source/discovery.*`: one record per function a finder looked at (from targets + the "candidate / left out / kept" log lines), role (unlock, progress, query, reset, restore, ui, event proxy), code state (called, called_stub, pointer_only, uncalled, stripped, inaccessible), weighted evidence, confidence (a name alone stays "low"); `mapReference`: five outcomes per external achievement (confirmed_identifier, inferred_strong, ambiguous, no_evidence, likely_absent). `source/observe.*`: bounded labelled checkpoints (tso1 lines, 64 kept) and a comparison (background / correlated_once / correlated_no_control / inconsistent / reproducible_correlation; never causal).
+`hook::verify` (hook_verify.cpp) re-reads main and checks any finished patch independently of its finder: IPS parses, records inside the code segment and consistent, each hooked entry still has the moved instruction (same build) and becomes a `b` to its cave, the cave leads back, patched branches land in code, counter/bits in the slack after .bss. A failing patch is refused (ok = false). Called by scout_engine.cpp before the package is written, by the batch hook stage and by hook_cli (so corpus.sh catches it). `hook::codeFacts`: callers, tail calls, pointers, callers testing the result, empty body. `source/discovery.*`: one record per function a finder looked at (from targets + the "candidate / left out / kept" log lines), role (unlock, progress, query, reset, restore, ui, event proxy), code state (called, called_stub, pointer_only, uncalled, stripped, inaccessible), weighted evidence, confidence (a name alone stays "low"); `mapReference`: five outcomes per external achievement (confirmed_identifier, inferred_strong, ambiguous, no_evidence, likely_absent). `source/observe.*`: bounded labelled checkpoints (tso1 lines, 64 kept) and a comparison (background / correlated_once / correlated_no_control / inconsistent / reproducible_correlation; never causal).
 
 **Status:** Patch check: corpus, ~3000 patched functions in 16 games, all pass. Batch report: `hooks[].function_candidates`. Not yet wired: observations in the batch and on the console, mapping in the report. Not run on a console.
 
 ### Other platforms, stores, maps (0.15.19)
 
-hook.cpp: `otherPlatform(type)` (steam/xbox/gdk/ps*/psn/gog/galaxy/epic/eos/origin/stadia/uwp/windows) split from unlockingName; make()'s `unlocks` keeps such a method when a b/bl reaches its code from a method whose class (address -> owner from metadata) is not another platform's nor sample/example/demo/test; rankOf -8 for other-platform owners. idField fallback pass 2: string fields `<store>[achievement|trophy|ach|api](id|name|key)`. tools/fetch_list.py: `search` (Exophase public search API), `import` (saved HTML: elements whose class says title / desc, ids from data-award-id...; or text). maps/<TID>.txt `<list id> = <game key>` applied by fetch_steam.py and fetch_list.py (`load_map`).
+hook_image.cpp: `otherPlatform(type)` (steam/xbox/gdk/ps*/psn/gog/galaxy/epic/eos/origin/stadia/uwp/windows) split from unlockingName; make()'s `unlocks` keeps such a method when a b/bl reaches its code from a method whose class (address -> owner from metadata) is not another platform's nor sample/example/demo/test; rankOf -8 for other-platform owners. idField fallback pass 2: string fields `<store>[achievement|trophy|ach|api](id|name|key)`. tools/fetch_list.py: `search` (Exophase public search API), `import` (saved HTML: elements whose class says title / desc, ids from data-award-id...; or text). maps/<TID>.txt `<list id> = <game key>` applied by fetch_steam.py and fetch_list.py (`load_map`).
 
 **Status:** Corpus unchanged (SIGNALIS's Microsoft.Xbox.Gdk.UnlockAchievement is called only by UnlockAchievementSampleLogic: rejected). SUPERHOT list via its map: 11/11 by id. Exophase award pages are behind a bot check: import only.
 

@@ -10,7 +10,7 @@ Paths are from the TrophyNX repo root.
 
 How to work:
 - Start from the source map in scout/CLAUDE.md and `grep -n` for names; read only ranged slices (`Read` with offset/limit,
-  ~150 lines at a time). Never read `scout/source/hook.cpp` or `scout/docs/HOOK_FINDERS.md` whole.
+  ~150 lines at a time). Never read the `scout/source/hook*.cpp` files or `scout/docs/HOOK_FINDERS.md` whole.
 - For a hook finder's intent and status, grep its `###` heading in `scout/docs/HOOK_FINDERS.md` and read that section only.
 - Bash is for read-only commands (grep, sed -n, wc, git log/show/blame). Never edit, build or run tests.
 

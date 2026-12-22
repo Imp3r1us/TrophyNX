@@ -48,7 +48,7 @@ ways:
 ```mermaid
 flowchart TB
     subgraph shared["Shared code (source/, include/)"]
-        rules["rules.cpp<br/>definitions + evaluation"]
+        rules["rules_def.cpp, rules.cpp<br/>definitions, evaluation"]
         formats["save_formats.cpp + formats/*.cpp<br/>save readers → tree"]
         trees["json_doc, byml, saveimage, rawfat,<br/>memrules, popup_draw, i18n, …"]
     end
@@ -78,7 +78,7 @@ A game's achievements come from a **definition** (`romfs/games/<TITLEID>.json`, 
 
 ```mermaid
 flowchart LR
-    def["Definition<br/>romfs/games/TID.json<br/>+ lists/ + games/ on SD"] --> parse["rules.cpp<br/>parseGameDef"]
+    def["Definition<br/>romfs/games/TID.json<br/>+ lists/ + games/ on SD"] --> parse["rules_def.cpp<br/>parseGameDef"]
     save["Save files<br/>(SaveSource)"] --> reader
     parse --> reader{"reader"}
     reader -- "gamedata_hash,<br/>totk_progress" --> hash["GamedataSave<br/>hash → value"]
@@ -235,7 +235,7 @@ flowchart LR
 
 | To… | Read |
 |---|---|
-| understand a definition | `include/achievements.h` (`Rule`, `Game`), then `source/rules.cpp` (`parseGameDef`, `evaluateSave`) |
+| understand a definition | `include/achievements.h` (`Rule`, `Game`), then `source/rules_def.cpp` (`parseGameDef`) and `source/rules.cpp` (`evaluateSave`) |
 | add a save reader | `include/save_formats.h`, `source/formats/internal.h`, one existing file in `source/formats/`, its twin in `tools/savelab/formats.js` |
 | change a screen | `source/ui/ui.h`, then the screen's `source/ui/ui_*.cpp` |
 | change how a game is analyzed or hooked | [scout/CLAUDE.md](../scout/CLAUDE.md); the app calls it through `include/scoutlink.h` |

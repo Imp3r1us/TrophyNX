@@ -104,7 +104,7 @@ Limit parallel jobs (`-j3`): the build can use a lot of memory under WSL.
 - **A save reader**: a C++ file in `source/formats/` (also listed in `sysmodule/source/shared_save_formats.cpp`) and
   a line in `evaluateSave`, its JavaScript twin in `tools/savelab/formats.js` (`TREE_FORMATS` in `engine.js`), and
   tests on both sides that produce the same tree.
-- **A rule type**: `RuleType` in `include/achievements.h`, its parsing and evaluation in `source/rules.cpp`, the
+- **A rule type**: `RuleType` in `include/achievements.h`, its parsing in `source/rules_def.cpp`, its evaluation in `source/rules.cpp`, the
   same in `tools/savelab/engine.js`, and the docs ([custom-achievements.md](custom-achievements.md)).
 - **A setting**: `include/prefs.h` or `include/popup_config.h` (read by the app and the module), its row in
   `source/ui/ui_settings.cpp`, its texts in every language file.

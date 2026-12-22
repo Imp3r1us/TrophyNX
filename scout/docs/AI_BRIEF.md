@@ -188,7 +188,7 @@ For those games the only way left is save-based rules, or rules on game state fo
 
 | File | What |
 |---|---|
-| `source/hook.cpp` | All hook finders, caves, IPS writing, TrophyNX list. |
+| `source/hook*.cpp` | Hook finders (one file per engine), caves, IPS writing, TrophyNX list; map in `scout/CLAUDE.md`. |
 | `source/level5.cpp` | Level-5 trophy rules (parser, built-in rules per title) and the A32 cave for 32-bit mains; `tools/level5_trophy_rules.py` makes rules from a PS trophy_config.cfg.bin. |
 | `source/il2cpp.cpp` | Metadata parser: v23–v31 layouts, and Unity 6 v35–v107 (header {offset, size, count} from v38, 1/2/4-byte indexes sized by the target table's count; layout per Cpp2IL). v39 checked on Graveyard Keeper 2: hook built on PC (3 methods, 38 ids). v108 refused (code tables moved into the metadata). |
 | `source/livecheck.cpp` | The running-game check: dmnt, counters, recording diff, metadata dump. |
