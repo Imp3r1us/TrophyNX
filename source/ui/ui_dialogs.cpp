@@ -68,32 +68,43 @@ void drawDebug(UI& ui) {
     }
 }
 
+// Cancel on the left, the action on the right; confirmInput() gives the focus to Cancel when something would be lost.
 void drawConfirm(UI& ui) {
     Canvas& c = ui.cv;
     const Game& g = ui.lib.games[ui.sel];
-    c.fillRect(0, 0, 1280, 720, 0xB0000000);
-    modalHits(ui);
-    int w = 700, h = 230, x = (1280 - w) / 2, y = (720 - h) / 2;
-    c.fillRound(x, y, w, h, 18, C_PANEL);
-    c.fillRound(x, y, w, 6, 3, C_RED);
-    std::string title, line1, line2;
-    if (ui.confirm == 1) {
+    const bool quit = ui.confirm == CONFIRM_QUIT;
+    const uint32_t accent = quit ? theme::GOLD : theme::DANGER;
+    std::string title, line1, line2 = quit ? "" : TR("confirm.note");
+    if (quit) { title = TR("confirm.quit"); line1 = TR("confirm.quit_line"); }
+    else if (ui.confirm == CONFIRM_ACH) {
         title = TR("confirm.single");
         line1 = g.achs[ui.relockAch].name + "  (" + (ui.sel == 0 ? std::string(TR("overview")) : g.name) + ")";
-    } else if (ui.confirm == 2) {
+    } else if (ui.confirm == CONFIRM_GAME) {
         title = TR("confirm.game");
         line1 = i18n::fmt("confirm.game_line", {{"name", g.name}, {"n", std::to_string(g.unlocked)}});
     } else {
         title = TR("confirm.all");
         line1 = i18n::fmt("confirm.all_line", {{"n", std::to_string(ui.lib.totalUnlocked)}});
     }
-    line2 = TR("confirm.note");
-    ui.font.draw(c, x + 32, y + 32, 26, title, C_TEXT, w - 64);
-    ui.font.draw(c, x + 32, y + 82, 19, line1, C_GOLD, w - 64);
-    ui.font.draw(c, x + 32, y + 116, 17, line2, C_SUB, w - 64);
+    const std::vector<std::string> note = ov::wrap(line2, 696, [&](const std::string& t) { return ui.font.measure(theme::T_SMALL, t); }, 3);
+    int x, y;
+    const int w = 760, h = 210 + (quit ? 0 : 12 + (int)note.size() * 26);
+    modalFrame(ui, w, h, accent, x, y);
+    text(ui, x + 32, y + 56, theme::T_SECTION, title, theme::TEXT, SEMIBOLD, w - 64);
+    text(ui, x + 32, y + 94, theme::T_SMALL, line1, quit ? theme::TEXT2 : theme::TEXT, REGULAR, w - 64);
+    if (!quit) for (size_t i = 0; i < note.size(); i++) text(ui, x + 32, y + 128 + (int)i * 26, theme::T_SMALL, note[i], theme::TEXT2);
+    const std::string labels[2] = {TR("hint.cancel"), quit ? TR("hint.exit") : TR("hint.relock")};
     int bx = x + 32;
-    buttonHint(ui, bx, y + 170, "A", TR("hint.relock"));
-    buttonHint(ui, bx, y + 170, "B", TR("hint.cancel"));
+    for (int i = 0; i < 2; i++) {
+        const bool sel = ui.confirmSel == i;
+        const int by = y + h - 80, bw = ui.font.measure(theme::T_BODY, labels[i], SEMIBOLD) + 60;
+        const uint32_t bg = i == 1 && sel ? accent : theme::RAISED;
+        c.fillRound(bx, by, bw, 48, 24, bg);
+        if (sel) c.strokeRound(bx - 5, by - 5, bw + 10, 58, 29, theme::FOCUS, i ? accent : theme::GOLD);
+        text(ui, bx + 30, by + 31, theme::T_BODY, labels[i], i == 0 ? theme::TEXT : sel ? theme::GOLD_TEXT : accent, SEMIBOLD);
+        addHit(ui, bx - 6, by - 6, bw + 12, 60, touch::HIT_CHOICE, i);
+        bx += bw + 24;
+    }
 }
 
 // Text wrapped to the width (never cut with "..."): returns the y below it.

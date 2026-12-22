@@ -12,6 +12,7 @@
 #include "achievements.h"
 #include "platform.h"
 #include "render.h"
+#include "theme.h"
 #include "popup_config.h"
 #include "popup_cache.h"
 
@@ -42,6 +43,29 @@ enum { SCR_LIBRARY = 0, SCR_GAME = 1 };
 enum { SORT_FEATURED, SORT_RECENT, SORT_PROGRESS, SORT_PLAYTIME, SORT_NAME, SORT_SCOUT, SORT_COUNT };
 enum { FILT_ALL, FILT_UNLOCKED, FILT_LOCKED, FILT_SCOUT, FILT_COUNT };   // FILT_SCOUT: only for games with achievements from Scout
 
+/// New look: the sections of the left rail, from top to bottom.
+enum Section { SEC_OVERVIEW, SEC_LIBRARY, SEC_RECENT, SEC_SCOUT, SEC_SETTINGS, SEC_COUNT };
+
+/// A game's pictures of the new look, made once from its icon (or from its title when it has none).
+struct IconEntry {
+    uint64_t id = 0;
+    uint32_t used = 0;       ///< last use, for the LRU order
+    bool hasIcon = false;
+    uint32_t tint = 0;       ///< colour of its gradients
+    Image tile;              ///< card picture, ready to copy
+    Image big;               ///< hero icon (empty when hasIcon is false)
+};
+static const int ICON_CACHE = 32;   ///< entries kept: about 6 MB
+
+/// What a card shows, formatted once (viewChanged() drops it).
+struct CardText {
+    bool ready = false;
+    std::string title, sub;
+    uint32_t subCol = 0;
+    double frac = 0;
+    bool done = false, unscouted = false;
+};
+
 struct UI {
     Canvas cv;
     Font font;
@@ -70,7 +94,29 @@ struct UI {
     ScanSummary shareSum;     ///< that scan; shareSum.list = the games with a save
     std::vector<char> shareSel;   ///< ticked, per shareSum.list entry
     int shareCur = 0, shareTop = 0;   ///< cursor and first row shown
+    int confirmSel = 0;       ///< button of the confirmation with the focus: 0 cancel, 1 do it
+    bool quit = false;        ///< leave the main loop
     std::string toast;        ///< short message shown at the bottom after an action
+    std::string toastShown;   ///< the one toastUntil is for
+    uint64_t toastUntil = 0;  ///< plat::ticksMs() when it goes away by itself
+    // new look
+    int section = SEC_LIBRARY;
+    bool railFocus = false;   ///< the focus is on the rail, not in the section
+    int librarySort = SORT_FEATURED;   ///< the Library's own order (Recent and Scout have theirs): sortMode is the one in use
+    bool sortMenu = false;
+    int sortCur = 0;
+    int setSel = 0, setScroll = 0;     ///< Settings: selected row, pixels scrolled
+    uint32_t viewGen = 1;     ///< raised by viewChanged(): what is drawn from the library must be made again
+    std::vector<CardText> cards;       ///< by index in lib.games
+    std::vector<IconEntry> iconCache;
+    uint32_t iconUse = 0;
+    int iconBudget = 1;       ///< icons that may still be read on this frame
+    bool iconsPending = false;         ///< a placeholder was drawn: draw again to read the next icon
+    Image railBuf, heroBuf[2];         ///< drawn only when what they show changes
+    std::string railKey, heroKey;
+    int heroCur = 0;
+    uint64_t heroStart = 0, scrollStart = 0;   ///< animations: start time
+    float scrollFrom = 0;     ///< grid row the scroll animation starts from
     int debugScroll = 0;
     int lastProgress = -1;
     const char* loadingKey = "loading.reading";   // i18n key of the text under the logo while loading
@@ -125,8 +171,7 @@ struct UI {
 };
 
 /// Layout constants that the main loop needs too (scrolling, paging)
-static const int ICON = 68;   ///< game icon size in the library grid
-static const int GRID_X = 24, GRID_Y = 256, COLS = 3, CARD_W = 402, CARD_H = 92, GAP_X = 13, GAP_Y = 10, GRID_ROWS = 4;
+static const int COLS = 5, GRID_PAGE_ROWS = 3;   ///< library grid; ZL / ZR move by GRID_PAGE_ROWS rows
 static const int ACH_X = 24, ACH_W = 1232, ACH_Y = 320, ACH_H = 66, ACH_ROWS = 5;
 static const int LIST_X = 24, LIST_Y = 100, LIST_W = 420, ROW_H = 78, LIST_ROWS = 7;
 static const int DET_X = 464, DET_W = 792, CL_ACH_Y = 236, CL_ACH_H = 84, CL_ACH_ROWS = 5;
@@ -167,6 +212,12 @@ void setLook(UI& ui, bool classic);
 void loadLook(UI& ui);
 bool saveLook(UI& ui);
 void themeChip(UI& ui, int x, int y);
+/// What the screens draw from the library changed (scan, sort, language, hook...): the cached pictures are made again.
+void viewChanged(UI& ui);
+/// "49 %": rounded, and never 100 % while something is left.
+int percent(int done, int total);
+std::string fmtPercent(int pct);
+std::string fmtDateShort(uint64_t t);   ///< "17 Nov", with the year when it is not this one
 void drawHeader(UI& ui);
 void drawTabs(UI& ui, int x, int y, const std::vector<std::string>& tabs, int sel);
 std::string overviewStatus(const Library& lib, uint32_t& scol);
@@ -178,6 +229,53 @@ int drawSupportPill(UI& ui, int right, int cy, SupportLevel lv, uint32_t bg);
 /// The loading screen and a rebuild of the library with the lists now on the SD card (main.cpp)
 void drawLoading(UI& ui, int done, int total);
 void applyNewLists(UI& ui);
+
+/// What a button or a Settings row starts (ui_actions.cpp), the same in both looks
+void loadProgress(int done, int total, void* ui);   ///< plat::ProgressFn that draws the loading screen
+void clampScroll(UI& ui);                           ///< keeps the cursors and scroll positions valid (main.cpp)
+void actRescan(UI& ui);
+void actCompatScan(UI& ui);
+void actCheckUpdate(UI& ui);
+void actToggleLook(UI& ui);
+void actConfirm(UI& ui, int what);                  ///< opens the confirmation (UI::confirm), focus on the safe button
+void confirmInput(UI& ui, uint32_t down);
+enum { CONFIRM_ACH = 1, CONFIRM_GAME, CONFIRM_ALL, CONFIRM_QUIT };
+
+/// New look, shared parts (ui_widgets.cpp). Text is placed by its baseline, so it lands the same with any font.
+int text(UI& ui, int x, int base, int px, const std::string& s, uint32_t col, int weight = REGULAR, int maxW = -1);
+int textRight(UI& ui, int right, int base, int px, const std::string& s, uint32_t col, int weight = REGULAR);
+void textCenter(UI& ui, int cx, int base, int px, const std::string& s, uint32_t col, int weight = REGULAR);
+void bar(Canvas& c, int x, int y, int w, int h, double frac, uint32_t col);   ///< progress bar on theme::TRACK
+struct Action { const char* btn; std::string label; };
+void actionFooter(UI& ui, const std::vector<Action>& actions);   ///< 5 at most, always what the buttons do now
+int buttonGlyph(UI& ui, int x, int cy, const char* btn);         ///< the button's round or pill, returns its width
+void screenTitle(UI& ui, const std::string& title, const std::string& sub);
+void modalFrame(UI& ui, int w, int h, uint32_t accent, int& x, int& y);
+/// 0..1 since `start` (theme::ANIM_MS long, eased); 1 when over or when there is no clock.
+float animPos(uint64_t start);
+void drawToast(UI& ui);
+
+/// Icons of the new look (ui_icons.cpp)
+static const int TILE_W = 150, TILE_H = 88, HERO_ICON = 184;
+const IconEntry* cardIcon(UI& ui, int gi);          ///< nullptr: not read yet (ui.iconsPending is set)
+uint32_t titleTint(uint64_t id);                    ///< a colour that is always the same for a title id
+void drawTile(UI& ui, Canvas& c, int gi, int x, int y, int w, int h, const Image* icon, uint32_t tint, int letterPx);
+
+/// Rail, sections and the button map of the new look (ui_rail.cpp, ui_menu.cpp, ui_nav.cpp)
+static const int RAIL_W = 264, CONTENT_X = 304, CONTENT_W = 936, FOOTER_Y = 648;
+void drawRail(UI& ui);
+void setSection(UI& ui, int section);
+void applySort(UI& ui, int mode);
+void sectionInput(UI& ui, uint32_t down);
+void sortMenuInput(UI& ui, uint32_t down);
+void drawSortMenu(UI& ui);
+void drawOverview(UI& ui);
+void drawSettings(UI& ui);
+int settingsCount(UI& ui);
+void settingsActivate(UI& ui);
+void drawSectionFooter(UI& ui);
+void openOverviewList(UI& ui);
+void openGamePage(UI& ui);
 
 /// Screens (one file each in source/ui/) and what the main loop calls in them
 void drawLibrary(UI& ui);

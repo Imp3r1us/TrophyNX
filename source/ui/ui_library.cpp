@@ -1,147 +1,257 @@
-// TrophyNX app UI: the library grid (new look).
+// TrophyNX app UI: the library of the new look (Library, Recent and Scout sections): the selected game as a banner,
+// the grid of cards under it, and the sort menu. Only the rows on screen are drawn.
 #include "ui.h"
 
-static const char* TIER_KEYS[4] = {"tier.bronze", "tier.silver", "tier.gold", "tier.platinum"};
 static const char* SORT_KEYS[SORT_COUNT] = {"sort.featured", "sort.recent", "sort.progress", "sort.playtime", "sort.name", "sort.scout"};
+static const std::string DOT = " \xC2\xB7 ";
 
+static const int HERO_Y = 118, HERO_H = 232, HERO_PIC = 300;
+static const int GRID_Y = 368, CARD_W = 174, CARD_H = 186, GAP = 16, PITCH_X = CARD_W + GAP, PITCH_Y = CARD_H + GAP;
+static const int CLIP_Y = HERO_Y + HERO_H + 6;   // the focus outline and the lift stay inside
 
-static void drawProfile(UI& ui) {
-    Canvas& c = ui.cv;
-    Library& lib = ui.lib;
-    int x = 24, y = 88, w = 1232, h = 108;
-    c.fillRound(x, y, w, h, 14, C_PANEL);
+static std::string achCount(const Game& g) {
+    return i18n::fmt("profile.achievements", {{"unlocked", fmtInt(g.unlocked)}, {"total", fmtInt((long long)g.achs.size())}});
+}
 
-    // points and overall completion
-    int pw = ui.font.draw(c, x + 24, y + 10, 40, fmtInt(lib.totalPoints), C_GOLD);
-    ui.font.draw(c, x + 24 + pw + 8, y + 30, 18, TR("profile.points"), C_SUB);
-    double frac = lib.totalCount ? (double)lib.totalUnlocked / lib.totalCount : 0;
-    ui.font.draw(c, x + 24, y + 62, 16, i18n::fmt("profile.achievements", {{"unlocked", fmtInt(lib.totalUnlocked)}, {"total", fmtInt(lib.totalCount)}}), C_SUB);
-    std::string pct = std::to_string((int)floor(frac * 100)) + "%";
-    ui.font.draw(c, x + 354 - ui.font.measure(16, pct), y + 62, 16, pct, C_TEXT);
-    progressBar(c, x + 24, y + 88, 330, 6, frac, C_GOLD);
-
-    // medals by tier
-    c.fillRect(x + 380, y + 20, 1, h - 40, C_LINE);
-    TierCount t;
-    for (const Game& g : lib.games) addTiers(t, g);
-    for (int k = 0; k < 4; k++) {
-        float mx = x + 424 + k * 104, my = y + h / 2.f;
-        c.fillCircle(mx, my, 22, TIER_COLORS[k]);
-        c.fillCircle(mx, my, 18, C_PANEL);
-        drawTrophy(c, mx, my + 2, 22, TIER_COLORS[k]);
-        ui.font.draw(c, (int)mx + 30, y + 28, 24, fmtInt(t.got[k]), C_TEXT);
-        ui.font.draw(c, (int)mx + 30, y + 60, 14, TR(TIER_KEYS[k]), C_SUB);
+// ---------------------------------------------------------------- banner
+// Splits a title that is too long into two lines at a space.
+static void splitTitle(UI& ui, const std::string& s, int px, int w, std::string& a, std::string& b) {
+    a = s;
+    b.clear();
+    if (ui.font.measure(px, s, BOLD) <= w) return;
+    size_t cut = std::string::npos;
+    for (size_t i = s.find(' '); i != std::string::npos; i = s.find(' ', i + 1)) {
+        if (ui.font.measure(px, s.substr(0, i), BOLD) > w) break;
+        cut = i;
     }
+    if (cut == std::string::npos) return;   // one long word: cut with "..."
+    a = s.substr(0, cut);
+    b = s.substr(cut + 1);
+}
 
-    // latest unlocks
-    int lx = x + 846;
-    c.fillRect(lx - 20, y + 20, 1, h - 40, C_LINE);
-    ui.font.draw(c, lx, y + 12, 14, TR("profile.latest"), C_DIM);
-    std::vector<std::pair<uint64_t, std::pair<int, int>>> rec;
-    for (int gi = 0; gi < (int)lib.games.size(); gi++)
-        for (int ai = 0; ai < (int)lib.games[gi].achs.size(); ai++) {
-            const Achievement& a = lib.games[gi].achs[ai];
-            if (a.unlocked && a.unlockTime) rec.push_back({a.unlockTime, {gi, ai}});
+static void paintHero(UI& ui, int gi, const IconEntry* e) {
+    Canvas& c = ui.cv;
+    const Game& g = ui.lib.games[gi];
+    const bool scout = ui.section == SEC_SCOUT;
+    const uint32_t accent = scout ? theme::CYAN : theme::GOLD, tint = e ? e->tint : titleTint(g.id);
+    c.gradientDiag(0, 0, CONTENT_W, HERO_H, mixColor(theme::SURFACE, tint, 0.38f), theme::SURFACE);
+    drawTile(ui, c, gi, 0, 0, HERO_PIC, HERO_H, e && e->hasIcon ? &e->big : nullptr, tint, 124);
+
+    const int x = 340, w = CONTENT_W - 36 - x;
+    std::string l1, l2;
+    splitTitle(ui, g.name, theme::T_HERO, w, l1, l2);
+    const int up = l2.empty() ? 0 : 1;
+    int kx = x;   // letter-spaced
+    const std::string kicker = TR("library.selected");
+    for (size_t i = 0; i < kicker.size();) {
+        size_t from = i;
+        decodeUtf8(kicker, i);
+        kx += text(ui, kx, up ? 32 : 48, theme::T_TINY, kicker.substr(from, i - from), accent, BOLD) + 3;
+    }
+    text(ui, x, up ? 70 : 98, theme::T_HERO, l1, theme::TEXT, BOLD, w);
+    if (up) text(ui, x, 110, theme::T_HERO, l2, theme::TEXT, BOLD, w);
+
+    std::string meta = achCount(g);
+    if (!g.stats.valid || g.stats.launches == 0) meta += DOT + TR("game.not_played");
+    else {
+        meta += DOT + i18n::fmt("game.played_time", {{"time", fmtHours(g.stats.playtimeNs)}});
+        if (g.stats.lastPlayed) meta += DOT + i18n::fmt("game.last_played", {{"date", fmtDateShort(g.stats.lastPlayed)}});
+    }
+    uint32_t col = theme::TEXT2;
+    if (scout) meta = scoutSummary(g, col);
+    text(ui, x, up ? 138 : 130, theme::T_SMALL, meta, theme::TEXT2, REGULAR, w);
+    const bool done = isComplete(g);
+    bar(c, x, up ? 152 : 148, w, theme::BAR_H, g.achs.empty() ? 0 : (double)g.unlocked / g.achs.size(), done ? theme::PLATINUM : theme::GOLD);
+
+    const std::string label = scout ? TR("library.open_scout") : TR("library.see");
+    const int lw = ui.font.measure(theme::T_BODY, label, SEMIBOLD), by = 174;
+    c.fillRound(x, by, 30 + 26 + lw + 30, 44, 22, accent);
+    text(ui, x + 30, by + 29, theme::T_BODY, "A", scout ? theme::CYAN_TEXT : theme::GOLD_TEXT, BOLD);
+    text(ui, x + 56, by + 29, theme::T_BODY, label, scout ? theme::CYAN_TEXT : theme::GOLD_TEXT, SEMIBOLD);
+    uint32_t sc;
+    const std::string sup = supportLabel(supportLevel(g), true, sc);   // how well the game's list is known to work
+    if (!sup.empty()) {
+        const int sw = ui.font.measure(theme::T_TINY, sup, SEMIBOLD) + 28;
+        c.fillRound(x + w - sw, by + 7, sw, 30, 15, mixColor(theme::SURFACE, sc, 0.2f));
+        text(ui, x + w - sw + 14, by + 28, theme::T_TINY, sup, sc, SEMIBOLD);
+    }
+    c.strokeRound(0, 0, CONTENT_W, HERO_H, theme::R_CARD, 1, theme::BORDER_STRONG);
+    c.cutCorners(0, 0, CONTENT_W, HERO_H, theme::R_CARD, theme::BG);
+}
+
+// Drawn once per game, then copied; a new selection fades in over the picture of the last one.
+static void drawHero(UI& ui, int gi) {
+    const IconEntry* e = cardIcon(ui, gi);
+    const std::string key = std::to_string(gi) + "/" + std::to_string(ui.section == SEC_SCOUT) + "/" + std::to_string(ui.viewGen) + (e ? "i" : "");
+    if (key != ui.heroKey) {
+        const bool otherGame = ui.heroKey.compare(0, ui.heroKey.find('/') + 1, key, 0, key.find('/') + 1) != 0;
+        if (otherGame) {
+            ui.heroCur ^= 1;
+            ui.heroStart = ui.heroKey.empty() ? 0 : plat::ticksMs();
         }
-    size_t shown = std::min<size_t>(2, rec.size());
-    std::partial_sort(rec.begin(), rec.begin() + shown, rec.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
-    if (!shown) ui.font.draw(c, lx, y + 46, 17, TR("profile.nothing"), C_SUB);
-    for (size_t i = 0; i < shown; i++) {
-        const Game& g = lib.games[rec[i].second.first];
-        const Achievement& a = g.achs[rec[i].second.second];
-        int ey = y + 38 + (int)i * 32;
-        uint32_t tc = tierColor(a);
-        c.fillCircle(lx + 11, ey + 13, 11, tc);
-        c.fillCircle(lx + 11, ey + 13, 8.5f, C_PANEL);
-        drawTrophy(c, lx + 11, ey + 14, 11, tc);
-        int nw = ui.font.draw(c, lx + 30, ey + 2, 17, a.name, C_TEXT, 200);
-        ui.font.draw(c, lx + 30 + nw + 10, ey + 5, 14, g.name, C_DIM, x + w - 20 - (lx + 30 + nw + 10));
+        ui.heroKey = key;
+        const Canvas screen = ui.cv;
+        ui.cv.target(ui.heroBuf[ui.heroCur], CONTENT_W, HERO_H);
+        paintHero(ui, gi, e);
+        ui.cv = screen;
+    }
+    ui.cv.copy(ui.heroBuf[ui.heroCur], CONTENT_X, HERO_Y, &ui.heroBuf[ui.heroCur ^ 1], animPos(ui.heroStart));
+    addHit(ui, CONTENT_X, HERO_Y, CONTENT_W, HERO_H, touch::HIT_BUTTON, plat::BTN_A);
+}
+
+// ---------------------------------------------------------------- cards
+static const CardText& cardText(UI& ui, int gi) {
+    CardText& t = ui.cards[gi];
+    if (t.ready) return t;
+    const Game& g = ui.lib.games[gi];
+    t.ready = true;
+    t.title = ui.font.ellipsize(theme::T_SMALL, g.name, TILE_W, SEMIBOLD);
+    t.subCol = theme::TEXT2;
+    if (ui.section == SEC_SCOUT) {
+        static const char* SHORT[] = {"scout.short.none", "scout.short.analyzed", "scout.short.ready", "scout.short.installed", "scout.short.stale"};
+        hookLabel(g.hook, t.subCol);
+        t.sub = TR(SHORT[(int)g.hook]);
+    }
+    else t.sub = i18n::fmt("library.count", {{"unlocked", fmtInt(g.unlocked)}, {"total", fmtInt((long long)g.achs.size())}});
+    if (t.subCol == C_DIM) t.subCol = theme::TEXT2;
+    t.sub = ui.font.ellipsize(theme::T_SMALL, t.sub, TILE_W);
+    t.frac = g.achs.empty() ? 0 : (double)g.unlocked / g.achs.size();
+    t.done = isComplete(g);
+    t.unscouted = g.hook == HookState::None;
+    return t;
+}
+
+static void drawCard(UI& ui, int p, int x, int y) {
+    Canvas& c = ui.cv;
+    const int gi = ui.order[p];
+    const CardText& t = cardText(ui, gi);
+    const bool sel = p == ui.gridPos;
+    if (sel) y -= 2;
+    c.fillRound(x, y, CARD_W, CARD_H, theme::R_CARD, sel ? theme::RAISED : theme::SURFACE);
+    if (sel) c.strokeRound(x, y, CARD_W, CARD_H, theme::R_CARD, theme::FOCUS, ui.railFocus ? theme::BORDER_STRONG : theme::GOLD);
+    const int ix = x + 12, iy = y + 12;
+    if (const IconEntry* e = cardIcon(ui, gi)) c.blitRounded(e->tile, ix, iy, theme::R_TILE);
+    else {
+        drawTile(ui, c, gi, ix, iy, TILE_W, TILE_H, nullptr, titleTint(ui.lib.games[gi].id), 46);
+        c.cutCorners(ix, iy, TILE_W, TILE_H, theme::R_TILE, sel ? theme::RAISED : theme::SURFACE);
+    }
+    if (t.done) {
+        const float bx = ix + TILE_W - 16, by = iy + 16;
+        c.fillCircle(bx, by, 12, theme::PLATINUM);
+        drawCheck(c, bx, by, 18, theme::BG);
+    } else if (t.unscouted) {
+        const float bx = ix + TILE_W - 12, by = iy + 12;
+        c.fillCircle(bx, by, 7, theme::BG);
+        c.fillCircle(bx, by, 5, theme::CYAN);
+    }
+    text(ui, ix, y + 124, theme::T_SMALL, t.title, theme::TEXT, SEMIBOLD);
+    text(ui, ix, y + 150, theme::T_SMALL, t.sub, t.subCol);
+    bar(c, ix, y + 165, TILE_W, theme::BAR_CARD_H, t.frac, t.done ? theme::PLATINUM : theme::GOLD);
+}
+
+static void drawGrid(UI& ui) {
+    Canvas& c = ui.cv;
+    const int n = (int)ui.order.size(), rows = (n + COLS - 1) / COLS;
+    const float pos = ui.scrollFrom + (ui.gridScroll - ui.scrollFrom) * animPos(ui.scrollStart);
+    addHit(ui, RAIL_W, CLIP_Y, 1280 - RAIL_W, FOOTER_Y - CLIP_Y, touch::HIT_SCROLL, touch::SCROLL_GRID, PITCH_Y);
+    c.setClip(RAIL_W, CLIP_Y, 1280 - RAIL_W, FOOTER_Y - CLIP_Y);
+    for (int r = std::max(0, (int)floorf(pos)); r < rows; r++) {
+        const int y = GRID_Y + (int)lroundf((r - pos) * PITCH_Y);
+        if (y >= FOOTER_Y) break;
+        for (int col = 0; col < COLS && r * COLS + col < n; col++) {
+            const int x = CONTENT_X + col * PITCH_X;
+            drawCard(ui, r * COLS + col, x, y);
+            const int top = std::max(y, CLIP_Y);
+            addHit(ui, x, top, CARD_W, std::min(y + CARD_H, FOOTER_Y) - top, touch::HIT_GRID, r * COLS + col);
+        }
+    }
+    if (ui.gridScroll + 1 < rows) c.fadeDown(CONTENT_X, FOOTER_Y - 56, CONTENT_W, 56, theme::BG);
+    c.resetClip();
+    if (rows > 1) {   // where the row is in the library
+        const int track = FOOTER_Y - GRID_Y - 8, th = std::max(28, track / rows);
+        c.fillRound(1256, GRID_Y, 4, track, 2, theme::TRACK);
+        c.fillRound(1256, GRID_Y + (track - th) * ui.gridScroll / (rows - 1), 4, th, 2, theme::MUTED);
     }
 }
 
+// ---------------------------------------------------------------- screen
 void drawLibrary(UI& ui) {
     Canvas& c = ui.cv;
-    Library& lib = ui.lib;
-    drawProfile(ui);
-    std::vector<std::string> sortTabs;
-    for (int i = 0; i < SORT_COUNT; i++) sortTabs.push_back(TR(SORT_KEYS[i]));
-    drawTabs(ui, GRID_X, 208, sortTabs, ui.sortMode);
-    int played = 0, completed = 0;
+    const Library& lib = ui.lib;
+    if (ui.cards.size() != lib.games.size()) viewChanged(ui);
     uint64_t ns = 0;
+    int hooked = 0;
     for (size_t i = 1; i < lib.games.size(); i++) {
-        if (lib.games[i].stats.launches > 0) played++;
-        if (isComplete(lib.games[i])) completed++;
         ns += lib.games[i].stats.playtimeNs;
+        hooked += lib.games[i].hook == HookState::Installed || lib.games[i].hook == HookState::Stale;
     }
-    std::string st = i18n::fmt("lib.stats", {{"games", std::to_string(lib.games.size() - 1)}, {"played", std::to_string(played)},
-                                             {"time", fmtHours(ns)}, {"completed", std::to_string(completed)}});
-    const bool scoutTab = ui.sortMode == SORT_SCOUT;
-    if (scoutTab) {
-        int hooked = 0;
-        for (const Game& g : lib.games) hooked += g.hook == HookState::Installed || g.hook == HookState::Stale;
-        st = i18n::plural("scout.hooked", hooked);
-    }
-    ui.font.draw(c, 1256 - ui.font.measure(16, st), 216, 16, st, C_SUB);
+    const bool scout = ui.section == SEC_SCOUT;
+    std::string sub = i18n::plural("library.games", (int)lib.games.size() - 1) + DOT;
+    sub += scout ? i18n::plural("scout.hooked", hooked) : i18n::fmt("game.played_time", {{"time", fmtHours(ns)}});
+    screenTitle(ui, ui.section == SEC_RECENT ? TR("sort.recent") : scout ? TR("hint.scout") : TR("nav.library"), sub);
 
-    int n = (int)ui.order.size();
-    addHit(ui, 0, GRID_Y - GAP_Y / 2, 1280, GRID_ROWS * (CARD_H + GAP_Y), touch::HIT_SCROLL, touch::SCROLL_GRID, CARD_H + GAP_Y);
-    for (int r = 0; r < GRID_ROWS; r++) for (int col = 0; col < COLS; col++) {
-        int p = (ui.gridScroll + r) * COLS + col;
-        if (p >= n) break;
-        int gi = ui.order[p];
-        const Game& g = lib.games[gi];
-        int x = GRID_X + col * (CARD_W + GAP_X), y = GRID_Y + r * (CARD_H + GAP_Y);
-        bool selected = p == ui.gridPos;
-        addHit(ui, x - GAP_X / 2, y - GAP_Y / 2, CARD_W + GAP_X, CARD_H + GAP_Y, touch::HIT_GRID, p);
-        if (selected) {
-            c.fillRound(x - 3, y - 3, CARD_W + 6, CARD_H + 6, 15, C_GOLD);
-            c.fillRound(x, y, CARD_W, CARD_H, 12, C_PANEL_HI);
-        } else c.fillRound(x, y, CARD_W, CARD_H, 12, C_PANEL);
-        int ix = x + 12, iy = y + 12;
-        drawIconTile(ui, gi, ix, iy, ICON, gameIcon(ui, gi));
-        bool complete = isComplete(g);
-        if (complete) {
-            float bx = ix + ICON - 3, by = iy + ICON - 3;
-            c.fillCircle(bx, by, 12, selected ? C_PANEL_HI : C_PANEL);
-            c.fillCircle(bx, by, 9.5f, C_GREEN);
-            drawCheck(c, bx, by, 15, C_BG);
-        }
-        if (g.hook >= HookState::Ready) {   // has a Scout hook
-            uint32_t hc;
-            hookLabel(g.hook, hc);
-            float bx = ix + 3, by = iy + ICON - 3;
-            c.fillCircle(bx, by, 12, selected ? C_PANEL_HI : C_PANEL);
-            c.fillCircle(bx, by, 9.5f, hc);
-            ui.font.draw(c, (int)bx - ui.font.measure(13, "S") / 2, (int)by - 9, 13, "S", C_BG);
-        }
-        int tx = ix + ICON + 14, tw = x + CARD_W - 16 - tx;
-        bool played = gi == 0 || g.stats.launches > 0;
-        ui.font.draw(c, tx, y + 11, 19, g.name, played ? C_TEXT : C_SUB, tw - (g.hasDefinition ? 26 : 0));
-        if (g.hasDefinition) {   // has its own achievement set (not only play time)
-            float bx = x + CARD_W - 24, by = y + 24;
-            c.fillCircle(bx, by, 11, 0xFF3A3220);
-            drawTrophy(c, bx, by + 1, 13, C_GOLD);
-        }
-        std::string sub;
-        if (gi == 0) sub = TR("lib.overview_sub");
-        else if (!g.stats.valid || g.stats.launches == 0) sub = TR("game.not_played");
-        else sub = i18n::fmt("game.played_time", {{"time", fmtHours(g.stats.playtimeNs)}}) + (g.stats.lastPlayed ? "  \xC2\xB7  " + fmtDate(g.stats.lastPlayed) : "");
-        uint32_t subCol = C_SUB;
-        if (scoutTab && gi != 0) sub = scoutSummary(g, subCol);
-        int pill = gi == 0 || scoutTab ? 0 : drawSupportPill(ui, tx + tw, y + 47, supportLevel(g), selected ? C_PANEL_HI : C_PANEL);
-        ui.font.draw(c, tx, y + 38, 15, sub, subCol, tw - (pill ? pill + 8 : 0));
-        double frac = g.achs.empty() ? 0 : (double)g.unlocked / g.achs.size();
-        std::string cnt = std::to_string(g.unlocked) + " / " + std::to_string(g.achs.size());
-        int cw = ui.font.measure(15, cnt);
-        progressBar(c, tx, y + 70, tw - cw - 12, 6, frac, complete ? C_GREEN : C_GOLD);
-        ui.font.draw(c, tx + tw - cw, y + 62, 15, cnt, complete ? C_GREEN : C_SUB);
+    if (ui.order.empty()) {   // nothing found: say what to do
+        c.fillRound(CONTENT_X, HERO_Y, CONTENT_W, HERO_H, theme::R_CARD, theme::SURFACE);
+        c.strokeRound(CONTENT_X, HERO_Y, CONTENT_W, HERO_H, theme::R_CARD, 1, theme::BORDER_STRONG);
+        const int cx = CONTENT_X + CONTENT_W / 2;
+        textCenter(ui, cx, HERO_Y + 76, theme::T_SECTION, TR("library.empty"), theme::TEXT, SEMIBOLD);
+        textCenter(ui, cx, HERO_Y + 110, theme::T_SMALL, TR("library.empty_help"), theme::TEXT2);
+        const std::string label = TR("hint.rescan");
+        const int w = ui.font.measure(theme::T_BODY, label, SEMIBOLD) + 86;
+        c.fillRound(cx - w / 2, HERO_Y + 146, w, 44, 22, theme::GOLD);
+        text(ui, cx - w / 2 + 30, HERO_Y + 175, theme::T_BODY, "A", theme::GOLD_TEXT, BOLD);
+        text(ui, cx - w / 2 + 56, HERO_Y + 175, theme::T_BODY, label, theme::GOLD_TEXT, SEMIBOLD);
+        addHit(ui, cx - w / 2, HERO_Y + 146, w, 44, touch::HIT_BUTTON, plat::BTN_A);
+        return;
     }
-    int rows = (n + COLS - 1) / COLS;
-    if (rows > GRID_ROWS) {
-        int track = GRID_ROWS * (CARD_H + GAP_Y) - GAP_Y;
-        int th = std::max(30, track * GRID_ROWS / rows);
-        int ty = GRID_Y + (track - th) * ui.gridScroll / std::max(1, rows - GRID_ROWS);
-        c.fillRound(1266, GRID_Y, 4, track, 2, C_TRACK);
-        c.fillRound(1266, ty, 4, th, 2, C_DIM);
+    int right = CONTENT_X + CONTENT_W;
+    if (ui.section == SEC_LIBRARY) {   // the order in use
+        const std::string s = TR(SORT_KEYS[ui.sortMode]);
+        const int w = ui.font.measure(theme::T_SMALL, s, SEMIBOLD) + 58, x = right - w, y = 44;
+        c.fillRound(x, y, w, 40, 20, theme::SURFACE);
+        c.strokeRound(x, y, w, 40, 20, 1, theme::BORDER_STRONG);
+        text(ui, x + 18, y + 26, theme::T_SMALL, s, theme::TEXT, SEMIBOLD);
+        const float ax = x + w - 24, ay = y + 21;
+        c.line(ax - 5, ay - 3, ax, ay + 2, 2, theme::TEXT2);
+        c.line(ax, ay + 2, ax + 5, ay - 3, 2, theme::TEXT2);
+        addHit(ui, x - 8, y - 8, w + 16, 56, touch::HIT_BUTTON, plat::BTN_X);
+        right = x - 20;
+    }
+    if ((int)ui.order.size() > COLS * 2) {   // too long to walk through: the page keys (the footer has its 5 actions)
+        const std::string s = TR("library.page");
+        const int gw = ui.font.measure(16, "ZL/ZR", BOLD) + 18, x = right - gw - 8 - ui.font.measure(theme::T_SMALL, s);
+        buttonGlyph(ui, x, 64, "ZL/ZR");
+        text(ui, x + gw + 8, 70, theme::T_SMALL, s, theme::TEXT2);
+        addHit(ui, x - 6, 40, gw / 2 + 6, 48, touch::HIT_BUTTON, plat::BTN_ZL);
+        addHit(ui, x + gw / 2, 40, right - x - gw / 2, 48, touch::HIT_BUTTON, plat::BTN_ZR);
+    }
+    drawHero(ui, ui.order[ui.gridPos]);
+    drawGrid(ui);
+}
+
+void drawSortMenu(UI& ui) {
+    Canvas& c = ui.cv;
+    int x, y;
+    const int w = 420, h = 84 + SORT_COUNT * 52 + 72;
+    modalFrame(ui, w, h, theme::GOLD, x, y);
+    text(ui, x + 32, y + 52, theme::T_SECTION, TR("sort.title"), theme::TEXT, SEMIBOLD);
+    for (int i = 0; i < SORT_COUNT; i++) {
+        const int ry = y + 76 + i * 52;
+        if (i == ui.sortCur) {
+            c.fillRound(x + 20, ry, w - 40, 48, theme::R_TILE, theme::RAISED);
+            c.strokeRound(x + 20, ry, w - 40, 48, theme::R_TILE, theme::FOCUS, theme::GOLD);
+        }
+        text(ui, x + 40, ry + 31, theme::T_BODY, TR(SORT_KEYS[i]), i == ui.sortCur ? theme::TEXT : theme::TEXT2, SEMIBOLD);
+        if (i == ui.librarySort) drawCheck(c, x + w - 52, ry + 24, 26, theme::GOLD);
+        addHit(ui, x + 20, ry, w - 40, 52, touch::HIT_SORT, i);
+    }
+    int bx = x + 32;
+    const int by = y + h - 38;
+    for (const Action& a : {Action{"A", TR("hint.apply")}, Action{"B", TR("hint.close")}}) {
+        const int from = bx;
+        bx += buttonGlyph(ui, bx, by, a.btn) + 8;
+        bx += text(ui, bx, by + 6, theme::T_SMALL, a.label, theme::TEXT2, SEMIBOLD);
+        addHit(ui, from - 6, by - 24, bx - from + 12, 48, touch::HIT_BUTTON, hintButton(a.btn));
+        bx += 30;
     }
 }

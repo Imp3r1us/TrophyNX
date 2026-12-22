@@ -53,7 +53,6 @@ static uint32_t mapButtons(uint64_t k) {
     if (k & (HidNpadButton_Down | HidNpadButton_StickLDown | HidNpadButton_StickRDown)) b |= plat::BTN_DOWN;
     if (k & (HidNpadButton_Left | HidNpadButton_StickLLeft)) b |= plat::BTN_LEFT;
     if (k & (HidNpadButton_Right | HidNpadButton_StickLRight)) b |= plat::BTN_RIGHT;
-    if (k & HidNpadButton_Plus) b |= plat::BTN_PLUS;
     if (k & HidNpadButton_Minus) b |= plat::BTN_MINUS;
     if (k & HidNpadButton_L) b |= plat::BTN_L;
     if (k & HidNpadButton_ZL) b |= plat::BTN_ZL;
@@ -806,5 +805,6 @@ bool plat::stopHeld() {
     padUpdate(&g_pad);
     return (padGetButtons(&g_pad) & HidNpadButton_B) != 0;
 }
+uint64_t plat::ticksMs() { return armTicksToNs(armGetSystemTick()) / 1000000ULL + 1; }
 void plat::sleepMs(int ms) { svcSleepThread((s64)ms * 1000000LL); }
 #endif

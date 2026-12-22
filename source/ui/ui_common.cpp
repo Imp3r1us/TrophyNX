@@ -25,7 +25,7 @@ std::string fmtInt(long long v) {
     int n = 0;
     for (int i = (int)s.size() - 1; i >= 0; i--) {
         out.insert(out.begin(), s[i]);
-        if (++n % 3 == 0 && i > 0 && s[i - 1] != '-') out.insert(out.begin(), ',');
+        if (++n % 3 == 0 && i > 0 && s[i - 1] != '-') out.insert(0, TR("fmt.thousands"));
     }
     return out;
 }
@@ -48,6 +48,28 @@ std::string fmtDate(uint64_t t) {
     char d[8];
     snprintf(d, sizeof(d), "%02d", tmv->tm_mday);
     return i18n::fmt("date.format", {{"day", d}, {"month", TR(MONTH_KEYS[tmv->tm_mon % 12])}, {"year", std::to_string(1900 + tmv->tm_year)}});
+}
+
+std::string fmtDateShort(uint64_t t) {
+    time_t tt = (time_t)t, now = (time_t)plat::now();
+    struct tm* p = t ? gmtime(&tt) : nullptr;
+    if (!p) return "";
+    const struct tm d = *p;
+    p = gmtime(&now);
+    std::string s = i18n::fmt("date.short", {{"day", std::to_string(d.tm_mday)}, {"month", TR(MONTH_KEYS[d.tm_mon % 12])}});
+    return p && p->tm_year == d.tm_year ? s : s + " " + std::to_string(1900 + d.tm_year);
+}
+
+int percent(int done, int total) {
+    if (total <= 0) return 0;
+    if (done >= total) return 100;
+    return std::min(99, (int)lround(100.0 * done / total));
+}
+std::string fmtPercent(int pct) { return i18n::fmt("fmt.percent", {{"n", std::to_string(pct)}}); }
+
+void viewChanged(UI& ui) {
+    ui.viewGen++;
+    ui.cards.assign(ui.lib.games.size(), CardText());
 }
 
 // ---------------------------------------------------------------- drawing helpers
@@ -96,7 +118,7 @@ void buttonHint(UI& ui, int& x, int y, const char* btn, const char* label) {
 
 uint32_t hintButton(const char* btn) {
     static const struct { const char* name; uint32_t mask; } names[] = {
-        {"A", plat::BTN_A}, {"B", plat::BTN_B}, {"X", plat::BTN_X}, {"Y", plat::BTN_Y}, {"+", plat::BTN_PLUS},
+        {"A", plat::BTN_A}, {"B", plat::BTN_B}, {"X", plat::BTN_X}, {"Y", plat::BTN_Y},
         {"-", plat::BTN_MINUS}, {"L", plat::BTN_L}, {"R", plat::BTN_R}, {"ZL", plat::BTN_ZL}, {"ZR", plat::BTN_ZR},
         {"L/R", plat::BTN_R}, {"LS", plat::BTN_STICK}, {"RS", plat::BTN_RSTICK}};
     for (const auto& n : names) if (!strcmp(btn, n.name)) return n.mask;
@@ -212,7 +234,7 @@ void addTiers(TierCount& t, const Game& g) {
 bool isComplete(const Game& g) { return !g.achs.empty() && g.unlocked == (int)g.achs.size(); }
 
 // ---------------------------------------------------------------- lists
-// Grid order for the current sort tab (Overview always first); keeps the selected game selected.
+// Grid order for the current sort (the Overview has its own section); keeps the selected game selected.
 void buildOrder(UI& ui) {
     const Library& lib = ui.lib;
     ui.order.clear();
@@ -245,9 +267,10 @@ void buildOrder(UI& ui) {
             break;
         default: break;   // featured: the library's own order (games with a set first, then recently played)
     }
-    if (ui.sortMode != SORT_SCOUT || o.empty()) o.insert(o.begin(), 0);   // Overview: nothing to analyze
     ui.gridPos = 0;
     for (size_t i = 0; i < o.size(); i++) if (o[i] == ui.sel) ui.gridPos = (int)i;
+    ui.scrollStart = 0;
+    viewChanged(ui);
 }
 
 // Achievements of the selected game shown with the current filter (unlocked: most recent first).

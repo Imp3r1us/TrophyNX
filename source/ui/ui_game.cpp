@@ -173,27 +173,19 @@ void drawGamePage(UI& ui) {
     }
 }
 
+// The game page's footer (the sections have theirs in ui_nav.cpp).
 void drawFooter(UI& ui) {
     Canvas& c = ui.cv;
     c.fillRect(0, 668, 1280, 1, C_LINE);
     int x = 28;
-    if (ui.debug) { buttonHint(ui, x, 680, "B", TR("hint.close_debug")); buttonHint(ui, x, 680, "+", TR("hint.exit")); return; }
-    if (ui.upd || ui.cap || ui.pset || ui.scout) { buttonHint(ui, x, 680, "+", TR("hint.exit")); return; }
-    bool game = ui.screen == SCR_GAME;
-    if (ui.popup) buttonHint(ui, x, 680, "A", TR("hint.close"));
-    else if (game) {
-        if (ui.sel != 0) buttonHint(ui, x, 680, "A", TR("hint.scout"));
-        buttonHint(ui, x, 680, "B", TR("hint.back")); buttonHint(ui, x, 680, "L/R", TR("hint.filter")); }
-    else if (ui.sortMode == SORT_SCOUT) { buttonHint(ui, x, 680, "A", TR("hint.scout")); buttonHint(ui, x, 680, "L/R", TR("hint.sort")); }
-    else { buttonHint(ui, x, 680, "A", TR("hint.open")); buttonHint(ui, x, 680, "L/R", TR("hint.sort")); }
+    if (ui.debug) { buttonHint(ui, x, 680, "B", TR("hint.close_debug")); return; }
+    if (ui.upd || ui.cap || ui.pset || ui.scout || ui.confirm) return;   // they show their own buttons
+    if (ui.popup) { buttonHint(ui, x, 680, "A", TR("hint.close")); return; }
+    if (ui.sel != 0) buttonHint(ui, x, 680, "A", TR("hint.scout"));
+    buttonHint(ui, x, 680, "B", TR("hint.back"));
+    buttonHint(ui, x, 680, "L/R", TR("hint.filter"));
     buttonHint(ui, x, 680, "Y", TR("hint.rescan"));
     if (ui.sel != 0) buttonHint(ui, x, 680, "ZR", TR("hint.captures"));
-    else if (!game) buttonHint(ui, x, 680, "ZR", TR("hint.compat"));
     buttonHint(ui, x, 680, "X", TR("hint.debug"));
-    buttonHint(ui, x, 680, "-", game ? TR("hint.relock") : (ui.sel == 0 ? TR("hint.relock_all") : TR("hint.relock_game")));
-    if (!game) buttonHint(ui, x, 680, "ZL", TR("hint.update"));   // works here too, but there is no room to say so
-    buttonHint(ui, x, 680, "+", TR("hint.exit"));
-    std::string v = "v" APP_VERSION;
-    int vx = 1256 - ui.font.measure(16, v);
-    if (x < vx) ui.font.draw(c, vx, 684, 16, v, C_DIM);   // the hints come first (long in some languages)
+    buttonHint(ui, x, 680, "-", TR("hint.relock"));
 }

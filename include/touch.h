@@ -19,6 +19,10 @@ enum Kind {
     HIT_SETTING,   ///< settings row: value = row position
     HIT_CHANGE,    ///< capture diff row: value = index in capDiff.changes
     HIT_SCOUT,     ///< Scout, a row of its lists (or a digit of the number picker): value = its index
+    HIT_NAV,       ///< new look, rail item: value = Section
+    HIT_CHOICE,    ///< button of a confirmation: value = 0 cancel, 1 do it
+    HIT_SORT,      ///< sort menu row: value = sort mode
+    HIT_OPTION,    ///< new look, Settings row: value = its index
     HIT_BLOCK,     ///< a dialog's background: taps there do nothing (covers what is under it)
     HIT_SCROLL,    ///< a list a finger can drag: value = Scroll, step = pixels per row
 };
