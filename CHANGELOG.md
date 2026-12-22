@@ -17,6 +17,7 @@ Games that unlock through another platform's system (Epic, Xbox, GOG, Google Pla
 ### New
 - **More games can unlock.** Some ports don't use Steam's achievement functions: they still call Epic's, Xbox's, GOG Galaxy's, Google Play's or Game Center's system, or a plain unlock function of their own. Scout now recognizes those calls and hooks them, so their achievements can pop up on Switch. Progress reports (Xbox, Google Play, Game Center) count only at 100%, never halfway.
 - **Nothing to do differently:** analyze the game again in Scout and install the hook as usual. If a game was only being recorded before, it may now get a real unlock hook.
+- **Hooks that already work don't change:** the new search only runs when the usual one finds nothing.
 
 ### Known issues
 - This is new and was tested on a PC with made-up games, not yet on a console with a real Epic / Xbox / GOG port. If a game still shows nothing, send its debug log: it now says which platform system Scout found, or that none was called.
@@ -34,6 +35,7 @@ Hide a single Scout achievement, or mark the ones you already had as unlocked.
 
 ### Live module
 - Module 0.37.0 leaves the hidden achievements alone too. Update it with the app and restart the console.
+
 ## 0.44.0 (2026-12-22)
 
 Ports of Xbox 360 and PS Vita games: the original game's achievements, with popups.

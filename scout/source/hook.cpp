@@ -320,21 +320,44 @@ bool idLikeParam(const std::string& name) {
            endsWith(l, "idx") || analyzer::achievementWord(l);
 }
 
+// The other platforms' rules (0.46.0) only ever add: every search runs first with the rules of 0.45.0, and again with
+// these only when it found nothing (`thenPlatforms`), so a game that hooked keeps the same hook.
+thread_local bool g_platforms = false;
+struct PlatformRules {
+    bool before;
+    explicit PlatformRules(bool on) : before(g_platforms) { g_platforms = on; }
+    ~PlatformRules() { g_platforms = before; }
+};
+template <typename F> Result thenPlatforms(F search) {
+    Result first;
+    {
+        PlatformRules rules(false);
+        first = search();
+    }
+    if (first.ok) return first;
+    PlatformRules rules(true);
+    Result more = search();
+    if (more.ok) more.log.insert(more.log.begin(), "nothing with the usual rules (" + first.why + "): with the other platforms' achievement APIs");
+    return more;
+}
+
 // A class of another platform's backend (SteamAchievements, PS4TrophyManager, XboxLiveAchievements,
 // PlayGamesPlatform, GKAchievement...): usually dead code on Switch, but some ports run it with a Switch stub
 // underneath (see `make`). Compound names only for the mobile / store backends, so a game's own "Apple" or
 // "Horizon" class isn't taken for Game Center or Meta's.
 bool otherPlatform(const std::string& type) {
     const std::string t = lower(type);
-    static const char* const kOther[] = {"steam",      "xbox",       "xbl",        "xsapi",     "gdk",       "ps3",
-                                         "ps4",        "ps5",        "vita",       "playstation", "psn",     "gog",
-                                         "galaxy",     "epic",       "eos",        "origin",    "stadia",    "uwp",
-                                         "winplatform", "windows",   "orbis",      "prospero",  "sony",      "scenp",
-                                         "googleplay", "playgames",  "gpgs",       "gamecenter", "gamekit",  "gamecircle",
-                                         "amazon",     "huawei",     "oculus",     "metaquest", "ubisoft",   "uplay",
-                                         "battlenet",  "rockstar",   "kongregate", "newgrounds", "retroachievements",
-                                         "itchio"};   // PS4 / PS5 SDK names (sceNpTrophy...), GOG Galaxy, Epic EOS, ...
+    static const char* const kOther[] = {"steam", "xbox", "gdk", "ps3", "ps4", "ps5", "vita", "playstation", "psn", "gog",
+                                         "galaxy", "epic", "eos", "origin", "stadia", "uwp", "winplatform", "windows",
+                                         "orbis", "prospero", "sony", "scenp"};   // PS4 / PS5 SDK names (sceNpTrophy...)
+    static const char* const kMore[] = {"xbl", "xsapi", "googleplay", "playgames", "gpgs", "gamecenter", "gamekit",
+                                        "gamecircle", "amazon", "huawei", "oculus", "metaquest", "ubisoft", "uplay",
+                                        "battlenet", "rockstar", "kongregate", "newgrounds", "retroachievements", "itchio"};
     for (const char* p : kOther) {
+        if (contains(t, p)) return true;
+    }
+    if (!g_platforms) return false;
+    for (const char* p : kMore) {
         if (contains(t, p)) return true;
     }
     return false;
@@ -348,6 +371,7 @@ bool platformProgressName(const std::string& l, const std::string& t) {
     static const char* const kProgress[] = {"updateachievement", "reportprogress", "updateprogress",
                                             "writeachievementprogress", "setachievementprogress", "reportachievementprogress",
                                             "setprogress"};
+    if (!g_platforms) return false;
     bool progress = false;
     for (const char* p : kProgress) progress |= contains(l, p);
     if (!progress) return false;
@@ -355,24 +379,26 @@ bool platformProgressName(const std::string& l, const std::string& t) {
            contains(t, "socialplatform") || (contains(t, "social") && contains(l, "reportprogress"));
 }
 
-bool unlockingName(const std::string& method, const std::string& type, std::string& reason) {
+// guarded: the caller checks a progress call's percentage (see platformProgressName); without it they are refused.
+bool unlockingName(const std::string& method, const std::string& type, std::string& reason, bool guarded = false) {
     const std::string l = lower(method), t = lower(type);
     if (method.find('<') != std::string::npos) {
         reason = "compiler-generated";
         return false;
     }
     // SetAchievement("ACH_X") is how Steam-style and GOG Galaxy ports unlock (steam_set_achievement in
-    // GameMaker); other Set... methods are setters. The other platforms' progress calls (platformProgressName)
+    // GameMaker); other Set... methods are setters, and so is a C# property (set_AchievementType). The other platforms' progress calls (platformProgressName)
     // unlock at 100%: the finders hook them with a percentage guard when the signature carries one.
-    const bool set_ach = l.rfind("setachiev", 0) == 0 || l.rfind("settroph", 0) == 0 || l.rfind("setmedal", 0) == 0 ||
-                         contains(l, "set_achiev") || contains(l, "set_troph") || contains(l, "set_medal") ||
-                         contains(method, "SetAchiev") || contains(method, "SetTroph") || contains(method, "SetMedal");
-    const bool platform_progress = platformProgressName(l, t);
+    const bool property = method.size() > 4 && method.compare(0, 4, "set_") == 0 && method[4] >= 'A' && method[4] <= 'Z';
+    const bool set_ach = !property && (l.rfind("setachiev", 0) == 0 || l.rfind("settroph", 0) == 0 ||
+                                       (g_platforms && (contains(l, "set_achiev") || contains(l, "set_troph") ||
+                                                        contains(method, "SetAchiev") || contains(method, "SetTroph"))));
+    const bool platform_progress = guarded && !property && platformProgressName(l, t);
     const char* verbs[] = {"unlock", "award", "trigger", "grant", "give", "complete", "earn", "report", "push", "post",
                            "submit"};
     // AchieveAchievement, not "achieve" alone: every Achievement... name starts with it.
-    bool verb = set_ach || platform_progress || contains(l, "achieveachiev") || contains(l, "achieve_achiev") ||
-                contains(l, "achievetroph") || contains(l, "achievemedal");
+    bool verb = set_ach || platform_progress ||
+                (g_platforms && (contains(l, "achieveachiev") || contains(l, "achieve_achiev") || contains(l, "achievetroph")));
     for (const char* v : verbs) verb |= contains(l, v);
     if (!verb) {
         reason = "name doesn't unlock";
@@ -396,6 +422,7 @@ bool unlockingName(const std::string& method, const std::string& type, std::stri
                                "query", "cheat", "test", "delete", "erase", "ifachiev", "increment", "reveal"};
     for (const char* w : not_words) {
         if (platform_progress && std::string(w) == "progress") continue;
+        if ((std::string(w) == "increment" || std::string(w) == "reveal") && (!g_platforms || contains(l, "unlock"))) continue;
         if (contains(l, w)) {
             reason = std::string("not an unlock (") + w + ")";
             return false;
@@ -419,6 +446,13 @@ bool unlockingName(const std::string& method, const std::string& type, std::stri
         return false;
     }
     return true;
+}
+
+// A call that unlocks only through its percentage: hooked with a guard on it, or not at all.
+bool progressOnly(const std::string& method, const std::string& type) {
+    std::string reason;
+    return platformProgressName(lower(method), lower(type)) && !unlockingName(method, type, reason) &&
+           reason != "other platform's code";
 }
 
 void put32(std::vector<u8>& v, u32 x) {
@@ -1927,7 +1961,7 @@ bool resyncName(const std::string& name) {
     static const char* const kVerbs[] = {"sync", "restore", "reapply", "resend", "retry", "refresh", "reconcile", "catchup", "missed", "verify"};
     static const char* const kNot[] = {"debug", "cheat", "test", "reset", "clear", "delete", "remove", "wipe"};
     std::string l = lower(name);
-    for (size_t at = l.find("async"); at != std::string::npos; at = l.find("async", at)) l.erase(at, 5);   // not "sync"
+    for (size_t at = l.find("async"); g_platforms && at != std::string::npos; at = l.find("async", at)) l.erase(at, 5);   // not "sync"
     if (!contains(l, "achiev") && !contains(l, "troph")) return false;
     bool verb = false, bad = false;
     for (const char* w : kVerbs) verb |= contains(l, w);
@@ -2279,7 +2313,10 @@ static bool setsFlagByParam(const Image& img, u64 addr, u32 reg) {
     return false;
 }
 
-Result make(const std::string& main_nso, const std::vector<u8>& metadata, const std::vector<std::string>& string_ids, size_t list_ids) {
+static Result nativeOnce(const std::string& main_nso, const std::vector<std::string>& string_ids);
+
+static Result makeOnce(const std::string& main_nso, const std::vector<u8>& metadata, const std::vector<std::string>& string_ids,
+                       size_t list_ids) {
     Result r;
     r.engine = metadata.empty() ? "unreal" : "unity";
     Image img;
@@ -2377,7 +2414,7 @@ Result make(const std::string& main_nso, const std::vector<u8>& metadata, const 
         }
         if (best_enum.empty() && !name_blocks) {
             // Any engine: exported symbols, or the known ids passed as strings.
-            Result n = makeNative(main_nso, string_ids);
+            Result n = nativeOnce(main_nso, string_ids);
             n.log.insert(n.log.begin(), functions.empty() && enums.empty()
                                             ? "no Unreal reflection data and no global-metadata.dat: looking for any engine's unlock"
                                             : "no achievement enum in the game's Unreal reflection data: looking for any engine's unlock");
@@ -2568,8 +2605,8 @@ Result make(const std::string& main_nso, const std::vector<u8>& metadata, const 
     auto argOf = [&](const il2cpp::MethodDef& m, u64 addr, u32 k) -> u32 {
         return (m.flags & 0x10) ? staticArgRegister(img, addr, k) : k + 1;
     };
-    auto unlocks = [&](const il2cpp::MethodDef& m, const std::string& owner, std::string& reason) {
-        if (unlockingName(m.name, owner, reason)) return true;
+    auto unlocks = [&](const il2cpp::MethodDef& m, const std::string& owner, std::string& reason, bool guarded = false) {
+        if (unlockingName(m.name, owner, reason, guarded)) return true;
         if (reason != "other platform's code") return false;
         ensureCallers();
         std::string why;
@@ -3001,7 +3038,7 @@ Result make(const std::string& main_nso, const std::vector<u8>& metadata, const 
             Candidate c;
             c.t.method = owner.full() + "." + m.name + "(" + md.param(static_cast<size_t>(m.param_start + k)).name + ")";
             std::string reason;
-            if (!unlocks(m, owner.full(), reason)) continue;   // too many to log
+            if (!unlocks(m, owner.full(), reason, true)) continue;   // too many to log
             if (m.flags & 0x400) {
                 r.log.push_back("  left out " + c.t.method + ": abstract");
                 continue;
@@ -3022,7 +3059,7 @@ Result make(const std::string& main_nso, const std::vector<u8>& metadata, const 
             // A percentage parameter after the id (progress / percentComplete, float, double or int): the
             // cave counts only its 100% calls. Floating-point parameters take s/d registers in their own
             // order, apart from the x registers.
-            if (platformProgressName(lower(m.name), lower(owner.full()))) {
+            if (progressOnly(m.name, owner.full())) {
                 u32 fp = 0;
                 for (u16 j = 0; j < m.param_count && c.t.percent_register < 0; ++j) {
                     const il2cpp::ParamDef pj = md.param(static_cast<size_t>(m.param_start) + j);
@@ -3727,6 +3764,10 @@ static u64 unityCodeOf(const Image& img, const il2cpp::Metadata& md, const il2cp
 }
 
 static std::map<u64, std::string> managedMethodNames(const Image& img);
+
+Result make(const std::string& main_nso, const std::vector<u8>& metadata, const std::vector<std::string>& string_ids, size_t list_ids) {
+    return thenPlatforms([&] { return makeOnce(main_nso, metadata, string_ids, list_ids); });
+}
 
 Result makeEvents(const std::string& main_nso, const std::vector<EventSpec>& events, const std::vector<u8>& metadata) {
     Result r;
@@ -4589,11 +4630,12 @@ Result makeGameMaker(const std::string& main_nso, const std::vector<std::string>
         return r;
     }
     const GmFunc* script = nullptr;
-    for (const GmFunc& f : table) {
+    for (const bool more : {false, true}) for (const GmFunc& f : table) {   // the new verbs only when the others found none
         const std::string l = lower(f.name);
+        if (more && script) break;
         if (l.rfind("gml_script_", 0) != 0 || (!analyzer::achievementWord(l))) continue;
-        if (!gmvm::unlockScriptName(l)) {
-            r.log.push_back("  left out " + f.name);
+        if (!gmvm::unlockScriptName(l, more)) {
+            if (!more) r.log.push_back("  left out " + f.name);
             continue;
         }
         if (!movable(img.rd32(f.code))) {
@@ -4991,10 +5033,14 @@ static std::map<u64, std::string> managedMethodNames(const Image& img) {
     return out;
 }
 
-bool unlockingAchievementName(const std::string& method, const std::string& owner, std::string& reason) {
-    return unlockingName(method, owner, reason);
+bool unlockingAchievementName(const std::string& method, const std::string& owner, std::string& reason, bool guarded) {
+    PlatformRules rules(true);
+    return unlockingName(method, owner, reason, guarded);
 }
-bool otherPlatformAchievementOwner(const std::string& owner) { return otherPlatform(owner); }
+bool otherPlatformAchievementOwner(const std::string& owner) {
+    PlatformRules rules(true);
+    return otherPlatform(owner);
+}
 
 // A name that asks rather than does: IsAchievementUnlocked, HasTrophy, GetAchievement...
 bool queryName(const std::string& name) {
@@ -5597,7 +5643,7 @@ static bool numberedFromZero(const std::vector<std::string>& ids) {
     return !ids.empty();
 }
 
-Result makeNative(const std::string& main_nso, const std::vector<std::string>& string_ids) {
+static Result nativeOnce(const std::string& main_nso, const std::vector<std::string>& string_ids) {
     Result r;
     r.engine = "native";
     Image img;
@@ -5696,51 +5742,69 @@ Result makeNative(const std::string& main_nso, const std::vector<std::string>& s
         }
         return false;
     };
-    // A plain C function's id, from its callers: a string literal's address (adrp + add) or a constant,
-    // in x0..x3 just before the call. No evidence, no guess.
+    // A plain C function's id, from what its callers really pass: only registers written since the previous call
+    // (an older value is that call's, not ours), a string literal or a constant. The id is the argument that
+    // changes from call to call; when two could be it, or none is readable, false: no guess.
+    const Relocs rel(img);
     auto inferPlain = [&](u64 value, char& kind, u32& reg, s64& max_value) {
-        size_t str_votes[4] = {}, imm_votes[4] = {};
-        s64 imm_max[4] = {-1, -1, -1, -1};
+        std::set<std::string> strs[4];
+        std::set<s64> nums[4];
+        size_t str_sites[4] = {}, sites = 0;
+        bool alone = true;   // x0 is the only argument the callers set
         max_value = -1;
         for (u64 site : xr.sites(value)) {
-            for (u64 a = site >= 24 ? site - 24 : img.text_off; a < site; a += 4) {
+            ++sites;
+            u32 seen = 0;
+            for (u64 a = site; a >= img.text_off + 4 && site - a < 24 * 4 && seen != 15;) {
+                a -= 4;
                 const u32 w = img.rd32(a);
+                if ((w & 0x7C000000u) == 0x14000000u || (w & 0xFE000000u) == 0xD6000000u) break;   // b / bl, br / blr / ret
+                if ((w & 0x7E000000u) == 0x34000000u || (w & 0x7E000000u) == 0x36000000u || (w & 0xFF000010u) == 0x54000000u)
+                    continue;                                                                      // cbz / tbz / b.cond
+                if ((w & 0x0A000000u) == 0x08000000u && !(w & 0x00400000u)) continue;              // a store
                 const u32 d = w & 31;
-                if (d > 3) continue;
-                if ((w & 0x7F800000u) == 0x52800000u && ((w >> 21) & 3) == 0) {   // movz wN / xN, #imm (no shift)
+                if (d > 3 || (seen >> d & 1)) continue;
+                seen |= 1u << d;
+                if (d) alone = false;
+                u64 at = 0;
+                if ((w & 0x7FE00000u) == 0x52800000u) {   // mov wN, #imm
                     const s64 imm = (w >> 5) & 0xFFFF;
-                    if (imm >= 1 && imm <= 4096) {   // an achievement number, not a zeroed argument or a flag word
-                        ++imm_votes[d];
-                        imm_max[d] = std::max(imm_max[d], imm);
+                    if (imm >= 1 && imm <= 4096) nums[d].insert(imm);
+                } else if (valueBefore(img, rel, a + 4, d, 48, false, 0, at)) {
+                    const std::string text = cstrAt(img, at, 128);
+                    if (idOf(text) == text && !text.empty()) {
+                        strs[d].insert(text);
+                        ++str_sites[d];
                     }
-                } else if ((w & 0xFF800000u) == 0x91000000u && a >= img.text_off + 4) {   // add xD, xN, #lo12
-                    const u32 prev = img.rd32(a - 4);
-                    if ((prev & 0x9F00001Fu) != (0x90000000u | ((w >> 5) & 31))) continue;   // adrp xN just before
-                    s64 imm = static_cast<s64>(((prev >> 29) & 3) | (((prev >> 5) & 0x7FFFF) << 2));
-                    if (imm & (1 << 20)) imm -= 1 << 21;
-                    const u64 target = ((a - 4) & ~0xFFFull) + static_cast<u64>(imm << 12) + ((w >> 10) & 0xFFF);
-                    const std::string text = cstrAt(img, target, 128);
-                    if (text.size() >= 2 && idOf(text) == text) ++str_votes[d];
                 }
             }
         }
-        u32 best_str = 0, best_imm = 0;
-        for (u32 k = 1; k < 4; ++k) {
-            if (str_votes[k] > str_votes[best_str]) best_str = k;
-            if (imm_votes[k] > imm_votes[best_imm]) best_imm = k;
-        }
-        if (str_votes[best_str] && str_votes[best_str] >= imm_votes[best_imm]) {
+        auto most = [](const auto (&sets)[4], bool& tie) {
+            u32 best = 0;
+            tie = false;
+            for (u32 k = 1; k < 4; ++k) {
+                if (sets[k].size() > sets[best].size()) best = k, tie = false;
+                else if (sets[k].size() == sets[best].size()) tie = true;
+            }
+            return best;
+        };
+        bool tie = false;
+        const u32 s = most(strs, tie);
+        if (!strs[s].empty()) {
+            if (tie || (str_sites[s] > 1 && strs[s].size() == 1)) return false;   // a context both share, not an id
             kind = 's';
-            reg = best_str;
+            reg = s;
             return true;
         }
-        if (imm_votes[best_imm]) {
-            kind = 'i';
-            reg = best_imm;
-            max_value = imm_max[best_imm];
-            return true;
-        }
-        return false;
+        const u32 n = most(nums, tie);
+        const size_t distinct = nums[n].size();
+        // unlock(5) called once is an id; behind another argument, 1 / 2 could be a flag: three values at least.
+        if (tie && distinct) return false;
+        if (n == 0 ? !(distinct >= 2 || (distinct == 1 && sites == 1 && alone)) : distinct < 3) return false;
+        kind = 'i';
+        reg = n;
+        max_value = *nums[n].rbegin();
+        return true;
     };
     size_t nsyms = 0;
     for (u64 o = img.dynsym; img.dynsym_size && o + 24 <= img.dynsym + img.dynsym_size; o += 24) {
@@ -5752,6 +5816,7 @@ Result makeNative(const std::string& main_nso, const std::vector<std::string>& s
         const std::string mangled = cstrAt(img, img.dynstr + name, 512);
         NativeName n;
         const bool cpp = demangleFirst(mangled, n);
+        if (!cpp && (!g_platforms || mangled.rfind("_Z", 0) == 0)) continue;
         std::string full, scope;
         char kind = 0;
         u32 fixed_reg = 0;
@@ -5775,7 +5840,7 @@ Result makeNative(const std::string& main_nso, const std::vector<std::string>& s
             scope = "Xbox";
             kind = 's';
             fixed = true;
-            fixed_reg = 2;   // (context, serviceConfigId, achievementId, percentComplete, asyncBlock)
+            fixed_reg = 2;   // (context, xboxUserId, achievementId, percentComplete, asyncBlock)
             percent_register = 3;
             percent_kind = 3;
         } else if (mangled == "SteamAPI_ISteamUserStats_SetAchievement") {
@@ -5809,7 +5874,7 @@ Result makeNative(const std::string& main_nso, const std::vector<std::string>& s
         if (!analyzer::achievementWord(lower(full)) && kind != 'x') continue;
         std::string reason;
         bool other = false;
-        if (!unlockingName(n.name, scope, reason)) {
+        if (!unlockingName(n.name, scope, reason, true)) {
             if (reason != "other platform's code") {
                 r.log.push_back("  left out " + full + ": " + reason);
                 continue;
@@ -5848,7 +5913,7 @@ Result makeNative(const std::string& main_nso, const std::vector<std::string>& s
         // A C++ progress call's percentage is its second parameter: an integer after the id, or the first
         // floating-point register when it is a float / double.
         if (cpp && percent_register < 0 && (p.kind == 's' || p.kind == 'w') &&
-            platformProgressName(lower(n.name), lower(scope))) {
+            progressOnly(n.name, scope)) {
             if (n.second_kind == 'i') {
                 percent_register = static_cast<s32>(p.t.arg_register + 1);
                 percent_kind = 3;
@@ -5857,7 +5922,7 @@ Result makeNative(const std::string& main_nso, const std::vector<std::string>& s
                 percent_kind = n.second_kind == 'f' ? 1 : 2;
             }
         }
-        if (percent_register < 0 && platformProgressName(lower(n.name), lower(scope))) {
+        if (percent_register < 0 && progressOnly(n.name, scope)) {
             // A progress call whose percentage isn't in the signature we can read: hooking it would unlock
             // halfway. Refused rather than guessed.
             r.log.push_back("  left out " + full + ": a progress call with no percentage parameter to guard");
@@ -6380,6 +6445,7 @@ Result makeNative(const std::string& main_nso, const std::vector<std::string>& s
     // Kinds that hash the same way can be hooked together (a C string and Epic EOS's array of them, a UTF-16
     // string and a string object): a port may reach two platforms' backends, and either unlock counts.
     auto compatible = [&](char k) {
+        if (!g_platforms) return k == kind;
         if (kind == 's' || kind == 'x') return k == 's' || k == 'x';
         if (kind == 'w' || kind == 'o') return k == 'w' || k == 'o';
         return k == kind;
@@ -7411,6 +7477,10 @@ u32 level5Function(const Image& img, const std::string& name, bool command, std:
 }
 
 } // namespace
+
+Result makeNative(const std::string& main_nso, const std::vector<std::string>& string_ids) {
+    return thenPlatforms([&] { return nativeOnce(main_nso, string_ids); });
+}
 
 Result makeLevel5(const std::string& main_nso, const std::string& tid) {
     Result r;

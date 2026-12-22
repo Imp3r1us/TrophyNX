@@ -97,8 +97,14 @@ bool otherPlatformOwner(const std::string& owner) {
             if (x == st) return true;
         }
     }
-    // Compound owners the token split breaks up (PlayGamesPlatform -> play games platform).
-    return hook::otherPlatformAchievementOwner(owner);
+    // Compound names the token split breaks up (PlayGamesPlatform -> play games platform). Not the short ones:
+    // "vita" is in Vitality, "origin" in Original.
+    const std::string l = lower(owner);
+    for (const char* c : {"googleplay", "playgames", "gamecenter", "gamekit", "gamecircle", "metaquest", "battlenet",
+                          "retroachievements"}) {
+        if (l.find(c) != std::string::npos) return true;
+    }
+    return false;
 }
 
 } // namespace
@@ -127,7 +133,9 @@ Role classify(const std::string& method, std::string& reason) {
         reason = "asks (\"" + (w.empty() ? name : w) + "\")";
         return Role::Query;
     }
-    if (hook::resyncName(name)) {
+    std::string sync = ln;   // UpdateAchievementAsync isn't a "sync"
+    for (size_t at = sync.find("async"); at != std::string::npos; at = sync.find("async", at)) sync.erase(at, 5);
+    if (hook::resyncName(sync)) {
         reason = "resends earned achievements (\"" + name + "\")";
         return Role::Restore;
     }
@@ -146,7 +154,9 @@ Role classify(const std::string& method, std::string& reason) {
     }
     // The other platforms' progress calls: Xbox's UpdateAchievement unlocks at 100% (the finder guards the
     // percentage); Google Play's / Game Center's ReportProgress has no achievement word in its name at all.
-    if (ln.find("updateachievement") != std::string::npos || ln.find("reportachievement") != std::string::npos) {
+    // Only on a platform's class: a game's own UpdateAchievementList refreshes a menu.
+    if ((ln.find("updateachievement") != std::string::npos || ln.find("reportachievement") != std::string::npos) &&
+        otherPlatformOwner(owner)) {
         reason = "unlocks at 100% (a platform progress call, percentage guarded)";
         return Role::Unlock;
     }

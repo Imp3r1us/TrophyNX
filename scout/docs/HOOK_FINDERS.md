@@ -207,10 +207,13 @@ hook.cpp: `otherPlatform(type)` (steam/xbox/gdk/ps*/psn/gog/galaxy/epic/eos/orig
 
 ### Other platforms' achievement APIs (0.46.0)
 
+**These rules only add.** Every search runs first with the rules of 0.45.0; only when that finds no hook does it run
+again with the ones below (`thenPlatforms` in hook.cpp), so a game that hooked keeps the same hook.
+
 Games without Steam's functions: the port still calls another platform's backend, and that call is the unlock.
 `otherPlatform` grew (xbl/xsapi, Google Play / Play Games / GPGS, Game Center / GameKit, Amazon GameCircle,
 Huawei, Oculus / Meta Quest, Ubisoft / Uplay, Battle.net, Rockstar, Kongregate, Newgrounds, RetroAchievements,
-itch.io) and "medal" joined `achievementWord` (not "medallion"). The progress calls that unlock at 100%
+itch.io). "medal" is not an achievement word: Toy Story 3's MissionMedalsNode got hooked with it. The progress calls that unlock at 100%
 (`platformProgressName`: Xbox `UpdateAchievement`, Google Play / Game Center `ReportProgress`, GameCircle
 `updateProgress`, `WriteAchievementProgress`, `SetAchievementProgress`...) are unlocking names now, kept only
 with an achievement word or a known platform owner around them (a game's own `ReportProgress(level)` is a
@@ -219,13 +222,15 @@ guard in the cave (`appendPercentGuard`, `Target::percent_register/kind`: float 
 the 100% call sets the bit): Unity string-id methods read the percentage parameter after the id (float/double
 in their own register order, integer only when named percent/progress/complete), C++ symbols read their second
 parameter (`NativeName::second_kind`). A progress call with no percentage parameter the finder can read is
-refused, never hooked unguarded. Native C APIs with no mangling to read: Epic
+refused, never hooked unguarded; the finders without a guard (enum, number ids, GameMaker) refuse every progress
+name (`unlockingName`'s `guarded`; Overcooked 2: `SetProgress(trophyId, progress)`). A C# property setter
+(`set_AchievementType`, Theatrhythm) is never an unlock. Native C APIs with no mangling to read: Epic
 `EOS_Achievements_UnlockAchievements` (options in x1, id array at +16, count at +24; `eosCaveCode` hashes
 every id, refuses a null/misaligned array or a count over 64, stacks its index around the direct report and
 reloads ids/count from x1), Xbox `XblAchievementsUpdateAchievementAsync` (id x2, percentage w3), Steam's flat
 `SteamAPI_ISteamUserStats_SetAchievement` (id x1), GOG Galaxy's `galaxy::api::IStats::SetAchievement`, and a
 plain C unlock (`unlock_achievement`, `psn_unlock_trophy`...) whose callers show the id (a string literal or a
-constant in x0-x3 just before the call; no evidence, no guess; called only by a sample / another platform's
+constant in x0-x3, written since the previous call; the argument that changes between calls; unclear = left out; called only by a sample / another platform's
 code stays out). Kinds that hash alike hook together (C string + EOS array, UTF-16 + string object). When the
 engine's own layer finds nothing, Unity/Unreal and GameMaker fall back to `makeNative` before the recording
 hook (`nativeInstead` in scout_engine.cpp and pc/stages.cpp; makeGameMaker itself). Discovery classifies the
@@ -234,8 +239,8 @@ progress calls (unlock / progress) and the new owners; `resyncName` no longer re
 **Status:** PC only. Host tests: name rules and demangling (hook_test), discovery roles, GameMaker script
 names; the percentage and EOS caves run in the Unicorn emulator (report_emu: 50% sets nothing, 100% sets the
 bit, an EOS burst of ids all land, registers/stack kept); native_test.sh builds a fake port calling EOS, Xbox
-and a plain C unlock (devkitA64, CI). Corpus table not re-run (owner's dumps): the broader names (medal,
-progress, plain C) must be judged there before release, and a real Epic/Xbox/GOG port still needs a console
+and a plain C unlock (devkitA64, CI). Corpus (33 local games, 2026-12-22): every patch byte for byte as in 0.45.0,
+no gain; a real Epic/Xbox/GOG port still needs a console
 test (console-test-checklist.md).
 
 ### All-games table (0.15.13)

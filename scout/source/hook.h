@@ -244,8 +244,9 @@ bool demangleFirst(const std::string& mangled, NativeName& out);
 // SetAchievement, and the other platforms' UpdateAchievement / ReportProgress-to-100 forms), and a class that
 // belongs to another platform's backend (Steam, Xbox, PSN, GOG Galaxy, Epic EOS, Google Play, Game Center...).
 // unlockingAchievementName refuses another platform's code with reason "other platform's code": the finders keep
-// such a method only when the game's own code calls it on Switch.
-bool unlockingAchievementName(const std::string& method, const std::string& owner, std::string& reason);
+// such a method only when the game's own code calls it on Switch. guarded false: the finder can't check a
+// percentage, so progress calls (ReportProgress, SetProgress...) are refused.
+bool unlockingAchievementName(const std::string& method, const std::string& owner, std::string& reason, bool guarded = true);
 bool otherPlatformAchievementOwner(const std::string& owner);
 std::vector<u32> cstrCaveCode(u64 cave, u64 counter, u64 bits, u32 arg_register, bool wide, const std::vector<u32>& table,
                               u32 displaced, u64 back, u64 report = 0, s32 percent_register = -1, u32 percent_kind = 0);

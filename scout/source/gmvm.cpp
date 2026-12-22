@@ -79,16 +79,19 @@ u32 instrSize(u32 w) {
 
 } // namespace
 
-bool unlockScriptName(const std::string& l) {
+bool unlockScriptName(const std::string& l, bool more) {
     // trigger_steam_achievement, psn_unlock_trophy, report_achievement, post_achievement... A progress
     // script stays out: its second argument is a percentage this hook can't read, so it would unlock early.
     static const char* const verbs[] = {"trigger", "unlock", "award", "grant", "give", "earn", "set_", "post",
-                                        "complete", "report", "submit", "achieve_achiev", "achieve_troph"};
+                                        "complete"};
+    static const char* const more_verbs[] = {"report", "submit", "achieve_achiev", "achieve_troph"};
     static const char* const not_words[] = {"save", "load", "reset", "clear", "show", "check", "get_", "init", "draw",
-                                            "display", "sync", "progress", "stat", "increment", "reveal"};
+                                            "display", "sync", "progress", "stat"};
     if (!analyzer::achievementWord(l)) return false;
     bool verb = false;
     for (const char* v : verbs) verb = verb || has(l, v);
+    if (more && !verb && !has(l, "increment") && !has(l, "reveal"))
+        for (const char* v : more_verbs) verb = verb || has(l, v);
     for (const char* n : not_words) {
         if (has(l, n)) return false;
     }
@@ -143,13 +146,15 @@ Script findUnlockScript(u64 size, const std::function<bool(u64, void*, size_t)>&
     // Scripts named like an unlock (SCPT order is the runner's script numbering).
     std::vector<std::pair<int, std::string>> candidates;
     const std::vector<u32> scpt = f.list("SCPT");
-    for (size_t i = 0; i < scpt.size(); ++i) {
+    // The verbs added in 0.46.0 only when the usual ones found no script.
+    for (const bool more : {false, true}) for (size_t i = 0; i < scpt.size(); ++i) {
+        if (more && i == 0 && !candidates.empty()) break;
         u32 np = 0;
         if (!f.u32At(scpt[i], np)) continue;
         const std::string name = f.str(np);
         if (name.empty() || !analyzer::achievementWord(lower(name))) continue;
-        if (!unlockScriptName(lower(name))) {
-            out.log.push_back("left out script " + name);
+        if (!unlockScriptName(lower(name), more)) {
+            if (!more) out.log.push_back("left out script " + name);
             continue;
         }
         candidates.emplace_back(static_cast<int>(i), name);

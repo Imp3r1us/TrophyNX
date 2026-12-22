@@ -171,7 +171,8 @@ void roleTests() {
            Role::Progress);
     DCHECK(discovery::classify("galaxy::api::IStats::SetAchievement", why) == Role::Unlock);
     DCHECK(discovery::classify("EOS_Achievements_UnlockAchievements", why) == Role::Unlock);
-    DCHECK(discovery::classify("Game.Medals.UnlockMedal(id)", why) == Role::Unlock);
+    DCHECK(discovery::classify("AchievementPanel.UpdateAchievementList(list)", why) != Role::Unlock);
+    DCHECK(discovery::classify("Race.GiveMedal(id)", why) != Role::Unlock);
     DCHECK(discovery::classify("Game.Loading.ReportProgress(level)", why) != Role::Progress);
     DCHECK(discovery::classify("SyncAchievementUnlockState", why) == Role::Restore);
     DCHECK(discovery::classify("BossController.OnBossDefeated", why) == Role::EventProxy);

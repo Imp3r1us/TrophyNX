@@ -1,5 +1,6 @@
 // Unlock hook pieces: the cave code (checked against objdump's reading of the Cocoon patch), PC-relative
 // detection and the TrophyNX list it writes.
+#include "../source/analyzer.h"
 #include "hook.h"
 
 #include <algorithm>
@@ -64,7 +65,14 @@ int runHookTests() {
         HCHECK(unlocks("EOS_Achievements_UnlockAchievements", "Epic EOS") == false && why == "other platform's code");
         HCHECK(unlocks("psn_unlock_trophy", ""));
         HCHECK(unlocks("steam_set_achievement", ""));
-        HCHECK(unlocks("UnlockMedal", "Game.Medals"));
+        HCHECK(!hook::unlockingAchievementName("SetProgress", "AchievementManager", why, false));   // Overcooked 2
+        HCHECK(!hook::unlockingAchievementName("ReportProgress", "GooglePlayGames.PlayGamesPlatform", why, false) &&
+               why != "other platform's code");
+        HCHECK(hook::unlockingAchievementName("UnlockAchievement", "Game.Achievements", why, false));
+        HCHECK(!unlocks("set_AchievementType", "AchievementStatus"));                     // a property (Theatrhythm)
+        HCHECK(!unlocks("AttemptSetAwardLevel", "MissionMedalsNode") || !analyzer::achievementWord("missionmedalsnode"));
+        HCHECK(!analyzer::achievementWord("namedallocator"));
+        HCHECK(unlocks("UnlockIncrementalAchievement", "Game.Achievements"));
         HCHECK(!unlocks("IncrementAchievement", "GooglePlayGames.PlayGamesPlatform"));   // steps, not the unlock
         HCHECK(!unlocks("RevealAchievement", "Game.Achievements"));                       // shows a hidden one
         HCHECK(!unlocks("ReportProgress", "Game.Loading"));                               // a loading bar
