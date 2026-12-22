@@ -246,7 +246,7 @@ void actCheckUpdate(UI& ui);
 void actToggleLook(UI& ui);
 void actConfirm(UI& ui, int what);                  ///< opens the confirmation (UI::confirm), focus on the safe button
 void confirmInput(UI& ui, uint32_t down);
-enum { INFO_CLOSE, INFO_RELOCK, INFO_HIDE };   ///< buttons of an achievement's details
+enum { INFO_CLOSE, INFO_RELOCK, INFO_HIDE, INFO_MARK };   ///< buttons of an achievement's details
 std::vector<int> infoButtons(const UI& ui);
 void actHide(UI& ui, const std::string& achId, bool hide);   ///< one of the selected game's Scout achievements
 
@@ -265,7 +265,7 @@ void modalFrame(UI& ui, int w, int h, uint32_t accent, int& x, int& y);   ///< c
 void dialogFrame(UI& ui, int x, int y, int w, int h, uint32_t accent);    ///< veil, box, accent line; blocks the taps under it
 int modalActions(UI& ui, int x, int cy, const std::vector<Action>& actions);   ///< a dialog's own footer; returns where it ends
 /// Buttons side by side, the first the safe one; the others take `danger` when focused.
-void choiceButtons(UI& ui, int x, int y, const std::vector<std::string>& labels, int sel, uint32_t safe, uint32_t danger);
+void choiceButtons(UI& ui, int x, int y, const std::vector<std::string>& labels, int sel, uint32_t safe, uint32_t danger, int good = -1);   ///< good: a button after the first that takes nothing away
 /// 0..1 since `start` (theme::ANIM_MS long, eased); 1 when over or when there is no clock.
 float animPos(uint64_t start);
 void drawToast(UI& ui);

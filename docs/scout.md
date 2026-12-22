@@ -52,6 +52,12 @@ their own when online.
 For another store's list, write `sdmc:/switch/TrophyScout/lists/<TITLEID>.txt`, one achievement a line
 (`id | name | description | hidden`, or `name | description`).
 
+## Achievements earned before the hook
+
+Most hooks only see what is unlocked while they are installed. Some games send the old ones again when a save loads, and Ni no
+Kuni's hook tests its conditions on the game in progress: play a little first. For the others, **A** on the achievement >
+**Mark as unlocked**. It counts from now, without a popup; **Re-lock**, in the same place, undoes it.
+
 ## Hiding what Scout added
 
 Scout's achievements carry a **SCOUT** mark (**+ SCOUT**: one of the game's list that the hook unlocks too).

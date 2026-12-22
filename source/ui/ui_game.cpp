@@ -15,6 +15,7 @@ std::vector<int> gameTools(const UI& ui) {
 std::vector<int> infoButtons(const UI& ui) {
     const Achievement& a = ui.lib.games[ui.sel].achs[ui.achView[ui.achSel]];
     std::vector<int> v = {INFO_CLOSE};
+    if (a.scout && !a.unlocked) v.push_back(INFO_MARK);   // earned before the hook: nothing else can tell
     if (a.scout) v.push_back(INFO_HIDE);
     if (a.unlocked) v.push_back(INFO_RELOCK);
     return v;
@@ -268,6 +269,6 @@ void drawAchInfo(UI& ui) {
     }
     if (a.scout || a.hasHookMem) { ly += 30; text(ui, x + 32, ly, theme::T_SMALL, TR(a.scout ? "ach.from_scout" : "ach.also_scout"), theme::CYAN, REGULAR, w - 64); }
     std::vector<std::string> labels;
-    for (int b : infoButtons(ui)) labels.push_back(TR(b == INFO_CLOSE ? "hint.close" : b == INFO_HIDE ? "hint.hide" : "hint.relock"));
-    choiceButtons(ui, x + 32, y + h - 80, labels, ui.infoSel, theme::GOLD, theme::DANGER);
+    for (int b : infoButtons(ui)) labels.push_back(TR(b == INFO_CLOSE ? "hint.close" : b == INFO_HIDE ? "hint.hide" : b == INFO_MARK ? "hint.mark" : "hint.relock"));
+    choiceButtons(ui, x + 32, y + h - 80, labels, ui.infoSel, theme::GOLD, theme::DANGER, infoButtons(ui).size() > 1 && infoButtons(ui)[1] == INFO_MARK ? 1 : -1);
 }

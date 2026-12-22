@@ -12,9 +12,10 @@ How to write a section (see `tools/release/changelog.py`):
 
 ## 0.45.0 (2026-12-22)
 
-Hide a single achievement added by Scout, instead of all of them.
+Hide a single Scout achievement, or mark the ones you already had as unlocked.
 
 ### New
+- **Mark as unlocked.** Most Scout hooks only see what you earn after they are installed. For an achievement you already had, open its details with **A** and choose **Mark as unlocked**. **Re-lock** undoes it.
 - **Hide one Scout achievement.** Open its details with **A** and choose **Hide**: it is no longer shown or counted in the 100%, and gives no popup. To bring it back, open **Hidden achievements** on the right of the game's page.
 
 ### Fixed

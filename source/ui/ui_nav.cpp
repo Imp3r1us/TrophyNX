@@ -242,6 +242,17 @@ void achInfoInput(UI& ui, uint32_t down) {
     if (!(down & (plat::BTN_A | plat::BTN_B))) return;
     ui.achInfo = false;
     if ((down & plat::BTN_B) || buttons[ui.infoSel] == INFO_CLOSE) return;
+    if (buttons[ui.infoSel] == INFO_MARK) {
+        // it moves to the unlocked ones: the cursor goes on to the achievement that was below, to mark several in a row
+        const int next = ui.achSel + 1 < (int)ui.achView.size() ? ui.achView[ui.achSel + 1] : a;
+        const bool ok = markUnlocked(ui.lib, ui.sel, a);
+        ui.toast = TR(ok ? "toast.ach_marked" : "toast.ach_mark_fail");
+        buildAchView(ui);
+        for (int i = 0; ok && i < (int)ui.achView.size(); i++) if (ui.achView[i] == next) ui.achSel = i;
+        viewChanged(ui);
+        clampScroll(ui);
+        return;
+    }
     if (buttons[ui.infoSel] == INFO_HIDE) { actHide(ui, std::string(ui.lib.games[ui.sel].achs[a].id), true); return; }
     ui.relockAch = a;
     actConfirm(ui, CONFIRM_ACH);

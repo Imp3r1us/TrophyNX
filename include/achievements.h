@@ -228,6 +228,9 @@ void rescanLibrary(Library& lib, plat::ProgressFn progress, void* ctx);
 /// gameIndex = -1 -> everything for this user; achIndex = -1 -> the whole game.
 /// Returns how many unlocks were removed.
 int relockAchievements(Library& lib, int gameIndex, int achIndex);
+/// The player says they already have this one (earned before Scout's hook was there): unlocked now, like any other.
+/// false: the unlock file could not be written, nothing changes.
+bool markUnlocked(Library& lib, int gameIndex, int achIndex);
 
 uint32_t murmur3str(const std::string& s);
 
