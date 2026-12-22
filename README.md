@@ -382,6 +382,7 @@ TrophyNX/
 ├── tools/
 │   ├── savelab/         the Save Lab web page (JS twins of the C++ readers)
 │   ├── pc2switch/       drafts from Steam achievements and PC saves
+│   ├── gamescan/        what a Unity game's own code says about its achievements and save
 │   ├── triage/, discovery/, cheats2memory/   more list-drafting tools
 │   └── release/         changelog, language and support checks, list publishing
 ├── data/                inputs of the drafting tools (discovery, pc2switch)
