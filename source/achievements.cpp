@@ -425,8 +425,9 @@ void buildLibrary(Library& lib, plat::ProgressFn progress, void* ctx, bool reuse
             if (a.scout) g.scoutAdded++;
             else if (a.hasHookMem) g.scoutBeside++;
         }
-        if (prefs.hideScout && g.scoutAdded) {
-            dropScoutAchievements(g.achs);
+        if (g.scoutAdded) {
+            if (prefs.hideScout) dropScoutAchievements(g.achs);
+            else dropHiddenAchievements(g.achs, hiddenAchievements(prefs, g.id), &g.hiddenAchs);
             if (g.achs.empty() && g.reader.empty()) g.hasDefinition = false;   // the list was Scout's alone
         }
         auto hs = hooks.find(g.id);

@@ -1,9 +1,12 @@
 /// @file prefs.h
 /// General settings: sdmc:/switch/TrophyNX/prefs.json. Edited in the app (right stick: Settings), read by the app and
 /// by the live module (shared code, like popup.json).
-///   { "hide_generic": true, "hide_scout": false, "off_games": ["0100ABCD00012000"], "language": "fr" }
+///   { "hide_generic": true, "hide_scout": false, "off_games": ["0100ABCD00012000"], "language": "fr",
+///     "hidden_achievements": { "0100ABCD00012000": ["trophy_50"] } }
 #pragma once
 #include <cstdint>
+#include <map>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -12,9 +15,13 @@ struct Prefs {
     bool hideScout = false;            ///< no achievements added by Scout: not shown, not counted, not watched by the live module
     std::string language;              ///< "" = the console's language (when there is a file for it), else a code: "en", "fr", "es"...
     std::vector<uint64_t> offGames;    ///< games TrophyNX leaves alone (no save reading, no live module, no popups)
+    std::map<uint64_t, std::set<std::string>> hiddenAchs;   ///< single achievements of Scout the player hid, by game: like hideScout
 };
 
 Prefs loadPrefs(const std::string& dataDir);
 bool savePrefs(const std::string& dataDir, const Prefs& p);
 bool gameOff(const Prefs& p, uint64_t titleId);
 void setGameOff(Prefs& p, uint64_t titleId, bool off);
+void setAchievementHidden(Prefs& p, uint64_t titleId, const std::string& achId, bool hidden);
+/// The ids hidden in this game (empty: none).
+const std::set<std::string>& hiddenAchievements(const Prefs& p, uint64_t titleId);

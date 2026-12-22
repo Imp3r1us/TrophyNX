@@ -8,7 +8,16 @@ static const int SIDE_X = 912, SIDE_W = 320, LIST_H = ACH_H * ACH_ROWS + 8;
 
 std::vector<int> gameTools(const UI& ui) {
     if (ui.sel == 0) return {TOOL_DEBUG, TOOL_RELOCK};
+    if (!ui.lib.games[ui.sel].hiddenAchs.empty()) return {TOOL_SCOUT, TOOL_HIDDEN, TOOL_CAPTURES, TOOL_DEBUG, TOOL_RELOCK};
     return {TOOL_SCOUT, TOOL_CAPTURES, TOOL_DEBUG, TOOL_RELOCK};
+}
+
+std::vector<int> infoButtons(const UI& ui) {
+    const Achievement& a = ui.lib.games[ui.sel].achs[ui.achView[ui.achSel]];
+    std::vector<int> v = {INFO_CLOSE};
+    if (a.scout) v.push_back(INFO_HIDE);
+    if (a.unlocked) v.push_back(INFO_RELOCK);
+    return v;
 }
 
 static const char* const TIER_KEYS[4] = {"tier.bronze", "tier.silver", "tier.gold", "tier.platinum"};
@@ -157,7 +166,7 @@ static void drawSide(UI& ui, const Game& g) {
         text(ui, x + 6, by + 51, theme::T_SMALL, a.name, theme::TEXT, SEMIBOLD, iw - 24 - pw);
         bar(c, x + 6, by + 66, iw - 12, theme::BAR_H, a.value / a.rule.target, theme::GOLD);
     }
-    static const char* const KEYS[] = {"hint.scout", "hint.captures", "settings.debug", "hint.relock_game"};
+    static const char* const KEYS[] = {"hint.scout", "hint.captures", "settings.debug", "hint.relock_game", "hidden.title"};
     for (size_t i = 0; i < tools.size(); i++) {
         const int ty = toolsY + (int)i * 46, k = tools[i];
         const bool sel = ui.toolFocus && (int)i == ui.toolSel;
@@ -172,6 +181,7 @@ static void drawSide(UI& ui, const Game& g) {
             static const char* const SHORT[] = {"scout.short.none", "scout.short.analyzed", "scout.short.ready", "scout.short.installed", "scout.short.stale"};
             vw = textRight(ui, x + iw, ty + 30, theme::T_SMALL, TR(SHORT[(int)g.hook]), theme::TEXT2) + 12;
         }
+        if (k == TOOL_HIDDEN) vw = textRight(ui, x + iw, ty + 30, theme::T_SMALL, std::to_string(g.hiddenAchs.size()), theme::TEXT2) + 12;
         text(ui, x, ty + 30, theme::T_SMALL, TR(KEYS[k]), tc, SEMIBOLD, iw - vw);
         addHit(ui, SIDE_X, ty, SIDE_W, 46, touch::HIT_TOOL, (int)i);
     }
@@ -257,7 +267,7 @@ void drawAchInfo(UI& ui) {
         bar(c, x + 48 + pw, ly - 9, w - 80 - pw, theme::BAR_H, a.value / a.rule.target, theme::MEDALS[tierOf(a)]);
     }
     if (a.scout || a.hasHookMem) { ly += 30; text(ui, x + 32, ly, theme::T_SMALL, TR(a.scout ? "ach.from_scout" : "ach.also_scout"), theme::CYAN, REGULAR, w - 64); }
-    std::vector<std::string> labels = {TR("hint.close")};
-    if (a.unlocked) labels.push_back(TR("hint.relock"));
+    std::vector<std::string> labels;
+    for (int b : infoButtons(ui)) labels.push_back(TR(b == INFO_CLOSE ? "hint.close" : b == INFO_HIDE ? "hint.hide" : "hint.relock"));
     choiceButtons(ui, x + 32, y + h - 80, labels, ui.infoSel, theme::GOLD, theme::DANGER);
 }

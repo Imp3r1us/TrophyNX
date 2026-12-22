@@ -5339,6 +5339,20 @@ static std::vector<SonyPick> sonyTrophy(const Image& img, const Xrefs& xr, Resul
     return out;
 }
 
+// Ids that end in the numbers 0 to N-1, each once.
+static bool numberedFromZero(const std::vector<std::string>& ids) {
+    std::vector<bool> seen(ids.size(), false);
+    for (const std::string& id : ids) {
+        size_t at = id.size();
+        while (at > 0 && id[at - 1] >= '0' && id[at - 1] <= '9') --at;
+        if (at == id.size() || id.size() - at > 6) return false;
+        const size_t n = static_cast<size_t>(std::stoul(id.substr(at)));
+        if (n >= seen.size() || seen[n]) return false;
+        seen[n] = true;
+    }
+    return !ids.empty();
+}
+
 Result makeNative(const std::string& main_nso, const std::vector<std::string>& string_ids) {
     Result r;
     r.engine = "native";
@@ -5961,7 +5975,10 @@ Result makeNative(const std::string& main_nso, const std::vector<std::string>& s
             picks.push_back(p);
             const s64 listed = static_cast<s64>(string_ids.size());
             s64 slots = b.hi >= 0 ? b.hi + 1 : -1;
-            if (listed > 0) slots = std::max(slots, listed + 1);   // the list's trophies 1..N, and the Platinum at 0
+            // The list's trophies 1..N, and the Platinum at 0. A list numbered 0..N-1 (Persona 4 Golden on Steam:
+            // ACHIEVEMENT_000..049) has the Platinum already: one more would be a trophy that doesn't exist.
+            const bool from_zero = b.hi >= 0 && b.hi < listed && numberedFromZero(string_ids);
+            if (listed > 0) slots = std::max(slots, listed + (from_zero ? 0 : 1));
             if (slots <= 0) slots = 64;
             sony_slots = std::min<s64>(slots, 1024);
             r.log.push_back("Sony trophy id in w" + std::to_string(b.t.arg_register) + " of " + b.t.method + ": " +

@@ -55,6 +55,14 @@ for want in "seed \"sceNpTrophyInit\" (Sony trophy API sceNpTrophyInit, not an u
             "check patch structure: ok" "direct report: routine at" "^hook trophy unlock queue sub_.*(number) at .* (w0)"; do
     grep -q "$want" "$out/sony_queue.txt" || { echo "FAIL (sony queue): $want"; cat "$out/sony_queue.txt"; fail=1; }
 done
+# The same with a list: numbered 0..12 it holds the Platinum already, so 13 slots (one more was a trophy that doesn't
+# exist, "Achievement 50" in Persona 4 Golden); numbered 1..13 the Platinum's 0 comes on top.
+for n in 0 1; do
+    i=$n; : > "$out/sony_list$n.txt"
+    while [ $i -lt $((n + 13)) ]; do printf 'ACHIEVEMENT_%03d | Name %d | What to do\n' $i $i >> "$out/sony_list$n.txt"; i=$((i + 1)); done
+    "$out/hook_cli" "$out/sony_queue.nso" native "$out/sony_list$n" FAKE fake "$out/sony_list$n.txt" > "$out/sony_l$n.txt" 2>&1 || true
+    grep -q "13 in the list: $((n + 13)) slots" "$out/sony_l$n.txt" || { echo "FAIL (sony list from $n): slots"; cat "$out/sony_l$n.txt"; fail=1; }
+done
 # A named unlock stub the game calls, id in w2.
 "$out/hook_cli" "$out/sony_direct.nso" native "$out/sony_direct" FAKE fake > "$out/sony_direct.txt" 2>&1 || true
 for want in "candidate sceNpTrophyUnlockTrophy at .* (number id in w2, named stub, 1 live call(s)" "check patch structure: ok" \

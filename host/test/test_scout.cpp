@@ -54,6 +54,9 @@ int main(int argc, char** argv) {
         ok(a && a->hasHookMem && a->hookMem.all[0].target == 8, "same description");
         a = find(d, "other");
         ok(a && a->scout && !a->hasHookMem, "another Japanese name isn't the same one");
+        std::vector<Achievement> some = d.achs, dropped;
+        dropHiddenAchievements(some, {"other", "epee", "unknown"}, &dropped);
+        ok(some.size() == 4 && dropped.size() == 1 && dropped[0].id == "other", "one hidden: only an achievement Scout added, never the list's own");
         dropScoutAchievements(d.achs);
         ok(d.achs.size() == 4 && find(d, "epee")->hasHookMem, "hidden: only Scout's own one goes, merged ones keep their hook rule");
     }

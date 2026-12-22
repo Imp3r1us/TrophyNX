@@ -162,9 +162,12 @@ bool findDef(uint64_t tid, GameDef& out, std::string& source, void (*logf)(const
         err = e;
     }
     if (!err.empty()) logf("close scan: definition warnings: %s", err.c_str());
-    if (found && loadPrefs(dataDir()).hideScout) {   // hidden in the app: no unlocks or popups for them either
-        dropScoutAchievements(out.achs);
-        if (out.achs.empty() && out.reader.empty()) return false;
+    if (found) {   // hidden in the app, all of Scout's or single ones: no unlocks or popups for them either
+        const Prefs prefs = loadPrefs(dataDir());
+        const size_t before = out.achs.size();
+        if (prefs.hideScout) dropScoutAchievements(out.achs);
+        else dropHiddenAchievements(out.achs, hiddenAchievements(prefs, tid));
+        if (before != out.achs.size() && out.achs.empty() && out.reader.empty()) return false;
     }
     return found;
 }

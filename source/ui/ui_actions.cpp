@@ -48,6 +48,17 @@ void actToggleLook(UI& ui) {
     if (!saveLook(ui)) ui.toast = TR("toast.theme_fail");
 }
 
+void actHide(UI& ui, const std::string& achId, bool hide) {
+    ui.prefs = loadPrefs(plat::dataDir());
+    setAchievementHidden(ui.prefs, ui.lib.games[ui.sel].id, achId, hide);
+    if (!savePrefs(plat::dataDir(), ui.prefs)) { ui.toast = TR("toast.prefs_write_fail"); return; }
+    applyNewLists(ui);   // the counts and the overlay follow
+    loadSteamDetails(ui);
+    ui.toolSel = std::min(ui.toolSel, (int)gameTools(ui).size() - 1);
+    viewChanged(ui);
+    ui.toast = TR(hide ? "toast.ach_hidden" : "toast.ach_shown");
+}
+
 void actConfirm(UI& ui, int what) {
     ui.confirm = what;
     ui.confirmSel = what == CONFIRM_QUIT ? 1 : 0;   // nothing is lost by quitting; the others start on Cancel

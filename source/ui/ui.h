@@ -41,8 +41,8 @@ static const uint32_t TIER_COLORS[4] = {0xFFCD8B4E, 0xFFC3CAD4, 0xFFF2C14E, 0xFF
 
 enum { SCR_LIBRARY = 0, SCR_GAME = 1 };
 enum { SORT_FEATURED, SORT_RECENT, SORT_PROGRESS, SORT_PLAYTIME, SORT_NAME, SORT_SCOUT, SORT_COUNT };
-enum { MENU_NONE, MENU_SORT, MENU_FILTER };   ///< the small menus of the new look
-enum { TOOL_SCOUT, TOOL_CAPTURES, TOOL_DEBUG, TOOL_RELOCK };   ///< on a game's page
+enum { MENU_NONE, MENU_SORT, MENU_FILTER, MENU_HIDDEN };   ///< the small menus of the new look
+enum { TOOL_SCOUT, TOOL_CAPTURES, TOOL_DEBUG, TOOL_RELOCK, TOOL_HIDDEN };   ///< on a game's page
 enum { FILT_ALL, FILT_UNLOCKED, FILT_LOCKED, FILT_HIDDEN, FILT_SCOUT, FILT_COUNT };   // FILT_SCOUT: only for games with achievements from Scout
 
 /// New look: the sections of the left rail, from top to bottom.
@@ -246,6 +246,10 @@ void actCheckUpdate(UI& ui);
 void actToggleLook(UI& ui);
 void actConfirm(UI& ui, int what);                  ///< opens the confirmation (UI::confirm), focus on the safe button
 void confirmInput(UI& ui, uint32_t down);
+enum { INFO_CLOSE, INFO_RELOCK, INFO_HIDE };   ///< buttons of an achievement's details
+std::vector<int> infoButtons(const UI& ui);
+void actHide(UI& ui, const std::string& achId, bool hide);   ///< one of the selected game's Scout achievements
+
 enum { CONFIRM_ACH = 1, CONFIRM_GAME, CONFIRM_ALL, CONFIRM_QUIT, CONFIRM_HOOK };
 
 /// New look, shared parts (ui_widgets.cpp). Text is placed by its baseline, so it lands the same with any font.

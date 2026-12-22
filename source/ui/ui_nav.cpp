@@ -58,6 +58,7 @@ void openGamePage(UI& ui) {
 std::vector<int> menuItems(const UI& ui) {
     std::vector<int> v;
     if (ui.menu == MENU_SORT) for (int i = 0; i < SORT_COUNT; i++) v.push_back(i);
+    if (ui.menu == MENU_HIDDEN) for (int i = 0; i < (int)ui.lib.games[ui.sel].hiddenAchs.size(); i++) v.push_back(i);
     if (ui.menu != MENU_FILTER) return v;
     const std::vector<Achievement>& as = ui.lib.games[ui.sel].achs;
     for (int f = 0; f < FILT_COUNT; f++)
@@ -69,6 +70,7 @@ void openMenu(UI& ui, int menu) {
     ui.menu = menu;
     ui.menuCur = 0;
     const std::vector<int> items = menuItems(ui);
+    if (menu == MENU_HIDDEN) return;   // nothing is chosen yet
     const int now = menu == MENU_SORT ? ui.librarySort : ui.achFilter;
     for (size_t i = 0; i < items.size(); i++) if (items[i] == now) ui.menuCur = (int)i;
 }
@@ -81,6 +83,13 @@ void menuInput(UI& ui, uint32_t down) {
     if (down & (plat::BTN_A | plat::BTN_B)) ui.menu = MENU_NONE;
     if ((down & plat::BTN_B) || !(down & plat::BTN_A)) return;
     if (menu == MENU_SORT) { applySort(ui, items[ui.menuCur]); return; }
+    if (menu == MENU_HIDDEN) {
+        const int cur = ui.menuCur;
+        actHide(ui, std::string(ui.lib.games[ui.sel].hiddenAchs[items[cur]].id), false);
+        const int left = (int)ui.lib.games[ui.sel].hiddenAchs.size();
+        if (left) { ui.menu = MENU_HIDDEN; ui.menuCur = std::min(cur, left - 1); }   // the next one
+        return;
+    }
     ui.achFilter = items[ui.menuCur];
     ui.achSel = ui.achScroll = 0;
     ui.toolFocus = false;
@@ -190,6 +199,7 @@ static void useTool(UI& ui, int tool) {
     switch (tool) {
         case TOOL_SCOUT: openScout(ui); break;
         case TOOL_CAPTURES: openCaptures(ui); break;
+        case TOOL_HIDDEN: openMenu(ui, MENU_HIDDEN); break;
         case TOOL_DEBUG: ui.debug = true; ui.debugScroll = 0; break;
         default:
             if (ui.lib.games[ui.sel].unlocked) actConfirm(ui, CONFIRM_GAME);
@@ -226,11 +236,13 @@ void gameInput(UI& ui, uint32_t down) {
 
 void achInfoInput(UI& ui, uint32_t down) {
     const int a = ui.achView[ui.achSel];
-    if (down & plat::BTN_LEFT) ui.infoSel = 0;
-    if ((down & plat::BTN_RIGHT) && ui.lib.games[ui.sel].achs[a].unlocked) ui.infoSel = 1;
+    const std::vector<int> buttons = infoButtons(ui);
+    if (down & plat::BTN_LEFT) ui.infoSel = std::max(0, ui.infoSel - 1);
+    if (down & plat::BTN_RIGHT) ui.infoSel = std::min((int)buttons.size() - 1, ui.infoSel + 1);
     if (!(down & (plat::BTN_A | plat::BTN_B))) return;
     ui.achInfo = false;
-    if ((down & plat::BTN_B) || !ui.infoSel) return;
+    if ((down & plat::BTN_B) || buttons[ui.infoSel] == INFO_CLOSE) return;
+    if (buttons[ui.infoSel] == INFO_HIDE) { actHide(ui, std::string(ui.lib.games[ui.sel].achs[a].id), true); return; }
     ui.relockAch = a;
     actConfirm(ui, CONFIRM_ACH);
 }

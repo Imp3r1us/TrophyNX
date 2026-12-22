@@ -20,9 +20,15 @@ int main() {
     setGameOff(p, 0x0100ABCD00012000ULL, true);   // twice: still one entry
     setGameOff(p, 0x01000000000AA000ULL, true);
     CHECK(p.offGames.size() == 2);
+    setAchievementHidden(p, 0x010062B01525C000ULL, "trophy_50", true);
+    setAchievementHidden(p, 0x010062B01525C000ULL, "trophy_51", true);
+    setAchievementHidden(p, 0x0100ABCD00012000ULL, "x", true);
+    setAchievementHidden(p, 0x0100ABCD00012000ULL, "x", false);
+    setAchievementHidden(p, 1, "never hidden", false);
     CHECK(savePrefs(dir, p));
     Prefs q = loadPrefs(dir);
     CHECK(q.hideGeneric && q.hideScout && q.language == "fr");
+    CHECK(q.hiddenAchs.size() == 1 && hiddenAchievements(q, 0x010062B01525C000ULL) == std::set<std::string>({"trophy_50", "trophy_51"}) && hiddenAchievements(q, 1).empty());
     writeFile(dir + "/prefs.json", "{\"language\": \"auto\"}");
     CHECK(loadPrefs(dir).language.empty());   // "auto" and "" both mean automatic
     CHECK(savePrefs(dir, p));

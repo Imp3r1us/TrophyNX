@@ -58,6 +58,10 @@ Scout's achievements carry a **SCOUT** mark (**+ SCOUT**: one of the game's list
 **Settings** > **Popups, sound and language** > **Scout achievements** hides them: not shown, not counted in 100%, no popup, and the
 live module doesn't unlock them.
 
+To hide only one (an achievement that doesn't work, or without a name): on the game's page, **A** on it > **Hide**. **Hidden
+achievements**, on the right of the page, lists the hidden ones; **A** shows one again. This is in the new look only, but
+what is hidden there is hidden in the classic look too.
+
 ## Tools
 
 **Y** in the Scout panel.

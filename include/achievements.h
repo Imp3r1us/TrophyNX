@@ -197,6 +197,7 @@ struct Game {
     bool off = false;                  ///< prefs.json "off_games": TrophyNX does not read this game's save
     HookState hook = HookState::None;
     int scoutAdded = 0;                 ///< achievements Scout added to the list (also counted when they are hidden)
+    std::vector<Achievement> hiddenAchs;   ///< Scout's, hidden one by one by the player: not in achs, listed to show them again
     int scoutBeside = 0;                ///< the list's own achievements that also have a hook rule
     int unlocked = 0, points = 0, maxPoints = 0;
     std::vector<std::string> debug;     ///< what happened during the last scan (shown with X)

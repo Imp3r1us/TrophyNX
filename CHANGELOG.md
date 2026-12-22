@@ -10,6 +10,19 @@ How to write a section (see `tools/release/changelog.py`):
   written for players: what changed for them, and what they need to do, if anything.
 - A release without a section for its version fails in CI.
 
+## 0.45.0 (2026-12-22)
+
+Hide a single achievement added by Scout, instead of all of them.
+
+### New
+- **Hide one Scout achievement.** Open its details with **A** and choose **Hide**: it is no longer shown or counted in the 100%, and gives no popup. To bring it back, open **Hidden achievements** on the right of the game's page.
+
+### Fixed
+- **Persona 4 Golden: "Achievement 50" without a description.** The game has no such achievement: Scout counted one too many. It can be hidden now. To remove it for good, analyze the game again and install the hook again. Other games ported from PlayStation could have the same extra one.
+
+### Live module
+- Module 0.37.0 leaves the hidden achievements alone too. Update it with the app and restart the console.
+
 ## 0.44.0 (2026-12-22)
 
 Ports of Xbox 360 and PS Vita games: the original game's achievements, with popups.
