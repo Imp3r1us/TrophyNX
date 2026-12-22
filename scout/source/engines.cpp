@@ -81,7 +81,7 @@ private:
 };
 
 // Printable ASCII and UTF-16LE runs (>= 4 chars) of a file, streamed. on_run(text, offset).
-bool scanRuns(const GameFiles& gf, const GameFile& f, u64 max_bytes,
+bool scanRuns(const GameFiles& gf, const RomfsFile& f, u64 max_bytes,
               const std::function<void(const std::string&, u64)>& on_run) {
     const u64 total = std::min(f.size, max_bytes);
     std::vector<u8> buf(kChunk);
@@ -355,7 +355,7 @@ std::vector<Il2cppEnum> il2cppEnums(const std::vector<u8>& m, std::string& why) 
 
 std::vector<std::string> numberedSeries(const std::vector<std::string>& strs) { return numberedSeriesImpl(strs); }
 
-std::vector<std::string> gameMakerStrings(const GameFiles& gf, const GameFile& f, std::string& why) {
+std::vector<std::string> gameMakerStrings(const GameFiles& gf, const RomfsFile& f, std::string& why) {
     std::vector<std::string> out;
     u8 h[8];
     if (f.size < 16 || !gf.read(f, 0, h, 8) || std::memcmp(h, "FORM", 4) != 0) {
@@ -405,7 +405,7 @@ void scanGameFiles(const GameFiles& gf, Analysis& a, const std::function<void(do
     a.game_files_notes.push_back("Game files: " + std::to_string(gf.files.size()) + " (" + gf.how + ")");
 
     // Files whose names say achievements / stats / saves: listed, and scanned if small or text.
-    std::vector<const GameFile*> to_scan;
+    std::vector<const RomfsFile*> to_scan;
     const LanguageCopies languages(gf);
     for (const auto& f : gf.files) {
         const std::string l = lower(f.path);
@@ -418,7 +418,7 @@ void scanGameFiles(const GameFiles& gf, Analysis& a, const std::function<void(do
         if (f.size <= kMaxTextFile && !thirdParty(l) && !languages.otherLanguage(l)) to_scan.push_back(&f);
     }
 
-    auto scanFile = [&](const GameFile& f, u64 cap, bool achievement_table) {
+    auto scanFile = [&](const RomfsFile& f, u64 cap, bool achievement_table) {
         const std::string where = "romfs:" + f.path;
         if (!budget.take(std::min(f.size, cap))) {
             a.game_files_notes.push_back("Scan budget reached before " + f.path);
@@ -493,7 +493,7 @@ void scanGameFiles(const GameFiles& gf, Analysis& a, const std::function<void(do
     // 2b. Unity serialized files (resources.assets, sharedassets*.assets, level*): ScriptableObjects such as an
     // "Achievements" asset keep their ids as plain strings. Largest share of the budget, read last among Unity.
     {
-        std::vector<const GameFile*> assets;
+        std::vector<const RomfsFile*> assets;
         for (const auto& f : gf.files) {
             const std::string l = lower(f.path);
             if (!contains(l, "/data/")) continue;
@@ -503,9 +503,9 @@ void scanGameFiles(const GameFiles& gf, Analysis& a, const std::function<void(do
                 if (!endsWith(b, ".ress")) assets.push_back(&f);
             }
         }
-        std::sort(assets.begin(), assets.end(), [](const GameFile* x, const GameFile* y) { return x->size < y->size; });
+        std::sort(assets.begin(), assets.end(), [](const RomfsFile* x, const RomfsFile* y) { return x->size < y->size; });
         size_t done = 0;
-        for (const GameFile* f : assets) {
+        for (const RomfsFile* f : assets) {
             if (progress) progress(0.35, "Unity: scanning " + baseName(f->path));
             if (f->size + 64ull * 1024 * 1024 > budgetLeft(budget)) break;   // keep some for step 6
             scanFile(*f, f->size, false);
@@ -558,7 +558,7 @@ void scanGameFiles(const GameFiles& gf, Analysis& a, const std::function<void(do
 
     // 6. Files named after achievements / stats / saves
     if (progress) progress(0.8, "Scanning achievement / save files");
-    for (const GameFile* f : to_scan) {
+    for (const RomfsFile* f : to_scan) {
         const std::string l = lower(f->path);
         scanFile(*f, kMaxTextFile, achievementNamed(l) && textExtension(l));
     }

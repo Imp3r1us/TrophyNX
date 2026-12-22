@@ -22,7 +22,7 @@ std::string lowerStr(std::string s) {
 
 } // namespace
 
-const GameFile* GameFiles::find(const std::string& path) const {
+const RomfsFile* GameFiles::find(const std::string& path) const {
     const std::string want = lowerStr(path);
     for (const auto& f : files) {
         if (lowerStr(f.path) == want) return &f;
@@ -81,7 +81,7 @@ bool open(u64 image_size,
             const u8* e = files.data() + f;
             const u32 name_len = rd32(e + 0x1C);
             if (static_cast<u64>(f) + 0x20 + name_len > file_size) break;
-            GameFile gf;
+            RomfsFile gf;
             gf.path = cur.path + "/" + std::string(reinterpret_cast<const char*>(e + 0x20), name_len);
             gf.data_offset = data_off + rd64(e + 0x08);
             gf.size = rd64(e + 0x10);
@@ -98,7 +98,7 @@ bool open(u64 image_size,
         }
     }
 
-    out.read = [read](const GameFile& f, u64 offset, void* buf, size_t n) {
+    out.read = [read](const RomfsFile& f, u64 offset, void* buf, size_t n) {
         if (offset + n > f.size) return false;
         return read(f.data_offset + offset, buf, n);
     };

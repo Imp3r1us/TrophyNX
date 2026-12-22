@@ -8,18 +8,18 @@
 #include <string>
 #include <vector>
 
-struct GameFile {
+struct RomfsFile {
     std::string path;   // "/Data/Managed/Metadata/global-metadata.dat"
     u64 size = 0;
     u64 data_offset = 0;   // used by the RomFS reader
 };
 
 struct GameFiles {
-    std::vector<GameFile> files;
+    std::vector<RomfsFile> files;
     std::string how;    // "mounted with its update", "base game NCA (decrypted)"...
-    std::function<bool(const GameFile& f, u64 offset, void* buf, size_t n)> read;
+    std::function<bool(const RomfsFile& f, u64 offset, void* buf, size_t n)> read;
 
-    const GameFile* find(const std::string& path) const;   // case-insensitive
+    const RomfsFile* find(const std::string& path) const;   // case-insensitive
 };
 
 namespace romfs {

@@ -23,11 +23,11 @@ static void drawAll(UI& ui) {
     if (ui.achInfo) drawAchInfo(ui);
     if (ui.popup) drawPopup(ui);
     if (ui.debug) drawDebug(ui);
-    if (ui.confirm) drawConfirm(ui);
     if (ui.shareAsk) drawShareAsk(ui);
     if (ui.upd) drawUpdate(ui);
     if (ui.cap) drawCaptures(ui);
     if (ui.scout) drawScout(ui);
+    if (ui.confirm) drawConfirm(ui);   // over Scout's tools too
     if (ui.pset) drawPopupSettings(ui);
     if (ui.classic) classicFooter(ui);
     else if (ui.popup || ui.debug) {   // over the page's own, which doesn't answer now
@@ -425,6 +425,9 @@ int main(int argc, char** argv) {
                     else ui.toast = TR("toast.prefs_write_fail");
                 }
             }
+        } else if (ui.confirm) {   // before Scout: it asks from there too
+            if (down) { dirty = true; confirmInput(ui, down); }
+            if (ui.quit) break;
         } else if (ui.scout) {
             if (down) { dirty = true; scoutInput(ui, down); viewChanged(ui); clampScroll(ui); }
         } else if (ui.cap == 3) {
@@ -522,9 +525,6 @@ int main(int argc, char** argv) {
                     ui.loadingKey = "loading.reading";
                 }
             } else if (down & plat::BTN_B) ui.shareAsk = false;
-        } else if (ui.confirm) {
-            if (down) { dirty = true; confirmInput(ui, down); }
-            if (ui.quit) break;
         } else if (ui.menu) {
             if (down) { dirty = true; menuInput(ui, down); clampScroll(ui); }
         } else if (ui.achInfo) {

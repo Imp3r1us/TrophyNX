@@ -246,7 +246,7 @@ void actCheckUpdate(UI& ui);
 void actToggleLook(UI& ui);
 void actConfirm(UI& ui, int what);                  ///< opens the confirmation (UI::confirm), focus on the safe button
 void confirmInput(UI& ui, uint32_t down);
-enum { CONFIRM_ACH = 1, CONFIRM_GAME, CONFIRM_ALL, CONFIRM_QUIT };
+enum { CONFIRM_ACH = 1, CONFIRM_GAME, CONFIRM_ALL, CONFIRM_QUIT, CONFIRM_HOOK };
 
 /// New look, shared parts (ui_widgets.cpp). Text is placed by its baseline, so it lands the same with any font.
 int text(UI& ui, int x, int base, int px, const std::string& s, uint32_t col, int weight = REGULAR, int maxW = -1);

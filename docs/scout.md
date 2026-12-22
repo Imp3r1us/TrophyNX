@@ -70,7 +70,7 @@ live module doesn't unlock them.
 | **Chosen events** | the achievements you gave a function to |
 | **Analyze again** | after a game update, or with other names |
 | **Last analysis** | what Scout checked, or the technical reason of a failure |
-| **Remove the hook** | takes out the hook and the achievements it added |
+| **Remove the hook** | takes out the hook and the achievements it added (it asks first) |
 
 The first two tools read the running game: start it, press **HOME**, then open TrophyNX **from the album**.
 

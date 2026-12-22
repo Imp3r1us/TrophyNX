@@ -10,6 +10,14 @@ How to write a section (see `tools/release/changelog.py`):
   written for players: what changed for them, and what they need to do, if anything.
 - A release without a section for its version fails in CI.
 
+## 0.43.1 (2026-12-22)
+
+TrophyNX now asks before it removes a game's Scout hook.
+
+### Fixed
+- **Removing a hook asks first.** In Scout's Tools, **Remove the hook** took it out on a single press of **A**. It now asks, and starts on Cancel.
+- **Safer build.** Two parts of the app used the same internal name for different things. It caused no known problem, but could have led to a crash in a later version.
+
 ## 0.43.0 (2026-12-22)
 
 A new look, with everything one or two buttons away and nothing hidden behind a stick press.
