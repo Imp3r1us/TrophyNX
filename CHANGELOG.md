@@ -10,6 +10,28 @@ How to write a section (see `tools/release/changelog.py`):
   written for players: what changed for them, and what they need to do, if anything.
 - A release without a section for its version fails in CI.
 
+## 0.43.0 (2026-12-22)
+
+A new look, with everything one or two buttons away and nothing hidden behind a stick press.
+
+### New
+- **Sections on the left.** Overview, Library, Recent, Scout and Settings: **L / R** changes section, or go left with the D-pad. Your points, level of completion and trophies are always visible there.
+- **Overview starts with your games.** The last ones you played are first, then your points, latest unlocks and the games you have almost finished.
+- **Library.** The selected game is shown large, with its progress. **X** opens the sort menu, **ZL / ZR** jumps three rows.
+- **A game's page.** More achievements on screen, the latest unlocks first, the next goal, and Scout, save captures, the debug log and re-lock next to the list (press right). **X** filters: all, unlocked, locked, hidden. **L / R** goes to the previous or next game.
+- **Achievement details.** **A** on an achievement shows its full text and date. When Scout has the game's Steam list, it also shows how Steam says to unlock it. A hidden achievement stays hidden until you unlock it.
+- **Scout in three steps.** Identify the game on Steam, analyze, match the names and install: the panel shows where you are and what to do next. The likely Steam game is selected first, but you always choose. A search on Steam can be cancelled by holding **B**.
+
+### Changed
+- **Settings** has its own section: look, popups and language, rescan, compatibility scan, updates, debug log and re-lock everything.
+- **Clearer errors in Scout.** They say what to do. The technical reason is in Tools > Last analysis.
+- **Removing a hook** is now in Scout's Tools, and every question that would erase something starts on Cancel.
+- **B** goes back everywhere, and asks before leaving the app. **+** does nothing.
+- The classic look is still there with its own buttons: Settings > Theme.
+
+### Known issues
+- The new look was tested on a PC only, not yet on a console.
+
 ## 0.42.0 (2026-12-21)
 
 Scout is now part of TrophyNX: find a game's own achievements in its code without leaving the app.

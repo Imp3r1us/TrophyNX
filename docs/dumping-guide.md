@@ -99,7 +99,7 @@ need to move it.**
 1. Open **TrophyNX**. When it reads THEATRHYTHM's save and has no password yet, it looks for `global-metadata.dat` in
    `sdmc:/nxdumptool/` and in `sdmc:/switch/TrophyNX/keys/`, finds the password in it (instant) and saves it as
    `sdmc:/switch/TrophyNX/keys/theatrhythm.txt`.
-2. Check it: select THEATRHYTHM in TrophyNX and press **X**. You should see
+2. Check it: open THEATRHYTHM in TrophyNX, then its **debug log**. You should see
    `Password found in …global-metadata.dat`, then the three save files with **OK**.
 3. Done. From now on TrophyNX uses `keys/theatrhythm.txt`; you can delete the `sdmc:/nxdumptool/` folder if you want.
 
