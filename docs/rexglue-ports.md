@@ -1,5 +1,8 @@
 # Xbox 360 ports (ReXGlue): achievement popups
 
+> Most ports need nothing of this page: when the port writes `achievements/names.toml`, TrophyNX finds its achievements
+> by itself ([ports.md](ports.md)). This adapter is for a port that can't.
+
 Xbox 360 recompilations built with [ReXGlue](https://github.com/rexglue/rexglue-sdk) (for example the Switch ports
 based on [renut_nx_ultimate_base](https://github.com/ChanseyIsTheBest/renut_nx_ultimate_base)) report the game's own
 Xbox achievements. A small adapter on the **port's** side turns each unlock into a line of a JSON file on the SD card;

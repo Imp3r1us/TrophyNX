@@ -208,6 +208,7 @@ struct Library {
     std::vector<std::pair<int, int>> newlyUnlocked; ///< (game index, ach index)
     std::string loadErrors;
     std::vector<std::string> defsLoaded; ///< "romfs:/games/X.json (33 achievements)"
+    std::vector<std::string> portLog;    ///< what was found for the forwarders of unofficial ports (ports.h)
     std::string liveStatus;
     int liveTone = 0;   ///< of liveStatus: 1 running, -1 a problem, 0 neutral (not installed)
     std::string phase;   ///< what buildLibrary is doing now ("Loading games", "Checking saves"): shown on the loading screen

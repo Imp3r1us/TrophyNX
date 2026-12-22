@@ -143,6 +143,10 @@ asan sdsave       "$NOEXC -Iinclude host/test/test_sdsave.cpp $CORE" "$WORK/sdsa
 if wanted rexglue_bridge; then gen "$WORK/rexglue_bridge" mkdir -p "$WORK/rexglue_bridge"; fi
 t rexglue_bridge  "$NOEXC $UBSAN -Iinclude host/test/test_rexglue_bridge.cpp $CORE" docs/examples/rexglue-port.json "$WORK/rexglue_bridge"
 
+# Xbox 360 / PS Vita / PS3 ports: lists made from the port's own files, then read like any other list (ports.cpp)
+if wanted ports; then gen "$WORK/ports" mkdir -p "$WORK/ports"; fi
+asan ports        "$NOEXC -Iinclude host/test/test_ports.cpp source/ports.cpp $CORE" "$WORK/ports"
+
 # ---------------------------------------------------------------------------------------------- pruned / streamed reads (live module)
 t nrbf_prune      "$NOEXC $UBSAN -Iinclude host/test/test_nrbf_prune.cpp $TREES" $FIXTURES/nrbf
 t gvas_prune      "$NOEXC $UBSAN -Iinclude host/test/test_gvas_prune.cpp $TREES" $FIXTURES/gvas

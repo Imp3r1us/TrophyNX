@@ -6,6 +6,7 @@
 #include "universal_i18n.h"
 #include "game_i18n.h"
 #include "lists.h"
+#include "ports.h"
 #include "rules.h"
 #include "history.h"
 #include "byml.h"
@@ -292,6 +293,10 @@ static void evaluateAll(Library& lib, plat::ProgressFn progress, void* ctx, bool
     for (const Game& g : lib.games) if (!g.reader.empty()) withSave++;
     ov.debug.push_back("Definitions loaded: " + std::to_string(lib.defsLoaded.size()) + " files (" + std::to_string(withSave) +
                        " installed games with save support)");
+    if (!lib.portLog.empty()) {
+        ov.debug.push_back("Ports started by a forwarder:");
+        for (const std::string& l : lib.portLog) ov.debug.push_back("  " + l);
+    }
     if (!lib.loadErrors.empty()) {
         ov.debug.push_back("Definition errors:");
         size_t st = 0, e;
@@ -372,6 +377,13 @@ void buildLibrary(Library& lib, plat::ProgressFn progress, void* ctx, bool reuse
     if (!lists.empty()) {   // newer lists downloaded from GitHub (lists.h), before the player's own
         plat::trace("library: downloaded lists");
         loadGameDefs(lists, defs, lib.loadErrors, lib.defsLoaded, &installed);
+    }
+    plat::trace("library: ports");   // Xbox 360 / PS Vita / PS3 ports: lists made from the files they write (ports.h)
+    {
+        std::vector<std::pair<uint64_t, std::string>> names;
+        for (const GameInfo& gi : infos) names.push_back({gi.id, gi.name});
+        refreshPortLists(plat::sdRoot(), plat::dataDir(), names, openGameFile, i18n::current(), lib.portLog);
+        loadGameDefs(plat::dataDir() + "/" TNX_PORT_LISTS, defs, lib.loadErrors, lib.defsLoaded, &installed);
     }
     plat::trace("library: SD definitions");
     loadGameDefs(plat::dataDir() + "/games", defs, lib.loadErrors, lib.defsLoaded);   // SD card overrides/additions

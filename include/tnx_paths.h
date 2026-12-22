@@ -45,6 +45,8 @@
 #define TNX_MEMORY_GUARD_FILE "memory_guard.txt"
 /// The module turned itself off after a second crash: the app must not start it again.
 #define TNX_MODULE_PAUSED_FILE "module_paused.txt"
+/// Lists the app makes for unofficial ports from the files they write (include/ports.h): <FORWARDER TITLE ID>.json.
+#define TNX_PORT_LISTS "ports"
 /// Written by the app right before it starts the module: a late start, not a boot start (valid for 5 minutes).
 #define TNX_LATE_START_FILE "late_start.flag"
 
