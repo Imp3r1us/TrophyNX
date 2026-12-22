@@ -130,6 +130,13 @@ bool parseSearch(const std::string& body, std::vector<App>& out, std::string& wh
     return true;
 }
 
+bool sameTitle(const std::string& term, const std::string& steam_name) {
+    for (const std::string* s : {&term, &steam_name}) {
+        for (unsigned char c : *s) if (c >= 0xE3) return term == steam_name;   // U+3000 and up
+    }
+    return !norm(term).empty() && norm(term) == norm(steam_name);
+}
+
 int pick(const std::string& term, const std::vector<App>& apps, std::string& why) {
     if (apps.empty()) {
         why = "no Steam game found for \"" + term + "\"";

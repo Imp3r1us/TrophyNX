@@ -133,6 +133,7 @@ scoutlink::Net scoutlink::steamSearch(const std::string& game, bool typed, std::
     std::string several;
     exact = steam::pick(term, apps, several);
     for (const steam::App& a : apps) out.push_back({a.id, a.name});
+    if (exact >= 0) out[(size_t)exact].sure = steam::sameTitle(term, out[(size_t)exact].name);
     return r;
 }
 

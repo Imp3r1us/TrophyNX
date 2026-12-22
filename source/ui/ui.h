@@ -150,6 +150,7 @@ struct UI {
     std::string scoutRaw;     ///< the last failure in Scout's own words, for its details page only
     scoutlink::Names scoutNames;   ///< the Steam names kept for the game
     bool scoutPending = false;     ///< the last analysis made a hook that isn't installed yet
+    bool scoutAuto = false;   // the Steam list was opened by the analysis, which goes on afterwards
     std::string scoutTyped;   // the last name typed for Steam
     std::vector<scoutlink::SteamApp> scoutApps;
     int scoutSel = 0, scoutTop = 0;
@@ -346,6 +347,7 @@ void openScout(UI& ui);
 void scoutInput(UI& ui, uint32_t down);
 void drawScout(UI& ui);
 void scoutAnalyze(UI& ui);
+void scoutStart(UI& ui);   ///< takes the names from Steam first, when there are none
 void scoutUninstall(UI& ui);
 bool scoutCanRemove(const Game& g);   ///< a hook, or achievements one left in the list
 void scoutInstall(UI& ui);   ///< installs the hook the last analysis made

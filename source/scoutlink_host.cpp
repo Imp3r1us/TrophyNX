@@ -111,8 +111,9 @@ scoutlink::Net scoutlink::steamSearch(const std::string& game, bool typed, std::
     if (!typed && game.find("Mario Kart") == 0) { why = "Could not resolve host"; return Net::Offline; }
     if (!typed && game.find("Super Mario") == 0) return Net::Ok;
     if (typed && game == "?") return Net::Ok;
-    if (!typed && game.find("Hollow") == 0) { out = {{99, game}}; exact = 0; return Net::Ok; }
-    out = {{3, game + " Soundtrack"}, {1, game}, {2, game + " Demo"}};
+    if (!typed && game.find("Hollow") == 0) { out = {{99, game, true}}; exact = 0; return Net::Ok; }
+    if (!typed && game.find("SIGNALIS") == 0) { out = {{4, game + " Remastered"}, {5, game + " II"}}; return Net::Ok; }   // not sure
+    out = {{3, game + " Soundtrack"}, {1, game, true}, {2, game + " Demo"}};
     exact = 1;
     return Net::Ok;
 }

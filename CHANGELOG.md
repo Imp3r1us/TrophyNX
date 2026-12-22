@@ -18,6 +18,7 @@ Tell TrophyNX which achievement a Scout one without a clear name really is.
 - **Link a Scout achievement to the real one.** When you recognize what "Trophy 12" stands for, open its details with **A**, choose **Link**, then pick the real achievement. If it is in the game's list, the two become one and Scout's hook unlocks it. If only its name is known, from Steam or PlayStation, Scout's one takes that name and description.
 - **From the hidden ones too:** in **Hidden achievements**, **X** links the selected one.
 - **Unlink**, in the details, undoes it. Your links are kept when you analyze the game again.
+- **Scout takes the Steam names by itself.** **Start the analysis** looks the game up on Steam, takes its achievement names and goes straight on when the title is the same. It only asks when it isn't sure which game it is. Before, a game analyzed without its names could miss its real hook.
 
 ### Live module
 - Module 0.38.0 unlocks the linked achievement and shows its real name in the popup. Update it with the app and restart the console.

@@ -31,6 +31,9 @@ int runSteamTests() {
     SCHECK(steam::pick("Coco", apps, why) == -1 && why.find("1497440") != std::string::npos);   // never guessed
     SCHECK(steam::pick("Coco", {apps[1]}, why) == 0);                                             // the only result
     SCHECK(!steam::parseSearch("<html>", apps, why));
+    SCHECK(steam::sameTitle("Ultimate Chicken Horse", "Ultimate Chicken Horse\xC2\xAE") && steam::sameTitle("OVERCOOKED! 2", "Overcooked 2"));
+    SCHECK(!steam::sameTitle("Cocoon", "COCOON Soundtrack") && !steam::sameTitle("", ""));
+    SCHECK(!steam::sameTitle("\xE6\x9D\xB1\xE6\x96\xB9 2", "\xE3\x82\xAC 2") && steam::sameTitle("\xE6\x9D\xB1 2", "\xE6\x9D\xB1 2"));
 
     // The page keeps its achievements as escaped JSON inside a script.
     const std::string page =

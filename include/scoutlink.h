@@ -32,7 +32,11 @@ enum class Net { Ok, Offline, Cancelled, NoList };   ///< NoList: that game has 
 /// Called while a request runs (at least about once a second); false stops it.
 using TickFn = std::function<bool()>;
 
-struct SteamApp { long long id = 0; std::string name; };
+struct SteamApp {
+    long long id = 0;
+    std::string name;
+    bool sure = false;   ///< the only one with the game's own title: no need to ask
+};
 
 /// step 1..steps, frac: of that step. Called often: the caller limits its redraws.
 using ProgressFn = std::function<void(int step, int steps, const std::string& title, const std::string& detail, double frac)>;
@@ -49,7 +53,7 @@ void release();
 /// Scout's folders and log, before the tools below are used (analyze() does it too).
 void start();
 
-/// Steam's store search for the game's name (typed: the player's own words, searched as they are). exact: the index of the one that is surely this game, else -1.
+/// Steam's store search for the game's name (typed: the player's own words, searched as they are). exact: the index of the likely one, else -1.
 Net steamSearch(const std::string& game, bool typed, std::vector<SteamApp>& out, int& exact, const TickFn& tick, std::string& why);
 /// Downloads that game's achievement names for the next analysis.
 Net steamFetch(const SteamApp& app, uint64_t tid, const TickFn& tick, std::string& why);
