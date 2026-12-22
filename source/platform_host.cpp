@@ -107,6 +107,28 @@ void plat::albumCounts(AlbumCounts& out) {
     out.notes.push_back("host mock album");
 }
 
+bool plat::gameIcon(uint64_t id, std::vector<uint8_t>& jpeg) {
+    char p[256];
+    snprintf(p, sizeof(p), "%s/icons/%016llX.jpg", g_root.c_str(), (unsigned long long)id);
+    return readFile(p, jpeg);
+}
+// PC: the files' sizes and times
+void plat::saveMarks(const std::set<uint64_t>& wanted, std::map<uint64_t, std::string>& out) {
+    out.clear();
+    for (const std::string& t : listDir(g_root + "/saves")) {
+        std::vector<std::pair<std::string, uint64_t>> files;
+        const std::string dir = g_root + "/saves/" + t + "/";
+        listFilesRecursive(dir, "", files);
+        std::string m;
+        for (const auto& f : files) {
+            struct stat st;
+            if (stat((dir + f.first).c_str(), &st) == 0) m += std::to_string(f.second) + "." + std::to_string((long long)st.st_mtime) + ",";
+        }
+        const uint64_t id = strtoull(t.c_str(), nullptr, 16);
+        if (!m.empty() && wanted.count(id)) out[id] = m;
+    }
+}
+
 bool plat::openSave(uint64_t id) {
     char p[256];
     snprintf(p, sizeof(p), "%s/saves/%016llX", g_root.c_str(), (unsigned long long)id);
@@ -133,6 +155,7 @@ void plat::listSaveFiles(std::vector<std::pair<std::string, uint64_t>>& out) {
 }
 void plat::closeSave() { g_mounted = 0; }
 std::string plat::lastError() { return "no save folder (host)"; }
+void plat::traceEnd() {}
 void plat::trace(const std::string& step) { fprintf(stderr, "[trace] %s\n", step.c_str()); }
 std::string plat::liveModuleStatus(int* tone) {
     if (tone) *tone = 0;
@@ -232,6 +255,13 @@ bool plat::touch(int& x, int& y) {
     y = g_touchY;
     return true;
 }
+bool plat::keyboard(const std::string&, const std::string&, std::string& out, std::string& why) {
+    const char* t = getenv("ACH_KEYBOARD");
+    if (!t) { why = "no keyboard on a PC (ACH_KEYBOARD=text)"; return false; }
+    out = t;
+    return true;
+}
+bool plat::stopHeld() { return getenv("ACH_STOP") != nullptr; }   // PC: every long work is stopped
 void plat::sleepMs(int) {}
 bool plat::netInit(std::string&) { return true; }
 std::string plat::localIp() { return "127.0.0.1"; }

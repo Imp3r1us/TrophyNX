@@ -26,7 +26,10 @@ save read met all of its save rules.
 
 A TrophyScout patch only works on the game version it was made for. When a game update leaves only patches for older
 versions, the module shows a popup once for that version ("TrophyScout patch out of date") and the game's page in the
-app says so: analyze the game again in TrophyScout to make a new patch.
+app says so: analyze the game again in the app's Scout tab (or in TrophyScout) to make a new patch.
+
+With Settings > **Scout achievements: Hidden** (`"hide_scout": true` in `prefs.json`), the module ignores the
+achievements Scout added: no unlock, no popup. Achievements of the game's own list keep their hook rule.
 
 ## Breath of the Wild
 

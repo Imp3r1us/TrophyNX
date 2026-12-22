@@ -18,12 +18,13 @@ enum Kind {
     HIT_SHARE,     ///< share list row: value = index in shareSum.list
     HIT_SETTING,   ///< settings row: value = row position
     HIT_CHANGE,    ///< capture diff row: value = index in capDiff.changes
+    HIT_SCOUT,     ///< Scout, a row of its lists (or a digit of the number picker): value = its index
     HIT_BLOCK,     ///< a dialog's background: taps there do nothing (covers what is under it)
     HIT_SCROLL,    ///< a list a finger can drag: value = Scroll, step = pixels per row
 };
 
 /// The lists that scroll with a drag (HIT_SCROLL's value).
-enum Scroll { SCROLL_GRID, SCROLL_ACH, SCROLL_GAMES, SCROLL_CLASSIC_ACH, SCROLL_SHARE, SCROLL_CHANGES, SCROLL_DEBUG };
+enum Scroll { SCROLL_GRID, SCROLL_ACH, SCROLL_GAMES, SCROLL_CLASSIC_ACH, SCROLL_SHARE, SCROLL_CHANGES, SCROLL_SCOUT, SCROLL_DEBUG };
 
 struct Hit {
     int x = 0, y = 0, w = 0, h = 0;

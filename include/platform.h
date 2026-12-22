@@ -4,6 +4,8 @@
 #pragma once
 #include <cstdint>
 #include <cstddef>
+#include <map>
+#include <set>
 #include <string>
 #include <utility>
 #include <vector>
@@ -11,7 +13,7 @@
 struct GameInfo {
     uint64_t id = 0;
     std::string name;
-    std::vector<uint8_t> iconJpeg;
+    std::vector<uint8_t> iconJpeg;   ///< empty when the name came from the cache: plat::gameIcon()
 };
 
 struct PlayStats {
@@ -34,12 +36,18 @@ namespace plat {
 
     using ProgressFn = void (*)(int done, int total, void* ctx);
     void listGames(std::vector<GameInfo>& out, ProgressFn progress, void* ctx);
+    /// The game's own icon (JPEG), read from the console. false: none.
+    bool gameIcon(uint64_t titleId, std::vector<uint8_t>& jpeg);
     PlayStats playStats(uint64_t titleId);
     /// Days each game was played by the selected user (system play log) and album capture counts.
     /// Read once per scan; valid=false when the service is unavailable.
     void playHistory(PlayHistory& out);
     void albumCounts(AlbumCounts& out);
 
+    /// A text per save of the selected user that changes each time the game (or a save manager) writes it, without
+    /// opening any save. Only for the titles of `wanted`: the console takes ~25 ms for each. A title that is missing
+    /// can't be told: read its save.
+    void saveMarks(const std::set<uint64_t>& wanted, std::map<uint64_t, std::string>& out);
     /// Mounts the selected user's save for a title (read-only).
     bool openSave(uint64_t titleId);
     bool readSaveFile(const std::string& relPath, std::vector<uint8_t>& out);
@@ -49,9 +57,11 @@ namespace plat {
     void listSaveFiles(std::vector<std::pair<std::string, uint64_t>>& out);
     void closeSave();
     std::string lastError();
-    /// Startup trace: one line per step in startup_log.txt, flushed and closed each time, so the last
+    /// Startup trace: one line per step in startup_log.txt, flushed to the card each time, so the last
     /// line still shows where the app stopped if it freezes or the console turns off.
     void trace(const std::string& step);
+    /// The start-up is over: closes the file (it stays open between steps, opening it 200 times took over a second).
+    void traceEnd();
     /// Checks the background module (sys-trophynx); starts it if it isn't running.
     std::string liveModuleStatus(int* tone = nullptr);   ///< live module state in words; tone: 1 running, -1 a problem, 0 neutral
 
@@ -95,7 +105,11 @@ namespace plat {
     uint32_t buttonsDown();   ///< newly pressed
     uint32_t buttonsHeld();
     bool touch(int& x, int& y);   ///< a finger on the touch screen: true, and where (1280x720, same as the drawing)
+    /// B is held, asked during long work that can be stopped (the main loop is not running then).
+    bool stopHeld();
     void sleepMs(int ms);
+    /// The system keyboard. False and why: cancelled, nothing typed, or it can't open here (TrophyNX over a game).
+    bool keyboard(const std::string& title, const std::string& initial, std::string& out, std::string& why);
 }
 
 bool readFile(const std::string& path, std::vector<uint8_t>& out);

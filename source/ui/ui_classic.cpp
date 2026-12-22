@@ -108,6 +108,11 @@ void classicDetails(UI& ui) {
         status = overviewStatus(lib, scol);
     } else {
         status = gameStatus(g, scol);
+        if (g.hook >= HookState::Ready) {
+            uint32_t hc;
+            status = hookLabel(g.hook, hc) + (status.empty() ? "" : "  \xC2\xB7  ") + status;   // first: the save status can be long
+            if (g.hook == HookState::Stale) scol = hc;
+        }
     }
     uint32_t pillCol;
     std::string pillText = ui.sel != 0 ? supportLabel(supportLevel(g), true, pillCol) : "";
@@ -142,7 +147,11 @@ void classicDetails(UI& ui) {
         int rightW = 230;
         std::string name = a.name;
         std::string desc = (a.hidden && !a.unlocked) ? TR("ach.hidden") : a.desc;
-        int nw = ui.font.draw(c, tx, y + 12, 21, name, a.unlocked ? C_TEXT : 0xFFC4C8D2, DET_W - (tx - DET_X) - rightW - 70);
+        int sp = scoutPill(ui, a, 0, 0, C_PANEL, true);
+        if (sp) sp += 10;
+        int nw = ui.font.draw(c, tx, y + 12, 21, name, a.unlocked ? C_TEXT : 0xFFC4C8D2, DET_W - (tx - DET_X) - rightW - 70 - sp);
+        if (sp) scoutPill(ui, a, tx + nw + 10, y + 14, C_PANEL);
+        nw += sp;
         if (a.isNew) {
             int px = tx + nw + 10, bw = ui.font.measure(15, TR("ach.new")) + 16;
             c.fillRound(px, y + 13, bw, 22, 11, C_GOLD);
@@ -189,17 +198,21 @@ void classicFooter(UI& ui) {
     c.fillRect(0, 668, 1280, 1, C_LINE);
     int x = 28;
     if (ui.debug) { buttonHint(ui, x, 680, "B", TR("hint.close_debug")); buttonHint(ui, x, 680, "+", TR("hint.exit")); return; }
-    if (ui.upd || ui.cap || ui.pset) { buttonHint(ui, x, 680, "+", TR("hint.exit")); return; }
+    if (ui.upd || ui.cap || ui.pset || ui.scout) { buttonHint(ui, x, 680, "+", TR("hint.exit")); return; }
     if (ui.popup) buttonHint(ui, x, 680, "A", TR("hint.close"));
-    else if (ui.screen == SCR_GAME) buttonHint(ui, x, 680, "B", TR("hint.back_games"));
+    else if (ui.screen == SCR_GAME) {
+        if (ui.sel != 0) buttonHint(ui, x, 680, "A", TR("hint.scout"));
+        buttonHint(ui, x, 680, "B", TR("hint.back_games"));
+    }
     else buttonHint(ui, x, 680, "A", TR("hint.open"));
     buttonHint(ui, x, 680, "Y", TR("hint.rescan_saves"));
     if (ui.sel == 0 && !(ui.screen == SCR_GAME)) buttonHint(ui, x, 680, "ZR", TR("hint.compat"));
     if (ui.sel != 0) buttonHint(ui, x, 680, "ZR", TR("hint.captures"));
     buttonHint(ui, x, 680, "X", TR("hint.debug"));
     buttonHint(ui, x, 680, "-", (ui.screen == SCR_GAME) ? TR("hint.relock") : (ui.sel == 0 ? TR("hint.relock_all") : TR("hint.relock_game")));
-    buttonHint(ui, x, 680, "ZL", TR("hint.update"));
+    if (ui.screen != SCR_GAME) buttonHint(ui, x, 680, "ZL", TR("hint.update"));
     buttonHint(ui, x, 680, "+", TR("hint.exit"));
     std::string v = "v" APP_VERSION;
-    ui.font.draw(c, 1256 - ui.font.measure(16, v), 684, 16, v, C_DIM);
+    int vx = 1256 - ui.font.measure(16, v);
+    if (x < vx) ui.font.draw(c, vx, 684, 16, v, C_DIM);   // the hints come first (long in some languages)
 }

@@ -13,7 +13,8 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 SOURCES = ["source/*.cpp", "source/ui/*.cpp", "source/formats/*.cpp", "include/*.h", "sysmodule/source/*.cpp", "sysmodule/include/*.h", "overlay/source/*.cpp"]
 # keys without a dot, and key families built in a loop ("date.month.1".. via a table of names is matched literally)
 BARE = {"overview", "pts"}
-DYNAMIC_PREFIXES = ("lang.", "univ.")   # lang.name / lang.plural: read by i18n.cpp itself; univ.*: built from the ids of universal.json
+# scout.tool. / scout.check. / scout.mem. / hint.mem.: built from the tool, state, page or hint (ui_scouttools.cpp)
+DYNAMIC_PREFIXES = ("lang.", "univ.", "scout.tool.", "scout.check.", "scout.mem.", "hint.mem.")   # lang.name / lang.plural: read by i18n.cpp itself; univ.*: built from the ids of universal.json
 
 
 def main():

@@ -2,7 +2,7 @@
 #include "ui.h"
 
 static const char* TIER_KEYS[4] = {"tier.bronze", "tier.silver", "tier.gold", "tier.platinum"};
-static const char* SORT_KEYS[SORT_COUNT] = {"sort.featured", "sort.recent", "sort.progress", "sort.playtime", "sort.name"};
+static const char* SORT_KEYS[SORT_COUNT] = {"sort.featured", "sort.recent", "sort.progress", "sort.playtime", "sort.name", "sort.scout"};
 
 
 static void drawProfile(UI& ui) {
@@ -75,6 +75,12 @@ void drawLibrary(UI& ui) {
     }
     std::string st = i18n::fmt("lib.stats", {{"games", std::to_string(lib.games.size() - 1)}, {"played", std::to_string(played)},
                                              {"time", fmtHours(ns)}, {"completed", std::to_string(completed)}});
+    const bool scoutTab = ui.sortMode == SORT_SCOUT;
+    if (scoutTab) {
+        int hooked = 0;
+        for (const Game& g : lib.games) hooked += g.hook == HookState::Installed || g.hook == HookState::Stale;
+        st = i18n::plural("scout.hooked", hooked);
+    }
     ui.font.draw(c, 1256 - ui.font.measure(16, st), 216, 16, st, C_SUB);
 
     int n = (int)ui.order.size();
@@ -100,6 +106,14 @@ void drawLibrary(UI& ui) {
             c.fillCircle(bx, by, 9.5f, C_GREEN);
             drawCheck(c, bx, by, 15, C_BG);
         }
+        if (g.hook >= HookState::Ready) {   // has a Scout hook
+            uint32_t hc;
+            hookLabel(g.hook, hc);
+            float bx = ix + 3, by = iy + ICON - 3;
+            c.fillCircle(bx, by, 12, selected ? C_PANEL_HI : C_PANEL);
+            c.fillCircle(bx, by, 9.5f, hc);
+            ui.font.draw(c, (int)bx - ui.font.measure(13, "S") / 2, (int)by - 9, 13, "S", C_BG);
+        }
         int tx = ix + ICON + 14, tw = x + CARD_W - 16 - tx;
         bool played = gi == 0 || g.stats.launches > 0;
         ui.font.draw(c, tx, y + 11, 19, g.name, played ? C_TEXT : C_SUB, tw - (g.hasDefinition ? 26 : 0));
@@ -112,8 +126,10 @@ void drawLibrary(UI& ui) {
         if (gi == 0) sub = TR("lib.overview_sub");
         else if (!g.stats.valid || g.stats.launches == 0) sub = TR("game.not_played");
         else sub = i18n::fmt("game.played_time", {{"time", fmtHours(g.stats.playtimeNs)}}) + (g.stats.lastPlayed ? "  \xC2\xB7  " + fmtDate(g.stats.lastPlayed) : "");
-        int pill = gi == 0 ? 0 : drawSupportPill(ui, tx + tw, y + 47, supportLevel(g), selected ? C_PANEL_HI : C_PANEL);
-        ui.font.draw(c, tx, y + 38, 15, sub, C_SUB, tw - (pill ? pill + 8 : 0));
+        uint32_t subCol = C_SUB;
+        if (scoutTab && gi != 0) sub = scoutSummary(g, subCol);
+        int pill = gi == 0 || scoutTab ? 0 : drawSupportPill(ui, tx + tw, y + 47, supportLevel(g), selected ? C_PANEL_HI : C_PANEL);
+        ui.font.draw(c, tx, y + 38, 15, sub, subCol, tw - (pill ? pill + 8 : 0));
         double frac = g.achs.empty() ? 0 : (double)g.unlocked / g.achs.size();
         std::string cnt = std::to_string(g.unlocked) + " / " + std::to_string(g.achs.size());
         int cw = ui.font.measure(15, cnt);

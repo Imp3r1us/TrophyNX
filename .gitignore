@@ -50,3 +50,12 @@ romfs/lists_rev.txt
 .wrangler/
 # npm install (package.json: only the fixture scripts need it)
 node_modules/
+
+# Scout: game code and files copied from the console, keys and fetched lists (never commit or share these)
+/scout/**/*.nso
+*.keys
+/scout/switch-output/
+/scout/lists/
+/scout/build/
+# Claude Code: personal settings stay local
+.claude/settings.local.json

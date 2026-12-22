@@ -1,0 +1,89 @@
+/// @file scoutlink.h
+/// The Scout tab's way into Scout's engine (scout/): analyze a game,
+/// install or remove its unlock hook, fetch its Steam names, and the tools for the running game. Plain types only: of
+/// Scout's headers, only the two below (standard types) reach the app's own files. scoutlink_switch.cpp is the console's
+/// side and scoutlink_host.cpp a stand-in for the PC build; scoutlink_tools.cpp (the tools) is the same on both.
+#pragma once
+#include <cstdint>
+#include <functional>
+#include <string>
+#include <vector>
+#include "../scout/source/livecheck.h"
+#include "../scout/source/toolview.h"
+
+namespace scoutlink {
+
+struct Check { std::string name; bool ok = true; std::string detail; };
+
+/// What the last analysis found.
+struct Report {
+    bool done = false;         ///< it ran to its end (a game without a possible hook is done too)
+    std::string error;         ///< !done: the step that failed, and why
+    bool hook = false;         ///< an unlock hook that passed its checks: it can be installed
+    bool recordOnly = false;   ///< only a recording hook: it unlocks nothing, it finds the events to hook (recording())
+    std::string target;        ///< what the hook watches, or why there is none
+    int achievements = 0, named = 0;
+    std::vector<Check> checks;
+};
+
+struct SteamApp { long long id = 0; std::string name; };
+
+/// step 1..steps, frac: of that step. Called often: the caller limits its redraws.
+using ProgressFn = std::function<void(int step, int steps, const std::string& title, const std::string& detail, double frac)>;
+
+/// Takes a minute or more, and blocks. The result stays in memory for install() until the next analysis or release().
+void analyze(uint64_t tid, const std::string& name, const ProgressFn& progress, Report& out);
+/// Installs the last analysis' hook (tid must be that game). added / merged: achievements new in the list / already there.
+bool install(uint64_t tid, int& added, int& merged, std::string& why);
+/// Removes the game's hook, whatever its version, and what it added to the game's list.
+bool uninstall(uint64_t tid, std::string& why);
+/// The big buffers of the last analysis.
+void release();
+
+/// Scout's folders and log, before the tools below are used (analyze() does it too).
+void start();
+
+/// Steam's store search for the game's name (typed: the player's own words, searched as they are). exact: the index of the one that is surely this game, else -1.
+bool steamSearch(const std::string& game, bool typed, std::vector<SteamApp>& out, int& exact, std::string& why);
+/// Downloads that game's achievement names for the next analysis.
+bool steamFetch(const SteamApp& app, uint64_t tid, std::string& summary, std::string& why);
+
+// ---- the running game: TrophyNX opened from the album over it (scoutlink_tools.cpp)
+
+/// PC build only: lets the made-up game run a little, before each check.
+void hostPlay();
+
+/// Reads the running game's hook (livecheck.h). Several seconds the first time for a Unity game.
+livecheck::Report check();
+
+/// An achievement a rule or an event can be for.
+struct Choice { std::string id, name, desc; };
+/// shown (the app's list of the game), then what Scout's Steam list has more.
+std::vector<Choice> choices(uint64_t tid, const std::vector<Choice>& shown);
+
+/// Recording: the next analysis makes a hook that counts which functions run instead of an unlock hook.
+bool recording(uint64_t tid);
+bool setRecording(uint64_t tid, bool on, std::string& why);
+/// The game's installed hook is a recording one.
+bool recorderInstalled(uint64_t tid);
+/// Achievements that unlock when a function runs, chosen from a recording: the next analysis hooks them.
+struct Event { std::string id, function; };
+std::vector<Event> events(uint64_t tid);
+bool addEvent(uint64_t tid, const std::string& id, const livecheck::Ran& ran, const std::string& build, std::string& why);
+bool removeEvent(uint64_t tid, const std::string& id, std::string& why);
+
+/// The memory search (scout/source/memscreen.h). memOpen: false and why without a running game.
+struct MemHost {
+    std::function<std::string(uint64_t tid)> gameName;
+    std::function<std::vector<Choice>(uint64_t tid)> shown;
+    std::function<bool(const std::string& what, const std::string& detail, double frac)> progress;   ///< false: stop
+};
+bool memOpen(const MemHost& host, std::string& why);
+/// keys: plat::Button bits. False: the player left the first page.
+bool memKeys(uint32_t keys);
+void memSelect(int row);
+scout::View memView();
+bool memWroteRule();   ///< a rule was written: the game's list changed
+void memClose();
+
+}  // namespace scoutlink

@@ -121,7 +121,9 @@ flowchart TB
 
 - **`buildLibrary`** (`achievements.cpp`) lists the games, loads the definitions in order (built-in, then `lists/`,
   then the player's `games/`, so the player's own lists win), reads each save and the play statistics, evaluates
-  everything, saves new unlocks and writes the overlay snapshots.
+  everything, saves new unlocks and writes the overlay snapshots. To start fast it reuses the last result of a save
+  whose commit id, play time and list did not change (`startcache.h`); anything it can't tell is read, and **Y**
+  (`rescanLibrary`) reads every save. A reader change needs a new `APP_VERSION`, which empties this cache.
 - **The UI** is a small software renderer (`render.h`: shapes, TrueType text, icons) that draws into the 1280×720
   frame buffer. All the state is in `struct UI` (`source/ui/ui.h`). Each frame redraws the whole screen from that
   state, only when something changed.
@@ -133,6 +135,10 @@ flowchart TB
   [translating.md](translating.md).
 - **Updates** (`update.h`) install the latest GitHub release, or every build of `main` on the "builds" channel.
   Every file is checked against a SHA-256 hash and a list of allowed paths.
+
+**Scout** ([player guide](scout.md)) is compiled into the app from `scout/source/`. The app reaches it only through
+`include/scoutlink.h`; its screens are `ui_scout.cpp` and `ui_scouttools.cpp`, and it keeps its files in
+`sdmc:/switch/TrophyScout/`.
 
 ## The live module
 
@@ -193,6 +199,7 @@ header named here.
 | `popup.json`, `prefs.json` | app (Settings) | app, module | `popup_config.h`, `prefs.h` |
 | `overlay/<TID>.json`, `.live.json`, `.memtest.json` | app / module | overlay | `overlay_data.h` |
 | `cache/` (popup icons and sounds) | app | module | `popup_cache.h` |
+| `cache/*.txt` (results of unchanged saves, game names, play log, overlay hashes) | app | app | `startcache.h`; safe to delete |
 | `captures/` | module | app (Wi-Fi share) | `captures.h` |
 | `keys/<name>.txt` | player, app, Save Lab | app, module | [encrypted-saves.md](encrypted-saves.md) |
 | `log.txt`, `live_log.txt`, `startup_log.txt` | app / module | player, bug reports | text |
@@ -226,5 +233,6 @@ flowchart LR
 | understand a definition | `include/achievements.h` (`Rule`, `Game`), then `source/rules.cpp` (`parseGameDef`, `evaluateSave`) |
 | add a save reader | `include/save_formats.h`, `source/formats/internal.h`, one existing file in `source/formats/`, its twin in `tools/savelab/formats.js` |
 | change a screen | `source/ui/ui.h`, then the screen's `source/ui/ui_*.cpp` |
+| change how a game is analyzed or hooked | [scout/CLAUDE.md](../scout/CLAUDE.md); the app calls it through `include/scoutlink.h` |
 | change what happens during play | `sysmodule/source/main.cpp`: `LiveModule::run()` is the loop, one method per step (`healthTick`, `closeScanTick`, `gameStarted`, `memoryTick`, `botwFindFlags`…), then the part in the table above |
 | run something on a PC | `host/test/run_tests.sh` (tests), `Makefile.host` (the app, frames as PNG) |

@@ -10,6 +10,7 @@
 #include <functional>
 #include <map>
 #include <set>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -43,6 +44,7 @@ std::vector<std::string> expandSaveFiles(const std::vector<std::string>& pattern
 
 struct GameDef {
     uint64_t id = 0;
+    uint64_t hash = 0;       ///< of the text of its file, and of the files layered on it (loadGameDefs)
     std::string name, reader, magic, xorKey;
     std::vector<std::string> unwrap;   ///< "unwrap": layers peeled before a tree reader ("gzip", "zlib", "deflate", "auto")
     std::string decrypt;     ///< "decrypt": "aes-ecb" -> the whole save file is AES-ECB, key = <key_file> (a string of the game's code)
@@ -64,9 +66,14 @@ struct GameDef {
 };
 
 /// Lays a TrophyScout hook list (hook.hookLayer) over the game's own list: each hook achievement that is already in
-/// base (same id, same name, or base's "steam" name = the hook's id) gets the hook's memory rule beside its own
-/// (hookMem); the others are added. base keeps its reader, saves and texts. Returns how many were matched.
+/// base gets the hook's memory rule beside its own (hookMem) and its id as an alias; the others are added. The same one,
+/// strongest first: same id, base's "steam" name = the hook's id, same name (case, accents and punctuation ignored),
+/// same id without "ACH_" / "TROPHY_"..., same description. The last two only when a single achievement fits.
+/// base keeps its reader, saves and texts. Returns how many were matched.
 int layerHookDef(GameDef& base, const GameDef& hook);
+/// "Scout achievements: hidden" (Prefs::hideScout): drops the ones Scout added, so they count nowhere. The list's own
+/// achievements stay, with their hook rules.
+void dropScoutAchievements(std::vector<Achievement>& achs);
 /// The memory rule the live module watches for an achievement: its rule when that is a memory rule, else its hook rule
 /// ("_hook_rule"), else none. With "any" / "all" rules: the first of liveMemRules().
 const mem::MemRule* liveMemRule(const Achievement& a);
@@ -81,7 +88,9 @@ bool liveNeedsSave(const Achievement& a, const mem::MemRule* m);
 /// has no title_id; achievement errors are appended to err (the definition is still returned).
 bool parseGameDef(const char* text, GameDef& out, std::string& err);
 /// Every *.json of dir; a later definition for the same title replaces the earlier one.
-void loadGameDefs(const std::string& dir, std::map<uint64_t, GameDef>& defs, std::string& errors, std::vector<std::string>& loaded);
+/// `only`: files named after a title ID that is not in it are skipped without being read.
+void loadGameDefs(const std::string& dir, std::map<uint64_t, GameDef>& defs, std::string& errors, std::vector<std::string>& loaded,
+                  const std::set<uint64_t>* only = nullptr);
 void loadUniversal(const std::string& path, std::vector<Achievement>& perGame, std::vector<Achievement>& global, std::string& errors);
 /// Copies the reader settings and achievements of a definition into a game.
 void applyGameDef(Game& g, const GameDef& d);

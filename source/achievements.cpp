@@ -1,4 +1,5 @@
 #include "achievements.h"
+#include "hookstate.h"
 #include "tnx_paths.h"
 #include "prefs.h"
 #include "i18n.h"
@@ -18,6 +19,8 @@
 #include <cstring>
 #include <ctime>
 #include <set>
+#include "startcache.h"
+#include "version.h"
 
 // The app reads saves through the platform layer, whole files at a time.
 class PlatSaveSource : public SaveSource {
@@ -76,6 +79,12 @@ static void applyUnlocksGame(Game& g, bool global, std::map<std::string, uint64_
     for (Achievement& a : g.achs) {
         std::string key = std::string(prefix) + a.id;
         auto it = store.find(key);
+        for (size_t i = 0; it == store.end() && i < a.aliases.size(); i++) {   // unlocked before it was merged (rules.h layerHookDef)
+            auto old = store.find(prefix + a.aliases[i]);
+            if (old == store.end()) continue;
+            it = store.insert({key, old->second}).first;
+            changed = true;
+        }
         if (it != store.end()) {
             a.unlocked = true;
             a.unlockTime = it->second;
@@ -132,6 +141,14 @@ static void writeLog(const Library& lib) {
 // Only games with their own achievements or play time; a file is rewritten only when its content changed.
 static void writeOverlaySnapshots(const Library& lib) {
     bool madeDir = false;
+    // One listing and the hashes of what was written last instead of opening two files per game
+    std::set<std::string> there;
+    for (const std::string& f : listDir(plat::dataDir() + "/overlay")) there.insert(f);
+    auto has = [&](const std::string& path) { return there.count(path.substr(path.rfind('/') + 1)) > 0; };
+    const std::string hashPath = plat::dataDir() + "/cache/overlay.txt";
+    NameCache hashes;
+    hashes.load(hashPath, APP_VERSION);
+    bool rehash = false;
     for (size_t gi = 1; gi < lib.games.size(); gi++) {
         const Game& g = lib.games[gi];
         if (!g.hasDefinition && g.stats.launches == 0) continue;
@@ -159,20 +176,21 @@ static void writeOverlaySnapshots(const Library& lib) {
             d.achs.push_back(o);
         }
         std::string json = ov::snapshotJson(d), path = ov::snapshotPath(plat::dataDir(), g.id);
-        std::vector<uint8_t> old;
-        if (readFile(path, old) && std::string(old.begin(), old.end()) == json) continue;
+        const std::string hash = std::to_string(fnv1a(json.data(), json.size()));
+        NameCache::Entry& last = hashes.games[g.id];
+        if (has(path) && last.stamp == hash) continue;
         if (!madeDir) { makeDirs(plat::dataDir() + "/overlay"); madeDir = true; }
-        writeFile(path, json);
+        if (writeFile(path, json)) { last = NameCache::Entry{hash, "-"}; rehash = true; }
     }
+    if (rehash) { makeDirs(plat::dataDir() + "/cache"); hashes.save(hashPath, APP_VERSION); }
     // Progress the live module wrote is older than this scan: drop it (it writes memory values again while a game runs)
     for (size_t gi = 1; gi < lib.games.size(); gi++) {
         std::string live = ov::livePath(plat::dataDir(), lib.games[gi].id);
-        std::vector<uint8_t> tmp;
-        if (readFile(live, tmp)) remove(live.c_str());
+        if (has(live)) remove(live.c_str());
     }
 }
 
-static void evaluateAll(Library& lib, plat::ProgressFn progress, void* ctx) {
+static void evaluateAll(Library& lib, plat::ProgressFn progress, void* ctx, bool everything) {
     std::map<std::string, uint64_t> store;
     loadStore(store);
     for (Game& g : lib.games) for (Achievement& a : g.achs) { a.isNew = false; a.unlocked = false; a.unlockTime = 0; }
@@ -183,8 +201,21 @@ static void evaluateAll(Library& lib, plat::ProgressFn progress, void* ctx) {
     // Play days and album captures: read once for every game.
     PlayHistory hist;
     AlbumCounts album;
+    plat::trace("library: play log");
     plat::playHistory(hist);
+    plat::trace("library: album");
     plat::albumCounts(album);
+    // Saves that did not change since they were last read keep their result (startcache.h)
+    plat::trace("library: which saves changed");
+    std::map<uint64_t, std::string> marks;
+    std::set<uint64_t> wanted;   // the games whose save is read
+    for (const Game& g : lib.games) if (g.id && !g.off && !g.reader.empty() && g.sdSaveDir.empty()) wanted.insert(g.id);
+    plat::saveMarks(wanted, marks);
+    const std::string cachePath = plat::dataDir() + "/cache/saves_" + plat::userKey() + ".txt";
+    SaveCache cache;
+    if (everything) cache.changed = true;   // written again even if no save could be read
+    else cache.load(cachePath, APP_VERSION);
+    int kept = 0, readNow = 0;
     std::set<int32_t> allDays;
     uint32_t allCaptures = 0;
     if (hist.valid) for (auto& kv : hist.days) allDays.insert(kv.second.begin(), kv.second.end());
@@ -196,7 +227,6 @@ static void evaluateAll(Library& lib, plat::ProgressFn progress, void* ctx) {
         g.debug.clear();
         char idb[24];
         snprintf(idb, sizeof(idb), "%016llX", (unsigned long long)g.id);
-        plat::trace(std::string("save ") + idb + ": play log");
         g.stats = plat::playStats(g.id);
         g.debug.push_back(std::string("Title ID ") + idb);
         for (const std::string& s : supportLog(g)) g.debug.push_back(s);
@@ -229,10 +259,16 @@ static void evaluateAll(Library& lib, plat::ProgressFn progress, void* ctx) {
             }
         }
         if (g.off) { g.debug.push_back("TrophyNX is off for this game (Settings: right stick). Save not read."); continue; }
-        plat::trace(std::string("save ") + idb + ": reading");
+        const std::string key = saveCacheKey(g, marks[g.id]);
+        if (cache.restore(g, key)) { kept++; continue; }
+        if (!g.reader.empty()) { plat::trace(std::string("save ") + idb + ": reading"); readNow++; }
         PlatSaveSource src;
+        const size_t logFrom = g.debug.size();
         evaluateSave(g, src);
+        cache.keep(g, key, logFrom);
     }
+    plat::trace("library: " + std::to_string(readNow) + " saves read, " + std::to_string(kept) + " not changed");
+    if (cache.changed) { makeDirs(plat::dataDir() + "/cache"); cache.save(cachePath, APP_VERSION); }
 
     bool changed = false;
     int unlockedInGames = 0;
@@ -322,16 +358,20 @@ void buildLibrary(Library& lib, plat::ProgressFn progress, void* ctx, bool reuse
     }
     const bool haveListing = !infos.empty();
     lib = Library();
+    lib.phase = TR("loading.games");
+    if (!haveListing) plat::listGames(infos, progress, ctx);
+    std::set<uint64_t> installed;   // the built-in lists of other games are not read
+    for (const GameInfo& gi : infos) installed.insert(gi.id);
     std::map<uint64_t, GameDef> defs;
     setSaveKeyDir(plat::dataDir() + "/keys");   // passwords of encrypted saves (keys/theatrhythm.txt...), never shipped
     setSaveKeySearchDirs({plat::dataDir() + "/keys", plat::sdRoot() + TNX_NXDUMPTOOL_DIR});   // global-metadata.dat to find them
     setSaveKeyGameReader(openGameFile);   // ...or read straight from the installed game, no dump needed
     plat::trace("library: built-in definitions");
-    loadGameDefs(plat::romfsDir() + "/games", defs, lib.loadErrors, lib.defsLoaded);
+    loadGameDefs(plat::romfsDir() + "/games", defs, lib.loadErrors, lib.defsLoaded, &installed);
     std::string lists = activeListsDir(plat::dataDir(), builtinListsRev(plat::romfsDir()));
     if (!lists.empty()) {   // newer lists downloaded from GitHub (lists.h), before the player's own
         plat::trace("library: downloaded lists");
-        loadGameDefs(lists, defs, lib.loadErrors, lib.defsLoaded);
+        loadGameDefs(lists, defs, lib.loadErrors, lib.defsLoaded, &installed);
     }
     plat::trace("library: SD definitions");
     loadGameDefs(plat::dataDir() + "/games", defs, lib.loadErrors, lib.defsLoaded);   // SD card overrides/additions
@@ -345,6 +385,7 @@ void buildLibrary(Library& lib, plat::ProgressFn progress, void* ctx, bool reuse
     localizeUniversal(global);
     const Prefs prefs = loadPrefs(plat::dataDir());
     if (prefs.hideGeneric) perGame.clear();   // only each game's own achievements
+    const std::map<uint64_t, HookState> hooks = readHookStates(plat::sdRoot(), plat::dataDir());
 
     plat::trace("library: live module status");
     lib.liveStatus = plat::liveModuleStatus(&lib.liveTone);
@@ -354,10 +395,6 @@ void buildLibrary(Library& lib, plat::ProgressFn progress, void* ctx, bool reuse
     overview.achs = global;
     lib.games.push_back(overview);
 
-    if (!haveListing) {
-        lib.phase = TR("loading.games");
-        plat::listGames(infos, progress, ctx);
-    }
     for (GameInfo& gi : infos) {
         Game g;
         g.id = gi.id;
@@ -372,6 +409,16 @@ void buildLibrary(Library& lib, plat::ProgressFn progress, void* ctx, bool reuse
             auto si = supportIndex.find(g.id);
             if (si != supportIndex.end()) g.support = si->second;
         }
+        for (const Achievement& a : g.achs) {
+            if (a.scout) g.scoutAdded++;
+            else if (a.hasHookMem) g.scoutBeside++;
+        }
+        if (prefs.hideScout && g.scoutAdded) {
+            dropScoutAchievements(g.achs);
+            if (g.achs.empty() && g.reader.empty()) g.hasDefinition = false;   // the list was Scout's alone
+        }
+        auto hs = hooks.find(g.id);
+        if (hs != hooks.end()) g.hook = hs->second;
         if (prefs.hideGeneric) dropPlayLogAchievements(g.achs);   // a list's own play-time ones too
         addTestReadAchievement(g, plat::dataDir());
         g.achs.insert(g.achs.end(), perGame.begin(), perGame.end());
@@ -380,7 +427,7 @@ void buildLibrary(Library& lib, plat::ProgressFn progress, void* ctx, bool reuse
     }
     plat::trace("library: reading saves");
     lib.phase = TR("loading.saves");
-    evaluateAll(lib, progress, ctx);
+    evaluateAll(lib, progress, ctx, false);
     plat::trace("library: done");
 }
 
@@ -401,7 +448,13 @@ int relockAchievements(Library& lib, int gameIndex, int achIndex) {
         for (int ai = 0; ai < (int)g.achs.size(); ai++) {
             if (achIndex >= 0 && ai != achIndex) continue;
             Achievement& a = g.achs[ai];
-            if (store.erase(storeKey(lib, gi, a))) removed++;
+            bool had = store.erase(storeKey(lib, gi, a)) > 0;
+            for (const std::string& id : a.aliases) {   // or the merged one would unlock it again
+                Achievement old;
+                old.id = id;
+                had = store.erase(storeKey(lib, gi, old)) > 0 || had;
+            }
+            if (had) removed++;
             if (a.unlocked) { g.unlocked--; g.points -= a.points; lib.totalUnlocked--; lib.totalPoints -= a.points; }
             a.unlocked = a.isNew = false;
             a.unlockTime = 0;
@@ -418,5 +471,5 @@ int relockAchievements(Library& lib, int gameIndex, int achIndex) {
 
 void rescanLibrary(Library& lib, plat::ProgressFn progress, void* ctx) {
     for (Game& g : lib.games) for (Achievement& a : g.achs) a.value = 0;
-    evaluateAll(lib, progress, ctx);
+    evaluateAll(lib, progress, ctx, true);
 }

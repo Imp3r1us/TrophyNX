@@ -15,14 +15,14 @@ int main() {
     Prefs p = loadPrefs(dir);
     CHECK(!p.hideGeneric && p.offGames.empty() && p.language.empty());   // no language chosen = automatic
     p.language = "fr";
-    p.hideGeneric = true;
+    p.hideGeneric = p.hideScout = true;
     setGameOff(p, 0x0100ABCD00012000ULL, true);
     setGameOff(p, 0x0100ABCD00012000ULL, true);   // twice: still one entry
     setGameOff(p, 0x01000000000AA000ULL, true);
     CHECK(p.offGames.size() == 2);
     CHECK(savePrefs(dir, p));
     Prefs q = loadPrefs(dir);
-    CHECK(q.hideGeneric && q.language == "fr");
+    CHECK(q.hideGeneric && q.hideScout && q.language == "fr");
     writeFile(dir + "/prefs.json", "{\"language\": \"auto\"}");
     CHECK(loadPrefs(dir).language.empty());   // "auto" and "" both mean automatic
     CHECK(savePrefs(dir, p));

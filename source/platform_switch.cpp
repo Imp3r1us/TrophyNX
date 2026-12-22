@@ -13,7 +13,9 @@
 #include <algorithm>
 #include <string>
 #include <sys/stat.h>
+#include <unistd.h>
 #include "version.h"
+#include "startcache.h"
 #include "render.h"
 #include <curl/curl.h>
 
@@ -70,6 +72,15 @@ static std::string fwVersion() {
     return b;
 }
 static u64 g_traceStart = 0;
+static FILE* g_traceFile = nullptr;
+static bool g_traceOver = false;   // after the start: open and close for each line, others may read the file
+
+void plat::traceEnd() {
+    if (g_traceFile) fclose(g_traceFile);
+    g_traceFile = nullptr;
+    g_traceOver = true;
+}
+
 void plat::trace(const std::string& step) {
     if (!g_traceStart) {
         g_traceStart = armGetSystemTick();
@@ -84,11 +95,13 @@ void plat::trace(const std::string& step) {
             fclose(f);
         }
     }
-    FILE* f = fopen(TNX_SD TNX_DATA_DIR "/startup_log.txt", "a");
+    FILE* f = g_traceFile ? g_traceFile : fopen(TNX_SD TNX_DATA_DIR "/startup_log.txt", "a");
     if (!f) return;
     fprintf(f, "%7llu ms  %s\n", (unsigned long long)armTicksToNs(armGetSystemTick() - g_traceStart) / 1000000ULL, step.c_str());
     fflush(f);
-    fclose(f);
+    if (g_traceOver) { fclose(f); return; }
+    fsync(fileno(f));   // on the card now, not when the file is closed
+    g_traceFile = f;
 }
 
 bool plat::init(std::string& err) {
@@ -152,6 +165,7 @@ static bool g_net = false;      // sockets + curl, started by the first httpGet
 static std::string g_self;
 
 void plat::exit() {
+    traceEnd();
     closeSave();
     if (g_net) { curl_global_cleanup(); socketExit(); }
     if (g_fbReady) framebufferClose(&g_fb);
@@ -191,10 +205,29 @@ void plat::listGames(std::vector<GameInfo>& out, ProgressFn progress, void* ctx)
     }
     trace("games: " + std::to_string(recs.size()) + " records");
     std::unique_ptr<NsApplicationControlData> ctl(new NsApplicationControlData);
+    // Reading a game's control data (name, icon) takes ~25 ms: names are kept until the game's record changes, the icon
+    // is read when it is shown (gameIcon).
+    u64 lang = 0;
+    if (R_SUCCEEDED(setInitialize())) { setGetSystemLanguage(&lang); setExit(); }
+    const std::string cachePath = dataDir() + "/cache/names.txt", cacheVersion = APP_VERSION " " + std::to_string(lang);
+    NameCache cache, now;
+    cache.load(cachePath, cacheVersion);
+    int fromCache = 0;
+    bool renew = cache.games.size() != recs.size();
     for (size_t i = 0; i < recs.size(); i++) {
         if (progress) progress((int)i, (int)recs.size(), ctx);
         GameInfo g;
         g.id = recs[i].application_id;
+        const std::string stamp = std::to_string(recs[i].last_event) + "." + std::to_string(recs[i].attributes) + "." + std::to_string(recs[i].last_updated);
+        auto known = cache.games.find(g.id);
+        if (known != cache.games.end() && known->second.stamp == stamp && !known->second.name.empty()) {
+            g.name = known->second.name;
+            now.games[g.id] = known->second;
+            fromCache++;
+            out.push_back(std::move(g));
+            continue;
+        }
+        renew = true;
         char tid[40];
         snprintf(tid, sizeof(tid), "games: %zu %016lX", i, (unsigned long)g.id);
         trace(tid);
@@ -216,6 +249,7 @@ void plat::listGames(std::vector<GameInfo>& out, ProgressFn progress, void* ctx)
             if (!isCleanText(g.name)) g.name.clear();
             if (sz > sizeof(NacpStruct)) g.iconJpeg.assign(ctl->icon, ctl->icon + (sz - sizeof(NacpStruct)));
         }
+        if (!g.name.empty()) now.games[g.id] = NameCache::Entry{stamp, g.name};
         if (g.name.empty()) {
             char t[32];
             snprintf(t, sizeof(t), "%016lX", (unsigned long)g.id);
@@ -224,7 +258,45 @@ void plat::listGames(std::vector<GameInfo>& out, ProgressFn progress, void* ctx)
         out.push_back(std::move(g));
     }
     if (progress) progress((int)recs.size(), (int)recs.size(), ctx);
-    trace("games: listed");
+    if (renew) { makeDirs(dataDir() + "/cache"); now.save(cachePath, cacheVersion); }
+    trace("games: listed, " + std::to_string(fromCache) + " names already known");
+}
+
+bool plat::gameIcon(uint64_t id, std::vector<uint8_t>& jpeg) {
+    static std::unique_ptr<NsApplicationControlData> ctl(new NsApplicationControlData);
+    u64 sz = 0;
+    if (R_FAILED(nsGetApplicationControlData(NsApplicationControlSource_Storage, id, ctl.get(), sizeof(NsApplicationControlData), &sz)) ||
+        sz <= sizeof(NacpStruct)) return false;
+    jpeg.assign(ctl->icon, ctl->icon + (sz - sizeof(NacpStruct)));
+    return true;
+}
+
+// The console gives every save a new commit id and time when it is written, by the game or by a save manager.
+void plat::saveMarks(const std::set<uint64_t>& wanted, std::map<uint64_t, std::string>& out) {
+    out.clear();
+    FsSaveDataInfoReader r;
+    if (R_FAILED(fsOpenSaveDataInfoReader(&r, FsSaveDataSpaceId_User))) return;
+    std::vector<FsSaveDataInfo> infos(64);
+    int all = 0;
+    for (int guard = 0; guard < 1024; guard++) {
+        s64 n = 0;
+        if (R_FAILED(fsSaveDataInfoReaderRead(&r, infos.data(), infos.size(), &n)) || n <= 0) break;
+        for (s64 i = 0; i < n; i++) {
+            const FsSaveDataInfo& s = infos[i];
+            all++;
+            if (!wanted.count(s.application_id) || s.save_data_type != FsSaveDataType_Account || s.save_data_index || s.save_data_rank != FsSaveDataRank_Primary ||
+                memcmp(&s.uid, &g_uid, sizeof(AccountUid)) != 0) continue;
+            FsSaveDataExtraData x;
+            memset(&x, 0, sizeof(x));
+            if (R_FAILED(fsReadSaveDataFileSystemExtraDataBySaveDataSpaceId(&x, sizeof(x), FsSaveDataSpaceId_User, s.save_data_id))) continue;
+            if (!x.commit_id || !x.timestamp) continue;
+            char b[80];
+            snprintf(b, sizeof(b), "%llx.%llx.%llx", (unsigned long long)s.save_data_id, (unsigned long long)x.commit_id, (unsigned long long)x.timestamp);
+            out[s.application_id] = b;
+        }
+    }
+    fsSaveDataInfoReaderClose(&r);
+    trace("saves: " + std::to_string(all) + " on the console, " + std::to_string(out.size()) + " checked");
 }
 
 PlayStats plat::playStats(uint64_t id) {
@@ -271,40 +343,54 @@ void plat::playHistory(PlayHistory& out) {
 
     const s32 batch = 128;
     std::vector<PdmAccountEvent> ev(batch);
+    const std::string cachePath = dataDir() + "/cache/playlog_" + userKey() + ".txt";
+    PlayEventCache log;
+    if (log.load(cachePath, APP_VERSION)) {   // same log as last time: only its new entries are read
+        s32 n = 0;
+        if (log.start != start || log.last < start || log.last > end || R_FAILED(pdmqryQueryAccountEvent(log.last, ev.data(), 1, &n)) || n != 1 ||
+            (s32)ev[0].entry_index != log.last || ev[0].timestamp_user != log.lastTime) log = PlayEventCache();
+    }
+    const int known = log.read;
     std::map<uint64_t, uint64_t> openAt;   // program id -> open time of the current session
-    int read = 0, mine = 0, opens = 0, closes = 0, withProgram = 0, otherTypes = 0;
-    s32 idx = start;
+    int opens = 0, closes = 0, otherTypes = 0;
+    s32 idx = log.last >= start ? log.last + 1 : start;
     for (int guard = 0; guard < 4096 && idx <= end; guard++) {
         s32 n = 0;
         rc = pdmqryQueryAccountEvent(idx, ev.data(), batch, &n);
         if (R_FAILED(rc) || n <= 0) break;
         for (s32 i = 0; i < n; i++) {
             const PdmAccountEvent& e = ev[i];
-            read++;
+            log.read++;
+            log.last = (s32)e.entry_index;
+            log.lastTime = e.timestamp_user;
             if (memcmp(&e.uid, &g_uid, sizeof(AccountUid)) != 0) continue;
-            mine++;
-            uint64_t pid = titleid::applicationId(e.program_id);   // games inside a collection count for it
-            if (pid) withProgram++;
-            if (!pid) continue;
-            if (e.type == 0) {
-                opens++;
-                auto it = openAt.find(pid);
-                if (it != openAt.end()) addSessionDays(out.days[pid], it->second, it->second, off);   // never closed
-                openAt[pid] = e.timestamp_user;
-            } else if (e.type == 1) {
-                closes++;
-                auto it = openAt.find(pid);
-                if (it != openAt.end()) { addSessionDays(out.days[pid], it->second, e.timestamp_user, off); openAt.erase(it); }
-                else addSessionDays(out.days[pid], e.timestamp_user, e.timestamp_user, off);
-            } else otherTypes++;
+            if (uint64_t pid = titleid::applicationId(e.program_id))   // games inside a collection count for it
+                log.events.push_back({pid, e.timestamp_user, (int)e.type});
         }
         s32 next = (s32)ev[n - 1].entry_index + 1;
         if (next <= idx) break;
         idx = next;
     }
+    for (const PlayEventCache::Event& e : log.events) {
+        auto it = openAt.find(e.program);
+        if (e.type == 0) {
+            opens++;
+            if (it != openAt.end()) addSessionDays(out.days[e.program], it->second, it->second, off);   // never closed
+            openAt[e.program] = e.time;
+        } else if (e.type == 1) {
+            closes++;
+            if (it != openAt.end()) { addSessionDays(out.days[e.program], it->second, e.time, off); openAt.erase(it); }
+            else addSessionDays(out.days[e.program], e.time, e.time, off);
+        } else otherTypes++;
+    }
     for (auto& kv : openAt) addSessionDays(out.days[kv.first], kv.second, kv.second, off);   // still running / not closed
-    snprintf(b, sizeof(b), "account events: %d read, %d for this user (%d with a program id: %d open, %d close, %d other)",
-             read, mine, withProgram, opens, closes, otherTypes);
+    if (log.read != known && !log.events.empty()) {
+        log.start = start;
+        makeDirs(dataDir() + "/cache");
+        log.save(cachePath, APP_VERSION);
+    }
+    snprintf(b, sizeof(b), "account events: %d (%d new), %d for this user with a program id (%d open, %d close, %d other)",
+             log.read, log.read - known, (int)log.events.size(), opens, closes, otherTypes);
     out.notes.push_back(b);
     if (!out.days.empty()) { out.valid = true; out.source = "account events (this user)"; return; }
 
@@ -343,19 +429,25 @@ void plat::albumCounts(AlbumCounts& out) {
     }
     const CapsAlbumStorage stores[2] = {CapsAlbumStorage_Nand, CapsAlbumStorage_Sd};
     for (CapsAlbumStorage st : stores) {
-        u64 count = 0;
-        rc = capsaGetAlbumFileCount(st, &count);
+        // Counting them first would go through the whole album twice: only when there are more than this
+        u64 count = 4000, got = 0;
+        std::vector<CapsAlbumEntry> list(count);
+        rc = capsaGetAlbumFileList(st, &got, list.data(), count);
+        const bool listed = R_SUCCEEDED(rc) && got < count;
+        if (!listed) rc = capsaGetAlbumFileCount(st, &count);
         char b[160];
         if (R_FAILED(rc)) {
             snprintf(b, sizeof(b), "album %s: count failed rc=0x%X", st == CapsAlbumStorage_Sd ? "SD" : "NAND", rc);
             out.notes.push_back(b);
             continue;
         }
-        if (count > 100000) count = 100000;
-        std::vector<CapsAlbumEntry> list(count ? count : 1);
-        u64 got = 0;
-        if (count) rc = capsaGetAlbumFileList(st, &got, list.data(), count);
-        if (R_FAILED(rc)) got = 0;
+        if (!listed) {
+            if (count > 100000) count = 100000;
+            list.resize(count ? count : 1);
+            got = 0;
+            if (count) rc = capsaGetAlbumFileList(st, &got, list.data(), count);
+            if (R_FAILED(rc)) got = 0;
+        }
         int shots = 0, movies = 0;
         for (u64 i = 0; i < got && i < count; i++) {
             const CapsAlbumFileId& f = list[i].file_id;
@@ -693,6 +785,26 @@ bool plat::touch(int& x, int& y) {
     x = g_touchX;
     y = g_touchY;
     return true;
+}
+bool plat::keyboard(const std::string& title, const std::string& initial, std::string& out, std::string& why) {
+    SwkbdConfig kbd;
+    if (R_FAILED(swkbdCreate(&kbd, 0))) { why = "the keyboard can't open while a game is running behind TrophyNX"; return false; }
+    swkbdConfigMakePresetDefault(&kbd);
+    swkbdConfigSetHeaderText(&kbd, title.c_str());
+    swkbdConfigSetInitialText(&kbd, initial.c_str());
+    swkbdConfigSetStringLenMax(&kbd, 120);
+    char buf[512] = {0};
+    Result rc = swkbdShow(&kbd, buf, sizeof(buf));
+    swkbdClose(&kbd);
+    if (R_FAILED(rc)) { why = "the keyboard was closed, or can't open while a game is running behind TrophyNX"; return false; }
+    out = buf;
+    while (!out.empty() && out.back() == ' ') out.pop_back();
+    if (out.empty()) why = "nothing typed";
+    return !out.empty();
+}
+bool plat::stopHeld() {
+    padUpdate(&g_pad);
+    return (padGetButtons(&g_pad) & HidNpadButton_B) != 0;
 }
 void plat::sleepMs(int ms) { svcSleepThread((s64)ms * 1000000LL); }
 #endif
