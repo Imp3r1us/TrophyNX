@@ -287,28 +287,36 @@ const Font::Glyph& Font::glyph(int px, uint32_t cp, int weight) {
         g.advance = adv * scale;
         int x0, y0, x1, y1;
         stbtt_GetGlyphBitmapBox(fi, idx, scale, scale, &x0, &y0, &x1, &y1);
+        if (weight && x1 > x0 && y1 > y0) {   // widened at 4 times the width, then scaled down: the edges stay sharp
+            const float extra = px * (weight == BOLD ? 0.05f : 0.026f);
+            const int SS = 4, grow = std::max(1, (int)lroundf(extra * SS));
+            int wx0, wx1;
+            stbtt_GetGlyphBitmapBox(fi, idx, scale * SS, scale, &wx0, &y0, &wx1, &y1);
+            const int ww = wx1 - wx0, h = y1 - y0;
+            std::vector<uint8_t> wide((size_t)ww * h);
+            stbtt_MakeGlyphBitmap(fi, wide.data(), ww, h, ww, scale * SS, scale, idx);
+            const int left = (int)floorf((float)wx0 / SS), pad = wx0 - left * SS;
+            g.w = (pad + ww + grow + SS - 1) / SS; g.h = h; g.xoff = left; g.yoff = y0;
+            g.bmp.assign((size_t)g.w * h, 0);
+            std::vector<uint16_t> row((size_t)g.w);
+            for (int y = 0; y < h; y++) {
+                std::fill(row.begin(), row.end(), 0);
+                for (int x = 0; x < ww + grow; x++) {
+                    uint8_t v = 0;
+                    for (int k = std::max(0, x - ww + 1); k <= grow && k <= x; k++) v = std::max(v, wide[(size_t)y * ww + x - k]);
+                    row[(pad + x) / SS] += v;
+                }
+                for (int x = 0; x < g.w; x++) g.bmp[(size_t)y * g.w + x] = (uint8_t)(row[x] / SS);
+            }
+            g.advance += extra * 0.7f;
+            break;
+        }
         g.w = x1 - x0; g.h = y1 - y0; g.xoff = x0; g.yoff = y0;
         if (g.w > 0 && g.h > 0) {
             g.bmp.resize(g.w * g.h);
             stbtt_MakeGlyphBitmap(fi, g.bmp.data(), g.w, g.h, g.w, scale, scale, idx);
         }
         break;
-    }
-    if (weight && g.w > 0 && g.h > 0) {   // widened: each pixel takes the darkest of its left neighbours
-        const float e = px * (weight == BOLD ? 0.05f : 0.026f);
-        const int full = (int)e, w2 = g.w + full + 1;
-        std::vector<uint8_t> b((size_t)w2 * g.h, 0);
-        for (int y = 0; y < g.h; y++) for (int x = 0; x < w2; x++) {
-            float v = 0;
-            for (int k = 0; k <= full + 1; k++) {
-                if (x - k < 0 || x - k >= g.w) continue;
-                v = std::max(v, g.bmp[y * g.w + x - k] * (k <= full ? 1.0f : e - full));
-            }
-            b[(size_t)y * w2 + x] = (uint8_t)v;
-        }
-        g.bmp.swap(b);
-        g.w = w2;
-        g.advance += e * 0.7f;
     }
     return cache.emplace(key, std::move(g)).first->second;
 }
