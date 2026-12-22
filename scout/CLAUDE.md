@@ -40,7 +40,7 @@ Console-only (libnx, not in the host tests): the `*_switch.cpp` files, `scout_en
 
 | Area | Files |
 |---|---|
-| One game's whole analysis, choice of finder, list naming (`analyzeGame`, `nameByNumber`, `psnListFor`, `recordingInstead`); no UI | `scout_engine.cpp` |
+| One game's whole analysis, choice of finder, list naming (`analyzeGame`, `nameByNumber`, `psnListFor`, `nativeInstead`, `recordingInstead`); no UI | `scout_engine.cpp` |
 | NSO decompress / relocations | `nso.cpp` |
 | NCA decrypt, BKTR update patch, compressed RomFS | `nca.cpp`, `keys.cpp`, `romfs.cpp` |
 | Strings / ids / engine detection | `scanner.cpp`, `analyzer.cpp`, `engines.cpp` |
@@ -61,7 +61,8 @@ Console-only (libnx, not in the host tests): the `*_switch.cpp` files, `scout_en
 `planRam` · Unity `make`, `literalArgs`, `addReenable`, `addResync`, `setsFlagByParam`, `spareRoom` · patch room
 `codeRegions`, `placeHooks` · events/recording `parseEvents`, `makeEvents`, `eventScore`, `makeRecord`,
 `recordedNote` · GameMaker `makeGameMaker`, `gmVmRunner`, `makeGameMakerVM` · native `makeNative`, `sonyTrophy`,
-`demangleFirst` · Level-5 32-bit `makeLevel5`, `level5Function`, `verifyLevel5` (rules and A32 cave in `level5.cpp`) ·
+`demangleFirst` · other platforms' APIs (second search, only when the usual rules find nothing)
+`thenPlatforms`, `platformProgressName`, `appendPercentGuard`, `eosCaveCode` · Level-5 32-bit `makeLevel5`, `level5Function`, `verifyLevel5` (rules and A32 cave in `level5.cpp`) ·
 TrophyNX list `mergeList`, `unmergeList`, `writeFiles`, `install`, `uninstall` · `hook.txt` `infoText`, `parseInfo` ·
 checks `verify`, `verifyImage`, `codeFacts` · update signatures `signHooks`, `retarget`.
 

@@ -201,6 +201,15 @@ it. One that nothing calls was disabled for the Switch: the log says so, since a
 run. A survey of the 19 corpus games found no PS4/PS5 unlock code left in any Switch build: Unity compiles it out
 (`#if UNITY_PS4`), and native ports don't link Sony's trophy library.
 
+**The other platforms' achievement APIs (0.46.0).** A port may have no Steam function at all and still call
+another platform's system: Epic EOS (`EOS_Achievements_UnlockAchievements`, with its array of ids), Xbox
+(`XblAchievementsUpdateAchievementAsync`), GOG Galaxy (`IStats::SetAchievement`), Google Play / Game Center
+(`ReportProgress`), or a plain C unlock of its own. When the game's own code calls one of those on Switch,
+Scout hooks it like any other unlock; one that nothing calls was disabled for the Switch and stays out. The
+progress calls count only at 100%: the hook reads the percentage argument and ignores the halfway reports, so
+nothing unlocks early. Unity, Unreal and GameMaker games get this as a fallback too, before the recording
+hook. PC only so far: no real Epic/Xbox/GOG port has been tested on a console yet.
+
 **Direct report to TrophyNX (0.15.20).** The hook still sets its bit, and now, the first time a bit goes from 0 to 1,
 it also tells TrophyNX's live module directly: it connects to the module's `tnx:hook` port and sends the game's
 build, the bit's place and its mask (one message, closed at once). The module (sys-trophynx 0.32.0 or later) unlocks

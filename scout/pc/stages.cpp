@@ -417,6 +417,18 @@ bool runHook(Context& c, std::string& res) {
     } else if (!c.metadata.empty() || unreal) {
         finder = c.metadata.empty() ? "unreal" : "unity-il2cpp";
         c.hook = hook::make(c.g.main_path, c.metadata, ids);
+        if (!c.hook.ok) {   // the game may call a platform backend directly (Epic EOS, Xbox, GOG Galaxy...)
+            hook::Result native = hook::makeNative(c.g.main_path, ids);
+            if (native.ok) {
+                native.log.insert(native.log.begin(), "no unlock in the game's own layer (" + c.hook.why +
+                                                          "): a platform achievement API instead");
+                native.log.insert(native.log.begin(), c.hook.log.begin(), c.hook.log.end());
+                c.hook = native;
+                finder += "+native";
+            } else {
+                c.hook.log.push_back("no platform achievement API either: " + native.why);
+            }
+        }
     } else {
         finder = "native";
         if (unity) c.r.warnings.push_back("Unity il2cpp game without metadata: only the any-engine finder ran");

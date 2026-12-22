@@ -320,30 +320,85 @@ bool idLikeParam(const std::string& name) {
            endsWith(l, "idx") || analyzer::achievementWord(l);
 }
 
-// A class of another platform's backend (SteamAchievements, PS4TrophyManager, XboxLiveAchievements...): usually dead
-// code on Switch, but some ports run it with a Switch stub underneath (see `make`).
+// The other platforms' rules (0.46.0) only ever add: every search runs first with the rules of 0.45.0, and again with
+// these only when it found nothing (`thenPlatforms`), so a game that hooked keeps the same hook.
+thread_local bool g_platforms = false;
+struct PlatformRules {
+    bool before;
+    explicit PlatformRules(bool on) : before(g_platforms) { g_platforms = on; }
+    ~PlatformRules() { g_platforms = before; }
+};
+template <typename F> Result thenPlatforms(F search) {
+    Result first;
+    {
+        PlatformRules rules(false);
+        first = search();
+    }
+    if (first.ok) return first;
+    PlatformRules rules(true);
+    Result more = search();
+    if (more.ok) more.log.insert(more.log.begin(), "nothing with the usual rules (" + first.why + "): with the other platforms' achievement APIs");
+    return more;
+}
+
+// A class of another platform's backend (SteamAchievements, PS4TrophyManager, XboxLiveAchievements,
+// PlayGamesPlatform, GKAchievement...): usually dead code on Switch, but some ports run it with a Switch stub
+// underneath (see `make`). Compound names only for the mobile / store backends, so a game's own "Apple" or
+// "Horizon" class isn't taken for Game Center or Meta's.
 bool otherPlatform(const std::string& type) {
     const std::string t = lower(type);
     static const char* const kOther[] = {"steam", "xbox", "gdk", "ps3", "ps4", "ps5", "vita", "playstation", "psn", "gog",
                                          "galaxy", "epic", "eos", "origin", "stadia", "uwp", "winplatform", "windows",
                                          "orbis", "prospero", "sony", "scenp"};   // PS4 / PS5 SDK names (sceNpTrophy...)
+    static const char* const kMore[] = {"xbl", "xsapi", "googleplay", "playgames", "gpgs", "gamecenter", "gamekit",
+                                        "gamecircle", "amazon", "huawei", "oculus", "metaquest", "ubisoft", "uplay",
+                                        "battlenet", "rockstar", "kongregate", "newgrounds", "retroachievements", "itchio"};
     for (const char* p : kOther) {
+        if (contains(t, p)) return true;
+    }
+    if (!g_platforms) return false;
+    for (const char* p : kMore) {
         if (contains(t, p)) return true;
     }
     return false;
 }
 
-bool unlockingName(const std::string& method, const std::string& type, std::string& reason) {
+// The other platforms' progress calls, which unlock at 100%: Xbox's UpdateAchievement(..., percentComplete),
+// Google Play's and Game Center's ReportProgress(id, progress), Amazon GameCircle's updateProgress(id, percent),
+// Unreal's WriteAchievementProgress. Only with an achievement word or a known platform owner around them: a
+// game's own ReportProgress(level) is a loading bar, not an achievement.
+bool platformProgressName(const std::string& l, const std::string& t) {
+    static const char* const kProgress[] = {"updateachievement", "reportprogress", "updateprogress",
+                                            "writeachievementprogress", "setachievementprogress", "reportachievementprogress",
+                                            "setprogress"};
+    if (!g_platforms) return false;
+    bool progress = false;
+    for (const char* p : kProgress) progress |= contains(l, p);
+    if (!progress) return false;
+    return analyzer::achievementWord(l) || analyzer::achievementWord(t) || otherPlatform(t) ||
+           contains(t, "socialplatform") || (contains(t, "social") && contains(l, "reportprogress"));
+}
+
+// guarded: the caller checks a progress call's percentage (see platformProgressName); without it they are refused.
+bool unlockingName(const std::string& method, const std::string& type, std::string& reason, bool guarded = false) {
     const std::string l = lower(method), t = lower(type);
     if (method.find('<') != std::string::npos) {
         reason = "compiler-generated";
         return false;
     }
-    // SetAchievement("ACH_X") is how Steam-style ports unlock; other Set... methods are setters.
-    const bool set_ach = l.rfind("setachiev", 0) == 0 || l.rfind("settroph", 0) == 0;
+    // SetAchievement("ACH_X") is how Steam-style and GOG Galaxy ports unlock (steam_set_achievement in
+    // GameMaker); other Set... methods are setters, and so is a C# property (set_AchievementType). The other platforms' progress calls (platformProgressName)
+    // unlock at 100%: the finders hook them with a percentage guard when the signature carries one.
+    const bool property = method.size() > 4 && method.compare(0, 4, "set_") == 0 && method[4] >= 'A' && method[4] <= 'Z';
+    const bool set_ach = !property && (l.rfind("setachiev", 0) == 0 || l.rfind("settroph", 0) == 0 ||
+                                       (g_platforms && (contains(l, "set_achiev") || contains(l, "set_troph") ||
+                                                        contains(method, "SetAchiev") || contains(method, "SetTroph"))));
+    const bool platform_progress = guarded && !property && platformProgressName(l, t);
     const char* verbs[] = {"unlock", "award", "trigger", "grant", "give", "complete", "earn", "report", "push", "post",
                            "submit"};
-    bool verb = set_ach;
+    // AchieveAchievement, not "achieve" alone: every Achievement... name starts with it.
+    bool verb = set_ach || platform_progress ||
+                (g_platforms && (contains(l, "achieveachiev") || contains(l, "achieve_achiev") || contains(l, "achievetroph")));
     for (const char* v : verbs) verb |= contains(l, v);
     if (!verb) {
         reason = "name doesn't unlock";
@@ -356,14 +411,18 @@ bool unlockingName(const std::string& method, const std::string& type, std::stri
             return false;
         }
     }
-    if (!set_ach && l.rfind("set", 0) == 0) {
+    if (!set_ach && !platform_progress && l.rfind("set", 0) == 0) {
         reason = "a setter";
         return false;
     }
-    // queries, resets and progress, wherever the word is: AchievementWasAwarded, DebugResetAchievement...
+    // Queries, resets and incremental progress, wherever the word is: AchievementWasAwarded,
+    // DebugResetAchievement, IncrementAchievement (steps towards one, not the unlock), RevealAchievement
+    // (shows a hidden one). A platform progress call is the exception: it unlocks at 100%, guarded.
     const char* not_words[] = {"reset", "clear", "debug", "exist", "was", "check", "remove", "revoke", "progress",
-                               "query", "cheat", "test", "delete", "erase", "ifachiev"};
+                               "query", "cheat", "test", "delete", "erase", "ifachiev", "increment", "reveal"};
     for (const char* w : not_words) {
+        if (platform_progress && std::string(w) == "progress") continue;
+        if ((std::string(w) == "increment" || std::string(w) == "reveal") && (!g_platforms || contains(l, "unlock"))) continue;
         if (contains(l, w)) {
             reason = std::string("not an unlock (") + w + ")";
             return false;
@@ -387,6 +446,13 @@ bool unlockingName(const std::string& method, const std::string& type, std::stri
         return false;
     }
     return true;
+}
+
+// A call that unlocks only through its percentage: hooked with a guard on it, or not at all.
+bool progressOnly(const std::string& method, const std::string& type) {
+    std::string reason;
+    return platformProgressName(lower(method), lower(type)) && !unlockingName(method, type, reason) &&
+           reason != "other platform's code";
 }
 
 void put32(std::vector<u8>& v, u32 x) {
@@ -919,6 +985,34 @@ void appendReport(std::vector<u32>& c, u64 cave, u64 report, u32 byte_off, s32 m
     c.push_back(0xA8C17BFDu);                                                             // ldp  x29, x30, [sp], #16
 }
 
+// A platform progress call's percentage guard: branch to the cave's done (the caller fixes the imm19 at the
+// returned index, -1 when there is no percentage) unless it has reached 100. kind 1: float in s<reg>;
+// 2: double in d<reg>; 3: integer in w<reg>. Only x14 / s16 / d16 and the flags are touched (free at a
+// function's entry; s16/d16 is caller-saved and past the argument registers a progress call uses).
+static s64 appendPercentGuard(std::vector<u32>& c, s32 reg, u32 kind) {
+    if (reg < 0 || kind == 0) return -1;
+    const u32 r = static_cast<u32>(reg);
+    if (kind == 3) {
+        c.push_back(0x71000000u | (100u << 10) | (r << 5) | 31);                         // cmp  wR, #100
+        const s64 at = static_cast<s64>(c.size());
+        c.push_back(0x54000003u);                                                         // b.lo done (unsigned)
+        return at;
+    }
+    if (kind == 1) {
+        c.push_back(0x52A00000u | (0x42C8u << 5) | 14);                                  // mov  w14, #100.0f
+        c.push_back(0x1E270000u | (14u << 5) | 16);                                      // fmov s16, w14
+        c.push_back(0x1E202000u | (16u << 16) | (r << 5));                               // fcmp sR, s16
+    } else {
+        c.push_back(0xD2800000u | 14);                                                   // mov  x14, #0
+        c.push_back(0xF2E00000u | (0x4059u << 5) | 14);                                  // movk x14, #0x4059, lsl #48 (100.0)
+        c.push_back(0x9E670000u | (14u << 5) | 16);                                      // fmov d16, x14
+        c.push_back(0x1E602000u | (16u << 16) | (r << 5));                               // fcmp dR, d16
+    }
+    const s64 at = static_cast<s64>(c.size());
+    c.push_back(0x5400000Bu);                                                             // b.lt done (NaN too)
+    return at;
+}
+
 // An Unreal name (xN = FName) read from the name pool, lowercased, with "_<number-1>" when it has a number,
 // hashed like stringHash and looked up in the table. Only temporaries (x9-x17, s16, flags) are used. progress:
 // skip calls whose s0 is below 100.0 (WriteAchievementProgress's percentage).
@@ -1301,7 +1395,7 @@ static RamPlan planRam(u64 bss_end, u64 mapped, bool by_name, u64 nbits) {
 }
 
 std::vector<u32> stringCaveCode(u64 cave, u64 counter, u64 bits, u32 a, const std::vector<u32>& table, u32 displaced,
-                                u64 back, s32 field, s32 require_true, u64 report) {
+                                u64 back, s32 field, s32 require_true, u64 report, s32 percent_register, u32 percent_kind) {
     std::vector<u32> c;
     const s64 page = static_cast<s64>((counter & ~0xFFFull) - (cave & ~0xFFFull)) >> 12;
     const u32 immlo = static_cast<u32>(page) & 3, immhi = (static_cast<u32>(page) >> 2) & 0x7FFFF;
@@ -1318,6 +1412,7 @@ std::vector<u32> stringCaveCode(u64 cave, u64 counter, u64 bits, u32 a, const st
         cbz_false = at();
         c.push_back(0x34000000u | static_cast<u32>(require_true));                       // cbz  wR, done
     }
+    const s64 percent_done = appendPercentGuard(c, percent_register, percent_kind);      // progress: only at 100%
     if (field >= 0) {   // an object: its id string from the field (x16 is free at a function's entry)
         cbz_object = at();
         c.push_back(0);                                                                  // cbz  xA, done
@@ -1374,6 +1469,7 @@ std::vector<u32> stringCaveCode(u64 cave, u64 counter, u64 bits, u32 a, const st
     if (cbz_object >= 0) c[static_cast<size_t>(cbz_object)] = 0xB4000000u | imm19(done - cbz_object) | (c[static_cast<size_t>(cbz_object) + 1] >> 5 & 31);
     if (too_long >= 0) c[static_cast<size_t>(too_long)] = 0x54000008u | imm19(done - too_long);
     if (cbz_false >= 0) c[static_cast<size_t>(cbz_false)] |= imm19(done - cbz_false);
+    if (percent_done >= 0) c[static_cast<size_t>(percent_done)] |= imm19(done - percent_done);
     c[static_cast<size_t>(bhs)] = 0x54000002u | imm19(done - bhs);
     appendMoved(c, cave, displaced, back - 4, back);                                 // the moved instruction, b back
     if (c.size() % 2) c.push_back(0xD503201Fu);                                          // nop: table 8-aligned
@@ -1864,7 +1960,8 @@ static void addReenable(const Image& img, const il2cpp::Metadata& md, Result& r)
 bool resyncName(const std::string& name) {
     static const char* const kVerbs[] = {"sync", "restore", "reapply", "resend", "retry", "refresh", "reconcile", "catchup", "missed", "verify"};
     static const char* const kNot[] = {"debug", "cheat", "test", "reset", "clear", "delete", "remove", "wipe"};
-    const std::string l = lower(name);
+    std::string l = lower(name);
+    for (size_t at = l.find("async"); g_platforms && at != std::string::npos; at = l.find("async", at)) l.erase(at, 5);   // not "sync"
     if (!contains(l, "achiev") && !contains(l, "troph")) return false;
     bool verb = false, bad = false;
     for (const char* w : kVerbs) verb |= contains(l, w);
@@ -2216,7 +2313,10 @@ static bool setsFlagByParam(const Image& img, u64 addr, u32 reg) {
     return false;
 }
 
-Result make(const std::string& main_nso, const std::vector<u8>& metadata, const std::vector<std::string>& string_ids, size_t list_ids) {
+static Result nativeOnce(const std::string& main_nso, const std::vector<std::string>& string_ids);
+
+static Result makeOnce(const std::string& main_nso, const std::vector<u8>& metadata, const std::vector<std::string>& string_ids,
+                       size_t list_ids) {
     Result r;
     r.engine = metadata.empty() ? "unreal" : "unity";
     Image img;
@@ -2314,7 +2414,7 @@ Result make(const std::string& main_nso, const std::vector<u8>& metadata, const 
         }
         if (best_enum.empty() && !name_blocks) {
             // Any engine: exported symbols, or the known ids passed as strings.
-            Result n = makeNative(main_nso, string_ids);
+            Result n = nativeOnce(main_nso, string_ids);
             n.log.insert(n.log.begin(), functions.empty() && enums.empty()
                                             ? "no Unreal reflection data and no global-metadata.dat: looking for any engine's unlock"
                                             : "no achievement enum in the game's Unreal reflection data: looking for any engine's unlock");
@@ -2505,8 +2605,8 @@ Result make(const std::string& main_nso, const std::vector<u8>& metadata, const 
     auto argOf = [&](const il2cpp::MethodDef& m, u64 addr, u32 k) -> u32 {
         return (m.flags & 0x10) ? staticArgRegister(img, addr, k) : k + 1;
     };
-    auto unlocks = [&](const il2cpp::MethodDef& m, const std::string& owner, std::string& reason) {
-        if (unlockingName(m.name, owner, reason)) return true;
+    auto unlocks = [&](const il2cpp::MethodDef& m, const std::string& owner, std::string& reason, bool guarded = false) {
+        if (unlockingName(m.name, owner, reason, guarded)) return true;
         if (reason != "other platform's code") return false;
         ensureCallers();
         std::string why;
@@ -2785,7 +2885,9 @@ Result make(const std::string& main_nso, const std::vector<u8>& metadata, const 
                 auto platformId = [](std::string l) {
                     l.erase(std::remove(l.begin(), l.end(), '_'), l.end());
                     static const char* const kStores[] = {"steam", "xbox", "xbl", "gdk", "psn", "ps4", "ps5", "ps", "gog",
-                                                          "galaxy", "epic", "eos", "stadia"};
+                                                          "galaxy", "epic", "eos", "stadia", "googleplay", "playgames",
+                                                          "gpgs", "gamecenter", "gamekit", "amazon", "gamecircle",
+                                                          "huawei", "oculus", "metaquest", "ubisoft", "uplay"};
                     for (const char* st : kStores) {
                         if (l.rfind(st, 0) != 0) continue;
                         std::string rest = l.substr(std::string(st).size());
@@ -2887,14 +2989,22 @@ Result make(const std::string& main_nso, const std::vector<u8>& metadata, const 
         }
     }
 
-    // 2. Otherwise methods taking the achievement's name (System.String): UnlockAchievement("ACH_X"), as PC ports do.
+    // 2. Otherwise methods taking the achievement's name (System.String): UnlockAchievement("ACH_X"), as PC ports
+    // do, and the other platforms' progress calls (Google Play / Game Center ReportProgress(id, progress),
+    // Xbox UpdateAchievement(..., achievementId, percentComplete)): hooked with a guard on the percentage
+    // parameter, so only the 100% call sets the bit.
     if (best.empty()) {
-        s32 string_type = -1;
+        s32 string_type = -1, single_type = -1, double_type = -1, int_type2 = -1, uint_type = -1;
         std::map<s32, size_t> type_of;
         for (size_t t = 0; t < md.typeCount(); ++t) {
             const il2cpp::TypeDef td = md.type(t);
             type_of.emplace(td.byval_type, t);
-            if (td.name == "String" && td.ns == "System") string_type = td.byval_type;
+            if (td.ns != "System") continue;
+            if (td.name == "String") string_type = td.byval_type;
+            else if (td.name == "Single") single_type = td.byval_type;
+            else if (td.name == "Double") double_type = td.byval_type;
+            else if (td.name == "Int32") int_type2 = td.byval_type;
+            else if (td.name == "UInt32") uint_type = td.byval_type;
         }
         // A parameter in one x register for sure: a class (not a struct, enum, float or generic instance).
         auto oneRegister = [&](s32 type) {
@@ -2922,11 +3032,13 @@ Result make(const std::string& main_nso, const std::vector<u8>& metadata, const 
             if (k < 0) continue;
             const il2cpp::TypeDef owner = md.type(static_cast<size_t>(m.declaring_type));
             const std::string where = lower(owner.full() + "." + m.name);
-            if (!analyzer::achievementWord(where)) continue;
+            // ReportProgress has no achievement word in it (PlayGamesPlatform, UnityEngine.Social): the
+            // platform progress name with a known owner is evidence enough.
+            if (!analyzer::achievementWord(where) && !platformProgressName(lower(m.name), lower(owner.full()))) continue;
             Candidate c;
             c.t.method = owner.full() + "." + m.name + "(" + md.param(static_cast<size_t>(m.param_start + k)).name + ")";
             std::string reason;
-            if (!unlocks(m, owner.full(), reason)) continue;   // too many to log
+            if (!unlocks(m, owner.full(), reason, true)) continue;   // too many to log
             if (m.flags & 0x400) {
                 r.log.push_back("  left out " + c.t.method + ": abstract");
                 continue;
@@ -2944,8 +3056,42 @@ Result make(const std::string& main_nso, const std::vector<u8>& metadata, const 
             c.t.arg_register = argOf(m, addr, static_cast<u32>(k));
             c.t.first_instruction = img.rd32(addr);
             c.rank = rankOf(m.name, owner.full());
+            // A percentage parameter after the id (progress / percentComplete, float, double or int): the
+            // cave counts only its 100% calls. Floating-point parameters take s/d registers in their own
+            // order, apart from the x registers.
+            if (progressOnly(m.name, owner.full())) {
+                u32 fp = 0;
+                for (u16 j = 0; j < m.param_count && c.t.percent_register < 0; ++j) {
+                    const il2cpp::ParamDef pj = md.param(static_cast<size_t>(m.param_start) + j);
+                    const bool is_float = pj.type == single_type, is_double = pj.type == double_type;
+                    if (j > k) {
+                        const std::string pn = lower(pj.name);
+                        const bool named = contains(pn, "percent") || contains(pn, "progress") || contains(pn, "complet");
+                        if ((is_float || is_double) && (named || j == k + 1)) {
+                            c.t.percent_register = static_cast<s32>(fp);
+                            c.t.percent_kind = is_float ? 1 : 2;
+                        } else if ((pj.type == int_type2 || pj.type == uint_type) && named) {
+                            c.t.percent_register = static_cast<s32>(argOf(m, addr, j));
+                            c.t.percent_kind = 3;
+                        }
+                    }
+                    fp += (is_float || is_double) ? 1 : 0;
+                }
+                if (c.t.percent_register < 0) {
+                    // No percentage parameter to guard on: hooking it would unlock at the first progress
+                    // report, halfway. Refused rather than guessed.
+                    r.log.push_back("  left out " + c.t.method + ": a progress call with no percentage parameter to guard");
+                    continue;
+                }
+                c.rank -= 3;   // a true unlock elsewhere ranks first
+            }
             r.log.push_back("  candidate " + c.t.method + " at " + hexOf(addr) + " (string id" +
-                            (k ? ", x" + std::to_string(c.t.arg_register) : std::string()) + ")");
+                            (k ? ", x" + std::to_string(c.t.arg_register) : std::string()) +
+                            (c.t.percent_register >= 0
+                                 ? ", only at 100% (" + std::string(c.t.percent_kind == 1 ? "s" : c.t.percent_kind == 2 ? "d" : "w") +
+                                       std::to_string(c.t.percent_register) + ")"
+                                 : std::string()) +
+                            ")");
             best.push_back(c);
         }
         // 3. Otherwise methods taking a plain number (System.Int32): Unlock(int trophyId), OnTrophyUnlock(int id).
@@ -3114,7 +3260,8 @@ Result make(const std::string& main_nso, const std::vector<u8>& metadata, const 
             per_hook_code = 0;
             for (const auto& b : best) {
                 const u64 n = stringCaveCode(cave_start, r.counter, r.bits, b.t.arg_register, {}, 0xD503201Fu, cave_start + 4,
-                                             b.t.id_field, b.t.require_true).size();
+                                             b.t.id_field, b.t.require_true, 0, b.t.percent_register, b.t.percent_kind)
+                                  .size();
                 per_hook_code = std::max<u64>(per_hook_code, (n + 4) * 4 + 16);
             }
         }
@@ -3189,7 +3336,7 @@ Result make(const std::string& main_nso, const std::vector<u8>& metadata, const 
                 name_blocks ? ueNameCaveCode(t.cave, r.counter, r.bits, name_blocks, t.arg_register, true, table, t.first_instruction,
                                              t.address + 4, report)
                 : by_name ? stringCaveCode(t.cave, r.counter, r.bits, t.arg_register, table, t.first_instruction, t.address + 4, t.id_field,
-                                           t.require_true, report)
+                                           t.require_true, report, t.percent_register, t.percent_kind)
                         : t.mid ? midCaveCode(t.cave, r.counter, r.bits, t.arg_register, nbits, t.first_instruction, t.address + 4, report)
                         : caveCode(t.cave, r.counter, r.bits, t.arg_register, nbits, t.first_instruction, t.address + 4, report);
             next = (t.cave + code.size() * 4 + 15) & ~15ull;
@@ -3617,6 +3764,10 @@ static u64 unityCodeOf(const Image& img, const il2cpp::Metadata& md, const il2cp
 }
 
 static std::map<u64, std::string> managedMethodNames(const Image& img);
+
+Result make(const std::string& main_nso, const std::vector<u8>& metadata, const std::vector<std::string>& string_ids, size_t list_ids) {
+    return thenPlatforms([&] { return makeOnce(main_nso, metadata, string_ids, list_ids); });
+}
 
 Result makeEvents(const std::string& main_nso, const std::vector<EventSpec>& events, const std::vector<u8>& metadata) {
     Result r;
@@ -4458,7 +4609,8 @@ bool gmVmRunner(const std::string& main_nso, GmVmRunner& out, std::string& why) 
 }
 
 // A GameMaker game's own achievement script (Katana ZERO 1.0.5: trigger_steam_achievement("ACH_CAT"), an empty
-// stub on Switch): hooked by name, like Unity's. Without one, the recording hook.
+// stub on Switch): hooked by name, like Unity's. Without one, a platform achievement API in the runner
+// (makeNative), else the recording hook.
 Result makeGameMaker(const std::string& main_nso, const std::vector<std::string>& string_ids,
                      const gmvm::Script* vm) {
     Result r;
@@ -4478,11 +4630,12 @@ Result makeGameMaker(const std::string& main_nso, const std::vector<std::string>
         return r;
     }
     const GmFunc* script = nullptr;
-    for (const GmFunc& f : table) {
+    for (const bool more : {false, true}) for (const GmFunc& f : table) {   // the new verbs only when the others found none
         const std::string l = lower(f.name);
+        if (more && script) break;
         if (l.rfind("gml_script_", 0) != 0 || (!analyzer::achievementWord(l))) continue;
-        if (!gmvm::unlockScriptName(l)) {
-            r.log.push_back("  left out " + f.name);
+        if (!gmvm::unlockScriptName(l, more)) {
+            if (!more) r.log.push_back("  left out " + f.name);
             continue;
         }
         if (!movable(img.rd32(f.code))) {
@@ -4493,7 +4646,15 @@ Result makeGameMaker(const std::string& main_nso, const std::vector<std::string>
         if (!script) script = &f;
     }
     if (!script) {
-        r.log.push_back("no achievement script: recording instead");
+        // No script of the game's own: the runner may still carry a platform backend (Epic EOS, Xbox, GOG
+        // Galaxy...) that the game calls. That unlocks; a recording only watches.
+        Result native = makeNative(main_nso, string_ids);
+        if (native.ok) {
+            native.log.insert(native.log.begin(), "no achievement script: a platform achievement API instead");
+            native.log.insert(native.log.begin(), r.log.begin(), r.log.end());
+            return native;
+        }
+        r.log.push_back("no achievement script and no platform achievement API (" + native.why + "): recording instead");
         Result rec = makeRecord(main_nso);
         rec.log.insert(rec.log.begin(), r.log.begin(), r.log.end());
         return rec;
@@ -4548,7 +4709,7 @@ Result makeGameMaker(const std::string& main_nso, const std::vector<std::string>
 
 // Any engine: a C string (or UTF-16, wide) in x<a>; FNV-1a over its bytes (units), as bytesHash (stringHash) give.
 std::vector<u32> cstrCaveCode(u64 cave, u64 counter, u64 bits, u32 a, bool wide, const std::vector<u32>& table,
-                              u32 displaced, u64 back, u64 report) {
+                              u32 displaced, u64 back, u64 report, s32 percent_register, u32 percent_kind) {
     std::vector<u32> c;
     const s64 page = static_cast<s64>((counter & ~0xFFFull) - (cave & ~0xFFFull)) >> 12;
     const u32 immlo = static_cast<u32>(page) & 3, immhi = (static_cast<u32>(page) >> 2) & 0x7FFFF;
@@ -4561,6 +4722,8 @@ std::vector<u32> cstrCaveCode(u64 cave, u64 counter, u64 bits, u32 a, bool wide,
     c.push_back(0xB9400000u | (9 << 5) | 10);                                            // ldr  w10, [x9]
     c.push_back(0x11000400u | (10 << 5) | 10);                                           // add  w10, w10, #1
     c.push_back(0xB9000000u | (9 << 5) | 10);                                            // str  w10, [x9]
+    const s64 percent_done = appendPercentGuard(c, percent_register, percent_kind);      // progress: only at 100%
+    if (percent_done >= 0) to_done.push_back(percent_done);
     c.push_back(0xAA0003E0u | (a << 16) | 11);                                           // mov  x11, xA
     to_done.push_back(at());
     c.push_back(0xB4000000u | 11);                                                       // cbz  x11, done
@@ -4611,6 +4774,104 @@ std::vector<u32> cstrCaveCode(u64 cave, u64 counter, u64 bits, u32 a, bool wide,
     return c;
 }
 
+// Epic EOS: EOS_Achievements_UnlockAchievements(handle, options, clientData, callback), options in x1 =
+// {int32 ApiVersion, EOS_ProductUserId LocalUserId, const char** AchievementIds, uint32 AchievementsCount}.
+// Every id in the array is hashed (bytes) and looked up like cstrCaveCode's; a null / misaligned array or a
+// count over 64 (a wrong struct, not EOS's) sets nothing. x9-x15 and the flags only; the loop's index is
+// stacked around the direct report (its svcs zero x8-x17) and the ids/count are reloaded from x1, which the
+// report preserves, so a burst of ids all land.
+std::vector<u32> eosCaveCode(u64 cave, u64 counter, u64 bits, const std::vector<u32>& table, u32 displaced, u64 back,
+                             u64 report) {
+    std::vector<u32> c;
+    const u32 bits_off = static_cast<u32>(bits - counter);   // 8
+    auto at = [&]() { return static_cast<s64>(c.size()); };
+    auto imm19 = [](s64 words) { return (static_cast<u32>(words) & 0x7FFFF) << 5; };
+    auto counterToX9 = [&]() {   // adrp + add, from wherever this instruction lands (the loop crosses pages)
+        const u64 here = cave + c.size() * 4;
+        const s64 page = static_cast<s64>((counter & ~0xFFFull) - (here & ~0xFFFull)) >> 12;
+        c.push_back(0x90000000u | ((static_cast<u32>(page) & 3) << 29) | (((static_cast<u32>(page) >> 2) & 0x7FFFF) << 5) | 9);
+        c.push_back(0x91000000u | (static_cast<u32>(counter & 0xFFF) << 10) | (9 << 5) | 9);   // add x9, x9, :lo12:counter
+    };
+    std::vector<s64> to_done, to_next;
+    counterToX9();
+    c.push_back(0xB9400000u | (9 << 5) | 10);                                            // ldr  w10, [x9]
+    c.push_back(0x11000400u | (10 << 5) | 10);                                           // add  w10, w10, #1
+    c.push_back(0xB9000000u | (9 << 5) | 10);                                            // str  w10, [x9]
+    to_done.push_back(at());
+    c.push_back(0xB4000000u | 1);                                                        // cbz  x1, done (no options)
+    c.push_back(0xF9400000u | (2 << 10) | (1 << 5) | 11);                               // ldr  x11, [x1, #16] (ids)
+    to_done.push_back(at());
+    c.push_back(0xB4000000u | 11);                                                       // cbz  x11, done
+    c.push_back(0x12000800u | (11 << 5) | 13);                                           // and  w13, w11, #7
+    to_done.push_back(at());
+    c.push_back(0x35000000u | 13);                                                       // cbnz w13, done (misaligned)
+    c.push_back(0xB9400000u | (6 << 10) | (1 << 5) | 12);                               // ldr  w12, [x1, #24] (count)
+    c.push_back(0x71000000u | (64u << 10) | (12 << 5) | 31);                            // cmp  w12, #64
+    to_done.push_back(at());
+    c.push_back(0x54000008u);                                                            // b.hi done
+    c.push_back(0x52800000u | 10);                                                       // mov  w10, #0 (index)
+    const s64 loop = at();
+    c.push_back(0x6B000000u | (12 << 16) | (10 << 5) | 31);                             // loop: cmp w10, w12
+    to_done.push_back(at());
+    c.push_back(0x54000002u);                                                            // b.hs done
+    counterToX9();                                                                       // the report moved x9 last time
+    c.push_back(0xF8605800u | (10 << 16) | (11 << 5) | 14);                              // ldr  x14, [x11, w10, uxtw #3]
+    to_next.push_back(at());
+    c.push_back(0xB4000000u | 14);                                                       // cbz  x14, next
+    c.push_back(0x52800000u | (0x9DC5u << 5) | 15);                                      // mov  w15, #0x9dc5 (hash)
+    c.push_back(0x72A00000u | (0x811Cu << 5) | 15);                                      // movk w15, #0x811c, lsl #16
+    const s64 hash_loop = at();
+    c.push_back(0x38400400u | (1 << 12) | (14 << 5) | 13);                               // hash: ldrb w13, [x14], #1
+    const s64 cbz_end = at();
+    c.push_back(0);                                                                      // cbz  w13, hashed
+    c.push_back(0x4A000000u | (13 << 16) | (15 << 5) | 15);                              // eor  w15, w15, w13
+    c.push_back(0x52800000u | (0x0193u << 5) | 13);                                      // mov  w13, #0x193 (prime)
+    c.push_back(0x72A00000u | (0x0100u << 5) | 13);                                      // movk w13, #0x100, lsl #16
+    c.push_back(0x1B000000u | (13 << 16) | (31 << 10) | (15 << 5) | 15);                 // mul  w15, w15, w13
+    c.push_back(0x14000000u | (static_cast<u32>(hash_loop - at()) & 0x3FFFFFFu));        // b    hash
+    const s64 hashed = at();
+    c[static_cast<size_t>(cbz_end)] = 0x34000000u | imm19(hashed - cbz_end) | 13;
+    if (bits_off >= 8) c.push_back(0xB9000000u | (1 << 10) | (9 << 5) | 15);            // str  w15, [x9, #4] (last hash)
+    const s64 adr = at();
+    c.push_back(0);                                                                      // adr  x14, table
+    c.push_back(0x52800000u | 13);                                                       // mov  w13, #0 (find index)
+    const s64 find = at();
+    c.push_back(0x71000000u | (static_cast<u32>(table.size()) << 10) | (13 << 5) | 31);  // find: cmp w13, #N
+    to_next.push_back(at());
+    c.push_back(0x54000002u);                                                            // b.hs next
+    c.push_back(0xB8605800u | (13 << 16) | (14 << 5) | 12);                              // ldr  w12, [x14, w13, uxtw #2]
+    c.push_back(0x6B000000u | (15 << 16) | (12 << 5) | 31);                              // cmp  w12, w15
+    c.push_back(0x54000000u | imm19(3));                                                 // b.eq found
+    c.push_back(0x11000400u | (13 << 5) | 13);                                           // add  w13, w13, #1
+    c.push_back(0x14000000u | (static_cast<u32>(find - at()) & 0x3FFFFFFu));             // b    find
+    c.push_back(0x12000800u | (13 << 5) | 14);                                           // found: and w14, w13, #7
+    c.push_back(0x53037C00u | (13 << 5) | 13);                                           // lsr  w13, w13, #3
+    c.push_back(0x8B000000u | (13 << 16) | (9 << 5) | 9);                               // add  x9, x9, x13
+    c.push_back(0x39400000u | (bits_off << 10) | (9 << 5) | 15);                        // ldrb w15, [x9, #8]
+    c.push_back(0x52800000u | (1 << 5) | 13);                                            // mov  w13, #1
+    c.push_back(0x1AC02000u | (14 << 16) | (13 << 5) | 13);                             // lsl  w13, w13, w14
+    if (report) c.push_back(tstMask(15));                                                // tst  w15, w13
+    c.push_back(0x2A000000u | (13 << 16) | (15 << 5) | 15);                              // orr  w15, w15, w13
+    c.push_back(0x39000000u | (bits_off << 10) | (9 << 5) | 15);                        // strb w15, [x9, #8]
+    if (report) c.push_back(0xF81F0FEAu);                                                // str  x10, [sp, #-16]! (index; flags kept)
+    appendReport(c, cave, report, bits_off);
+    if (report) c.push_back(0xF84107EAu);                                                // ldr  x10, [sp], #16
+    const s64 next = at();
+    for (s64 b : to_next) c[static_cast<size_t>(b)] |= imm19(next - b);
+    c.push_back(0xF9400000u | (2 << 10) | (1 << 5) | 11);                               // next: ldr x11, [x1, #16] (ids again)
+    c.push_back(0xB9400000u | (6 << 10) | (1 << 5) | 12);                               // ldr  w12, [x1, #24] (count again)
+    c.push_back(0x11000400u | (10 << 5) | 10);                                           // add  w10, w10, #1
+    c.push_back(0x14000000u | (static_cast<u32>(loop - at()) & 0x3FFFFFFu));             // b    loop
+    const s64 done = at();
+    for (s64 b : to_done) c[static_cast<size_t>(b)] |= imm19(done - b);
+    appendMoved(c, cave, displaced, back - 4, back);                                     // the moved instruction, b back
+    if (c.size() % 2) c.push_back(0xD503201Fu);                                          // nop: table 8-aligned
+    const s64 off = (at() - adr) * 4;
+    c[static_cast<size_t>(adr)] = 0x10000000u | ((static_cast<u32>(off) & 3) << 29) | (((static_cast<u32>(off) >> 2) & 0x7FFFF) << 5) | 14;
+    for (u32 h : table) c.push_back(h);
+    return c;
+}
+
 // The first parameter of an Itanium-mangled function: _ZN[K]<len><id>...E<param> or _Z<len><id><param>.
 bool demangleFirst(const std::string& m, NativeName& out) {
     out = NativeName();
@@ -4641,11 +4902,31 @@ bool demangleFirst(const std::string& m, NativeName& out) {
     out.name = parts.back();
     for (size_t i = 0; i + 1 < parts.size(); ++i) out.scope += (i ? "::" : "") + parts[i];
     const std::string rest = m.substr(p);
+    size_t first_len = 0;   // the first parameter's mangled length, to reach the second
     if (rest.empty() || rest[0] == 'v') out.kind = 0;
-    else if (std::string("cahstijlmxy").find(rest[0]) != std::string::npos) out.kind = 'i';
-    else if (rest[0] == 'N' || (rest[0] >= '1' && rest[0] <= '9')) out.kind = 'e';   // a named type by value: an enum
-    else if (rest.compare(0, 3, "PKc") == 0 || rest.compare(0, 2, "Pc") == 0) out.kind = 's';
-    else if (rest.compare(0, 4, "PKDs") == 0 || rest.compare(0, 3, "PDs") == 0) out.kind = 'w';
+    else if (std::string("cahstijlmxy").find(rest[0]) != std::string::npos) out.kind = 'i', first_len = 1;
+    else if (rest[0] == 'f' || rest[0] == 'd') first_len = 1;   // a percentage first: not an id, kind stays 0
+    else if (rest[0] == 'N' || (rest[0] >= '1' && rest[0] <= '9')) {
+        out.kind = 'e';   // a named type by value: an enum
+        if (rest[0] == 'N') {
+            const size_t e = rest.find('E', 1);
+            first_len = e == std::string::npos ? 0 : e + 1;
+        } else {
+            size_t q = 0, n = 0;
+            while (q < rest.size() && rest[q] >= '0' && rest[q] <= '9') n = n * 10 + static_cast<size_t>(rest[q++] - '0');
+            first_len = q + n <= rest.size() ? q + n : 0;
+        }
+    } else if (rest.compare(0, 3, "PKc") == 0) out.kind = 's', first_len = 3;
+    else if (rest.compare(0, 2, "Pc") == 0) out.kind = 's', first_len = 2;
+    else if (rest.compare(0, 4, "PKDs") == 0) out.kind = 'w', first_len = 4;
+    else if (rest.compare(0, 3, "PDs") == 0) out.kind = 'w', first_len = 3;
+    if (first_len && first_len < rest.size()) {
+        const std::string second = rest.substr(first_len);
+        if (std::string("cahstijlmxy").find(second[0]) != std::string::npos) out.second_kind = 'i';
+        else if (second[0] == 'f' || second[0] == 'd') out.second_kind = second[0];
+        else if (second.compare(0, 3, "PKc") == 0 || second.compare(0, 2, "Pc") == 0) out.second_kind = 's';
+        else if (second.compare(0, 4, "PKDs") == 0 || second.compare(0, 3, "PDs") == 0) out.second_kind = 'w';
+    }
     return true;
 }
 
@@ -4750,6 +5031,15 @@ static std::map<u64, std::string> managedMethodNames(const Image& img) {
         }
     }
     return out;
+}
+
+bool unlockingAchievementName(const std::string& method, const std::string& owner, std::string& reason, bool guarded) {
+    PlatformRules rules(true);
+    return unlockingName(method, owner, reason, guarded);
+}
+bool otherPlatformAchievementOwner(const std::string& owner) {
+    PlatformRules rules(true);
+    return otherPlatform(owner);
 }
 
 // A name that asks rather than does: IsAchievementUnlocked, HasTrophy, GetAchievement...
@@ -5353,7 +5643,7 @@ static bool numberedFromZero(const std::vector<std::string>& ids) {
     return !ids.empty();
 }
 
-Result makeNative(const std::string& main_nso, const std::vector<std::string>& string_ids) {
+static Result nativeOnce(const std::string& main_nso, const std::vector<std::string>& string_ids) {
     Result r;
     r.engine = "native";
     Image img;
@@ -5373,7 +5663,9 @@ Result makeNative(const std::string& main_nso, const std::vector<std::string>& s
 
     struct Pick {
         Target t;
-        char kind = 0;     // 'i' a number, 's' a C string, 'w' a UTF-16 string, 'o' a string object (len +16, chars +20)
+        // 'i' a number, 's' a C string, 'w' a UTF-16 string, 'o' a string object (len +16, chars +20),
+        // 'x' Epic EOS's options struct (an array of C-string ids at +16, its count at +24)
+        char kind = 0;
         int rank = 0;
         s64 max_value = -1;
         bool trophy_command = false;   // a script command named TROPHY_..: Sony's word, its numbers are PSN trophy ids
@@ -5429,10 +5721,91 @@ Result makeNative(const std::string& main_nso, const std::vector<std::string>& s
     }
     std::sort(sym_at.begin(), sym_at.end());
 
-    // 1. Exported symbols: Achievements::Unlock(int), UnlockTrophy(const char*)...
+    // 1. Exported symbols: Achievements::Unlock(int), UnlockTrophy(const char*)..., and the other platforms'
+    // C APIs, which carry no mangling to read a signature from: Epic's EOS_Achievements_UnlockAchievements
+    // (its options struct), Xbox's XblAchievementsUpdateAchievementAsync (id in x2, percentage in w3),
+    // Steam's flat SteamAPI_ISteamUserStats_SetAchievement (id in x1), and a plain C unlock whose callers
+    // show whether they pass a name or a number.
     // Another platform's (PS4Trophy::Unlock, SteamAchievements::Set...): a port from PS4 / PS5 can keep that code with
     // a Switch stub under it. Kept, after every other candidate, when the game calls it from a function that isn't
     // another platform's or a sample's; one nothing calls was disabled for the Switch, and a hook there never runs.
+    auto calledByGame = [&](u64 value, std::string& by) {
+        for (u64 site : xr.sites(value)) {
+            auto o = std::upper_bound(sym_at.begin(), sym_at.end(), std::make_pair(site, std::string("\xff")));
+            const std::string owner = o == sym_at.begin() ? std::string() : std::prev(o)->second;
+            const std::string lo = lower(owner);
+            if (otherPlatform(owner) || contains(lo, "sample") || contains(lo, "example") || contains(lo, "demo") ||
+                contains(lo, "test"))
+                continue;
+            by = owner.empty() ? "unnamed code" : owner;
+            return true;
+        }
+        return false;
+    };
+    // A plain C function's id, from what its callers really pass: only registers written since the previous call
+    // (an older value is that call's, not ours), a string literal or a constant. The id is the argument that
+    // changes from call to call; when two could be it, or none is readable, false: no guess.
+    const Relocs rel(img);
+    auto inferPlain = [&](u64 value, char& kind, u32& reg, s64& max_value) {
+        std::set<std::string> strs[4];
+        std::set<s64> nums[4];
+        size_t str_sites[4] = {}, sites = 0;
+        bool alone = true;   // x0 is the only argument the callers set
+        max_value = -1;
+        for (u64 site : xr.sites(value)) {
+            ++sites;
+            u32 seen = 0;
+            for (u64 a = site; a >= img.text_off + 4 && site - a < 24 * 4 && seen != 15;) {
+                a -= 4;
+                const u32 w = img.rd32(a);
+                if ((w & 0x7C000000u) == 0x14000000u || (w & 0xFE000000u) == 0xD6000000u) break;   // b / bl, br / blr / ret
+                if ((w & 0x7E000000u) == 0x34000000u || (w & 0x7E000000u) == 0x36000000u || (w & 0xFF000010u) == 0x54000000u)
+                    continue;                                                                      // cbz / tbz / b.cond
+                if ((w & 0x0A000000u) == 0x08000000u && !(w & 0x00400000u)) continue;              // a store
+                const u32 d = w & 31;
+                if (d > 3 || (seen >> d & 1)) continue;
+                seen |= 1u << d;
+                if (d) alone = false;
+                u64 at = 0;
+                if ((w & 0x7FE00000u) == 0x52800000u) {   // mov wN, #imm
+                    const s64 imm = (w >> 5) & 0xFFFF;
+                    if (imm >= 1 && imm <= 4096) nums[d].insert(imm);
+                } else if (valueBefore(img, rel, a + 4, d, 48, false, 0, at)) {
+                    const std::string text = cstrAt(img, at, 128);
+                    if (idOf(text) == text && !text.empty()) {
+                        strs[d].insert(text);
+                        ++str_sites[d];
+                    }
+                }
+            }
+        }
+        auto most = [](const auto (&sets)[4], bool& tie) {
+            u32 best = 0;
+            tie = false;
+            for (u32 k = 1; k < 4; ++k) {
+                if (sets[k].size() > sets[best].size()) best = k, tie = false;
+                else if (sets[k].size() == sets[best].size()) tie = true;
+            }
+            return best;
+        };
+        bool tie = false;
+        const u32 s = most(strs, tie);
+        if (!strs[s].empty()) {
+            if (tie || (str_sites[s] > 1 && strs[s].size() == 1)) return false;   // a context both share, not an id
+            kind = 's';
+            reg = s;
+            return true;
+        }
+        const u32 n = most(nums, tie);
+        const size_t distinct = nums[n].size();
+        // unlock(5) called once is an id; behind another argument, 1 / 2 could be a flag: three values at least.
+        if (tie && distinct) return false;
+        if (n == 0 ? !(distinct >= 2 || (distinct == 1 && sites == 1 && alone)) : distinct < 3) return false;
+        kind = 'i';
+        reg = n;
+        max_value = *nums[n].rbegin();
+        return true;
+    };
     size_t nsyms = 0;
     for (u64 o = img.dynsym; img.dynsym_size && o + 24 <= img.dynsym + img.dynsym_size; o += 24) {
         const u32 name = img.rd32(o);
@@ -5442,28 +5815,72 @@ Result makeNative(const std::string& main_nso, const std::vector<std::string>& s
         ++nsyms;
         const std::string mangled = cstrAt(img, img.dynstr + name, 512);
         NativeName n;
-        if (!demangleFirst(mangled, n) || !n.kind) continue;
-        const std::string full = n.scope.empty() ? n.name : n.scope + "::" + n.name;
-        if (!analyzer::achievementWord(lower(full))) continue;
+        const bool cpp = demangleFirst(mangled, n);
+        if (!cpp && (!g_platforms || mangled.rfind("_Z", 0) == 0)) continue;
+        std::string full, scope;
+        char kind = 0;
+        u32 fixed_reg = 0;
+        bool fixed = false;   // a known C API: its id register (and percentage) is the SDK's, not voted
+        s32 percent_register = -1;
+        u32 percent_kind = 0;
+        s64 inferred_max = -1;   // a plain C number id's top value, from its callers
+        if (cpp) {
+            if (!n.kind) continue;
+            full = n.scope.empty() ? n.name : n.scope + "::" + n.name;
+            scope = n.scope;
+            kind = n.kind == 'e' ? 'i' : n.kind;
+        } else if (mangled == "EOS_Achievements_UnlockAchievements") {
+            full = n.name = mangled;
+            scope = "Epic EOS";
+            kind = 'x';
+            fixed = true;
+            fixed_reg = 1;   // the options struct
+        } else if (mangled == "XblAchievementsUpdateAchievementAsync") {
+            full = n.name = mangled;
+            scope = "Xbox";
+            kind = 's';
+            fixed = true;
+            fixed_reg = 2;   // (context, xboxUserId, achievementId, percentComplete, asyncBlock)
+            percent_register = 3;
+            percent_kind = 3;
+        } else if (mangled == "SteamAPI_ISteamUserStats_SetAchievement") {
+            full = n.name = mangled;
+            scope = "Steam";
+            kind = 's';
+            fixed = true;
+            fixed_reg = 1;   // (self, name)
+        } else {
+            // A plain C unlock (custom engines, C SDKs): its name must unlock and say achievement, and its
+            // callers must show the id. Query / reset / progress names are refused by unlockingName.
+            full = n.name = mangled;
+            if (!analyzer::achievementWord(lower(full))) continue;
+            std::string reason;
+            if (!unlockingName(n.name, scope, reason)) {
+                r.log.push_back("  left out " + full + ": " + reason);
+                continue;
+            }
+            if (!inferPlain(value, kind, fixed_reg, inferred_max)) {
+                r.log.push_back("  left out " + full + ": a C unlock, but its callers pass no name or number to read");
+                continue;
+            }
+            std::string by;
+            if (!calledByGame(value, by)) {
+                r.log.push_back("  left out " + full + ": a C unlock called only by a sample / another platform's code");
+                continue;
+            }
+            fixed = true;
+            n.nested = false;
+        }
+        if (!analyzer::achievementWord(lower(full)) && kind != 'x') continue;
         std::string reason;
         bool other = false;
-        if (!unlockingName(n.name, n.scope, reason)) {
+        if (!unlockingName(n.name, scope, reason, true)) {
             if (reason != "other platform's code") {
                 r.log.push_back("  left out " + full + ": " + reason);
                 continue;
             }
             std::string by;
-            for (u64 site : xr.sites(value)) {
-                auto o = std::upper_bound(sym_at.begin(), sym_at.end(), std::make_pair(site, std::string("\xff")));
-                const std::string owner = o == sym_at.begin() ? std::string() : std::prev(o)->second;
-                const std::string lo = lower(owner);
-                if (otherPlatform(owner) || contains(lo, "sample") || contains(lo, "example") || contains(lo, "demo") ||
-                    contains(lo, "test"))
-                    continue;
-                by = owner.empty() ? "unnamed code" : owner;
-                break;
-            }
-            if (by.empty()) {
+            if (!calledByGame(value, by)) {
                 r.log.push_back("  left out " + full + ": another platform's unlock, " +
                                 (xr.sites(value).empty() ? std::string("disabled on Switch (nothing calls it)")
                                                          : std::string("called only by other platforms' code")));
@@ -5474,8 +5891,8 @@ Result makeNative(const std::string& main_nso, const std::vector<std::string>& s
         }
         // SetTrophy(int) on a results screen is a cup, not an achievement: numbers need a real unlock verb, and
         // screens / menus are UI.
-        const std::string ln = lower(n.name), ls = lower(n.scope);
-        if (ln.rfind("set", 0) == 0 && n.kind != 's' && n.kind != 'w') {
+        const std::string ln = lower(n.name), ls = lower(scope);
+        if (ln.rfind("set", 0) == 0 && kind != 's' && kind != 'w') {
             r.log.push_back("  left out " + full + ": a setter");
             continue;
         }
@@ -5487,17 +5904,41 @@ Result makeNative(const std::string& main_nso, const std::vector<std::string>& s
         if (!usable(value, full)) continue;
         if (std::any_of(picks.begin(), picks.end(), [&](const Pick& p) { return p.t.address == value; })) continue;
         Pick p;
-        p.kind = n.kind == 'e' ? 'i' : n.kind;
+        p.kind = kind;
         p.t.address = value;
         p.t.first_instruction = img.rd32(value);
-        p.t.arg_register = voteRegister(img, xr.sites(value), p.kind != 'i', n.nested ? 1 : 0, p.max_value);
-        p.t.method = full + (p.kind == 'i' ? "(number)" : "(name)");
+        p.max_value = inferred_max;
+        p.t.arg_register = fixed ? fixed_reg
+                                 : voteRegister(img, xr.sites(value), p.kind != 'i', n.nested ? 1 : 0, p.max_value);
+        // A C++ progress call's percentage is its second parameter: an integer after the id, or the first
+        // floating-point register when it is a float / double.
+        if (cpp && percent_register < 0 && (p.kind == 's' || p.kind == 'w') &&
+            progressOnly(n.name, scope)) {
+            if (n.second_kind == 'i') {
+                percent_register = static_cast<s32>(p.t.arg_register + 1);
+                percent_kind = 3;
+            } else if (n.second_kind == 'f' || n.second_kind == 'd') {
+                percent_register = 0;
+                percent_kind = n.second_kind == 'f' ? 1 : 2;
+            }
+        }
+        if (percent_register < 0 && progressOnly(n.name, scope)) {
+            // A progress call whose percentage isn't in the signature we can read: hooking it would unlock
+            // halfway. Refused rather than guessed.
+            r.log.push_back("  left out " + full + ": a progress call with no percentage parameter to guard");
+            continue;
+        }
+        p.t.percent_register = percent_register;
+        p.t.percent_kind = percent_kind;
+        p.t.method = full + (p.kind == 'i' ? "(number)" : p.kind == 'x' ? "(achievement ids)" : "(name)");
         const std::string l = lower(n.name);
         p.rank = other ? 0
                        : (contains(l, "unlock") || contains(l, "award") || contains(l, "grant") || contains(l, "trigger") ? 2 : 1) +
                              static_cast<int>(xr.sites(value).size() > 0);
+        if (percent_register >= 0) p.rank -= 1;
         r.log.push_back("candidate " + p.t.method + " at main+" + hexOf(value) + " (symbol, x" + std::to_string(p.t.arg_register) +
-                        ", " + std::to_string(xr.sites(value).size()) + " call(s))");
+                        (percent_register >= 0 ? ", only at 100%" : "") + ", " + std::to_string(xr.sites(value).size()) +
+                        " call(s))");
         picks.push_back(p);
     }
     if (nsyms) r.log.push_back(std::to_string(nsyms) + " exported functions");
@@ -5994,13 +6435,22 @@ Result makeNative(const std::string& main_nso, const std::vector<std::string>& s
         }
     }
     if (picks.empty()) {
-        r.why = "no function that unlocks by number or by name was found (no exported symbol, no id passed as a string, "
-                "no script command that unlocks, no id literals from main, no Sony trophy unlock)";
+        r.why = "no function that unlocks by number or by name was found (no exported symbol, no platform "
+                "achievement API, no id passed as a string, no script command that unlocks, no id literals from "
+                "main, no Sony trophy unlock)";
         return r;
     }
     std::stable_sort(picks.begin(), picks.end(), [](const Pick& a, const Pick& b) { return a.rank > b.rank; });
     const char kind = picks[0].kind;
-    picks.erase(std::remove_if(picks.begin(), picks.end(), [&](const Pick& p) { return p.kind != kind; }),
+    // Kinds that hash the same way can be hooked together (a C string and Epic EOS's array of them, a UTF-16
+    // string and a string object): a port may reach two platforms' backends, and either unlock counts.
+    auto compatible = [&](char k) {
+        if (!g_platforms) return k == kind;
+        if (kind == 's' || kind == 'x') return k == 's' || k == 'x';
+        if (kind == 'w' || kind == 'o') return k == 'w' || k == 'o';
+        return k == kind;
+    };
+    picks.erase(std::remove_if(picks.begin(), picks.end(), [&](const Pick& p) { return !compatible(p.kind); }),
                 picks.end());
     if (picks.size() > kMaxHooks) picks.resize(kMaxHooks);
     const bool by_name = kind != 'i';
@@ -6059,9 +6509,12 @@ Result makeNative(const std::string& main_nso, const std::vector<std::string>& s
     placeHooks(r, targets, regions, [&](size_t i, u64 cave, u64 report) {
         const Target& t = targets[i];
         if (picks[i].kind == 'o')
-            return stringCaveCode(cave, r.counter, r.bits, t.arg_register, table, t.first_instruction, t.address + 4, -1, -1, report);
+            return stringCaveCode(cave, r.counter, r.bits, t.arg_register, table, t.first_instruction, t.address + 4, -1, -1, report,
+                                  t.percent_register, t.percent_kind);
+        if (picks[i].kind == 'x')
+            return eosCaveCode(cave, r.counter, r.bits, table, t.first_instruction, t.address + 4, report);
         return by_name ? cstrCaveCode(cave, r.counter, r.bits, t.arg_register, picks[i].kind == 'w', table, t.first_instruction, t.address + 4,
-                                      report)
+                                      report, t.percent_register, t.percent_kind)
                        : caveCode(cave, r.counter, r.bits, t.arg_register, nbits, t.first_instruction, t.address + 4, report);
     }, fit);
     if (!fit) {
@@ -6070,7 +6523,12 @@ Result makeNative(const std::string& main_nso, const std::vector<std::string>& s
     }
     r.by_name = by_name;
     if (by_name) {
-        r.enum_name = picks[0].kind == 'o' ? "names (string object)" : picks[0].kind == 'w' ? "names (UTF-16 string)" : "names (C string)";
+        const bool eos = std::any_of(picks.begin(), picks.end(), [](const Pick& p) { return p.kind == 'x'; });
+        r.enum_name = picks[0].kind == 'o' ? "names (string object)"
+                      : picks[0].kind == 'w' ? "names (UTF-16 string)"
+                      : eos && picks.size() > 1 ? "names (C string / Epic EOS)"
+                      : eos ? "names (Epic EOS)"
+                            : "names (C string)";
         for (size_t i = 0; i < ids.size(); ++i) r.achievements.push_back(Achievement{ids[i], static_cast<s64>(i), "", "", false});
     } else {
         r.enum_name = trophy_command ? "numbers (Sony trophy id, script command)" : sony_slots > 0 ? "numbers (Sony trophy id)" : "numbers";
@@ -7019,6 +7477,10 @@ u32 level5Function(const Image& img, const std::string& name, bool command, std:
 }
 
 } // namespace
+
+Result makeNative(const std::string& main_nso, const std::vector<std::string>& string_ids) {
+    return thenPlatforms([&] { return nativeOnce(main_nso, string_ids); });
+}
 
 Result makeLevel5(const std::string& main_nso, const std::string& tid) {
     Result r;

@@ -63,7 +63,8 @@ bool hasTroph(const std::string& l) {
 
 } // namespace
 
-// achievement, with the misspellings games ship with (Ittle Dew: UnlockAchivement, Achivement), or trophy.
+// achievement, with the misspellings games ship with (Ittle Dew: UnlockAchivement, Achivement), or trophy. Not
+// "medal": games give medals for missions and races (Toy Story 3), and "NamedAllocator" contains it.
 bool achievementWord(const std::string& l) {
     return contains(l, "achiev") || contains(l, "achiv") || contains(l, "acheiv") || hasTroph(l);
 }
