@@ -53,6 +53,8 @@ bool compiledScript(const std::string& l) {
 
 // ------------------------------------------------------------------ tokens: names, strings and signs, no comments
 
+const char* const kNameWords[] = {"name", "id", "tag", "key"};
+
 struct Token {
     char kind;       // 'i' name or number, 's' string (without its quotes), else the sign itself
     u32 at, size;
@@ -247,6 +249,31 @@ void tryPlugin(const File& f, size_t i, Finds& out) {
     if (boolean(f, i + 6, value, end, other)) addSwitch(f, i, i + 6, end, other, !value, out);
 }
 
+// Unreal's AngelScript writes a name as n"MinigamesDone": the string at token i when it's one, else "".
+std::string scriptName(const File& f, size_t i) {
+    if (f.lang != Lang::C || !i || f.kind(i) != 's' || f.kind(i - 1) != 'i' || f.str(i - 1) != "n" ||
+        f.t[i - 1].at + 2 != f.t[i].at) return std::string();   // n and its quote touch
+    const std::string s = f.str(i);
+    return s == "None" ? std::string() : s;
+}
+
+void addId(const std::string& id, Finds& out) {
+    if (id.empty() || id.size() > 64 || out.ids.size() >= kMaxIds) return;
+    if (std::find(out.ids.begin(), out.ids.end(), id) == out.ids.end()) out.ids.push_back(id);
+}
+
+// AchievementName = n"MinigamesDone": a variable that holds an achievement's name, set (or compared) to one.
+void tryNamed(const File& f, size_t last, Finds& out) {
+    size_t i = last + 1;
+    if (f.kind(i) != '=') return;
+    while (f.kind(i) == '=') ++i;
+    const std::string id = scriptName(f, i + 1);
+    if (id.empty()) return;
+    auto w = words(f.str(last));
+    if (!w.empty() && oneOf(w.back(), kNameWords)) w.pop_back();
+    if (!w.empty() && analyzer::achievementWord(w.back())) addId(id, out);
+}
+
 // `name(` : a function that unlocks an achievement, called or defined.
 void tryFunction(const File& f, size_t first, size_t last, Finds& out) {
     const std::string name = f.str(last);
@@ -282,9 +309,12 @@ void tryFunction(const File& f, size_t first, size_t last, Finds& out) {
     it->defined |= defined;
     if (defined) return;
     ++it->calls;
-    if (f.kind(args + 1) != 's' || out.ids.size() >= kMaxIds) return;
-    const std::string id = f.str(args + 1);
-    if (!id.empty() && id.size() <= 64 && std::find(out.ids.begin(), out.ids.end(), id) == out.ids.end()) out.ids.push_back(id);
+    if (f.kind(args + 1) == 's') addId(f.str(args + 1), out);
+    int depth = 1;   // UnlockAchievement(Player, n"MinigamesDone")
+    for (size_t i = args + 1; depth && i < args + 64 && i < f.t.size(); ++i) {
+        depth += f.kind(i) == '(' ? 1 : f.kind(i) == ')' ? -1 : 0;
+        addId(scriptName(f, i), out);
+    }
 }
 
 std::string shortText(std::string s) {
@@ -315,6 +345,7 @@ void scanText(const std::string& path, const std::string& text, Finds& out) {
         while ((f.kind(last + 1) == '.' || (lang == Lang::Lua && f.kind(last + 1) == ':')) && f.kind(last + 2) == 'i') last += 2;
         trySwitch(f, i, last, out);
         tryFunction(f, i, last, out);
+        tryNamed(f, last, out);
         i = last;
     }
 }

@@ -53,6 +53,12 @@ for v in awards dead other version; do
         tests/native/re_game.cpp -L$L/lib -lnx -o "$out/re_$v.elf"
     /opt/devkitpro/tools/bin/elf2nso "$out/re_$v.elf" "$out/re_$v.nso" >/dev/null
 done
+for v in code dead object; do
+    def=-DUE_$(echo $v | tr a-z A-Z)
+    $B/aarch64-none-elf-g++ -O2 -march=armv8-a+crc+crypto -mtp=soft -fPIE -specs=$L/switch.specs -I$L/include $def \
+        tests/native/ue_game.cpp -L$L/lib -lnx -o "$out/ue_$v.elf"
+    /opt/devkitpro/tools/bin/elf2nso "$out/ue_$v.elf" "$out/ue_$v.nso" >/dev/null
+done
 # A YoYo VM runner (GameMaker bytecode games): -fPIC, so its globals go through the GOT like the real runner's.
 mkdir -p "$out/gm" "$out/gm_nowin"
 $B/aarch64-none-elf-g++ -O2 -fPIC -march=armv8-a+crc+crypto -mtp=soft -specs=$L/switch.specs -I$L/include \
@@ -155,6 +161,17 @@ for want in "that logs an unlock: the number it logs isn't one of its arguments"
     grep -q "$want" "$out/log_dead.txt" || { echo "FAIL (log text dead): $want"; cat "$out/log_dead.txt"; fail=1; }
 done
 ! grep -q "log text .*\(achievements\|Failed\|points\)" "$out/log_dead.txt" || { echo "FAIL (log text dead): a look-alike text was read"; cat "$out/log_dead.txt"; fail=1; }
+# Unreal, functions registered by code: UnlockAchievement(.., FName) hooked at its own entry; emptied or without a name
+# parameter: no hook.
+for v in code dead object; do
+    "$out/hook_cli" "$out/ue_$v.nso" - "$out/ue_$v" FAKE fake tests/native/list_ue.txt > "$out/ue_$v.txt" 2>&1 || true
+done
+for want in "candidate UnlockAchievement(Achievement) at .* x2 = the name" "name pool's blocks at main+.*(3 of 3" \
+            "check patch structure: ok" "^hook UnlockAchievement(Achievement) at .* (w2)" "^2 achievements of names (Unreal FName)"; do
+    grep -q "$want" "$out/ue_code.txt" || { echo "FAIL (Unreal names): $want"; cat "$out/ue_code.txt"; fail=1; }
+done
+grep -q "left out UnlockAchievement(Achievement) at .*: it does nothing on Switch" "$out/ue_dead.txt" || { echo "FAIL (Unreal emptied)"; cat "$out/ue_dead.txt"; fail=1; }
+! grep -q "^hook Unlock.*(Achievement)" "$out/ue_dead.txt" "$out/ue_object.txt" || { echo "FAIL (Unreal): hooked an emptied or nameless function"; cat "$out/ue_object.txt"; fail=1; }
 # The MAGES. script engine: command 0x2F hooked at its own call (the menu's call to the same function stays out), named
 # by a list that starts with the trophy for all the others; another list leaves numbers.
 for v in empty live other; do

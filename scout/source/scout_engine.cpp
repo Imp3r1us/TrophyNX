@@ -620,7 +620,10 @@ bool analyzeGame(const GameTarget& target, const std::vector<std::string>& keywo
             }
             const size_t list_ids = ids.size();   // numbered hooks size from these alone
             for (const auto& s : out.analysis.achievement_ids) ids.push_back(s.text);
-            out.hook = hook::make(work_nso, metadata, ids, list_ids);
+            // Unreal with readable scripts (It Takes Two): the names they unlock are the game's own, the others aren't.
+            const bool script_names = unreal && !out.analysis.scripts.ids.empty();
+            out.hook = script_names ? hook::make(work_nso, metadata, out.analysis.scripts.ids, 0)
+                                    : hook::make(work_nso, metadata, ids, list_ids);
             out.hook_tried = true;
             nativeInstead(out.hook, work_nso, ids);
             recordingInstead(out.hook, work_nso, metadata);

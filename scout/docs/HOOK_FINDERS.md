@@ -11,7 +11,7 @@ Achievement words accept misspellings (`achiev`, `achiv`, `acheiv`, `troph`, exc
 ## Index
 
 - **Unity il2cpp:** [Unity il2cpp](#unity-il2cpp), [Unity: dead stubs, old static methods, flag arrays (0.16.9)](#unity-dead-stubs-old-static-methods-flag-arrays-0169), [Achievement objects, emptied classes (0.15.17)](#achievement-objects-emptied-classes-01517), [Own names, platform objects (0.15.18)](#own-names-platform-objects-01518), [Resync of past achievements (0.15.16)](#resync-of-past-achievements-01516)
-- **Unreal:** [Unreal](#unreal), [Unreal C++ unlock queue (0.16.2)](#unreal-c-unlock-queue-0162), [Unreal names (0.15.7)](#unreal-names-0157)
+- **Unreal:** [Unreal](#unreal), [Unreal C++ unlock queue (0.16.2)](#unreal-c-unlock-queue-0162), [Unreal's own unlock by name (0.51.0)](#unreals-own-unlock-by-name-0510), [Unreal names (0.15.7)](#unreal-names-0157)
 - **GameMaker:** [GameMaker (YYC)](#gamemaker-yyc), [GameMaker bytecode, VM runner (0.16.10)](#gamemaker-bytecode-vm-runner-01610), [PlayStation lists for hooks by key (0.16.12)](#playstation-lists-for-hooks-by-key-01612)
 - **Native code (any engine, C++, C# ports, Sony ports):** [Any engine (C++)](#any-engine-c), [Emptied unlock(number, value) (0.51.0)](#emptied-unlocknumber-value-0510), [RE Engine: the game's own list of awards (0.51.0)](#re-engine-the-games-own-list-of-awards-0510), [Native script commands (0.15.8)](#native-script-commands-0158), [Native string objects (0.15.11)](#native-string-objects-01511), [Ids from main (0.15.12)](#ids-from-main-01512), [PS4 / PS5 in native ports (0.16.0)](#ps4--ps5-in-native-ports-0160), [Sony NP Trophy ports, stripped (after 0.16.7)](#sony-np-trophy-ports-stripped-after-0167), [PlayStation lists from TrueTrophies (0.16.11)](#playstation-lists-from-truetrophies-01611), [Level-5 32-bit trophy conditions (0.16.15)](#level-5-32-bit-trophy-conditions-01615)
 - **Events files and recording (ports that dropped their unlock calls):** [Events, any engine (0.15.7)](#events-any-engine-0157), [Recording, Unity / Unreal (0.15.10)](#recording-unity--unreal-01510), [Recording for every engine (0.15.14)](#recording-for-every-engine-01514), [Recording when nothing unlocks (0.15.15)](#recording-when-nothing-unlocks-01515)
@@ -62,6 +62,14 @@ Reflection data in main: a `UENUM` named after achievements and `UFUNCTION` thun
 UENUMs of the plain form (UEnum::ECppForm::Regular, members without `Type::`) are read from UHT's `FEnumParams` {OuterFunc, DisplayNameFunc or null, NameUTF8, CppType, EnumeratorParams, int32 NumEnumerators} (`unrealReflection`, second pass). Sentinel words as a prefix/suffix (`FIRST_`, `ALL_`, `NUM_`) only drop a member at the lowest or highest value. When no UFUNCTION takes the enum, `ueRangeSites`: functions (between two `stp ..., [sp, #-N]!`) that use the enum's name as a UTF-16 literal (FindObject<UEnum>(TEXT("Achievements"))) and check a register against its last value (`cmp wV, #last; b.gt/b.hi` or `#last+1; b.ge/b.hs`, or the in-range-taken forms) get a hook on the in-range path, by number. `Target::mid`: the cave (`midCaveCode`) keeps x8-x17 and NZCV in a 0x60-byte stack frame around the usual by-number cave; the moved instruction must not be PC-relative; `verify` checks the frame.
 
 **Status:** GTA Trilogy DE 0100C3C012718000 build BB2DDA80: enum `Achievements` 135 (SA 0-47, VC 48-90, III 91-134), unlock queue processor main+0x9ADD70, hook main+0x9AE0D0 w19. tests/report_emu.py runs the mid cave (all registers and flags kept, svc zeroing x8-x17). Not tested in game.
+
+### Unreal's own unlock by name (0.51.0)
+
+No achievement enum and no `WriteAchievementProgress`: a UFUNCTION whose name unlocks (`unlockingName`) and that has exactly one FName parameter in UHT's `FFunctionParams` (`ueNameParam`: type 0x14; x register from its position, +1 without FUNC_Static). The function comes from the data tables (`unrealReflection`) or from `ueCodeRegistered`: builds that fill {name, thunk, C++ function} with code (adrp + add / GOT ldr, then `str` at [xB, #K] and [xB, #K+8]). Hooked at the C++ function its thunk ends with, with the name cave below, without the percentage check. Left out: a function that returns at once (emptied).
+
+Names: `scriptscan` collects `n"Name"` in unlock calls and in variables like `AchievementName`; when there are some, only those are used (a PSN list's ids are not the game's). A name set outside the scripts (in the paks) is missed: "last name's hash" (counter + 4) then shows that something was called.
+
+**Status:** Checked on PC: It Takes Two (build C4067E8C, main+0x318AD9C, x2; 42 emulated calls with stand-in names). To test on a console: the real names.
 
 ### Unreal names (0.15.7)
 

@@ -150,7 +150,7 @@ Fixes in 0.14.x:
 
 | Game | Engine | Why |
 |---|---|---|
-| Octopath I and II, It Takes Two | Unreal | No achievement enum and no achievement code at all in the Switch build. |
+| Octopath I and II | Unreal | No achievement enum and no achievement code at all in the Switch build. |
 | Persona 5 Royal, Kingdom Hearts, JoJo ASBR | Custom | No achievement code or ids in main. |
 | Slay the Spire | Java-based port | Ids are Java strings created at startup, then stored. |
 | A Genie-engine racing game (01001DC025BC4000) | Custom | `Achievements::AwardAchievement` exists but nothing calls it on Switch. |

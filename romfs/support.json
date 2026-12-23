@@ -9,6 +9,7 @@
   "010029600D56A000": {"name": "Katana ZERO", "status": "works", "evidence": "3 of 3 achievements recorded on a console, game 1.0.5"},
   "010062B01525C000": {"name": "Persona 4 Golden", "status": "works", "count": 49, "evidence": "\"The Other Self\" unlocked on a console"},
   "01004D501F078000": {"name": "The Lord of the Rings: War in the North", "status": "untested", "count": 46},
+  "010092A0172E4000": {"name": "It Takes Two", "status": "untested"},
   "01005CA01580E000": {"name": "Persona 5 Royal", "status": "untested"},
   "0100C3C012718000": {"name": "GTA: The Trilogy – The Definitive Edition", "status": "untested", "count": 135},
   "0100D7C01F254000": {"name": "Dragon Quest I & II HD-2D Remake", "status": "untested", "count": 48},

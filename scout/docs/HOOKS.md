@@ -73,7 +73,7 @@ DRAGON QUEST I & II HD-2D Remake (Unreal: `RequestUnlockAchievement(EAchievement
 through `CountupAchievementValue` may not pass there: check the call counter after one).
 
 Not hookable automatically (checked): native games (their unlock code is game-specific: 01001DC025BC4000's `Achievements` class is never called), OCTOPATH II (its
-achievements are labels, no id enum), It Takes Two (AngelScript). DAVE THE DIVER, once on this list (an event counter enum), is hooked since 0.15.17
+achievements are labels, no id enum). DAVE THE DIVER, once on this list (an event counter enum), is hooked since 0.15.17
 through its achievement objects (below), and native games have finders of their own since 0.15.8 ("Any other engine").
 
 **Unreal games that unlock from their own C++ code (0.16.2)**: some games keep an achievement enum but no
@@ -83,6 +83,11 @@ hook then goes where the game turns the value into its name: a function that loo
 the value against the enum's last one (`cmp w19, #134; b.gt`). That spot is inside the function, so its hook code
 keeps every register it could disturb (x8-x17 and the flags) and puts them back. GTA Trilogy: 135 achievements for
 the one title (San Andreas 0-47, Vice City 48-90, GTA III 91-134), hooked at main+0x9AE0D0 (w19). Not tested in game.
+
+**Unreal games with their own unlock by name (0.51.0, It Takes Two)**: a function of the game such as
+`UnlockAchievement(player, name)` is hooked when one of its parameters is an Unreal name, even when the game lists its
+functions with code instead of data. The names come from the game's readable scripts (AngelScript `n"Name"`), or from a
+PC list. Without any name there is nothing to hook. Checked on PC, not on a console.
 
 **Unreal games without an achievement enum (0.15.7)**: the engine's own Blueprint node
 `WriteAchievementProgress` is hooked when the game has it, and the achievement's name (an FName) is read

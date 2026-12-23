@@ -65,7 +65,7 @@ Any game that isn't here still gets play-time achievements, and you can try Scou
 | Vampire Survivors | 243 | not yet |  |  |
 | We Love Katamari REROLL+ Royal Reverie | 35 | not yet |  | Made from the 0100E71018D1A000 version: this one is expected to save the same way |
 
-## Needs a Scout hook (17 games)
+## Needs a Scout hook (18 games)
 
 "Not yet" means Scout makes the hook on a PC, but nobody has confirmed it on a console: it may not work.
 
@@ -76,6 +76,7 @@ Any game that isn't here still gets play-time achievements, and you can try Scou
 | Dragon Quest I & II HD-2D Remake | 48 | not yet |
 | Graveyard Keeper 2 | 38 | not yet |
 | GTA: The Trilogy – The Definitive Edition | 135 | not yet |
+| It Takes Two | not known | not yet |
 | Ni no Kuni: Wrath of the White Witch | not known | not yet |
 | Nine Sols | 35 | not yet |
 | Overcooked! 2 | 54 | not yet |
@@ -89,8 +90,8 @@ Any game that isn't here still gets play-time achievements, and you can try Scou
 | Ultimate Chicken Horse | 31 | not yet |
 | Undertale | 29 | not yet |
 
-## Play-time achievements only, for now (20 games)
+## Play-time achievements only, for now (19 games)
 
 The save can't be read yet and no hook is known.
 
-BioShock: The Collection, DELTARUNE Chapter 1&2, GTA: San Andreas – The Definitive Edition, It Takes Two, Kirby and the Forgotten Land, Luigi's Mansion 2 HD, Luigi's Mansion 3, Mario Party Superstars, Metroid Dread, Metroid Prime 4: Beyond, NES – Nintendo Switch Online, Nintendo 64 – Nintendo Classics, Once Upon A KATAMARI, Pokémon Legends: Arceus, Pokémon Legends: Z-A, Super Mario Galaxy, Super Mario Party Jamboree, The Legend of Zelda: Echoes of Wisdom, The Legend of Zelda: Link's Awakening, Wizard of Legend 2.
+BioShock: The Collection, DELTARUNE Chapter 1&2, GTA: San Andreas – The Definitive Edition, Kirby and the Forgotten Land, Luigi's Mansion 2 HD, Luigi's Mansion 3, Mario Party Superstars, Metroid Dread, Metroid Prime 4: Beyond, NES – Nintendo Switch Online, Nintendo 64 – Nintendo Classics, Once Upon A KATAMARI, Pokémon Legends: Arceus, Pokémon Legends: Z-A, Super Mario Galaxy, Super Mario Party Jamboree, The Legend of Zelda: Echoes of Wisdom, The Legend of Zelda: Link's Awakening, Wizard of Legend 2.

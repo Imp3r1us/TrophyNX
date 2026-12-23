@@ -85,6 +85,16 @@ int main(int argc, char** argv) {
         if (r.switches.size() == 2) CHECK(r.switches[0].find == "achievementsEnabled:!1" && r.switches[0].put == "achievementsEnabled:!0" && r.switches[0].off);
         CHECK(r.functions.size() == 1 && r.functions[0].defined && r.functions[0].calls == 1 && r.ids.size() == 1);
     }
+    {   // Unreal's AngelScript: names are n"..", anywhere in the call, or kept in a variable
+        const Finds r = one("/Script/Game/Minigame.as",
+            "class UMinigameComp : UActorComponent {\n  UPROPERTY() FName AchievementName = n\"AllMinigames\";\n"
+            "  FName AchievementSocket = n\"Hand\";\n  FName TrophyID = n\"None\";\n  void Done(AHazePlayerCharacter Player) {\n"
+            "    Online::UnlockAchievement(Player, n\"HighFive\");\n    // Online::UnlockAchievement(Player, n\"Old\");\n"
+            "    Online::UnlockAchievement(Game::GetCody(), bWon ? n\"Won\" : n\"Lost\");\n    Online::UnlockAchievement(Player, AchievementName);\n"
+            "    Player.PlaySound(\"unlock_achievement\", n\"Mix\");\n    if (Comp.Achievement == n\"HighFive\") return;\n  }\n}\n");
+        CHECK(r.functions.size() == 1 && r.functions[0].name == "UnlockAchievement" && r.functions[0].calls == 3);
+        CHECK(r.ids == (std::vector<std::string>{"AllMinigames", "HighFive", "Won", "Lost"}));
+    }
     {   // Ren'Py and GDScript
         const Finds r = one("/game/script.rpy", "# achievement.grant(\"no\")\ndefine config.has_autosave = True\ndefine use_achievements = False\nlabel end:\n"
                                                  "    e \"Don't stop, the trophy = yours\"\n    $ achievement.grant(\"good_end\")\n    $ achievement.sync()\n");

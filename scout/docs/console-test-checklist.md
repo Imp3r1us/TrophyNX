@@ -166,6 +166,9 @@ Install both files and restart. Do the first two once from the album and once wi
 - [ ] **Emptied unlock (The Lord of the Rings: War in the North, 0.51.0):** Scout > Start the analysis finds main+0x912A60, main+0x912A70 and
       main+0x912C08 and names 46 of 46; install, restart the game. Revive a fallen ally: "Where there's life, there's hope" pops up.
       One kill must not unlock "Foe-hammer" (200 kills).
+- [ ] **Unreal's own unlock (It Takes Two, 0.51.0):** remove the recording hook, Scout > Start the analysis finds main+0x318AD9C. The report's
+      "Ids given to them" line lists the names from the scripts: keep it, to link them to the real titles. Install, restart the game,
+      earn one achievement: it pops up.
 - [ ] **RE Engine and limits (Monster Hunter Rise, 0.51.0):** Scout > Start the analysis with TrophyNX opened from a game (hold R): it ends,
       with a hook at main+0x665E120 and main+0x665E200. Opened from the album: it stops with "why it didn't work: not enough memory"
       and the app stays open. Close the app during the hook search, analyze again: the search is skipped once, with the reason.
