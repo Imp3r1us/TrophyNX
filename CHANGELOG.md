@@ -10,6 +10,16 @@ How to write a section (see `tools/release/changelog.py`):
   written for players: what changed for them, and what they need to do, if anything.
 - A release without a section for its version fails in CI.
 
+## 0.52.1 (2026-12-23)
+
+Popups you could hear but not see now show on screen.
+
+### Fixed
+- **Popups that played their sound but didn't appear.** The achievement unlocked and the popup even showed in screenshots, but the console often left it out of the screen. Popups now use another display level: on a console in handheld mode, all three test popups on that level were visible. Not tried on a TV yet.
+
+### Live module
+- Module 0.41.1 has this fix. Update it with the app and restart the console.
+
 ## 0.52.0 (2026-12-23)
 
 Scout can now hook It Takes Two's real unlock function.
