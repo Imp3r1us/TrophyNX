@@ -84,7 +84,7 @@ the value against the enum's last one (`cmp w19, #134; b.gt`). That spot is insi
 keeps every register it could disturb (x8-x17 and the flags) and puts them back. GTA Trilogy: 135 achievements for
 the one title (San Andreas 0-47, Vice City 48-90, GTA III 91-134), hooked at main+0x9AE0D0 (w19). Not tested in game.
 
-**Unreal games with their own unlock by name (0.51.0, It Takes Two)**: a function of the game such as
+**Unreal games with their own unlock by name (0.52.0, It Takes Two)**: a function of the game such as
 `UnlockAchievement(player, name)` is hooked when one of its parameters is an Unreal name, even when the game lists its
 functions with code instead of data. The names come from the game's readable scripts (AngelScript `n"Name"`), or from a
 PC list. Without any name there is nothing to hook. Checked on PC, not on a console.

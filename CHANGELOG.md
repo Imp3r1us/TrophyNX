@@ -10,6 +10,14 @@ How to write a section (see `tools/release/changelog.py`):
   written for players: what changed for them, and what they need to do, if anything.
 - A release without a section for its version fails in CI.
 
+## 0.52.0 (2026-12-23)
+
+Scout can now hook It Takes Two's real unlock function.
+
+### New
+- **It Takes Two, with Scout.** Open its Scout panel, start the analysis again, install, then restart the game. This replaces the recording Scout used to make for it, which couldn't unlock anything. The achievement names come from the game's own scripts, so some may look like code instead of a title. Checked on a PC only: nobody has tried it on a console yet.
+- **Other Unreal Engine games that unlock in the same way** can be found too, when Scout knows their achievement names.
+
 ## 0.51.0 (2026-12-23)
 
 Monster Hunter Rise gets its 100 Guild Card awards as achievements.
@@ -17,7 +25,6 @@ Monster Hunter Rise gets its 100 Guild Card awards as achievements.
 ### New
 - **Monster Hunter Rise: 100 achievements**, the game's own awards (50 from the base game, 50 from Sunbreak). They are read from your save, so awards you already have count straight away; with several hunters, an award earned by any of them counts. Checked on a PC with a real save. Nobody has tried them on a console yet: tell us in issue #74 if something looks wrong.
 - **The Lord of the Rings: War in the North: its 46 real achievements, with Scout.** The Switch version still calls its unlock code, but that code does nothing. Open its Scout panel, start the analysis, install, then restart the game. Most of what you did before doesn't count until you do it again. Checked on a PC only: nobody has tried it on a console yet, and some story achievements may not come.
-- **It Takes Two: Scout can now hook its real unlock function.** Open its Scout panel, start the analysis again, install, then restart the game. This replaces the recording Scout used to make for it, which couldn't unlock anything. The names come from the game's own scripts, so some may look like code instead of a title. Checked on a PC only: nobody has tried it on a console yet.
 - **See at a glance how a game works.** Each game now says **Save** (its achievements are read from your save, nothing to install) or **Needs a hook** (install one with Scout first), on its card and page. The page also says when a hook hasn't been tried on a console yet. All the games are listed in [docs/games.md](https://github.com/Imp3r1us/TrophyNX/blob/main/docs/games.md).
 - **Scout tells you why it didn't work, and what you can do about it**: not enough memory, a game too big to search, code that was removed from the Switch version, a game engine it can't read yet... You see it in the Scout panel after the analysis.
 - **Scout recognizes games made with Capcom's RE Engine** and looks for the game's own list of awards. Only Monster Hunter Rise was tried, on a PC: other games of this engine may use a version Scout can't read yet, and it says so.
