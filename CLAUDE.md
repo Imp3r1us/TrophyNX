@@ -28,7 +28,7 @@ need to change the code safely.
 A game JSON has `title_id`, `name`, `reader`, `save_files` and `achievements[]`, each with a `rule`. Readers (see
 `docs/reference.md`'s reader table and `docs/custom-achievements.md`) include `json`, `gamemaker` (lines), `binary_le` (fixed
 offsets: `mask` for bit flags, `needs` to check the table size, best value across all `save_files` = save slots),
-`es3` (Easy Save 3, encrypted), `theatrhythm`, `byml`, `gamedata_hash` / `totk_progress` (Zelda), `gvas`, `nrbf`, `fez`, `rpgmaker`, `sgb`, `deltarune`, `drifter`, `lua`, `xml`. A definition can also say `"unwrap"` (gzip / zlib / raw deflate layers) before a tree reader. Tree readers use
+`es3` (Easy Save 3, encrypted), `theatrhythm`, `byml`, `gamedata_hash` / `totk_progress` (Zelda), `gvas`, `nrbf`, `fez`, `mhrise`, `rpgmaker`, `sgb`, `deltarune`, `drifter`, `lua`, `xml`. A definition can also say `"unwrap"` (gzip / zlib / raw deflate layers) before a tree reader. Tree readers use
 `path` (`a/b[0]`, `list[=value]`). Lists generated from Steam carry each achievement's `"steam"` name.
 
 Optional `"support"` block (`status`, `tested[]` with required `evidence`, `limits`, `ref`): what the app shows as

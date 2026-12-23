@@ -41,6 +41,18 @@ for v in empty live other; do
         tests/native/mages_game.cpp -L$L/lib -lnx -o "$out/mages_$v.elf"
     /opt/devkitpro/tools/bin/elf2nso "$out/mages_$v.elf" "$out/mages_$v.nso" >/dev/null
 done
+for v in table plain works log; do
+    def=-DEMPTIED_$(echo $v | tr a-z A-Z)
+    $B/aarch64-none-elf-g++ -O2 -march=armv8-a+crc+crypto -mtp=soft -fPIE -specs=$L/switch.specs -I$L/include $def \
+        tests/native/emptied_game.cpp -L$L/lib -lnx -o "$out/emptied_$v.elf"
+    /opt/devkitpro/tools/bin/elf2nso "$out/emptied_$v.elf" "$out/emptied_$v.nso" >/dev/null
+done
+for v in awards dead other version; do
+    def=-DRE_$(echo $v | tr a-z A-Z)
+    $B/aarch64-none-elf-g++ -O2 -march=armv8-a+crc+crypto -mtp=soft -fPIE -specs=$L/switch.specs -I$L/include $def \
+        tests/native/re_game.cpp -L$L/lib -lnx -o "$out/re_$v.elf"
+    /opt/devkitpro/tools/bin/elf2nso "$out/re_$v.elf" "$out/re_$v.nso" >/dev/null
+done
 # A YoYo VM runner (GameMaker bytecode games): -fPIC, so its globals go through the GOT like the real runner's.
 mkdir -p "$out/gm" "$out/gm_nowin"
 $B/aarch64-none-elf-g++ -O2 -fPIC -march=armv8-a+crc+crypto -mtp=soft -specs=$L/switch.specs -I$L/include \
@@ -161,6 +173,38 @@ grep -q "numbers without names" "$out/mages_six.txt" && grep -q "^hook " "$out/m
     { echo "FAIL (mages): named by a list in another order"; cat "$out/mages_six.txt"; fail=1; }
 grep -q 'left out script command 0x2F of the table .*: not "type 1, one number, one call"' "$out/mages_other.txt" && ! grep -q "^hook " "$out/mages_other.txt" ||
     { echo "FAIL (mages other): hooked, or not seen"; cat "$out/mages_other.txt"; fail=1; }
+# RE Engine: the method named after awards that sets a bit by number, found by the names in the type database; the game's
+# own count gives how many there are. Not one that clears, that nothing calls, or that isn't named after awards.
+for v in awards dead other version; do
+    "$out/hook_cli" "$out/re_$v.nso" native "$out/re_$v" FAKE fake > "$out/re_$v.txt" 2>&1 || true
+done
+for want in "RE Engine: 2 method(s) named after awards" "candidate RecordManager::updateAwardUnlock at" "the game counts 40 of them; hooked 1 place(s)" \
+            "check patch structure: ok" "^hook RecordManager::updateAwardUnlock(number) at"; do
+    grep -q "$want" "$out/re_awards.txt" || { echo "FAIL (RE Engine): $want"; cat "$out/re_awards.txt"; fail=1; }
+done
+grep -q "left out RecordManager::updateAwardUnlock: nothing calls it on Switch" "$out/re_dead.txt" || { echo "FAIL (RE Engine dead)"; cat "$out/re_dead.txt"; fail=1; }
+grep -q "why it didn't work: FAILED, this is an RE Engine game and its method names were read" "$out/re_other.txt" || { echo "FAIL (RE Engine other)"; cat "$out/re_other.txt"; fail=1; }
+grep -q "why it didn't work: FAILED, RE Engine type database version 99 isn't supported" "$out/re_version.txt" || { echo "FAIL (RE Engine version)"; cat "$out/re_version.txt"; fail=1; }
+! grep -q "^hook " "$out/re_dead.txt" "$out/re_other.txt" "$out/re_version.txt" || { echo "FAIL (RE Engine): a look-alike was hooked"; fail=1; }
+# An unlock(number, value) the port emptied but still calls: hooked, with the names and targets of the table the game
+# builds; without one, only for the calls that pass -1. Not one that works, nor an emptied function without any -1.
+for v in table plain works log; do
+    "$out/hook_cli" "$out/emptied_$v.nso" native "$out/emptied_$v" FAKE fake > "$out/emptied_$v.txt" 2>&1 || true
+done
+for want in "4 call(s) still pass it a number (4 different ones) and a value" "table of 6 achievements" "check patch structure: ok" \
+            "^hook emptied unlock at main+.*(number, value) at .* (w1)" "^6 achievements"; do
+    grep -q "$want" "$out/emptied_table.txt" || { echo "FAIL (emptied table): $want"; cat "$out/emptied_table.txt"; fail=1; }
+done
+grep -q "only calls that unlock outright count" "$out/emptied_plain.txt" && grep -q "^hook emptied unlock" "$out/emptied_plain.txt" ||
+    { echo "FAIL (emptied plain)"; cat "$out/emptied_plain.txt"; fail=1; }
+! grep -q "^hook \|candidate emptied" "$out/emptied_works.txt" "$out/emptied_log.txt" || { echo "FAIL (emptied): a look-alike was hooked"; fail=1; }
+# Limits: too little memory or time stops the search, with the reason and what to do.
+TS_LIMIT_MB=8 "$out/hook_cli" "$out/re_awards.nso" native "$out/re_mb" FAKE fake > "$out/re_mb.txt" 2>&1 || true
+TS_LIMIT_SECONDS=0.000001 "$out/hook_cli" "$out/re_awards.nso" native "$out/re_sec" FAKE fake > "$out/re_sec.txt" 2>&1 || true
+grep -q "^no hook: not enough memory" "$out/re_mb.txt" && grep -q "what you can do: FAILED, start TrophyNX from a game" "$out/re_mb.txt" ||
+    { echo "FAIL (limits): memory"; cat "$out/re_mb.txt"; fail=1; }
+grep -q "^no hook: stopped after" "$out/re_sec.txt" && grep -q "why it didn't work: FAILED, stopped after" "$out/re_sec.txt" ||
+    { echo "FAIL (limits): time"; cat "$out/re_sec.txt"; fail=1; }
 # GameMaker bytecode: game.win's trophy_unlock (script 2) hooked at the runner's script entry, found from DoCall.
 "$out/hook_cli" "$out/gm/main.nso" gamemaker "$out/gm/out" FAKE fake > "$out/gm.txt" 2>&1 || true
 for want in "game.win: left out script achievement_get_state" \

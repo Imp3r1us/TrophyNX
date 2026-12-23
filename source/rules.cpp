@@ -688,7 +688,15 @@ bool parseSupportIndex(const char* text, std::map<uint64_t, SupportInfo>& out, s
     if (cJSON_IsObject(games)) cJSON_ArrayForEach(e, games) {
         uint64_t id = e->string ? strtoull(e->string, nullptr, 16) : 0;
         if (!id || strlen(e->string) != 16) { errors += std::string("support.json: '") + (e->string ? e->string : "") + "' is not a title ID\n"; continue; }
+        const std::string known = out[id].hook;
         supportFromJson(e, out[id]);
+        out[id].hook = known;
+    }
+    cJSON* hooks = cJSON_GetObjectItemCaseSensitive(root, "hooks");   // games Scout can hook, with or without a list
+    if (cJSON_IsObject(hooks)) cJSON_ArrayForEach(e, hooks) {
+        uint64_t id = e->string ? strtoull(e->string, nullptr, 16) : 0;
+        if (!id || strlen(e->string) != 16) { errors += std::string("support.json: '") + (e->string ? e->string : "") + "' is not a title ID\n"; continue; }
+        out[id].hook = jstr(e, "status") == "works" && !jstr(e, "evidence").empty() ? "works" : "untested";
     }
     cJSON_Delete(root);
     return true;
@@ -699,6 +707,12 @@ void loadSupportIndex(const std::string& path, std::map<uint64_t, SupportInfo>& 
     if (!readFile(path, buf)) return;   // optional
     buf.push_back(0);
     parseSupportIndex((const char*)buf.data(), out, errors);
+}
+
+UnlockSource unlockSource(const Game& g) {
+    const bool hook = !g.support.hook.empty() || g.hook >= HookState::Ready;
+    if (!g.reader.empty()) return hook ? UnlockSource::SaveOrHook : UnlockSource::Save;
+    return hook ? UnlockSource::Hook : UnlockSource::None;
 }
 
 SupportLevel supportLevel(const Game& g) {
@@ -722,6 +736,9 @@ std::vector<std::string> supportLog(const Game& g) {
     std::string line = std::string("Support: ") + NAMES[(int)lv];
     if (!g.support.ref.empty()) line += " (" + g.support.ref + ")";
     out.push_back(line);
+    static const char* const SOURCES[] = {"play time only", "read from the save", "read from the save (a Scout hook is possible)", "needs a Scout hook"};
+    out.push_back(std::string("Achievements: ") + SOURCES[(int)unlockSource(g)] +
+                  (g.support.hook.empty() ? "" : g.support.hook == "works" ? ", hook seen working on a console" : ", hook checked on a PC only"));
     const std::string& st = g.support.status;
     if (st == "tested" && lv != SupportLevel::Tested)
         out.push_back(g.reader.empty() ? "  \"tested\" is ignored: this list doesn't read the save."
@@ -1064,6 +1081,7 @@ static std::string describeDoc(const SgbDoc& d) { return d.info.summary; }
 static std::string describeDoc(const DeltaruneDoc& d) { return d.info.summary; }
 static std::string describeDoc(const DrifterDoc& d) { return d.info.summary; }
 static std::string describeDoc(const FezDoc& d) { return d.info.summary; }
+static std::string describeDoc(const MhriseDoc& d) { return d.info.summary; }
 static std::string describeDoc(const LuaDoc& d) { return d.info.summary; }
 static std::string describeDoc(const XmlDoc& d) { return d.info.summary; }
 static std::string describeDoc(const TheatrhythmDoc& d) { return d.info.summary; }
@@ -1082,6 +1100,7 @@ static size_t memoryFactor(const XmlDoc*) { return 2; }   // streaming (live mod
 static size_t memoryFactor(const LuaDoc*) { return 12; }   // raw DEFLATE (~x3..x10) then only the rule values (the text is kept whole)
 static size_t memoryFactor(const DrifterDoc*) { return 6; }   // gzip (~x4) of .NET streams, only the rule values of the Global object are kept
 static size_t memoryFactor(const FezDoc*) { return 2; }   // a handful of values and the achievement ids
+static size_t memoryFactor(const MhriseDoc*) { return 2; }   // read in pieces in the live module
 static size_t memoryFactor(const DeltaruneDoc*) { return 3; }   // parsed JSON text (~1x) + a small tree (flags kept sparse)
 static size_t memoryFactor(const RpgMakerDoc*) { return 48; }   // LZString / zlib (x3..x10) then a JSON tree
 static size_t memoryFactor(const GameMakerDoc*) { return 16; }
@@ -1184,6 +1203,7 @@ template <class Doc> static bool readsInPieces(const Doc*) { return false; }
 static bool readsInPieces(const SgbDoc*) { return true; }
 static bool readsInPieces(const BymlDoc*) { return true; }
 static bool readsInPieces(const DeltaruneDoc*) { return true; }   // the derived values only, from a window over the file
+static bool readsInPieces(const MhriseDoc*) { return true; }   // the start of the file only
 static bool readsInPieces(const GvasDoc*) { return true; }   // Unreal: a window over the file, only the rule values built
 static bool readsInPieces(const JsonDoc*) { return true; }   // only plain JSON (GVAS, NRBF... derive from JsonDoc)
 template <class Doc> static bool parseInPieces(Doc&, const ReadFn&, uint64_t, const std::vector<std::string>&, size_t) { return false; }
@@ -1195,6 +1215,11 @@ static bool parseInPieces(SgbDoc& d, const ReadFn& rd, uint64_t size, const std:
 static bool parseInPieces(DeltaruneDoc& d, const ReadFn& rd, uint64_t size, const std::vector<std::string>& paths, size_t avail) {
     size_t budget = avail > 32 * 1024 ? avail - 32 * 1024 : 1;
     return d.parseStream(rd, size, paths, budget);
+}
+// Monster Hunter Rise: the awards are near the start of the save, the rest isn't read.
+static bool parseInPieces(MhriseDoc& d, const ReadFn& rd, uint64_t size, const std::vector<std::string>&, size_t avail) {
+    size_t budget = avail > 32 * 1024 ? avail - 32 * 1024 : 1;
+    return d.parseStream(rd, size, budget);
 }
 // Unreal GVAS (OCTOPATH, Poppy Playtime...): a 64 KB window, properties nobody needs are skipped with a seek.
 static bool parseInPieces(GvasDoc& d, const ReadFn& rd, uint64_t size, const std::vector<std::string>& paths, size_t avail) {
@@ -1570,6 +1595,7 @@ static void evaluateSaveFrom(Game& g, SaveSource& src) {
     else if (g.reader == "deltarune") evaluateTree<DeltaruneDoc>(g, src);
     else if (g.reader == "drifter") evaluateTree<DrifterDoc>(g, src);
     else if (g.reader == "fez") evaluateTree<FezDoc>(g, src);
+    else if (g.reader == "mhrise") evaluateTree<MhriseDoc>(g, src);
     else if (g.reader == "lua") evaluateTree<LuaDoc>(g, src);
     else if (g.reader == "xml") evaluateTree<XmlDoc>(g, src);
     else if (g.reader == "theatrhythm") evaluateTree<TheatrhythmDoc>(g, src);

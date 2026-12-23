@@ -1,4 +1,5 @@
 #include "render.h"
+#include "spaces.h"
 #include <algorithm>
 #include <cmath>
 #include <cstring>
@@ -272,6 +273,7 @@ int Font::ascent(int px) {
 }
 
 const Font::Glyph& Font::glyph(int px, uint32_t cp, int weight) {
+    cp = plainSpace(cp);
     uint64_t key = ((uint64_t)weight << 56) | ((uint64_t)px << 32) | cp;
     auto it = cache.find(key);
     if (it != cache.end()) return it->second;

@@ -1042,6 +1042,40 @@ function isFez(buf) {
   try { return parseFez(buf).meta.named; } catch (e) { return false; }
 }
 
+// ================================================================== Monster Hunter Rise (data00<n>Slot.bin)
+// Same tree as mhriseToJson in source/formats/mhrise.cpp (see include/save_formats.h): an RE Engine save, plain or raw
+// DEFLATE, whose fields are named by a hash; only the hunter's awards are read.
+function parseMhrise(buf) {
+  const bad = (en, fr) => { throw new Error(T(en, fr)); };
+  const MAX = 2 << 20;
+  if (buf.length < 0x28) bad('not a Monster Hunter Rise save (too short)', 'pas une sauvegarde Monster Hunter Rise (trop courte)');
+  const u32 = (b, o) => (b[o] | b[o + 1] << 8 | b[o + 2] << 16 | b[o + 3] << 24) >>> 0;
+  if (u32(buf, 0) !== 0x53535344 || u32(buf, 4) !== 2) bad('not a Monster Hunter Rise save (no DSSS header)', 'pas une sauvegarde Monster Hunter Rise (pas d\'en-tête DSSS)');
+  const flags = u32(buf, 8);
+  if (flags !== 0 && flags !== 8) bad('RE Engine save packed in an unknown way (flags ' + flags + ')', 'sauvegarde RE Engine compressée d\'une façon inconnue (flags ' + flags + ')');
+  let d = buf.subarray(0x10);
+  if (flags === 8) {
+    const n = u32(buf, 0x1C);
+    if (n > buf.length - 0x28) bad('the save is cut short', 'la sauvegarde est coupée');
+    d = inflateRawSync(buf.subarray(0x28, 0x28 + n), 64 << 20);
+  }
+  const end = Math.min(d.length, MAX);
+  for (let o = 0; o + 36 <= end; o++) {
+    if (d[o] !== 0x08 || u32(d, o) !== 0xAA933608 || u32(d, o + 4) !== 0x11 || u32(d, o + 8) !== 1 || u32(d, o + 16) !== 0x6829AAB6 ||
+        u32(d, o + 20) !== 0xFFFFFFFF || u32(d, o + 24) !== 8 || u32(d, o + 28) !== 4) continue;   // AwardFlag { _Flag: u32[] }
+    const count = u32(d, o + 32);
+    if (count < 1 || count > 8 || o + 40 + count * 4 > end || u32(d, o + 36) !== 0) continue;
+    const awards = [];
+    for (let i = 0; i < 100; i++) awards.push(i < count * 32 ? u32(d, o + 40 + (i >> 5) * 4) >>> (i & 31) & 1 : 0);
+    return { mhrise: true, tree: { awards }, meta: { awards: awards.filter(Boolean).length } };
+  }
+  return bad('no hunter\'s awards in this file (not a Monster Hunter Rise data00<n>Slot.bin?)', 'pas de récompenses de chasseur dans ce fichier (pas un data00<n>Slot.bin de Monster Hunter Rise ?)');
+}
+function isMhrise(buf) {
+  if (buf.length <= 0x28 || buf[0] !== 0x44 || buf[1] !== 0x53 || buf[2] !== 0x53 || buf[3] !== 0x53) return false;
+  try { parseMhrise(buf); return true; } catch (e) { return false; }
+}
+
 // ================================================================== DELTARUNE (deltarune.sav)
 // Same tree as deltaruneToJson in source/formats/deltarune.cpp (see include/save_formats.h): a JSON object
 // {file name: file text}; "filechN_S" texts are the lines of scr_saveprocess (console branch), arrays as
@@ -1946,7 +1980,7 @@ function aesSaveFindKey(main, save, skip, headerless) {
   return null;
 }
 
-const api = { aesEcbDecrypt, aesSaveUnwrap, aesSaveKeyOk, aesSaveFindKey, nsoSegments, decryptEs3, parseEs3, es3FindPassword, Reader, parseRpgMaker, isRpgMaker, parseGameMaker, isGameMaker, lzStringDecompressB64, parseGvas, isGvas, parseNrbf, isNrbf, parseOdin, isOdin, parseSgb, isSgb, parseDeltarune, isDeltarune, parseDrifter, isDrifter, parseFez, isFez, parseLua, isLua, parseXml, isXml, unwrapLayers, lz4Block, KNOWN_XOR_KEYS, xorBytes, looksXorText, guessXorKey, unwrapXor,
+const api = { aesEcbDecrypt, aesSaveUnwrap, aesSaveKeyOk, aesSaveFindKey, nsoSegments, decryptEs3, parseEs3, es3FindPassword, Reader, parseRpgMaker, isRpgMaker, parseGameMaker, isGameMaker, lzStringDecompressB64, parseGvas, isGvas, parseNrbf, isNrbf, parseOdin, isOdin, parseSgb, isSgb, parseDeltarune, isDeltarune, parseDrifter, isDrifter, parseFez, isFez, parseMhrise, isMhrise, parseLua, isLua, parseXml, isXml, unwrapLayers, lz4Block, KNOWN_XOR_KEYS, xorBytes, looksXorText, guessXorKey, unwrapXor,
   parseMsgpack, inflateRawSync, sha1, pbkdf2Sha1, aes128CbcDecrypt, setPassword, isTheatrhythm, parseTheatrhythm, decryptTheatrhythm, theatrhythmFindPassword, TH_FILES };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else root.SaveFormats = api;

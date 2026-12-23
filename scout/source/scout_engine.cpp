@@ -141,7 +141,7 @@ void psnListFor(hook::Result& r, Analysis& a, const std::string& title, const st
 // No unlock in the engine's own layer: the game may call a platform backend directly (Epic EOS, Xbox,
 // GOG Galaxy, Google Play...), which the any-engine finder hooks. Before the recording, which only watches.
 void nativeInstead(hook::Result& r, const std::string& main_nso, const std::vector<std::string>& ids) {
-    if (r.ok) return;
+    if (r.ok || hook::stopped(r)) return;   // a limit was reached: the next search would reach it too
     hook::Result native = hook::makeNative(main_nso, ids);
     if (!native.ok) {
         r.log.push_back("no platform achievement API either: " + native.why);
@@ -155,7 +155,7 @@ void nativeInstead(hook::Result& r, const std::string& main_nso, const std::vect
 }
 
 void recordingInstead(hook::Result& r, const std::string& main_nso, const std::vector<u8>& metadata) {
-    if (r.ok) return;
+    if (r.ok || hook::stopped(r)) return;   // a limit was reached: the next search would reach it too
     hook::Result rec = hook::makeRecord(main_nso, metadata);
     if (!rec.ok) {
         r.log.push_back("no recording hook either: " + rec.why);
@@ -171,6 +171,13 @@ void recordingInstead(hook::Result& r, const std::string& main_nso, const std::v
 // Whether the hook step fits: main's image (to the end of .data), its largest compressed segment while it's
 // decompressed, the metadata, and as much again for its parsed tables, plus 32 MB for the rest. Logged either
 // way. A failed allocation aborts the homebrew (and with it hbloader), so this is checked first.
+// How long the hook search may take on the console: the biggest known game takes seconds on a PC.
+constexpr double kHookSeconds = 240;
+
+// A file that exists only while the hook search runs. Still there at the next analysis: the app was closed or crashed
+// during it, so that search is skipped once, with the reason, instead of ending the same way again.
+std::string searchMarker(const std::string& work_dir) { return work_dir + "/hook_search_running.txt"; }
+
 bool hookFits(const std::string& work_nso, FILE* mf, bool applet_mode) {
     NsoHeader h {};
     u64 image = 0, seg = 0, md = 0;
@@ -461,9 +468,35 @@ bool analyzeGame(const GameTarget& target, const std::vector<std::string>& keywo
         if (!record && !events_text.empty() && !hook::parseEvents(events_text, events, events_why)) {
             applog::write("hook: events file: %s", events_why.c_str());
         }
+        const std::string marker = searchMarker(work_dir);
+        std::string last_time;
+        if (FILE* f = std::fopen(marker.c_str(), "rb")) {
+            char b[160];
+            last_time.assign(b, std::fread(b, 1, sizeof(b), f));
+            std::fclose(f);
+            std::remove(marker.c_str());   // the next analysis searches again
+            if (last_time.empty()) last_time = "unknown";
+        }
+        const u64 free_mb = freeHeap() >> 20;
+        if (target.title_id && last_time.empty()) {
+            if (FILE* f = std::fopen(marker.c_str(), "wb")) {
+                std::fprintf(f, "%llu MB free, %s", static_cast<unsigned long long>(free_mb), applet_mode ? "opened from the album" : "opened from a game");
+                std::fclose(f);
+            }
+        }
+        hook::setLimits(hook::Limits{[] { return freeHeap(); }, kHookSeconds});
         if (!target.title_id) {
             if (mf) std::fclose(mf);
             out.hook_why = "not an installed game";
+        } else if (!last_time.empty()) {
+            if (mf) std::fclose(mf);
+            out.hook_why = "skipped this time: the last search on this game never finished";
+            applog::write("hook: %s (%s)", out.hook_why.c_str(), last_time.c_str());
+            hook::addCheck(out.hook, "why it didn't work", false,
+                           "last time, TrophyNX closed or crashed while searching this game (" + last_time + "), so the search was skipped to avoid it happening again");
+            hook::addCheck(out.hook, "what you can do", false,
+                           "analyze it once more to try again, with TrophyNX started from a game (hold R while opening it) for more memory. If it stops again, "
+                           "ask for this game on GitHub");
         } else if (record || !events.empty() || (!mf && !unreal)) {   // only main: fine in applet mode too
             const bool native = !record && events.empty();   // not Unity, Unreal or GameMaker
             // Unity events name methods (Class.Method), and Unity recording picks methods: the
@@ -543,7 +576,8 @@ bool analyzeGame(const GameTarget& target, const std::vector<std::string>& keywo
             hook::summarize(out.hook);
             std::vector<u8>().swap(event_metadata);
             hook::verify(work_nso, out.hook);
-            for (const auto& l : out.hook.log) applog::write("hook: %s", l.c_str());
+            hook::explain(out.hook);
+            applog::writeLines("hook: ", out.hook.log);
             if (out.hook.ok) {
                 out.game = target.title_name.empty() ? target.display_name : target.title_name;
                 out.package = std::string(selector::kHooksDir) + "/" + draft_id;
@@ -561,6 +595,10 @@ bool analyzeGame(const GameTarget& target, const std::vector<std::string>& keywo
             out.hook_why = applet_mode
                            ? "not enough memory for this game's main in the album: start the homebrew from a game (hold R)"
                            : "not enough memory for this game's main";
+            hook::Result none;
+            none.why = std::string(hook::kNoMemory) + " to search this game's code";
+            hook::explain(none);
+            out.hook.checks = none.checks;
         } else {
             report(6, "Looking for an unlock hook", "achievement enum, unlocking methods, free space in main", 0.5);
             // One allocation of the file's size (growing by doubling would need up to twice as much).
@@ -610,7 +648,8 @@ bool analyzeGame(const GameTarget& target, const std::vector<std::string>& keywo
             hook::summarize(out.hook);
             std::vector<u8>().swap(metadata);   // room for main again: the patch is checked against it
             hook::verify(work_nso, out.hook);
-            for (const auto& l : out.hook.log) applog::write("hook: %s", l.c_str());
+            hook::explain(out.hook);
+            applog::writeLines("hook: ", out.hook.log);
             if (out.hook.ok) {
                 out.game = target.title_name.empty() ? target.display_name : target.title_name;
                 out.package = std::string(selector::kHooksDir) + "/" + draft_id;
@@ -625,6 +664,7 @@ bool analyzeGame(const GameTarget& target, const std::vector<std::string>& keywo
                 applog::write("hook: none: %s", out.hook.why.c_str());
             }
         }
+        std::remove(marker.c_str());
     }
 
     // Stage 7: Reports + TrophyNX draft list

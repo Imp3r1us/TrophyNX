@@ -1,5 +1,6 @@
 // Achievement popup renderer: text bar + icon + tier medal, drawn in software into RGBA8.
 #include "popup_draw.h"
+#include "spaces.h"
 #include <algorithm>
 #include <cmath>
 #include <cstring>
@@ -89,7 +90,7 @@ static uint32_t nextCp(const char*& s) {
     if (extra) c &= (0x3F >> extra);
     while (extra-- > 0 && (*u & 0xC0) == 0x80) c = (c << 6) | (*u++ & 0x3F);
     s = (const char*)u;
-    return c;
+    return plainSpace(c);
 }
 
 static float textWidth(const std::string& t, float px, float spacing = 0) {

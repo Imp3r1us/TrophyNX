@@ -237,6 +237,7 @@ std::string overviewStatus(const Library& lib, uint32_t& scol);
 std::string gameStatus(const Game& g, uint32_t& scol);
 const char* supportLabel(SupportLevel lv, bool shortForm, uint32_t& col);
 std::string supportDetails(const Game& g, SupportLevel lv);
+std::string unlockLabel(const Game& g, bool shortForm, uint32_t& col);
 int drawSupportPill(UI& ui, int right, int cy, SupportLevel lv, uint32_t bg);
 
 /// The loading screen and a rebuild of the library with the lists now on the SD card (main.cpp)

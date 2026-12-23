@@ -72,8 +72,7 @@ Blasphemous (by name: `GrantAchievement`, 45 names; its progress achievements go
 DRAGON QUEST I & II HD-2D Remake (Unreal: `RequestUnlockAchievement(EAchievement)`, 48; the achievements counted
 through `CountupAchievementValue` may not pass there: check the call counter after one).
 
-Not hookable automatically (checked): native games (their unlock code is game-specific: War in the North
-builds an id table at startup, 01001DC025BC4000's `Achievements` class is never called), OCTOPATH II (its
+Not hookable automatically (checked): native games (their unlock code is game-specific: 01001DC025BC4000's `Achievements` class is never called), OCTOPATH II (its
 achievements are labels, no id enum), It Takes Two (AngelScript). DAVE THE DIVER, once on this list (an event counter enum), is hooked since 0.15.17
 through its achievement objects (below), and native games have finders of their own since 0.15.8 ("Any other engine").
 

@@ -77,7 +77,7 @@ Only games with a recipe in TrophyNX can do this: see
 ### Finding more of these games
 
 Every analysis also searches the game's readable scripts (Lua, JavaScript, Ren'Py, Python, GDScript...) for achievement code. When
-there is no hook but such code exists, the panel says so, and **Tools > Last analysis** lists it: switches with **Achievements OFF**,
+there is no hook, the panel says **why it didn't work** and **what you can do**. When such code exists, the panel says so, and **Tools > Last analysis** lists it: switches with **Achievements OFF**,
 the game's unlock functions and their ids. Nothing is changed in the game. Report it on GitHub with that page: the game may only
 need a recipe. A find isn't a promise: the switch can be unused, or the game may not keep what it unlocks.
 

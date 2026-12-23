@@ -17,7 +17,7 @@ REQUIRES = {'any': '0.40.0', 'all': '0.40.0'}
 # rule options -> first app version that reads them (alone or inside "any" / "all")
 OPTIONS = {'ranges': '0.50.0'}
 # readers -> first app version that has them
-READERS = {'fez': '0.47.0'}
+READERS = {'fez': '0.47.0', 'mhrise': '0.51.0'}
 
 def version(v):
     return tuple(int(x) if x.isdigit() else 0 for x in (str(v).split('.') + ['0', '0', '0'])[:3])

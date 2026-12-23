@@ -421,9 +421,10 @@ void buildLibrary(Library& lib, plat::ProgressFn progress, void* ctx, bool reuse
             (!isCleanText(g.name) || (g.name.size() == 16 && g.name.find_first_not_of("0123456789ABCDEF") == std::string::npos)))
             g.name = it->second.name;   // console gave no usable name
         if (it != defs.end()) { applyGameDef(g, it->second); localizeGame(g); }
-        else {
-            auto si = supportIndex.find(g.id);
-            if (si != supportIndex.end()) g.support = si->second;
+        auto si = supportIndex.find(g.id);
+        if (si != supportIndex.end()) {
+            if (it == defs.end()) g.support = si->second;
+            else g.support.hook = si->second.hook;   // the rest is in the list itself
         }
         applyScoutLinks(g.achs, scoutLinks(prefs, g.id));
         for (const Achievement& a : g.achs) {

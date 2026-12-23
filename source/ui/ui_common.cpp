@@ -313,6 +313,7 @@ std::string overviewStatus(const Library& lib, uint32_t& scol) {
 }
 
 std::string gameStatus(const Game& g, uint32_t& scol) {
+    if (unlockSource(g) == UnlockSource::Hook && g.hook < HookState::Installed) return TR("status.needs_hook");
     if (g.hasDefinition && g.reader.empty()) return TR("status.themed");
     if (g.hasDefinition) {
         switch (g.saveStatus) {
@@ -336,6 +337,19 @@ const char* supportLabel(SupportLevel lv, bool shortForm, uint32_t& col) {
         case SupportLevel::PlaytimeOnly: col = C_SUB; return shortForm ? "" : TR("support.playtime");
         default: col = C_SUB; return shortForm ? "" : TR("support.none");
     }
+}
+
+// Where the game's own achievements come from (unlockSource). "" for a game with play-time achievements only.
+std::string unlockLabel(const Game& g, bool shortForm, uint32_t& col) {
+    const UnlockSource s = unlockSource(g);
+    if (s == UnlockSource::None) return "";
+    if (s == UnlockSource::Hook) {
+        col = 0xFF4FD1E0;
+        if (shortForm) return TR("unlock.short.hook");
+        return g.support.hook == "untested" ? TR("unlock.hook_untested") : TR("unlock.hook");
+    }
+    col = C_GREEN;
+    return shortForm ? TR("unlock.short.save") : s == UnlockSource::Save ? TR("unlock.save") : TR("unlock.save_or_hook");
 }
 
 // The details the repository has for the game page: confirmed versions, reader, where it's tracked, known limits.

@@ -19,6 +19,7 @@
 #include "il2cpp.h"
 #include "types.h"
 
+#include <functional>
 #include <string>
 #include <vector>
 
@@ -258,6 +259,20 @@ std::vector<u32> eosCaveCode(u64 cave, u64 counter, u64 bits, const std::vector<
 
 // Adds a check (or updates the one of that name) and logs it.
 void addCheck(Result& r, const std::string& name, bool ok, const std::string& detail);
+// Limits for the searches (the console: a failed allocation aborts the app, a long search looks like a hang). Set before
+// a make*(): free_memory says what is free now, seconds is the time all the searches together may take from this call on (0:
+// no limit). A search that would go past one stops, not ok, and `why` starts with kNoMemory or kNoTime.
+struct Limits {
+    std::function<u64()> free_memory;
+    double seconds = 0;
+};
+extern const char* const kNoMemory;   // "not enough memory"
+extern const char* const kNoTime;     // "stopped after"
+void setLimits(const Limits& l);
+bool stopped(const Result& r);        // not ok because of a limit
+// Not ok: two checks for the player, "why it didn't work" (in plain words, from `why` and the log) and "what you can do".
+void explain(Result& r);
+
 // After any make*(): the checks the log tells (candidates left out for a PC-relative first instruction or no
 // callers, no room for code or bits), and the hook itself.
 void summarize(Result& r);
@@ -277,6 +292,16 @@ std::vector<u32> resyncCave(u64 cave, u64 state, u64 resync, const std::vector<u
 std::vector<u32> eventCaveCode(u64 cave, u64 counter, u64 bits, u32 bit, u32 displaced, u64 back, u64 report = 0);
 std::vector<u32> caveCode(u64 cave, u64 counter, u64 bits, u32 arg_register, u32 limit, u32 displaced, u64 back,
                           u64 report = 0);
+// An emptied unlock(number, value): counts when the value reaches the number's target; and the other ways to it.
+struct GameTable {     // the game's own rows, in order: {u32 number, ..., u32 target at `target`, ...}
+    u64 at = 0;        // main offset of the pointer to the first row
+    u32 stride = 0;    // 0: not known
+    u32 first = 0;     // the first row's number
+    u32 target = 0;
+};
+std::vector<u32> progressCaveCode(u64 cave, u64 counter, u64 bits, const std::vector<u32>& targets, const GameTable& table, u32 displaced, u64 back,
+                                  u64 report);
+std::vector<u32> progressStubCode(u64 cave, u64 unlock, bool script, u64 check, u64 read, u32 displaced, u64 back);
 // caveCode for a hook inside a function, where x8-x17 and the flags may be live: they are kept on the stack (0x60
 // bytes below sp) around it, and restored before the moved instruction. That instruction must not be PC-relative
 // and arg_register must not be x9-x13 (the cave's own).

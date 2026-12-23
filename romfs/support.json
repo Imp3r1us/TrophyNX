@@ -3,5 +3,37 @@
  "games": {
   "010062B01525C000": {"name": "Persona 4 Golden", "status": "requested", "ref": "issue #132 (save shared)"},
   "010015100B514000": {"name": "Super Mario Bros. Wonder", "status": "requested", "ref": "issues #50, #53 (saves shared)"}
+ },
+ "_hooks_note": "Games Scout can hook. A game whose list reads the save doesn't need it; for the others the app says \"Needs a Scout hook\". status: \"works\" (it unlocked something on a real console: evidence required) or \"untested\" (checked on a PC only). count: how many achievements the hook covers, when known.",
+ "hooks": {
+  "010029600D56A000": {"name": "Katana ZERO", "status": "works", "evidence": "3 of 3 achievements recorded on a console, game 1.0.5"},
+  "010062B01525C000": {"name": "Persona 4 Golden", "status": "works", "count": 49, "evidence": "\"The Other Self\" unlocked on a console"},
+  "01004D501F078000": {"name": "The Lord of the Rings: War in the North", "status": "untested", "count": 46},
+  "01005CA01580E000": {"name": "Persona 5 Royal", "status": "untested"},
+  "0100C3C012718000": {"name": "GTA: The Trilogy – The Definitive Edition", "status": "untested", "count": 135},
+  "0100D7C01F254000": {"name": "Dragon Quest I & II HD-2D Remake", "status": "untested", "count": 48},
+  "010080B00AD66000": {"name": "Undertale", "status": "untested", "count": 29},
+  "0100E5600D446000": {"name": "Ni no Kuni: Wrath of the White Witch", "status": "untested"},
+  "0100CB000A142000": {"name": "Phoenix Wright: Ace Attorney Trilogy", "status": "untested", "count": 31},
+  "010040000C596000": {"name": "STEINS;GATE ELITE", "status": "untested", "count": 26},
+  "010001300D14A000": {"name": "Castle Crashers Remastered", "status": "untested", "count": 12},
+  "01001A500E8B4000": {"name": "SUPERHOT", "status": "untested", "count": 29},
+  "0100005027A18000": {"name": "Graveyard Keeper 2", "status": "untested", "count": 38},
+  "01002E700C366000": {"name": "COCOON", "status": "untested", "count": 18},
+  "01006FD0080B2000": {"name": "Overcooked! 2", "status": "untested", "count": 54},
+  "0100A1C00359C000": {"name": "TowerFall", "status": "untested", "count": 27},
+  "0100D810170D0000": {"name": "Nine Sols", "status": "untested", "count": 35},
+  "0100FCF002A58000": {"name": "Ultimate Chicken Horse", "status": "untested", "count": 31},
+  "0100307018934000": {"name": "SIGNALIS", "status": "untested", "count": 13},
+  "010026300BA4A000": {"name": "Slay the Spire", "status": "untested", "count": 46},
+  "01007B5017A12000": {"name": "Sifu", "status": "untested", "count": 50},
+  "0100C3801C786000": {"name": "Poppy Playtime: Chapter 1", "status": "untested"},
+  "010081B01777C000": {"name": "THEATRHYTHM FINAL BAR LINE", "status": "untested"},
+  "010097F018538000": {"name": "DAVE THE DIVER", "status": "untested"},
+  "0100633007D48000": {"name": "Hollow Knight", "status": "untested", "count": 63},
+  "0100698009C6E000": {"name": "Blasphemous", "status": "untested", "count": 45},
+  "010086A022444000": {"name": "BALL x PIT", "status": "untested", "count": 64},
+  "0100CD801CE5E000": {"name": "Balatro", "status": "untested"},
+  "0100B04011742000": {"name": "Monster Hunter Rise", "status": "untested", "count": 100}
  }
 }
