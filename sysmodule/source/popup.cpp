@@ -233,6 +233,11 @@ static Result addToLayerStack(ViLayer* layer, ViLayerStack stack) {   // IManage
     return serviceDispatchIn(viGetSession_IManagerDisplayService(), 6000, in);
 }
 
+// The popup's display level: above games, below the maximum. At the maximum (255, what Tesla overlays use) the screen
+// often leaves the layer out while every call succeeds and screenshots still show it (firmware 22.5, handheld, checked
+// with numbered popups: 255 was often missed, 100 was seen each time, then 15 times out of 15 with this fix).
+static const s32 POPUP_Z = 100;
+
 struct Overlay {
     ViDisplay display = {};
     ViLayer layer = {};
@@ -263,13 +268,15 @@ struct Overlay {
         g_layersOpen++;
         viSetLayerScalingMode(&layer, ViScalingMode_FitToLayer);
         s32 z = 0;
-        if (R_SUCCEEDED(viGetZOrderCountMax(&display, &z)) && z > 0) viSetLayerZ(&layer, z);
-        else viSetLayerZ(&layer, 255);
+        if (R_FAILED(viGetZOrderCountMax(&display, &z)) || z <= 0 || z > POPUP_Z) z = POPUP_Z;
+        if (R_FAILED(rc = viSetLayerZ(&layer, z))) PLOG("popup: layer level %d 0x%X", (int)z, rc);
         // also in screenshots and recordings, like system notifications
         const ViLayerStack stacks[] = {ViLayerStack_Default, ViLayerStack_Screenshot, ViLayerStack_Recording,
                                        ViLayerStack_Arbitrary, ViLayerStack_LastFrame, ViLayerStack_Null,
                                        ViLayerStack_ApplicationForDebug, ViLayerStack_Lcd};
-        for (ViLayerStack s : stacks) addToLayerStack(&layer, s);
+        for (ViLayerStack s : stacks) {
+            if (R_FAILED(rc = addToLayerStack(&layer, s))) PLOG("popup: layer stack %d 0x%X", (int)s, rc);
+        }
         if (R_FAILED(rc = viSetLayerSize(&layer, w, h)) || R_FAILED(rc = viSetLayerPosition(&layer, (float)x, (float)y))) {
             PLOG("popup: layer size/position 0x%X", rc); return false;
         }
