@@ -1,0 +1,449 @@
+{
+ "title_id": "010013C00E930000",
+ "name": "Hollow Knight: Silksong",
+ "reader": "json",
+ "save_files": [
+  "user1.dat",
+  "user2.dat",
+  "user3.dat",
+  "user4.dat"
+ ],
+ "_note": "Real save: a (nearly) complete one shared on GBAtemp. Plain JSON, same shape as Hollow Knight (playerData). Fields matched to Steam's achievements by their name and checked on a 100% save (act 3 ending): ENDING_E = CompletedEndings has the act 3 ending (8, also LastCompletedEnding there). Not read: first wish, Everbloom, endings A and D, the Herald's wish, the BAY_* ones (their field is not known). Steel Soul is permadeathMode 1, as in Hollow Knight (seen in the save's second slot, a finished run).",
+ "achievements": [
+  {
+   "id": "first_tool",
+   "name": "Equipped",
+   "desc": "Acquire your first Tool",
+   "points": 10,
+   "steam": "FIRST_TOOL",
+   "rule": {
+    "type": "flag",
+    "path": "playerData/SeenToolGetPrompt"
+   }
+  },
+  {
+   "id": "journal_full",
+   "name": "True Hunter",
+   "desc": "Receive the Hunter's Memento",
+   "points": 50,
+   "steam": "JOURNAL_FULL",
+   "rule": {
+    "type": "flag",
+    "path": "playerData/nuuMementoAwarded"
+   }
+  },
+  {
+   "id": "defeated_bellbeast",
+   "name": "Liberated",
+   "desc": "Defeat the Bell Beast",
+   "points": 10,
+   "steam": "DEFEATED_BELLBEAST",
+   "rule": {
+    "type": "flag",
+    "path": "playerData/defeatedBellBeast"
+   }
+  },
+  {
+   "id": "defeated_lace_1",
+   "name": "Pharloom's Welcome",
+   "desc": "Defeat Lace in Deep Docks",
+   "points": 10,
+   "steam": "DEFEATED_LACE_1",
+   "rule": {
+    "type": "flag",
+    "path": "playerData/defeatedLace1"
+   }
+  },
+  {
+   "id": "defeated_song_golem",
+   "name": "Servant",
+   "desc": "Defeat Fourth Chorus",
+   "points": 10,
+   "steam": "DEFEATED_SONG_GOLEM",
+   "rule": {
+    "type": "flag",
+    "path": "playerData/defeatedSongGolem"
+   }
+  },
+  {
+   "id": "defeated_widow",
+   "name": "Fanatic",
+   "desc": "Defeat Widow",
+   "points": 10,
+   "steam": "DEFEATED_WIDOW",
+   "rule": {
+    "type": "flag",
+    "path": "playerData/spinnerDefeated"
+   }
+  },
+  {
+   "id": "defeated_last_judge_1",
+   "name": "Judge",
+   "desc": "Defeat the Last Judge",
+   "points": 25,
+   "steam": "DEFEATED_LAST_JUDGE_1",
+   "rule": {
+    "type": "flag",
+    "path": "playerData/defeatedLastJudge"
+   }
+  },
+  {
+   "id": "defeated_cogwork_dancers",
+   "name": "Last Dance",
+   "desc": "Defeat the Cogwork Dancers",
+   "points": 25,
+   "steam": "DEFEATED_COGWORK_DANCERS",
+   "rule": {
+    "type": "flag",
+    "path": "playerData/defeatedCogworkDancers"
+   }
+  },
+  {
+   "id": "defeated_trobbio",
+   "name": "Tragedian",
+   "desc": "Defeat Trobbio",
+   "points": 25,
+   "steam": "DEFEATED_TROBBIO",
+   "rule": {
+    "type": "flag",
+    "path": "playerData/defeatedTrobbio"
+   }
+  },
+  {
+   "id": "defeated_lace_2",
+   "name": "White Knight",
+   "desc": "Defeat Lace in the Cradle",
+   "points": 25,
+   "steam": "DEFEATED_LACE_2",
+   "rule": {
+    "type": "flag",
+    "path": "playerData/defeatedLaceTower"
+   }
+  },
+  {
+   "id": "defeated_phantom_1",
+   "name": "Grey Ghost",
+   "desc": "Defeat Phantom",
+   "points": 25,
+   "steam": "DEFEATED_PHANTOM_1",
+   "rule": {
+    "type": "flag",
+    "path": "playerData/defeatedPhantom"
+   },
+   "hidden": true
+  },
+  {
+   "id": "defeated_first_sinner",
+   "name": "Heretic",
+   "desc": "Defeat First Sinner",
+   "points": 25,
+   "steam": "DEFEATED_FIRST_SINNER",
+   "rule": {
+    "type": "flag",
+    "path": "playerData/defeatedFirstWeaver"
+   },
+   "hidden": true
+  },
+  {
+   "id": "defeated_coral_king",
+   "name": "Tyrant",
+   "desc": "Defeat Crust King Khann",
+   "points": 25,
+   "steam": "DEFEATED_CORAL_KING",
+   "rule": {
+    "type": "flag",
+    "path": "playerData/defeatedCoralKing"
+   },
+   "hidden": true
+  },
+  {
+   "id": "defeated_flower_queen",
+   "name": "Seed",
+   "desc": "Defeat Nyleth",
+   "points": 25,
+   "steam": "DEFEATED_FLOWER_QUEEN",
+   "rule": {
+    "type": "flag",
+    "path": "playerData/defeatedFlowerQueen"
+   },
+   "hidden": true
+  },
+  {
+   "id": "defeated_hunter_queen",
+   "name": "Diva",
+   "desc": "Defeat Skarrsinger Karmelita",
+   "points": 25,
+   "steam": "DEFEATED_HUNTER_QUEEN",
+   "rule": {
+    "type": "flag",
+    "path": "playerData/defeatedAntQueen"
+   },
+   "hidden": true
+  },
+  {
+   "id": "defeated_green_prince",
+   "name": "Lamenter",
+   "desc": "Defeat the Clover Dancers",
+   "points": 25,
+   "steam": "DEFEATED_GREEN_PRINCE",
+   "rule": {
+    "type": "flag",
+    "path": "playerData/defeatedCloverDancers"
+   },
+   "hidden": true
+  },
+  {
+   "id": "gourmand_wish",
+   "name": "Glutton",
+   "desc": "Satiate the Grand Gourmand",
+   "points": 25,
+   "steam": "GOURMAND_WISH",
+   "rule": {
+    "type": "flag",
+    "path": "playerData/GotGourmandReward"
+   }
+  },
+  {
+   "id": "shakra_final_quest",
+   "name": "Trail's End",
+   "desc": "Grant Shakra's wish",
+   "points": 25,
+   "steam": "SHAKRA_FINAL_QUEST",
+   "rule": {
+    "type": "flag",
+    "path": "playerData/QuestCompletionData/savedData[Name=Shakra Final Quest]/Data/IsCompleted"
+   }
+  },
+  {
+   "id": "garmond_final_quest",
+   "name": "Hero's Call",
+   "desc": "Defeat Lost Garmond",
+   "points": 25,
+   "steam": "GARMOND_FINAL_QUEST",
+   "rule": {
+    "type": "flag",
+    "path": "playerData/garmondBlackThreadDefeated"
+   },
+   "hidden": true
+  },
+  {
+   "id": "pinstress_wish",
+   "name": "Fatal Resolve",
+   "desc": "Defeat Pinstress",
+   "points": 25,
+   "steam": "PINSTRESS_WISH",
+   "rule": {
+    "type": "flag",
+    "path": "playerData/QuestCompletionData/savedData[Name=Pinstress Battle]/Data/IsCompleted"
+   },
+   "hidden": true
+  },
+  {
+   "id": "eva_final_quest",
+   "name": "Entwined",
+   "desc": "Bind Eva",
+   "points": 25,
+   "steam": "EVA_FINAL_QUEST",
+   "rule": {
+    "type": "flag",
+    "path": "playerData/HasBoundCrestUpgrader"
+   },
+   "hidden": true
+  },
+  {
+   "id": "bellhome",
+   "name": "Resident",
+   "desc": "Acquire your own Bellhome",
+   "points": 10,
+   "steam": "BELLHOME",
+   "rule": {
+    "type": "flag",
+    "path": "playerData/BelltownHouseUnlocked"
+   }
+  },
+  {
+   "id": "citadel_song",
+   "name": "Harmonious",
+   "desc": "Learn the Citadel's Threefold song",
+   "points": 25,
+   "steam": "CITADEL_SONG",
+   "rule": {
+    "type": "count",
+    "paths": [
+     "playerData/HasMelodyArchitect",
+     "playerData/HasMelodyLibrarian",
+     "playerData/HasMelodyConductor"
+    ],
+    "target": 3
+   }
+  },
+  {
+   "id": "ending_c",
+   "name": "Snared Silk",
+   "desc": "Defeat Grand Mother Silk and entrap her with the Soul Snare",
+   "points": 50,
+   "steam": "ENDING_C",
+   "rule": {
+    "type": "flag",
+    "path": "playerData/QuestCompletionData/savedData[Name=Silk Defeat Snare]/Data/IsCompleted"
+   },
+   "hidden": true
+  },
+  {
+   "id": "ending_e",
+   "name": "Sister of the Void",
+   "desc": "Defeat Lost Lace and free Pharloom",
+   "points": 50,
+   "steam": "ENDING_E",
+   "rule": {
+    "type": "flag",
+    "path": "playerData/CompletedEndings",
+    "target": 8,
+    "show_progress": false
+   },
+   "hidden": true
+  },
+  {
+   "id": "completion",
+   "name": "Completion",
+   "desc": "Achieve 100% game completion and finish the game",
+   "points": 100,
+   "steam": "COMPLETION",
+   "rule": {
+    "type": "flag",
+    "path": "playerData/completionPercentage",
+    "target": 100,
+    "requires": [
+     {
+      "path": "playerData/CompletedEndings",
+      "min": 1
+     }
+    ]
+   }
+  },
+  {
+   "id": "speedrun_1",
+   "name": "Speedrunner",
+   "desc": "Complete the game in under 5 hours",
+   "points": 50,
+   "steam": "SPEEDRUN_1",
+   "rule": {
+    "type": "flag",
+    "path": "playerData/CompletedEndings",
+    "show_progress": false,
+    "requires": [
+     {
+      "path": "playerData/playTime",
+      "below": 18000
+     }
+    ]
+   }
+  },
+  {
+   "id": "speed_completion",
+   "name": "Speed Completion",
+   "desc": "Achieve 100% game completion and finish the game in under 30 hours",
+   "points": 100,
+   "steam": "SPEED_COMPLETION",
+   "rule": {
+    "type": "flag",
+    "path": "playerData/completionPercentage",
+    "target": 100,
+    "show_progress": false,
+    "requires": [
+     {
+      "path": "playerData/CompletedEndings",
+      "min": 1
+     },
+     {
+      "path": "playerData/playTime",
+      "below": 108000
+     }
+    ]
+   }
+  },
+  {
+   "id": "steel_soul",
+   "name": "Steel Soul",
+   "desc": "Finish the game in Steel Soul mode",
+   "points": 50,
+   "steam": "STEEL_SOUL",
+   "rule": {
+    "type": "flag",
+    "path": "playerData/CompletedEndings",
+    "show_progress": false,
+    "requires": [
+     {
+      "path": "playerData/permadeathMode",
+      "min": 1,
+      "below": 2
+     }
+    ]
+   }
+  },
+  {
+   "id": "steel_soul_full",
+   "name": "Steel Heart",
+   "desc": "Achieve 100% game completion and finish the game in Steel Soul mode",
+   "points": 100,
+   "steam": "STEEL_SOUL_FULL",
+   "rule": {
+    "type": "flag",
+    "path": "playerData/completionPercentage",
+    "target": 100,
+    "show_progress": false,
+    "requires": [
+     {
+      "path": "playerData/CompletedEndings",
+      "min": 1
+     },
+     {
+      "path": "playerData/permadeathMode",
+      "min": 1,
+      "below": 2
+     }
+    ]
+   }
+  },
+  {
+   "id": "t_launch",
+   "name": "Rest at the Bench",
+   "desc": "Launch Hollow Knight: Silksong 10 times",
+   "points": 10,
+   "rule": {
+    "type": "launches",
+    "target": 10
+   }
+  },
+  {
+   "id": "t_hours_3",
+   "name": "Pharloom Pilgrim",
+   "desc": "Play Hollow Knight: Silksong for 3 hours",
+   "points": 10,
+   "rule": {
+    "type": "playtime_hours",
+    "target": 3
+   }
+  },
+  {
+   "id": "t_hours_15",
+   "name": "Citadel Climber",
+   "desc": "Play Hollow Knight: Silksong for 15 hours",
+   "points": 25,
+   "rule": {
+    "type": "playtime_hours",
+    "target": 15
+   }
+  },
+  {
+   "id": "t_hours_40",
+   "name": "Song of Silk",
+   "desc": "Play Hollow Knight: Silksong for 40 hours",
+   "points": 50,
+   "rule": {
+    "type": "playtime_hours",
+    "target": 40
+   }
+  }
+ ]
+}

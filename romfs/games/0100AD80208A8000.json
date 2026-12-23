@@ -1,0 +1,310 @@
+{
+ "title_id": "0100AD80208A8000",
+ "name": "Demon Slayer -Kimetsu no Yaiba- The Hinokami Chronicles 2",
+ "reader": "gvas",
+ "save_files": [
+  "DefaultData"
+ ],
+ "_note": "Real save: a (nearly) complete one shared on GBAtemp. The game's own record: AchievementData, Achievement_<n>_Id = Steam's NEW_ACHIEVEMENT_229_<n>. Story chapters 1-12 are all in a finished story. Left out: 0 (all of them), and 14, 15, 22, 24, 26-28 and 30-37 that need a number or all of something (progress or unlock: not known).",
+ "achievements": [
+  {
+   "id": "a1",
+   "name": "The Path We Tread",
+   "desc": "Complete Prologue: The Path We Tread.",
+   "points": 10,
+   "steam": "NEW_ACHIEVEMENT_229_1",
+   "rule": {
+    "type": "flag",
+    "path": "Hierarchy_Parent/Hierarchy_Network/Param_Network/AchievementData[Key=EAchievementID::Achievement_1_Id]/Value"
+   },
+   "hidden": true
+  },
+  {
+   "id": "a2",
+   "name": "Infiltrating the Entertainment District",
+   "desc": "Complete Chapter 1: Infiltrating the Entertainment District.",
+   "points": 10,
+   "steam": "NEW_ACHIEVEMENT_229_2",
+   "rule": {
+    "type": "flag",
+    "path": "Hierarchy_Parent/Hierarchy_Network/Param_Network/AchievementData[Key=EAchievementID::Achievement_2_Id]/Value"
+   },
+   "hidden": true
+  },
+  {
+   "id": "a3",
+   "name": "The Demon of the Entertainment District",
+   "desc": "Complete Chapter 2: The Demon of the Entertainment District.",
+   "points": 10,
+   "steam": "NEW_ACHIEVEMENT_229_3",
+   "rule": {
+    "type": "flag",
+    "path": "Hierarchy_Parent/Hierarchy_Network/Param_Network/AchievementData[Key=EAchievementID::Achievement_3_Id]/Value"
+   },
+   "hidden": true
+  },
+  {
+   "id": "a4",
+   "name": "Never Give Up",
+   "desc": "Complete Chapter 3: Never Give Up.",
+   "points": 10,
+   "steam": "NEW_ACHIEVEMENT_229_4",
+   "rule": {
+    "type": "flag",
+    "path": "Hierarchy_Parent/Hierarchy_Network/Param_Network/AchievementData[Key=EAchievementID::Achievement_4_Id]/Value"
+   },
+   "hidden": true
+  },
+  {
+   "id": "a5",
+   "name": "Tanjiro's Recovery",
+   "desc": "Complete Interlude 1: Tanjiro's Recovery.",
+   "points": 10,
+   "steam": "NEW_ACHIEVEMENT_229_5",
+   "rule": {
+    "type": "flag",
+    "path": "Hierarchy_Parent/Hierarchy_Network/Param_Network/AchievementData[Key=EAchievementID::Achievement_5_Id]/Value"
+   },
+   "hidden": true
+  },
+  {
+   "id": "a6",
+   "name": "The Swordsmith Village",
+   "desc": "Complete Chapter 4: The Swordsmith Village.",
+   "points": 10,
+   "steam": "NEW_ACHIEVEMENT_229_6",
+   "rule": {
+    "type": "flag",
+    "path": "Hierarchy_Parent/Hierarchy_Network/Param_Network/AchievementData[Key=EAchievementID::Achievement_6_Id]/Value"
+   },
+   "hidden": true
+  },
+  {
+   "id": "a7",
+   "name": "Infinity",
+   "desc": "Complete Chapter 5: Infinity.",
+   "points": 10,
+   "steam": "NEW_ACHIEVEMENT_229_7",
+   "rule": {
+    "type": "flag",
+    "path": "Hierarchy_Parent/Hierarchy_Network/Param_Network/AchievementData[Key=EAchievementID::Achievement_7_Id]/Value"
+   },
+   "hidden": true
+  },
+  {
+   "id": "a8",
+   "name": "The Four Emotions",
+   "desc": "Complete Chapter 6: The Four Emotions.",
+   "points": 10,
+   "steam": "NEW_ACHIEVEMENT_229_8",
+   "rule": {
+    "type": "flag",
+    "path": "Hierarchy_Parent/Hierarchy_Network/Param_Network/AchievementData[Key=EAchievementID::Achievement_8_Id]/Value"
+   },
+   "hidden": true
+  },
+  {
+   "id": "a9",
+   "name": "Beneath the Sunlight",
+   "desc": "Complete Chapter 7: Beneath the Sunlight.",
+   "points": 25,
+   "steam": "NEW_ACHIEVEMENT_229_9",
+   "rule": {
+    "type": "flag",
+    "path": "Hierarchy_Parent/Hierarchy_Network/Param_Network/AchievementData[Key=EAchievementID::Achievement_9_Id]/Value"
+   },
+   "hidden": true
+  },
+  {
+   "id": "a10",
+   "name": "A Visit from Zenitsu",
+   "desc": "Complete Interlude 2: A Visit from Zenitsu.",
+   "points": 10,
+   "steam": "NEW_ACHIEVEMENT_229_10",
+   "rule": {
+    "type": "flag",
+    "path": "Hierarchy_Parent/Hierarchy_Network/Param_Network/AchievementData[Key=EAchievementID::Achievement_10_Id]/Value"
+   },
+   "hidden": true
+  },
+  {
+   "id": "a11",
+   "name": "Battle at the Abandoned Castle",
+   "desc": "Complete Lost Passage: Battle at the Abandoned Castle.",
+   "points": 10,
+   "steam": "NEW_ACHIEVEMENT_229_11",
+   "rule": {
+    "type": "flag",
+    "path": "Hierarchy_Parent/Hierarchy_Network/Param_Network/AchievementData[Key=EAchievementID::Achievement_11_Id]/Value"
+   },
+   "hidden": true
+  },
+  {
+   "id": "a12",
+   "name": "Hashira Training",
+   "desc": "Complete Chapter 8: Hashira Training.",
+   "points": 25,
+   "steam": "NEW_ACHIEVEMENT_229_12",
+   "rule": {
+    "type": "flag",
+    "path": "Hierarchy_Parent/Hierarchy_Network/Param_Network/AchievementData[Key=EAchievementID::Achievement_12_Id]/Value"
+   },
+   "hidden": true
+  },
+  {
+   "id": "a13",
+   "name": "All Chapters Rank S",
+   "desc": "Achieve Chapter Rank S in every chapter.",
+   "points": 50,
+   "steam": "NEW_ACHIEVEMENT_229_13",
+   "rule": {
+    "type": "flag",
+    "path": "Hierarchy_Parent/Hierarchy_Network/Param_Network/AchievementData[Key=EAchievementID::Achievement_13_Id]/Value"
+   },
+   "hidden": true
+  },
+  {
+   "id": "a16",
+   "name": "Hinokami Recordkeeper",
+   "desc": "Complete the Hinokami Records.",
+   "points": 50,
+   "steam": "NEW_ACHIEVEMENT_229_16",
+   "rule": {
+    "type": "flag",
+    "path": "Hierarchy_Parent/Hierarchy_Network/Param_Network/AchievementData[Key=EAchievementID::Achievement_16_Id]/Value"
+   },
+   "hidden": true
+  },
+  {
+   "id": "a17",
+   "name": "Almighty Strings",
+   "desc": "Earn an S rank in Zenko's Shamisen Jams on advanced difficulty.",
+   "points": 25,
+   "steam": "NEW_ACHIEVEMENT_229_17",
+   "rule": {
+    "type": "flag",
+    "path": "Hierarchy_Parent/Hierarchy_Network/Param_Network/AchievementData[Key=EAchievementID::Achievement_17_Id]/Value"
+   },
+   "hidden": true
+  },
+  {
+   "id": "a18",
+   "name": "Catlike Reflexes",
+   "desc": "Earn an S rank in Kanroji's Hellish Flexibility Training on advanced difficulty.",
+   "points": 25,
+   "steam": "NEW_ACHIEVEMENT_229_18",
+   "rule": {
+    "type": "flag",
+    "path": "Hierarchy_Parent/Hierarchy_Network/Param_Network/AchievementData[Key=EAchievementID::Achievement_18_Id]/Value"
+   },
+   "hidden": true
+  },
+  {
+   "id": "a19",
+   "name": "A Strong Core",
+   "desc": "Earn an S rank in Himejima's Strength Training on advanced difficulty.",
+   "points": 25,
+   "steam": "NEW_ACHIEVEMENT_229_19",
+   "rule": {
+    "type": "flag",
+    "path": "Hierarchy_Parent/Hierarchy_Network/Param_Network/AchievementData[Key=EAchievementID::Achievement_19_Id]/Value"
+   },
+   "hidden": true
+  },
+  {
+   "id": "a20",
+   "name": "Face Off",
+   "desc": "Play VS Mode for the first time.",
+   "points": 10,
+   "steam": "NEW_ACHIEVEMENT_229_20",
+   "rule": {
+    "type": "flag",
+    "path": "Hierarchy_Parent/Hierarchy_Network/Param_Network/AchievementData[Key=EAchievementID::Achievement_20_Id]/Value"
+   }
+  },
+  {
+   "id": "a21",
+   "name": "Test Your Mettle",
+   "desc": "Play Endurance Match for the first time.",
+   "points": 10,
+   "steam": "NEW_ACHIEVEMENT_229_21",
+   "rule": {
+    "type": "flag",
+    "path": "Hierarchy_Parent/Hierarchy_Network/Param_Network/AchievementData[Key=EAchievementID::Achievement_21_Id]/Value"
+   }
+  },
+  {
+   "id": "a23",
+   "name": "Battles Recounted",
+   "desc": "Clear The Path of a Demon Slayer on intermediate difficulty.",
+   "points": 25,
+   "steam": "NEW_ACHIEVEMENT_229_23",
+   "rule": {
+    "type": "flag",
+    "path": "Hierarchy_Parent/Hierarchy_Network/Param_Network/AchievementData[Key=EAchievementID::Achievement_23_Id]/Value"
+   }
+  },
+  {
+   "id": "a25",
+   "name": "The First Step",
+   "desc": "Clear Training Paths for the first time.",
+   "points": 10,
+   "steam": "NEW_ACHIEVEMENT_229_25",
+   "rule": {
+    "type": "flag",
+    "path": "Hierarchy_Parent/Hierarchy_Network/Param_Network/AchievementData[Key=EAchievementID::Achievement_25_Id]/Value"
+   }
+  },
+  {
+   "id": "a29",
+   "name": "First-Time Shopper",
+   "desc": "Make a purchase at the Kimetsu Points Shop for the first time.",
+   "points": 10,
+   "steam": "NEW_ACHIEVEMENT_229_29",
+   "rule": {
+    "type": "flag",
+    "path": "Hierarchy_Parent/Hierarchy_Network/Param_Network/AchievementData[Key=EAchievementID::Achievement_29_Id]/Value"
+   }
+  },
+  {
+   "id": "t_launch",
+   "name": "Eager Recruit",
+   "desc": "Launch Demon Slayer -Kimetsu no Yaiba- The Hinokami Chronicles 2 10 times",
+   "points": 10,
+   "rule": {
+    "type": "launches",
+    "target": 10
+   }
+  },
+  {
+   "id": "t_hours_3",
+   "name": "Demon Slayer Corps",
+   "desc": "Play Demon Slayer -Kimetsu no Yaiba- The Hinokami Chronicles 2 for 3 hours",
+   "points": 10,
+   "rule": {
+    "type": "playtime_hours",
+    "target": 3
+   }
+  },
+  {
+   "id": "t_hours_15",
+   "name": "Swordsmith's Friend",
+   "desc": "Play Demon Slayer -Kimetsu no Yaiba- The Hinokami Chronicles 2 for 15 hours",
+   "points": 25,
+   "rule": {
+    "type": "playtime_hours",
+    "target": 15
+   }
+  },
+  {
+   "id": "t_hours_40",
+   "name": "Pillar of the Corps",
+   "desc": "Play Demon Slayer -Kimetsu no Yaiba- The Hinokami Chronicles 2 for 40 hours",
+   "points": 50,
+   "rule": {
+    "type": "playtime_hours",
+    "target": 40
+   }
+  }
+ ]
+}

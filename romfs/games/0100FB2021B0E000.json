@@ -1,0 +1,556 @@
+{
+ "title_id": "0100FB2021B0E000",
+ "name": "Croc Legend of the Gobbos",
+ "reader": "binary_le",
+ "save_files": [
+  "achievements.dat"
+ ],
+ "_note": "Real save: a (nearly) complete one shared on GBAtemp. achievements.dat: 37 records of 80 bytes from 0x8, always in the same order: Steam id, then at +0x40 a double with the count so far. The rules compare the double's upper 4 bytes (targets: 1.0 = 1072693248, 5.0 = 1075052544...); targets are the counts of a complete save. Record 0 (all the others) stays at 0 there, so it is left out.",
+ "file_size": 2968,
+ "achievements": [
+  {
+   "id": "cagedgobbo",
+   "name": "Yippee!",
+   "desc": "Free the first caged Gobbo",
+   "points": 10,
+   "steam": "cagedGobbo",
+   "rule": {
+    "type": "flag",
+    "offset": "0x9c",
+    "size": 4,
+    "target": 1072693248,
+    "show_progress": false
+   }
+  },
+  {
+   "id": "collectsix",
+   "name": "No Gobbo Left Behind",
+   "desc": "Collect all the Gobbos in a level",
+   "points": 10,
+   "steam": "collectSix",
+   "rule": {
+    "type": "flag",
+    "offset": "0xec",
+    "size": 4,
+    "target": 1072693248,
+    "show_progress": false
+   }
+  },
+  {
+   "id": "firstsecret",
+   "name": "Bonus Level",
+   "desc": "Unlock the first Bonus Level",
+   "points": 10,
+   "steam": "firstSecret",
+   "rule": {
+    "type": "flag",
+    "offset": "0x13c",
+    "size": 4,
+    "target": 1072693248,
+    "show_progress": false
+   }
+  },
+  {
+   "id": "beatfeeble",
+   "name": "Feeble Excused",
+   "desc": "Defeat Tooty the Feeble",
+   "points": 10,
+   "steam": "beatFeeble",
+   "rule": {
+    "type": "flag",
+    "offset": "0x18c",
+    "size": 4,
+    "target": 1072693248,
+    "show_progress": false
+   }
+  },
+  {
+   "id": "beatflibby",
+   "name": "Gettin' Flibby Wit It",
+   "desc": "Defeat Flibby",
+   "points": 10,
+   "steam": "beatFlibby",
+   "rule": {
+    "type": "flag",
+    "offset": "0x1dc",
+    "size": 4,
+    "target": 1072693248,
+    "show_progress": false
+   }
+  },
+  {
+   "id": "beatchumly",
+   "name": "What Goes Up...",
+   "desc": "Defeat Chumly the Rocket Man",
+   "points": 10,
+   "steam": "beatChumly",
+   "rule": {
+    "type": "flag",
+    "offset": "0x22c",
+    "size": 4,
+    "target": 1072693248,
+    "show_progress": false
+   }
+  },
+  {
+   "id": "beatitsy",
+   "name": "Itsy Beatsy",
+   "desc": "Defeat Itsy the Ice Demon",
+   "points": 10,
+   "steam": "beatItsy",
+   "rule": {
+    "type": "flag",
+    "offset": "0x27c",
+    "size": 4,
+    "target": 1072693248,
+    "show_progress": false
+   }
+  },
+  {
+   "id": "beatneptuna",
+   "name": "Ker-Splash!",
+   "desc": "Defeat Neptuna",
+   "points": 25,
+   "steam": "beatNeptuna",
+   "rule": {
+    "type": "flag",
+    "offset": "0x2cc",
+    "size": 4,
+    "target": 1072693248,
+    "show_progress": false
+   }
+  },
+  {
+   "id": "beatcactus",
+   "name": "Jack of all Tirades",
+   "desc": "Defeat Cactus Jack",
+   "points": 25,
+   "steam": "beatCactus",
+   "rule": {
+    "type": "flag",
+    "offset": "0x31c",
+    "size": 4,
+    "target": 1072693248,
+    "show_progress": false
+   }
+  },
+  {
+   "id": "beatfosley",
+   "name": "Fosley's Final Flotation",
+   "desc": "Defeat Fosley",
+   "points": 25,
+   "steam": "beatFosley",
+   "rule": {
+    "type": "flag",
+    "offset": "0x36c",
+    "size": 4,
+    "target": 1072693248,
+    "show_progress": false
+   }
+  },
+  {
+   "id": "beatdante",
+   "name": "Dante's Infernal",
+   "desc": "Defeat Baron Dante",
+   "points": 50,
+   "steam": "beatDante",
+   "rule": {
+    "type": "flag",
+    "offset": "0x3bc",
+    "size": 4,
+    "target": 1072693248,
+    "show_progress": false
+   }
+  },
+  {
+   "id": "beatsentinel",
+   "name": "Wonky Gong",
+   "desc": "Defeat the Secret Sentinel",
+   "points": 50,
+   "steam": "beatSentinel",
+   "rule": {
+    "type": "flag",
+    "offset": "0x40c",
+    "size": 4,
+    "target": 1072693248,
+    "show_progress": false
+   }
+  },
+  {
+   "id": "allgobbos",
+   "name": "Rescue Them All",
+   "desc": "Rescue all the Gobbos",
+   "points": 25,
+   "steam": "allGobbos",
+   "rule": {
+    "type": "flag",
+    "offset": "0x45c",
+    "size": 4,
+    "target": 1080164352,
+    "show_progress": false
+   }
+  },
+  {
+   "id": "alljiggies",
+   "name": "The Jig Is Up",
+   "desc": "Collect all the jigsaw pieces",
+   "points": 50,
+   "steam": "allJiggies",
+   "rule": {
+    "type": "flag",
+    "offset": "0x4ac",
+    "size": 4,
+    "target": 1075838976,
+    "show_progress": false
+   }
+  },
+  {
+   "id": "crystalcollect",
+   "name": "Crystal Clear",
+   "desc": "Collect 500 crystals",
+   "points": 10,
+   "steam": "crystalCollect",
+   "rule": {
+    "type": "flag",
+    "offset": "0x4fc",
+    "size": 4,
+    "target": 1082081280,
+    "show_progress": false
+   }
+  },
+  {
+   "id": "nokill",
+   "name": "Give Peas A Chance",
+   "desc": "Complete 5 levels without defeating an enemy",
+   "points": 10,
+   "steam": "noKill",
+   "rule": {
+    "type": "flag",
+    "offset": "0x54c",
+    "size": 4,
+    "target": 1075052544,
+    "show_progress": false
+   }
+  },
+  {
+   "id": "nocollect",
+   "name": "Empty Backpack",
+   "desc": "Complete 5 levels without collecting a crystal",
+   "points": 25,
+   "steam": "noCollect",
+   "rule": {
+    "type": "flag",
+    "offset": "0x59c",
+    "size": 4,
+    "target": 1075052544,
+    "show_progress": false
+   }
+  },
+  {
+   "id": "partygames",
+   "name": "Why That's Defrightful",
+   "desc": "Rescue all the Gobbos from the party games in Dungeon of Defright",
+   "points": 25,
+   "steam": "partyGames",
+   "rule": {
+    "type": "flag",
+    "offset": "0x5ec",
+    "size": 4,
+    "target": 1072693248,
+    "show_progress": false
+   }
+  },
+  {
+   "id": "desertchallenge",
+   "name": "Spoo-key Challenge",
+   "desc": "Rescue all the crystal door Gobbos on the Desert Island",
+   "points": 25,
+   "steam": "desertChallenge",
+   "rule": {
+    "type": "flag",
+    "offset": "0x63c",
+    "size": 4,
+    "target": 1075314688,
+    "show_progress": false
+   }
+  },
+  {
+   "id": "nohit",
+   "name": "Like a Boss",
+   "desc": "Complete all the boss levels without taking damage",
+   "points": 50,
+   "steam": "noHit",
+   "rule": {
+    "type": "flag",
+    "offset": "0x68c",
+    "size": 4,
+    "target": 1075970048,
+    "show_progress": false
+   }
+  },
+  {
+   "id": "secretadventurebegins",
+   "name": "Three Stomps Where The Bee Romps",
+   "desc": "Find the secret area in level 1-1",
+   "points": 10,
+   "steam": "secretAdventureBegins",
+   "rule": {
+    "type": "flag",
+    "offset": "0x6dc",
+    "size": 4,
+    "target": 1072693248,
+    "show_progress": false
+   }
+  },
+  {
+   "id": "secretshoutinlava",
+   "name": "Between A Rock And A Charred Place",
+   "desc": "Find the secret area in level 1-3",
+   "points": 10,
+   "steam": "secretShoutinLava",
+   "rule": {
+    "type": "flag",
+    "offset": "0x72c",
+    "size": 4,
+    "target": 1072693248,
+    "show_progress": false
+   }
+  },
+  {
+   "id": "secretflibby",
+   "name": "No Stone Left Unturned",
+   "desc": "Find the secret area in level 1-B2",
+   "points": 10,
+   "steam": "secretFlibby",
+   "rule": {
+    "type": "flag",
+    "offset": "0x77c",
+    "size": 4,
+    "target": 1072693248,
+    "show_progress": false
+   }
+  },
+  {
+   "id": "secretwheelycareful",
+   "name": "Over The Icy Edge",
+   "desc": "Find the secret area in level 2-2",
+   "points": 10,
+   "steam": "secretWheelyCareful",
+   "rule": {
+    "type": "flag",
+    "offset": "0x7cc",
+    "size": 4,
+    "target": 1072693248,
+    "show_progress": false
+   }
+  },
+  {
+   "id": "secretsnowhimsowell",
+   "name": "Penguin Party",
+   "desc": "Find the secret area in level 2-4",
+   "points": 10,
+   "steam": "secretSnowHimSoWell",
+   "rule": {
+    "type": "flag",
+    "offset": "0x81c",
+    "size": 4,
+    "target": 1072693248,
+    "show_progress": false
+   }
+  },
+  {
+   "id": "secretlicencetochill",
+   "name": "End Of The Line",
+   "desc": "Find the secret area in level 2-6",
+   "points": 10,
+   "steam": "secretLicenceToChill",
+   "rule": {
+    "type": "flag",
+    "offset": "0x86c",
+    "size": 4,
+    "target": 1072693248,
+    "show_progress": false
+   }
+  },
+  {
+   "id": "secretlightscamelaction",
+   "name": "Flat Jelly, Flat Jelly, Flat Jelly",
+   "desc": "Find the secret area in level 3-1",
+   "points": 10,
+   "steam": "secretLightsCamelAction",
+   "rule": {
+    "type": "flag",
+    "offset": "0x8bc",
+    "size": 4,
+    "target": 1072693248,
+    "show_progress": false
+   }
+  },
+  {
+   "id": "secretleapoffaith",
+   "name": "Fell For It",
+   "desc": "Find the secret area in level 3-5",
+   "points": 10,
+   "steam": "secretLeapOfFaith",
+   "rule": {
+    "type": "flag",
+    "offset": "0x90c",
+    "size": 4,
+    "target": 1072693248,
+    "show_progress": false
+   }
+  },
+  {
+   "id": "secrethassleinthecastle",
+   "name": "Ain't No Monkey",
+   "desc": "Find the secret area in level 4-2",
+   "points": 10,
+   "steam": "secretHassleInTheCastle",
+   "rule": {
+    "type": "flag",
+    "offset": "0x95c",
+    "size": 4,
+    "target": 1072693248,
+    "show_progress": false
+   }
+  },
+  {
+   "id": "secretswipeswiftly",
+   "name": "Three Stomps Past The Piston Path",
+   "desc": "Find the secret area in level 4-5",
+   "points": 10,
+   "steam": "secretSwipeSwiftly",
+   "rule": {
+    "type": "flag",
+    "offset": "0x9ac",
+    "size": 4,
+    "target": 1072693248,
+    "show_progress": false
+   }
+  },
+  {
+   "id": "challengeadventurebegins",
+   "name": "Green Crocs Can't Jump",
+   "desc": "Complete level 1-1 without jumping",
+   "points": 10,
+   "steam": "challengeAdventureBegins",
+   "rule": {
+    "type": "flag",
+    "offset": "0x9fc",
+    "size": 4,
+    "target": 1072693248,
+    "show_progress": false
+   }
+  },
+  {
+   "id": "challengejailhousecroc",
+   "name": "No Fly Zone",
+   "desc": "Complete level 4-S2 without jumping, defeating an enemy, collecting a crystal or taking damage",
+   "points": 10,
+   "steam": "challengeJailhouseCroc",
+   "rule": {
+    "type": "flag",
+    "offset": "0xa4c",
+    "size": 4,
+    "target": 1072693248,
+    "show_progress": false
+   }
+  },
+  {
+   "id": "challengesentinel",
+   "name": "Vicious Circles",
+   "desc": "Complete level 5-B without jumping",
+   "points": 10,
+   "steam": "challengeSentinel",
+   "rule": {
+    "type": "flag",
+    "offset": "0xa9c",
+    "size": 4,
+    "target": 1072693248,
+    "show_progress": false
+   }
+  },
+  {
+   "id": "speedrunadventurebegins",
+   "name": "No Time To Waste",
+   "desc": "Complete level 1-1 with 6 Gobbos rescued in under 97 seconds",
+   "points": 25,
+   "steam": "speedrunAdventureBegins",
+   "rule": {
+    "type": "flag",
+    "offset": "0xaec",
+    "size": 4,
+    "target": 1072693248,
+    "show_progress": false
+   }
+  },
+  {
+   "id": "timetrialhard",
+   "name": "Challenging Times",
+   "desc": "Beat the platinum bonus time for any 5 levels",
+   "points": 25,
+   "steam": "timeTrialHard",
+   "rule": {
+    "type": "flag",
+    "offset": "0xb3c",
+    "size": 4,
+    "target": 1075052544,
+    "show_progress": false
+   }
+  },
+  {
+   "id": "timetrialall",
+   "name": "Times Like These...",
+   "desc": "Beat the gold target time for any 30 levels",
+   "points": 50,
+   "steam": "timeTrialAll",
+   "rule": {
+    "type": "flag",
+    "offset": "0xb8c",
+    "size": 4,
+    "target": 1077805056,
+    "show_progress": false
+   }
+  },
+  {
+   "id": "t_launch",
+   "name": "Hatchling",
+   "desc": "Launch Croc Legend of the Gobbos 10 times",
+   "points": 10,
+   "rule": {
+    "type": "launches",
+    "target": 10
+   }
+  },
+  {
+   "id": "t_hours_3",
+   "name": "Gobbo Rescuer",
+   "desc": "Play Croc Legend of the Gobbos for 3 hours",
+   "points": 10,
+   "rule": {
+    "type": "playtime_hours",
+    "target": 3
+   }
+  },
+  {
+   "id": "t_hours_15",
+   "name": "Belly Flopper",
+   "desc": "Play Croc Legend of the Gobbos for 15 hours",
+   "points": 25,
+   "rule": {
+    "type": "playtime_hours",
+    "target": 15
+   }
+  },
+  {
+   "id": "t_hours_40",
+   "name": "King of the Gobbos",
+   "desc": "Play Croc Legend of the Gobbos for 40 hours",
+   "points": 50,
+   "rule": {
+    "type": "playtime_hours",
+    "target": 40
+   }
+  }
+ ]
+}

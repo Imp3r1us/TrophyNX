@@ -1,0 +1,569 @@
+{
+ "title_id": "0100E65002BB8000",
+ "name": "Stardew Valley",
+ "reader": "xml",
+ "save_files": [
+  "*/SaveGameInfo"
+ ],
+ "_note": "Real save: a (nearly) complete one shared on GBAtemp. SaveGameInfo (one per farm, 60 KB) holds the main player: achievements/int = the game's achievement numbers, the same as Steam's (0 = Steam's a0). Checked on a farm with 12 of them; the numbers above 32 were not in it. Not read: the ones the game only sends to the platform (Prairie King, Local Legend, Joja, Stardrops, Full House, monster slayer).",
+ "achievements": [
+  {
+   "id": "a0",
+   "name": "Greenhorn",
+   "desc": "Earn 15,000g",
+   "points": 10,
+   "steam": "a0",
+   "rule": {
+    "type": "flag",
+    "path": "Farmer/achievements[0]/int[_text=0]/_text",
+    "equals": 0
+   }
+  },
+  {
+   "id": "a1",
+   "name": "Cowpoke",
+   "desc": "Earn 50,000g",
+   "points": 10,
+   "steam": "1",
+   "rule": {
+    "type": "flag",
+    "path": "Farmer/achievements[0]/int[_text=1]/_text",
+    "equals": 1
+   }
+  },
+  {
+   "id": "a2",
+   "name": "Homesteader",
+   "desc": "Earn 250,000g",
+   "points": 10,
+   "steam": "2",
+   "rule": {
+    "type": "flag",
+    "path": "Farmer/achievements[0]/int[_text=2]/_text",
+    "equals": 2
+   }
+  },
+  {
+   "id": "a3",
+   "name": "Millionaire",
+   "desc": "Earn 1,000,000g",
+   "points": 25,
+   "steam": "3",
+   "rule": {
+    "type": "flag",
+    "path": "Farmer/achievements[0]/int[_text=3]/_text",
+    "equals": 3
+   }
+  },
+  {
+   "id": "a4",
+   "name": "Legend",
+   "desc": "Earn 10,000,000g",
+   "points": 50,
+   "steam": "4",
+   "rule": {
+    "type": "flag",
+    "path": "Farmer/achievements[0]/int[_text=4]/_text",
+    "equals": 4
+   },
+   "hidden": true
+  },
+  {
+   "id": "a5",
+   "name": "A Complete Collection",
+   "desc": "Complete the museum collection.",
+   "points": 25,
+   "steam": "5",
+   "rule": {
+    "type": "flag",
+    "path": "Farmer/achievements[0]/int[_text=5]/_text",
+    "equals": 5
+   }
+  },
+  {
+   "id": "a6",
+   "name": "A New Friend",
+   "desc": "Reach a 5-heart friend level with someone.",
+   "points": 10,
+   "steam": "6",
+   "rule": {
+    "type": "flag",
+    "path": "Farmer/achievements[0]/int[_text=6]/_text",
+    "equals": 6
+   }
+  },
+  {
+   "id": "a7",
+   "name": "Best Friends",
+   "desc": "Reach a 10-heart friend level with someone.",
+   "points": 10,
+   "steam": "7",
+   "rule": {
+    "type": "flag",
+    "path": "Farmer/achievements[0]/int[_text=7]/_text",
+    "equals": 7
+   }
+  },
+  {
+   "id": "a9",
+   "name": "The Beloved Farmer",
+   "desc": "Reach a 10-heart friend level with 8 people.",
+   "points": 25,
+   "steam": "9",
+   "rule": {
+    "type": "flag",
+    "path": "Farmer/achievements[0]/int[_text=9]/_text",
+    "equals": 9
+   }
+  },
+  {
+   "id": "a11",
+   "name": "Cliques",
+   "desc": "Reach a 5-heart friend level with 4 people.",
+   "points": 10,
+   "steam": "11",
+   "rule": {
+    "type": "flag",
+    "path": "Farmer/achievements[0]/int[_text=11]/_text",
+    "equals": 11
+   }
+  },
+  {
+   "id": "a12",
+   "name": "Networking",
+   "desc": "Reach a 5-heart friend level with 10 people.",
+   "points": 10,
+   "steam": "12",
+   "rule": {
+    "type": "flag",
+    "path": "Farmer/achievements[0]/int[_text=12]/_text",
+    "equals": 12
+   }
+  },
+  {
+   "id": "a13",
+   "name": "Popular",
+   "desc": "Reach a 5-heart friend level with 20 people.",
+   "points": 25,
+   "steam": "13",
+   "rule": {
+    "type": "flag",
+    "path": "Farmer/achievements[0]/int[_text=13]/_text",
+    "equals": 13
+   }
+  },
+  {
+   "id": "a15",
+   "name": "Cook",
+   "desc": "Cook 10 different recipes.",
+   "points": 10,
+   "steam": "15",
+   "rule": {
+    "type": "flag",
+    "path": "Farmer/achievements[0]/int[_text=15]/_text",
+    "equals": 15
+   }
+  },
+  {
+   "id": "a16",
+   "name": "Sous Chef",
+   "desc": "Cook 25 different recipes.",
+   "points": 25,
+   "steam": "16",
+   "rule": {
+    "type": "flag",
+    "path": "Farmer/achievements[0]/int[_text=16]/_text",
+    "equals": 16
+   }
+  },
+  {
+   "id": "a17",
+   "name": "Gourmet Chef",
+   "desc": "Cook every recipe.",
+   "points": 50,
+   "steam": "17",
+   "rule": {
+    "type": "flag",
+    "path": "Farmer/achievements[0]/int[_text=17]/_text",
+    "equals": 17
+   }
+  },
+  {
+   "id": "a18",
+   "name": "Moving Up",
+   "desc": "Upgrade your house.",
+   "points": 10,
+   "steam": "18",
+   "rule": {
+    "type": "flag",
+    "path": "Farmer/achievements[0]/int[_text=18]/_text",
+    "equals": 18
+   }
+  },
+  {
+   "id": "a19",
+   "name": "Living Large",
+   "desc": "Upgrade your house to the maximum size.",
+   "points": 10,
+   "steam": "19",
+   "rule": {
+    "type": "flag",
+    "path": "Farmer/achievements[0]/int[_text=19]/_text",
+    "equals": 19
+   }
+  },
+  {
+   "id": "a20",
+   "name": "D.I.Y.",
+   "desc": "Craft 15 different items.",
+   "points": 10,
+   "steam": "20",
+   "rule": {
+    "type": "flag",
+    "path": "Farmer/achievements[0]/int[_text=20]/_text",
+    "equals": 20
+   }
+  },
+  {
+   "id": "a21",
+   "name": "Artisan",
+   "desc": "Craft 30 different items.",
+   "points": 25,
+   "steam": "21",
+   "rule": {
+    "type": "flag",
+    "path": "Farmer/achievements[0]/int[_text=21]/_text",
+    "equals": 21
+   }
+  },
+  {
+   "id": "a22",
+   "name": "Craft Master",
+   "desc": "Craft every item.",
+   "points": 50,
+   "steam": "22",
+   "rule": {
+    "type": "flag",
+    "path": "Farmer/achievements[0]/int[_text=22]/_text",
+    "equals": 22
+   }
+  },
+  {
+   "id": "a24",
+   "name": "Fisherman",
+   "desc": "Catch 10 different fish.",
+   "points": 10,
+   "steam": "24",
+   "rule": {
+    "type": "flag",
+    "path": "Farmer/achievements[0]/int[_text=24]/_text",
+    "equals": 24
+   }
+  },
+  {
+   "id": "a25",
+   "name": "Ol' Mariner",
+   "desc": "Catch 24 different fish.",
+   "points": 25,
+   "steam": "25",
+   "rule": {
+    "type": "flag",
+    "path": "Farmer/achievements[0]/int[_text=25]/_text",
+    "equals": 25
+   }
+  },
+  {
+   "id": "a26",
+   "name": "Master Angler",
+   "desc": "Catch every fish.",
+   "points": 50,
+   "steam": "26",
+   "rule": {
+    "type": "flag",
+    "path": "Farmer/achievements[0]/int[_text=26]/_text",
+    "equals": 26
+   }
+  },
+  {
+   "id": "a27",
+   "name": "Mother Catch",
+   "desc": "Catch 100 fish.",
+   "points": 10,
+   "steam": "27",
+   "rule": {
+    "type": "flag",
+    "path": "Farmer/achievements[0]/int[_text=27]/_text",
+    "equals": 27
+   }
+  },
+  {
+   "id": "a28",
+   "name": "Treasure Trove",
+   "desc": "Donate 40 different items to the museum.",
+   "points": 10,
+   "steam": "28",
+   "rule": {
+    "type": "flag",
+    "path": "Farmer/achievements[0]/int[_text=28]/_text",
+    "equals": 28
+   }
+  },
+  {
+   "id": "a29",
+   "name": "Gofer",
+   "desc": "Complete 10 'Help Wanted' requests.",
+   "points": 10,
+   "steam": "29",
+   "rule": {
+    "type": "flag",
+    "path": "Farmer/achievements[0]/int[_text=29]/_text",
+    "equals": 29
+   }
+  },
+  {
+   "id": "a30",
+   "name": "A Big Help",
+   "desc": "Complete 40 'Help Wanted' requests.",
+   "points": 25,
+   "steam": "30",
+   "rule": {
+    "type": "flag",
+    "path": "Farmer/achievements[0]/int[_text=30]/_text",
+    "equals": 30
+   }
+  },
+  {
+   "id": "a31",
+   "name": "Polyculture",
+   "desc": "Ship 15 of each crop.",
+   "points": 25,
+   "steam": "31",
+   "rule": {
+    "type": "flag",
+    "path": "Farmer/achievements[0]/int[_text=31]/_text",
+    "equals": 31
+   }
+  },
+  {
+   "id": "a32",
+   "name": "Monoculture",
+   "desc": "Ship 300 of one crop.",
+   "points": 25,
+   "steam": "32",
+   "rule": {
+    "type": "flag",
+    "path": "Farmer/achievements[0]/int[_text=32]/_text",
+    "equals": 32
+   }
+  },
+  {
+   "id": "a34",
+   "name": "Full Shipment",
+   "desc": "Ship every item.",
+   "points": 50,
+   "steam": "34",
+   "rule": {
+    "type": "flag",
+    "path": "Farmer/achievements[0]/int[_text=34]/_text",
+    "equals": 34
+   }
+  },
+  {
+   "id": "a35",
+   "name": "Well-Read",
+   "desc": "Read every book.",
+   "points": 25,
+   "steam": "35",
+   "rule": {
+    "type": "flag",
+    "path": "Farmer/achievements[0]/int[_text=35]/_text",
+    "equals": 35
+   }
+  },
+  {
+   "id": "a36",
+   "name": "Two Thumbs Up",
+   "desc": "See a movie.",
+   "points": 10,
+   "steam": "36",
+   "rule": {
+    "type": "flag",
+    "path": "Farmer/achievements[0]/int[_text=36]/_text",
+    "equals": 36
+   }
+  },
+  {
+   "id": "a37",
+   "name": "Blue Ribbon",
+   "desc": "Get 1st place in the Stardew Valley Fair competition.",
+   "points": 10,
+   "steam": "37",
+   "rule": {
+    "type": "flag",
+    "path": "Farmer/achievements[0]/int[_text=37]/_text",
+    "equals": 37
+   }
+  },
+  {
+   "id": "a38",
+   "name": "An Unforgettable Soup",
+   "desc": "Delight the Governor.",
+   "points": 10,
+   "steam": "38",
+   "rule": {
+    "type": "flag",
+    "path": "Farmer/achievements[0]/int[_text=38]/_text",
+    "equals": 38
+   }
+  },
+  {
+   "id": "a39",
+   "name": "Good Neighbors",
+   "desc": "Help your forest neighbors grow their family.",
+   "points": 10,
+   "steam": "39",
+   "rule": {
+    "type": "flag",
+    "path": "Farmer/achievements[0]/int[_text=39]/_text",
+    "equals": 39
+   }
+  },
+  {
+   "id": "a41",
+   "name": "Danger In The Deep",
+   "desc": "Reach the bottom of the 'dangerous' mines.",
+   "points": 50,
+   "steam": "41",
+   "rule": {
+    "type": "flag",
+    "path": "Farmer/achievements[0]/int[_text=41]/_text",
+    "equals": 41
+   }
+  },
+  {
+   "id": "a42",
+   "name": "Infinite Power",
+   "desc": "Obtain the most powerful weapon.",
+   "points": 50,
+   "steam": "42",
+   "rule": {
+    "type": "flag",
+    "path": "Farmer/achievements[0]/int[_text=42]/_text",
+    "equals": 42
+   }
+  },
+  {
+   "id": "a44",
+   "name": "Perfection",
+   "desc": "Reach the summit.",
+   "points": 50,
+   "steam": "44",
+   "rule": {
+    "type": "flag",
+    "path": "Farmer/achievements[0]/int[_text=44]/_text",
+    "equals": 44
+   }
+  },
+  {
+   "id": "a40",
+   "name": "A Distant Shore",
+   "desc": "Reach Ginger Island.",
+   "points": 10,
+   "steam": "40",
+   "rule": {
+    "type": "flag",
+    "path": "Farmer/achievements[0]/int[_text=40]/_text",
+    "equals": 40
+   }
+  },
+  {
+   "id": "thebottom",
+   "name": "The Bottom",
+   "desc": "Reach the lowest level of the mines.",
+   "points": 25,
+   "steam": "Achievement_TheBottom",
+   "rule": {
+    "type": "flag",
+    "path": "Farmer/deepestMineLevel[0]/_text",
+    "target": 120
+   }
+  },
+  {
+   "id": "singulartalent",
+   "name": "Singular Talent",
+   "desc": "Reach level 10 in a skill.",
+   "points": 25,
+   "steam": "Achievement_SingularTalent",
+   "rule": {
+    "type": "flag",
+    "paths": [
+     "Farmer/farmingLevel[0]/_text",
+     "Farmer/miningLevel[0]/_text",
+     "Farmer/combatLevel[0]/_text",
+     "Farmer/foragingLevel[0]/_text",
+     "Farmer/fishingLevel[0]/_text"
+    ],
+    "target": 10
+   }
+  },
+  {
+   "id": "masterofthefiveways",
+   "name": "Master Of The Five Ways",
+   "desc": "Reach level 10 in every skill.",
+   "points": 50,
+   "steam": "Achievement_MasterOfTheFiveWays",
+   "rule": {
+    "type": "count",
+    "paths": [
+     "Farmer/farmingLevel[0]/_text",
+     "Farmer/miningLevel[0]/_text",
+     "Farmer/combatLevel[0]/_text",
+     "Farmer/foragingLevel[0]/_text",
+     "Farmer/fishingLevel[0]/_text"
+    ],
+    "each_min": 10,
+    "target": 5
+   }
+  },
+  {
+   "id": "t_launch",
+   "name": "Early Riser",
+   "desc": "Launch Stardew Valley 10 times",
+   "points": 10,
+   "rule": {
+    "type": "launches",
+    "target": 10
+   }
+  },
+  {
+   "id": "t_hours_3",
+   "name": "New Farmer in Town",
+   "desc": "Play Stardew Valley for 3 hours",
+   "points": 10,
+   "rule": {
+    "type": "playtime_hours",
+    "target": 3
+   }
+  },
+  {
+   "id": "t_hours_15",
+   "name": "Pelican Town Regular",
+   "desc": "Play Stardew Valley for 15 hours",
+   "points": 25,
+   "rule": {
+    "type": "playtime_hours",
+    "target": 15
+   }
+  },
+  {
+   "id": "t_hours_40",
+   "name": "Life in the Valley",
+   "desc": "Play Stardew Valley for 40 hours",
+   "points": 50,
+   "rule": {
+    "type": "playtime_hours",
+    "target": 40
+   }
+  }
+ ]
+}

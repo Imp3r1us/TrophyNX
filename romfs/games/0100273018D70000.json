@@ -1,0 +1,282 @@
+{
+ "title_id": "0100273018D70000",
+ "name": "PAW Patrol World",
+ "reader": "gvas",
+ "save_files": [
+  "GameProgression"
+ ],
+ "_note": "Real save: a (nearly) complete one shared on GBAtemp. The game's own record: GameProgressionSlots[*]/ProgressionAchievements/Achievements, a map of Steam's ids (ACHIEVEMENT_00-20) -> true. 19 of 21 are in the save.",
+ "achievements": [
+  {
+   "id": "achievement_00",
+   "name": "Smile!",
+   "desc": "Use a pup Emote",
+   "points": 10,
+   "steam": "ACHIEVEMENT_00",
+   "rule": {
+    "type": "flag",
+    "path": "GameProgressionSlots[*]/ProgressionAchievements/Achievements[Key=ACHIEVEMENT_00]/Value"
+   }
+  },
+  {
+   "id": "achievement_01",
+   "name": "Stick it",
+   "desc": "Customise one of your postcards",
+   "points": 10,
+   "steam": "ACHIEVEMENT_01",
+   "rule": {
+    "type": "flag",
+    "path": "GameProgressionSlots[*]/ProgressionAchievements/Achievements[Key=ACHIEVEMENT_01]/Value"
+   }
+  },
+  {
+   "id": "achievement_02",
+   "name": "Mail time",
+   "desc": "Collect all postcards",
+   "points": 25,
+   "steam": "ACHIEVEMENT_02",
+   "rule": {
+    "type": "flag",
+    "path": "GameProgressionSlots[*]/ProgressionAchievements/Achievements[Key=ACHIEVEMENT_02]/Value"
+   }
+  },
+  {
+   "id": "achievement_03",
+   "name": "Express yourself",
+   "desc": "Customise your pup",
+   "points": 10,
+   "steam": "ACHIEVEMENT_03",
+   "rule": {
+    "type": "flag",
+    "path": "GameProgressionSlots[*]/ProgressionAchievements/Achievements[Key=ACHIEVEMENT_03]/Value"
+   }
+  },
+  {
+   "id": "achievement_04",
+   "name": "Always a different suit",
+   "desc": "Collect all Pup Treat unlocks",
+   "points": 25,
+   "steam": "ACHIEVEMENT_04",
+   "rule": {
+    "type": "flag",
+    "path": "GameProgressionSlots[*]/ProgressionAchievements/Achievements[Key=ACHIEVEMENT_04]/Value"
+   }
+  },
+  {
+   "id": "achievement_05",
+   "name": "King of Seas",
+   "desc": "Y'argh, wear the Pirate Costume",
+   "points": 10,
+   "steam": "ACHIEVEMENT_05",
+   "rule": {
+    "type": "flag",
+    "path": "GameProgressionSlots[*]/ProgressionAchievements/Achievements[Key=ACHIEVEMENT_05]/Value"
+   }
+  },
+  {
+   "id": "achievement_06",
+   "name": "That's how it works",
+   "desc": "Play with an object",
+   "points": 10,
+   "steam": "ACHIEVEMENT_06",
+   "rule": {
+    "type": "flag",
+    "path": "GameProgressionSlots[*]/ProgressionAchievements/Achievements[Key=ACHIEVEMENT_06]/Value"
+   }
+  },
+  {
+   "id": "achievement_07",
+   "name": "Have fun",
+   "desc": "Play with 15 objects",
+   "points": 10,
+   "steam": "ACHIEVEMENT_07",
+   "rule": {
+    "type": "flag",
+    "path": "GameProgressionSlots[*]/ProgressionAchievements/Achievements[Key=ACHIEVEMENT_07]/Value"
+   }
+  },
+  {
+   "id": "achievement_08",
+   "name": "Playground",
+   "desc": "Play with 40 objects",
+   "points": 25,
+   "steam": "ACHIEVEMENT_08",
+   "rule": {
+    "type": "flag",
+    "path": "GameProgressionSlots[*]/ProgressionAchievements/Achievements[Key=ACHIEVEMENT_08]/Value"
+   }
+  },
+  {
+   "id": "achievement_09",
+   "name": "Flashback",
+   "desc": "Jump into the past and complete a flashback mission",
+   "points": 10,
+   "steam": "ACHIEVEMENT_09",
+   "rule": {
+    "type": "flag",
+    "path": "GameProgressionSlots[*]/ProgressionAchievements/Achievements[Key=ACHIEVEMENT_09]/Value"
+   }
+  },
+  {
+   "id": "achievement_10",
+   "name": "Time flies",
+   "desc": "Jump into the past and complete all flashback missions",
+   "points": 25,
+   "steam": "ACHIEVEMENT_10",
+   "rule": {
+    "type": "flag",
+    "path": "GameProgressionSlots[*]/ProgressionAchievements/Achievements[Key=ACHIEVEMENT_10]/Value"
+   }
+  },
+  {
+   "id": "achievement_11",
+   "name": "On a roll!",
+   "desc": "Complete a help request",
+   "points": 10,
+   "steam": "ACHIEVEMENT_11",
+   "rule": {
+    "type": "flag",
+    "path": "GameProgressionSlots[*]/ProgressionAchievements/Achievements[Key=ACHIEVEMENT_11]/Value"
+   }
+  },
+  {
+   "id": "achievement_12",
+   "name": "No job is too big",
+   "desc": "Complete all help requests",
+   "points": 25,
+   "steam": "ACHIEVEMENT_12",
+   "rule": {
+    "type": "flag",
+    "path": "GameProgressionSlots[*]/ProgressionAchievements/Achievements[Key=ACHIEVEMENT_12]/Value"
+   }
+  },
+  {
+   "id": "achievement_13",
+   "name": "Snack time",
+   "desc": "Collect 100 pup treats",
+   "points": 10,
+   "steam": "ACHIEVEMENT_13",
+   "rule": {
+    "type": "flag",
+    "path": "GameProgressionSlots[*]/ProgressionAchievements/Achievements[Key=ACHIEVEMENT_13]/Value"
+   }
+  },
+  {
+   "id": "achievement_14",
+   "name": "Hungry pup",
+   "desc": "Collect 1000 pup treats",
+   "points": 25,
+   "steam": "ACHIEVEMENT_14",
+   "rule": {
+    "type": "flag",
+    "path": "GameProgressionSlots[*]/ProgressionAchievements/Achievements[Key=ACHIEVEMENT_14]/Value"
+   }
+  },
+  {
+   "id": "achievement_15",
+   "name": "Ready for action",
+   "desc": "Collect all Pup Tags",
+   "points": 25,
+   "steam": "ACHIEVEMENT_15",
+   "rule": {
+    "type": "flag",
+    "path": "GameProgressionSlots[*]/ProgressionAchievements/Achievements[Key=ACHIEVEMENT_15]/Value"
+   }
+  },
+  {
+   "id": "achievement_16",
+   "name": "Adventure Bay calls",
+   "desc": "Complete the Tutorial",
+   "points": 10,
+   "steam": "ACHIEVEMENT_16",
+   "rule": {
+    "type": "flag",
+    "path": "GameProgressionSlots[*]/ProgressionAchievements/Achievements[Key=ACHIEVEMENT_16]/Value"
+   }
+  },
+  {
+   "id": "achievement_17",
+   "name": "Adventure Bay Showdown",
+   "desc": "Face Mayor Humdinger's blimp in Adventure Bay",
+   "points": 10,
+   "steam": "ACHIEVEMENT_17",
+   "rule": {
+    "type": "flag",
+    "path": "GameProgressionSlots[*]/ProgressionAchievements/Achievements[Key=ACHIEVEMENT_17]/Value"
+   }
+  },
+  {
+   "id": "achievement_18",
+   "name": "Rumble in the Jungle",
+   "desc": "Face Mayor Humdinger's blimp in the Jungle",
+   "points": 10,
+   "steam": "ACHIEVEMENT_18",
+   "rule": {
+    "type": "flag",
+    "path": "GameProgressionSlots[*]/ProgressionAchievements/Achievements[Key=ACHIEVEMENT_18]/Value"
+   }
+  },
+  {
+   "id": "achievement_19",
+   "name": "Mountain Madness",
+   "desc": "Face Mayor Humdinger's blimp in the Mountain",
+   "points": 10,
+   "steam": "ACHIEVEMENT_19",
+   "rule": {
+    "type": "flag",
+    "path": "GameProgressionSlots[*]/ProgressionAchievements/Achievements[Key=ACHIEVEMENT_19]/Value"
+   }
+  },
+  {
+   "id": "achievement_20",
+   "name": "Happy PAW Patrol Day!",
+   "desc": "Face Mayor Humdinger's blimp for the last time",
+   "points": 25,
+   "steam": "ACHIEVEMENT_20",
+   "rule": {
+    "type": "flag",
+    "path": "GameProgressionSlots[*]/ProgressionAchievements/Achievements[Key=ACHIEVEMENT_20]/Value"
+   }
+  },
+  {
+   "id": "t_launch",
+   "name": "On a Roll",
+   "desc": "Launch PAW Patrol World 10 times",
+   "points": 10,
+   "rule": {
+    "type": "launches",
+    "target": 10
+   }
+  },
+  {
+   "id": "t_hours_3",
+   "name": "Pup in Training",
+   "desc": "Play PAW Patrol World for 3 hours",
+   "points": 10,
+   "rule": {
+    "type": "playtime_hours",
+    "target": 3
+   }
+  },
+  {
+   "id": "t_hours_15",
+   "name": "Top Pup",
+   "desc": "Play PAW Patrol World for 15 hours",
+   "points": 25,
+   "rule": {
+    "type": "playtime_hours",
+    "target": 15
+   }
+  },
+  {
+   "id": "t_hours_40",
+   "name": "Always Ready",
+   "desc": "Play PAW Patrol World for 40 hours",
+   "points": 50,
+   "rule": {
+    "type": "playtime_hours",
+    "target": 40
+   }
+  }
+ ]
+}
