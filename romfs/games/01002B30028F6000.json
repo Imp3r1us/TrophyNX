@@ -6,7 +6,7 @@
   "0.celeste",
   "?.celeste"
  ],
- "_note": "From the public NX_Saves save archive (one mid-run save, already far into the game). 0.celeste / 1.celeste... are per-slot plain XML (reader \"xml\"): SaveData/Areas[0]/AreaStats (one per area; ID 0 = Prologue, 1-9 = Chapters 1-9, the Farewell DLC chapter is 9) each with a single Modes[0] holding AreaModeStats[0..2] (A-Side, B-Side, C-Side): Completed, HeartGem (Cassette is on AreaStats itself). TotalStrawberries is the save's running total. CSIDES assumes C-Sides exist for chapters 1-7 only (not Core/Farewell); check once a save with every C-Side done is available. Not read: ONEUP (no matching field found), PICO8 and WOW (the moon berry's flag name in SaveData/Flags was not confirmed on a save that has it).",
+ "_note": "From the public NX_Saves save archive (one mid-run save, already far into the game). 0.celeste / 1.celeste... are per-slot plain XML (reader \"xml\"): SaveData/Areas[0]/AreaStats (one per area; ID 0 = Prologue, 1-7 = Chapters 1-7, 8 = Epilogue, 9 = Core (Chapter 8), 10 = Farewell (Chapter 9); 8 and 9 checked on a 100% save, 10 not seen in a save yet) each with a single Modes[0] holding AreaModeStats[0..2] (A-Side, B-Side, C-Side): Completed, HeartGem (Cassette is on AreaStats itself). TotalStrawberries is the save's running total. CSIDES: chapters 1-7 and Core (a 100% save has a finished C-Side there too). Not read: ONEUP (no matching field found), PICO8 and WOW (the moon berry's flag name in SaveData/Flags was not confirmed on a save that has it).",
  "achievements": [
   {
    "id": "ch1",
@@ -183,7 +183,7 @@
    "points": 15,
    "rule": {
     "type": "flag",
-    "path": "SaveData/Areas[0]/AreaStats[ID=8]/Modes[0]/AreaModeStats[1]/Completed",
+    "path": "SaveData/Areas[0]/AreaStats[ID=9]/Modes[0]/AreaModeStats[1]/Completed",
     "target": 1
    },
    "steam": "Say Goodbye"
@@ -286,7 +286,7 @@
    "points": 10,
    "rule": {
     "type": "count",
-    "path": "SaveData/Areas[0]/AreaStats[ID=8]/Modes[0]/AreaModeStats[*]/HeartGem",
+    "path": "SaveData/Areas[0]/AreaStats[ID=9]/Modes[0]/AreaModeStats[*]/HeartGem",
     "target": 1,
     "show_progress": false
    },
@@ -355,9 +355,10 @@
      "SaveData/Areas[0]/AreaStats[ID=4]/Modes[0]/AreaModeStats[2]/Completed",
      "SaveData/Areas[0]/AreaStats[ID=5]/Modes[0]/AreaModeStats[2]/Completed",
      "SaveData/Areas[0]/AreaStats[ID=6]/Modes[0]/AreaModeStats[2]/Completed",
-     "SaveData/Areas[0]/AreaStats[ID=7]/Modes[0]/AreaModeStats[2]/Completed"
+     "SaveData/Areas[0]/AreaStats[ID=7]/Modes[0]/AreaModeStats[2]/Completed",
+     "SaveData/Areas[0]/AreaStats[ID=9]/Modes[0]/AreaModeStats[2]/Completed"
     ],
-    "target": 7,
+    "target": 8,
     "show_progress": false
    },
    "steam": "Thanks For Playing"
@@ -369,7 +370,7 @@
    "points": 30,
    "rule": {
     "type": "flag",
-    "path": "SaveData/Areas[0]/AreaStats[ID=9]/Modes[0]/AreaModeStats[0]/Completed",
+    "path": "SaveData/Areas[0]/AreaStats[ID=10]/Modes[0]/AreaModeStats[0]/Completed",
     "target": 1
    },
    "steam": "Farewell"

@@ -4,7 +4,7 @@ Some games lock their save with a password that the game itself carries. TrophyN
 
 | Game | Title id | Save | Status |
 |---|---|---|---|
-| DRAGON BALL Z: KAKAROT | `010051C0134F8800` | AES-256-ECB around a plain Unreal save | 29 of 42 achievements ([issue 78](https://github.com/Imp3r1us/TrophyNX/issues/78)) |
+| DRAGON BALL Z: KAKAROT | `010051C0134F8000` | AES-256-ECB around a plain Unreal save | 29 of 42 achievements ([issue 78](https://github.com/Imp3r1us/TrophyNX/issues/78)) |
 | Sifu | `01007B5017A12000` | AES-256-ECB, 20-byte header | decrypts, no list yet |
 
 ## How to use it
@@ -31,5 +31,5 @@ instant-victory and machine ones): their counters only appear once you have star
 ## For list authors
 
 The definition needs `"decrypt": "aes-ecb"`, `"key_file": "<name>.txt"`, `"reader": "gvas"` and `"min_app": "0.30.0"`
-(see `romfs/games/010051C0134F8800.json`; details in [custom-achievements.md](custom-achievements.md)). The key is a 16, 24 or
+(see `romfs/games/010051C0134F8000.json`; details in [custom-achievements.md](custom-achievements.md)). The key is a 16, 24 or
 32-character string in `main`; if the decrypted save starts with `GVAS` the `gvas` reader works as is.
