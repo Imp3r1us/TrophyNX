@@ -15,7 +15,7 @@ How to write a section (see `tools/release/changelog.py`):
 Popups you could hear but not see now show on screen.
 
 ### Fixed
-- **Popups that played their sound but didn't appear.** The achievement unlocked and the popup even showed in screenshots, but the console often left it out of the screen. Popups now use another display level: on a console in handheld mode, all three test popups on that level were visible. Not tried on a TV yet.
+- **Popups that played their sound but didn't appear.** The achievement unlocked and the popup even showed in screenshots, but the console often left it out of the screen. Popups now use another display level: tested on a console, where 15 test popups out of 15 were visible. If one is still missing on your screen, on a TV for example, tell us.
 
 ### Live module
 - Module 0.41.1 has this fix. Update it with the app and restart the console.

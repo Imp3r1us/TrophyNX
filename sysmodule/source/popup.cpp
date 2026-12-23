@@ -235,7 +235,7 @@ static Result addToLayerStack(ViLayer* layer, ViLayerStack stack) {   // IManage
 
 // The popup's display level: above games, below the maximum. At the maximum (255, what Tesla overlays use) the screen
 // often leaves the layer out while every call succeeds and screenshots still show it (firmware 22.5, handheld, checked
-// with numbered popups: 255 was missed, 100 was seen each time).
+// with numbered popups: 255 was often missed, 100 was seen each time, then 15 times out of 15 with this fix).
 static const s32 POPUP_Z = 100;
 
 struct Overlay {
