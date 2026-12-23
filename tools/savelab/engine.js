@@ -295,6 +295,11 @@ function identify(buf, path = '') {
     r.format = T('FEZ save (', 'Sauvegarde FEZ (') + r.meta.achievements + T(' achievements, ', ' succès, ') + r.meta.cubes + ' cubes)';
     notes.push(T('FEZ SaveSlot<n>: the ids of the achievements earned are in the list "achievements" (achievements[=Achievement_02]), with cubes, anti_cubes and artifacts. App reader “fez”.', 'SaveSlot<n> de FEZ : les identifiants des succès obtenus sont dans la liste « achievements » (achievements[=Achievement_02]), avec cubes, anti_cubes et artifacts. Lecteur « fez » de l\'app.'));
   }
+  if (!bh && !r.known && F.isMhrise(buf)) {
+    r.known = r.reader = 'mhrise'; r.meta = F.parseMhrise(buf).meta;
+    r.format = T('Monster Hunter Rise save (', 'Sauvegarde Monster Hunter Rise (') + r.meta.awards + T(' awards)', ' récompenses)');
+    notes.push(T('Monster Hunter Rise data00<n>Slot.bin: the list "awards" has one value per Guild Card award, 1 when earned (awards[0] = Kamura Amulet). Use save_files "data00*Slot.bin". App reader “mhrise”.', 'data00<n>Slot.bin de Monster Hunter Rise : la liste « awards » a une valeur par récompense de la carte de guilde, 1 si obtenue (awards[0] = Kamura Amulet). Utilisez save_files « data00*Slot.bin ». Lecteur « mhrise » de l\'app.'));
+  }
   if (!bh && !r.known && F.isDeltarune(buf)) {   // a JSON object of GameMaker text files: before the plain JSON reader
     try {
       const d = F.parseDeltarune(buf);
@@ -581,6 +586,7 @@ const TREE_FORMATS = [
   { reader: 'xml', label: 'XML (Ittle Dew 2, XNA / Unity games)', parse: (b, explicit) => { if (!explicit && !F.isXml(b)) return null; return F.parseXml(b); } },
   { reader: 'drifter', label: 'The Drifter (Save<n>.sav)', parse: (b, explicit) => { if (!explicit && !F.isDrifter(b)) return null; return F.parseDrifter(b); } },
   { reader: 'fez', label: 'FEZ (SaveSlot<n>)', parse: (b, explicit) => { if (!explicit && !F.isFez(b)) return null; return F.parseFez(b); } },
+  { reader: 'mhrise', label: 'Monster Hunter Rise (data00<n>Slot.bin)', parse: (b, explicit) => { if (!explicit && !F.isMhrise(b)) return null; return F.parseMhrise(b); } },
   { reader: 'nrbf', label: 'NRBF (.NET / Unity)', parse: (b) => F.parseNrbf(b) },
   { reader: 'sgb', label: 'Supergiant SGB1 (Hades)', parse: (b) => F.parseSgb(b) },
   { reader: 'deltarune', label: 'DELTARUNE (deltarune.sav)', parse: (b) => F.parseDeltarune(b) },

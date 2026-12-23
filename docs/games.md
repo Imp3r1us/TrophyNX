@@ -1,0 +1,96 @@
+# Games: from your save, or with a hook?
+
+<!-- Made by tools/release/games_table.py: don't edit by hand. -->
+
+The app says the same on each game's card (**Save** or **Needs a hook**) and page.
+
+- **From your save**: nothing to install. TrophyNX reads the game's save, including what you did before.
+- **Needs a hook**: the save doesn't show the achievements. Open the game's page, press **Y** (Scout), start the analysis,
+  install the hook and restart the game. Most hooks only see what you unlock afterwards. See [scout.md](scout.md).
+
+Any game that isn't here still gets play-time achievements, and you can try Scout on it.
+
+## From your save (50 games)
+
+| Game | Achievements | Confirmed by a player | Hook also possible | Good to know |
+|---|---|---|---|---|
+| Balatro | 22 | not yet | yes |  |
+| BALL x PIT | 66 | not yet | yes |  |
+| Blasphemous | 45 | not yet | yes |  |
+| Cat Quest | 3 | not yet |  |  |
+| Celeste | 29 | not yet |  |  |
+| CrossCode | 19 | not yet |  |  |
+| Cuphead | 42 | not yet |  |  |
+| DAVE THE DIVER | 56 | not yet | yes | On Switch the game's own record misses some story achievements: those unlock only if the game records them |
+| DELTARUNE | 30 | not yet |  | Without the trophy patch (tools/deltarune), only the trophies the save shows unlock |
+| Diablo II: Resurrected | 19 | not yet |  | Offsets checked on one account only |
+| Disney Epic Mickey: Rebrushed | 32 | not yet |  |  |
+| DRAGON BALL Z: KAKAROT | 29 | not yet |  |  |
+| Enter the Gungeon | 43 | not yet |  |  |
+| FEZ | 12 | not yet |  | Checked on a PC with a finished save: not tried on a console yet |
+| Hades | 41 | not yet |  | 11 Steam achievements that happen during a run leave nothing in the save and are not tracked |
+| Heavenly Bodies | 25 | yes |  | Encrypted save: when the app can't read the password from the installed game, dump resources.assets (issue #33) |
+| Hollow Knight | 56 | not yet | yes |  |
+| Ittle Dew | 5 | not yet |  |  |
+| Katana ZERO | 9 | not yet | yes |  |
+| Ken Follett's The Pillars of the Earth | 41 | yes |  |  |
+| KINGDOM HEARTS - HD 1.5+2.5 ReMIX - | 53 | not yet |  |  |
+| Maestro | 53 | not yet |  |  |
+| Mario Kart 8 Deluxe | 17 | not yet |  | Offsets are wrong on the current game version (17 false unlocks): no scan on close until they are fixed |
+| Monster Hunter Rise | 100 | not yet | yes | Checked on a PC with a real save: not tried on a console yet |
+| Moonlighter | 5 | not yet |  |  |
+| OCTOPATH TRAVELER | 22 | not yet |  |  |
+| Overcooked! All You Can Eat | 10 | not yet |  |  |
+| Paper Mario: The Origami King | 22 | not yet |  |  |
+| Poppy Playtime: Chapter 1 | 5 | not yet | yes |  |
+| Poppy Playtime: Chapter 2 | 19 | not yet |  |  |
+| Reigns: Kings & Queens | 18 | not yet |  |  |
+| Sifu | 30 | not yet | yes |  |
+| SIGNALIS | 13 | not yet | yes |  |
+| Slay the Spire | 46 | not yet | yes |  |
+| SpongeBob SquarePants: The Patrick Star Game | 21 | not yet |  |  |
+| Super Mario Odyssey | 59 | not yet |  |  |
+| Super Smash Bros. Ultimate | 23 | not yet |  |  |
+| Surgeon Simulator CPR | 2 | not yet |  |  |
+| Tetris Effect: Connected | 7 | not yet |  | Line, T-Spin and Zone counters are not read |
+| The Binding of Isaac: Afterbirth+ | 637 | not yet |  |  |
+| The Drifter | 8 | not yet |  | Only the chapter achievements: the others need saves made right after each one |
+| The Legend of Zelda: Breath of the Wild | 33 | not yet |  |  |
+| The Legend of Zelda: Skyward Sword HD | 39 | yes |  |  |
+| The Legend of Zelda: Tears of the Kingdom | 37 | not yet |  |  |
+| THEATRHYTHM FINAL BAR LINE | 49 | not yet | yes | Encrypted save: needs its password (key file, or read from the installed game) |
+| UNSIGHTED | 42 | not yet |  |  |
+| Untitled Goose Game | 22 | not yet |  | The four area to-do list achievements are left out |
+| Vampire Crawlers | 161 | not yet |  |  |
+| Vampire Survivors | 243 | not yet |  |  |
+| We Love Katamari REROLL+ Royal Reverie | 35 | not yet |  | Made from the 0100E71018D1A000 version: this one is expected to save the same way |
+
+## Needs a Scout hook (17 games)
+
+"Not yet" means Scout makes the hook on a PC, but nobody has confirmed it on a console: it may not work.
+
+| Game | Achievements | Seen working on a console |
+|---|---|---|
+| Castle Crashers Remastered | 12 | not yet |
+| COCOON | 18 | not yet |
+| Dragon Quest I & II HD-2D Remake | 48 | not yet |
+| Graveyard Keeper 2 | 38 | not yet |
+| GTA: The Trilogy – The Definitive Edition | 135 | not yet |
+| Ni no Kuni: Wrath of the White Witch | not known | not yet |
+| Nine Sols | 35 | not yet |
+| Overcooked! 2 | 54 | not yet |
+| Persona 4 Golden | 49 | yes |
+| Persona 5 Royal | not known | not yet |
+| Phoenix Wright: Ace Attorney Trilogy | 31 | not yet |
+| STEINS;GATE ELITE | 26 | not yet |
+| SUPERHOT | 29 | not yet |
+| The Lord of the Rings: War in the North | 46 | not yet |
+| TowerFall | 27 | not yet |
+| Ultimate Chicken Horse | 31 | not yet |
+| Undertale | 29 | not yet |
+
+## Play-time achievements only, for now (20 games)
+
+The save can't be read yet and no hook is known.
+
+BioShock: The Collection, DELTARUNE Chapter 1&2, GTA: San Andreas – The Definitive Edition, It Takes Two, Kirby and the Forgotten Land, Luigi's Mansion 2 HD, Luigi's Mansion 3, Mario Party Superstars, Metroid Dread, Metroid Prime 4: Beyond, NES – Nintendo Switch Online, Nintendo 64 – Nintendo Classics, Once Upon A KATAMARI, Pokémon Legends: Arceus, Pokémon Legends: Z-A, Super Mario Galaxy, Super Mario Party Jamboree, The Legend of Zelda: Echoes of Wisdom, The Legend of Zelda: Link's Awakening, Wizard of Legend 2.

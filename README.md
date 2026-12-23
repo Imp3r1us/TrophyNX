@@ -68,11 +68,15 @@ Prefer the original layout? **Settings > Theme** switches to the classic look an
 | Live memory | **any game**, per game version | money, level… with a `memory` list ([about 300 unverified drafts](drafts/memory/README.md)) |
 | Save file | **40+ games**, below | |
 
+**Does my game read the save, or does it need a hook?** See [the list of games](docs/games.md). The app also says it on each
+game's card: **Save** or **Needs a hook**.
+
 <details>
 <summary><b>Games with save-based lists</b></summary>
 
 | Game | Achievements | Examples |
 |---|---|---|
+| **Monster Hunter Rise** | 100 (from the save; also live from its memory, version 16.0.2) | the Guild Card awards of the base game and Sunbreak: Kamura Amulet, Dreadnought Destroyer Plaque, Gold Crown Plaque… |
 | **Zelda: Breath of the Wild** | 33 (also live, from its memory) | first minutes (Old Shirt, Sheikah Slate, leaving the cave), shrines, Divine Beasts, Master Sword, Ganon, Koroks, hearts, stamina, Lynels… |
 | **Zelda: Tears of the Kingdom** | 37 | shrines, Skyview Towers, Lightroots, Koroks, caves, wells, Bubbulfrogs, Gleeoks… |
 | **Super Smash Bros. Ultimate** | 23 + 4 play-time | fighters unlocked, KOs, Classic Mode, World of Light, spirits, online, Elite Smash… |

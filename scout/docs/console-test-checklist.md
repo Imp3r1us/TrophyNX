@@ -163,6 +163,12 @@ Install both files and restart. Do the first two once from the album and once wi
 - [ ] **MAGES. script command (STEINS;GATE ELITE):** Scout > Start the analysis finds main+0x4E3F8 and names 26 of 26; install,
       restart the game, finish the prologue: "Prologue of the Beginning and the End" pops up. Opening and closing the menus unlocks
       nothing ("Cruel Sister" would be the wrong one).
+- [ ] **Emptied unlock (The Lord of the Rings: War in the North, 0.51.0):** Scout > Start the analysis finds main+0x912A60, main+0x912A70 and
+      main+0x912C08 and names 46 of 46; install, restart the game. Revive a fallen ally: "Where there's life, there's hope" pops up.
+      One kill must not unlock "Foe-hammer" (200 kills).
+- [ ] **RE Engine and limits (Monster Hunter Rise, 0.51.0):** Scout > Start the analysis with TrophyNX opened from a game (hold R): it ends,
+      with a hook at main+0x665E120 and main+0x665E200. Opened from the album: it stops with "why it didn't work: not enough memory"
+      and the app stays open. Close the app during the hook search, analyze again: the search is skipped once, with the reason.
 - [ ] **PlayStation names (0.49.0):** THEATRHYTHM FINAL BAR LINE: Scout > Start the analysis finds nothing on Steam, then takes the
       PlayStation names by itself. Note how long the first search takes (it downloads the list of games). In the search, R switches
       between Steam and PlayStation, and "theatrythm final bar line" typed with that mistake still finds it.

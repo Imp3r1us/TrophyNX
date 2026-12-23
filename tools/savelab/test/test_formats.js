@@ -321,6 +321,15 @@ if (process.env.CPP_DUMP) {
     for (let n = 0; n < 150; n++) { try { F.parseFez(slot('SaveSlot0').slice(0, n)); } catch (e) { refused++; } }
     ok(refused === 150, 'fez: a cut save is refused');
   }
+  // Monster Hunter Rise: the awards of the hunter's record (same tree as the app)
+  {
+    const slot = (n) => new Uint8Array(fs.readFileSync(path.join(fx, 'mhrise', 'data00' + n + 'Slot.bin')));
+    const got = (b) => F.parseMhrise(b).tree.awards.map((v, i) => v ? i : -1).filter((i) => i >= 0).join();
+    ok(got(slot(1)) === '0,1,36' && got(slot(2)) === '0,31,32,50,99' && got(slot(3)) === '', 'mhrise: plain, compressed, new hunter');
+    ok([1, 2, 3].every((n) => F.isMhrise(slot(n))) && !F.isMhrise(new Uint8Array(400)), 'mhrise: recognised by its content');
+    const cuts = [0, 20, 60, 300, slot(2).length - 6].map((n) => slot(2).slice(0, n)).concat([slot(1).slice(0, 40000)]);
+    ok(cuts.every((b) => { try { F.parseMhrise(b); return false; } catch (e) { return true; } }), 'mhrise: a cut save is refused');
+  }
   // Balatro (.jkr = a Lua table compressed with raw DEFLATE) and the generic unwrap layers; same results as the app
   {
     const bd = path.join(fx, 'balatro');

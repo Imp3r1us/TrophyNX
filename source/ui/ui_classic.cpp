@@ -108,6 +108,8 @@ void classicDetails(UI& ui) {
         status = overviewStatus(lib, scol);
     } else {
         status = gameStatus(g, scol);
+        uint32_t fc;
+        if (unlockSource(g) == UnlockSource::Hook) status = unlockLabel(g, false, fc);   // instead of "play-time only"
         if (g.hook >= HookState::Ready) {
             uint32_t hc;
             status = hookLabel(g.hook, hc) + (status.empty() ? "" : "  \xC2\xB7  ") + status;   // first: the save status can be long

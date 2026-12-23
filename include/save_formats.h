@@ -9,6 +9,7 @@
 ///   "xml" reader: XML saves (Ittle Dew 2), see xmlToJson below
 ///   "drifter" reader: The Drifter Save<n>.sav (gzip of .NET streams; see drifterToJson below)
 ///   "fez" reader: FEZ SaveSlot<n> (see fezToJson below)
+///   "mhrise" reader: Monster Hunter Rise data00<n>Slot.bin (see mhriseToJson below)
 ///   "deltarune" reader: DELTARUNE deltarune.sav (JSON of GameMaker text files; see deltaruneToJson below)
 ///   "theatrhythm" reader: THEATRHYTHM FINAL BAR LINE (AES + raw DEFLATE + MessagePack; see theatrhythmToJson below)
 /// Mapping, in short: properties / class members -> object keys; arrays, sets, List<T>, HashSet<T> -> lists;
@@ -105,6 +106,13 @@ cJSON* drifterToJson(const uint8_t* data, size_t size, std::string& error, SaveF
 /// isFez is for files nobody named: it also wants a started game (a new slot has no level yet).
 bool isFez(const uint8_t* data, size_t size);
 cJSON* fezToJson(const uint8_t* data, size_t size, std::string& error, SaveFormatInfo* info = nullptr);
+
+/// Monster Hunter Rise (Switch) "data00<n>Slot.bin", one file per hunter (RE Engine "DSSS" save, plain or raw DEFLATE):
+///   awards[0..99]: 1 for each Guild Card award earned (0-49 base game, 50-99 Sunbreak, in the order of the game's own table)
+/// Only the start of the file is read and inflated (the awards come early): memoryBudget > 0 = the live module's room.
+bool isMhrise(const uint8_t* data, size_t size);
+cJSON* mhriseToJson(const uint8_t* data, size_t size, std::string& error, SaveFormatInfo* info = nullptr);
+cJSON* mhriseToJsonStream(const ReadAtFn& read, uint64_t size, size_t memoryBudget, std::string& error, SaveFormatInfo* info = nullptr);
 
 /// DELTARUNE (Switch) "deltarune.sav": a JSON object {file name: file text} written by GameMaker. Tree:
 ///   files[*]: one object per "filechN_S" text (chapter N, slot S; S >= 3 = the completion save of slot S - 3):
@@ -248,6 +256,13 @@ public:
 class FezDoc : public JsonDoc {
 public:
     bool parse(std::vector<uint8_t>&& data);
+    SaveFormatInfo info;
+};
+
+class MhriseDoc : public JsonDoc {
+public:
+    bool parse(std::vector<uint8_t>&& data);
+    bool parseStream(const ReadAtFn& read, uint64_t size, size_t memoryBudget);   ///< live module: the start of the file only
     SaveFormatInfo info;
 };
 

@@ -47,6 +47,7 @@ static std::string quickTreeFormat(const std::vector<uint8_t>& data) {
         if (n >= b + 0x10 && ((p[b] == 'Y' && p[b + 1] == 'B') || (p[b] == 'B' && p[b + 1] == 'Y'))) return "byml";
     if (isDrifter(p, n)) return "drifter";
     if (isFez(p, n)) return "fez";
+    if (isMhrise(p, n)) return "mhrise";
     if (isDeltarune(p, n)) return "deltarune";
     if (isSgb(p, n)) return "sgb";
     if (isGvas(p, n)) return "gvas";
@@ -76,6 +77,7 @@ static std::string deepTreeFormat(const std::vector<uint8_t>& data) {
         if (t) { cJSON_Delete(t); return "drifter"; }
     }
     if (isFez(data.data(), data.size())) return "fez";   // FEZ SaveSlot<n> (isFez reads it whole)
+    if (isMhrise(data.data(), data.size())) return "mhrise";   // Monster Hunter Rise data00<n>Slot.bin
     if (isDeltarune(data.data(), data.size())) {   // DELTARUNE deltarune.sav (JSON of GameMaker text files)
         cJSON* t = deltaruneToJson(data.data(), data.size(), err);
         if (t) { cJSON_Delete(t); return "deltarune"; }
@@ -148,7 +150,7 @@ std::string scanVerdict(const std::vector<std::string>& formats, bool hasReader)
     if (formats.empty()) return "no-save";
     bool tree = false, text = false, binary = false;
     for (const std::string& f : formats) {
-        if (f == "json" || f == "json-xor" || f == "byml" || f == "gvas" || f == "nrbf" || f == "sgb" || f == "deltarune" || f == "drifter" || f == "fez" ||
+        if (f == "json" || f == "json-xor" || f == "byml" || f == "gvas" || f == "nrbf" || f == "sgb" || f == "deltarune" || f == "drifter" || f == "fez" || f == "mhrise" ||
             f == "rpgmaker" || f == "gamemaker") tree = true;
         else if (f == "xml" || f == "text") text = true;
         else if (f == "binary") binary = true;
@@ -287,7 +289,7 @@ bool runCompatibilityScan(Library& lib, plat::ProgressFn progress, void* ctx, Sc
                 fputs("{\"path\":", f); jstr(f, e.first);
                 fprintf(f, ",\"size\":%llu,\"format\":\"%s\",\"entropy\":%.2f", (unsigned long long)e.second, fmt.c_str(), ent);
                 if (loaded && !deep) fputs(",\"quick\":true", f);   // named from its start only
-                bool readable = fmt == "json" || fmt == "json-xor" || fmt == "byml" || fmt == "gvas" || fmt == "nrbf" || fmt == "sgb" || fmt == "deltarune" || fmt == "drifter" || fmt == "fez" || fmt == "rpgmaker" || fmt == "gamemaker" || fmt == "xml" || fmt == "text";
+                bool readable = fmt == "json" || fmt == "json-xor" || fmt == "byml" || fmt == "gvas" || fmt == "nrbf" || fmt == "sgb" || fmt == "deltarune" || fmt == "drifter" || fmt == "fez" || fmt == "mhrise" || fmt == "rpgmaker" || fmt == "gamemaker" || fmt == "xml" || fmt == "text";
                 if (loaded && deep && readable && data.size() <= MAX_FILE_COPY && out.bytesCopied + data.size() <= MAX_TOTAL_COPY) {
                     fputs(",\"data_b64\":\"", f); b64(f, data); fputc('"', f);
                     out.bytesCopied += data.size();

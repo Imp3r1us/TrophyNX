@@ -1,0 +1,2516 @@
+{
+ "title_id": "0100B04011742000",
+ "name": "Monster Hunter Rise",
+ "min_app": "0.51.0",
+ "reader": "mhrise",
+ "save_files": [
+  "data00*Slot.bin"
+ ],
+ "_note": "Steam achievements (app 1446780): the game's own Guild Card awards, kept in each hunter's save (number = place in the game's award table). Memory rules: version 16.0.2. Best hunter counts.",
+ "support": {
+  "status": "needs_testing",
+  "limits": "Checked on a PC with a real save: not tried on a console yet"
+ },
+ "achievements": [
+  {
+   "id": "award_02",
+   "steam": "GC_Award_N_02",
+   "name": "Kamura Amulet",
+   "desc": "Prove yourself as a new hunter",
+   "points": 5,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[0]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x1",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+20"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_03",
+   "steam": "GC_Award_N_03",
+   "name": "Ancestral Blade",
+   "desc": "Defeat Magnamalo",
+   "points": 15,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[1]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x2",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+20"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_04",
+   "steam": "GC_Award_N_04",
+   "name": "Apex Shortsword",
+   "desc": "Repel an Apex monster in the Rampage",
+   "points": 25,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[2]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x4",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+20"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_05",
+   "steam": "GC_Award_N_05",
+   "name": "Tempestuous Triumph Scroll",
+   "desc": "Defeat Wind Serpent Ibushi",
+   "points": 25,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[3]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x8",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+20"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_06",
+   "steam": "GC_Award_N_06",
+   "name": "Calamity Conqueror Scroll",
+   "desc": "Defeat Ibushi and Narwa",
+   "points": 25,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[4]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x10",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+20"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_10",
+   "steam": "GC_Award_N_10",
+   "name": "Aspiring Hunter Certificate",
+   "desc": "Complete many low rank quests",
+   "points": 20,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[5]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x20",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+20"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_12",
+   "steam": "GC_Award_N_12",
+   "name": "Rampage Nemesis Certificate",
+   "desc": "Complete many Rampage quests",
+   "points": 20,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[6]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x40",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+20"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_14",
+   "steam": "GC_Award_N_14",
+   "name": "Spiritwood Necklace",
+   "desc": "Complete 50 quests in the Shrine Ruins",
+   "points": 20,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[7]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x80",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+20"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_15",
+   "steam": "GC_Award_N_15",
+   "name": "Frozen Lampsquid Earring",
+   "desc": "Complete 50 quests in the Frost Islands",
+   "points": 20,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[8]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x100",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+20"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_16",
+   "steam": "GC_Award_N_16",
+   "name": "Prismatic Chalice",
+   "desc": "Complete 50 quests in the Flooded Forest",
+   "points": 20,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[9]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x200",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+20"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_17",
+   "steam": "GC_Award_N_17",
+   "name": "Silver Cactus Ring",
+   "desc": "Complete 50 quests in the Sandy Plains",
+   "points": 20,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[10]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x400",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+20"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_18",
+   "steam": "GC_Award_N_18",
+   "name": "Heliotrope Bracelet",
+   "desc": "Complete 50 quests in the Lava Caverns",
+   "points": 20,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[11]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x800",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+20"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_19",
+   "steam": "GC_Award_N_19",
+   "name": "Wreath of Honor",
+   "desc": "Complete many of the villagers' requests",
+   "points": 20,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[12]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x1000",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+20"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_20",
+   "steam": "GC_Award_N_20",
+   "name": "Kamura Pinwheel",
+   "desc": "Perform 1,000 Wiredashes",
+   "points": 20,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[13]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x2000",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+20"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_21",
+   "steam": "GC_Award_N_21",
+   "name": "Shabby Canyne Saddle",
+   "desc": "Ride Canynes for a long time",
+   "points": 20,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[14]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x4000",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+20"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_22",
+   "steam": "GC_Award_N_22",
+   "name": "Beat-up Construction Kit",
+   "desc": "Unlock many camps",
+   "points": 20,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[15]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x8000",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+20"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_23",
+   "steam": "GC_Award_N_23",
+   "name": "Great Wirebug Plate",
+   "desc": "Discover many Great Wirebug launch points",
+   "points": 20,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[16]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x10000",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+20"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_24",
+   "steam": "GC_Award_N_24",
+   "name": "Hunting Helpers Plate",
+   "desc": "Gather 500 Hunting Helpers",
+   "points": 20,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[17]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x20000",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+20"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_25",
+   "steam": "GC_Award_N_25",
+   "name": "Golden Spiribug Plate",
+   "desc": "Gather 1,000 Golden and Gilded Spiribugs",
+   "points": 20,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[18]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x40000",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+20"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_26",
+   "steam": "GC_Award_N_26",
+   "name": "Antique Bookmark",
+   "desc": "Find many Old Messages",
+   "points": 20,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[19]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x80000",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+20"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_27",
+   "steam": "GC_Award_N_27",
+   "name": "Deft-hand Rod",
+   "desc": "Catch many kinds of fish",
+   "points": 20,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[20]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x100000",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+20"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_28",
+   "steam": "GC_Award_N_28",
+   "name": "Well-done Grillmeister",
+   "desc": "Cook 30 well-done steaks",
+   "points": 20,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[21]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x200000",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+20"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_29",
+   "steam": "GC_Award_N_29",
+   "name": "Copper Ecologist's Award",
+   "desc": "Photograph many Hunting Helpers",
+   "points": 20,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[22]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x400000",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+20"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_30",
+   "steam": "GC_Award_N_30",
+   "name": "Silver Ecologist's Award",
+   "desc": "Photograph many Rare Creatures",
+   "points": 20,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[23]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x800000",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+20"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_31",
+   "steam": "GC_Award_N_31",
+   "name": "Gold Ecologist's Award",
+   "desc": "Photograph many Endemic Lifeforms",
+   "points": 20,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[24]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x1000000",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+20"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_32",
+   "steam": "GC_Award_N_32",
+   "name": "Extravagant Cashbox",
+   "desc": "Earn 1,000,000 zenny",
+   "points": 20,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[25]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x2000000",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+20"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_33",
+   "steam": "GC_Award_N_33",
+   "name": "Well-worn Cashbox",
+   "desc": "Accumulate 100,000 Kamura Points",
+   "points": 20,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[26]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x4000000",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+20"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_34",
+   "steam": "GC_Award_N_34",
+   "name": "Thank-mew Letter",
+   "desc": "Hire 50 Buddies",
+   "points": 20,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[27]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x8000000",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+20"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_35",
+   "steam": "GC_Award_N_35",
+   "name": "Good Luck Charm",
+   "desc": "Send the Meowcenaries out 100 times",
+   "points": 20,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[28]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x10000000",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+20"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_37",
+   "steam": "GC_Award_N_37",
+   "name": "Palamute Gear Tune-up Kit",
+   "desc": "Collect the Palamute Gear",
+   "points": 20,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[29]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x20000000",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+20"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_38",
+   "steam": "GC_Award_N_38",
+   "name": "Luxury Armor Stand",
+   "desc": "Forge many valuable weapons and armor",
+   "points": 20,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[30]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x40000000",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+20"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_41",
+   "steam": "GC_Award_N_41",
+   "name": "Master's Black Belt",
+   "desc": "Obtain many Switch Skills",
+   "points": 20,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[31]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x80000000",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+20"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_42",
+   "steam": "GC_Award_N_42",
+   "name": "Chef's Trusty Tools",
+   "desc": "Help Yomogi with her tea shop",
+   "points": 20,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[32]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x1",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+24"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_44",
+   "steam": "GC_Award_N_44",
+   "name": "Cohoots' Dresser",
+   "desc": "Collect many Cohoot outfits",
+   "points": 20,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[33]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x2",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+24"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_45",
+   "steam": "GC_Award_N_45",
+   "name": "Runner's Sandals",
+   "desc": "Talk to many of Kamura's citizens",
+   "points": 20,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[34]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x4",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+24"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_46",
+   "steam": "GC_Award_N_46",
+   "name": "Dreadnought Destroyer Plaque",
+   "desc": "Hunt 1,000 large monsters",
+   "points": 50,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[35]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x8",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+24"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_47",
+   "steam": "GC_Award_N_47",
+   "name": "Five-in-One Plaque",
+   "desc": "Hunt 5 monsters in one Expedition Tour",
+   "points": 25,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[36]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x10",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+24"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_48",
+   "steam": "GC_Award_N_48",
+   "name": "Seasoned Jockey Plaque",
+   "desc": "Ride many different monsters",
+   "points": 20,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[37]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x20",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+24"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_08",
+   "steam": "GC_Award_N_08",
+   "name": "Fan of Ascendancy",
+   "desc": "Clear some of the toughest quests",
+   "points": 50,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[38]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x40",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+24"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_13",
+   "steam": "GC_Award_N_13",
+   "name": "Arena Fighter Certificate",
+   "desc": "Complete many Arena quests",
+   "points": 20,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[39]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x80",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+24"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_36",
+   "steam": "GC_Award_N_36",
+   "name": "From Palicoes, with Love",
+   "desc": "Raise support Palicoes of various types to their maximum level",
+   "points": 20,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[40]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x100",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+24"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_39",
+   "steam": "GC_Award_N_39",
+   "name": "Colorful Armor Stand",
+   "desc": "Forge many layered armor pieces",
+   "points": 20,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[41]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x200",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+24"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_40",
+   "steam": "GC_Award_N_40",
+   "name": "Petalace Arrangement Vase",
+   "desc": "Obtain many Petalaces",
+   "points": 20,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[42]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x400",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+24"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_07",
+   "steam": "GC_Award_N_07",
+   "name": "Fan of Fading Crimson",
+   "desc": "Overcome the crimson-glowing threat to the village",
+   "points": 25,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[43]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x800",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+24"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_09",
+   "steam": "GC_Award_N_09",
+   "name": "Fan of True Ascendancy",
+   "desc": "Clear the hardest challenges of the Infernal Springs",
+   "points": 50,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[44]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x1000",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+24"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_11",
+   "steam": "GC_Award_N_11",
+   "name": "Adept Hunter Certificate",
+   "desc": "Complete many high rank quests",
+   "points": 20,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[45]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x2000",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+24"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_43",
+   "steam": "GC_Award_N_43",
+   "name": "Sturdy Padlock",
+   "desc": "Collect many decorations and hanging scrolls",
+   "points": 20,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[46]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x4000",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+24"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_49",
+   "steam": "GC_Award_N_49",
+   "name": "Mini Crown Plaque",
+   "desc": "Register many miniature crown-sized monsters",
+   "points": 50,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[47]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x8000",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+24"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_50",
+   "steam": "GC_Award_N_50",
+   "name": "Gold Crown Plaque",
+   "desc": "Register many gold crown-sized monsters",
+   "points": 50,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[48]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x10000",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+24"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_01",
+   "steam": "GC_Award_N_01",
+   "name": "Badge of Excellence",
+   "desc": "Earn all the other base game awards",
+   "points": 100,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[49]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x20000",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+24"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_mr_01",
+   "steam": "GC_Award_N_MR_01",
+   "name": "Royal Request for Cooperation",
+   "desc": "Start working with the Elgado Outpost",
+   "points": 5,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[50]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x40000",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+24"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_mr_02",
+   "steam": "GC_Award_N_MR_02",
+   "name": "Long-Distance Binoculars",
+   "desc": "Prove yourself in the Elgado investigation",
+   "points": 20,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[51]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x80000",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+24"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_mr_03",
+   "steam": "GC_Award_N_MR_03",
+   "name": "Survey Cape",
+   "desc": "Hunt the Garangolm",
+   "points": 15,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[52]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x100000",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+24"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_mr_04",
+   "steam": "GC_Award_N_MR_04",
+   "name": "Azure Feather Fountain Pen",
+   "desc": "Hunt the Lunagaron",
+   "points": 15,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[53]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x200000",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+24"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_mr_05",
+   "steam": "GC_Award_N_MR_05",
+   "name": "Majestic Desk Banner",
+   "desc": "Slay Malzeno",
+   "points": 25,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[54]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x400000",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+24"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_mr_06",
+   "steam": "GC_Award_N_MR_06",
+   "name": "Royal Declaration of Gratitude",
+   "desc": "Bring peace to the Kingdom",
+   "points": 25,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[55]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x800000",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+24"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_mr_07",
+   "steam": "GC_Award_N_MR_07",
+   "name": "Record of Utmost Valor - Master",
+   "desc": "Complete many Master Rank quests",
+   "points": 20,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[56]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x1000000",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+24"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_mr_08",
+   "steam": "GC_Award_N_MR_08",
+   "name": "Snowy Cohoot Mini-Pouch",
+   "desc": "Befriend the Snowy Cohoot of Elgado",
+   "points": 20,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[57]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x2000000",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+24"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_mr_09",
+   "steam": "GC_Award_N_MR_09",
+   "name": "Record of Utmost Valor - Arena",
+   "desc": "Complete even more Arena quests",
+   "points": 20,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[58]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x4000000",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+24"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_mr_10",
+   "steam": "GC_Award_N_MR_10",
+   "name": "Painting - Foreign Threads",
+   "desc": "Complete many Follower Quests",
+   "points": 20,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[59]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x8000000",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+24"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_mr_11",
+   "steam": "GC_Award_N_MR_11",
+   "name": "Painting - Seicho's Place",
+   "desc": "Complete many Support Surveys",
+   "points": 20,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[60]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x10000000",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+24"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_mr_12",
+   "steam": "GC_Award_N_MR_12",
+   "name": "Cups of Friendship",
+   "desc": "Deepen your bonds with many Followers",
+   "points": 20,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[61]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x20000000",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+24"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_mr_13",
+   "steam": "GC_Award_N_MR_13",
+   "name": "Painting - Crimson Nightmare",
+   "desc": "Complete many Anomaly Quests",
+   "points": 20,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[62]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x40000000",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+24"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_mr_18",
+   "steam": "GC_Award_N_MR_18",
+   "name": "Sea-Blue Amulet",
+   "desc": "Complete 50 quests in the Jungle",
+   "points": 20,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[63]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x80000000",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+24"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_mr_17",
+   "steam": "GC_Award_N_MR_17",
+   "name": "Copal Brooch",
+   "desc": "Complete 50 quests in the Citadel",
+   "points": 20,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[64]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x1",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+28"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_mr_19",
+   "steam": "GC_Award_N_MR_19",
+   "name": "Beloved Bouquet",
+   "desc": "Complete various requests in Kamura or Elgado",
+   "points": 20,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[65]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x2",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+28"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_mr_20",
+   "steam": "GC_Award_N_MR_20",
+   "name": "Familiar Construction Kit",
+   "desc": "Unlock many camps in the Jungle and the Citadel",
+   "points": 20,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[66]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x4",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+28"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_mr_21",
+   "steam": "GC_Award_N_MR_21",
+   "name": "Great Wirebug Medal",
+   "desc": "Discover many Great Wirebug launch points in the Jungle and the Citadel",
+   "points": 20,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[67]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x8",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+28"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_mr_22",
+   "steam": "GC_Award_N_MR_22",
+   "name": "Immaculate Bookmark",
+   "desc": "Find many Old Messages in the Jungle and the Citadel",
+   "points": 20,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[68]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x10",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+28"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_mr_23",
+   "steam": "GC_Award_N_MR_23",
+   "name": "Natural Picture Frame",
+   "desc": "Photograph many creatures in the Citadel and the Jungle",
+   "points": 20,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[69]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x20",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+28"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_mr_24",
+   "steam": "GC_Award_N_MR_24",
+   "name": "Transcender's Red Sash",
+   "desc": "Obtain even more Switch Skills",
+   "points": 20,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[70]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x40",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+28"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_mr_25",
+   "steam": "GC_Award_N_MR_25",
+   "name": "Great Helmet",
+   "desc": "Forge even more valuable weapons and armor",
+   "points": 20,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[71]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x80",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+28"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_mr_26",
+   "steam": "GC_Award_N_MR_26",
+   "name": "Gorgeous Helm",
+   "desc": "Forge even more valuable layered armor",
+   "points": 20,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[72]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x100",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+28"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_mr_29",
+   "steam": "GC_Award_N_MR_29",
+   "name": "Solid Padlock",
+   "desc": "Collect even more trinkets and wall hangings",
+   "points": 20,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[73]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x200",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+28"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_mr_30",
+   "steam": "GC_Award_N_MR_30",
+   "name": "Maestro's Trusty Tools",
+   "desc": "Help make new dango in Elgado",
+   "points": 20,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[74]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x400",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+28"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_mr_31",
+   "steam": "GC_Award_N_MR_31",
+   "name": "Secret Honey Jar",
+   "desc": "Use many Hopping Skewers",
+   "points": 20,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[75]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x800",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+28"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_mr_32",
+   "steam": "GC_Award_N_MR_32",
+   "name": "Napping Felyne & Canyne",
+   "desc": "Train your Buddies often at the Buddy Dojo",
+   "points": 20,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[76]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x1000",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+28"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_mr_33",
+   "steam": "GC_Award_N_MR_33",
+   "name": "Sojourn Necklace",
+   "desc": "Trade with Letters of Introduction",
+   "points": 20,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[77]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x2000",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+28"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_mr_34",
+   "steam": "GC_Award_N_MR_34",
+   "name": "Buddy Whistle",
+   "desc": "Find many Recon destinations",
+   "points": 20,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[78]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x4000",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+28"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_mr_35",
+   "steam": "GC_Award_N_MR_35",
+   "name": "Flaky Canyne Pie",
+   "desc": "Teach your Canyne many techniques",
+   "points": 20,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[79]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x8000",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+28"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_mr_36",
+   "steam": "GC_Award_N_MR_36",
+   "name": "Polychrome Acorn",
+   "desc": "Have many Buddies with outstanding Skill Memory",
+   "points": 20,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[80]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x10000",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+28"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_mr_37",
+   "steam": "GC_Award_N_MR_37",
+   "name": "Windbreaker Scarf",
+   "desc": "Perform many Switch Skill Swaps",
+   "points": 20,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[81]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x20000",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+28"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_mr_38",
+   "steam": "GC_Award_N_MR_38",
+   "name": "Jewelgrass Planter",
+   "desc": "Ride various monsters with Morphed Wirebugs",
+   "points": 20,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[82]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x40000",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+28"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_mr_39",
+   "steam": "GC_Award_N_MR_39",
+   "name": "Unbreakable Bag",
+   "desc": "Obtain samples of items from all over the place",
+   "points": 20,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[83]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x80000",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+28"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_mr_40",
+   "steam": "GC_Award_N_MR_40",
+   "name": "Comfortable Sandals",
+   "desc": "Talk to many people in the Outpost",
+   "points": 20,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[84]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x100000",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+28"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_mr_41",
+   "steam": "GC_Award_N_MR_41",
+   "name": "Hunter's Bronze Shield",
+   "desc": "Hunt 100 large Master Rank monsters",
+   "points": 25,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[85]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x200000",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+28"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_mr_42",
+   "steam": "GC_Award_N_MR_42",
+   "name": "Hunter's Silver Shield",
+   "desc": "Hunt 500 large Master Rank monsters",
+   "points": 50,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[86]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x400000",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+28"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_mr_43",
+   "steam": "GC_Award_N_MR_43",
+   "name": "Hunter's Gold Shield",
+   "desc": "Hunt 1,000 large Master Rank monsters",
+   "points": 75,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[87]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x800000",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+28"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_mr_44",
+   "steam": "GC_Award_N_MR_44",
+   "name": "Miniature Crown Shield",
+   "desc": "Register almost all miniature crown-sized monsters",
+   "points": 75,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[88]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x1000000",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+28"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_mr_45",
+   "steam": "GC_Award_N_MR_45",
+   "name": "Gold Crown Shield",
+   "desc": "Register almost all gold crown-sized monsters",
+   "points": 75,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[89]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x2000000",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+28"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_mr_46",
+   "steam": "GC_Award_N_MR_46",
+   "name": "Anomaly Hunt Silver Trophy",
+   "desc": "Slay your first afflicted monster",
+   "points": 15,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[90]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x4000000",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+28"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_mr_47",
+   "steam": "GC_Award_N_MR_47",
+   "name": "Anomaly Hunt Gold Trophy",
+   "desc": "Slay 100 afflicted monsters",
+   "points": 50,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[91]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x8000000",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+28"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_mr_14",
+   "steam": "GC_Award_N_MR_14",
+   "name": "Anomaly Research Report",
+   "desc": "Research the Anomaly in depth",
+   "points": 50,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[92]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x10000000",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+28"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_mr_15",
+   "steam": "GC_Award_N_MR_15",
+   "name": "Vermilion Amber Essence",
+   "desc": "Complete the Research Lab's most difficult tasks",
+   "points": 50,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[93]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x20000000",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+28"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_mr_16",
+   "steam": "GC_Award_N_MR_16",
+   "name": "Bahari's Hand-Wound Birdie",
+   "desc": "Visit the Anomaly Lab often",
+   "points": 20,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[94]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x40000000",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+28"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_mr_27",
+   "steam": "GC_Award_N_MR_27",
+   "name": "Smithy's Custom-made Gloves",
+   "desc": "Augment many weapons with Qurious Crafting",
+   "points": 20,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[95]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x80000000",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+28"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_mr_28",
+   "steam": "GC_Award_N_MR_28",
+   "name": "Smithy's Tools of the Trade",
+   "desc": "Augment many armor pieces with Qurious Crafting",
+   "points": 20,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[96]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x1",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+2C"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_mr_48",
+   "steam": "GC_Award_N_MR_48",
+   "name": "Surmounter's Slaying Shield",
+   "desc": "Slay your first Risen elder dragon",
+   "points": 25,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[97]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x2",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+2C"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_mr_49",
+   "steam": "GC_Award_N_MR_49",
+   "name": "Shining Surmounter's Shield",
+   "desc": "Slay 15 Risen elder dragons",
+   "points": 50,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[98]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x4",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+2C"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "award_mr_50",
+   "steam": "GC_Award_N_MR_50",
+   "name": "Hero's Accolade",
+   "desc": "Earn all the other Sunbreak awards",
+   "points": 100,
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "awards[99]"
+     },
+     {
+      "type": "memory",
+      "value_type": "u32",
+      "cmp": "&",
+      "target": "0x8",
+      "builds": {
+       "C9A3DD7702075ECD": "[[[[main+12A80A18]+70]+1F8]+10]+2C"
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

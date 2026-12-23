@@ -68,13 +68,19 @@ static void paintHero(UI& ui, int gi, const IconEntry* e) {
     c.fillRound(x, by, 30 + 26 + lw + 30, 44, 22, accent);
     text(ui, x + 30, by + 29, theme::T_BODY, "A", scout ? theme::CYAN_TEXT : theme::GOLD_TEXT, BOLD);
     text(ui, x + 56, by + 29, theme::T_BODY, label, scout ? theme::CYAN_TEXT : theme::GOLD_TEXT, SEMIBOLD);
-    uint32_t sc;
-    const std::string sup = supportLabel(supportLevel(g), true, sc);   // how well the game's list is known to work
-    if (!sup.empty()) {
-        const int sw = ui.font.measure(theme::T_TINY, sup, SEMIBOLD) + 28;
-        c.fillRound(x + w - sw, by + 7, sw, 30, 15, mixColor(theme::SURFACE, sc, 0.2f));
-        text(ui, x + w - sw + 14, by + 28, theme::T_TINY, sup, sc, SEMIBOLD);
-    }
+    int right = x + w;
+    auto pill = [&](const std::string& s, uint32_t sc) {
+        if (s.empty()) return;
+        const int sw = ui.font.measure(theme::T_TINY, s, SEMIBOLD) + 28;
+        if (right - sw < x + 86 + lw + 12) return;   // no room beside the button
+        c.fillRound(right - sw, by + 7, sw, 30, 15, mixColor(theme::SURFACE, sc, 0.2f));
+        text(ui, right - sw + 14, by + 28, theme::T_TINY, s, sc, SEMIBOLD);
+        right -= sw + 10;
+    };
+    uint32_t fc = 0, sc = 0;
+    const std::string from = unlockLabel(g, true, fc), sup = supportLabel(supportLevel(g), true, sc);
+    pill(from, fc);   // read in the save, or needs a hook
+    pill(sup, sc);    // how well the game's list is known to work
     c.strokeRound(0, 0, CONTENT_W, HERO_H, theme::R_CARD, 1, theme::BORDER_STRONG);
     c.cutCorners(0, 0, CONTENT_W, HERO_H, theme::R_CARD, theme::BG);
 }

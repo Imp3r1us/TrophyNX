@@ -10,9 +10,14 @@
   "tested" needs at least one entry with evidence, and a list that reads the save (not a play-time set).
 - romfs/support.json: games WITHOUT a list, {"games": {"<TITLEID>": {"name", "status": "requested" | "in_progress", "ref"}}}.
   A game that has a list keeps its status in its own file instead.
+- "hooks" in the same file: games Scout can hook, {"<TITLEID>": {"name", "status": "works" | "untested", "count", "evidence"}}.
+  "works" (seen on a real console) needs its evidence.
+- docs/games.md must be up to date (tools/release/games_table.py).
 Exit code 1 on any error.
 """
 import glob, json, os, re, sys
+
+import games_table
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 DEF_STATUS = {"tested", "needs_testing", "in_progress"}
@@ -112,6 +117,20 @@ def main():
             if tid.upper() in defined:
                 errors.append(f"{where}: this game has a list in romfs/games: put its \"support\" there instead")
             counts["index " + str(e.get("status"))] = counts.get("index " + str(e.get("status")), 0) + 1
+        for tid, e in idx.get("hooks", {}).items():
+            where = f"support.json hooks {tid}"
+            if not TID.match(tid) or not isinstance(e, dict):
+                errors.append(f"{where}: needs a title ID (16 upper-case hex digits) and an object")
+                continue
+            if set(e) - {"name", "status", "count", "evidence"}:
+                errors.append(f"{where}: unknown key")
+            if not e.get("name") or e.get("status") not in ("works", "untested") or not isinstance(e.get("count", 0), int):
+                errors.append(f"{where}: needs \"name\" and \"status\" (works or untested); \"count\" is a number")
+            if e.get("status") == "works" and not e.get("evidence"):
+                errors.append(f"{where}: \"works\" needs its \"evidence\"")
+            counts["hook " + str(e.get("status"))] = counts.get("hook " + str(e.get("status")), 0) + 1
+    if len(sys.argv) < 2 and not games_table.up_to_date():
+        errors.append("docs/games.md is out of date: run python3 tools/release/games_table.py")
     for e in errors:
         print("error:", e)
     print("support:", ", ".join(f"{k} {v}" for k, v in sorted(counts.items())))

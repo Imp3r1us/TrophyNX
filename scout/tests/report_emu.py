@@ -115,9 +115,9 @@ for f, val, byte, mask in (("cave.bin", 13, 1, 0x20), ("ev.bin", 0, 1, 0x20)):
     check(r["pc"] == BACK and r["svcs"] == [], f"{tag}, bit already set: no report at all")
 # Inside a function (GTA Trilogy's unlock queue): x8-x17 and the flags may be live; the cave keeps them all, also
 # across the svcs that zero x8-x17. The moved instruction is a nop here, so every register must come back as it was.
-for port in (False, True):
-    tag = "mid, " + ("port" if port else "no port")
-    r = run("mid.bin", 13, port=port, reg=19, nzcv=0x60000000)
+for f, reg, port in (("mid.bin", 19, False), ("mid.bin", 19, True), ("mid9.bin", 9, False), ("mid9.bin", 9, True)):
+    tag = f"mid, w{reg}, " + ("port" if port else "no port")
+    r = run(f, 13, port=port, reg=reg, nzcv=0x60000000)
     check(r["pc"] == BACK and r["svcs"] == ([0x1F, 0x21, 0x16] if port else [0x1F]), f"{tag}: reaches the branch back to the game")
     check(r["mid"] and r["fp"] and r["sp"] == STACK, f"{tag}: x0-x30 (x9-x17 too) and the stack as they were")
     check(r["nzcv"] == 0x60000000, f"{tag}: the flags as they were (Z and C set)")
@@ -127,6 +127,14 @@ check(r["pc"] == BACK and r["svcs"] == [] and r["bits"] == b"\0" * 8 and r["mid"
       "mid, value out of range: nothing set, registers and flags kept")
 r = run("cave.bin", 200, port=True)
 check(r["pc"] == BACK and r["svcs"] == [] and r["bits"] == b"\0" * 8, "value out of range: nothing set, nothing sent")
+
+# An emptied unlock(number, value): counts from the number's target on; -1 unlocks outright.
+for n, value, want in ((1, 0, 1), (2, 199, 0), (2, 200, 1), (2, 0xFFFFFFFF, 1), (3, 24999, 0), (3, 25001, 1), (0, 5, 0), (0, 0xFFFFFFFF, 1),
+                       (4, 0xFFFFFFFF, 0), (0xFFFFFFFF, 0xFFFFFFFF, 0)):
+    g = Game("prog.bin")
+    r = g.call({1: n, 2: value}, port=True)
+    check(r["pc"] == BACK and g.bytes_at(COUNTER + 4, 1)[0] == (1 << n if want else 0) and r["same"] and r["kept"],
+          f"unlock({n}, {value:#x}): {'set' if want else 'not set'}, registers kept")
 
 # ---- 0x10801 (LimitReached) latch: the status words, then no more svcs that run ------------------------------------
 for f, reg, nzcv in (("cave.bin", 1, 0), ("mid.bin", 19, 0x60000000)):

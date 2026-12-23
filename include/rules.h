@@ -110,6 +110,7 @@ void applyGameDef(Game& g, const GameDef& d);
 /// A later file replaces an earlier entry. Returns false when the file exists but is not usable JSON.
 bool parseSupportIndex(const char* text, std::map<uint64_t, SupportInfo>& out, std::string& errors);
 void loadSupportIndex(const std::string& path, std::map<uint64_t, SupportInfo>& out, std::string& errors);
+UnlockSource unlockSource(const Game& g);
 /// What the app shows for g: only claims what g.support (and g.reader) back up. "tested" without any confirmation that
 /// cites evidence is NeedsTesting; a status that doesn't fit the game (e.g. "tested" on a play-time set) is ignored.
 SupportLevel supportLevel(const Game& g);

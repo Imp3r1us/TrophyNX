@@ -12,6 +12,7 @@
 #include "../../source/formats/gvas.cpp"
 #include "../../source/formats/inflate.cpp"
 #include "../../source/formats/lua.cpp"
+#include "../../source/formats/mhrise.cpp"
 #include "../../source/formats/nrbf.cpp"
 #include "../../source/formats/odin.cpp"
 #include "../../source/formats/rpgmaker.cpp"

@@ -10,6 +10,7 @@
 #include "reflist.h"
 
 #include <cstdio>
+#include <malloc.h>
 #include <cstdlib>
 #include <string>
 #include <vector>
@@ -38,6 +39,18 @@ static int retargetMain(const char* old_txt, const char* new_main) {
 
 int main(int argc, char** argv) {
     if (const char* e = std::getenv("TS_DIRECT_REPORT")) hook::setDirectReport(std::string(e) == "1");
+    // TS_LIMIT_MB / TS_LIMIT_SECONDS: the console's limits (free memory is what is left of that many MB).
+    {
+        const char *mb = std::getenv("TS_LIMIT_MB"), *sec = std::getenv("TS_LIMIT_SECONDS");
+        hook::Limits l;
+        if (mb) l.free_memory = [n = std::strtoull(mb, nullptr, 10) << 20] {
+            const struct mallinfo2 mi = mallinfo2();
+            const u64 used = static_cast<u64>(mi.uordblks + mi.hblkhd);
+            return used < n ? static_cast<u64>(n - used) : 0;
+        };
+        if (sec) l.seconds = std::atof(sec);
+        hook::setLimits(l);
+    }
     if (argc == 4 && std::string(argv[1]) == "--retarget") return retargetMain(argv[2], argv[3]);
     if (argc < 5) {
         std::fprintf(stderr, "usage: hook_cli <main.nso> <global-metadata.dat> <out_dir> <TITLEID> [name]\n");
@@ -179,6 +192,7 @@ int main(int argc, char** argv) {
         }
     }
     hook::summarize(r);
+    hook::explain(r);
     hook::verify(argv[1], r);   // a patch that fails its structural check is "no hook" (corpus.sh: a regression)
     for (const auto& l : r.log) std::printf("%s\n", l.c_str());
     if (!r.ok) {

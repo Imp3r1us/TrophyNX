@@ -163,6 +163,9 @@ enum class SupportLevel {
     Tested,         ///< a player confirmed it unlocks correctly (evidence on record)
 };
 
+/// Where a game's own achievements come from, for the player: read in the save, or only with an unlock hook made by Scout.
+enum class UnlockSource { None, Save, SaveOrHook, Hook };   ///< SaveOrHook: from the save, a hook can be added
+
 /// One confirmation of a list: "evidence" is required (an issue / PR / report saying it works), "version" when known.
 struct SupportTest {
     std::string version, evidence, date;
@@ -174,6 +177,7 @@ struct SupportInfo {
     std::string limits;               ///< known compatibility limits ("" = none on record)
     std::string ref;                  ///< where the work is tracked ("issue #35")
     std::string name;                 ///< romfs/support.json only: the game's name (games without a list)
+    std::string hook;                 ///< romfs/support.json "hooks": "works" (seen on a console), "untested", "" = none known
     bool hasEvidence() const {
         for (const SupportTest& t : tested) if (!t.evidence.empty()) return true;
         return false;

@@ -227,7 +227,9 @@ void drawGamePage(UI& ui) {
         }
         uint32_t sc;   // support status, and what the repository knows about it
         const SupportLevel lv = supportLevel(g);
-        meta += DOT + std::string(supportLabel(lv, false, sc));
+        const std::string from = unlockLabel(g, false, sc);
+        if (!from.empty()) meta += DOT + from;
+        if (from.empty() || (lv != SupportLevel::PlaytimeOnly && lv != SupportLevel::None)) meta += DOT + std::string(supportLabel(lv, false, sc));
         const std::string det = supportDetails(g, lv);
         if (!det.empty()) meta += DOT + det;
     }

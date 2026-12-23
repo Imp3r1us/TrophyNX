@@ -144,6 +144,7 @@ When several save files are listed (slots), **the best one counts**.
 | XML saves (Ittle Dew `global.ittlesave`, `save1.ittlesave`): attributes become fields, every child tag a list, so `<p k="Name" v="1"/>` is `Progress[0]/p[k=Name]/v` | `xml` |
 | The Drifter `Save<n>.sav` (.NET streams, then a gzip block; list them with `"save_files": ["Save*.sav"]`) | `drifter` (tree: `Global/m_chapter`, `Global/m_deathCount`, …) |
 | FEZ `SaveSlot<n>` (list them with `"save_files": ["SaveSlot*"]`) | `fez` (tree: `achievements[=Achievement_02]`, `cubes`, `anti_cubes`, `artifacts`, `level`) |
+| Monster Hunter Rise `data00<n>Slot.bin`, one per hunter (list them with `"save_files": ["data00*Slot.bin"]`) | `mhrise` (tree: `awards[0]` … `awards[99]`, 1 for each Guild Card award earned) |
 | RPG Maker MV / MZ `fileN.rpgsave` / `fileN.rmmzsave` (LZString base64 or zlib) | `rpgmaker` |
 | GameMaker text save: INI (`[Section]` / `key="value"`, also base64), or one value per line | `gamemaker` |
 | THEATRHYTHM FINAL BAR LINE `backup.inf` / `musicBackup.inf` (encrypted MessagePack) | `theatrhythm` + `"key_file": "theatrhythm.txt"` |
@@ -511,6 +512,13 @@ reads it):
 
 `"status": "tested"` without a confirmation that cites its evidence is shown as **not verified** (and X says why).
 A play-time set (`"reader": ""`) can't be tested: there is no save to verify.
+
+### From the save, or with a hook
+
+The card and page also say where the achievements come from: **Save** (the list has a `reader`) or **Needs a hook** (no
+reader, but the game is in `"hooks"` of `romfs/support.json`). There, `"status": "works"` needs its `evidence`: the hook
+unlocked something on a real console. After a change, run `python3 tools/release/games_table.py`: it writes
+[games.md](games.md).
 
 ### What counts as evidence
 

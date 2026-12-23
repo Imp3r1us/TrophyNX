@@ -6,6 +6,7 @@
 #include "nso.h"
 
 #include <algorithm>
+#include <chrono>
 #include <array>
 #include <functional>
 #include <map>
@@ -65,6 +66,28 @@ std::string hexOf(u64 v) {
     return b;
 }
 
+// ---------------------------------------------------------------- limits (hook.h, setLimits)
+Limits g_limits;
+std::chrono::steady_clock::time_point g_started = std::chrono::steady_clock::now();
+constexpr u64 kSpareMemory = 32ull << 20;   // left for the rest of the app
+
+bool roomFor(u64 need, const char* what, std::string& why) {
+    if (!g_limits.free_memory) return true;
+    const u64 have = g_limits.free_memory();
+    if (need + kSpareMemory <= have) return true;
+    why = std::string(kNoMemory) + " " + what + ": it needs about " + std::to_string((need + kSpareMemory) >> 20) + " MB, " +
+          std::to_string(have >> 20) + " MB are free";
+    return false;
+}
+
+bool outOfTime(std::string& why) {
+    if (g_limits.seconds <= 0) return false;
+    const double spent = std::chrono::duration<double>(std::chrono::steady_clock::now() - g_started).count();
+    if (spent < g_limits.seconds) return false;
+    why = std::string(kNoTime) + " " + std::to_string(static_cast<long>(g_limits.seconds)) + " seconds: this game's code is too big to search in that time";
+    return true;
+}
+
 bool loadImage(const std::string& path, Image& img, std::string& why, bool allow32 = false) {
     FILE* fp = std::fopen(path.c_str(), "rb");
     if (!fp) {
@@ -91,6 +114,11 @@ bool loadImage(const std::string& path, Image& img, std::string& why, bool allow
     const u32 file_sizes[3] = {h.text_file_size, h.rodata_file_size, h.data_file_size};
     img.end = static_cast<u64>(h.data.memory_offset) + h.data.decompressed_size + h.bss_size;
     img.mapped = (img.end + 0xFFF) & ~0xFFFull;
+    const u64 image = static_cast<u64>(h.data.memory_offset) + h.data.decompressed_size;
+    if (!roomFor(image + std::max(h.text_file_size, std::max(h.rodata_file_size, h.data_file_size)), "to open this game's code", why)) {
+        std::fclose(fp);
+        return false;
+    }
     // Up to the end of .data only: .bss is zeros (rd32 / rd64 read 0 past the end) and can be hundreds of MB.
     img.mem.assign(static_cast<size_t>(static_cast<u64>(h.data.memory_offset) + h.data.decompressed_size), 0);
     for (int i = 0; i < 3; ++i) {
@@ -208,6 +236,12 @@ bool loadImage(const std::string& path, Image& img, std::string& why, bool allow
                 where += 63 * 8;
             }
         }
+    }
+    // Counted before they are kept (at their exact size: growing by doubling takes up to three times as much).
+    if (rela && relaent == 24 && rela + relasz <= img.mem.size()) {
+        const u64 n = (relasz + pltrelsz) / 24 + img.relative.size();
+        if (!roomFor(n * sizeof(img.relative[0]), "for the pointers in this game's code", why)) return false;
+        img.relative.reserve(static_cast<size_t>(n));
     }
     if ((rela == 0 || relaent != 24 || rela + relasz > img.mem.size()) && img.relative.empty()) {
         why = "no relocations in main";
@@ -335,10 +369,17 @@ template <typename F> Result thenPlatforms(F search) {
         PlatformRules rules(false);
         first = search();
     }
-    if (first.ok) return first;
+    if (first.ok || stopped(first)) return first;
     PlatformRules rules(true);
     Result more = search();
     if (more.ok) more.log.insert(more.log.begin(), "nothing with the usual rules (" + first.why + "): with the other platforms' achievement APIs");
+    // What only the first search looks at: an emptied unlock (its reason says more), RE Engine's names.
+    if (!more.ok && std::any_of(first.log.begin(), first.log.end(), [](const std::string& l) { return l.rfind("candidate emptied unlock", 0) == 0; })) return first;
+    std::vector<std::string> re;
+    for (const auto& l : first.log) {
+        if (l.find("RE Engine") != std::string::npos) re.push_back(l);
+    }
+    if (!more.ok) more.log.insert(more.log.begin(), re.begin(), re.end());
     return more;
 }
 
@@ -1268,11 +1309,107 @@ std::vector<u32> caveCode(u64 cave, u64 counter, u64 bits, u32 a, u32 limit, u32
     return c;
 }
 
+// An emptied unlock(number, value), w1 and w2 (emptiedUnlocks): counts only when the value reaches the number's target
+// (-1: unlock outright; compared unsigned, so it always does). At the function's entry: x9-x14 and the flags are free.
+// The targets come from the game's own table, filled at startup (GameTable), or from a copy after the code.
+std::vector<u32> progressCaveCode(u64 cave, u64 counter, u64 bits, const std::vector<u32>& targets, const GameTable& table, u32 displaced, u64 back,
+                                  u64 report) {
+    const u32 limit = static_cast<u32>(targets.size());
+    const bool own = table.stride == 0;
+    std::vector<u32> c;
+    c.push_back(0x1280000Eu);                                                              // mov  w14, #-1
+    c.push_back(0x5100002Bu | (table.first << 10));                                        // sub  w11, w1, #first
+    c.push_back(0x7100017Fu | ((own ? limit : limit - table.first) << 10));                // cmp  w11, #numbers
+    c.push_back(0x54000000u | ((own ? 5u : 8u) << 5) | 2);                                 // b.hs count
+    const size_t adr = c.size();
+    if (own) {
+        c.push_back(0);                                                                    // adr  x9, targets
+        c.push_back(0xB86B592Au);                                                          // ldr  w10, [x9, w11, uxtw #2]
+    } else {
+        c.push_back(adrpTo(cave + c.size() * 4, table.at, 9));                             // adrp x9, table
+        c.push_back(0xF9400129u | (static_cast<u32>(table.at & 0xFFF) / 8 << 10));         // ldr  x9, [x9, :lo12:table]: its first row
+        c.push_back(0x5280000Au | (table.stride << 5));                                    // mov  w10, #stride
+        c.push_back(0x9BAA2569u);                                                          // umaddl x9, w11, w10, x9
+        c.push_back(0xB9400000u | (table.target / 4 << 10) | (9 << 5) | 10);               // ldr  w10, [x9, #target]
+    }
+    c.push_back(0x6B0A005Fu);                                                              // cmp  w2, w10
+    c.push_back(0x1A8E202Eu);                                                              // csel w14, w1, w14, hs
+    const std::vector<u32> body = caveCode(cave + c.size() * 4, counter, bits, 14, limit, displaced, back, report);
+    c.insert(c.end(), body.begin(), body.end());                                           // count: the bit of w14, if it is one
+    if (own) {
+        c[adr] = 0x10000000u | (static_cast<u32>(c.size() - adr) << 5) | 9;
+        c.insert(c.end(), targets.begin(), targets.end());
+    }
+    return c;
+}
+
+// The other ways to the same unlock: they call `unlock` (progressCaveCode's cave, whose moved instruction is a ret).
+//   script false: a function's entry, x0 = a character, w1 = number, w2 = value: only for a character `check` (is it a
+//                 player?) accepts
+//   script true:  after a script command's lookup: x0 = the table's row (or its end), x20 = the table, x19 = the arguments
+//                 {values, count}, 0x20 bytes each: number[, character[, value]]; `read` gets a character from an argument
+std::vector<u32> progressStubCode(u64 cave, u64 unlock, bool script, u64 check, u64 read, u32 displaced, u64 back) {
+    std::vector<u32> c;
+    std::vector<size_t> to_skip, to_out, to_go;
+    const auto call = [&](u64 f) { c.push_back(branchTo(cave + c.size() * 4, f, 0x94000000u)); };
+    const auto branch = [&](std::vector<size_t>& to, u32 w) {
+        to.push_back(c.size());
+        c.push_back(w);
+    };
+    const auto land = [&](const std::vector<size_t>& from) {
+        for (size_t i : from) c[i] |= static_cast<u32>(c.size() - i) << ((c[i] & 0x7C000000u) == 0x14000000u ? 0 : 5);
+    };
+    if (!script) {
+        branch(to_out, 0xB4000000u);         // cbz  x0, out
+        c.push_back(0xA9BE7BE0u);            // stp  x0, x30, [sp, #-32]!
+        c.push_back(0xA9010BE1u);            // stp  x1, x2, [sp, #16]
+        call(check);
+        c.push_back(0xA9410BE1u);            // ldp  x1, x2, [sp, #16]
+        branch(to_skip, 0x34000000u);        // cbz  w0, skip
+        call(unlock);
+        land(to_skip);
+        c.push_back(0xA8C27BE0u);            // skip: ldp x0, x30, [sp], #32
+    } else {                                 // x0-x17, s16 and x30 are free after the lookup's call
+        c.push_back(0xF9400689u);            // ldr  x9, [x20, #8]: the table's end
+        c.push_back(0xEB09001Fu);            // cmp  x0, x9
+        branch(to_out, 0x54000000u);         // b.eq out
+        c.push_back(0xB9400001u);            // ldr  w1, [x0]: the row's number
+        c.push_back(0x12800002u);            // mov  w2, #-1
+        c.push_back(0xB9400A68u);            // ldr  w8, [x19, #8]
+        c.push_back(0x7100091Fu);            // cmp  w8, #2
+        branch(to_go, 0x54000003u);          // b.lo go
+        c.push_back(0xF81F0FE1u);            // str  x1, [sp, #-16]!
+        c.push_back(0xF9400268u);            // ldr  x8, [x19]
+        c.push_back(0x91008100u);            // add  x0, x8, #0x20
+        call(read);
+        c.push_back(0xB4000040u);            // cbz  x0, +8
+        call(check);
+        c.push_back(0xF84107E1u);            // ldr  x1, [sp], #16
+        branch(to_out, 0x34000000u);         // cbz  w0, out
+        c.push_back(0x12800002u);            // mov  w2, #-1
+        c.push_back(0xB9400A68u);            // ldr  w8, [x19, #8]
+        c.push_back(0x71000D1Fu);            // cmp  w8, #3
+        branch(to_go, 0x54000003u);          // b.lo go
+        c.push_back(0xF9400269u);            // ldr  x9, [x19]
+        c.push_back(0xBD405930u);            // ldr  s16, [x9, #0x58]: the engine makes every script number a float
+        c.push_back(0x1E380202u);            // fcvtzs w2, s16
+        land(to_go);
+        call(unlock);
+    }
+    land(to_out);
+    appendMoved(c, cave, displaced, back - 4, back);
+    return c;
+}
+
 std::vector<u32> midCaveCode(u64 cave, u64 counter, u64 bits, u32 a, u32 limit, u32 displaced, u64 back, u64 report) {
     auto pair = [](u32 base, u32 r1, u32 off) { return base | ((off / 8) << 15) | ((r1 + 1) << 10) | (31u << 5) | r1; };
     std::vector<u32> c;
     c.push_back(0xD10183FFu);                                   // sub  sp, sp, #0x60
     for (u32 k = 0; k < 5; ++k) c.push_back(pair(0xA9000000u, 8 + 2 * k, 16 * k));   // stp x8+2k, x9+2k, [sp, #16k]
+    if (a >= 9 && a <= 13) {                                    // the cave's own registers: the number goes in w8
+        c.push_back(0x2A0003E0u | (a << 16) | 8);               // mov  w8, w<a>
+        a = 8;
+    }
     c.push_back(0xD53B4209u);                                   // mrs  x9, nzcv
     c.push_back(0xF9000000u | (10u << 10) | (31u << 5) | 9);    // str  x9, [sp, #80]
     const size_t saved = c.size();
@@ -1328,6 +1465,64 @@ void addCheck(Result& r, const std::string& name, bool ok, const std::string& de
     }
     r.checks.push_back(Check{name, ok, detail});
     r.log.push_back(std::string("check ") + name + ": " + (ok ? "ok" : "FAILED") + ", " + detail);
+}
+
+const char* const kNoMemory = "not enough memory";
+const char* const kNoTime = "stopped after";
+void setLimits(const Limits& l) {
+    g_limits = l;
+    g_started = std::chrono::steady_clock::now();
+}
+bool stopped(const Result& r) { return !r.ok && (r.why.rfind(kNoMemory, 0) == 0 || r.why.rfind(kNoTime, 0) == 0); }
+
+void explain(Result& r) {
+    if (r.ok) return;
+    size_t uncalled = 0, checks = 0;
+    std::string re;   // RE Engine's own line
+    bool named = false;
+    for (const auto& l : r.log) {
+        uncalled += l.find("nothing calls it on Switch") != std::string::npos || l.find("empty and never called") != std::string::npos;
+        checks += l.find("a check, not an unlock") != std::string::npos;
+        named = named || l.find("RE Engine: none of them sets a bit") != std::string::npos;
+        if (l.find("RE Engine type database version") != std::string::npos) re = l.substr(l.find("RE Engine"));
+    }
+    std::string why, todo;
+    if (r.why.rfind(kNoMemory, 0) == 0) {
+        why = r.why + ". Scout stopped before the app could crash; nothing was changed";
+        todo = "start TrophyNX from a game (hold R while opening it) instead of the album, which gives it much more memory. If it already was, "
+               "this game is too big for the console: ask for it on GitHub";
+    } else if (r.why.rfind(kNoTime, 0) == 0) {
+        why = r.why + ". Scout stopped instead of looking frozen; nothing was changed";
+        todo = "ask for this game on GitHub: it needs a search on a PC. Trying again on the console would end the same way";
+    } else if (r.why.find("32-bit") != std::string::npos) {
+        why = "this is a 32-bit game, and Scout's hooks are 64-bit code";
+        todo = "a list read from its save can still work: attach a save to a request on GitHub";
+    } else if (r.why.find("no names are known") != std::string::npos) {
+        why = "the function that unlocks was found, but it uses names and Scout doesn't know them";
+        todo = "analyze it again while online, so Scout can get the game's PC list";
+    } else if (r.why.find("nothing to record") != std::string::npos) {
+        why = "this game's code has no names that sound like events to record";
+        todo = "a list read from its save can still work: attach a save to a request on GitHub";
+    } else if (r.why.find("after .text") != std::string::npos || r.why.find(".bss") != std::string::npos) {
+        why = "the function that unlocks was found, but this game leaves no free room for the hook: " + r.why;
+        todo = "a list read from its save can still work: attach a save to a request on GitHub";
+    } else if (!re.empty()) {
+        why = re + ": the names in its code can't be read yet";
+        todo = "ask for this game on GitHub, with this message";
+    } else if (named && !uncalled) {
+        why = "this is an RE Engine game and its method names were read, but none of those named after awards or achievements keeps a list of what "
+              "is earned in a way Scout knows";
+        todo = "ask for this game on GitHub and attach a save";
+    } else if (uncalled) {
+        why = std::to_string(uncalled) + " function(s) look like an unlock, but nothing in the Switch version uses them: a hook there would never run";
+        todo = "a list read from its save can still work: attach a save to a request on GitHub";
+    } else {
+        why = std::string("nothing in the Switch version's code looks like an achievement unlock") +
+              (checks ? " (only functions that ask whether one is earned)" : "") + ": the port probably removed it";
+        todo = "a list read from its save can still work: attach a save to a request on GitHub";
+    }
+    addCheck(r, "why it didn't work", false, why);
+    addCheck(r, "what you can do", false, todo);
 }
 
 void summarize(Result& r) {
@@ -4934,20 +5129,33 @@ bool demangleFirst(const std::string& m, NativeName& out) {
 namespace {
 
 struct Xrefs {
-    std::vector<std::pair<u64, u64>> calls;   // (target, site) of every bl / b, sorted
+    // 32-bit offsets, counted first: a 130 MB .text has millions of calls.
+    std::vector<std::pair<u32, u32>> calls;   // (target, site) of every bl / b, sorted
     std::vector<u64> pointers;                // relocated pointers' targets, sorted
+    std::string why;                          // set: a limit was reached, nothing was indexed
     explicit Xrefs(const Image& img) {
-        for (u64 a = img.text_off; a + 4 <= img.text_off + img.text_size; a += 4) {
+        const u64 text_end = img.text_off + img.text_size;
+        const auto target = [&](u64 a, u32 w) { return a + static_cast<u64>(branchOffset(w)); };
+        size_t n = 0;
+        for (u64 a = img.text_off; a + 4 <= text_end; a += 4) {
             const u32 w = img.rd32(a);
-            if ((w & 0x7C000000u) == 0x14000000u) calls.emplace_back(a + static_cast<u64>(branchOffset(w)), a);
+            n += (w & 0x7C000000u) == 0x14000000u && target(a, w) <= 0xFFFFFFFFu;
+        }
+        if (outOfTime(why) || !roomFor(n * sizeof(calls[0]) + img.relative.size() * 8, "to index this game's calls", why)) return;
+        calls.reserve(n);
+        for (u64 a = img.text_off; a + 4 <= text_end; a += 4) {
+            const u32 w = img.rd32(a);
+            if ((w & 0x7C000000u) == 0x14000000u && target(a, w) <= 0xFFFFFFFFu) calls.emplace_back(static_cast<u32>(target(a, w)), static_cast<u32>(a));
         }
         std::sort(calls.begin(), calls.end());
+        pointers.reserve(img.relative.size());
         for (const auto& x : img.relative) pointers.push_back(x.second);
         std::sort(pointers.begin(), pointers.end());
     }
     std::vector<u64> sites(u64 f) const {
         std::vector<u64> out;
-        for (auto it = std::lower_bound(calls.begin(), calls.end(), std::pair<u64, u64>(f, 0)); it != calls.end() && it->first == f; ++it)
+        if (f > 0xFFFFFFFFu) return out;
+        for (auto it = std::lower_bound(calls.begin(), calls.end(), std::pair<u32, u32>(static_cast<u32>(f), 0)); it != calls.end() && it->first == f; ++it)
             out.push_back(it->second);
         return out;
     }
@@ -6059,6 +6267,13 @@ static std::vector<Target> magesUnlock(const Image& img, const Xrefs& xr, Result
             if (sWrites(x, rd) || sB(x) || sBr(x)) break;
         }
     }
+    // A game with big tables of functions (RE Engine: Monster Hunter Rise) has thousands that look like one: the first
+    // few are logged, the others only counted.
+    constexpr size_t kLoggedTables = 8;
+    size_t left_out = 0;
+    const auto leftOut = [&](const std::string& what, const char* reason) {
+        if (++left_out <= kLoggedTables) r.log.push_back("  left out " + what + reason);
+    };
     for (const auto& t : tables) {
         if (!starts.count(t.first)) continue;
         // The command: a byte (the type) compared with 1, then on that path one argument read into a local and
@@ -6109,11 +6324,11 @@ static std::vector<Target> magesUnlock(const Image& img, const Xrefs& xr, Result
         const std::string what = "script command 0x2F of the table at main+" + hexOf(t.first) + " (handler main+" + hexOf(t.second) + ")";
         for (u32 k = 0; k < 4; ++k) reg = args == 1u << k ? k + 1 : reg;
         if (!site || !reg) {
-            r.log.push_back("  left out " + what + ": not \"type 1, one number, one call\"");
+            leftOut(what, ": not \"type 1, one number, one call\"");
             continue;
         }
         if (xr.sites(reader).size() < kReaderCalls) {
-            r.log.push_back("  left out " + what + ": what reads its number is hardly used by the other commands");
+            leftOut(what, ": what reads its number is hardly used by the other commands");
             continue;
         }
         Target p;
@@ -6126,6 +6341,9 @@ static std::vector<Target> magesUnlock(const Image& img, const Xrefs& xr, Result
         r.log.push_back("candidate " + what + ": MAGES. script engine, its number in w" + std::to_string(p.arg_register) +
                         " at the call main+" + hexOf(site) + " to main+" + hexOf(to) + (emptied ? ", emptied on Switch" : ""));
         out.push_back(p);
+    }
+    if (left_out > kLoggedTables) {
+        r.log.push_back("  left out " + std::to_string(left_out - kLoggedTables) + " more tables that look like a script command's");
     }
     if (out.size() > 1) {   // one engine, one main table: never a guess between two
         r.log.push_back("  left out all " + std::to_string(out.size()) + " script tables: only one can be the engine's");
@@ -6158,13 +6376,513 @@ static bool numberedFromZero(const std::vector<std::string>& ids) {
     return !ids.empty();
 }
 
+// RE Engine games (Capcom: Monster Hunter Rise). main holds the engine's type database ("TDB"): every class and method by
+// name. Its code offsets are 0 on Switch; the code is in the types' registration records in .data, {slot, u32 type,
+// size, virtuals, methods, pointer, pointer to the methods' code}. With no platform achievements on Switch, a game keeps
+// its own list as bits: a method named after awards / achievements that sets bit <number> of a saved u32 array
+// (lsr i, n, #5; lsl m, one, n; ... orr; str [array, i], or through add p, array, i). The hook goes on that lsr, reached for every earned number.
+struct ReEngine {
+    u32 version = 0;            // 0: not an RE Engine main
+    size_t named = 0;           // methods named after awards / achievements
+    s64 count = -1;             // how many numbers there are, from the game's own count of the set bits
+    std::vector<Target> targets;
+};
+
+static bool reAwardName(const std::string& name) {   // "award" as a word of its own: not Awarded
+    if (analyzer::achievementWord(lower(name))) return true;
+    for (size_t at = 0; (at = name.find("ward", at)) != std::string::npos; ++at) {
+        if (at == 0 || (name[at - 1] != 'A' && name[at - 1] != 'a')) continue;
+        if (name[at - 1] == 'a' && at >= 2 && std::isalpha(static_cast<unsigned char>(name[at - 2]))) continue;
+        const char next = at + 4 < name.size() ? name[at + 4] : 0;
+        if (!std::islower(static_cast<unsigned char>(next)) || next == 's') return true;
+    }
+    return false;
+}
+
+static ReEngine reEngine(const Image& img, Result& r) {
+    constexpr u32 kKnown = 71;           // the layout below was checked on this version only
+    constexpr u32 kTypeSize = 0x48, kMethodSize = 12;
+    ReEngine out;
+    const u64 size = img.mem.size(), text_end = img.text_off + img.text_size;
+    u64 db = 0;
+    for (u64 a = img.ro_off & ~7ull; a + 0xE8 <= size; a += 8) {
+        if (img.rd32(a) != 0x00424454u) continue;   // "TDB\0"
+        const u32 v = img.rd32(a + 4);
+        if (v < 40 || v > 120) continue;
+        db = a;
+        out.version = v;
+        break;
+    }
+    if (!db) return out;
+    r.log.push_back("RE Engine: type database version " + std::to_string(out.version) + " at main+" + hexOf(db));
+    if (out.version != kKnown) {
+        r.log.push_back("  RE Engine type database version " + std::to_string(out.version) + " isn't supported (only " + std::to_string(kKnown) + ")");
+        return out;
+    }
+    const u64 types = img.rd32(db + 0x0C), methods = img.rd32(db + 0x10);
+    const u64 type_at = db + img.rd64(db + 0x60), impl_at = db + img.rd64(db + 0x68), method_at = db + img.rd64(db + 0x70),
+              name_at = db + img.rd64(db + 0x78), text_at = db + img.rd64(db + 0x58 + 15 * 8);
+    if (!types || !methods || type_at + types * kTypeSize > size || method_at + methods * kMethodSize > size || impl_at >= size ||
+        name_at >= size || text_at >= size) {
+        r.log.push_back("  its tables don't lie in main: not read");
+        return out;
+    }
+    const auto text = [&](u32 off) { return cstrAt(img, text_at + off, 128); };
+    const auto typeName = [&](u32 t) {
+        const u32 impl = static_cast<u32>(img.rd64(type_at + u64(t) * kTypeSize + 8) >> 38 & 0x3FFFF);
+        return text(img.rd32(impl_at + impl * 0x30ull));
+    };
+    // Methods come type by type. Names first (no memory), then the code of the types that have one.
+    struct Type { u64 first = 0; u32 count = 0; std::vector<std::pair<u32, std::string>> named; u64 table = 0; bool twice = false; };
+    std::map<u32, Type> wanted;
+    {
+        u32 type = ~0u;
+        Type now;
+        const auto close = [&] { if (!now.named.empty()) wanted[type] = now; };
+        for (u64 i = 0; i < methods; ++i) {
+            const u64 w = img.rd64(method_at + i * kMethodSize);
+            const u32 t = static_cast<u32>(w & 0x7FFFF);
+            if (t != type) {
+                close();
+                type = t;
+                now = Type();
+                now.first = i;
+            }
+            const std::string name = text(img.rd32(name_at + (w >> 32 & 0x3FFFF) * 12 + 8));
+            if (reAwardName(name)) now.named.emplace_back(now.count, name);
+            ++now.count;
+            if ((i & 0xFFFF) == 0 && outOfTime(r.why)) return out;
+        }
+        close();
+    }
+    for (const auto& t : wanted) out.named += t.second.named.size();
+    r.log.push_back("  RE Engine: " + std::to_string(out.named) + " method(s) named after awards or achievements, in " + std::to_string(wanted.size()) + " class(es)");
+    for (u64 a = img.data_off & ~7ull; a + 40 <= size; a += 8) {
+        const auto it = wanted.find(img.rd32(a + 8));
+        if (it == wanted.end() || img.rd32(a + 20) != it->second.count) continue;
+        const u64 table = img.rd64(a + 32);
+        if ((table & 7) || table < img.ro_off || table + it->second.count * 8ull > size) continue;
+        size_t code = 0;
+        bool good = true;
+        for (u32 k = 0; k < it->second.count && good; ++k) {
+            const u64 f = img.rd64(table + k * 8ull);
+            code += f != 0;
+            good = f == 0 || (f >= img.text_off && f < text_end && !(f & 3));
+        }
+        if (!good || !code) continue;
+        it->second.twice = it->second.table && it->second.table != table;
+        it->second.table = table;
+    }
+    struct Site { Target t; bool own = false; };   // own: achievement / trophy in the name, else award
+    std::vector<Site> sites;
+    std::set<s64> counts[2];   // by the word in the name: award, achievement
+    size_t setters = 0;
+    for (const auto& t : wanted) {
+        if (!t.second.table || t.second.twice) continue;
+        for (const auto& m : t.second.named) {
+            const u64 f = img.rd64(t.second.table + m.first * 8ull);
+            if (!f) continue;
+            u64 last = f;                           // the furthest place a branch leads to: a ret before it isn't the end
+            u64 end = f;
+            for (; end + 4 <= text_end && end < f + 4096 * 4; end += 4) {
+                const u32 w = img.rd32(end);
+                if (isCondBranch(w)) last = std::max(last, condTarget(w, end));
+                else if (sB(w) && end + static_cast<u64>(branchOffset(w)) < f + 4096 * 4) last = std::max(last, end + static_cast<u64>(branchOffset(w)));
+                if (end >= last && (sRet(w) || sB(w))) break;
+            }
+            const std::string full = typeName(t.first) + "::" + m.second;
+            s64 top = -1;
+            bool bits = false, set = false;
+            for (u64 a = f; a < end; a += 4) {
+                const u32 w = img.rd32(a);
+                if ((w & 0xFFC0001Fu) == 0x7100001Fu) top = std::max<s64>(top, w >> 10 & 0xFFF);   // cmp wN, #imm
+                if ((w & 0xFFFFFC00u) != 0x53057C00u && (w & 0xFFFFFC00u) != 0xD345FC00u) continue;   // lsr i, n, #5
+                bits = true;
+                const u32 n = w >> 5 & 31, i = w & 31;
+                u32 mask = 32, value = 32, word = 32;
+                for (u64 b = a + 4; b < end && b <= a + 16 * 4; b += 4) {
+                    const u32 x = img.rd32(b);
+                    if (sBl(x)) break;
+                    if ((x & 0xFFE0FC00u) == 0x1AC02000u && (x >> 16 & 31) == n && mask == 32) mask = x & 31;   // lsl m, one, n
+                    else if ((x & 0xFFE0FC00u) == 0x2A000000u && mask < 32 && ((x >> 16 & 31) == mask || (x >> 5 & 31) == mask)) value = x & 31;   // orr
+                    else if ((x & 0xFFE0FC00u) == 0x8B000800u && (x >> 16 & 31) == i && word == 32) word = x & 31;   // add p, array, i, lsl #2
+                    else if ((x & 0xFFC00000u) == 0xB9000000u && value < 32 && (x & 31) == value && (x >> 5 & 31) == word) {
+                        set = true;   // str value, [p, #first]
+                        break;
+                    } else if (((x & 0xFFE0FC00u) == 0xB8207800u || (x & 0xFFE0FC00u) == 0xB8205800u) && value < 32 && (x & 31) == value && (x >> 16 & 31) == i) {
+                        set = true;   // str value, [array, i, lsl #2]
+                        break;
+                    }
+                }
+                if (!set) continue;
+                ++setters;
+                Site s;
+                s.own = analyzer::achievementWord(lower(m.second));
+                s.t.method = full + "(number)";
+                s.t.address = a;
+                s.t.arg_register = n;
+                s.t.first_instruction = w;
+                s.t.mid = true;
+                size_t callers = 0;
+                for (u64 c = img.text_off; c + 4 <= text_end; c += 4) {
+                    const u32 y = img.rd32(c);
+                    callers += (sBl(y) || sB(y)) && c + static_cast<u64>(branchOffset(y)) == f;
+                }
+                if (!callers) {
+                    r.log.push_back("  RE Engine: left out " + full + ": nothing calls it on Switch");
+                } else {
+                    r.log.push_back("candidate " + full + " at main+" + hexOf(f) + ": sets bit <number> (w" + std::to_string(n) + ") of the game's own list at main+" + hexOf(a) +
+                                    ", " + std::to_string(callers) + " caller(s)");
+                    sites.push_back(s);
+                }
+                break;
+            }
+            // The game's count of what is earned goes over every bit: cmp i, #<how many>.
+            if (bits && !set && top >= 2 && top <= 1024) counts[analyzer::achievementWord(lower(m.second))].insert(top);
+        }
+    }
+    if (!setters) r.log.push_back("  RE Engine: none of them sets a bit by number");
+    const bool own = std::any_of(sites.begin(), sites.end(), [](const Site& s) { return s.own; });
+    for (const Site& s : sites) {
+        if (s.own == own) out.targets.push_back(s.t);
+        else r.log.push_back("  left out " + s.t.method + ": another method is named after achievements");
+    }
+    if (counts[own].size() == 1) out.count = *counts[own].begin();
+    return out;
+}
+
+// The hook on what reEngine found: numbers, as many as the game counts (else the PC list's, else 64).
+static Result reEngineHook(const Image& img, Result r, const ReEngine& re, size_t listed) {
+    r.engine = "native";
+    s64 want = re.count > 0 ? re.count : listed ? static_cast<s64>(listed) : 64;
+    want = std::min<s64>(want, 1024);
+    const RamPlan ram = planRam(img.end, img.mapped, false, static_cast<u64>(want));
+    r.counter = ram.counter;
+    r.bits = ram.bits;
+    if (!ram.note.empty()) r.log.push_back(ram.note);
+    if (static_cast<u64>(want) > ram.room_bits) r.log.push_back("only " + std::to_string(ram.room_bits) + " of " + std::to_string(want) + " numbers fit in the free memory after .bss");
+    const u32 nbits = static_cast<u32>(std::min<u64>(static_cast<u64>(want), ram.room_bits));
+    if (nbits == 0 || !ramCheck(r, img.mapped, nbits, false)) {
+        r.why = "no free memory after .bss for the bit array";
+        return r;
+    }
+    std::vector<Target> targets = re.targets;
+    if (targets.size() > kMaxHooks) targets.resize(kMaxHooks);
+    const std::vector<Region> regions = codeRegions(img, std::vector<GmFunc>(), targets.size() * (80 * 4), r.log);
+    size_t fit = 0;
+    placeHooks(r, targets, regions, [&](size_t i, u64 cave, u64 report) {
+        const Target& t = targets[i];
+        return midCaveCode(cave, r.counter, r.bits, t.arg_register, nbits, t.first_instruction, t.address + 4, report);
+    }, fit);
+    if (!fit) {
+        r.why = "no free space after .text for the hook code";
+        return r;
+    }
+    r.enum_name = "numbers (RE Engine, the game's own list)";
+    for (u32 v = 0; v < nbits; ++v) r.achievements.push_back(Achievement{"ACHIEVEMENT_" + std::to_string(v), static_cast<s64>(v), "", "", false});
+    r.log.push_back((re.count > 0 ? "the game counts " + std::to_string(re.count) + " of them" : std::string("how many there are isn't in the code")) + "; hooked " +
+                    std::to_string(fit) + " place(s); counter at main+" + hexOf(r.counter) + ", bits at main+" + hexOf(r.bits));
+    r.ok = true;
+    return r;
+}
+
+// An unlock emptied by the port but still called: `ret`, or `cbz x0, out; b check; out: ret` (only a character that is a
+// player). Its calls say what it was: each passes a number in w1 and a value in w2, -1 = "unlock it". The table of
+// achievements (number, target, name) is built in code at startup and still there: read by following that code. Found by
+// structure, no address (The Lord of the Rings: War in the North).
+struct Emptied {
+    struct Row { u32 id = 0, target = 0; std::string name; };
+    struct Site { Target t; bool script = false; u64 check = 0, read = 0; };   // check 0: the plain one
+    std::vector<Row> rows;      // empty: no table, then only calls that pass -1 count
+    std::vector<Site> sites;
+    std::set<u32> ids;          // the constants the calls pass
+    GameTable table;            // the rows in memory, when how far apart they are is known
+};
+
+// The rows the code that names the achievements builds: it fills a struct on the stack ({number, ?, target, ...}), then
+// passes it in x1 to a function that adds it to the table (x0).
+static std::vector<Emptied::Row> builtTable(const Image& img, u64& table) {
+    std::vector<Emptied::Row> best;
+    table = 0;
+    const u64 text_end = img.text_off + img.text_size;
+    const auto named = [&](u64 at) { return at >= img.ro_off && at + 12 < img.mem.size() && std::memcmp(&img.mem[at], "ACHIEVEMENT_", 12) == 0; };
+    std::vector<u64> refs;
+    for (u64 a = img.text_off; a + 8 <= text_end; a += 4) {
+        const u32 w = img.rd32(a), x = img.rd32(a + 4);
+        if ((w & 0x9F000000u) == 0x90000000u && (x & 0xFFC00000u) == 0x91000000u && (x >> 5 & 31) == (w & 31) &&
+            named(sPage(a, w) + (x >> 10 & 0xFFF))) refs.push_back(a);
+    }
+    constexpr size_t kLeast = 5;
+    constexpr u64 kStack = 1ull << 40;
+    if (refs.size() < kLeast) return best;
+    u64 from = refs[0];
+    while (from > img.text_off && refs[0] - from < 0x400 && !sRet(img.rd32(from - 4))) from -= 4;
+    const u64 to = std::min<u64>(refs.back() + 0x200, text_end);
+    if (to - from > 0x40000) return best;
+    std::map<u32, u64> reg;            // known registers (31 = sp)
+    std::map<u64, u32> mem;            // known words of the stack
+    std::set<u32> zero;                // vector registers that hold zero
+    std::string name;
+    std::map<std::pair<u64, u64>, std::vector<Emptied::Row>> tables;   // (function, x0) -> rows
+    reg[31] = kStack;
+    const auto store = [&](u64 at, u32 r, bool wide) {
+        const bool known = r == 31 || reg.count(r);
+        const u64 v = r == 31 || !known ? 0 : reg[r];
+        for (u32 k = 0; k < (wide ? 2u : 1u); ++k) {
+            if (known) mem[at + k * 4] = static_cast<u32>(v >> (k * 32));
+            else mem.erase(at + k * 4);
+        }
+    };
+    for (u64 a = from; a + 4 <= to; a += 4) {
+        const u32 w = img.rd32(a), rd = w & 31, rn = w >> 5 & 31;
+        const bool x64 = w >> 31;
+        if (sBl(w)) {
+            const u64 f = a + static_cast<u64>(branchOffset(w));
+            if (reg.count(3) && named(reg[3])) name = cstrAt(img, reg[3], 96);
+            else if (reg.count(0) && reg.count(1) && reg[1] >= kStack - 0x10000 && reg[1] < kStack + 0x10000 && !name.empty()) {
+                const auto id = mem.find(reg[1]), target = mem.find(reg[1] + 8);
+                if (id != mem.end() && target != mem.end()) {
+                    Emptied::Row row;
+                    row.id = id->second;
+                    row.target = target->second;
+                    row.name = name;
+                    tables[{f, reg[0]}].push_back(row);
+                    name.clear();
+                }
+            }
+            for (u32 k = 0; k < 19; ++k) reg.erase(k);
+            zero.clear();
+        } else if ((w & 0x7F800000u) == 0x52800000u) {                       // movz
+            reg[rd] = static_cast<u64>(w >> 5 & 0xFFFF) << (w >> 21 & 3) * 16;
+        } else if ((w & 0x7F800000u) == 0x12800000u) {                       // movn
+            const u64 v = ~(static_cast<u64>(w >> 5 & 0xFFFF) << (w >> 21 & 3) * 16);
+            reg[rd] = x64 ? v : v & 0xFFFFFFFFu;
+        } else if ((w & 0x7F800000u) == 0x72800000u) {                       // movk
+            const u32 sh = (w >> 21 & 3) * 16;
+            if (reg.count(rd)) reg[rd] = (reg[rd] & ~(0xFFFFull << sh)) | static_cast<u64>(w >> 5 & 0xFFFF) << sh;
+        } else if ((w & 0x9F000000u) == 0x90000000u) {                       // adrp
+            reg[rd] = sPage(a, w);
+        } else if ((w & 0xFF800000u) == 0x91000000u || (w & 0xFF800000u) == 0xD1000000u) {   // add / sub xD, xN, #imm
+            const u64 imm = static_cast<u64>(w >> 10 & 0xFFF) << (w >> 22 & 1 ? 12 : 0);
+            if (reg.count(rn)) reg[rd] = w >> 30 & 1 ? reg[rn] - imm : reg[rn] + imm;
+            else reg.erase(rd);
+        } else if ((w & 0x7FE0FFE0u) == 0x2A0003E0u) {                       // mov rD, rM
+            const u32 rm = w >> 16 & 31;
+            if (rm == 31) reg[rd] = 0;
+            else if (reg.count(rm)) reg[rd] = x64 ? reg[rm] : reg[rm] & 0xFFFFFFFFu;
+            else reg.erase(rd);
+        } else if ((w & 0xBFC00000u) == 0xB9000000u) {                       // str rT, [xN, #imm]
+            const bool wide = w >> 30 & 1;
+            if (reg.count(rn)) store(reg[rn] + (static_cast<u64>(w >> 10 & 0xFFF) << (wide ? 3 : 2)), rd, wide);
+        } else if ((w & 0xBFE00C00u) == 0xB8000000u) {                       // stur
+            if (reg.count(rn)) store(reg[rn] + static_cast<u64>(signExtend(w >> 12 & 0x1FF, 9)), rd, w >> 30 & 1);
+        } else if ((w & 0x7FC00000u) == 0x29000000u) {                       // stp, signed offset
+            const u64 size = x64 ? 8 : 4;
+            if (reg.count(rn)) {
+                const u64 at = reg[rn] + static_cast<u64>(signExtend(w >> 15 & 0x7F, 7)) * size;
+                store(at, rd, x64);
+                store(at + size, w >> 10 & 31, x64);
+            }
+        } else if ((w & 0xFFFFFFE0u) == 0x4F000400u || (w & 0xFFFFFFE0u) == 0x6F00E400u) {   // movi v, #0
+            zero.insert(rd);
+        } else if ((w & 0xFFC00000u) == 0x3D800000u || (w & 0xFFE00C00u) == 0x3C800000u || (w & 0xFFC00000u) == 0xAD000000u) {   // str / stur / stp q
+            const bool pair = w >> 29 == 5;
+            const s64 off = pair ? signExtend(w >> 15 & 0x7F, 7) * 16 : (w >> 24 & 1) ? static_cast<s64>(w >> 10 & 0xFFF) * 16 : signExtend(w >> 12 & 0x1FF, 9);
+            for (u32 k = 0; k < (pair ? 8u : 4u) && reg.count(rn); ++k) {
+                const u64 at = reg[rn] + static_cast<u64>(off) + k * 4;
+                if (zero.count(k < 4 ? rd : w >> 10 & 31)) mem[at] = 0;
+                else mem.erase(at);
+            }
+        } else if ((w & 0x0A000000u) == 0x08000000u && (w & 0x3B000000u) != 0x18000000u &&
+                   ((w & 0x3A000000u) == 0x28000000u ? !(w >> 22 & 1) : (w >> 22 & 3) == 0 || ((w >> 26 & 1) && (w >> 22 & 3) == 2))) {
+            mem.clear();   // another kind of store: nothing on the stack is sure anymore
+        } else {
+            if (w >> 25 & 1) zero.erase(rd);
+            for (u32 k = 0; k < 31; ++k) {
+                if (sWrites(w, k)) reg.erase(k);
+            }
+        }
+    }
+    for (auto& t : tables) {
+        std::set<u32> ids;
+        for (const auto& x : t.second) ids.insert(x.id);
+        const size_t n = t.second.size();   // numbered in a row from 0 or 1, each once: nothing was misread
+        if (n < kLeast || n <= best.size() || n > 1024 || ids.size() != n || *ids.begin() > 1 || *ids.rbegin() - *ids.begin() + 1 != n) continue;
+        best = t.second;
+        table = t.first.second;
+    }
+    return best;
+}
+
+static Emptied emptiedUnlocks(const Image& img, const Xrefs& xr, Result& r) {
+    Emptied out;
+    const u64 text_end = img.text_off + img.text_size;
+    for (size_t i = 0; i < xr.calls.size();) {
+        const u64 f = xr.calls[i].first;
+        size_t end = i;
+        while (end < xr.calls.size() && xr.calls[end].first == f) ++end;
+        const size_t first = i, n = end - i;
+        i = end;
+        if (n < 4 || n > 512 || f < img.text_off || f + 12 > text_end) continue;
+        const u32 w = img.rd32(f);
+        const bool guarded = w == 0xB4000040u && sB(img.rd32(f + 4)) && sRet(img.rd32(f + 8));
+        if (!guarded && !sRet(w)) continue;
+        std::set<u32> ids;
+        bool all = true, outright = false;
+        for (size_t k = first; k < end && all; ++k) {
+            const u64 site = xr.calls[k].second;
+            s64 number = -1;
+            bool has1 = false, has2 = false;
+            for (u64 a = site - 4; a >= img.text_off && a + 24 * 4 >= site && !(has1 && has2); a -= 4) {
+                const u32 x = img.rd32(a);
+                if (sBl(x) || sB(x) || sBr(x) || sRet(x) || (x & 0xFFFFFC1Fu) == 0xD63F0000u) break;
+                if (!has1 && sWrites(x, 1)) {
+                    has1 = true;
+                    if ((x & 0xFFE0001Fu) == 0x52800001u) number = x >> 5 & 0xFFFF;
+                }
+                if (!has2 && sWrites(x, 2)) {
+                    has2 = true;
+                    outright = outright || x == 0x12800002u;   // mov w2, #-1
+                }
+            }
+            all = has1 && has2;
+            if (number >= 0) ids.insert(static_cast<u32>(number));
+        }
+        if (!all || !outright || ids.size() < 3 || *ids.rbegin() >= 1024) continue;
+        Emptied::Site s;
+        s.t.address = f;
+        s.t.arg_register = 1;
+        s.t.first_instruction = w;
+        s.t.method = "emptied unlock at main+" + hexOf(f) + "(number, value)";
+        if (guarded) s.check = f + 4 + static_cast<u64>(branchOffset(img.rd32(f + 4)));
+        r.log.push_back("candidate " + s.t.method + ": empty on Switch, but " + std::to_string(n) + " call(s) still pass it a number (" +
+                        std::to_string(ids.size()) + " different ones) and a value" + (guarded ? ", for a player's character" : ""));
+        out.ids.insert(ids.begin(), ids.end());
+        out.sites.push_back(s);
+    }
+    if (out.sites.empty()) return out;
+    if (out.sites.size() > 2) {
+        r.log.push_back("  left out all " + std::to_string(out.sites.size()) + ": too many look like an emptied unlock");
+        out.sites.clear();
+        return out;
+    }
+    std::stable_sort(out.sites.begin(), out.sites.end(), [](const Emptied::Site& a, const Emptied::Site& b) { return !a.check && b.check; });
+    if (out.sites[0].check || (out.sites.size() > 1 && !out.sites[1].check)) {   // the others go through the plain one
+        r.log.push_back("  left out: not one plain unlock and one for a character");
+        out.sites.clear();
+        return out;
+    }
+    u64 table = 0;
+    out.rows = builtTable(img, table);
+    for (u32 id : out.ids) {
+        if (std::none_of(out.rows.begin(), out.rows.end(), [&](const Emptied::Row& x) { return x.id == id; }) && !out.rows.empty()) {
+            r.log.push_back("  the table of achievements has no number " + std::to_string(id) + ": not used");
+            out.rows.clear();
+        }
+    }
+    if (out.rows.empty()) {
+        r.log.push_back("no table of achievements with their targets: only calls that unlock outright count");
+        return out;
+    }
+    r.log.push_back("table of " + std::to_string(out.rows.size()) + " achievements at main+" + hexOf(table) + ", with names and targets");
+    // The script command: looks the number up in that table, then nothing. Its code, the calls' targets left open.
+    static const u32 kCommand[] = {0, 0xAA0003F4u, 0x910003E0u, 0, 0xAA0003E1u, 0xAA1403E0u, 0, 0xB9400A68u, 0x7100091Fu, 0x54000003u,
+                                   0xF9400268u, 0x91008100u, 0, 0xB4000000u, 0};
+    constexpr u64 kWords = sizeof(kCommand) / sizeof(kCommand[0]);
+    for (u64 a = img.text_off; a + kWords * 4 <= text_end; a += 4) {
+        if (img.rd32(a + 4) != kCommand[1]) continue;
+        bool same = true;
+        for (u64 k = 0; k < kWords && same; ++k) {
+            const u32 w = img.rd32(a + k * 4);
+            same = kCommand[k] == 0 ? sBl(w) : k == 9 || k == 13 ? (w & 0xFF00001Fu) == kCommand[k] : w == kCommand[k];
+        }
+        if (!same) continue;
+        const auto to = [&](u64 k) { return a + k * 4 + static_cast<u64>(branchOffset(img.rd32(a + k * 4))); };
+        const bool checks = std::any_of(out.sites.begin(), out.sites.end(), [&](const Emptied::Site& s) { return s.check == to(14); });
+        bool ours = false;   // what it searches is that table
+        for (u64 b = to(0); b < to(0) + 16 * 4 && b + 8 <= text_end; b += 4) {
+            const u32 w = img.rd32(b), x = img.rd32(b + 4);
+            ours = ours || ((w & 0x9F00001Fu) == 0x90000000u && (x & 0xFFC003FFu) == 0x91000000u && sPage(b, w) + (x >> 10 & 0xFFF) == table);
+        }
+        if (!checks || !ours) continue;
+        Emptied::Site s;
+        s.t.address = a + 7 * 4;
+        s.t.first_instruction = kCommand[7];
+        s.t.method = "script command that unlocks at main+" + hexOf(a) + "(number, character, value)";
+        s.script = true;
+        // The lookup goes from row to row: add xN, xN, #stride. With the rows in order, the targets can be read there.
+        u32 steps = 0, stride = 0;
+        for (u64 b = to(6); b + 4 <= text_end && b < to(6) + 32 * 4 && !sRet(img.rd32(b)); b += 4) {
+            const u32 w = img.rd32(b);
+            if ((w & 0xFFC00000u) == 0x91000000u && (w & 31) == (w >> 5 & 31) && (w & 31) != 31) ++steps, stride = w >> 10 & 0xFFF;
+        }
+        bool ordered = steps == 1 && stride >= 12 && !(stride & 3) && !(table & 7);
+        for (size_t k = 0; k < out.rows.size(); ++k) ordered = ordered && out.rows[k].id == out.rows[0].id + k;
+        if (ordered) out.table = GameTable{table, stride, out.rows[0].id, 8};
+        s.read = to(12);
+        s.check = to(14);
+        r.log.push_back("candidate " + s.t.method + ": still looks the number up, then does nothing");
+        out.sites.push_back(s);
+        break;
+    }
+    return out;
+}
+
+static Result emptiedHook(const Image& img, Result r, const Emptied& e) {
+    u32 top = *e.ids.rbegin();
+    for (const auto& x : e.rows) top = std::max(top, x.id);
+    const u64 want = top + 1ull;
+    const RamPlan ram = planRam(img.end, img.mapped, false, want);
+    r.counter = ram.counter;
+    r.bits = ram.bits;
+    if (!ram.note.empty()) r.log.push_back(ram.note);
+    if (ram.room_bits < want || !ramCheck(r, img.mapped, want, false)) {
+        r.why = "no free memory after .bss for the bit array";
+        return r;
+    }
+    std::vector<u32> goals(static_cast<size_t>(want), 0xFFFFFFFFu);   // a number without a target: only -1 reaches it
+    for (const auto& x : e.rows) goals[x.id] = x.target;
+    std::vector<Target> targets;
+    for (const auto& s : e.sites) targets.push_back(s.t);
+    const std::vector<Region> regions = codeRegions(img, std::vector<GmFunc>(), 0, r.log);   // after .text
+    size_t fit = 0;
+    placeHooks(r, targets, regions, [&](size_t i, u64 cave, u64 report) {
+        const Emptied::Site& s = e.sites[i];
+        return i ? progressStubCode(cave, targets[0].cave, s.script, s.check, s.read, s.t.first_instruction, s.t.address + 4)
+                 : progressCaveCode(cave, r.counter, r.bits, goals, e.table, s.t.first_instruction, s.t.address + 4, report);
+    }, fit);
+    if (!fit) {
+        r.why = "no free space after .text for the hook code";
+        return r;
+    }
+    r.enum_name = "numbers (emptied unlock)";
+    if (e.rows.empty()) {
+        for (u32 id : e.ids) r.achievements.push_back(Achievement{"ACHIEVEMENT_" + std::to_string(id), static_cast<s64>(id), "", "", false});
+    } else {
+        for (const auto& x : e.rows) r.achievements.push_back(Achievement{x.name, static_cast<s64>(x.id), "", "", false});
+    }
+    r.log.push_back("hooked " + std::to_string(fit) + " of " + std::to_string(targets.size()) + " place(s), " + std::to_string(r.achievements.size()) +
+                    " achievements; counter at main+" + hexOf(r.counter) + ", bits at main+" + hexOf(r.bits));
+    r.ok = true;
+    return r;
+}
+
 static Result nativeOnce(const std::string& main_nso, const std::vector<std::string>& string_ids) {
     Result r;
     r.engine = "native";
     Image img;
     if (!loadImage(main_nso, img, r.why)) return r;
     buildId(img, r);
+    // RE Engine: by the game's own method names, before the index of every call (its mains are the biggest). A limit
+    // reached there ends the search.
+    const ReEngine re = g_platforms ? ReEngine() : reEngine(img, r);
+    if (!r.why.empty()) return r;
+    if (!re.targets.empty()) return reEngineHook(img, r, re, string_ids.size());
     const Xrefs xr(img);
+    if (!xr.why.empty()) {
+        r.why = xr.why;
+        return r;
+    }
     const u64 text_end = img.text_off + img.text_size;
     const std::map<u64, std::string> managed_names = managedMethodNames(img);   // C# ports: method names
     auto managedName = [&](u64 f) {
@@ -6460,6 +7178,7 @@ static Result nativeOnce(const std::string& main_nso, const std::vector<std::str
 
     // 2. The known ids as strings in main, and the one function they are passed to (adrp + add, or a pointer
     // loaded from .data, then a call within a few instructions with that register untouched).
+    if (picks.empty() && outOfTime(r.why)) return r;
     if (picks.empty() && !ids.empty()) {
         std::unordered_map<std::string, size_t> want;
         for (size_t i = 0; i < ids.size(); ++i) want.emplace(ids[i], i);
@@ -6578,6 +7297,7 @@ static Result nativeOnce(const std::string& main_nso, const std::vector<std::str
     //     startup by a string helper (`x0 = AllocConstString(L"ID", n)`) and kept in a global (`str x0, [slot]`);
     //     the game loads that global and passes the object on. The function most ids' objects go to is the unlock;
     //     the object is {header 16 bytes, s32 length, UTF-16 chars} as in il2cpp, so the System.String hook reads it.
+    if (picks.empty() && outOfTime(r.why)) return r;
     if (picks.empty()) {
         // Every string the helper makes is followed, the list's ids and the others (kOther): an unlock is passed
         // almost only the list's ids (a few Switch-only ones aside); a function passed mostly other strings has keys of its own that share a few
@@ -6709,6 +7429,7 @@ static Result nativeOnce(const std::string& main_nso, const std::vector<std::str
     //    (Persona 5 Royal's TROPHY_REQUEST). A handler reads its arguments from the script VM and ends with the
     //    game's own unlock: its last call before ret, with the id moved from an earlier call's result
     //    (`mov w1, w0; ...; bl unlock`). Every such command that lands on the same function counts as a vote.
+    if (picks.empty() && outOfTime(r.why)) return r;
     if (picks.empty()) {
         std::vector<u64> slots;
         for (const auto& x : img.relative) slots.push_back(x.first);
@@ -6777,6 +7498,7 @@ static Result nativeOnce(const std::string& main_nso, const std::vector<std::str
     //    right before a call. The function called with many id-shaped literals (DARKWORLD_BOSS_A, QUEST_B...)
     //    from all over the game is the unlock; the literals become the list. TowerFall's port emptied its
     //    UnlockAchievement to a bare ret, but the 18 calls with their ids are still there.
+    if (picks.empty() && outOfTime(r.why)) return r;
     if (picks.empty()) {
         auto page = [](u64 at, u32 w) {
             s64 imm = static_cast<s64>(((w >> 29) & 3) | (((w >> 5) & 0x7FFFF) << 2));
@@ -6919,6 +7641,7 @@ static Result nativeOnce(const std::string& main_nso, const std::vector<std::str
     //    others are logged as fallbacks. Ids are Sony's trophy ids: 0 is the Platinum, which the system awards
     //    itself, so a game passes 1..N; the bits keep that numbering so bit k is the list's trophy k.
     s64 sony_slots = -1;
+    if (picks.empty() && outOfTime(r.why)) return r;
     if (picks.empty()) {
         const std::vector<SonyPick> sony = sonyTrophy(img, xr, r, usable);
         if (!sony.empty()) {
@@ -6955,6 +7678,7 @@ static Result nativeOnce(const std::string& main_nso, const std::vector<std::str
     }
     // 6. A function that logs its own unlocks by number: see logTextUnlocks. The list's size, or its range check's.
     s64 own_count = -1;
+    if (picks.empty() && outOfTime(r.why)) return r;
     if (picks.empty()) {
         bool all_counted = true;
         for (const LogPick& l : logTextUnlocks(img, xr, r, usable)) {
@@ -6971,6 +7695,7 @@ static Result nativeOnce(const std::string& main_nso, const std::vector<std::str
     // 7. MAGES. visual novels: see magesUnlock. The numbers are in the scripts; the list names them when it is in the
     //    trophies' order, else they stay numbers (the player can link them).
     bool mages = false, mages_named = false;
+    if (picks.empty() && outOfTime(r.why)) return r;
     if (picks.empty()) {
         for (const Target& t : magesUnlock(img, xr, r)) {
             Pick p;
@@ -6986,10 +7711,16 @@ static Result nativeOnce(const std::string& main_nso, const std::vector<std::str
                                         : "the list doesn't show the trophies' order: numbers without names");
         }
     }
+    // 8. An unlock emptied by the port that the game still calls: see emptiedUnlocks. Not in the platforms' second search.
+    if (picks.empty() && outOfTime(r.why)) return r;
+    if (picks.empty() && !g_platforms) {
+        const Emptied e = emptiedUnlocks(img, xr, r);
+        if (!e.sites.empty()) return emptiedHook(img, r, e);
+    }
     if (picks.empty()) {
         r.why = "no function that unlocks by number or by name was found (no exported symbol, no platform "
                 "achievement API, no id passed as a string, no script command that unlocks, no id literals from "
-                "main, no Sony trophy unlock, no unlock log text, no MAGES. script command)";
+                "main, no Sony trophy unlock, no unlock log text, no MAGES. script command, no emptied unlock)";
         return r;
     }
     std::stable_sort(picks.begin(), picks.end(), [](const Pick& a, const Pick& b) { return a.rank > b.rank; });

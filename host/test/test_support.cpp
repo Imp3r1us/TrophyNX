@@ -80,6 +80,10 @@ int main() {
     check(supportLevel(none) == SupportLevel::InProgress, "in progress from the index");
     none.support = idx[0x0100000000005000ULL];
     check(supportLevel(none) == SupportLevel::None, "tested in the index (no list) -> none");
+    idx.clear();
+    parseSupportIndex(R"({"hooks": {"0100000000006000": {"name": "H", "status": "works", "evidence": "e"},
+                                    "0100000000007000": {"name": "H", "status": "works"}}})", idx, err);
+    check(idx[0x0100000000006000ULL].hook == "works" && idx[0x0100000000007000ULL].hook == "untested", "a hook works only with evidence");
     err.clear();
     check(!parseSupportIndex("{not json", idx, err) && !err.empty(), "invalid index reported");
 
@@ -101,7 +105,18 @@ int main() {
     errors.clear();
     loadSupportIndex("romfs/support.json", shipped, errors);
     check(errors.empty() && !shipped.empty(), "romfs/support.json loads");
-    for (auto& kv : shipped) check(!defs.count(kv.first), "index entries are games without a list");
+    for (auto& kv : shipped) if (!kv.second.status.empty()) check(!defs.count(kv.first), "index entries are games without a list");
+    auto from = [&](uint64_t id) {
+        Game r;
+        if (defs.count(id)) applyGameDef(r, defs[id]);
+        r.support.hook = shipped.count(id) ? shipped[id].hook : "";
+        return unlockSource(r);
+    };
+    check(from(0x01004D501F078000ULL) == UnlockSource::Hook, "War in the North needs a hook");
+    check(from(0x0100B04011742000ULL) == UnlockSource::SaveOrHook, "Monster Hunter Rise reads the save");
+    check(from(0x01002B30028F6000ULL) == UnlockSource::Save, "Celeste reads the save, no hook known");
+    check(from(0x01004D300C5AE000ULL) == UnlockSource::None, "a play-time set without a known hook claims nothing");
+    check(shipped[0x010062B01525C000ULL].status == "requested" && shipped[0x010062B01525C000ULL].hook == "works", "a requested game keeps its hook");
 
     printf(fails ? "%d FAILED\n" : "all passed\n", fails);
     return fails ? 1 : 0;
