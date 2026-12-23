@@ -416,7 +416,8 @@ bool runHook(Context& c, std::string& res) {
         c.hook = hook::makeGameMaker(c.g.main_path, ids);
     } else if (!c.metadata.empty() || unreal) {
         finder = c.metadata.empty() ? "unreal" : "unity-il2cpp";
-        c.hook = hook::make(c.g.main_path, c.metadata, ids);
+        c.hook = unreal && !c.a.scripts.ids.empty() ? hook::make(c.g.main_path, c.metadata, c.a.scripts.ids, 0)   // its scripts' own names
+                                                    : hook::make(c.g.main_path, c.metadata, ids);
         if (!c.hook.ok) {   // the game may call a platform backend directly (Epic EOS, Xbox, GOG Galaxy...)
             hook::Result native = hook::makeNative(c.g.main_path, ids);
             if (native.ok) {

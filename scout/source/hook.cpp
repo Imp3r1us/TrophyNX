@@ -745,6 +745,53 @@ std::string ueEnumParam(const Image& img, const Relocs& rel, const std::string& 
     return std::string();
 }
 
+// The register that carries a UFUNCTION's one FName parameter, from UHT's FFunctionParams {..., name, ..., params, u32
+// count, flags, u32 FunctionFlags at +0x10}; a param is {name, .., u32 type at +0x18}, 0x14 = FName (4.25 to 5.x).
+// 0 when it has none, or when a float or a struct before it would shift the registers.
+u32 ueNameParam(const Image& img, const Relocs& rel, const std::string& name, std::string& param) {
+    const u64 text_end = img.text_off + img.text_size, ro_end = img.ro_off + img.ro_size;
+    std::vector<u64> copies;
+    const std::string key = std::string(1, '\0') + name + std::string(1, '\0');
+    const u8* begin = img.mem.data() + img.ro_off;
+    const u8* end = begin + img.ro_size;
+    for (const u8* p = begin; (p = std::search(p, end, key.begin(), key.end())) != end; ++p) {
+        copies.push_back(static_cast<u64>(p - img.mem.data()) + 1);
+    }
+    for (const auto& r : rel.v) {
+        if (std::find(copies.begin(), copies.end(), r.second) == copies.end()) continue;
+        const u64 next = rel.at(r.first + 8);
+        if (next && next >= img.text_off && next < text_end) continue;   // the native pair
+        for (int k = 1; k < 6; ++k) {
+            const u64 at = r.first + 8ull * k, arr = rel.at(at);
+            if (arr < img.ro_off || arr + 64 >= img.mapped || !rel.at(arr) || at + 0x14 >= img.mapped) continue;
+            const u32 count = img.rd32(at + 8), flags = img.rd32(at + 0x10);
+            if (!count || count > 7) break;
+            u32 reg = 0, names = 0;
+            bool plain = true;
+            for (u32 j = 0; j < count; ++j) {
+                const u64 prop = rel.at(arr + 8ull * j);
+                const u64 pname = prop ? rel.at(prop) : 0;
+                if (!prop || prop + 0x28 >= img.mapped || pname < img.ro_off || pname >= ro_end) {
+                    names = 0;
+                    break;
+                }
+                const u32 type = img.rd32(prop + 0x18) & 0x3F;
+                if (type == 0x14) {
+                    if (!names++) {
+                        reg = plain ? j + (flags & 0x2000 ? 0 : 1) : 0;   // FUNC_Static: no `this`
+                        param = cstrAt(img, pname, 160);
+                    }
+                } else if (type == 0x0A || type == 0x0B || type >= 0x15) {   // float, double, string, array, struct...
+                    plain = false;
+                }
+            }
+            if (names == 1 && reg) return reg;
+            break;
+        }
+    }
+    return 0;
+}
+
 // The enums of achievement ids among Unreal's UENUMs: byte values, sentinels and markers dropped, condition
 // kinds (most members named ..._COUNT) and states left out.
 std::vector<UeEnum> ueAchievementEnums(const std::vector<UeEnum>& enums, std::vector<std::string>& log) {
@@ -834,6 +881,60 @@ u64 thunkTarget(const Image& img, u64 thunk, u32& reg) {
     return found;
 }
 
+// Some Unreal builds (Hazelight's, with AngelScript: It Takes Two) fill their {name, exec thunk, C++ function} tables
+// with code instead of data: adrp + add / ldr (GOT) and a store each, the name at [xB, #K] and the thunk at
+// [xB, #K+8]. Only names that unlock are kept.
+void ueCodeRegistered(const Image& img, const Relocs& rel, std::vector<UeFunction>& functions) {
+    struct Store {
+        u64 at = 0, off = 0, value = 0;
+        u32 base = 0;
+    };
+    const u64 text_end = img.text_off + img.text_size, ro_end = img.ro_off + img.ro_size;
+    const u64 unknown = ~0ull;   // 0 is a real page (the start of .text)
+    u64 val[32];
+    for (u64& v : val) v = unknown;
+    Store last[16];
+    size_t n = 0;
+    auto pair = [&](const Store& name, const Store& code) {
+        if (name.value < img.ro_off || name.value >= ro_end || code.value < img.text_off || code.value >= text_end) return;
+        const std::string s = cstrAt(img, name.value, 96);
+        std::string reason;
+        if (s.size() < 6 || !std::all_of(s.begin(), s.end(), identChar) || !analyzer::achievementWord(lower(s)) ||
+            !unlockingName(s, std::string(), reason) || !readsX1(img, code.value)) return;
+        if (std::none_of(functions.begin(), functions.end(), [&](const UeFunction& f) { return f.thunk == code.value; })) {
+            functions.push_back(UeFunction{s, code.value});
+        }
+    };
+    for (u64 a = img.text_off; a + 4 <= text_end; a += 4) {
+        const u32 w = img.rd32(a);
+        const u32 rd = w & 31, rn = (w >> 5) & 31;
+        if ((w & 0x9F000000u) == 0x90000000u) {   // adrp
+            const s64 imm = static_cast<s64>((((w >> 5) & 0x7FFFF) << 2) | ((w >> 29) & 3));
+            val[rd] = (a & ~0xFFFull) + static_cast<u64>((imm & (1 << 20) ? imm - (1 << 21) : imm) << 12);
+        } else if ((w & 0xFFC00000u) == 0x91000000u) {   // add xD, xN, #imm
+            val[rd] = val[rn] != unknown ? val[rn] + ((w >> 10) & 0xFFF) : unknown;
+        } else if ((w & 0xFFC00000u) == 0xF9400000u) {   // ldr xD, [xN, #imm]: a GOT entry
+            const u64 slot = val[rn] != unknown ? val[rn] + ((w >> 10) & 0xFFF) * 8 : 0;
+            const u64 v = slot >= ro_end && slot < img.mapped ? rel.at(slot) : 0;
+            val[rd] = v ? v : unknown;
+        } else if ((w & 0xFFC00000u) == 0xF9000000u) {   // str xD, [xN, #imm]
+            if (rd == 31 || val[rd] == unknown) continue;
+            const Store s{a, ((w >> 10) & 0xFFFull) * 8, val[rd], rn};
+            for (const Store& o : last) {
+                if (!o.at || o.base != s.base || a - o.at > 96) continue;
+                if (s.off == o.off + 8) pair(o, s);
+                else if (o.off == s.off + 8) pair(s, o);
+            }
+            last[n++ % 16] = s;
+        } else if ((w & 0xFC000000u) == 0x94000000u || w == 0xD65F03C0u) {   // bl, ret
+            for (int k = 0; k < 19; ++k) val[k] = unknown;
+            for (Store& o : last) o.at = 0;
+        } else if ((w & 0x3B000000u) != 0x39000000u && (w & 0x1C000000u) != 0x14000000u && (w & 0x3A000000u) != 0x28000000u) {
+            val[rd] = unknown;   // anything else that may write it (not a store or a branch)
+        }
+    }
+}
+
 // Unreal 4.23+ / 5 names (FName = {u32 index, u32 number}) live in the name pool: entry = Blocks[index >> 16] +
 // (index & 0xFFFF) * 2, a u16 header (bit 0 wide, length = header >> 6), then the characters. Every inlined
 // lookup is `lsr xA, xI, #13; and xA, xA, #..fff8; add xT, xBase, xA; ldr xB, [xT, #K]` with xBase = adrp + add:
@@ -899,20 +1000,20 @@ u64 ueNameBlocks(const Image& img, std::vector<std::string>& log) {
     return best;
 }
 
-// The C++ function an exec thunk ends with: the last bl before its first ret, when x2 is loaded from the frame
+// The C++ function an exec thunk ends with: the last bl before its first ret, when x<reg> is loaded from the frame
 // right before it (UAchievementWriteCallbackProxy::WriteAchievementProgress(ctx, pc, FName x2, float s0, int w3)).
-u64 thunkFinalCall(const Image& img, u64 thunk) {
+u64 thunkFinalCall(const Image& img, u64 thunk, u32 reg = 2) {
     u64 found = 0;
-    int x2_at = -100;
+    int reg_at = -100;
     for (int k = 0; k < 400; ++k) {
         const u64 a = thunk + 4ull * k;
         const u32 w = img.rd32(a);
-        if ((w & 0xFFC00000u) == 0xF9400000u && (w & 31) == 2) x2_at = k;                       // ldr x2, [..]
-        if ((w & 0xFFC00000u) == 0xA9400000u && ((w & 31) == 2 || ((w >> 10) & 31) == 2)) x2_at = k;   // ldp
-        if ((w & 0xFFE00C00u) == 0xF8400000u && (w & 31) == 2) x2_at = k;                       // ldur x2
+        if ((w & 0xFFC00000u) == 0xF9400000u && (w & 31) == reg) reg_at = k;                       // ldr, [..]
+        if ((w & 0xFFC00000u) == 0xA9400000u && ((w & 31) == reg || ((w >> 10) & 31) == reg)) reg_at = k;   // ldp
+        if ((w & 0xFFE00C00u) == 0xF8400000u && (w & 31) == reg) reg_at = k;                       // ldur
         if ((w & 0xFC000000u) == 0x94000000u) {
             const u64 t = a + branchOffset(w);
-            found = k - x2_at <= 8 ? t : 0;
+            found = k - reg_at <= 8 ? t : 0;
         }
         if (w == 0xD65F03C0u) break;
     }
@@ -2552,6 +2653,7 @@ static Result makeOnce(const std::string& main_nso, const std::vector<u8>& metad
     std::string best_enum;
     std::vector<std::string> ids;
 
+    bool name_progress = true;   // their function has a percentage (s0): counts at 100
     u64 name_blocks = 0;   // Unreal names: the name pool's blocks (the hooks read an FName)
     il2cpp::Metadata md;
     if (metadata.empty()) {
@@ -2591,6 +2693,44 @@ static Result makeOnce(const std::string& main_nso, const std::vector<u8>& metad
                 r.log.push_back("  candidate " + cand.t.method + " at " + hexOf(addr) + " (thunk " + hexOf(f.thunk) + ", x2)");
                 best.push_back(cand);
             }
+            if (best.empty()) {
+                // The game's own UnlockAchievement(.., FName name), listed in data or registered by code.
+                const Relocs sorted(img);
+                std::vector<UeFunction> named = functions;
+                ueCodeRegistered(img, sorted, named);
+                for (const UeFunction& f : named) {
+                    std::string reason, param;
+                    if (!unlockingName(f.name, std::string(), reason)) continue;
+                    const u32 reg = ueNameParam(img, sorted, f.name, param);
+                    if (!reg) continue;   // no FName parameter: the finders below
+                    const u64 addr = thunkFinalCall(img, f.thunk, reg);
+                    if (!addr || addr < img.text_off || addr >= img.text_off + img.text_size) {
+                        r.log.push_back("  left out " + f.name + "(" + param + "): its thunk (" + hexOf(f.thunk) +
+                                        ") ends with no call taking x" + std::to_string(reg));
+                        continue;
+                    }
+                    const u32 first = img.rd32(addr);
+                    if (first == 0xD65F03C0u || img.rd32(addr + 4) == 0xD65F03C0u) {
+                        r.log.push_back("  left out " + f.name + "(" + param + ") at " + hexOf(addr) + ": it does nothing on Switch");
+                        continue;
+                    }
+                    if (!movable(first)) {
+                        r.log.push_back("  left out " + f.name + "(" + param + ") at " + hexOf(addr) + ": its first instruction can't be moved");
+                        continue;
+                    }
+                    if (std::any_of(best.begin(), best.end(), [&](const Candidate& b) { return b.t.address == addr; })) continue;
+                    Candidate cand;
+                    cand.t.method = f.name + "(" + param + ")";
+                    cand.t.address = addr;
+                    cand.t.arg_register = reg;
+                    cand.t.first_instruction = first;
+                    cand.rank = rankOf(f.name, std::string());
+                    r.log.push_back("  candidate " + cand.t.method + " at " + hexOf(addr) + " (thunk " + hexOf(f.thunk) + ", x" +
+                                    std::to_string(reg) + " = the name)");
+                    best.push_back(cand);
+                    name_progress = false;
+                }
+            }
             if (!best.empty()) {
                 name_blocks = ueNameBlocks(img, r.log);
                 for (const auto& s : string_ids) {
@@ -2600,7 +2740,7 @@ static Result makeOnce(const std::string& main_nso, const std::vector<u8>& metad
                     best.clear();
                     ids.clear();
                 } else if (ids.empty()) {
-                    r.log.push_back("WriteAchievementProgress unlocks by name, but no names are known: add its PC list (tools/fetch_steam.py)");
+                    r.log.push_back("the game unlocks by name (" + best.front().t.method + "), but no names are known: none in its scripts, and no PC list");
                     best.clear();
                     name_blocks = 0;
                 } else {
@@ -3529,7 +3669,7 @@ static Result makeOnce(const std::string& main_nso, const std::vector<u8>& metad
             Target t = chosen[i];
             t.cave = next;
             const std::vector<u32> code =
-                name_blocks ? ueNameCaveCode(t.cave, r.counter, r.bits, name_blocks, t.arg_register, true, table, t.first_instruction,
+                name_blocks ? ueNameCaveCode(t.cave, r.counter, r.bits, name_blocks, t.arg_register, name_progress, table, t.first_instruction,
                                              t.address + 4, report)
                 : by_name ? stringCaveCode(t.cave, r.counter, r.bits, t.arg_register, table, t.first_instruction, t.address + 4, t.id_field,
                                            t.require_true, report, t.percent_register, t.percent_kind)

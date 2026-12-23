@@ -10,6 +10,14 @@ How to write a section (see `tools/release/changelog.py`):
   written for players: what changed for them, and what they need to do, if anything.
 - A release without a section for its version fails in CI.
 
+## 0.52.0 (2026-12-23)
+
+Scout can now hook It Takes Two's real unlock function.
+
+### New
+- **It Takes Two, with Scout.** Open its Scout panel, start the analysis again, install, then restart the game. This replaces the recording Scout used to make for it, which couldn't unlock anything. The achievement names come from the game's own scripts, so some may look like code instead of a title. Checked on a PC only: nobody has tried it on a console yet.
+- **Other Unreal Engine games that unlock in the same way** can be found too, when Scout knows their achievement names.
+
 ## 0.51.0 (2026-12-23)
 
 Monster Hunter Rise gets its 100 Guild Card awards as achievements.
