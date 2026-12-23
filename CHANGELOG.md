@@ -22,6 +22,7 @@ Monster Hunter Rise gets its 100 Guild Card awards as achievements.
 - **Scout recognizes games made with Capcom's RE Engine** and looks for the game's own list of awards. Only Monster Hunter Rise was tried, on a PC: other games of this engine may use a version Scout can't read yet, and it says so.
 
 ### Fixed
+- **Squares in numbers, in French**: "3□175" is now "3 175", everywhere in the app.
 - **Scout seemed stuck on "Looking for an unlock hook"** with Monster Hunter Rise: it was writing more than a hundred thousand lines to its log, one at a time. It now writes a short log, all at once.
 - **Scout stops before running out of memory**, or after 4 minutes of searching for a hook, instead of crashing or looking frozen. If the app still closes during that search, the next analysis skips it once and tells you.
 

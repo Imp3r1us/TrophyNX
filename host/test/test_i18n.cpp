@@ -4,6 +4,7 @@
 // Every language must have exactly the keys of English, with the same {placeholders}.
 #include "i18n.h"
 #include "platform.h"
+#include "spaces.h"
 #include <algorithm>
 #include <cstdio>
 #include <map>
@@ -139,6 +140,10 @@ int main() {
     std::string gb = "{\"en\":{},\"es\":{\"g." + botw + ".shrine_1.name\":\"Packed\"}}";
     i18n::setBuiltinBundle(gb.data(), gb.size());
     ok(i18n::load("es") && std::string(i18n::gameText(botw, "shrine_1", false)) == "Packed", "gameText(): from the module's bundle");
+
+    // French numbers showed a square on the console: its font has no narrow space
+    ok(plainSpace(0x202F) == ' ' && plainSpace(0xA0) == ' ' && plainSpace(0x2009) == ' ', "special spaces are drawn as a plain space");
+    ok(plainSpace(' ') == ' ' && plainSpace('3') == '3' && plainSpace(0xE9) == 0xE9 && plainSpace(0x2013) == 0x2013, "other characters are kept");
 
     printf("%d failure(s)\n", fails);
     return fails ? 1 : 0;
