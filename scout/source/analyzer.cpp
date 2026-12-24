@@ -153,6 +153,16 @@ const EngineMarker kEngineMarkers[] = {
     {"ES3Settings", "Easy Save 3"},
     {"Easy Save 3", "Easy Save 3"},
     {"lua_pcall", "Lua scripting"},
+    // PlayStation-origin ports: Sony's trophy API names survive in stub log lines even when stripped, and
+    // PhyreEngine is Sony's PS3 / Vita / PS4 engine. The NPWR communication id is matched by pattern in onString.
+    {"sceNpTrophy", "PlayStation trophy (NP)"},
+    {"SceNpTrophy", "PlayStation trophy (NP)"},
+    {"PhyreEngine", "PhyreEngine"},
+    {"Sony.NP", "PlayStation trophy (NP)"},          // Unity NP Toolkit layer in PS4 ports
+    {"UnityEngine.PS4", "PlayStation trophy (NP)"},
+    {"OnlineSubsystemPS4", "PlayStation trophy (NP)"},   // Unreal's PS4 online subsystem
+    {"sceNpUniversalDataSystem", "PlayStation trophy (NP)"},   // PS5: trophy unlocks are UDS events
+    {"_UnlockTrophy", "PlayStation trophy (NP)"},
 };
 
 struct FeatureMarker {
@@ -455,6 +465,11 @@ void guessReaderImpl(Analysis& a) {
         a.reader_reason = "Native game: map the values with Save Lab captures and diffs (binary_le offsets).";
     }
 
+    if (has("PlayStation trophy (NP)") || has("PhyreEngine")) {
+        a.notes.push_back("PlayStation-origin port: trophies unlock by number (0 is the Platinum). Names come from "
+                          "the game's own trophy pack (TROPCONF.SFM / TROPHY.TRP) when it ships one, else from the "
+                          "PlayStation list (TrueTrophies) by number.");
+    }
     const bool crypto = std::any_of(a.features.begin(), a.features.end(), [](const std::string& f) {
         return f.find("AES") != std::string::npos;
     });
@@ -482,6 +497,16 @@ void StringCollector::onString(const std::string& s, const std::string& where, u
     if (a_.string_observer) a_.string_observer(s, where, file_offset);
     for (const auto& m : kEngineMarkers) {
         if (contains(s, m.marker)) addEngine(m.engine, s);
+    }
+    // A PlayStation trophy communication id (NPWRxxxxx_00): the trophy set's own name, kept by many ports.
+    for (size_t p = s.find("NPWR"); p != std::string::npos && p + 12 <= s.size(); p = s.find("NPWR", p + 1)) {
+        bool digits = true;
+        for (size_t k = p + 4; k < p + 9; ++k) digits = digits && s[k] >= '0' && s[k] <= '9';
+        if (digits && s[p + 9] == '_' && s[p + 10] >= '0' && s[p + 10] <= '9' && s[p + 11] >= '0' &&
+            s[p + 11] <= '9') {
+            addEngine("PlayStation trophy (NP)", s.substr(p, 12));
+            break;
+        }
     }
     const std::string l = lower(s);
     if (hasAchievementToken(l) || (contains(l, "unlock") && !lockNoise(l))) {

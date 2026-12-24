@@ -289,6 +289,109 @@ void checkScan(const GameFiles& gf) {
     for (const auto& n : a.game_files_notes) std::printf("  note: %s\n", n.c_str());
 }
 
+
+// A TROPHY.TRP around the given entries (big-endian header + 0x40 entries, as RPCS3 / psdevwiki describe).
+std::vector<u8> makeTrp(u32 version, const std::vector<std::pair<std::string, std::string>>& entries,
+                        const std::vector<u32>& flags = {}) {
+    auto be32 = [](std::vector<u8>& v, size_t at, u32 x) {
+        for (int i = 0; i < 4; ++i) v[at + i] = static_cast<u8>(x >> (24 - 8 * i));
+    };
+    auto be64 = [&](std::vector<u8>& v, size_t at, u64 x) {
+        be32(v, at, static_cast<u32>(x >> 32));
+        be32(v, at + 4, static_cast<u32>(x));
+    };
+    const size_t header = version >= 3 ? 0x60 : 0x40;
+    std::vector<u8> t(header + entries.size() * 0x40, 0);
+    be32(t, 0, 0xDCA24D00u);
+    be32(t, 4, version);
+    be32(t, 0x10, static_cast<u32>(entries.size()));
+    be32(t, 0x14, 0x40);
+    for (size_t i = 0; i < entries.size(); ++i) {
+        const size_t e = header + i * 0x40;
+        std::memcpy(&t[e], entries[i].first.data(), std::min<size_t>(entries[i].first.size(), 31));
+        be64(t, e + 0x20, t.size());
+        be64(t, e + 0x28, entries[i].second.size());
+        be32(t, e + 0x30, i < flags.size() ? flags[i] : 0);
+        t.insert(t.end(), entries[i].second.begin(), entries[i].second.end());
+        while (t.size() % 16) t.push_back(0);
+    }
+    be64(t, 8, t.size());
+    return t;
+}
+
+const char* kTropSfm =
+    "<!--Sce-Np-Trophy-Signature: x-->\n"
+    "<trophyconf version=\"1.1\" platform=\"psp2\" policy=\"large\">\n"
+    " <npcommid>NPWR00001_00</npcommid>\n <title-name>Fake Game</title-name>\n"
+    " <group id=\"001\"><name>DLC</name><detail>Extra</detail></group>\n"
+    " <trophy id=\"000\" hidden=\"no\" ttype=\"P\" pid=\"-1\"><name>Platinum &amp; Co</name>"
+    "<detail>Earn every other trophy.</detail></trophy>\n"
+    " <trophy id=\"001\" hidden=\"no\" ttype=\"B\" pid=\"000\"><name>First Steps</name>"
+    "<detail>Finish &#8212; the tutorial.</detail></trophy>\n"
+    " <trophy id=\"002\" hidden=\"yes\" ttype=\"G\" pid=\"-1\" gid=\"001\"><name>Secret</name>"
+    "<detail>Hidden one.</detail></trophy>\n</trophyconf>\n";
+const char* kTropConfSfm =
+    "<trophyconf version=\"1.1\"><npcommid>NPWR00001_00</npcommid>"
+    "<trophy id=\"000\" hidden=\"no\" ttype=\"P\" pid=\"-1\"/>"
+    "<trophy id=\"001\" hidden=\"no\" ttype=\"B\" pid=\"000\"/>"
+    "<trophy id=\"002\" hidden=\"yes\" ttype=\"G\" pid=\"-1\" gid=\"001\"/></trophyconf>\n";
+
+void checkTrophyPacks() {
+    std::vector<TrophyPackEntry> entries;
+    std::string comm, why;
+    ECHECK(engines::trophyConfEntries(kTropSfm, entries, comm, why));
+    ECHECK(comm == "NPWR00001_00" && entries.size() == 3);
+    if (entries.size() == 3) {
+        ECHECK(entries[0].id == 0 && entries[0].grade == 'P' && entries[0].name == "Platinum & Co");
+        ECHECK(entries[1].grade == 'B' && entries[1].platinum == 0 && !entries[1].hidden);
+        ECHECK(entries[1].desc.find("the tutorial") != std::string::npos);
+        ECHECK(entries[2].hidden && entries[2].group == 1 && entries[2].grade == 'G');
+    }
+    // Installed SFM with a binary prefix, and a conf-only list without names.
+    ECHECK(engines::trophyConfEntries(std::string(64, '\x01') + kTropConfSfm, entries, comm, why));
+    ECHECK(entries.size() == 3 && entries[0].name.empty() && entries[0].grade == 'P');
+    ECHECK(!engines::trophyConfEntries("<html>no trophies</html>", entries, comm, why));
+
+    // Vita / PS3 pack (v2): the named TROP.SFM wins over the conf-only TROPCONF.SFM.
+    engines::TrophyPack pack;
+    const auto trp = makeTrp(2, {{"TROPCONF.SFM", kTropConfSfm}, {"TROP.SFM", kTropSfm}, {"TROP000.PNG", "png"}});
+    ECHECK(engines::trophyPackFromTrp(trp, pack, why));
+    ECHECK(pack.entry == "TROP.SFM" && pack.comm_id == "NPWR00001_00" && pack.entries.size() == 3);
+    ECHECK(!pack.entries.empty() && pack.entries[1].name == "First Steps" && !pack.encrypted);
+
+    // PS4 pack (v3, 0x60 header): definitions ESFM-encrypted (flag 3), so only the icon count is read.
+    engines::TrophyPack ps4;
+    const auto trp4 = makeTrp(3, {{"TROPCONF.ESFM", "encrypted-bytes"}, {"TROP000.PNG", "png"},
+                                  {"TROP001.PNG", "png"}, {"TROP002.PNG", "png"}},
+                              {3, 0, 0, 0});
+    ECHECK(engines::trophyPackFromTrp(trp4, ps4, why));
+    ECHECK(ps4.encrypted && ps4.entries.size() == 3 && ps4.entries[2].id == 2 && ps4.entries[2].name.empty());
+
+    // Malformed packs are refused, not crashed on.
+    engines::TrophyPack bad;
+    ECHECK(!engines::trophyPackFromTrp(std::vector<u8>(128, 0), bad, why));
+    std::vector<u8> cut(trp.begin(), trp.begin() + 0x50);
+    ECHECK(!engines::trophyPackFromTrp(cut, bad, why));
+
+    // In a RomFS, the pack becomes the reference list (offline names for a Sony hook).
+    const std::vector<u8> img = makeRomfs({{"TROPHY.TRP", trp}}, {});
+    GameFiles gf;
+    ECHECK(romfs::open(img.size(),
+                       [&](u64 off, void* b, size_t n) {
+                           if (off + n > img.size()) return false;
+                           std::memcpy(b, img.data() + off, n);
+                           return true;
+                       },
+                       gf, why));
+    Analysis a;
+    engines::scanGameFiles(gf, a);
+    ECHECK(a.trophy_pack.size() == 3 && a.trophy_comm_id == "NPWR00001_00");
+    ECHECK(a.reference.size() == 3 && a.reference[0].id == "TROPHY_0" && a.reference[1].name == "First Steps");
+    ECHECK(a.reference_source.rfind("PlayStation trophy pack", 0) == 0);
+    ECHECK(std::find(a.engines.begin(), a.engines.end(), "PlayStation trophy (NP)") != a.engines.end());
+    ECHECK(hasId(a, "TROPHY_1"));
+}
+
 } // namespace
 
 int runEngineTests() {
@@ -298,6 +401,7 @@ int runEngineTests() {
         ECHECK(engines::numberedSeries({"AC01", "AC02", "AC03"}).empty());     // too few
         ECHECK(engines::numberedSeries({"MP01", "MP02", "MP03", "MP04", "MP05"}).empty());   // not an id prefix
     }
+    checkTrophyPacks();
     checkEnums(24, 0);
     checkEnums(24, 2);
     checkEnums(27);

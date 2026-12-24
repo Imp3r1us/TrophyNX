@@ -159,6 +159,10 @@ int runReflistTests() {
         RCHECK(n[1] == -1);
         RCHECK(reflist::psnNumbers("numbers (Sony trophy id)", "Steam 1 X") && reflist::psnNumbers("numbers (MAGES. script command)", "TrueTrophies X"));
         RCHECK(!reflist::psnNumbers("numbers (MAGES. script command)", "Steam 1 X") && !reflist::psnNumbers("EAchievement", "TrueTrophies X"));
+        // The game's own trophy pack is a PSN-order list too: it names Sony and MAGES. hooks, no other enum.
+        RCHECK(reflist::fromPsn("PlayStation trophy pack /sce_sys/trophy/NPWR00001_00/TROPHY.TRP (NPWR00001_00)"));
+        RCHECK(reflist::psnNumbers("numbers (MAGES. script command)", "PlayStation trophy pack /TROPHY.TRP"));
+        RCHECK(!reflist::psnNumbers("EAchievement", "PlayStation trophy pack /TROPHY.TRP"));
         // A PSN list as long as a game's own enum: its numbers say nothing about it.
         reflist::List psn_list;
         psn_list.source = "TrueTrophies Some-Game";

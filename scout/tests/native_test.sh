@@ -17,7 +17,7 @@ for v in num name ps4 plat both cvar cnum; do
         -Wl,--export-dynamic tests/native/fake_game.cpp -L$L/lib -lnx -o "$out/$v.elf"
     /opt/devkitpro/tools/bin/elf2nso "$out/$v.elf" "$out/$v.nso" >/dev/null
 done
-for v in queue direct dead; do
+for v in queue direct lib dead; do
     def=-DSONY_$(echo $v | tr a-z A-Z)
     $B/aarch64-none-elf-g++ -O2 -march=armv8-a+crc+crypto -mtp=soft -fPIE -specs=$L/switch.specs -I$L/include $def \
         tests/native/sony_game.cpp -L$L/lib -lnx -o "$out/sony_$v.elf"
@@ -140,6 +140,12 @@ for want in "candidate sceNpTrophyUnlockTrophy at .* (number id in w2, named stu
     grep -q "$want" "$out/sony_direct.txt" || { echo "FAIL (sony direct): $want"; cat "$out/sony_direct.txt"; fail=1; }
 done
 # Negative: an unlock stub nothing calls, a query stub called like an unlock, look-alike strings: no hook.
+# PS4 spelling: the stub logs libSceNpTrophyUnlockTrophy, same API, same w2 id.
+"$out/hook_cli" "$out/sony_lib.nso" native "$out/sony_lib" FAKE fake > "$out/sony_lib.txt" 2>&1 || true
+for want in "seed \"libSceNpTrophyUnlockTrophy: not implemented\" (Sony trophy API sceNpTrophyUnlockTrophy, unlock)" \
+            "^hook sceNpTrophyUnlockTrophy(number) at .* (w2)"; do
+    grep -q "$want" "$out/sony_lib.txt" || { echo "FAIL (sony lib): $want"; cat "$out/sony_lib.txt"; fail=1; }
+done
 "$out/hook_cli" "$out/sony_dead.nso" native "$out/sony_dead" FAKE fake > "$out/sony_dead.txt" 2>&1 || true
 for want in "left out sceNpTrophyUnlockTrophy stub at main+.*: disabled on Switch (nothing calls it)" \
             "left out sceNpTrophyGetTrophyInfo stub at main+.*: a query API" "^no hook: "; do

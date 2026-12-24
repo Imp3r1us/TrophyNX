@@ -35,4 +35,16 @@ std::vector<std::string> il2cppStrings(const std::vector<u8>& metadata, std::str
 std::vector<std::string> numberedSeries(const std::vector<std::string>& strs);
 std::vector<std::string> gameMakerStrings(const GameFiles& gf, const RomfsFile& f, std::string& why);
 
+// PlayStation trophy packs (PS3 / Vita / PS4 ports that kept theirs): TROPCONF.SFM / TROP.SFM XML and the
+// TROPHY.TRP / trophyNN.trp container around it. Exposed for the tests.
+bool trophyConfEntries(const std::string& xml, std::vector<TrophyPackEntry>& out, std::string& comm_id,
+                       std::string& why);
+struct TrophyPack {
+    std::vector<TrophyPackEntry> entries;   // by id; name/desc empty when only the icons could be read
+    std::string comm_id;                    // NPWRxxxxx_00, when the pack says
+    std::string entry;                      // container entry the list came from ("TROP.SFM", "icons only"...)
+    bool encrypted = false;                 // PS4 ESFM definitions: count from TROPnnn.PNG icons, no names
+};
+bool trophyPackFromTrp(const std::vector<u8>& bytes, TrophyPack& out, std::string& why);
+
 } // namespace engines

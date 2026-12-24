@@ -437,7 +437,7 @@ bool unlockingName(const std::string& method, const std::string& type, std::stri
                                                         contains(method, "SetAchiev") || contains(method, "SetTroph"))));
     const bool platform_progress = guarded && !property && platformProgressName(l, t);
     const char* verbs[] = {"unlock", "award", "trigger", "grant", "give", "complete", "earn", "report", "push", "post",
-                           "submit"};
+                           "submit", "obtain", "receive"};   // ObtainTrophy / ReceiveTrophy: port wrappers
     // AchieveAchievement, not "achieve" alone: every Achievement... name starts with it.
     bool verb = set_ach || platform_progress ||
                 (g_platforms && (contains(l, "achieveachiev") || contains(l, "achieve_achiev") || contains(l, "achievetroph")));
@@ -5464,12 +5464,24 @@ bool trophySourcePath(const std::string& s) {
 }
 
 // The Sony NP Trophy API a string names (sceNpTrophyUnlockTrophy, sceNpTrophy2Init...), whole word, else "".
+// PS4 stubs and log lines also spell it with the library prefix (libSceNpTrophyUnlockTrophy: libSceNpTrophy is
+// the PS4 module) or a leading underscore (a mangled / decorated symbol); both name the same API. On PS3, Vita
+// and PS4 the unlock order is the same (context, handle, trophy id, int* platinum: RPCS3, Vita homebrew and
+// PS4 headers agree), so the id is w2 in every generation this finder hooks. PS5 has no verified direct
+// sceNpTrophy2UnlockTrophy in public sources (unlocks go through Universal Data System events), so a
+// Trophy2Unlock name is only ever a seed here, never proof of a shape.
 std::string sonyApi(const std::string& s) {
-    const size_t p = lower(s).find("scenptrophy");
-    if (p == std::string::npos || (p > 0 && identChar(s[p - 1]))) return std::string();
-    size_t e = p;
-    while (e < s.size() && identChar(s[e])) ++e;
-    return s.substr(p, e - p);
+    const std::string l = lower(s);
+    for (size_t p = l.find("scenptrophy"); p != std::string::npos; p = l.find("scenptrophy", p + 1)) {
+        size_t b = p;
+        if (p >= 3 && l.compare(p - 3, 3, "lib") == 0) b = p - 3;
+        else if (p > 0 && s[p - 1] == '_') b = p - 1;
+        if (b > 0 && identChar(s[b - 1])) continue;   // part of a longer identifier: not this API
+        size_t e = p;
+        while (e < s.size() && identChar(s[e])) ++e;
+        return s.substr(p, e - p);
+    }
+    return std::string();
 }
 
 // 'u' unlocks (sceNpTrophyUnlockTrophy, sceNpTrophy2UnlockTrophy), 'q' asks (Get / Is / Has / Check / Query...),

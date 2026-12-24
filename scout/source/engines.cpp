@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <climits>
 #include <cstdint>
+#include <cstdlib>
 #include <cstdio>
 #include <cstring>
 #include <unordered_map>
@@ -235,6 +236,8 @@ void detectEnginesFromFiles(const GameFiles& gf, StringCollector& col) {
         else if (endsWith(l, ".pck")) col.addEngine("Godot", f.path);
         else if (endsWith(l, ".rpa") || endsWith(l, ".rpyc")) col.addEngine("Ren'Py", f.path);
         else if (endsWith(l, "/data/system.json") && contains(l, "www")) col.addEngine("RPG Maker", f.path);
+        else if (endsWith(l, ".trp") || endsWith(l, "tropconf.sfm") || endsWith(l, "/trop.sfm"))
+            col.addEngine("PlayStation trophy (NP)", f.path);
     }
 }
 
@@ -394,6 +397,240 @@ std::vector<std::string> gameMakerStrings(const GameFiles& gf, const RomfsFile& 
     return out;
 }
 
+// ---- PlayStation trophy packs ---------------------------------------------------------------------------------
+// PS3 / Vita / PS4 ports often ship the trophy pack itself (sce_sys/trophy/.../TROPHY.TRP, trophy00.trp, or a
+// bare TROPCONF.SFM): the complete ordered list the unlock call's numbers mean, names included, offline.
+// Format from public sources (RPCS3 Loader/TRP.h, psdevwiki Trophy / Trophy00.trp, homebrew pack builders):
+// TRP header and entries are big-endian; magic 0xDCA24D00, version 1/2 = PS3/Vita (0x40 header), 3 = PS4
+// (0x60 header); entry = name[32], u64 offset, u64 size, u32 flag. PS3/Vita SFM entries are plain XML
+// (<trophyconf><npcommid>NPWRxxxxx_00</npcommid><trophy id="000" hidden="no" ttype="P" pid="-1">
+// <name>..</name><detail>..</detail></trophy>...; ttype P/G/S/B, gid = DLC group). PS4 definitions are
+// ESFM-encrypted (flag 3): without Sony's key only the TROPnnn.PNG icons give the count, so no names there.
+namespace {
+
+std::string xmlText(const std::string& s) {   // entities decoded, ends trimmed
+    std::string out;
+    for (size_t i = 0; i < s.size();) {
+        if (s[i] == '&') {
+            const size_t semi = s.find(';', i);
+            if (semi != std::string::npos && semi - i <= 10) {
+                const std::string e = s.substr(i + 1, semi - i - 1);
+                long cp = -1;
+                if (e == "amp") out += '&';
+                else if (e == "lt") out += '<';
+                else if (e == "gt") out += '>';
+                else if (e == "quot") out += '"';
+                else if (e == "apos") out += '\'';
+                else if (e.size() > 2 && e[0] == '#' && (e[1] == 'x' || e[1] == 'X'))
+                    cp = std::strtol(e.c_str() + 2, nullptr, 16);
+                else if (e.size() > 1 && e[0] == '#') cp = std::strtol(e.c_str() + 1, nullptr, 10);
+                if (cp > 0 && cp < 0x110000) {   // numeric entity, as UTF-8
+                    if (cp < 0x80) out += static_cast<char>(cp);
+                    else if (cp < 0x800) {
+                        out += static_cast<char>(0xC0 | (cp >> 6));
+                        out += static_cast<char>(0x80 | (cp & 63));
+                    } else if (cp < 0x10000) {
+                        out += static_cast<char>(0xE0 | (cp >> 12));
+                        out += static_cast<char>(0x80 | ((cp >> 6) & 63));
+                        out += static_cast<char>(0x80 | (cp & 63));
+                    } else {
+                        out += static_cast<char>(0xF0 | (cp >> 18));
+                        out += static_cast<char>(0x80 | ((cp >> 12) & 63));
+                        out += static_cast<char>(0x80 | ((cp >> 6) & 63));
+                        out += static_cast<char>(0x80 | (cp & 63));
+                    }
+                }
+                if (cp > 0 || e == "amp" || e == "lt" || e == "gt" || e == "quot" || e == "apos") {
+                    i = semi + 1;
+                    continue;
+                }
+            }
+        }
+        out += s[i++];
+    }
+    const size_t b = out.find_first_not_of(" \t\r\n"), e = out.find_last_not_of(" \t\r\n");
+    return b == std::string::npos ? std::string() : out.substr(b, e - b + 1);
+}
+
+std::string xmlChild(const std::string& body, const char* tag) {
+    const std::string open = std::string("<") + tag + ">", close = std::string("</") + tag + ">";
+    const size_t b = body.find(open);
+    if (b == std::string::npos) return std::string();
+    const size_t e = body.find(close, b + open.size());
+    return e == std::string::npos ? std::string() : xmlText(body.substr(b + open.size(), e - b - open.size()));
+}
+
+bool xmlAttr(const std::string& tag, const char* name, std::string& value) {
+    const std::string key = std::string(name) + "=\"";
+    size_t p = tag.find(key);
+    if (p == std::string::npos || (p > 0 && tag[p - 1] != ' ' && tag[p - 1] != '\t')) return false;
+    p += key.size();
+    const size_t e = tag.find('"', p);
+    if (e == std::string::npos) return false;
+    value = tag.substr(p, e - p);
+    return true;
+}
+
+int xmlInt(const std::string& tag, const char* name, int fallback) {
+    std::string v;
+    if (!xmlAttr(tag, name, v) || v.empty()) return fallback;
+    char* end = nullptr;
+    const long n = std::strtol(v.c_str(), &end, 10);
+    return end == v.c_str() ? fallback : static_cast<int>(n);
+}
+
+u32 be32(const u8* p) {
+    return (static_cast<u32>(p[0]) << 24) | (static_cast<u32>(p[1]) << 16) | (static_cast<u32>(p[2]) << 8) | p[3];
+}
+u64 be64(const u8* p) { return (static_cast<u64>(be32(p)) << 32) | be32(p + 4); }
+
+struct TrpEntry {
+    std::string name;
+    u64 offset = 0, size = 0;
+    u32 flag = 0;
+};
+
+// Header + entry table from the first `n` bytes of a TRP of `file_size` bytes.
+bool trpTable(const u8* p, size_t n, u64 file_size, std::vector<TrpEntry>& out, u32& version, std::string& why) {
+    if (n < 0x40 || file_size < 0x40 || be32(p) != 0xDCA24D00u) {
+        why = "not a TROPHY.TRP (magic)";
+        return false;
+    }
+    version = be32(p + 4);
+    const u32 count = be32(p + 0x10), entry_size = be32(p + 0x14);
+    const u64 header = version >= 3 ? 0x60 : 0x40;   // PS4 packs carry a key index after the digest
+    if (count == 0 || count > 2048 || entry_size < 0x40 || entry_size > 0x100 ||
+        header + static_cast<u64>(count) * entry_size > file_size ||
+        header + static_cast<u64>(count) * entry_size > n) {
+        why = "TROPHY.TRP entry table out of range";
+        return false;
+    }
+    for (u32 i = 0; i < count; ++i) {
+        const u8* e = p + header + static_cast<u64>(i) * entry_size;
+        TrpEntry t;
+        size_t len = 0;
+        while (len < 32 && e[len]) ++len;
+        t.name.assign(reinterpret_cast<const char*>(e), len);
+        t.offset = be64(e + 0x20);
+        t.size = be64(e + 0x28);
+        t.flag = be32(e + 0x30);
+        if (!t.name.empty() && t.offset <= file_size && t.size <= file_size - t.offset) out.push_back(t);
+    }
+    if (out.empty()) why = "TROPHY.TRP has no readable entries";
+    return !out.empty();
+}
+
+// Which SFM entry to read first: the one with names (TROP.SFM / a language TROP_xx.SFM) over the conf-only
+// TROPCONF.SFM, English first. -1: none plain (PS4 ESFM entries are encrypted).
+int sfmRank(const std::string& lower_name) {
+    if (lower_name == "trop.sfm") return 0;
+    if (lower_name == "trop_en.sfm" || lower_name == "trop_us.sfm" || lower_name == "trop_gb.sfm") return 1;
+    if (lower_name.rfind("trop_", 0) == 0 && endsWith(lower_name, ".sfm")) return 2;
+    if (lower_name == "tropconf.sfm") return 3;
+    return -1;
+}
+
+bool trpPack(const std::vector<TrpEntry>& table, const std::function<std::vector<u8>(const TrpEntry&)>& read,
+             TrophyPack& out, std::string& why) {
+    std::vector<const TrpEntry*> sfms;
+    std::vector<int> icons;
+    for (const auto& e : table) {
+        const std::string l = lower(e.name);
+        if (sfmRank(l) >= 0 && e.flag != 3) sfms.push_back(&e);
+        if (endsWith(l, ".esfm") || e.flag == 3) out.encrypted = true;
+        if (l.size() == 11 && l.rfind("trop", 0) == 0 && endsWith(l, ".png") &&
+            l[4] >= '0' && l[4] <= '9' && l[5] >= '0' && l[5] <= '9' && l[6] >= '0' && l[6] <= '9')
+            icons.push_back((l[4] - '0') * 100 + (l[5] - '0') * 10 + (l[6] - '0'));
+    }
+    std::sort(sfms.begin(), sfms.end(),
+              [](const TrpEntry* x, const TrpEntry* y) { return sfmRank(lower(x->name)) < sfmRank(lower(y->name)); });
+    for (const TrpEntry* e : sfms) {
+        if (e->size == 0 || e->size > 4ull * 1024 * 1024) continue;
+        const std::vector<u8> bytes = read(*e);
+        if (bytes.size() != e->size) continue;
+        std::vector<TrophyPackEntry> entries;
+        std::string comm, w;
+        if (!trophyConfEntries(std::string(bytes.begin(), bytes.end()), entries, comm, w)) continue;
+        const size_t named = static_cast<size_t>(std::count_if(
+            entries.begin(), entries.end(), [](const TrophyPackEntry& t) { return !t.name.empty(); }));
+        if (out.entries.empty() || named * 2 >= entries.size()) {
+            out.entries = entries;
+            out.comm_id = comm;
+            out.entry = e->name;
+            out.encrypted = false;
+            if (named * 2 >= entries.size()) break;   // names for most: good enough, stop reading languages
+        }
+    }
+    if (out.entries.empty() && !icons.empty()) {
+        std::sort(icons.begin(), icons.end());
+        icons.erase(std::unique(icons.begin(), icons.end()), icons.end());
+        for (int id : icons) {
+            TrophyPackEntry t;
+            t.id = id;
+            out.entries.push_back(t);
+        }
+        out.entry = "icons only";
+    }
+    if (out.entries.empty()) why = out.encrypted ? "PS4 trophy definitions are ESFM-encrypted, and no icons"
+                                                 : "no trophy list in the pack";
+    return !out.entries.empty();
+}
+
+} // namespace
+
+bool trophyConfEntries(const std::string& xml, std::vector<TrophyPackEntry>& out, std::string& comm_id,
+                       std::string& why) {
+    out.clear();
+    comm_id.clear();
+    // An installed TROPCONF.SFM may carry a binary prefix before the signature comment: search, don't assume 0.
+    const size_t root = xml.find("<trophyconf");
+    if (root == std::string::npos) {
+        why = "no <trophyconf> (not a trophy list)";
+        return false;
+    }
+    comm_id = xmlChild(xml.substr(root, 4096), "npcommid");
+    for (size_t p = xml.find("<trophy ", root); p != std::string::npos; p = xml.find("<trophy ", p + 8)) {
+        const size_t gt = xml.find('>', p);
+        if (gt == std::string::npos) break;
+        const std::string tag = xml.substr(p, gt - p);
+        TrophyPackEntry t;
+        t.id = xmlInt(tag, "id", -1);
+        if (t.id < 0 || t.id > 999) continue;
+        std::string v;
+        t.hidden = xmlAttr(tag, "hidden", v) && (v == "yes" || v == "true" || v == "1");
+        if (xmlAttr(tag, "ttype", v) && !v.empty() && std::strchr("PGSB", v[0])) t.grade = v[0];
+        t.platinum = xmlInt(tag, "pid", -1);
+        t.group = xmlInt(tag, "gid", -1);
+        if (gt == p || xml[gt - 1] != '/') {   // not self-closing: <name> / <detail> follow
+            const size_t close = xml.find("</trophy>", gt);
+            if (close != std::string::npos) {
+                const std::string body = xml.substr(gt + 1, close - gt - 1);
+                t.name = xmlChild(body, "name");
+                t.desc = xmlChild(body, "detail");
+            }
+        }
+        const auto dup = std::find_if(out.begin(), out.end(), [&](const TrophyPackEntry& x) { return x.id == t.id; });
+        if (dup == out.end()) out.push_back(t);
+        else if (dup->name.empty() && !t.name.empty()) *dup = t;
+        if (out.size() > 1024) break;
+    }
+    std::sort(out.begin(), out.end(), [](const TrophyPackEntry& x, const TrophyPackEntry& y) { return x.id < y.id; });
+    if (out.empty()) why = "<trophyconf> without trophies";
+    return !out.empty();
+}
+
+bool trophyPackFromTrp(const std::vector<u8>& bytes, TrophyPack& out, std::string& why) {
+    std::vector<TrpEntry> table;
+    u32 version = 0;
+    if (!trpTable(bytes.data(), bytes.size(), bytes.size(), table, version, why)) return false;
+    return trpPack(table,
+                   [&](const TrpEntry& e) {
+                       return std::vector<u8>(bytes.begin() + static_cast<size_t>(e.offset),
+                                              bytes.begin() + static_cast<size_t>(e.offset + e.size));
+                   },
+                   out, why);
+}
+
 void scanGameFiles(const GameFiles& gf, Analysis& a, const std::function<void(double, const std::string&)>& progress,
                    const std::string& dump_dir) {
     StringCollector col(a);
@@ -415,7 +652,9 @@ void scanGameFiles(const GameFiles& gf, Analysis& a, const std::function<void(do
             std::snprintf(sz, sizeof(sz), "%10llu  ", static_cast<unsigned long long>(f.size));
             a.game_files.push_back(sz + f.path);
         }
-        if (f.size <= kMaxTextFile && !thirdParty(l) && !languages.otherLanguage(l)) to_scan.push_back(&f);
+        if (f.size <= kMaxTextFile && !thirdParty(l) && !languages.otherLanguage(l) && !endsWith(l, ".trp") &&
+            !endsWith(l, ".sfm") && !endsWith(l, ".esfm"))
+            to_scan.push_back(&f);
     }
 
     auto scanFile = [&](const RomfsFile& f, u64 cap, bool achievement_table) {
@@ -554,6 +793,112 @@ void scanGameFiles(const GameFiles& gf, Analysis& a, const std::function<void(do
     if (paks) {
         a.game_files_notes.push_back("Unreal: " + std::to_string(paks) + " pak / IoStore file(s), not read here "
                                      "(Oodle, often AES): copy them to a PC; the key candidates may be the AES key");
+    }
+
+
+    // 5b. PlayStation trophy packs: the game's own trophy list (ids, grades, names), when a PS3 / Vita / PS4
+    // port kept it. Only the header, the entry table and the SFM list are read, never the icons.
+    {
+        struct Candidate {
+            TrophyPack pack;
+            std::string path;
+            size_t named = 0;
+        };
+        std::vector<Candidate> candidates;
+        for (const auto& f : gf.files) {
+            const std::string l = lower(f.path), b = baseName(l);
+            Candidate c;
+            c.path = f.path;
+            std::string why;
+            if (endsWith(l, ".trp")) {
+                if (f.size < 0x40 || !budget.take(std::min<u64>(f.size, 0x60 + 2048ull * 0x40))) continue;
+                std::vector<u8> head(static_cast<size_t>(std::min<u64>(f.size, 0x60 + 2048ull * 0x40)));
+                if (!gf.read(f, 0, head.data(), head.size())) continue;
+                std::vector<TrpEntry> table;
+                u32 version = 0;
+                if (!trpTable(head.data(), head.size(), f.size, table, version, why)) {
+                    a.game_files_notes.push_back("PlayStation trophy pack " + f.path + ": " + why);
+                    continue;
+                }
+                if (!trpPack(table,
+                             [&](const TrpEntry& e) {
+                                 std::vector<u8> bytes;
+                                 if (budget.take(e.size)) {
+                                     bytes.resize(static_cast<size_t>(e.size));
+                                     if (!gf.read(f, e.offset, bytes.data(), bytes.size())) bytes.clear();
+                                 }
+                                 return bytes;
+                             },
+                             c.pack, why)) {
+                    a.game_files_notes.push_back("PlayStation trophy pack " + f.path + ": " + why);
+                    continue;
+                }
+            } else if (sfmRank(b) >= 0) {
+                if (f.size == 0 || f.size > 4ull * 1024 * 1024 || !budget.take(f.size)) continue;
+                std::vector<u8> bytes(static_cast<size_t>(f.size));
+                if (!gf.read(f, 0, bytes.data(), bytes.size())) continue;
+                if (!trophyConfEntries(std::string(bytes.begin(), bytes.end()), c.pack.entries, c.pack.comm_id, why))
+                    continue;
+                c.pack.entry = baseName(f.path);
+            } else {
+                continue;
+            }
+            c.named = static_cast<size_t>(std::count_if(c.pack.entries.begin(), c.pack.entries.end(),
+                                                        [](const TrophyPackEntry& t) { return !t.name.empty(); }));
+            candidates.push_back(std::move(c));
+        }
+        if (!candidates.empty()) {
+            // The set with the most names wins (a second set / DLC pack restarts its ids, so sets aren't merged).
+            const Candidate& best = *std::max_element(candidates.begin(), candidates.end(),
+                                                      [](const Candidate& x, const Candidate& y) {
+                                                          if (x.named != y.named) return x.named < y.named;
+                                                          return x.pack.entries.size() < y.pack.entries.size();
+                                                      });
+            a.trophy_pack = best.pack.entries;
+            a.trophy_pack_source = best.path;
+            a.trophy_comm_id = best.pack.comm_id;
+            col.addEngine("PlayStation trophy (NP)",
+                          best.pack.comm_id.empty() ? best.path : best.pack.comm_id + " (" + best.path + ")");
+            const std::string where = "romfs:" + best.path;
+            for (const auto& t : a.trophy_pack) {
+                col.onIdCandidate("TROPHY_" + std::to_string(t.id), where, 0);
+                if (!t.name.empty()) col.onAchievementText(t.name, where, 0);
+            }
+            size_t grades[4] = {0, 0, 0, 0};
+            for (const auto& t : a.trophy_pack) {
+                const char* g = std::strchr("PGSB", t.grade ? t.grade : ' ');
+                if (g) ++grades[g - "PGSB"];
+            }
+            a.game_files_notes.push_back(
+                "PlayStation trophy pack " + best.path + " (" + best.pack.entry + "): " +
+                std::to_string(a.trophy_pack.size()) + " trophies" +
+                (best.pack.comm_id.empty() ? "" : ", " + best.pack.comm_id) +
+                (grades[0] + grades[1] + grades[2] + grades[3]
+                     ? ", " + std::to_string(grades[0]) + "P " + std::to_string(grades[1]) + "G " +
+                           std::to_string(grades[2]) + "S " + std::to_string(grades[3]) + "B"
+                     : "") +
+                ", " + std::to_string(best.named) + " named" +
+                (best.pack.encrypted ? " (PS4 definitions ESFM-encrypted: count from the icons, names from "
+                                       "TrueTrophies)"
+                                     : "") +
+                (candidates.size() > 1 ? "; " + std::to_string(candidates.size()) +
+                                             " packs found, the others not merged (ids restart per set)"
+                                       : ""));
+            // Names for most of it: it is the reference list, so a Sony / MAGES. hook is named offline.
+            // (A list file the player chose still replaces it: reflist::apply runs after this scan.)
+            if (a.reference.empty() && best.named * 2 >= a.trophy_pack.size()) {
+                a.reference_source = "PlayStation trophy pack " + best.path +
+                                     (best.pack.comm_id.empty() ? "" : " (" + best.pack.comm_id + ")");
+                for (const auto& t : a.trophy_pack) {
+                    RefAchievement r;
+                    r.id = "TROPHY_" + std::to_string(t.id);
+                    r.name = t.name.empty() ? "Trophy " + std::to_string(t.id) : t.name;
+                    r.desc = t.desc;
+                    r.hidden = t.hidden;
+                    a.reference.push_back(r);
+                }
+            }
+        }
     }
 
     // 6. Files named after achievements / stats / saves
