@@ -1,0 +1,482 @@
+{
+ "title_id": "0100309016E7A000",
+ "name": "Demon Slayer -Kimetsu no Yaiba- The Hinokami Chronicles",
+ "reader": "gvas",
+ "save_files": [
+  "DefaultData"
+ ],
+ "_note": "Real save: a (nearly) complete one shared on GBAtemp. The game's own record: AchievementData maps Steam's ids to how many times it happened. Left out: 0 (all of them) and the ones that need a number or all chapters (10, 22, 24, 25, 41, 43-46): whether their value counts progress or unlocks is not known.",
+ "achievements": [
+  {
+   "id": "a1",
+   "name": "Prologue",
+   "desc": "Complete the Prologue.",
+   "points": 10,
+   "steam": "Achievement_1_Id",
+   "rule": {
+    "type": "flag",
+    "path": "Hierarchy_Parent/Hierarchy_Network/Param_Network/AchievementData[Key=EAchievementID::Achievement_1_Id]/Value"
+   },
+   "hidden": true
+  },
+  {
+   "id": "a2",
+   "name": "Final Selection",
+   "desc": "Complete Chapter 1: Final Selection.",
+   "points": 10,
+   "steam": "Achievement_2_Id",
+   "rule": {
+    "type": "flag",
+    "path": "Hierarchy_Parent/Hierarchy_Network/Param_Network/AchievementData[Key=EAchievementID::Achievement_2_Id]/Value"
+   },
+   "hidden": true
+  },
+  {
+   "id": "a3",
+   "name": "The Swamp Demon",
+   "desc": "Complete Chapter 2: The Swamp Demon.",
+   "points": 10,
+   "steam": "Achievement_3_Id",
+   "rule": {
+    "type": "flag",
+    "path": "Hierarchy_Parent/Hierarchy_Network/Param_Network/AchievementData[Key=EAchievementID::Achievement_3_Id]/Value"
+   },
+   "hidden": true
+  },
+  {
+   "id": "a4",
+   "name": "Death Match in Asakusa",
+   "desc": "Complete Chapter 3: Death Match in Asakusa.",
+   "points": 10,
+   "steam": "Achievement_4_Id",
+   "rule": {
+    "type": "flag",
+    "path": "Hierarchy_Parent/Hierarchy_Network/Param_Network/AchievementData[Key=EAchievementID::Achievement_4_Id]/Value"
+   },
+   "hidden": true
+  },
+  {
+   "id": "a5",
+   "name": "Echoing Drums",
+   "desc": "Complete Chapter 4: Echoing Drums.",
+   "points": 10,
+   "steam": "Achievement_5_Id",
+   "rule": {
+    "type": "flag",
+    "path": "Hierarchy_Parent/Hierarchy_Network/Param_Network/AchievementData[Key=EAchievementID::Achievement_5_Id]/Value"
+   },
+   "hidden": true
+  },
+  {
+   "id": "a6",
+   "name": "Hinokami",
+   "desc": "Complete Chapter 5: Hinokami.",
+   "points": 10,
+   "steam": "Achievement_6_Id",
+   "rule": {
+    "type": "flag",
+    "path": "Hierarchy_Parent/Hierarchy_Network/Param_Network/AchievementData[Key=EAchievementID::Achievement_6_Id]/Value"
+   },
+   "hidden": true
+  },
+  {
+   "id": "a7",
+   "name": "Hashira Meeting",
+   "desc": "Complete Chapter 6: Hashira Meeting.",
+   "points": 10,
+   "steam": "Achievement_7_Id",
+   "rule": {
+    "type": "flag",
+    "path": "Hierarchy_Parent/Hierarchy_Network/Param_Network/AchievementData[Key=EAchievementID::Achievement_7_Id]/Value"
+   },
+   "hidden": true
+  },
+  {
+   "id": "a8",
+   "name": "The Butterfly Mansion",
+   "desc": "Complete Chapter 7: The Butterfly Mansion.",
+   "points": 10,
+   "steam": "Achievement_8_Id",
+   "rule": {
+    "type": "flag",
+    "path": "Hierarchy_Parent/Hierarchy_Network/Param_Network/AchievementData[Key=EAchievementID::Achievement_8_Id]/Value"
+   },
+   "hidden": true
+  },
+  {
+   "id": "a9",
+   "name": "Mugen Train",
+   "desc": "Complete Chapter 8: Mugen Train.",
+   "points": 10,
+   "steam": "Achievement_9_Id",
+   "rule": {
+    "type": "flag",
+    "path": "Hierarchy_Parent/Hierarchy_Network/Param_Network/AchievementData[Key=EAchievementID::Achievement_9_Id]/Value"
+   },
+   "hidden": true
+  },
+  {
+   "id": "a11",
+   "name": "Prologue Rank S",
+   "desc": "Achieve a chapter rank of S on the Prologue.",
+   "points": 10,
+   "steam": "Achievement_11_Id",
+   "rule": {
+    "type": "flag",
+    "path": "Hierarchy_Parent/Hierarchy_Network/Param_Network/AchievementData[Key=EAchievementID::Achievement_11_Id]/Value"
+   },
+   "hidden": true
+  },
+  {
+   "id": "a12",
+   "name": "Chapter 1 Rank S",
+   "desc": "Achieve a chapter rank of S on Chapter 1: Final Selection.",
+   "points": 10,
+   "steam": "Achievement_12_Id",
+   "rule": {
+    "type": "flag",
+    "path": "Hierarchy_Parent/Hierarchy_Network/Param_Network/AchievementData[Key=EAchievementID::Achievement_12_Id]/Value"
+   },
+   "hidden": true
+  },
+  {
+   "id": "a13",
+   "name": "Chapter 2 Rank S",
+   "desc": "Achieve a chapter rank of S on Chapter 2: The Swamp Demon.",
+   "points": 10,
+   "steam": "Achievement_13_Id",
+   "rule": {
+    "type": "flag",
+    "path": "Hierarchy_Parent/Hierarchy_Network/Param_Network/AchievementData[Key=EAchievementID::Achievement_13_Id]/Value"
+   },
+   "hidden": true
+  },
+  {
+   "id": "a14",
+   "name": "Chapter 3 Rank S",
+   "desc": "Achieve a chapter rank of S on Chapter 3: Death Match in Asakusa.",
+   "points": 10,
+   "steam": "Achievement_14_Id",
+   "rule": {
+    "type": "flag",
+    "path": "Hierarchy_Parent/Hierarchy_Network/Param_Network/AchievementData[Key=EAchievementID::Achievement_14_Id]/Value"
+   },
+   "hidden": true
+  },
+  {
+   "id": "a15",
+   "name": "Chapter 4 Rank S",
+   "desc": "Achieve a chapter rank of S on Chapter 4: Echoing Drums.",
+   "points": 10,
+   "steam": "Achievement_15_Id",
+   "rule": {
+    "type": "flag",
+    "path": "Hierarchy_Parent/Hierarchy_Network/Param_Network/AchievementData[Key=EAchievementID::Achievement_15_Id]/Value"
+   },
+   "hidden": true
+  },
+  {
+   "id": "a16",
+   "name": "Chapter 5 Rank S",
+   "desc": "Achieve a chapter rank of S on Chapter 5: Hinokami.",
+   "points": 10,
+   "steam": "Achievement_16_Id",
+   "rule": {
+    "type": "flag",
+    "path": "Hierarchy_Parent/Hierarchy_Network/Param_Network/AchievementData[Key=EAchievementID::Achievement_16_Id]/Value"
+   },
+   "hidden": true
+  },
+  {
+   "id": "a17",
+   "name": "Chapter 6 Rank S",
+   "desc": "Achieve a chapter rank of S on Chapter 6: Hashira Meeting.",
+   "points": 25,
+   "steam": "Achievement_17_Id",
+   "rule": {
+    "type": "flag",
+    "path": "Hierarchy_Parent/Hierarchy_Network/Param_Network/AchievementData[Key=EAchievementID::Achievement_17_Id]/Value"
+   },
+   "hidden": true
+  },
+  {
+   "id": "a18",
+   "name": "Chapter 7 Rank S",
+   "desc": "Achieve a chapter rank of S on Chapter 7: The Butterfly Mansion.",
+   "points": 25,
+   "steam": "Achievement_18_Id",
+   "rule": {
+    "type": "flag",
+    "path": "Hierarchy_Parent/Hierarchy_Network/Param_Network/AchievementData[Key=EAchievementID::Achievement_18_Id]/Value"
+   },
+   "hidden": true
+  },
+  {
+   "id": "a19",
+   "name": "Chapter 8 Rank S",
+   "desc": "Achieve a chapter rank of S on Chapter 8: Mugen Train.",
+   "points": 25,
+   "steam": "Achievement_19_Id",
+   "rule": {
+    "type": "flag",
+    "path": "Hierarchy_Parent/Hierarchy_Network/Param_Network/AchievementData[Key=EAchievementID::Achievement_19_Id]/Value"
+   },
+   "hidden": true
+  },
+  {
+   "id": "a20",
+   "name": "All Chapters Rank S",
+   "desc": "Achieve a chapter rank of S on every chapter.",
+   "points": 50,
+   "steam": "Achievement_20_Id",
+   "rule": {
+    "type": "flag",
+    "path": "Hierarchy_Parent/Hierarchy_Network/Param_Network/AchievementData[Key=EAchievementID::Achievement_20_Id]/Value"
+   },
+   "hidden": true
+  },
+  {
+   "id": "a21",
+   "name": "I'm On It",
+   "desc": "Clear a special mission for the first time.",
+   "points": 10,
+   "steam": "Achievement_21_Id",
+   "rule": {
+    "type": "flag",
+    "path": "Hierarchy_Parent/Hierarchy_Network/Param_Network/AchievementData[Key=EAchievementID::Achievement_21_Id]/Value"
+   },
+   "hidden": true
+  },
+  {
+   "id": "a23",
+   "name": "Déjà Vu",
+   "desc": "View a memory fragment.",
+   "points": 10,
+   "steam": "Achievement_23_Id",
+   "rule": {
+    "type": "flag",
+    "path": "Hierarchy_Parent/Hierarchy_Network/Param_Network/AchievementData[Key=EAchievementID::Achievement_23_Id]/Value"
+   }
+  },
+  {
+   "id": "a26",
+   "name": "Entranced",
+   "desc": "Trigger a Trance Memory.",
+   "points": 10,
+   "steam": "Achievement_26_Id",
+   "rule": {
+    "type": "flag",
+    "path": "Hierarchy_Parent/Hierarchy_Network/Param_Network/AchievementData[Key=EAchievementID::Achievement_26_Id]/Value"
+   }
+  },
+  {
+   "id": "a27",
+   "name": "Smashing Gourds",
+   "desc": "Clear Gourd Breaker in Chapter 7: The Butterfly Mansion for the first time.",
+   "points": 10,
+   "steam": "Achievement_27_Id",
+   "rule": {
+    "type": "flag",
+    "path": "Hierarchy_Parent/Hierarchy_Network/Param_Network/AchievementData[Key=EAchievementID::Achievement_27_Id]/Value"
+   },
+   "hidden": true
+  },
+  {
+   "id": "a28",
+   "name": "A Lotta Hot Air",
+   "desc": "Earn an S rank in the Gourd Breaker minigame on normal difficulty.",
+   "points": 10,
+   "steam": "Achievement_28_Id",
+   "rule": {
+    "type": "flag",
+    "path": "Hierarchy_Parent/Hierarchy_Network/Param_Network/AchievementData[Key=EAchievementID::Achievement_28_Id]/Value"
+   },
+   "hidden": true
+  },
+  {
+   "id": "a29",
+   "name": "(Don't) Spill the Tea",
+   "desc": "Clear Tea Splasher in Chapter 7: The Butterfly Mansion for the first time.",
+   "points": 10,
+   "steam": "Achievement_29_Id",
+   "rule": {
+    "type": "flag",
+    "path": "Hierarchy_Parent/Hierarchy_Network/Param_Network/AchievementData[Key=EAchievementID::Achievement_29_Id]/Value"
+   },
+   "hidden": true
+  },
+  {
+   "id": "a30",
+   "name": "In Too Steep",
+   "desc": "Earn an S rank in the Tea Splasher minigame on normal difficulty.",
+   "points": 10,
+   "steam": "Achievement_30_Id",
+   "rule": {
+    "type": "flag",
+    "path": "Hierarchy_Parent/Hierarchy_Network/Param_Network/AchievementData[Key=EAchievementID::Achievement_30_Id]/Value"
+   },
+   "hidden": true
+  },
+  {
+   "id": "a31",
+   "name": "There Can Only Be One",
+   "desc": "Play VS Mode for the first time.",
+   "points": 10,
+   "steam": "Achievement_31_Id",
+   "rule": {
+    "type": "flag",
+    "path": "Hierarchy_Parent/Hierarchy_Network/Param_Network/AchievementData[Key=EAchievementID::Achievement_31_Id]/Value"
+   }
+  },
+  {
+   "id": "a32",
+   "name": "A Taste for Competition",
+   "desc": "Win in VS Mode for the first time.",
+   "points": 10,
+   "steam": "Achievement_32_Id",
+   "rule": {
+    "type": "flag",
+    "path": "Hierarchy_Parent/Hierarchy_Network/Param_Network/AchievementData[Key=EAchievementID::Achievement_32_Id]/Value"
+   }
+  },
+  {
+   "id": "a33",
+   "name": "Ultimate Finish",
+   "desc": "Get an Ultimate Art Finish in VS Mode.",
+   "points": 10,
+   "steam": "Achievement_33_Id",
+   "rule": {
+    "type": "flag",
+    "path": "Hierarchy_Parent/Hierarchy_Network/Param_Network/AchievementData[Key=EAchievementID::Achievement_33_Id]/Value"
+   }
+  },
+  {
+   "id": "a34",
+   "name": "Combo No. 25",
+   "desc": "Get a 25-hit combo in VS Mode.",
+   "points": 10,
+   "steam": "Achievement_34_Id",
+   "rule": {
+    "type": "flag",
+    "path": "Hierarchy_Parent/Hierarchy_Network/Param_Network/AchievementData[Key=EAchievementID::Achievement_34_Id]/Value"
+   }
+  },
+  {
+   "id": "a35",
+   "name": "Death By a Thousand Cuts",
+   "desc": "Finish off your opponent with a Light Attack: 5-Hit Combo in VS Mode.",
+   "points": 10,
+   "steam": "Achievement_35_Id",
+   "rule": {
+    "type": "flag",
+    "path": "Hierarchy_Parent/Hierarchy_Network/Param_Network/AchievementData[Key=EAchievementID::Achievement_35_Id]/Value"
+   }
+  },
+  {
+   "id": "a36",
+   "name": "Perfect Record",
+   "desc": "Win in VS Mode without losing a single round.",
+   "points": 10,
+   "steam": "Achievement_36_Id",
+   "rule": {
+    "type": "flag",
+    "path": "Hierarchy_Parent/Hierarchy_Network/Param_Network/AchievementData[Key=EAchievementID::Achievement_36_Id]/Value"
+   }
+  },
+  {
+   "id": "a37",
+   "name": "On Second Thought...",
+   "desc": "Perform an Emergency Escape in VS Mode.",
+   "points": 10,
+   "steam": "Achievement_37_Id",
+   "rule": {
+    "type": "flag",
+    "path": "Hierarchy_Parent/Hierarchy_Network/Param_Network/AchievementData[Key=EAchievementID::Achievement_37_Id]/Value"
+   }
+  },
+  {
+   "id": "a38",
+   "name": "Practice Makes Perfect",
+   "desc": "Play Practice mode.",
+   "points": 10,
+   "steam": "Achievement_38_Id",
+   "rule": {
+    "type": "flag",
+    "path": "Hierarchy_Parent/Hierarchy_Network/Param_Network/AchievementData[Key=EAchievementID::Achievement_38_Id]/Value"
+   }
+  },
+  {
+   "id": "a39",
+   "name": "A Fast Learner",
+   "desc": "Clear a Rank 1 challenge in Training.",
+   "points": 10,
+   "steam": "Achievement_39_Id",
+   "rule": {
+    "type": "flag",
+    "path": "Hierarchy_Parent/Hierarchy_Network/Param_Network/AchievementData[Key=EAchievementID::Achievement_39_Id]/Value"
+   }
+  },
+  {
+   "id": "a40",
+   "name": "The Student Becomes The Master",
+   "desc": "Clear a Rank 10 challenge in Training.",
+   "points": 25,
+   "steam": "Achievement_40_Id",
+   "rule": {
+    "type": "flag",
+    "path": "Hierarchy_Parent/Hierarchy_Network/Param_Network/AchievementData[Key=EAchievementID::Achievement_40_Id]/Value"
+   }
+  },
+  {
+   "id": "a42",
+   "name": "One of a Kind",
+   "desc": "Customize your Slayer ID.",
+   "points": 10,
+   "steam": "Achievement_42_Id",
+   "rule": {
+    "type": "flag",
+    "path": "Hierarchy_Parent/Hierarchy_Network/Param_Network/AchievementData[Key=EAchievementID::Achievement_42_Id]/Value"
+   }
+  },
+  {
+   "id": "t_launch",
+   "name": "Water Breathing",
+   "desc": "Launch Demon Slayer -Kimetsu no Yaiba- The Hinokami Chronicles 10 times",
+   "points": 10,
+   "rule": {
+    "type": "launches",
+    "target": 10
+   }
+  },
+  {
+   "id": "t_hours_3",
+   "name": "Total Concentration",
+   "desc": "Play Demon Slayer -Kimetsu no Yaiba- The Hinokami Chronicles for 3 hours",
+   "points": 10,
+   "rule": {
+    "type": "playtime_hours",
+    "target": 3
+   }
+  },
+  {
+   "id": "t_hours_15",
+   "name": "Tsuguko",
+   "desc": "Play Demon Slayer -Kimetsu no Yaiba- The Hinokami Chronicles for 15 hours",
+   "points": 25,
+   "rule": {
+    "type": "playtime_hours",
+    "target": 15
+   }
+  },
+  {
+   "id": "t_hours_40",
+   "name": "Hashira",
+   "desc": "Play Demon Slayer -Kimetsu no Yaiba- The Hinokami Chronicles for 40 hours",
+   "points": 50,
+   "rule": {
+    "type": "playtime_hours",
+    "target": 40
+   }
+  }
+ ]
+}

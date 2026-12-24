@@ -10,7 +10,7 @@ The app says the same on each game's card (**Save** or **Needs a hook**) and pag
 
 Any game that isn't here still gets play-time achievements, and you can try Scout on it.
 
-## From your save (50 games)
+## From your save (56 games)
 
 | Game | Achievements | Confirmed by a player | Hook also possible | Good to know |
 |---|---|---|---|---|
@@ -19,10 +19,13 @@ Any game that isn't here still gets play-time achievements, and you can try Scou
 | Blasphemous | 45 | not yet | yes |  |
 | Cat Quest | 3 | not yet |  |  |
 | Celeste | 29 | not yet |  |  |
+| Croc Legend of the Gobbos | 36 | not yet |  |  |
 | CrossCode | 19 | not yet |  |  |
 | Cuphead | 42 | not yet |  |  |
 | DAVE THE DIVER | 56 | not yet | yes | On Switch the game's own record misses some story achievements: those unlock only if the game records them |
 | DELTARUNE | 30 | not yet |  | Without the trophy patch (tools/deltarune), only the trophies the save shows unlock |
+| Demon Slayer -Kimetsu no Yaiba- The Hinokami Chronicles | 37 | not yet |  |  |
+| Demon Slayer -Kimetsu no Yaiba- The Hinokami Chronicles 2 | 22 | not yet |  |  |
 | Diablo II: Resurrected | 19 | not yet |  | Offsets checked on one account only |
 | Disney Epic Mickey: Rebrushed | 32 | not yet |  |  |
 | DRAGON BALL Z: KAKAROT | 29 | not yet |  |  |
@@ -31,6 +34,7 @@ Any game that isn't here still gets play-time achievements, and you can try Scou
 | Hades | 41 | not yet |  | 11 Steam achievements that happen during a run leave nothing in the save and are not tracked |
 | Heavenly Bodies | 25 | yes |  | Encrypted save: when the app can't read the password from the installed game, dump resources.assets (issue #33) |
 | Hollow Knight | 56 | not yet | yes |  |
+| Hollow Knight: Silksong | 30 | not yet |  |  |
 | Ittle Dew | 5 | not yet |  |  |
 | Katana ZERO | 9 | not yet | yes |  |
 | Ken Follett's The Pillars of the Earth | 41 | yes |  |  |
@@ -42,6 +46,7 @@ Any game that isn't here still gets play-time achievements, and you can try Scou
 | OCTOPATH TRAVELER | 22 | not yet |  |  |
 | Overcooked! All You Can Eat | 10 | not yet |  |  |
 | Paper Mario: The Origami King | 16 | not yet |  |  |
+| PAW Patrol World | 21 | not yet |  |  |
 | Poppy Playtime: Chapter 1 | 5 | not yet | yes |  |
 | Poppy Playtime: Chapter 2 | 19 | not yet |  |  |
 | Reigns: Kings & Queens | 18 | not yet |  |  |
@@ -49,6 +54,7 @@ Any game that isn't here still gets play-time achievements, and you can try Scou
 | SIGNALIS | 13 | not yet | yes |  |
 | Slay the Spire | 46 | not yet | yes |  |
 | SpongeBob SquarePants: The Patrick Star Game | 21 | not yet |  |  |
+| Stardew Valley | 42 | not yet |  |  |
 | Super Mario Odyssey | 59 | not yet |  |  |
 | Super Smash Bros. Ultimate | 23 | not yet |  |  |
 | Surgeon Simulator CPR | 2 | not yet |  |  |

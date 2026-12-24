@@ -99,6 +99,11 @@ game's card: **Save** or **Needs a hook**.
 | **Surgeon Simulator CPR** | 2 + 4 play-time | "Doctor Doctor" and "Pinky Swear", each in its own save file |
 | **BALL x PIT** | 66 + 4 play-time | 66 of 82 Steam achievements: every level, with 10 / 30 characters, with each character, the DLC levels, kills, buildings… |
 | **Katana ZERO** | 9 + 4 play-time | 9 of 22 Steam achievements: the five keys, beating the story, Hard Mode, the speedrun Gold Medal |
+| **Hollow Knight: Silksong** | 30 + 4 play-time | 30 of 52 Steam achievements: bosses, wishes, the Citadel song, two endings, 100%, speedruns, Steel Soul |
+| **Croc Legend of the Gobbos** | 36 + 4 play-time | every achievement but "Kersplatinum!", from the game's own record |
+| **PAW Patrol World** | 21 + 4 play-time | the 21 Steam achievements, from the game's own record |
+| **Demon Slayer: The Hinokami Chronicles** 1 and 2 | 37, 22 (+ 4 each) | 37 of 47 and 22 of 38 Steam achievements, from the game's own record |
+| **Stardew Valley** | 42 + 4 play-time | 42 of 49 Steam achievements: the game's own record, the mines, skill levels |
 | **And more** | | Balatro, Celeste, Cat Quest, CrossCode, FEZ, Diablo II: Resurrected, DRAGON BALL Z: KAKAROT, Enter the Gungeon, The Binding of Isaac: Afterbirth+, Skyward Sword HD, Sifu, Moonlighter, We Love Katamari REROLL+, Overcooked!, Reigns, The Drifter, Heavenly Bodies, THEATRHYTHM FINAL BAR LINE… |
 
 Every list is in [`romfs/games/`](romfs/games) (one file per title ID), and each game's page in the app shows its
