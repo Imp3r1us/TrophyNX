@@ -60,7 +60,7 @@ Any game that isn't here still gets play-time achievements, and you can try Scou
 | SIGNALIS | 13 | not yet | yes |  |
 | Slay the Spire | 46 | not yet | yes |  |
 | Sonic Mania | 3 | not yet |  |  |
-| Sonic Origins | 36 | not yet |  |  |
+| Sonic Origins | 12 | not yet |  |  |
 | SpongeBob SquarePants: The Patrick Star Game | 21 | not yet |  |  |
 | Stardew Valley | 42 | not yet |  |  |
 | Super Mario Odyssey | 59 | not yet |  |  |
