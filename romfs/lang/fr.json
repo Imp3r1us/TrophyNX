@@ -17,6 +17,7 @@
   "loading.lists_check": "Recherche de listes de succès",
   "loading.lists_apply": "Application des nouvelles listes de succès",
   "loading.steam": "Interrogation de {store}",
+  "loading.names": "Téléchargement des noms des succès (maintenez B pour passer)",
   "loading.rescan": "Nouvelle analyse des sauvegardes",
   "loading.compat": "Vérification de toutes les sauvegardes",
   "loading.update_check": "Recherche de mises à jour",

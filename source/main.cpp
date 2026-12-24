@@ -1,5 +1,7 @@
 // TrophyNX app: start-up, the main loop (buttons) and drawAll(). The screens are in source/ui/.
 #include "ui/ui.h"
+#include "ach_names.h"
+#include "game_i18n.h"
 
 static void drawAll(UI& ui) {
     int stride;
@@ -98,6 +100,43 @@ static void prepareModuleCache(UI& ui) {
     }
     popupPrepareSounds(dir, ps.sound, ps.volume);
     plat::trace("module cache: " + std::to_string(made) + " icons written");
+}
+
+// The achievements' names in the player's language, from Steam (ach_names.h): the games whose file is missing or old. At
+// start-up once a day; `now`: the language was just chosen. Holding B leaves the rest for another time.
+static void downloadNames(UI& ui, bool now) {
+    const std::string code = i18n::current(), dir = plat::dataDir();
+    if (achnames::steamLanguage(code).empty() || (!now && !achnames::checkDue(dir, code, plat::now()))) return;
+    struct Todo { size_t game; long long app; std::vector<achnames::Want> want; };
+    std::vector<Todo> todo;
+    for (size_t i = 1; i < ui.lib.games.size(); i++) {
+        const Game& g = ui.lib.games[i];
+        Todo t = {i, g.steamApp, achnames::wanted(g)};
+        if (t.want.empty()) continue;
+        if (!t.app) t.app = scoutlink::names(g.id).app;   // a list made by Scout: the game chosen on Steam
+        if (t.app && achnames::due(dir, code, g.id, t.want.size(), plat::now())) todo.push_back(std::move(t));
+    }
+    std::string err;
+    if (todo.empty() || !plat::netInit(err) || plat::localIp().empty()) return;
+    ui.loadingKey = "loading.names";
+    int failed = 0;
+    for (size_t i = 0; i < todo.size() && failed < 2; i++) {   // two in a row: Steam can't be reached
+        drawLoading(ui, (int)i + 1, (int)todo.size());
+        Game& g = ui.lib.games[todo[i].game];
+        std::string why;
+        auto fetch = [&](long long app, const std::string& lang, std::string& page) {
+            const scoutlink::Net r = scoutlink::steamPage(app, lang, page, [] { return !plat::stopHeld(); }, why);
+            return r == scoutlink::Net::Ok ? achnames::Page::Ok : r == scoutlink::Net::Cancelled ? achnames::Page::Cancelled : achnames::Page::Failed;
+        };
+        int texts = 0;
+        const achnames::Page r = achnames::download(fetch, dir, code, g.id, todo[i].app, todo[i].want, plat::now(), texts);
+        plat::trace("names (" + code + "): " + g.name + ": " + (r == achnames::Page::Ok ? std::to_string(texts) : r == achnames::Page::Cancelled ? "stopped" : "failed " + why));
+        if (r == achnames::Page::Cancelled) break;
+        failed = r == achnames::Page::Ok ? 0 : failed + 1;
+        if (texts) { localizeGame(g); localizeAchs(g.id, g.hiddenAchs); }
+    }
+    achnames::checked(dir, code, plat::now());
+    ui.loadingKey = "loading.reading";
 }
 
 // New achievement lists arrived: read the library again with them. The games are the same, so only lists and saves are read.
@@ -341,6 +380,7 @@ int main(int argc, char** argv) {
     }
     buildLibrary(ui.lib, loadProgress, &ui);
     prepareModuleCache(ui);
+    downloadNames(ui, false);
     plat::trace("main screen");
     plat::traceEnd();
     if (!moved.empty()) ui.toast = TR("toast.renamed");
@@ -421,7 +461,11 @@ int main(int argc, char** argv) {
                     popupPrepareSounds(plat::dataDir(), ui.ps.sound, ui.ps.volume);   // the module streams it from the SD card
                 }
                 if (ui.prefsChanged) {
-                    if (savePrefs(plat::dataDir(), ui.prefs)) { applyNewLists(ui); ui.toast = TR("toast.saved"); }
+                    if (savePrefs(plat::dataDir(), ui.prefs)) {
+                        if (ui.prefs.language != ui.langBefore) downloadNames(ui, true);
+                        applyNewLists(ui);   // with the new names, for the overlay too
+                        ui.toast = TR("toast.saved");
+                    }
                     else ui.toast = TR("toast.prefs_write_fail");
                 }
             }

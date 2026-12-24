@@ -193,7 +193,7 @@ t prefs            "$NOEXC -Iinclude host/test/test_prefs.cpp source/prefs.cpp s
 asan share         "$NOEXC -Iinclude host/test/test_share.cpp source/share.cpp source/fileutil.cpp $CJSON -lz"
 # compatibility scan: quick and deep format names agree, reads stay bounded, the save backup (scan.cpp)
 asan scan          "$NOEXC -Iinclude host/test/test_scan.cpp source/scan.cpp $CORE -lz"
-# fr and es have exactly the keys and {placeholders} of en (romfs/lang/*.json, include/i18n.h)
+# fr, es and pt have exactly the keys and {placeholders} of en (romfs/lang/*.json, include/i18n.h)
 t i18n             "$NOEXC -Iinclude host/test/test_i18n.cpp source/i18n.cpp source/fileutil.cpp $CJSON"
 if begin lang_files; then python3 tools/release/check_lang.py; python3 tools/release/game_lang.py check; end; fi
 # "support" blocks: "tested" only with evidence (docs/custom-achievements.md, support status)
@@ -203,6 +203,8 @@ t history          "-Iinclude host/test/test_history.cpp source/history.cpp"    
 t touch            "$NOEXC $UBSAN -Iinclude host/test/test_touch.cpp source/touch.cpp"                # touch screen gestures
 if wanted lists; then gen "$WORK/lists_out" python3 tools/release/make_lists.py romfs/games 1 test "$WORK/lists_out"; fi
 t lists            "$NOEXC -Iinclude host/test/test_lists.cpp source/lists.cpp source/i18n.cpp source/sha256.cpp $CORE" "$WORK/lists_out"
+if wanted ach_names; then rm -rf "$WORK/names_sd"; fi
+asan ach_names     "$NOEXC -Iinclude host/test/test_ach_names.cpp source/ach_names.cpp source/i18n.cpp scout/source/steam.cpp scout/source/json.cpp $CORE" "$WORK/names_sd"   # names from Steam, per language
 t sha256           "-Iinclude host/test/test_sha256.cpp source/sha256.cpp"                            # updater
 
 # ---------------------------------------------------------------------------------------------- popups

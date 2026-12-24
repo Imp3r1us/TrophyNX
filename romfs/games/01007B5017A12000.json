@@ -1,6 +1,7 @@
 {
   "title_id": "01007B5017A12000",
   "name": "Sifu",
+  "steam_app": 2138710,
   "reader": "gvas",
   "decrypt": "aes-ecb",
   "decrypt_skip": 20,

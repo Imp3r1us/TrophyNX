@@ -23,7 +23,7 @@ struct App {
 
 std::string urlEncode(const std::string& s);
 std::string searchUrl(const std::string& term);
-std::string communityUrl(long long appid);
+std::string communityUrl(long long appid, const std::string& language = "english");   // Steam's name of the language
 
 // The Switch title as a search term: trademark signs and platform suffixes dropped ("for Nintendo Switch",
 // "Nintendo Switch Edition"), spaces collapsed.

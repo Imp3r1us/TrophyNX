@@ -1,6 +1,7 @@
 {
  "title_id": "0100CD801CE5E000",
  "name": "Balatro",
+ "steam_app": 2379780,
  "min_app": "0.28.0",
  "reader": "lua",
  "save_files": [

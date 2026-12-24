@@ -74,8 +74,8 @@ std::string searchUrl(const std::string& term) {
     return "https://store.steampowered.com/api/storesearch/?term=" + urlEncode(term) + "&cc=us&l=english";
 }
 
-std::string communityUrl(long long appid) {
-    return "https://steamcommunity.com/stats/" + std::to_string(appid) + "/achievements/?l=english";
+std::string communityUrl(long long appid, const std::string& language) {
+    return "https://steamcommunity.com/stats/" + std::to_string(appid) + "/achievements/?l=" + language;
 }
 
 std::string searchTerm(const std::string& title) {

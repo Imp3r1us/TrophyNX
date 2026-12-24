@@ -38,7 +38,10 @@ void loadSteamDetails(UI& ui) {
     ui.steamDesc.clear();
     if (!g.id) return;
     std::vector<scoutlink::Choice> shown;
-    for (const Achievement& a : g.achs) shown.push_back({a.steam.empty() ? a.id : a.steam, a.name, a.desc});
+    for (const Achievement& a : g.achs) {
+        auto en = g.englishNames.find(a.id);   // Scout's list is in English
+        shown.push_back({a.steam.empty() ? a.id : a.steam, en == g.englishNames.end() ? a.name : en->second, a.desc});
+    }
     ui.steamDesc = scoutlink::steamDetails(g.id, shown);
     ui.steamPsn = scoutlink::names(g.id).store == scoutlink::Store::PlayStation;
 }

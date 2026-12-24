@@ -1,6 +1,7 @@
 {
  "title_id": "01008D900B984000",
  "name": "FEZ",
+ "steam_app": 224760,
  "min_app": "0.50.1",
  "reader": "fez",
  "save_files": [

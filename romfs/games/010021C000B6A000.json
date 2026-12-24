@@ -1,6 +1,7 @@
 {
  "title_id": "010021C000B6A000",
  "name": "The Binding of Isaac: Afterbirth+",
+ "steam_app": 250900,
  "reader": "binary_le",
  "magic": "ISAACNGSAVE0",
  "save_files": [

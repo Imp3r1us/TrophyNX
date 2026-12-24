@@ -420,7 +420,11 @@ void buildLibrary(Library& lib, plat::ProgressFn progress, void* ctx, bool reuse
         if (it != defs.end() && !it->second.name.empty() &&
             (!isCleanText(g.name) || (g.name.size() == 16 && g.name.find_first_not_of("0123456789ABCDEF") == std::string::npos)))
             g.name = it->second.name;   // console gave no usable name
-        if (it != defs.end()) { applyGameDef(g, it->second); localizeGame(g); }
+        if (it != defs.end()) {
+            applyGameDef(g, it->second);
+            if (i18n::current() != "en") for (const Achievement& a : g.achs) g.englishNames[a.id] = a.name;
+            localizeGame(g);
+        }
         auto si = supportIndex.find(g.id);
         if (si != supportIndex.end()) {
             if (it == defs.end()) g.support = si->second;

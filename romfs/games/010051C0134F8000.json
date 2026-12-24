@@ -1,6 +1,7 @@
 {
  "title_id": "010051C0134F8000",
  "name": "DRAGON BALL Z: KAKAROT",
+ "steam_app": 851850,
  "reader": "gvas",
  "decrypt": "aes-ecb",
  "key_file": "kakarot.txt",

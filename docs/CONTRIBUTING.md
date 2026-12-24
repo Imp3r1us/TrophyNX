@@ -55,7 +55,7 @@ Limit parallel jobs (`-j3`): the build can use a lot of memory under WSL.
 - **App and module share code by `#include`** (`sysmodule/source/shared_*.cpp`). A change in a shared file
   changes both, and the module has a much smaller heap: test with the streaming / low-memory tests too.
 - **Paths on the SD card** come from `include/tnx_paths.h`, not string literals.
-- **Every user-facing text** is a key in `romfs/lang/en.json`, `fr.json` **and** `es.json` (`TR("key")`).
+- **Every user-facing text** is a key in `romfs/lang/en.json`, `fr.json`, `es.json` **and** `pt.json` (`TR("key")`).
   Game lists and log lines stay in English.
 - **Line endings**: Git stores LF. Keep each file's style, and don't reformat lines you didn't change.
 - **Style**: 4 spaces (tabs in Makefiles), see `.editorconfig`. Follow the code around you: short functions where

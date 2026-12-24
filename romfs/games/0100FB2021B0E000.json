@@ -1,6 +1,7 @@
 {
  "title_id": "0100FB2021B0E000",
  "name": "Croc Legend of the Gobbos",
+ "steam_app": 3043940,
  "reader": "binary_le",
  "save_files": [
   "achievements.dat"

@@ -2,6 +2,7 @@
 #include "platform.h"
 #include "cJSON.h"
 #include <algorithm>
+#include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <deque>
@@ -24,7 +25,7 @@ const Table* g_en = nullptr;
 const Table* g_lang = nullptr;
 Table g_gameTexts;                 // "<TITLEID>.<id>.name|desc" of the games read so far, in the current language
 std::vector<std::string> g_gameLoaded;   // title ids already read (found or not)
-bool g_pluralZero = false;   // 0 takes the singular (French)
+bool g_pluralZero = false;   // 0 takes the singular (French, Portuguese)
 
 bool readText(const std::string& path, std::string& out) {
     std::vector<uint8_t> b;
@@ -166,6 +167,23 @@ const char* gameText(const std::string& titleId, const std::string& achId, bool 
     return lookup("g." + key);   // the live module: packed into the bundle
 }
 
+void downloadedTexts(const std::string& titleId, const std::function<void(const std::string&, const std::string&, const std::string&)>& each) {
+    if (g_cur == "en" || g_userDir.empty() || !validCode(g_cur)) return;
+    FILE* f = fopen((g_userDir + "/steam/" + g_cur + "/" + titleId + ".txt").c_str(), "rb");
+    if (!f) return;
+    char buf[512];
+    std::string line;
+    while (fgets(buf, sizeof(buf), f)) {
+        line += buf;
+        if (line.back() != '\n') continue;   // a longer line, or the file was cut there: only whole lines count
+        line.pop_back();
+        const size_t a = line.find('\t'), b = a == std::string::npos ? a : line.find('\t', a + 1);
+        if (line[0] != '#' && b != std::string::npos && a > 0 && b > a + 1) each(line.substr(0, a), line.substr(a + 1, b - a - 1), line.substr(b + 1));
+        line.clear();
+    }
+    fclose(f);
+}
+
 std::string systemLanguage() {
 #ifdef __SWITCH__
     std::string code = "en";
@@ -176,6 +194,7 @@ std::string systemLanguage() {
             switch (lang) {
                 case SetLanguage_FR: case SetLanguage_FRCA: code = "fr"; break;
                 case SetLanguage_ES: case SetLanguage_ES419: code = "es"; break;
+                case SetLanguage_PT: case SetLanguage_PTBR: code = "pt"; break;
                 default: break;
             }
         }

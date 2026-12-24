@@ -1,6 +1,7 @@
 {
  "title_id": "01009AA000FAA000",
  "name": "Sonic Mania",
+ "steam_app": 584400,
  "reader": "binary_le",
  "save_files": [
   "SaveData.bin"

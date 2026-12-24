@@ -1,6 +1,7 @@
 {
  "title_id": "0100E65002BB8000",
  "name": "Stardew Valley",
+ "steam_app": 413150,
  "reader": "xml",
  "save_files": [
   "*/SaveGameInfo"
