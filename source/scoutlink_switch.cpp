@@ -134,17 +134,26 @@ static scoutlink::Net request(const scoutlink::TickFn& tick, std::string& why, c
     return stopped ? scoutlink::Net::Cancelled : scoutlink::Net::Offline;
 }
 
-scoutlink::Net scoutlink::steamSearch(const std::string& game, bool typed, std::vector<SteamApp>& out, int& exact, const TickFn& tick, std::string& why) {
+scoutlink::Net scoutlink::steamSearch(uint64_t tid, const std::string& game, bool typed, std::vector<SteamApp>& out, int& exact, const TickFn& tick, std::string& why) {
     begin();
     out.clear();
     exact = -1;
-    const std::string term = typed ? game : steam::searchTerm(game);
+    std::string term = typed ? game : steam::searchTerm(game);
     std::vector<steam::App> apps;
-    const Net r = request(tick, why, [&] { return steam::searchApps(term, apps, why); });
+    Net r = request(tick, why, [&] { return steam::searchApps(term, apps, why); });
     if (r != Net::Ok) return r;
     applog::write("steam: search \"%s\"%s: %u result(s)", term.c_str(), typed ? " (typed)" : "", static_cast<unsigned>(apps.size()));
     std::string several;
     exact = steam::pick(term, apps, several);
+    GameTarget target;
+    if (!typed && (exact < 0 || !steam::sameTitle(term, apps[(size_t)exact].name)) && selector::installedTarget(tid, target) && !target.english_name.empty()) {
+        const std::string title = steam::searchTerm(target.english_name);   // the console's language names it otherwise
+        std::vector<steam::App> english;
+        r = request(tick, why, [&] { return steam::searchApps(title, english, why); });
+        if (r != Net::Ok) return r;
+        applog::write("steam: search \"%s\" (English title): %u result(s)", title.c_str(), static_cast<unsigned>(english.size()));
+        if (!english.empty()) { apps = english; term = title; exact = steam::pick(term, apps, several); }
+    }
     for (const steam::App& a : apps) out.push_back({a.id, a.name});
     if (exact >= 0) out[(size_t)exact].sure = steam::sameTitle(term, out[(size_t)exact].name);
     return r;

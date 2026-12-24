@@ -65,7 +65,8 @@ void release();
 void start();
 
 /// Steam's store search for the game's name (typed: the player's own words, searched as they are). exact: the index of the likely one, else -1.
-Net steamSearch(const std::string& game, bool typed, std::vector<SteamApp>& out, int& exact, const TickFn& tick, std::string& why);
+/// tid: when the name isn't typed and no game has that very title, its English title is searched too.
+Net steamSearch(uint64_t tid, const std::string& game, bool typed, std::vector<SteamApp>& out, int& exact, const TickFn& tick, std::string& why);
 /// The same among PlayStation games. tid: its English title is tried too when the name isn't typed. The name isn't sent:
 /// the site's list of games is searched on the console (kept on the SD card for 30 days).
 Net psnSearch(uint64_t tid, const std::string& game, bool typed, std::vector<SteamApp>& out, int& exact, const TickFn& tick, std::string& why);

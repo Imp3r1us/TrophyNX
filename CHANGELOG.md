@@ -10,6 +10,20 @@ How to write a section (see `tools/release/changelog.py`):
   written for players: what changed for them, and what they need to do, if anything.
 - A release without a section for its version fails in CI.
 
+## 0.54.1 (2026-12-24)
+
+Scout finds more games on Steam when the console isn't in English.
+
+### Fixed
+- **Scout and Steam with Russian game titles.** Cyrillic letters were ignored when titles were compared, so a game could be missed or mixed up with another one.
+- **Games whose title is translated on your console** are now also searched on Steam by their English title, as was already done for PlayStation. Nobody has tried this on a console yet: tell us if Scout still doesn't find your game.
+
+### New
+- **Ready for a Russian translation.** TrophyNX can now write Russian plurals, and *Auto* will pick Russian once there is a language file for it. The translation itself isn't there yet.
+
+### Live module
+- Module 0.43.1 has the same language changes. Update it with the app and restart the console.
+
 ## 0.54.0 (2026-12-24)
 
 TrophyNX speaks Portuguese, and achievements get their names in your language.

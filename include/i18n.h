@@ -22,7 +22,8 @@ const char* tr(const char* key);
 const char* find(const char* key);
 /// The same with the {name} placeholders replaced.
 std::string fmt(const char* key, Args args);
-/// Picks "<key>.one" or "<key>.other" for `n` (French counts 0 as singular: "lang.plural": "n01" in its file) and
+/// Picks "<key>.one" or "<key>.other" for `n` (French counts 0 as singular: "lang.plural": "n01" in its file; Russian
+/// has more forms, "slavic": "<key>.few" for 2-4, 22-24..., "<key>.one21" for 21, 31... when ".one" has no number) and
 /// fills {n} with the number, plus the other args.
 std::string plural(const char* key, long long n, Args args = {});
 

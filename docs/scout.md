@@ -44,7 +44,7 @@ If a big game fails to analyze with TrophyNX opened from the album, open it by h
 ## Names from Steam and PlayStation
 
 The Switch code rarely has the real achievement names. **Start the analysis** first looks the game up on Steam (only
-its name is sent; hold **B** to cancel), then on PlayStation when Steam doesn't have it or has no achievements for it. A game with
+its name is sent, and its English title when the console's language names it otherwise; hold **B** to cancel), then on PlayStation when Steam doesn't have it or has no achievements for it. A game with
 the same title is used without asking. If none is a sure match, you pick it with **A**, type another name with **X**, switch between
 Steam and PlayStation with **R**, or go on without names with **Y**. Offline, it is analyzed without names: some hooks
 need them, so analyze again once online. Wrong game? **X** in the panel picks another one.

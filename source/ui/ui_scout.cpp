@@ -266,7 +266,7 @@ static scoutlink::Net search(UI& ui, const std::string& typed, std::vector<scout
     const Game& g = ui.lib.games[ui.sel];
     const std::string& name = typed.empty() ? g.name : typed;
     if (ui.scoutStore == scoutlink::Store::PlayStation) return scoutlink::psnSearch(g.id, name, !typed.empty(), found, likely, steamTick(ui), why);
-    return scoutlink::steamSearch(name, !typed.empty(), found, likely, steamTick(ui), why);
+    return scoutlink::steamSearch(g.id, name, !typed.empty(), found, likely, steamTick(ui), why);
 }
 
 // Fails: the search page stays, where another game can be picked or its name typed.

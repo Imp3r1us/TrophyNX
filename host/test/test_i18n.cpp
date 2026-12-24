@@ -7,6 +7,7 @@
 #include "spaces.h"
 #include <algorithm>
 #include <cstdio>
+#include <cstring>
 #include <map>
 #include <set>
 
@@ -63,7 +64,26 @@ int main() {
                 badPh++;
             }
         }
-        for (const auto& e : kv) if (!enMap.count(e.first)) { printf("FAIL %sunknown key %s (not in en.json)\n", label.c_str(), e.first.c_str()); extra++; }
+        const bool slavic = m["lang.plural"] == "slavic";   // more plural forms: docs/translating.md
+        for (const auto& e : en) {
+            const size_t n = e.first.size();
+            if (!slavic || n < 7 || e.first.compare(n - 6, 6, ".other") != 0) continue;
+            const std::string base = e.first.substr(0, n - 6);
+            std::vector<std::string> forms = {base + ".few"};
+            if (m[base + ".one"].find("{n}") == std::string::npos) forms.push_back(base + ".one21");
+            for (const std::string& k : forms) {
+                if (!m.count(k)) { printf("FAIL %smissing plural form %s\n", label.c_str(), k.c_str()); missing++; }
+                else if (sorted(i18n::placeholders(m[k])) != sorted(i18n::placeholders(e.second))) { printf("FAIL %splaceholders of %s\n", label.c_str(), k.c_str()); badPh++; }
+            }
+        }
+        auto pluralForm = [&](const std::string& k) {
+            for (const char* end : {".few", ".one21"}) {
+                const size_t n = strlen(end);
+                if (slavic && k.size() > n && k.compare(k.size() - n, n, end) == 0 && enMap.count(k.substr(0, k.size() - n) + ".other")) return true;
+            }
+            return false;
+        };
+        for (const auto& e : kv) if (!enMap.count(e.first) && !pluralForm(e.first)) { printf("FAIL %sunknown key %s (not in en.json)\n", label.c_str(), e.first.c_str()); extra++; }
         fails += missing + extra + badPh + empty;
         ok(missing == 0 && extra == 0, (label + "same keys as en").c_str());
         ok(badPh == 0, (label + "same placeholders as en").c_str());
@@ -125,6 +145,22 @@ int main() {
     ok(i18n::load("fr") && std::string(i18n::tr("a")) == "Â", "bundle: language object");
     ok(i18n::load("en") && std::string(i18n::tr("a")) == "A", "bundle: English");
     ok(i18n::available().size() == 2, "bundle: available()");
+
+    // Russian plurals: 1 / 2-4 / 5+, on the last digits; ".one" without the number is for 1 only
+    std::string ru = "{\"en\":{\"g.one\":\"{n} game\",\"g.other\":\"{n} games\",\"d.one\":\"yesterday\",\"d.other\":\"{n} days ago\"},"
+                     "\"ru\":{\"lang.plural\":\"slavic\",\"g.one\":\"{n} игра\",\"g.few\":\"{n} игры\",\"g.other\":\"{n} игр\","
+                     "\"d.one\":\"вчера\",\"d.one21\":\"{n} день назад\",\"d.other\":\"{n} дней назад\"}}";
+    i18n::setBuiltinBundle(ru.data(), ru.size());
+    i18n::load("ru");
+    bool forms = true;
+    for (int n : {1, 21, 101}) forms &= i18n::plural("g", n) == std::to_string(n) + " игра";
+    for (int n : {2, 4, 22, 104}) forms &= i18n::plural("g", n) == std::to_string(n) + " игры";
+    for (int n : {0, 5, 11, 12, 14, 20, 25, 111, 112}) forms &= i18n::plural("g", n) == std::to_string(n) + " игр";
+    ok(forms, "plural(): Russian forms");
+    ok(i18n::plural("d", 1) == "вчера" && i18n::plural("d", 21) == "21 день назад", "plural(): 21 doesn't take a text made for 1");
+    ok(i18n::plural("d", 2) == "2 дней назад", "plural(): a missing form takes .other");
+    i18n::load("en");
+    ok(i18n::plural("g", 21) == "21 games" && i18n::plural("g", 2) == "2 games", "plural(): English after Russian");
 
     // game achievement texts (romfs/lang/games/<code>/<TITLEID>.json)
     const std::string botw = "01007EF00011E000";

@@ -35,6 +35,11 @@ int runSteamTests() {
     SCHECK(!steam::sameTitle("Cocoon", "COCOON Soundtrack") && !steam::sameTitle("", ""));
     SCHECK(!steam::sameTitle("\xE6\x9D\xB1\xE6\x96\xB9 2", "\xE3\x82\xAC 2") && steam::sameTitle("\xE6\x9D\xB1 2", "\xE6\x9D\xB1 2"));
 
+    // Cyrillic titles: capitals and "yo" don't count, and a title isn't reduced to its number.
+    SCHECK(steam::norm("ВЕДЬМАК 3: Дикая Охота") == "ведьмак 3 дикая охота" && steam::norm("Ёлка") == "елка" && steam::norm("Їжак") == "їжак");
+    SCHECK(steam::sameTitle("Ведьмак 3", "ВЕДЬМАК® 3") && !steam::sameTitle("Ведьмак 3", "Метро 3") && !steam::sameTitle("Метро 2", "2"));
+    SCHECK(steam::pick("Ведьмак 3", {{1, "Метро 3"}, {2, "Ведьмак 3"}}, why) == 1);
+
     // The page keeps its achievements as escaped JSON inside a script.
     const std::string page =
         "<title>Steam Community :: COCOON :: Global Gameplay Stats</title><script>var x = \"["

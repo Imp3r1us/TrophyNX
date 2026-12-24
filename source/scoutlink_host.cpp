@@ -141,7 +141,7 @@ static bool wait(const scoutlink::TickFn& tick) {
     return true;
 }
 
-scoutlink::Net scoutlink::steamSearch(const std::string& game, bool typed, std::vector<SteamApp>& out, int& exact, const TickFn& tick, std::string& why) {
+scoutlink::Net scoutlink::steamSearch(uint64_t, const std::string& game, bool typed, std::vector<SteamApp>& out, int& exact, const TickFn& tick, std::string& why) {
     out.clear();
     exact = -1;
     if (!wait(tick)) return Net::Cancelled;
