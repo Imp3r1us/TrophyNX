@@ -6,475 +6,176 @@
  "save_files": [
   "game/data.dat"
  ],
- "_note": "Real save: a (nearly) complete one shared on GBAtemp. A table of 36 flags, 4 bytes apart, from 0x3D3CED; Steam's 36 ids are numbered 00-35. All 36 are set in the complete save, so the order is the numbering's, not proven one by one. Names: the PlayStation trophies, in the same order.",
- "file_size": 4036224,
+ "_note": "12 of Steam's 36 achievements, from a table of (counter, 1) pairs, 8 bytes each, at 0x5AB264 in the current save (6430816 bytes, version 0x12D00 at offset 4). The 2022 save (4036224 bytes, version 0x12900) has the same table at 0x3D2284 and is not read. Meanings deduced by comparing a one-hour save (issue #71) with a complete 2022 one: 0 enemies, 1 Spin Dash, 2 rings, 16-19 S rank missions per game, 20 Mirror Mode, 21-23 movies / sounds / art, 16-23 in Steam's order. Not confirmed by a player yet. The first list read 36 flags at 0x3D3CED: those are museum entries, not achievements, so the ids changed (old unlocks must not carry over).",
+ "magic": "EMAG",
+ "file_size": 6430816,
  "achievements": [
   {
-   "id": "a00",
-   "name": "Complete Clear!",
-   "desc": "Unlock all the other achievements",
-   "points": 100,
-   "steam": "ID_00_All_COMPLETE",
-   "rule": {
-    "type": "flag",
-    "offset": "0x3d3ced",
-    "size": 1,
-    "max": 1
-   }
-  },
-  {
-   "id": "a01",
-   "name": "Welcome to Sonic the Hedgehog",
-   "desc": "Watch the opening of Sonic the Hedgehog",
-   "points": 10,
-   "steam": "ID_01_SONIC1_WATCH_OPENING",
-   "rule": {
-    "type": "flag",
-    "offset": "0x3d3cf1",
-    "size": 1,
-    "max": 1
-   }
-  },
-  {
-   "id": "a02",
-   "name": "Welcome to Sonic CD",
-   "desc": "Watch the opening of Sonic CD",
-   "points": 10,
-   "steam": "ID_02_SONICCD_WATCH_OPENING",
-   "rule": {
-    "type": "flag",
-    "offset": "0x3d3cf5",
-    "size": 1,
-    "max": 1
-   }
-  },
-  {
-   "id": "a03",
-   "name": "Welcome to Sonic the Hedgehog 2",
-   "desc": "Watch the opening of Sonic the Hedgehog 2",
-   "points": 10,
-   "steam": "ID_03_SONIC2_WATCH_OPENING",
-   "rule": {
-    "type": "flag",
-    "offset": "0x3d3cf9",
-    "size": 1,
-    "max": 1
-   }
-  },
-  {
-   "id": "a04",
-   "name": "Welcome to Sonic 3 & Knuckles",
-   "desc": "Watch the opening of Sonic the Hedgehog 3 & Knuckles",
-   "points": 10,
-   "steam": "ID_04_SONIC3K_WATCH_OPENING",
-   "rule": {
-    "type": "flag",
-    "offset": "0x3d3cfd",
-    "size": 1,
-    "max": 1
-   }
-  },
-  {
-   "id": "a05",
-   "name": "Beware Moto Bugs!",
-   "desc": "Defeat 10 Moto Bugs in Sonic the Hedgehog",
-   "points": 10,
-   "steam": "ID_05_SONIC1_DEFEAT_MOTORA",
-   "rule": {
-    "type": "flag",
-    "offset": "0x3d3d01",
-    "size": 1,
-    "max": 1
-   }
-  },
-  {
-   "id": "a06",
-   "name": "Bubbly Breath",
-   "desc": "Use air bubbles in Sonic the Hedgehog",
-   "points": 10,
-   "steam": "ID_06_SONIC1_BREATHING_COUNT",
-   "rule": {
-    "type": "flag",
-    "offset": "0x3d3d05",
-    "size": 1,
-    "max": 1
-   }
-  },
-  {
-   "id": "a07",
-   "name": "Time Traveler",
-   "desc": "Travel to the past or future in Sonic CD",
-   "points": 10,
-   "steam": "ID_07_SONICCD_TIME_WARP",
-   "rule": {
-    "type": "flag",
-    "offset": "0x3d3d09",
-    "size": 1,
-    "max": 1
-   }
-  },
-  {
-   "id": "a08",
-   "name": "Shut Down Metal Sonic",
-   "desc": "Win the race against Metal Sonic in Sonic CD",
-   "points": 10,
-   "steam": "ID_08_SONICCD_WIN_METAL_SONIC",
-   "rule": {
-    "type": "flag",
-    "offset": "0x3d3d0d",
-    "size": 1,
-    "max": 1
-   }
-  },
-  {
-   "id": "a09",
-   "name": "Beware Stingers!",
-   "desc": "Defeat 10 Stingers in Sonic the Hedgehog 2",
-   "points": 10,
-   "steam": "ID_09_SONIC2_DEFEAT_STINGER",
-   "rule": {
-    "type": "flag",
-    "offset": "0x3d3d11",
-    "size": 1,
-    "max": 1
-   }
-  },
-  {
-   "id": "a10",
-   "name": "Lucky Hedgehog",
-   "desc": "Get the jackpot in Casino Night Zone in Sonic the Hedgehog 2",
-   "points": 10,
-   "steam": "ID_10_SONIC2_WIN_THE_JACKPOT",
-   "rule": {
-    "type": "flag",
-    "offset": "0x3d3d15",
-    "size": 1,
-    "max": 1
-   }
-  },
-  {
-   "id": "a11",
-   "name": "Beware Rhinobots!",
-   "desc": "Defeat 10 Rhinobots in Sonic the Hedgehog 3 & Knuckles",
-   "points": 10,
-   "steam": "ID_11_SONIC3K_DEFEAT_RHINOBOT",
-   "rule": {
-    "type": "flag",
-    "offset": "0x3d3d19",
-    "size": 1,
-    "max": 1
-   }
-  },
-  {
-   "id": "a12",
-   "name": "Easy Peasy with Shields",
-   "desc": "Collect the 3 types of Shields in Sonic the Hedgehog 3 & Knuckles",
-   "points": 10,
-   "steam": "ID_12_SONIC3K_GET_ALL_BARRIERS",
-   "rule": {
-    "type": "flag",
-    "offset": "0x3d3d1d",
-    "size": 1,
-    "max": 1
-   }
-  },
-  {
-   "id": "a13",
+   "id": "rings_1000",
    "name": "Ring Collector",
    "desc": "Collect 1,000 Rings in total",
    "points": 10,
    "steam": "ID_13_RING_COLLECTOR",
    "rule": {
     "type": "flag",
-    "offset": "0x3d3d21",
-    "size": 1,
-    "max": 1
+    "offset": "0x5ab274",
+    "size": 4,
+    "target": 1000,
+    "max": 100000000
    }
   },
   {
-   "id": "a14",
+   "id": "spin_dash_30",
    "name": "Gallant Spin Dash",
    "desc": "Defeat 30 enemies with the Spin Dash",
    "points": 10,
    "steam": "ID_14_DEFEAT_ENEMY_BY_SPIN_DASH",
    "rule": {
     "type": "flag",
-    "offset": "0x3d3d25",
-    "size": 1,
-    "max": 1
+    "offset": "0x5ab26c",
+    "size": 4,
+    "target": 30,
+    "max": 100000000
    }
   },
   {
-   "id": "a15",
+   "id": "enemies_50",
    "name": "Newbie Hero",
    "desc": "Defeat 50 enemies in total",
    "points": 10,
    "steam": "ID_15_NOVICE_HERO",
    "rule": {
     "type": "flag",
-    "offset": "0x3d3d29",
-    "size": 1,
-    "max": 1
+    "offset": "0x5ab264",
+    "size": 4,
+    "target": 50,
+    "max": 100000000
    }
   },
   {
-   "id": "a16",
-   "name": "Museum Time",
-   "desc": "View a Premium Collection item in the Museum",
-   "points": 10,
-   "steam": "ID_16_WATCH_AT_MUSEUM",
-   "rule": {
-    "type": "flag",
-    "offset": "0x3d3d2d",
-    "size": 1,
-    "max": 1
-   }
-  },
-  {
-   "id": "a17",
-   "name": "Very First Mission Clear!",
-   "desc": "Clear a Mission",
-   "points": 10,
-   "steam": "ID_17_CLEAR_FIRST_MISSION",
-   "rule": {
-    "type": "flag",
-    "offset": "0x3d3d31",
-    "size": 1,
-    "max": 1
-   }
-  },
-  {
-   "id": "a18",
-   "name": "Knuckles the Echidna",
-   "desc": "Glide as Knuckles",
-   "points": 10,
-   "steam": "ID_18_KNUCKLES_GLIDING",
-   "rule": {
-    "type": "flag",
-    "offset": "0x3d3d35",
-    "size": 1,
-    "max": 1
-   }
-  },
-  {
-   "id": "a19",
-   "name": "Miles \"Tails\" Prower",
-   "desc": "Fly as Tails",
-   "points": 10,
-   "steam": "ID_19_TAILS_FLYING",
-   "rule": {
-    "type": "flag",
-    "offset": "0x3d3d39",
-    "size": 1,
-    "max": 1
-   }
-  },
-  {
-   "id": "a20",
-   "name": "Boss Rush Attempt",
-   "desc": "Try the Boss Rush of any game",
-   "points": 10,
-   "steam": "ID_20_CHALLENGE_BOSSRUSH",
-   "rule": {
-    "type": "flag",
-    "offset": "0x3d3d3d",
-    "size": 1,
-    "max": 1
-   }
-  },
-  {
-   "id": "a21",
-   "name": "Sonic the Hedgehog Mission Master",
-   "desc": "Clear 10 Sonic the Hedgehog Missions with an S rank",
-   "points": 25,
-   "steam": "ID_21_SONIC1_CLEAR_S_RANK_MISSION",
-   "rule": {
-    "type": "flag",
-    "offset": "0x3d3d41",
-    "size": 1,
-    "max": 1
-   }
-  },
-  {
-   "id": "a22",
-   "name": "Sonic CD Mission Master",
-   "desc": "Clear 10 Sonic CD Missions with an S rank",
-   "points": 25,
-   "steam": "ID_22_SONICCD_CLEAR_S_RANK_MISSION",
-   "rule": {
-    "type": "flag",
-    "offset": "0x3d3d45",
-    "size": 1,
-    "max": 1
-   }
-  },
-  {
-   "id": "a23",
-   "name": "Sonic the Hedgehog 2 Mission Master",
-   "desc": "Clear 10 Sonic the Hedgehog 2 Missions with an S rank",
-   "points": 25,
-   "steam": "ID_23_SONIC2_CLEAR_S_RANK_MISSION",
-   "rule": {
-    "type": "flag",
-    "offset": "0x3d3d49",
-    "size": 1,
-    "max": 1
-   }
-  },
-  {
-   "id": "a24",
-   "name": "S3 & K Mission Master",
-   "desc": "Clear 10 Sonic the Hedgehog 3 & Knuckles Missions with an S rank",
-   "points": 25,
-   "steam": "ID_24_SONIC3K_CLEAR_S_RANK_MISSION",
-   "rule": {
-    "type": "flag",
-    "offset": "0x3d3d4d",
-    "size": 1,
-    "max": 1
-   }
-  },
-  {
-   "id": "a25",
-   "name": "To the Mirror World",
-   "desc": "Play Mirror Mode",
-   "points": 10,
-   "steam": "ID_25_PLAY_MIRRORING",
-   "rule": {
-    "type": "flag",
-    "offset": "0x3d3d51",
-    "size": 1,
-    "max": 1
-   }
-  },
-  {
-   "id": "a26",
-   "name": "Movie Maniac",
-   "desc": "Unlock 6 movies in the collection with Coins",
-   "points": 10,
-   "steam": "ID_26_MOVIE_MANIA",
-   "rule": {
-    "type": "flag",
-    "offset": "0x3d3d55",
-    "size": 1,
-    "max": 1
-   }
-  },
-  {
-   "id": "a27",
-   "name": "Sound Savant",
-   "desc": "Unlock 10 sounds in the collection with Coins",
-   "points": 10,
-   "steam": "ID_27_SOUND_MANIA",
-   "rule": {
-    "type": "flag",
-    "offset": "0x3d3d59",
-    "size": 1,
-    "max": 1
-   }
-  },
-  {
-   "id": "a28",
-   "name": "Art Appreciator",
-   "desc": "Unlock 30 pieces of art in the collection with Coins",
-   "points": 10,
-   "steam": "ID_28_ART_MANIA",
-   "rule": {
-    "type": "flag",
-    "offset": "0x3d3d5d",
-    "size": 1,
-    "max": 1
-   }
-  },
-  {
-   "id": "a29",
+   "id": "enemies_200",
    "name": "Everyone's Hero",
    "desc": "Defeat 200 enemies in total",
    "points": 10,
    "steam": "ID_29_HERO_FOR_ALL",
    "rule": {
     "type": "flag",
-    "offset": "0x3d3d61",
-    "size": 1,
-    "max": 1
+    "offset": "0x5ab264",
+    "size": 4,
+    "target": 200,
+    "max": 100000000
    }
   },
   {
-   "id": "a30",
-   "name": "Super Sonic",
-   "desc": "Turn into Super Sonic",
+   "id": "s_rank_sonic1",
+   "name": "Sonic the Hedgehog Mission Master",
+   "desc": "Clear 10 Sonic the Hedgehog Missions with an S rank",
+   "points": 25,
+   "steam": "ID_21_SONIC1_CLEAR_S_RANK_MISSION",
+   "rule": {
+    "type": "flag",
+    "offset": "0x5ab2e4",
+    "size": 4,
+    "target": 10,
+    "max": 100000000
+   }
+  },
+  {
+   "id": "s_rank_cd",
+   "name": "Sonic CD Mission Master",
+   "desc": "Clear 10 Sonic CD Missions with an S rank",
+   "points": 25,
+   "steam": "ID_22_SONICCD_CLEAR_S_RANK_MISSION",
+   "rule": {
+    "type": "flag",
+    "offset": "0x5ab2ec",
+    "size": 4,
+    "target": 10,
+    "max": 100000000
+   }
+  },
+  {
+   "id": "s_rank_sonic2",
+   "name": "Sonic the Hedgehog 2 Mission Master",
+   "desc": "Clear 10 Sonic the Hedgehog 2 Missions with an S rank",
+   "points": 25,
+   "steam": "ID_23_SONIC2_CLEAR_S_RANK_MISSION",
+   "rule": {
+    "type": "flag",
+    "offset": "0x5ab2f4",
+    "size": 4,
+    "target": 10,
+    "max": 100000000
+   }
+  },
+  {
+   "id": "s_rank_s3k",
+   "name": "S3 & K Mission Master",
+   "desc": "Clear 10 Sonic the Hedgehog 3 & Knuckles Missions with an S rank",
+   "points": 25,
+   "steam": "ID_24_SONIC3K_CLEAR_S_RANK_MISSION",
+   "rule": {
+    "type": "flag",
+    "offset": "0x5ab2fc",
+    "size": 4,
+    "target": 10,
+    "max": 100000000
+   }
+  },
+  {
+   "id": "mirror_mode",
+   "name": "To the Mirror World",
+   "desc": "Play Mirror Mode",
    "points": 10,
-   "steam": "ID_30_TRANSFORM_SUPER_SONIC",
+   "steam": "ID_25_PLAY_MIRRORING",
    "rule": {
     "type": "flag",
-    "offset": "0x3d3d65",
-    "size": 1,
-    "max": 1
+    "offset": "0x5ab304",
+    "size": 4,
+    "target": 1,
+    "max": 100000000
    }
   },
   {
-   "id": "a31",
-   "name": "Cleared Sonic the Hedgehog",
-   "desc": "Clear Sonic the Hedgehog in Anniversary or Classic Mode",
-   "points": 25,
-   "steam": "ID_31_SONIC1_CLEAR_ALL_STAGE",
+   "id": "movies_6",
+   "name": "Movie Maniac",
+   "desc": "Unlock 6 movies in the collection with Coins",
+   "points": 10,
+   "steam": "ID_26_MOVIE_MANIA",
    "rule": {
     "type": "flag",
-    "offset": "0x3d3d69",
-    "size": 1,
-    "max": 1
+    "offset": "0x5ab30c",
+    "size": 4,
+    "target": 6,
+    "max": 100000000
    }
   },
   {
-   "id": "a32",
-   "name": "Cleared Sonic CD",
-   "desc": "Clear Sonic CD in Anniversary or Classic Mode",
-   "points": 25,
-   "steam": "ID_32_SONICCD_CLEAR_ALL_STAGE",
+   "id": "sounds_10",
+   "name": "Sound Savant",
+   "desc": "Unlock 10 sounds in the collection with Coins",
+   "points": 10,
+   "steam": "ID_27_SOUND_MANIA",
    "rule": {
     "type": "flag",
-    "offset": "0x3d3d6d",
-    "size": 1,
-    "max": 1
+    "offset": "0x5ab314",
+    "size": 4,
+    "target": 10,
+    "max": 100000000
    }
   },
   {
-   "id": "a33",
-   "name": "Cleared Sonic the Hedgehog 2",
-   "desc": "Clear Sonic the Hedgehog 2 in Anniversary or Classic Mode",
-   "points": 25,
-   "steam": "ID_33_SONIC2_CLEAR_ALL_STAGE",
+   "id": "art_30",
+   "name": "Art Appreciator",
+   "desc": "Unlock 30 pieces of art in the collection with Coins",
+   "points": 10,
+   "steam": "ID_28_ART_MANIA",
    "rule": {
     "type": "flag",
-    "offset": "0x3d3d71",
-    "size": 1,
-    "max": 1
-   }
-  },
-  {
-   "id": "a34",
-   "name": "Cleared Sonic the Hedgehog 3 & Knuckles",
-   "desc": "Clear Sonic the Hedgehog 3 & Knuckles in Anniversary or Classic Mode",
-   "points": 25,
-   "steam": "ID_34_SONIC3K_CLEAR_ALL_STAGE",
-   "rule": {
-    "type": "flag",
-    "offset": "0x3d3d75",
-    "size": 1,
-    "max": 1
-   }
-  },
-  {
-   "id": "a35",
-   "name": "All Clear!",
-   "desc": "Clear all 4 games",
-   "points": 50,
-   "steam": "ID_35_CLEAR_ALL_TITLE",
-   "rule": {
-    "type": "flag",
-    "offset": "0x3d3d79",
-    "size": 1,
-    "max": 1
+    "offset": "0x5ab31c",
+    "size": 4,
+    "target": 30,
+    "max": 100000000
    }
   },
   {

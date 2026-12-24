@@ -106,7 +106,7 @@ game's card: **Save** or **Needs a hook**.
 | **Demon Slayer: The Hinokami Chronicles** 1 and 2 | 37, 22 (+ 4 each) | 37 of 47 and 22 of 38 Steam achievements, from the game's own record |
 | **Stardew Valley** | 42 + 4 play-time | 42 of 49 Steam achievements: the game's own record, the mines, skill levels |
 | **Risk of Rain 2** | 205 + 4 play-time | every Steam achievement, from the game's own record (the newest DLC may not be on Switch) |
-| **Sonic Origins** | 36 + 4 play-time | every achievement, from the game's own record |
+| **Sonic Origins** | 12 + 4 play-time | rings, enemies, Spin Dash, S rank missions, Mirror Mode and the museum (movies, sounds, art); needs the save of an up-to-date game |
 | **TMNT: Shredder's Revenge** | 26 + 4 play-time | 26 of 30 Steam achievements, from the game's own record |
 | **Bluey: The Videogame** | 22 + 4 play-time | every Steam achievement, from the game's own record |
 | **Aeterna Noctis** | 21 + 4 play-time | 21 of 142 Steam achievements: bosses, story, level 20, 1,000 deaths |
