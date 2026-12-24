@@ -115,6 +115,43 @@ int main() {
         check(value(g, "any_04") == 255, "no \"file\": every file's slots count (255)");
         if (fails) for (const std::string& l : g.debug) printf("   %s\n", l.c_str());
     }
+    // "other_versions": the save of another game version, known by its size, with its offsets moved
+    GameDef vd;
+    check(parseGameDef(R"({"title_id":"0100000000ABC001","name":"V","reader":"binary_le","file_size":32,
+        "other_versions":[{"file_size":24,"shift":"-0x08"},{"file_size":40}],"save_files":["s.dat"],"achievements":[
+        {"id":"x","name":"x","rule":{"type":"flag","offset":"0x10","size":1,"target":7}},
+        {"id":"low","name":"l","rule":{"type":"flag","offset":"0x04","size":1,"target":1}},
+        {"id":"need","name":"n","rule":{"type":"flag","offset":"0x10","size":1,"target":7,"needs":{"offset":"0x10","size":1,"min":7}}},
+        {"id":"range","name":"r","rule":{"type":"count","ranges":[["0x10",1]],"size":1,"target":1}},
+        {"id":"find","name":"f","rule":{"type":"flag","find":"KEY","offset":0,"size":1,"target":5}}]})", vd, err) && vd.otherVersions.size() == 2, "other_versions parsed");
+    for (int stream = 0; stream < 2; stream++) {
+        auto run = [&](size_t size, size_t at) {
+            MemSource s;
+            s.stream = stream;
+            std::vector<uint8_t> d(size, 9);
+            d[at] = 7;
+            memcpy(&d[size - 5], "KEY\x05", 4);
+            s.files["s.dat"] = d;
+            Game g;
+            g.id = vd.id;
+            applyGameDef(g, vd);
+            evaluateSave(g, s);
+            return g;
+        };
+        const Game now = run(32, 16), old = run(24, 8), grown = run(40, 16), unknown = run(28, 16);
+        for (const Game* g : {&now, &old, &grown}) {
+            check(g->saveStatus == SaveStatus::Ok && value(*g, "x") == 7 && value(*g, "need") == 7 && value(*g, "range") == 1, "a known version: read at its own place");
+            check(value(*g, "find") == 5, "a \"find\" rule goes by its text: not moved");
+        }
+        check(value(now, "low") == 9 && value(old, "low") == 0, "moved before the start of the file: no value");
+        check(unknown.saveStatus == SaveStatus::Unreadable && unknown.otherVersion && !now.otherVersion && value(unknown, "x") == 0, "an unknown size: refused, said to be another version");
+    }
+    for (const char* bad : {R"({"file_size":32})", R"({"file_size":24,"shift":"8 bytes"})", R"({"shift":4})"}) {
+        GameDef d;
+        std::string e;
+        parseGameDef((std::string(R"({"title_id":"0100000000ABC001","name":"V","reader":"binary_le","file_size":32,"other_versions":[)") + bad + R"(],"save_files":["s.dat"],"achievements":[{"id":"x","name":"x","rule":{"type":"flag","offset":1}}]})").c_str(), d, e);
+        check(d.otherVersions.empty() && e.find("other_versions") != std::string::npos, "a wrong entry is reported and left out");
+    }
     printf(fails ? "%d FAILED\n" : "all passed\n", fails);
     return fails ? 1 : 0;
 }

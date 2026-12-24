@@ -8,8 +8,12 @@ static const int SIDE_X = 912, SIDE_W = 320, LIST_H = ACH_H * ACH_ROWS + 8;
 
 std::vector<int> gameTools(const UI& ui) {
     if (ui.sel == 0) return {TOOL_DEBUG, TOOL_RELOCK};
-    if (!ui.lib.games[ui.sel].hiddenAchs.empty()) return {TOOL_SCOUT, TOOL_HIDDEN, TOOL_CAPTURES, TOOL_DEBUG, TOOL_RELOCK};
-    return {TOOL_SCOUT, TOOL_CAPTURES, TOOL_DEBUG, TOOL_RELOCK};
+    std::vector<int> v;
+    if (ui.canSend) v.push_back(TOOL_SEND);
+    v.push_back(TOOL_SCOUT);
+    if (!ui.lib.games[ui.sel].hiddenAchs.empty()) v.push_back(TOOL_HIDDEN);
+    v.insert(v.end(), {TOOL_CAPTURES, TOOL_DEBUG, TOOL_RELOCK});
+    return v;
 }
 
 std::vector<int> infoButtons(const UI& ui) {
@@ -173,7 +177,7 @@ static void drawSide(UI& ui, const Game& g) {
         text(ui, x + 6, by + 51, theme::T_SMALL, a.name, theme::TEXT, SEMIBOLD, iw - 24 - pw);
         bar(c, x + 6, by + 66, iw - 12, theme::BAR_H, a.value / a.rule.target, theme::GOLD);
     }
-    static const char* const KEYS[] = {"hint.scout", "hint.captures", "settings.debug", "hint.relock_game", "hidden.title"};
+    static const char* const KEYS[] = {"hint.scout", "hint.captures", "settings.debug", "hint.relock_game", "hidden.title", "hint.send_save"};
     for (size_t i = 0; i < tools.size(); i++) {
         const int ty = toolsY + (int)i * 46, k = tools[i];
         const bool sel = ui.toolFocus && (int)i == ui.toolSel;
@@ -182,7 +186,7 @@ static void drawSide(UI& ui, const Game& g) {
             c.fillRound(SIDE_X + 8, ty + 2, SIDE_W - 16, 43, theme::R_TILE, theme::RAISED);
             c.strokeRound(SIDE_X + 8, ty + 2, SIDE_W - 16, 43, theme::R_TILE, theme::FOCUS, theme::GOLD);
         }
-        uint32_t tc = k == TOOL_SCOUT ? theme::CYAN : k == TOOL_RELOCK ? theme::DANGER : theme::TEXT;
+        uint32_t tc = k == TOOL_SCOUT ? theme::CYAN : k == TOOL_SEND ? theme::GOLD : k == TOOL_RELOCK ? theme::DANGER : theme::TEXT;
         int vw = 0;
         if (k == TOOL_SCOUT) {
             static const char* const SHORT[] = {"scout.short.none", "scout.short.analyzed", "scout.short.ready", "scout.short.installed", "scout.short.stale"};

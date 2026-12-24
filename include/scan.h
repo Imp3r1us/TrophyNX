@@ -14,6 +14,8 @@ struct ScanGame {   // one game of the scan, for the share list
     std::string name, reader, verdict;
     uint64_t bytes = 0;   // all its save files
     int files = 0;
+    uint32_t version = 0;      // sent from the game's page: its installed version (0 = not known)
+    bool unreadable = false;   // sent from the game's page: the game has a list, which can't read this save
 };
 
 struct ScanSummary {

@@ -24,6 +24,8 @@ ok(s.games[0].files.length === 2 && !('extra' in s.games[0].files[0]) && !('data
 const bin = I.sanitize({ format: 'trophynx-scan', backup: true, games: [{ title_id: '0100AAAA00000000', files: [
   { path: 'a.bin', format: 'binary', size: 3, data_b64: 'QUJD' }, { path: 'b.json', format: 'json', size: 3, data_b64: 'e30=' }] }] });
 ok(!bin.games[0].files[0].data_b64 && bin.games[0].files[1].data_b64 === 'e30=', 'backups: only usable formats keep their data in samples/');
+const old = I.sanitize({ format: 'trophynx-scan', games: [{ title_id: '0100AAAA00000000', unreadable: true, game_version: 131072, files: [] }, { title_id: '0100AAAA00000001', unreadable: 'x', game_version: 'y', files: [] }] });
+ok(old.games[0].unreadable === true && old.games[0].game_version === 131072 && !('unreadable' in old.games[1]) && !('game_version' in old.games[1]), 'a save our list can\'t read: marked, with the game version');
 let threw = 0;
 for (const b of [null, {}, { format: 'other', games: [] }, { format: 'trophynx-scan', games: 'x' }, { format: 'trophynx-scan', games: [{ title_id: 'x' }] }]) {
   try { I.sanitize(b); } catch (e) { threw++; }

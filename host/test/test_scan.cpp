@@ -122,6 +122,14 @@ int main() {
     ok(bs.find("\"backup\":true") != std::string::npos && bs.find("\"user\"") == std::string::npos, "marked backup, no user id");
     ok(bs.find("big.dat") != std::string::npos && bs.find("\"format\":\"text\"") != std::string::npos, "the 20 MB file is in it");
     ok(sum.list.size() == 30 && sum.list[0].bytes == json3mb.size() + blob20mb.size() && sum.list[0].files == 2, "scan lists games with sizes");
+    ok(bs.find("unreadable") == std::string::npos && bs.find("game_version") == std::string::npos, "nothing more for a game of the scan");
+    std::vector<ScanGame> one = {pick[0]};   // "Send this save" on a game's page
+    one[0].version = 131072;
+    one[0].unreadable = true;
+    ok(writeSaveBackup(one, bpath, raw, err), "one game written: " + err);
+    readFile(bpath, bk);
+    bs.assign(bk.begin(), bk.end());
+    ok(bs.find("\"game_version\":131072,\"unreadable\":true") != std::string::npos, "an unreadable save: said so, with the game's version");
     std::vector<ScanGame> missing = {ScanGame()};
     missing[0].name = "gone";
     ok(!writeSaveBackup(missing, bpath, raw, err) && !pathExists(bpath), "a save that can't be opened: error, no file left");

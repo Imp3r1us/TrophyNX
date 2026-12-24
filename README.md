@@ -11,11 +11,6 @@ statistics and saves (read-only), unlocks achievements, and shows a popup in gam
 
 ![Achievement popup in Breath of the Wild](docs/popup-botw.jpg)
 
-> Formerly "Switch Achievements". Since 0.9.0 the app is `sdmc:/switch/TrophyNX.nro` and its data folder
-> `sdmc:/switch/TrophyNX/`. On first launch the app moves the old `sdmc:/switch/SwitchAchievements/` folder there
-> (unlocks, settings, definitions) and deletes the old `SwitchAchievements.nro`; the live module (same program id
-> 420000000000AC01) keeps using the old folder until then.
-
 > **Help wanted!** TrophyNX is a one-person project and grows with its players: save files, achievement ideas and
 > tests on more games. See [How you can help](#how-you-can-help).
 
@@ -106,7 +101,7 @@ game's card: **Save** or **Needs a hook**.
 | **Demon Slayer: The Hinokami Chronicles** 1 and 2 | 37, 22 (+ 4 each) | 37 of 47 and 22 of 38 Steam achievements, from the game's own record |
 | **Stardew Valley** | 42 + 4 play-time | 42 of 49 Steam achievements: the game's own record, the mines, skill levels |
 | **Risk of Rain 2** | 205 + 4 play-time | every Steam achievement, from the game's own record (the newest DLC may not be on Switch) |
-| **Sonic Origins** | 12 + 4 play-time | rings, enemies, Spin Dash, S rank missions, Mirror Mode and the museum (movies, sounds, art); needs the save of an up-to-date game |
+| **Sonic Origins** | 12 + 4 play-time | rings, enemies, Spin Dash, S rank missions, Mirror Mode and the museum (movies, sounds, art); reads the 2022 save and the current one |
 | **TMNT: Shredder's Revenge** | 26 + 4 play-time | 26 of 30 Steam achievements, from the game's own record |
 | **Bluey: The Videogame** | 22 + 4 play-time | every Steam achievement, from the game's own record |
 | **Aeterna Noctis** | 21 + 4 play-time | 21 of 142 Steam achievements: bosses, story, level 20, 1,000 deaths |
@@ -317,6 +312,12 @@ lines mean: [docs/live-module.md](docs/live-module.md#popups). Still stuck? Open
 
 Every game needs someone to work out *where* its progress is stored and *which* achievements make sense.
 That is where help is needed most, and you don't need to know how to code.
+
+### Send a save TrophyNX can't read
+
+After a game update, its save can change: the game's page then says that the save comes from another version of the game,
+and nothing is unlocked from it. **Send this save**, on the right of that page, shares this game's save so your version can
+be added. What is sent and what for is shown first (see below), plus the game's version; nothing leaves without **X**.
 
 ### Share your saves from the app
 
