@@ -737,6 +737,17 @@ const isZlibHeader = (d) => d.length > 6 && (d[0] & 0x0F) === 8 && (d[0] >> 4) <
 function unwrapLayers(buf, steps) {
   if (typeof steps === 'string') steps = [steps];
   for (const st of steps || []) {
+    if (st.startsWith('nrbf_with:')) {   // several .NET streams in one file: from the start of the one that holds this text
+      const text = new TextEncoder().encode(st.slice(10)), head = [0, 1, 0, 0, 0, 255, 255, 255, 255, 1, 0, 0, 0, 0, 0, 0, 0];
+      const has = (p, x) => { if (p + x.length > buf.length) return false; for (let i = 0; i < x.length; i++) if (buf[p + i] !== x[i]) return false; return true; };
+      let at = text.length ? 0 : buf.length;
+      while (at < buf.length && !has(at, text)) at++;
+      let start = at < buf.length ? at : -1;
+      while (start >= 0 && !has(start, head)) start--;
+      if (start < 0) throw new Error("no .NET stream holds '" + st.slice(10) + "'");
+      buf = buf.subarray(start);
+      continue;
+    }
     for (let r = 0, rounds = st === 'auto' ? 4 : 1; r < rounds; r++) {
       let skip = 0;
       if (st === 'gzip') { skip = gzipHeaderLen(buf); if (!skip) throw new Error('not gzip data'); }

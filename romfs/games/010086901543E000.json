@@ -1,0 +1,276 @@
+{
+ "title_id": "010086901543E000",
+ "name": "Doki Doki Literature Club Plus!",
+ "reader": "nrbf",
+ "save_files": [
+  "save_launcher.sav"
+ ],
+ "_note": "Real save: a (nearly) complete one shared on GBAtemp. save_launcher.sav is several .NET streams in a row. The one with UnlockSystem+UnlockProgress is a dictionary whose keys are the FNV-1a hash of each id (Steam's 19 are all there), with a Completed flag: 14 of 19 are set, each with its date.",
+ "unwrap": [
+  "nrbf_with:UnlockSystem+UnlockProgress"
+ ],
+ "min_app": "0.53.0",
+ "achievements": [
+  {
+   "id": "act_2",
+   "name": "Start a New Game",
+   "desc": "Start a New Game.",
+   "points": 10,
+   "steam": "act_2",
+   "rule": {
+    "type": "flag",
+    "path": "[Key=3462751114]/Value/Completed"
+   }
+  },
+  {
+   "id": "perfect_poem_sayori",
+   "name": "Perfect! Sayori",
+   "desc": "Write a perfect poem for Sayori.",
+   "points": 25,
+   "steam": "perfect_poem_sayori",
+   "rule": {
+    "type": "flag",
+    "path": "[Key=2000861516]/Value/Completed"
+   }
+  },
+  {
+   "id": "perfect_poem_natsuki",
+   "name": "Perfect! Natsuki",
+   "desc": "Write a perfect poem for Natsuki.",
+   "points": 25,
+   "steam": "perfect_poem_natsuki",
+   "rule": {
+    "type": "flag",
+    "path": "[Key=3903737088]/Value/Completed"
+   }
+  },
+  {
+   "id": "perfect_poem_yuri",
+   "name": "Perfect! Yuri",
+   "desc": "Write a perfect poem for Yuri.",
+   "points": 25,
+   "steam": "perfect_poem_yuri",
+   "rule": {
+    "type": "flag",
+    "path": "[Key=3291199742]/Value/Completed"
+   }
+  },
+  {
+   "id": "perfect_poem_monika",
+   "name": "Perfect! Monika",
+   "desc": "Write a perfect poem for Monika.",
+   "points": 25,
+   "steam": "perfect_poem_monika",
+   "rule": {
+    "type": "flag",
+    "path": "[Key=1844138184]/Value/Completed"
+   }
+  },
+  {
+   "id": "epilogue_cg",
+   "name": "Friendship and Literature",
+   "desc": "Finish all of the Side Stories.",
+   "points": 25,
+   "steam": "epilogue_cg",
+   "rule": {
+    "type": "flag",
+    "path": "[Key=3070616504]/Value/Completed"
+   }
+  },
+  {
+   "id": "testvm_open",
+   "name": "Breakthrough",
+   "desc": "Achieve 100% data collection.",
+   "points": 25,
+   "steam": "testvm_open",
+   "rule": {
+    "type": "flag",
+    "path": "[Key=4178693813]/Value/Completed"
+   }
+  },
+  {
+   "id": "final_message",
+   "name": "Thank you",
+   "desc": "Love, Monika",
+   "points": 10,
+   "steam": "final_message",
+   "rule": {
+    "type": "flag",
+    "path": "[Key=1002469327]/Value/Completed"
+   },
+   "hidden": true
+  },
+  {
+   "id": "dan_message",
+   "name": "Dan says hi",
+   "desc": "Find Dan's special note.",
+   "points": 10,
+   "steam": "dan_message",
+   "rule": {
+    "type": "flag",
+    "path": "[Key=2651756116]/Value/Completed"
+   },
+   "hidden": true
+  },
+  {
+   "id": "speed_poetry",
+   "name": "Any% WR attempts",
+   "desc": "Write a poem in 20 seconds or less.",
+   "points": 10,
+   "steam": "speed_poetry",
+   "rule": {
+    "type": "flag",
+    "path": "[Key=2464557096]/Value/Completed"
+   },
+   "hidden": true
+  },
+  {
+   "id": "monika_topics_15",
+   "name": "She will never be real",
+   "desc": "Listen to a lot of what Monika has to say.",
+   "points": 10,
+   "steam": "monika_topics_15",
+   "rule": {
+    "type": "flag",
+    "path": "[Key=1972829240]/Value/Completed"
+   },
+   "hidden": true
+  },
+  {
+   "id": "poetry_slam",
+   "name": "Doki Doki Poetry Slam",
+   "desc": "Spend enough time during the poem minigame for the music to loop.",
+   "points": 10,
+   "steam": "poetry_slam",
+   "rule": {
+    "type": "flag",
+    "path": "[Key=2549856828]/Value/Completed"
+   },
+   "hidden": true
+  },
+  {
+   "id": "draw_boxes",
+   "name": "Good feature",
+   "desc": "Draw boxes on the desktop.",
+   "points": 10,
+   "steam": "draw_boxes",
+   "rule": {
+    "type": "flag",
+    "path": "[Key=595150801]/Value/Completed"
+   },
+   "hidden": true
+  },
+  {
+   "id": "change_wallpaper",
+   "name": "Error",
+   "desc": "Your desktop wallpaper could not be changed due to an administrative policy restriction on this computer. For more information, contact your system administrator.",
+   "points": 10,
+   "steam": "change_wallpaper",
+   "rule": {
+    "type": "flag",
+    "path": "[Key=1082705240]/Value/Completed"
+   },
+   "hidden": true
+  },
+  {
+   "id": "killed_everyone",
+   "name": "Ruin everything",
+   "desc": "Ruin the game.",
+   "points": 10,
+   "steam": "killed_everyone",
+   "rule": {
+    "type": "flag",
+    "path": "[Key=2387534336]/Value/Completed"
+   },
+   "hidden": true
+  },
+  {
+   "id": "dont_quit",
+   "name": "No",
+   "desc": "Choose not to quit DDLC.",
+   "points": 10,
+   "steam": "dont_quit",
+   "rule": {
+    "type": "flag",
+    "path": "[Key=2858917836]/Value/Completed"
+   },
+   "hidden": true
+  },
+  {
+   "id": "mixtape",
+   "name": "Buy my mixtape",
+   "desc": "Spend 20 minutes listening to music on the desktop.",
+   "points": 10,
+   "steam": "mixtape",
+   "rule": {
+    "type": "flag",
+    "path": "[Key=1688134033]/Value/Completed"
+   },
+   "hidden": true
+  },
+  {
+   "id": "project_plan_open",
+   "name": "Stonks",
+   "desc": "Review Paula's project plan.",
+   "points": 10,
+   "steam": "project_plan_open",
+   "rule": {
+    "type": "flag",
+    "path": "[Key=2868820085]/Value/Completed"
+   },
+   "hidden": true
+  },
+  {
+   "id": "second_delete",
+   "name": "2-Stocked",
+   "desc": "Delete Monika twice while getting deleted zero times.",
+   "points": 25,
+   "steam": "second_delete",
+   "rule": {
+    "type": "flag",
+    "path": "[Key=443715169]/Value/Completed"
+   },
+   "hidden": true
+  },
+  {
+   "id": "t_launch",
+   "name": "Literature Club Member",
+   "desc": "Launch Doki Doki Literature Club Plus! 10 times",
+   "points": 10,
+   "rule": {
+    "type": "launches",
+    "target": 10
+   }
+  },
+  {
+   "id": "t_hours_3",
+   "name": "Poetry Enthusiast",
+   "desc": "Play Doki Doki Literature Club Plus! for 3 hours",
+   "points": 10,
+   "rule": {
+    "type": "playtime_hours",
+    "target": 3
+   }
+  },
+  {
+   "id": "t_hours_15",
+   "name": "Just Monika",
+   "desc": "Play Doki Doki Literature Club Plus! for 15 hours",
+   "points": 25,
+   "rule": {
+    "type": "playtime_hours",
+    "target": 15
+   }
+  },
+  {
+   "id": "t_hours_40",
+   "name": "Forever Yours",
+   "desc": "Play Doki Doki Literature Club Plus! for 40 hours",
+   "points": 50,
+   "rule": {
+    "type": "playtime_hours",
+    "target": 40
+   }
+  }
+ ]
+}

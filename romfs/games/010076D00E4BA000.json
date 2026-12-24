@@ -1,0 +1,2325 @@
+{
+ "title_id": "010076D00E4BA000",
+ "name": "Risk of Rain 2",
+ "reader": "binary_le",
+ "save_files": [
+  "UserProfile"
+ ],
+ "_note": "Real save: a (nearly) complete one shared on GBAtemp. UserProfile is XML; achievementsList is a text of the game's achievement names, the same as Steam's ids (all 97 of the save are). Later DLC ones may not be in the Switch version.",
+ "min_app": "0.53.0",
+ "achievements": [
+  {
+   "id": "attackspeed",
+   "name": "Rapidfire",
+   "desc": "Reach +200% attack speed.",
+   "points": 10,
+   "steam": "AttackSpeed",
+   "rule": {
+    "type": "flag",
+    "find": "AttackSpeed"
+   }
+  },
+  {
+   "id": "automationactivation",
+   "name": "Automation Activation",
+   "desc": "Activate 6 turrets in a single run.",
+   "points": 10,
+   "steam": "AutomationActivation",
+   "rule": {
+    "type": "flag",
+    "find": "AutomationActivation"
+   }
+  },
+  {
+   "id": "beatarena",
+   "name": "...To Be Left Alone",
+   "desc": "Stabilize the Cell in the Void Fields.",
+   "points": 10,
+   "steam": "BeatArena",
+   "rule": {
+    "type": "flag",
+    "find": "BeatArena"
+   }
+  },
+  {
+   "id": "burntodeath",
+   "name": "Warm For Life",
+   "desc": "Die three times while burning.",
+   "points": 10,
+   "steam": "BurnToDeath",
+   "rule": {
+    "type": "flag",
+    "find": "BurnToDeath"
+   }
+  },
+  {
+   "id": "captainbuymegadrone",
+   "name": "Captain: Worth Every Penny",
+   "desc": "As Captain, repair and recruit a TC-280 Prototype.",
+   "points": 10,
+   "steam": "CaptainBuyMegaDrone",
+   "rule": {
+    "type": "flag",
+    "find": "CaptainBuyMegaDrone"
+   }
+  },
+  {
+   "id": "captaincleargamemonsoon",
+   "name": "Captain: Mastery",
+   "desc": "As Captain, beat the game or obliterate on Monsoon.",
+   "points": 25,
+   "steam": "CaptainClearGameMonsoon",
+   "rule": {
+    "type": "flag",
+    "find": "CaptainClearGameMonsoon"
+   }
+  },
+  {
+   "id": "captainvisitseveralstages",
+   "name": "Captain: Wanderlust",
+   "desc": "As Captain, visit 10 different environments in a single run.",
+   "points": 10,
+   "steam": "CaptainVisitSeveralStages",
+   "rule": {
+    "type": "flag",
+    "find": "CaptainVisitSeveralStages"
+   }
+  },
+  {
+   "id": "carrylunaritems",
+   "name": "Moon Worshipper",
+   "desc": "Carry 5 Lunar items in a single run.",
+   "points": 10,
+   "steam": "CarryLunarItems",
+   "rule": {
+    "type": "flag",
+    "find": "CarryLunarItems"
+   }
+  },
+  {
+   "id": "chargeteleporterwhileneardeath",
+   "name": "Glorious Battle",
+   "desc": "Charge the Teleporter with less than 10% health.",
+   "points": 10,
+   "steam": "ChargeTeleporterWhileNearDeath",
+   "rule": {
+    "type": "flag",
+    "find": "ChargeTeleporterWhileNearDeath"
+   }
+  },
+  {
+   "id": "cleanupduty",
+   "name": "Cleanup Duty",
+   "desc": "Destroy 20 flying rocks in Sky Meadow.",
+   "points": 10,
+   "steam": "CleanupDuty",
+   "rule": {
+    "type": "flag",
+    "find": "CleanupDuty"
+   }
+  },
+  {
+   "id": "commandocleargamemonsoon",
+   "name": "Commando: Mastery",
+   "desc": "As Commando, beat the game or obliterate on Monsoon.",
+   "points": 25,
+   "steam": "CommandoClearGameMonsoon",
+   "rule": {
+    "type": "flag",
+    "find": "CommandoClearGameMonsoon"
+   }
+  },
+  {
+   "id": "commandofastfirststageclear",
+   "name": "Commando: Godspeed",
+   "desc": "As Commando, fully charge the first-stage teleporter before the timer hits 5 minutes.",
+   "points": 10,
+   "steam": "CommandoFastFirstStageClear",
+   "rule": {
+    "type": "flag",
+    "find": "CommandoFastFirstStageClear"
+   }
+  },
+  {
+   "id": "commandokilloverloadingworm",
+   "name": "Commando: Rolling Thunder",
+   "desc": "As Commando, land the killing blow on an Overloading Worm.",
+   "points": 10,
+   "steam": "CommandoKillOverloadingWorm",
+   "rule": {
+    "type": "flag",
+    "find": "CommandoKillOverloadingWorm"
+   }
+  },
+  {
+   "id": "commandononlunarendurance",
+   "name": "Commando: Incorruptible",
+   "desc": "As Commando, clear 20 stages in a single run without picking up any Lunar items.",
+   "points": 10,
+   "steam": "CommandoNonLunarEndurance",
+   "rule": {
+    "type": "flag",
+    "find": "CommandoNonLunarEndurance"
+   }
+  },
+  {
+   "id": "complete20stages",
+   "name": "The Long Road",
+   "desc": "Complete 20 stages in a single run.",
+   "points": 10,
+   "steam": "Complete20Stages",
+   "rule": {
+    "type": "flag",
+    "find": "Complete20Stages"
+   }
+  },
+  {
+   "id": "complete30stagescareer",
+   "name": "Engineering Perfection",
+   "desc": "Complete 30 stages.",
+   "points": 10,
+   "steam": "Complete30StagesCareer",
+   "rule": {
+    "type": "flag",
+    "find": "Complete30StagesCareer"
+   }
+  },
+  {
+   "id": "completemainending",
+   "name": "Washed Away",
+   "desc": "Beat the game.",
+   "points": 10,
+   "steam": "CompleteMainEnding",
+   "rule": {
+    "type": "flag",
+    "find": "CompleteMainEnding"
+   }
+  },
+  {
+   "id": "completemainendinghard",
+   "name": "The Calm",
+   "desc": "Beat the game on Monsoon difficulty.",
+   "points": 25,
+   "steam": "CompleteMainEndingHard",
+   "rule": {
+    "type": "flag",
+    "find": "CompleteMainEndingHard"
+   }
+  },
+  {
+   "id": "completemultibossshrine",
+   "name": "Ascendant",
+   "desc": "Defeat the Teleporter bosses after activating 2 Shrines of the Mountain.",
+   "points": 10,
+   "steam": "CompleteMultiBossShrine",
+   "rule": {
+    "type": "flag",
+    "find": "CompleteMultiBossShrine"
+   }
+  },
+  {
+   "id": "completeprismatictrial",
+   "name": "Prismatically Aligned",
+   "desc": "Complete a Prismatic Trial.",
+   "points": 10,
+   "steam": "CompletePrismaticTrial",
+   "rule": {
+    "type": "flag",
+    "find": "CompletePrismaticTrial"
+   }
+  },
+  {
+   "id": "completeteleporter",
+   "name": "Advancement",
+   "desc": "Complete a Teleporter event.",
+   "points": 10,
+   "steam": "CompleteTeleporter",
+   "rule": {
+    "type": "flag",
+    "find": "CompleteTeleporter"
+   }
+  },
+  {
+   "id": "completeteleporterwithoutinjury",
+   "name": "Flawless",
+   "desc": "Fully charge a Teleporter without getting hit.",
+   "points": 10,
+   "steam": "CompleteTeleporterWithoutInjury",
+   "rule": {
+    "type": "flag",
+    "find": "CompleteTeleporterWithoutInjury"
+   }
+  },
+  {
+   "id": "completethreestages",
+   "name": "Warrior",
+   "desc": "Reach and complete the 3rd Teleporter event without dying.",
+   "points": 10,
+   "steam": "CompleteThreeStages",
+   "rule": {
+    "type": "flag",
+    "find": "CompleteThreeStages"
+   }
+  },
+  {
+   "id": "completethreestageswithouthealing",
+   "name": "Naturopath",
+   "desc": "Without healing, reach and complete the 3rd Teleporter event.",
+   "points": 10,
+   "steam": "CompleteThreeStagesWithoutHealing",
+   "rule": {
+    "type": "flag",
+    "find": "CompleteThreeStagesWithoutHealing"
+   }
+  },
+  {
+   "id": "completeunknownending",
+   "name": "True Respite",
+   "desc": "Obliterate yourself at the Obelisk..",
+   "points": 10,
+   "steam": "CompleteUnknownEnding",
+   "rule": {
+    "type": "flag",
+    "find": "CompleteUnknownEnding"
+   }
+  },
+  {
+   "id": "crococleargamemonsoon",
+   "name": "Acrid: Mastery",
+   "desc": "As Acrid, beat the game or obliterate on Monsoon.",
+   "points": 25,
+   "steam": "CrocoClearGameMonsoon",
+   "rule": {
+    "type": "flag",
+    "find": "CrocoClearGameMonsoon"
+   }
+  },
+  {
+   "id": "crocokillscavenger",
+   "name": "Acrid: Bad Medicine",
+   "desc": "As Acrid, land the final blow on a Scavenger.",
+   "points": 10,
+   "steam": "CrocoKillScavenger",
+   "rule": {
+    "type": "flag",
+    "find": "CrocoKillScavenger"
+   }
+  },
+  {
+   "id": "crocokillweakenemiesmilestone",
+   "name": "Acrid: Easy Prey",
+   "desc": "As Acrid, land the killing blow on 50 total enemies that have 1 hit point left.",
+   "points": 10,
+   "steam": "CrocoKillWeakEnemiesMilestone",
+   "rule": {
+    "type": "flag",
+    "find": "CrocoKillWeakEnemiesMilestone"
+   }
+  },
+  {
+   "id": "crocototalinfectionsmilestone",
+   "name": "Acrid: Pandemic",
+   "desc": "As Acrid, inflict Poison 1000 total times.",
+   "points": 10,
+   "steam": "CrocoTotalInfectionsMilestone",
+   "rule": {
+    "type": "flag",
+    "find": "CrocoTotalInfectionsMilestone"
+   }
+  },
+  {
+   "id": "defeatsuperroboballboss",
+   "name": "Guidance Offline",
+   "desc": "Defeat the unique guardian of Siren's Call.",
+   "points": 10,
+   "steam": "DefeatSuperRoboBallBoss",
+   "rule": {
+    "type": "flag",
+    "find": "DefeatSuperRoboBallBoss"
+   }
+  },
+  {
+   "id": "die5times",
+   "name": "Learning Process",
+   "desc": "Die 5 times.",
+   "points": 10,
+   "steam": "Die5Times",
+   "rule": {
+    "type": "flag",
+    "find": "Die5Times"
+   }
+  },
+  {
+   "id": "die20times",
+   "name": "I Love Dying!",
+   "desc": "Die 20 times.",
+   "points": 10,
+   "steam": "Die20Times",
+   "rule": {
+    "type": "flag",
+    "find": "Die20Times"
+   }
+  },
+  {
+   "id": "discover5equipment",
+   "name": "Experimenting",
+   "desc": "Pick up 5 different types of Equipment.",
+   "points": 10,
+   "steam": "Discover5Equipment",
+   "rule": {
+    "type": "flag",
+    "find": "Discover5Equipment"
+   }
+  },
+  {
+   "id": "discover10uniquetier1",
+   "name": "The Basics",
+   "desc": "Discover 10 unique white items.",
+   "points": 10,
+   "steam": "Discover10UniqueTier1",
+   "rule": {
+    "type": "flag",
+    "find": "Discover10UniqueTier1"
+   }
+  },
+  {
+   "id": "engiarmy",
+   "name": "Engineer: Better With Friends",
+   "desc": "As Engineer, recruit 12 minions at one time.",
+   "points": 10,
+   "steam": "EngiArmy",
+   "rule": {
+    "type": "flag",
+    "find": "EngiArmy"
+   }
+  },
+  {
+   "id": "engicleargamemonsoon",
+   "name": "Engineer: Mastery",
+   "desc": "As Engineer, beat the game or obliterate on Monsoon.",
+   "points": 25,
+   "steam": "EngiClearGameMonsoon",
+   "rule": {
+    "type": "flag",
+    "find": "EngiClearGameMonsoon"
+   }
+  },
+  {
+   "id": "engiclearteleporterwithzeromonsters",
+   "name": "Engineer: Zero Sum",
+   "desc": "As Engineer, finish charging the teleporter with zero monsters remaining on the stage.",
+   "points": 10,
+   "steam": "EngiClearTeleporterWithZeroMonsters",
+   "rule": {
+    "type": "flag",
+    "find": "EngiClearTeleporterWithZeroMonsters"
+   }
+  },
+  {
+   "id": "engikillbossquick",
+   "name": "Engineer: 100% Calculated",
+   "desc": "As Engineer, defeat the teleporter boss in less than 5 seconds after it spawns.",
+   "points": 10,
+   "steam": "EngiKillBossQuick",
+   "rule": {
+    "type": "flag",
+    "find": "EngiKillBossQuick"
+   }
+  },
+  {
+   "id": "failshrinechance",
+   "name": "\"Is This Bugged?\"",
+   "desc": "Fail the Shrine of Chance 3 times in a row.",
+   "points": 10,
+   "steam": "FailShrineChance",
+   "rule": {
+    "type": "flag",
+    "find": "FailShrineChance"
+   }
+  },
+  {
+   "id": "finddevilaltar",
+   "name": "Her Concepts",
+   "desc": "Find the Altar to N'kuhana.",
+   "points": 10,
+   "steam": "FindDevilAltar",
+   "rule": {
+    "type": "flag",
+    "find": "FindDevilAltar"
+   }
+  },
+  {
+   "id": "findtimedchest",
+   "name": "[REDACTED]",
+   "desc": "Open the Timed Security Chest on Rallypoint Delta.",
+   "points": 10,
+   "steam": "FindTimedChest",
+   "rule": {
+    "type": "flag",
+    "find": "FindTimedChest"
+   }
+  },
+  {
+   "id": "finduniquenewtstatues",
+   "name": "Newtist",
+   "desc": "Discover and activate 8 unique Newt Altars.",
+   "points": 10,
+   "steam": "FindUniqueNewtStatues",
+   "rule": {
+    "type": "flag",
+    "find": "FindUniqueNewtStatues"
+   }
+  },
+  {
+   "id": "freemage",
+   "name": "Pause.",
+   "desc": "Free the survivor suspended in time.",
+   "points": 10,
+   "steam": "FreeMage",
+   "rule": {
+    "type": "flag",
+    "find": "FreeMage"
+   }
+  },
+  {
+   "id": "hardelitebosskill",
+   "name": "Deicide",
+   "desc": "Defeat an Elite boss on Monsoon difficulty.",
+   "points": 10,
+   "steam": "HardEliteBossKill",
+   "rule": {
+    "type": "flag",
+    "find": "HardEliteBossKill"
+   }
+  },
+  {
+   "id": "hardhitter",
+   "name": "Macho",
+   "desc": "Deal 5000 damage in one shot.",
+   "points": 10,
+   "steam": "HardHitter",
+   "rule": {
+    "type": "flag",
+    "find": "HardHitter"
+   }
+  },
+  {
+   "id": "huntressallglaivebounceskill",
+   "name": "Huntress: Finishing Touch",
+   "desc": "As Huntress, land a killing blow with every possible hit of a single glaive.",
+   "points": 10,
+   "steam": "HuntressAllGlaiveBouncesKill",
+   "rule": {
+    "type": "flag",
+    "find": "HuntressAllGlaiveBouncesKill"
+   }
+  },
+  {
+   "id": "huntresscleargamemonsoon",
+   "name": "Huntress: Mastery",
+   "desc": "As Huntress, beat the game or obliterate on Monsoon.",
+   "points": 25,
+   "steam": "HuntressClearGameMonsoon",
+   "rule": {
+    "type": "flag",
+    "find": "HuntressClearGameMonsoon"
+   }
+  },
+  {
+   "id": "huntresscollectcrowbars",
+   "name": "Huntress: One Shot, One Kill",
+   "desc": "As Huntress, collect and carry 12 Crowbars at once.",
+   "points": 10,
+   "steam": "HuntressCollectCrowbars",
+   "rule": {
+    "type": "flag",
+    "find": "HuntressCollectCrowbars"
+   }
+  },
+  {
+   "id": "huntressmaintainfullhealthonfrozenwall",
+   "name": "Huntress: Piercing Wind",
+   "desc": "As Huntress, start and finish either Rallypoint Delta or Scorched Acres without falling below 100% health.",
+   "points": 10,
+   "steam": "HuntressMaintainFullHealthOnFrozenWall",
+   "rule": {
+    "type": "flag",
+    "find": "HuntressMaintainFullHealthOnFrozenWall"
+   }
+  },
+  {
+   "id": "killbossquantityinrun",
+   "name": "Blockade Breaker",
+   "desc": "Kill 15 boss monsters in a single run.",
+   "points": 10,
+   "steam": "KillBossQuantityInRun",
+   "rule": {
+    "type": "flag",
+    "find": "KillBossQuantityInRun"
+   }
+  },
+  {
+   "id": "killbossquick",
+   "name": "Keyed Up",
+   "desc": "Defeat the Teleporter boss under 15 seconds.",
+   "points": 10,
+   "steam": "KillBossQuick",
+   "rule": {
+    "type": "flag",
+    "find": "KillBossQuick"
+   }
+  },
+  {
+   "id": "killelementallemurians",
+   "name": "Death Do Us Part",
+   "desc": "Discover the hidden chamber in the Abandoned Aqueduct.",
+   "points": 10,
+   "steam": "KillElementalLemurians",
+   "rule": {
+    "type": "flag",
+    "find": "KillElementalLemurians"
+   }
+  },
+  {
+   "id": "killelitemonster",
+   "name": "Elite Slayer",
+   "desc": "Defeat an Elite-type monster.",
+   "points": 10,
+   "steam": "KillEliteMonster",
+   "rule": {
+    "type": "flag",
+    "find": "KillEliteMonster"
+   }
+  },
+  {
+   "id": "killelitesmilestone",
+   "name": "Cut Down",
+   "desc": "Defeat 500 elite monsters.",
+   "points": 10,
+   "steam": "KillElitesMilestone",
+   "rule": {
+    "type": "flag",
+    "find": "KillElitesMilestone"
+   }
+  },
+  {
+   "id": "killgoldtitaninonecycle",
+   "name": "Blackout",
+   "desc": "Defeat the unique guardian of Gilded Coast without any beacons deactivating.",
+   "points": 10,
+   "steam": "KillGoldTitanInOneCycle",
+   "rule": {
+    "type": "flag",
+    "find": "KillGoldTitanInOneCycle"
+   }
+  },
+  {
+   "id": "killtotalenemies",
+   "name": "Slaughter",
+   "desc": "Defeat 3000 enemies.",
+   "points": 10,
+   "steam": "KillTotalEnemies",
+   "rule": {
+    "type": "flag",
+    "find": "KillTotalEnemies"
+   }
+  },
+  {
+   "id": "loaderbigslam",
+   "name": "Loader: Earthshatter",
+   "desc": "As Loader, land a Charged Gauntlet hit at 300mph or higher.",
+   "points": 10,
+   "steam": "LoaderBigSlam",
+   "rule": {
+    "type": "flag",
+    "find": "LoaderBigSlam"
+   }
+  },
+  {
+   "id": "loadercleargamemonsoon",
+   "name": "Loader: Mastery",
+   "desc": "As Loader, beat the game or obliterate on Monsoon.",
+   "points": 25,
+   "steam": "LoaderClearGameMonsoon",
+   "rule": {
+    "type": "flag",
+    "find": "LoaderClearGameMonsoon"
+   }
+  },
+  {
+   "id": "loaderspeedrun",
+   "name": "Loader: Swing By",
+   "desc": "As Loader, reach and proceed through the Celestial Portal in 25 minutes or less.",
+   "points": 10,
+   "steam": "LoaderSpeedRun",
+   "rule": {
+    "type": "flag",
+    "find": "LoaderSpeedRun"
+   }
+  },
+  {
+   "id": "logcollector",
+   "name": "Bookworm",
+   "desc": "Collect 10 Monster or Environment Logs.",
+   "points": 10,
+   "steam": "LogCollector",
+   "rule": {
+    "type": "flag",
+    "find": "LogCollector"
+   }
+  },
+  {
+   "id": "looponce",
+   "name": "Deja Vu?",
+   "desc": "Loop back to the first stage.",
+   "points": 10,
+   "steam": "LoopOnce",
+   "rule": {
+    "type": "flag",
+    "find": "LoopOnce"
+   }
+  },
+  {
+   "id": "mageairbornemultikill",
+   "name": "Artificer: Orbital Bombardment",
+   "desc": "As Artificer, kill 15 enemies before touching the ground.",
+   "points": 10,
+   "steam": "MageAirborneMultiKill",
+   "rule": {
+    "type": "flag",
+    "find": "MageAirborneMultiKill"
+   }
+  },
+  {
+   "id": "magecleargamemonsoon",
+   "name": "Artificer: Mastery",
+   "desc": "As Artificer, beat the game or obliterate on Monsoon.",
+   "points": 25,
+   "steam": "MageClearGameMonsoon",
+   "rule": {
+    "type": "flag",
+    "find": "MageClearGameMonsoon"
+   }
+  },
+  {
+   "id": "magefastboss",
+   "name": "Artificer: Chunked!",
+   "desc": "As Artificer, fully defeat the teleporter boss in a one-second burst of damage.",
+   "points": 10,
+   "steam": "MageFastBoss",
+   "rule": {
+    "type": "flag",
+    "find": "MageFastBoss"
+   }
+  },
+  {
+   "id": "magemultikill",
+   "name": "Artificer: Massacre",
+   "desc": "As Artificer, perform a multikill of 20 enemies.",
+   "points": 10,
+   "steam": "MageMultiKill",
+   "rule": {
+    "type": "flag",
+    "find": "MageMultiKill"
+   }
+  },
+  {
+   "id": "majormultikill",
+   "name": "Multikill!",
+   "desc": "Kill 15 enemies simultaneously.",
+   "points": 10,
+   "steam": "MajorMultikill",
+   "rule": {
+    "type": "flag",
+    "find": "MajorMultikill"
+   }
+  },
+  {
+   "id": "maxhealingshrine",
+   "name": "One with the Woods",
+   "desc": "Fully upgrade a Shrine of the Woods.",
+   "points": 10,
+   "steam": "MaxHealingShrine",
+   "rule": {
+    "type": "flag",
+    "find": "MaxHealingShrine"
+   }
+  },
+  {
+   "id": "merccleargamemonsoon",
+   "name": "Mercenary: Mastery",
+   "desc": "As Mercenary, beat the game or obliterate on Monsoon.",
+   "points": 25,
+   "steam": "MercClearGameMonsoon",
+   "rule": {
+    "type": "flag",
+    "find": "MercClearGameMonsoon"
+   }
+  },
+  {
+   "id": "merccompletetrialwithfullhealth",
+   "name": "Mercenary: Ethereal",
+   "desc": "As Mercenary, complete a Prismatic Trial without falling below 100% health.",
+   "points": 10,
+   "steam": "MercCompleteTrialWithFullHealth",
+   "rule": {
+    "type": "flag",
+    "find": "MercCompleteTrialWithFullHealth"
+   }
+  },
+  {
+   "id": "mercdonttouchground",
+   "name": "Mercenary: Demon of the Skies",
+   "desc": "As Mercenary, don't touch the ground for 30 seconds.",
+   "points": 10,
+   "steam": "MercDontTouchGround",
+   "rule": {
+    "type": "flag",
+    "find": "MercDontTouchGround"
+   }
+  },
+  {
+   "id": "movespeed",
+   "name": "Going Fast Recommended",
+   "desc": "Reach +300% movespeed (includes sprinting).",
+   "points": 10,
+   "steam": "MoveSpeed",
+   "rule": {
+    "type": "flag",
+    "find": "MoveSpeed"
+   }
+  },
+  {
+   "id": "multicombatshrine",
+   "name": "Warmonger",
+   "desc": "Complete 3 Combat Shrines in a single stage.",
+   "points": 10,
+   "steam": "MultiCombatShrine",
+   "rule": {
+    "type": "flag",
+    "find": "MultiCombatShrine"
+   }
+  },
+  {
+   "id": "neverbackdown",
+   "name": "Never Back Down",
+   "desc": "In 4 consecutive stages don’t leave the teleporter radius until it is fully charged.",
+   "points": 10,
+   "steam": "NeverBackDown",
+   "rule": {
+    "type": "flag",
+    "find": "NeverBackDown"
+   }
+  },
+  {
+   "id": "obtainartifactbomb",
+   "name": "Trial of Spite",
+   "desc": "Complete the Trial of Spite.",
+   "points": 10,
+   "steam": "ObtainArtifactBomb",
+   "rule": {
+    "type": "flag",
+    "find": "ObtainArtifactBomb"
+   }
+  },
+  {
+   "id": "obtainartifactcommand",
+   "name": "Trial of Command",
+   "desc": "Complete the Trial of Command.",
+   "points": 10,
+   "steam": "ObtainArtifactCommand",
+   "rule": {
+    "type": "flag",
+    "find": "ObtainArtifactCommand"
+   }
+  },
+  {
+   "id": "obtainartifacteliteonly",
+   "name": "Trial of Honor",
+   "desc": "Complete the Trial of Honor.",
+   "points": 10,
+   "steam": "ObtainArtifactEliteOnly",
+   "rule": {
+    "type": "flag",
+    "find": "ObtainArtifactEliteOnly"
+   }
+  },
+  {
+   "id": "obtainartifactenigma",
+   "name": "Trial of Enigma",
+   "desc": "Complete the Trial of Enigma.",
+   "points": 10,
+   "steam": "ObtainArtifactEnigma",
+   "rule": {
+    "type": "flag",
+    "find": "ObtainArtifactEnigma"
+   }
+  },
+  {
+   "id": "obtainartifactfriendlyfire",
+   "name": "Trial of Chaos",
+   "desc": "Complete the Trial of Chaos.",
+   "points": 10,
+   "steam": "ObtainArtifactFriendlyFire",
+   "rule": {
+    "type": "flag",
+    "find": "ObtainArtifactFriendlyFire"
+   }
+  },
+  {
+   "id": "obtainartifactglass",
+   "name": "Trial of Glass",
+   "desc": "Complete the Trial of Glass.",
+   "points": 10,
+   "steam": "ObtainArtifactGlass",
+   "rule": {
+    "type": "flag",
+    "find": "ObtainArtifactGlass"
+   }
+  },
+  {
+   "id": "obtainartifactmixenemy",
+   "name": "Trial of Dissonance",
+   "desc": "Complete the Trial of Dissonance.",
+   "points": 10,
+   "steam": "ObtainArtifactMixEnemy",
+   "rule": {
+    "type": "flag",
+    "find": "ObtainArtifactMixEnemy"
+   }
+  },
+  {
+   "id": "obtainartifactmonsterteamgainsitems",
+   "name": "Trial of Evolution",
+   "desc": "Complete the Trial of Evolution.",
+   "points": 10,
+   "steam": "ObtainArtifactMonsterTeamGainsItems",
+   "rule": {
+    "type": "flag",
+    "find": "ObtainArtifactMonsterTeamGainsItems"
+   }
+  },
+  {
+   "id": "obtainartifactrandomsurvivoronrespawn",
+   "name": "Trial of Metamorphosis",
+   "desc": "Complete the Trial of Metamorphosis.",
+   "points": 10,
+   "steam": "ObtainArtifactRandomSurvivorOnRespawn",
+   "rule": {
+    "type": "flag",
+    "find": "ObtainArtifactRandomSurvivorOnRespawn"
+   }
+  },
+  {
+   "id": "obtainartifactsacrifice",
+   "name": "Trial of Sacrifice",
+   "desc": "Complete the Trial of Sacrifice.",
+   "points": 10,
+   "steam": "ObtainArtifactSacrifice",
+   "rule": {
+    "type": "flag",
+    "find": "ObtainArtifactSacrifice"
+   }
+  },
+  {
+   "id": "obtainartifactshadowclone",
+   "name": "Trial of Vengeance",
+   "desc": "Complete the Trial of Vengeance.",
+   "points": 10,
+   "steam": "ObtainArtifactShadowClone",
+   "rule": {
+    "type": "flag",
+    "find": "ObtainArtifactShadowClone"
+   }
+  },
+  {
+   "id": "obtainartifactsinglemonstertype",
+   "name": "Trial of Kin",
+   "desc": "Complete the Trial of Kin.",
+   "points": 10,
+   "steam": "ObtainArtifactSingleMonsterType",
+   "rule": {
+    "type": "flag",
+    "find": "ObtainArtifactSingleMonsterType"
+   }
+  },
+  {
+   "id": "obtainartifactswarms",
+   "name": "Trial of Swarms",
+   "desc": "Complete the Trial of Swarms.",
+   "points": 10,
+   "steam": "ObtainArtifactSwarms",
+   "rule": {
+    "type": "flag",
+    "find": "ObtainArtifactSwarms"
+   }
+  },
+  {
+   "id": "obtainartifactteamdeath",
+   "name": "Trial of Death",
+   "desc": "Complete the Trial of Death.",
+   "points": 10,
+   "steam": "ObtainArtifactTeamDeath",
+   "rule": {
+    "type": "flag",
+    "find": "ObtainArtifactTeamDeath"
+   }
+  },
+  {
+   "id": "obtainartifactweakassknees",
+   "name": "Trial of Frailty",
+   "desc": "Complete the Trial of Frailty.",
+   "points": 10,
+   "steam": "ObtainArtifactWeakAssKnees",
+   "rule": {
+    "type": "flag",
+    "find": "ObtainArtifactWeakAssKnees"
+   }
+  },
+  {
+   "id": "obtainartifactwispondeath",
+   "name": "Trial of Soul",
+   "desc": "Complete the Trial of Soul.",
+   "points": 10,
+   "steam": "ObtainArtifactWispOnDeath",
+   "rule": {
+    "type": "flag",
+    "find": "ObtainArtifactWispOnDeath"
+   }
+  },
+  {
+   "id": "repeatedlyduplicateitems",
+   "name": "...Maybe One More.",
+   "desc": "Duplicate the same item 7 times in a row with a 3D Printer.",
+   "points": 10,
+   "steam": "RepeatedlyDuplicateItems",
+   "rule": {
+    "type": "flag",
+    "find": "RepeatedlyDuplicateItems"
+   }
+  },
+  {
+   "id": "repeatfirstteleporter",
+   "name": "Verified",
+   "desc": "Complete the first Teleporter event 5 times.",
+   "points": 10,
+   "steam": "RepeatFirstTeleporter",
+   "rule": {
+    "type": "flag",
+    "find": "RepeatFirstTeleporter"
+   }
+  },
+  {
+   "id": "rescuetreebot",
+   "name": "Power Plant",
+   "desc": "Repair the broken robot with an Escape Pod's Fuel Array.",
+   "points": 10,
+   "steam": "RescueTreebot",
+   "rule": {
+    "type": "flag",
+    "find": "RescueTreebot"
+   }
+  },
+  {
+   "id": "stayalive1",
+   "name": "The Lone Survivor",
+   "desc": "Stay alive for 30 consecutive minutes.",
+   "points": 10,
+   "steam": "StayAlive1",
+   "rule": {
+    "type": "flag",
+    "find": "StayAlive1"
+   }
+  },
+  {
+   "id": "suicidehermitcrabs",
+   "name": "The Demons And The Crabs",
+   "desc": "Kill 20 Hermit Crabs by chasing them off the edge of the map.",
+   "points": 10,
+   "steam": "SuicideHermitCrabs",
+   "rule": {
+    "type": "flag",
+    "find": "SuicideHermitCrabs"
+   }
+  },
+  {
+   "id": "toolbotcleargamemonsoon",
+   "name": "MUL-T: Mastery",
+   "desc": "As MUL-T, beat the game or obliterate on Monsoon.",
+   "points": 25,
+   "steam": "ToolbotClearGameMonsoon",
+   "rule": {
+    "type": "flag",
+    "find": "ToolbotClearGameMonsoon"
+   }
+  },
+  {
+   "id": "toolbotguardteleporter",
+   "name": "MUL-T: Pest Control",
+   "desc": "As MUL-T, defeat two Beetle Queens without leaving the teleporter zone.",
+   "points": 10,
+   "steam": "ToolbotGuardTeleporter",
+   "rule": {
+    "type": "flag",
+    "find": "ToolbotGuardTeleporter"
+   }
+  },
+  {
+   "id": "toolbotkillimpbosswithbfg",
+   "name": "MUL-T: Gotcha!",
+   "desc": "As MUL-T, land the killing blow on an Imp Overlord with the Preon Accumulator.",
+   "points": 10,
+   "steam": "ToolbotKillImpBossWithBfg",
+   "rule": {
+    "type": "flag",
+    "find": "ToolbotKillImpBossWithBfg"
+   }
+  },
+  {
+   "id": "totaldronesrepaired",
+   "name": "Mechanic",
+   "desc": "Repair 30 drones or turrets.",
+   "points": 10,
+   "steam": "TotalDronesRepaired",
+   "rule": {
+    "type": "flag",
+    "find": "TotalDronesRepaired"
+   }
+  },
+  {
+   "id": "totalmoneycollected",
+   "name": "Funded!",
+   "desc": "Collect $30,480 total gold.",
+   "points": 10,
+   "steam": "TotalMoneyCollected",
+   "rule": {
+    "type": "flag",
+    "find": "TotalMoneyCollected"
+   }
+  },
+  {
+   "id": "treebotcleargamemonsoon",
+   "name": "REX: Mastery",
+   "desc": "As REX, beat the game or obliterate on Monsoon.",
+   "points": 25,
+   "steam": "TreebotClearGameMonsoon",
+   "rule": {
+    "type": "flag",
+    "find": "TreebotClearGameMonsoon"
+   }
+  },
+  {
+   "id": "treebotdunkclayboss",
+   "name": "REX: Dunked",
+   "desc": "As REX, kill a Clay Dunestrider on Abandoned Aqueduct by throwing it into a pit.",
+   "points": 10,
+   "steam": "TreebotDunkClayBoss",
+   "rule": {
+    "type": "flag",
+    "find": "TreebotDunkClayBoss"
+   }
+  },
+  {
+   "id": "treebotlowhealthteleporter",
+   "name": "REX: Bushwhacked",
+   "desc": "As REX, complete an entire teleporter event while under 50% health.",
+   "points": 10,
+   "steam": "TreebotLowHealthTeleporter",
+   "rule": {
+    "type": "flag",
+    "find": "TreebotLowHealthTeleporter"
+   }
+  },
+  {
+   "id": "usethreeportals",
+   "name": "Cosmic Explorer",
+   "desc": "Discover and enter three unique portals.",
+   "points": 10,
+   "steam": "UseThreePortals",
+   "rule": {
+    "type": "flag",
+    "find": "UseThreePortals"
+   }
+  },
+  {
+   "id": "bandit2cleargamemonsoon",
+   "name": "Bandit: Mastery",
+   "desc": "As Bandit, beat the game or obliterate on Monsoon.",
+   "points": 25,
+   "steam": "Bandit2ClearGameMonsoon",
+   "rule": {
+    "type": "flag",
+    "find": "Bandit2ClearGameMonsoon"
+   }
+  },
+  {
+   "id": "bandit2consecutivereset",
+   "name": "Bandit: Classic Man",
+   "desc": "As Bandit, successfully use 'Lights Out' to reset your cooldowns 15 times in a row.",
+   "points": 10,
+   "steam": "Bandit2ConsecutiveReset",
+   "rule": {
+    "type": "flag",
+    "find": "Bandit2ConsecutiveReset"
+   }
+  },
+  {
+   "id": "bandit2revolverfinale",
+   "name": "Bandit: B&E",
+   "desc": "As Bandit, kill the final boss with 'Lights Out'.",
+   "points": 10,
+   "steam": "Bandit2RevolverFinale",
+   "rule": {
+    "type": "flag",
+    "find": "Bandit2RevolverFinale"
+   }
+  },
+  {
+   "id": "bandit2stacksuperbleed",
+   "name": "Bandit: Sadist",
+   "desc": "As Bandit, kill a monster with 20 stacks of Hemorrhage.",
+   "points": 10,
+   "steam": "Bandit2StackSuperBleed",
+   "rule": {
+    "type": "flag",
+    "find": "Bandit2StackSuperBleed"
+   }
+  },
+  {
+   "id": "captainsupplydropfinale",
+   "name": "Captain: Smushed",
+   "desc": "As Captain, kill the final boss using a Supply Beacon",
+   "points": 10,
+   "steam": "CaptainSupplyDropFinale",
+   "rule": {
+    "type": "flag",
+    "find": "CaptainSupplyDropFinale"
+   }
+  },
+  {
+   "id": "loaderkillloaders",
+   "name": "Loader: The Thunderdome",
+   "desc": "As Loader, kill three other Loaders in the Bulwark's Ambry.",
+   "points": 10,
+   "steam": "LoaderKillLoaders",
+   "rule": {
+    "type": "flag",
+    "find": "LoaderKillLoaders"
+   }
+  },
+  {
+   "id": "mercxskillsinyseconds",
+   "name": "Mercenary: Flash of Blades",
+   "desc": "As Mercenary, use 20 abilities in 10 seconds.",
+   "points": 10,
+   "steam": "MercXSkillsInYSeconds",
+   "rule": {
+    "type": "flag",
+    "find": "MercXSkillsInYSeconds"
+   }
+  },
+  {
+   "id": "toolbotbeatarenalater",
+   "name": "MUL-T: Seventh Day",
+   "desc": "As MUL-T, clear the Void Fields on Stage 7 or later.",
+   "points": 10,
+   "steam": "ToolbotBeatArenaLater",
+   "rule": {
+    "type": "flag",
+    "find": "ToolbotBeatArenaLater"
+   }
+  },
+  {
+   "id": "treebotbigheal",
+   "name": "REX: Full of Life",
+   "desc": "As REX, heal for 1000 health at once.",
+   "points": 10,
+   "steam": "TreebotBigHeal",
+   "rule": {
+    "type": "flag",
+    "find": "TreebotBigHeal"
+   }
+  },
+  {
+   "id": "obtainartifactdevotion",
+   "name": "Trial of Devotion",
+   "desc": "Complete the Trial of Devotion.",
+   "points": 10,
+   "steam": "ObtainArtifactDevotion",
+   "rule": {
+    "type": "flag",
+    "find": "ObtainArtifactDevotion"
+   }
+  },
+  {
+   "id": "obtainartifactdelusion",
+   "name": "Trial of Delusion",
+   "desc": "Complete the Trial of Delusion.",
+   "points": 10,
+   "steam": "ObtainArtifactDelusion",
+   "rule": {
+    "type": "flag",
+    "find": "ObtainArtifactDelusion"
+   }
+  },
+  {
+   "id": "magepillarskip",
+   "name": "Artificer: One Giant Leap",
+   "desc": "As Artificer, reach the final boss on the moon without activating a pillar.",
+   "points": 10,
+   "steam": "MagePillarSkip",
+   "rule": {
+    "type": "flag",
+    "find": "MagePillarSkip"
+   }
+  },
+  {
+   "id": "commandobeatbrothermaxkarma",
+   "name": "Commando: Retribution",
+   "desc": "As Commando, defeat the final boss after earning 8 karma.",
+   "points": 10,
+   "steam": "CommandoBeatBrotherMaxKarma",
+   "rule": {
+    "type": "flag",
+    "find": "CommandoBeatBrotherMaxKarma"
+   }
+  },
+  {
+   "id": "engibatterydrone",
+   "name": "Engineer: Mad Scientist",
+   "desc": "As Engineer, repair an Equipment Drone with an Escape Pod's Fuel Array.",
+   "points": 10,
+   "steam": "EngiBatteryDrone",
+   "rule": {
+    "type": "flag",
+    "find": "EngiBatteryDrone"
+   }
+  },
+  {
+   "id": "huntresscollectartifact",
+   "name": "Huntress: Tomb Raider",
+   "desc": "As Huntress, obtain an Artifact from the Bulwark's Ambry in 25 minutes or less.",
+   "points": 10,
+   "steam": "HuntressCollectArtifact",
+   "rule": {
+    "type": "flag",
+    "find": "HuntressCollectArtifact"
+   }
+  },
+  {
+   "id": "treebotcleargamewithlunars",
+   "name": "REX: Invasive Growth",
+   "desc": "As REX, beat the game with at least 5 different Lunar items.",
+   "points": 10,
+   "steam": "TreebotClearGameWithLunars",
+   "rule": {
+    "type": "flag",
+    "find": "TreebotClearGameWithLunars"
+   }
+  },
+  {
+   "id": "crococleargamerestack",
+   "name": "Acrid: Miracle",
+   "desc": "As Acrid, beat the game after sequencing your items at least once.",
+   "points": 10,
+   "steam": "CrocoClearGameRestack",
+   "rule": {
+    "type": "flag",
+    "find": "CrocoClearGameRestack"
+   }
+  },
+  {
+   "id": "completevoidending",
+   "name": "Dragged Below",
+   "desc": "Escape the Planetarium or complete wave 50 in Simulacrum.",
+   "points": 10,
+   "steam": "CompleteVoidEnding",
+   "rule": {
+    "type": "flag",
+    "find": "CompleteVoidEnding"
+   }
+  },
+  {
+   "id": "railgunnerdealmassivedamage",
+   "name": "Railgunner: Annihiliator",
+   "desc": "As Railgunner, deal 1,000,000 damage in one shot.",
+   "points": 10,
+   "steam": "RailgunnerDealMassiveDamage",
+   "rule": {
+    "type": "flag",
+    "find": "RailgunnerDealMassiveDamage"
+   }
+  },
+  {
+   "id": "railgunnerconsecutiveweakpoints",
+   "name": "Railgunner: Marksman",
+   "desc": "As Railgunner, fire 30 consecutive sniper shots without missing a Weak Point.",
+   "points": 10,
+   "steam": "RailgunnerConsecutiveWeakPoints",
+   "rule": {
+    "type": "flag",
+    "find": "RailgunnerConsecutiveWeakPoints"
+   }
+  },
+  {
+   "id": "railgunnerairbornemultikill",
+   "name": "Railgunner: Trickshot",
+   "desc": "As Railgunner, get 3 kills with a single Supercharge shot while airborne.",
+   "points": 10,
+   "steam": "RailgunnerAirborneMultiKill",
+   "rule": {
+    "type": "flag",
+    "find": "RailgunnerAirborneMultiKill"
+   }
+  },
+  {
+   "id": "railgunnercleargamemonsoon",
+   "name": "Railgunner: Mastery",
+   "desc": "As Railgunner, beat the game or obliterate on Monsoon.",
+   "points": 25,
+   "steam": "RailgunnerClearGameMonsoon",
+   "rule": {
+    "type": "flag",
+    "find": "RailgunnerClearGameMonsoon"
+   }
+  },
+  {
+   "id": "voidsurvivorcleargamemonsoon",
+   "name": "「V??oid Fiend』: Mastery",
+   "desc": "As 「V??oid Fiend』, beat the game or obliterate on Monsoon.",
+   "points": 25,
+   "steam": "VoidSurvivorClearGameMonsoon",
+   "rule": {
+    "type": "flag",
+    "find": "VoidSurvivorClearGameMonsoon"
+   }
+  },
+  {
+   "id": "defeatfalseson",
+   "name": "King of the Hill",
+   "desc": "Journey to the Prime Meridian and defeat the False Son.",
+   "points": 10,
+   "steam": "DefeatFalseSon",
+   "rule": {
+    "type": "flag",
+    "find": "DefeatFalseSon"
+   },
+   "hidden": true
+  },
+  {
+   "id": "unlockfalseson",
+   "name": "Purified Freedom",
+   "desc": "Purify the Heart of the False Son using the Halcyon Seed.",
+   "points": 10,
+   "steam": "UnlockFalseSon",
+   "rule": {
+    "type": "flag",
+    "find": "UnlockFalseSon"
+   },
+   "hidden": true
+  },
+  {
+   "id": "activatechef",
+   "name": "Order Up!",
+   "desc": "Complete the Wok’s recipe in Reformed Altar.",
+   "points": 10,
+   "steam": "ActivateChef",
+   "rule": {
+    "type": "flag",
+    "find": "ActivateChef"
+   },
+   "hidden": true
+  },
+  {
+   "id": "chefcleargamemonsoon",
+   "name": "CHEF: Mastery",
+   "desc": "As CHEF, beat the game or obliterate on Monsoon.",
+   "points": 25,
+   "steam": "ChefClearGameMonsoon",
+   "rule": {
+    "type": "flag",
+    "find": "ChefClearGameMonsoon"
+   }
+  },
+  {
+   "id": "barbecuequantitybisoninrun",
+   "name": "CHEF: Barbecued Bison Recipe Complete",
+   "desc": "As CHEF complete 10 recipes by searing an oiled bison with Sear.",
+   "points": 10,
+   "steam": "BarbecueQuantityBisonInRun",
+   "rule": {
+    "type": "flag",
+    "find": "BarbecueQuantityBisonInRun"
+   }
+  },
+  {
+   "id": "rolypolyhitfiveairenemies",
+   "name": "CHEF: You’ve Always Been Crazy",
+   "desc": "As CHEF hit five airborne enemies with one instance of Roll.",
+   "points": 10,
+   "steam": "RolyPolyHitFiveAirEnemies",
+   "rule": {
+    "type": "flag",
+    "find": "RolyPolyHitFiveAirEnemies"
+   }
+  },
+  {
+   "id": "burnmithrix",
+   "name": "CHEF: It’s Getting Hot In Here!",
+   "desc": "As CHEF apply 20 stacks of Burn at once to the final boss.",
+   "points": 10,
+   "steam": "BurnMithrix",
+   "rule": {
+    "type": "flag",
+    "find": "BurnMithrix"
+   }
+  },
+  {
+   "id": "falsesoncleargamemonsoon",
+   "name": "False Son: Mastery",
+   "desc": "As False Son, beat the game or obliterate on Monsoon.",
+   "points": 25,
+   "steam": "FalseSonClearGameMonsoon",
+   "rule": {
+    "type": "flag",
+    "find": "FalseSonClearGameMonsoon"
+   }
+  },
+  {
+   "id": "falsesonlasermultikill",
+   "name": "False Son: Stare Them Down",
+   "desc": "As False Son, kill 15 enemies with one activation of Laser of the Father.",
+   "points": 10,
+   "steam": "FalseSonLaserMultiKill",
+   "rule": {
+    "type": "flag",
+    "find": "FalseSonLaserMultiKill"
+   }
+  },
+  {
+   "id": "falsesonkillmithrixwithgoldengal",
+   "name": "False Son: Family Bonding",
+   "desc": "As False Son, have Aurelionite kill the final boss while the final boss is inflicted with at least one Lunar Ruin.",
+   "points": 10,
+   "steam": "FalseSonKillMithrixWithGoldenGal",
+   "rule": {
+    "type": "flag",
+    "find": "FalseSonKillMithrixWithGoldenGal"
+   }
+  },
+  {
+   "id": "falsesongrowthchallenge",
+   "name": "False Son: Protein Heavy Diet",
+   "desc": "As False Son, gain up to 40 Lunar Spikes through Growth.",
+   "points": 10,
+   "steam": "FalseSonGrowthChallenge",
+   "rule": {
+    "type": "flag",
+    "find": "FalseSonGrowthChallenge"
+   }
+  },
+  {
+   "id": "seekercleargamemonsoon",
+   "name": "Seeker: Mastery",
+   "desc": "As Seeker, beat the game or obliterate on Monsoon.",
+   "points": 25,
+   "steam": "SeekerClearGameMonsoon",
+   "rule": {
+    "type": "flag",
+    "find": "SeekerClearGameMonsoon"
+   }
+  },
+  {
+   "id": "seekerperfect20meditation",
+   "name": "Seeker: Clear Mind",
+   "desc": "As Seeker, meditate 20 times without missing an input in a single run.",
+   "points": 10,
+   "steam": "SeekerPerfect20Meditation",
+   "rule": {
+    "type": "flag",
+    "find": "SeekerPerfect20Meditation"
+   }
+  },
+  {
+   "id": "nukesojourn",
+   "name": "Seeker: Scorched Earth",
+   "desc": "Deal 500,000% damage with one use of Sojourn's explosion",
+   "points": 10,
+   "steam": "NukeSojourn",
+   "rule": {
+    "type": "flag",
+    "find": "NukeSojourn"
+   }
+  },
+  {
+   "id": "seekerairmultihit",
+   "name": "Seeker: Airborne Souls",
+   "desc": "As Seeker, hit three or more airborne enemies with a single use of the exploding third hit of Spirit Punch.",
+   "points": 10,
+   "steam": "SeekerAirMultiHit",
+   "rule": {
+    "type": "flag",
+    "find": "SeekerAirMultiHit"
+   }
+  },
+  {
+   "id": "crococlearmeridianevent",
+   "name": "Acrid: Cleared Prime Meridian",
+   "desc": "As Acrid, complete the Event on Prime Meridian.",
+   "points": 10,
+   "steam": "CrocoClearMeridianEvent",
+   "rule": {
+    "type": "flag",
+    "find": "CrocoClearMeridianEvent"
+   }
+  },
+  {
+   "id": "mageclearmeridianevent",
+   "name": "Artificer: Cleared Prime Meridian",
+   "desc": "As Artificer, complete the Event on Prime Meridian.",
+   "points": 10,
+   "steam": "MageClearMeridianEvent",
+   "rule": {
+    "type": "flag",
+    "find": "MageClearMeridianEvent"
+   }
+  },
+  {
+   "id": "bandit2clearmeridianevent",
+   "name": "Bandit: Cleared Prime Meridian",
+   "desc": "As Bandit, complete the Event on Prime Meridian.",
+   "points": 10,
+   "steam": "Bandit2ClearMeridianEvent",
+   "rule": {
+    "type": "flag",
+    "find": "Bandit2ClearMeridianEvent"
+   }
+  },
+  {
+   "id": "captainclearmeridianevent",
+   "name": "Captain: Cleared Prime Meridian",
+   "desc": "As Captain, complete the Event on Prime Meridian.",
+   "points": 10,
+   "steam": "CaptainClearMeridianEvent",
+   "rule": {
+    "type": "flag",
+    "find": "CaptainClearMeridianEvent"
+   }
+  },
+  {
+   "id": "commandoclearmeridianevent",
+   "name": "Commando: Cleared Prime Meridian",
+   "desc": "As Commando, complete the Event on Prime Meridian.",
+   "points": 10,
+   "steam": "CommandoClearMeridianEvent",
+   "rule": {
+    "type": "flag",
+    "find": "CommandoClearMeridianEvent"
+   }
+  },
+  {
+   "id": "engiclearmeridianevent",
+   "name": "Engineer: Cleared Prime Meridian",
+   "desc": "As Engineer, complete the Event on Prime Meridian.",
+   "points": 10,
+   "steam": "EngiClearMeridianEvent",
+   "rule": {
+    "type": "flag",
+    "find": "EngiClearMeridianEvent"
+   }
+  },
+  {
+   "id": "huntressclearmeridianevent",
+   "name": "Huntress: Cleared Prime Meridian",
+   "desc": "As Huntress, complete the Event on Prime Meridian.",
+   "points": 10,
+   "steam": "HuntressClearMeridianEvent",
+   "rule": {
+    "type": "flag",
+    "find": "HuntressClearMeridianEvent"
+   }
+  },
+  {
+   "id": "loaderclearmeridianevent",
+   "name": "Loader: Cleared Prime Meridian",
+   "desc": "As Loader, complete the Event on Prime Meridian.",
+   "points": 10,
+   "steam": "LoaderClearMeridianEvent",
+   "rule": {
+    "type": "flag",
+    "find": "LoaderClearMeridianEvent"
+   }
+  },
+  {
+   "id": "toolbotclearmeridianevent",
+   "name": "MUL-T: Cleared Prime Meridian",
+   "desc": "As MUL-T, complete the Event on Prime Meridian.",
+   "points": 10,
+   "steam": "ToolbotClearMeridianEvent",
+   "rule": {
+    "type": "flag",
+    "find": "ToolbotClearMeridianEvent"
+   }
+  },
+  {
+   "id": "mercclearmeridianevent",
+   "name": "Mercenary: Cleared Prime Meridian",
+   "desc": "As Mercenary, complete the Event on Prime Meridian.",
+   "points": 10,
+   "steam": "MercClearMeridianEvent",
+   "rule": {
+    "type": "flag",
+    "find": "MercClearMeridianEvent"
+   }
+  },
+  {
+   "id": "railgunnerclearmeridianevent",
+   "name": "Railgunner: Cleared Prime Meridian",
+   "desc": "As Railgunner, complete the Event on Prime Meridian.",
+   "points": 10,
+   "steam": "RailgunnerClearMeridianEvent",
+   "rule": {
+    "type": "flag",
+    "find": "RailgunnerClearMeridianEvent"
+   }
+  },
+  {
+   "id": "treebotclearmeridianevent",
+   "name": "REX: Cleared Prime Meridian",
+   "desc": "As REX, complete the Event on Prime Meridian.",
+   "points": 10,
+   "steam": "TreebotClearMeridianEvent",
+   "rule": {
+    "type": "flag",
+    "find": "TreebotClearMeridianEvent"
+   }
+  },
+  {
+   "id": "voidsurvivorclearmeridianevent",
+   "name": "Void Fiend: Cleared Prime Meridian",
+   "desc": "As Void Fiend, complete the Event on Prime Meridian.",
+   "points": 10,
+   "steam": "VoidSurvivorClearMeridianEvent",
+   "rule": {
+    "type": "flag",
+    "find": "VoidSurvivorClearMeridianEvent"
+   }
+  },
+  {
+   "id": "obtainartifactrebirth",
+   "name": "Experienced Rebirth",
+   "desc": "Gain the power of another life by offering to the Shrine of Rebirth.",
+   "points": 10,
+   "steam": "ObtainArtifactRebirth",
+   "rule": {
+    "type": "flag",
+    "find": "ObtainArtifactRebirth"
+   }
+  },
+  {
+   "id": "engipurge",
+   "name": "Engineer: Purge",
+   "desc": "As Engineer deny the offering of the Collective",
+   "points": 10,
+   "steam": "EngiPurge",
+   "rule": {
+    "type": "flag",
+    "find": "EngiPurge"
+   },
+   "hidden": true
+  },
+  {
+   "id": "bandit2decompile",
+   "name": "Bandit: Accept and Decompile",
+   "desc": "As Bandit, accept the offering of the Collective.",
+   "points": 10,
+   "steam": "Bandit2Decompile",
+   "rule": {
+    "type": "flag",
+    "find": "Bandit2Decompile"
+   },
+   "hidden": true
+  },
+  {
+   "id": "captaindecompile",
+   "name": "Captain: Accept and Decompile",
+   "desc": "As Captain accept the offering of the Collective",
+   "points": 10,
+   "steam": "CaptainDecompile",
+   "rule": {
+    "type": "flag",
+    "find": "CaptainDecompile"
+   },
+   "hidden": true
+  },
+  {
+   "id": "loaderdecompile",
+   "name": "Loader: Accept and Decompile",
+   "desc": "As Loader accept the offering of the Collective",
+   "points": 10,
+   "steam": "LoaderDecompile",
+   "rule": {
+    "type": "flag",
+    "find": "LoaderDecompile"
+   },
+   "hidden": true
+  },
+  {
+   "id": "magedecompile",
+   "name": "Artificer: Accept and Decompile",
+   "desc": "As Artificer accept the offering of the Collective",
+   "points": 10,
+   "steam": "MageDecompile",
+   "rule": {
+    "type": "flag",
+    "find": "MageDecompile"
+   },
+   "hidden": true
+  },
+  {
+   "id": "treebotdecompile",
+   "name": "REX: Accept and Decompile",
+   "desc": "As REX accept the offering of the Collective",
+   "points": 10,
+   "steam": "TreebotDecompile",
+   "rule": {
+    "type": "flag",
+    "find": "TreebotDecompile"
+   },
+   "hidden": true
+  },
+  {
+   "id": "commandopurge",
+   "name": "Commando: Purge",
+   "desc": "As Commando deny the offering of the Collective",
+   "points": 10,
+   "steam": "CommandoPurge",
+   "rule": {
+    "type": "flag",
+    "find": "CommandoPurge"
+   },
+   "hidden": true
+  },
+  {
+   "id": "crocopurge",
+   "name": "Acrid: Purge",
+   "desc": "As Acrid deny the offering of the Collective",
+   "points": 10,
+   "steam": "CrocoPurge",
+   "rule": {
+    "type": "flag",
+    "find": "CrocoPurge"
+   },
+   "hidden": true
+  },
+  {
+   "id": "huntresspurge",
+   "name": "Huntress: Purge",
+   "desc": "As Huntress deny the offering of the Collective",
+   "points": 10,
+   "steam": "HuntressPurge",
+   "rule": {
+    "type": "flag",
+    "find": "HuntressPurge"
+   },
+   "hidden": true
+  },
+  {
+   "id": "mercpurge",
+   "name": "Mercenary: Purge",
+   "desc": "As Mercenary deny the offering of the Collective",
+   "points": 10,
+   "steam": "MercPurge",
+   "rule": {
+    "type": "flag",
+    "find": "MercPurge"
+   },
+   "hidden": true
+  },
+  {
+   "id": "toolbotpurge",
+   "name": "MUL-T: Purge",
+   "desc": "As MUL-T deny the offering of the Collective.",
+   "points": 10,
+   "steam": "ToolbotPurge",
+   "rule": {
+    "type": "flag",
+    "find": "ToolbotPurge"
+   },
+   "hidden": true
+  },
+  {
+   "id": "driftercleargamemonsoon",
+   "name": "Drifter: Mastery",
+   "desc": "As Drifter beat the game or obliterate on Monsoon.",
+   "points": 25,
+   "steam": "DrifterClearGameMonsoon",
+   "rule": {
+    "type": "flag",
+    "find": "DrifterClearGameMonsoon"
+   },
+   "hidden": true
+  },
+  {
+   "id": "drifterjunkcubeachievement",
+   "name": "Drifter: Trash Compactor",
+   "desc": "As Drifter carry 20 temporary items at once.",
+   "points": 10,
+   "steam": "DrifterJunkCubeAchievement",
+   "rule": {
+    "type": "flag",
+    "find": "DrifterJunkCubeAchievement"
+   }
+  },
+  {
+   "id": "driftertinkerachievement",
+   "name": "Drifter: Leave No Trace",
+   "desc": "As Drifter claim the contents of the lost backpack in the vault of Solutional Haunt.",
+   "points": 10,
+   "steam": "DrifterTinkerAchievement",
+   "rule": {
+    "type": "flag",
+    "find": "DrifterTinkerAchievement"
+   }
+  },
+  {
+   "id": "driftertornadoslamachievement",
+   "name": "Drifter: In The Bag",
+   "desc": "As Drifter defeat a boss from the challenge of the Mountain using a Shrine of the Mountain.",
+   "points": 10,
+   "steam": "DrifterTornadoSlamAchievement",
+   "rule": {
+    "type": "flag",
+    "find": "DrifterTornadoSlamAchievement"
+   }
+  },
+  {
+   "id": "dronetechuniquedrones",
+   "name": "Operator: Putting Together a Team",
+   "desc": "As Operator recruit 5 different drones.",
+   "points": 10,
+   "steam": "DroneTechUniqueDrones",
+   "rule": {
+    "type": "flag",
+    "find": "DroneTechUniqueDrones"
+   }
+  },
+  {
+   "id": "dronetechdefeatvulturebosswhileairborne",
+   "name": "Operator: Not So Different",
+   "desc": "As Operator defeat the teleporter boss on Conduit Canyon without touching the ground.",
+   "points": 10,
+   "steam": "DroneTechDefeatVultureBossWhileAirborne",
+   "rule": {
+    "type": "flag",
+    "find": "DroneTechDefeatVultureBossWhileAirborne"
+   }
+  },
+  {
+   "id": "dronetechjugglelemurian",
+   "name": "Operator: That Just Happened",
+   "desc": "As Operator keep an Elder Lemurian airborne for 10 seconds.",
+   "points": 10,
+   "steam": "DroneTechJuggleLemurian",
+   "rule": {
+    "type": "flag",
+    "find": "DroneTechJuggleLemurian"
+   }
+  },
+  {
+   "id": "dronetechtrickshot",
+   "name": "Operator: That All You Got?",
+   "desc": "As Operator kill 4 different types of monsters with a single ricochet.",
+   "points": 10,
+   "steam": "DroneTechTrickshot",
+   "rule": {
+    "type": "flag",
+    "find": "DroneTechTrickshot"
+   }
+  },
+  {
+   "id": "dronetechcleargamemonsoon",
+   "name": "Operator: Mastery",
+   "desc": "As Operator, beat the game or obliterate on Monsoon",
+   "points": 25,
+   "steam": "DroneTechClearGameMonsoon",
+   "rule": {
+    "type": "flag",
+    "find": "DroneTechClearGameMonsoon"
+   },
+   "hidden": true
+  },
+  {
+   "id": "freedrifter",
+   "name": "Lost in Transit",
+   "desc": "Free the survivor from the vault in Solutional Haunt",
+   "points": 10,
+   "steam": "FreeDrifter",
+   "rule": {
+    "type": "flag",
+    "find": "FreeDrifter"
+   },
+   "hidden": true
+  },
+  {
+   "id": "obtainartifactprestige",
+   "name": "Trial of Prestige",
+   "desc": "Complete the Trial of Prestige",
+   "points": 10,
+   "steam": "ObtainArtifactPrestige",
+   "rule": {
+    "type": "flag",
+    "find": "ObtainArtifactPrestige"
+   }
+  },
+  {
+   "id": "champrushritualcompleted",
+   "name": "A Broken Ritual",
+   "desc": "Revive the survivor within Soulbound Threshold.",
+   "points": 10,
+   "steam": "ChampRushRitualCompleted",
+   "rule": {
+    "type": "flag",
+    "find": "ChampRushRitualCompleted"
+   },
+   "hidden": true
+  },
+  {
+   "id": "acolytecleargamemonsoon",
+   "name": "Acolyte: Mastery",
+   "desc": "As Acolyte, beat the game or obliterate on Monsoon.",
+   "points": 25,
+   "steam": "AcolyteClearGameMonsoon",
+   "rule": {
+    "type": "flag",
+    "find": "AcolyteClearGameMonsoon"
+   }
+  },
+  {
+   "id": "acolyteclearultima",
+   "name": "Acolyte: Memento Mori",
+   "desc": "As Acolyte, defeat what lies beyond the door of Soulbound Threshold.",
+   "points": 10,
+   "steam": "AcolyteClearUltima",
+   "rule": {
+    "type": "flag",
+    "find": "AcolyteClearUltima"
+   }
+  },
+  {
+   "id": "acolytereapermultikill",
+   "name": "Acolyte: Bloodbath",
+   "desc": "As Acolyte, kill 15 enemies within one transformation into the Anima Harvester.",
+   "points": 10,
+   "steam": "AcolyteReaperMultiKill",
+   "rule": {
+    "type": "flag",
+    "find": "AcolyteReaperMultiKill"
+   }
+  },
+  {
+   "id": "acolytejugglelemurian",
+   "name": "Acolyte: Not Even Close",
+   "desc": "As Acolyte, keep an Elder Lemurian airborne for 11 seconds.",
+   "points": 10,
+   "steam": "AcolyteJuggleLemurian",
+   "rule": {
+    "type": "flag",
+    "find": "AcolyteJuggleLemurian"
+   }
+  },
+  {
+   "id": "acolyteuniquesacrifices",
+   "name": "Acolyte: Hit List",
+   "desc": "As Acolyte, land a killing blow with Sacrifice on 20 different types of monsters in a single run.",
+   "points": 10,
+   "steam": "AcolyteUniqueSacrifices",
+   "rule": {
+    "type": "flag",
+    "find": "AcolyteUniqueSacrifices"
+   }
+  },
+  {
+   "id": "enforcer2cleargamemonsoon",
+   "name": "Enforcer: Mastery",
+   "desc": "As Enforcer, beat the game or obliterate on Monsoon.",
+   "points": 25,
+   "steam": "Enforcer2ClearGameMonsoon",
+   "rule": {
+    "type": "flag",
+    "find": "Enforcer2ClearGameMonsoon"
+   }
+  },
+  {
+   "id": "enforcer2clearchamprush",
+   "name": "Enforcer: Dying to Meet You",
+   "desc": "As Enforcer, complete Soulbound Threshold before the 4th Teleporter event.",
+   "points": 10,
+   "steam": "Enforcer2ClearChampRush",
+   "rule": {
+    "type": "flag",
+    "find": "Enforcer2ClearChampRush"
+   }
+  },
+  {
+   "id": "enforcer2repeatedlydamagemagmaworm",
+   "name": "Enforcer: Burning Lead",
+   "desc": "As Enforcer, shoot a Magma Worm 24 times in 12 seconds.",
+   "points": 10,
+   "steam": "Enforcer2RepeatedlyDamageMagmaWorm",
+   "rule": {
+    "type": "flag",
+    "find": "Enforcer2RepeatedlyDamageMagmaWorm"
+   }
+  },
+  {
+   "id": "enforcer2parryvagrant",
+   "name": "Enforcer: +PARRY",
+   "desc": "As Enforcer, parry a Wandering Vagrant's supernova.",
+   "points": 10,
+   "steam": "Enforcer2ParryVagrant",
+   "rule": {
+    "type": "flag",
+    "find": "Enforcer2ParryVagrant"
+   }
+  },
+  {
+   "id": "enforcer2tanktitanlaser",
+   "name": "Enforcer: Indomitable",
+   "desc": "As Enforcer, survive an entire Stone Titan's laser without blocking.",
+   "points": 10,
+   "steam": "Enforcer2TankTitanLaser",
+   "rule": {
+    "type": "flag",
+    "find": "Enforcer2TankTitanLaser"
+   }
+  },
+  {
+   "id": "enforcer2blockxteleporter",
+   "name": "Enforcer: Safe and Sound",
+   "desc": "As Enforcer, block the attacks of 12 enemies during a single teleporter event.",
+   "points": 10,
+   "steam": "Enforcer2BlockXTeleporter",
+   "rule": {
+    "type": "flag",
+    "find": "Enforcer2BlockXTeleporter"
+   }
+  },
+  {
+   "id": "commandoclearchamprush",
+   "name": "Commando: Dying to Meet You",
+   "desc": "As Commando, complete Soulbound Threshold before the 4th Teleporter event.",
+   "points": 10,
+   "steam": "CommandoClearChampRush",
+   "rule": {
+    "type": "flag",
+    "find": "CommandoClearChampRush"
+   }
+  },
+  {
+   "id": "huntressclearchamprush",
+   "name": "Huntress: Dying to Meet You",
+   "desc": "As Huntress, complete Soulbound Threshold before the 4th Teleporter event.",
+   "points": 10,
+   "steam": "HuntressClearChampRush",
+   "rule": {
+    "type": "flag",
+    "find": "HuntressClearChampRush"
+   }
+  },
+  {
+   "id": "bandit2clearultima",
+   "name": "Bandit: Memento Mori",
+   "desc": "As Bandit, defeat what lies beyond the door of Soulbound Threshold.",
+   "points": 10,
+   "steam": "Bandit2ClearUltima",
+   "rule": {
+    "type": "flag",
+    "find": "Bandit2ClearUltima"
+   }
+  },
+  {
+   "id": "toolbotcleargamehexes",
+   "name": "MUL-T: Against All Odds",
+   "desc": "As MUL-T, complete a run while holding 10 Hexes.",
+   "points": 10,
+   "steam": "ToolbotClearGameHexes",
+   "rule": {
+    "type": "flag",
+    "find": "ToolbotClearGameHexes"
+   }
+  },
+  {
+   "id": "engiclearultima",
+   "name": "Engineer: Memento Mori",
+   "desc": "As Engineer, defeat what lies beyond the door of Soulbound Threshold.",
+   "points": 10,
+   "steam": "EngiClearUltima",
+   "rule": {
+    "type": "flag",
+    "find": "EngiClearUltima"
+   }
+  },
+  {
+   "id": "mageclearultima",
+   "name": "Artificer: Memento Mori",
+   "desc": "As Artificer, defeat what lies beyond the door of Soulbound Threshold.",
+   "points": 10,
+   "steam": "MageClearUltima",
+   "rule": {
+    "type": "flag",
+    "find": "MageClearUltima"
+   }
+  },
+  {
+   "id": "merccleargamehexes",
+   "name": "Mercenary: Against All Odds",
+   "desc": "As Mercenary, complete a run while holding 10 Hexes.",
+   "points": 10,
+   "steam": "MercClearGameHexes",
+   "rule": {
+    "type": "flag",
+    "find": "MercClearGameHexes"
+   }
+  },
+  {
+   "id": "treebotclearultima",
+   "name": "REX: Memento Mori",
+   "desc": "As REX, defeat what lies beyond the door of Soulbound Threshold.",
+   "points": 10,
+   "steam": "TreebotClearUltima",
+   "rule": {
+    "type": "flag",
+    "find": "TreebotClearUltima"
+   }
+  },
+  {
+   "id": "loadercleargamehexes",
+   "name": "Loader: Against All Odds",
+   "desc": "As Loader, complete a run while holding 10 Hexes.",
+   "points": 10,
+   "steam": "LoaderClearGameHexes",
+   "rule": {
+    "type": "flag",
+    "find": "LoaderClearGameHexes"
+   }
+  },
+  {
+   "id": "crococlearchamprush",
+   "name": "Acrid: Dying to Meet You",
+   "desc": "As Acrid, complete Soulbound Threshold before the 4th Teleporter event.",
+   "points": 10,
+   "steam": "CrocoClearChampRush",
+   "rule": {
+    "type": "flag",
+    "find": "CrocoClearChampRush"
+   }
+  },
+  {
+   "id": "captainclearultima",
+   "name": "Captain: Memento Mori",
+   "desc": "As Captain, defeat what lies beyond the door of Soulbound Threshold.",
+   "points": 10,
+   "steam": "CaptainClearUltima",
+   "rule": {
+    "type": "flag",
+    "find": "CaptainClearUltima"
+   }
+  },
+  {
+   "id": "railgunnercleargamehexes",
+   "name": "Railgunner: Against All Odds",
+   "desc": "As Railgunner, complete a run while holding 10 Hexes.",
+   "points": 10,
+   "steam": "RailgunnerClearGameHexes",
+   "rule": {
+    "type": "flag",
+    "find": "RailgunnerClearGameHexes"
+   }
+  },
+  {
+   "id": "voidsurvivorcleargamehexes",
+   "name": "?V??oid Fiend?: Against All Odds",
+   "desc": "As ?V??oid Fiend?, complete a run while holding 10 Hexes.",
+   "points": 10,
+   "steam": "VoidSurvivorClearGameHexes",
+   "rule": {
+    "type": "flag",
+    "find": "VoidSurvivorClearGameHexes"
+   }
+  },
+  {
+   "id": "seekerclearchamprush",
+   "name": "Seeker: Dying to Meet You",
+   "desc": "As Seeker, complete Soulbound Threshold before the 4th Teleporter event.",
+   "points": 10,
+   "steam": "SeekerClearChampRush",
+   "rule": {
+    "type": "flag",
+    "find": "SeekerClearChampRush"
+   }
+  },
+  {
+   "id": "falsesoncleargamehexes",
+   "name": "False Son: Against All Odds",
+   "desc": "As False Son, complete a run while holding 10 Hexes.",
+   "points": 10,
+   "steam": "FalseSonClearGameHexes",
+   "rule": {
+    "type": "flag",
+    "find": "FalseSonClearGameHexes"
+   }
+  },
+  {
+   "id": "chefclearchamprush",
+   "name": "CHEF: Dying to Meet You",
+   "desc": "As CHEF, complete Soulbound Threshold before the 4th Teleporter event.",
+   "points": 10,
+   "steam": "ChefClearChampRush",
+   "rule": {
+    "type": "flag",
+    "find": "ChefClearChampRush"
+   }
+  },
+  {
+   "id": "t_launch",
+   "name": "Drizzle",
+   "desc": "Launch Risk of Rain 2 10 times",
+   "points": 10,
+   "rule": {
+    "type": "launches",
+    "target": 10
+   }
+  },
+  {
+   "id": "t_hours_3",
+   "name": "Rainstorm",
+   "desc": "Play Risk of Rain 2 for 3 hours",
+   "points": 10,
+   "rule": {
+    "type": "playtime_hours",
+    "target": 3
+   }
+  },
+  {
+   "id": "t_hours_15",
+   "name": "Monsoon Season",
+   "desc": "Play Risk of Rain 2 for 15 hours",
+   "points": 25,
+   "rule": {
+    "type": "playtime_hours",
+    "target": 15
+   }
+  },
+  {
+   "id": "t_hours_40",
+   "name": "Providence's Rival",
+   "desc": "Play Risk of Rain 2 for 40 hours",
+   "points": 50,
+   "rule": {
+    "type": "playtime_hours",
+    "target": 40
+   }
+  }
+ ]
+}

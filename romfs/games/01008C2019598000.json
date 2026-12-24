@@ -1,0 +1,365 @@
+{
+ "title_id": "01008C2019598000",
+ "name": "Bluey: The Videogame",
+ "reader": "binary_le",
+ "save_files": [
+  "Project bi*"
+ ],
+ "_note": "Real save: a (nearly) complete one shared on GBAtemp. The game's own record: Achievements_<n> = 1, n = Steam's id minus 1 (the order they come in a real save follows the four episodes only this way; Steam has no id 1).",
+ "min_app": "0.53.0",
+ "achievements": [
+  {
+   "id": "a2",
+   "name": "It's like a zoo down here!",
+   "desc": "Round up all the Animals",
+   "points": 10,
+   "steam": "2",
+   "rule": {
+    "type": "flag",
+    "find": "Achievements_1",
+    "offset": 0,
+    "size": 4,
+    "max": 1
+   }
+  },
+  {
+   "id": "a3",
+   "name": "Flamingo Queen",
+   "desc": "Rescue Muffin",
+   "points": 10,
+   "steam": "3",
+   "rule": {
+    "type": "flag",
+    "find": "Achievements_2",
+    "offset": 0,
+    "size": 4,
+    "max": 1
+   }
+  },
+  {
+   "id": "a4",
+   "name": "Give me squeaky!",
+   "desc": "Feed Chattermax",
+   "points": 10,
+   "steam": "4",
+   "rule": {
+    "type": "flag",
+    "find": "Achievements_3",
+    "offset": 0,
+    "size": 4,
+    "max": 1
+   }
+  },
+  {
+   "id": "a5",
+   "name": "Freeze!",
+   "desc": "Freeze Mort Two Times",
+   "points": 10,
+   "steam": "5",
+   "rule": {
+    "type": "flag",
+    "find": "Achievements_4",
+    "offset": 0,
+    "size": 4,
+    "max": 1
+   }
+  },
+  {
+   "id": "a6",
+   "name": "Gone With The Wind",
+   "desc": "Finish Episode 1",
+   "points": 10,
+   "steam": "6",
+   "rule": {
+    "type": "flag",
+    "find": "Achievements_5",
+    "offset": 0,
+    "size": 4,
+    "max": 1
+   }
+  },
+  {
+   "id": "a7",
+   "name": "Classic Stripe",
+   "desc": "Finish Episode 2",
+   "points": 10,
+   "steam": "7",
+   "rule": {
+    "type": "flag",
+    "find": "Achievements_6",
+    "offset": 0,
+    "size": 4,
+    "max": 1
+   }
+  },
+  {
+   "id": "a8",
+   "name": "Gotcha",
+   "desc": "Finish Episode 3",
+   "points": 10,
+   "steam": "8",
+   "rule": {
+    "type": "flag",
+    "find": "Achievements_7",
+    "offset": 0,
+    "size": 4,
+    "max": 1
+   }
+  },
+  {
+   "id": "a9",
+   "name": "The Creek is beautiful!",
+   "desc": "Finish Episode 4",
+   "points": 10,
+   "steam": "9",
+   "rule": {
+    "type": "flag",
+    "find": "Achievements_8",
+    "offset": 0,
+    "size": 4,
+    "max": 1
+   }
+  },
+  {
+   "id": "a10",
+   "name": "Family matters",
+   "desc": "Play as all four members of the Heeler Family",
+   "points": 10,
+   "steam": "10",
+   "rule": {
+    "type": "flag",
+    "find": "Achievements_9",
+    "offset": 0,
+    "size": 4,
+    "max": 1
+   }
+  },
+  {
+   "id": "a11",
+   "name": "Pretty cool leaves",
+   "desc": "Grow a plant to its final stage",
+   "points": 10,
+   "steam": "11",
+   "rule": {
+    "type": "flag",
+    "find": "Achievements_10",
+    "offset": 0,
+    "size": 4,
+    "max": 1
+   },
+   "hidden": true
+  },
+  {
+   "id": "a12",
+   "name": "Bouncy house",
+   "desc": "Reach maximum height jumping on the trampoline",
+   "points": 10,
+   "steam": "12",
+   "rule": {
+    "type": "flag",
+    "find": "Achievements_11",
+    "offset": 0,
+    "size": 4,
+    "max": 1
+   },
+   "hidden": true
+  },
+  {
+   "id": "a13",
+   "name": "Toast is ready",
+   "desc": "Catapult someone off of the seesaw",
+   "points": 10,
+   "steam": "13",
+   "rule": {
+    "type": "flag",
+    "find": "Achievements_12",
+    "offset": 0,
+    "size": 4,
+    "max": 1
+   },
+   "hidden": true
+  },
+  {
+   "id": "a14",
+   "name": "Slide, Slide, Slide",
+   "desc": "Chain three slides in a row",
+   "points": 10,
+   "steam": "14",
+   "rule": {
+    "type": "flag",
+    "find": "Achievements_13",
+    "offset": 0,
+    "size": 4,
+    "max": 1
+   },
+   "hidden": true
+  },
+  {
+   "id": "a15",
+   "name": "Hattrick",
+   "desc": "Score three Goals",
+   "points": 10,
+   "steam": "15",
+   "rule": {
+    "type": "flag",
+    "find": "Achievements_14",
+    "offset": 0,
+    "size": 4,
+    "max": 1
+   },
+   "hidden": true
+  },
+  {
+   "id": "a16",
+   "name": "All the things!",
+   "desc": "Unlock all the puzzle pieces from the first page of the Sticker Book",
+   "points": 25,
+   "steam": "16",
+   "rule": {
+    "type": "flag",
+    "find": "Achievements_15",
+    "offset": 0,
+    "size": 4,
+    "max": 1
+   }
+  },
+  {
+   "id": "a17",
+   "name": "Sticky Situation",
+   "desc": "Collect all the Stickers in the first page of the Sticker Book",
+   "points": 25,
+   "steam": "17",
+   "rule": {
+    "type": "flag",
+    "find": "Achievements_16",
+    "offset": 0,
+    "size": 4,
+    "max": 1
+   }
+  },
+  {
+   "id": "a18",
+   "name": "Fancy ladies!",
+   "desc": "Unlock the first 34 Costumes",
+   "points": 25,
+   "steam": "18",
+   "rule": {
+    "type": "flag",
+    "find": "Achievements_17",
+    "offset": 0,
+    "size": 4,
+    "max": 1
+   }
+  },
+  {
+   "id": "a19",
+   "name": "Holidays!",
+   "desc": "Complete the first page of the Sticker Book",
+   "points": 25,
+   "steam": "19",
+   "rule": {
+    "type": "flag",
+    "find": "Achievements_18",
+    "offset": 0,
+    "size": 4,
+    "max": 1
+   }
+  },
+  {
+   "id": "a20",
+   "name": "Keepie Uppie Expert",
+   "desc": "Hit the balloon 25 times before it hits the ground",
+   "points": 10,
+   "steam": "20",
+   "rule": {
+    "type": "flag",
+    "find": "Achievements_19",
+    "offset": 0,
+    "size": 4,
+    "max": 1
+   }
+  },
+  {
+   "id": "a21",
+   "name": "The only way to travel on lava",
+   "desc": "Win 5 games of Ground is Lava",
+   "points": 10,
+   "steam": "21",
+   "rule": {
+    "type": "flag",
+    "find": "Achievements_20",
+    "offset": 0,
+    "size": 4,
+    "max": 1
+   }
+  },
+  {
+   "id": "a22",
+   "name": "Don't Let Go",
+   "desc": "Win 5 games of Chattermax Chase",
+   "points": 10,
+   "steam": "22",
+   "rule": {
+    "type": "flag",
+    "find": "Achievements_21",
+    "offset": 0,
+    "size": 4,
+    "max": 1
+   }
+  },
+  {
+   "id": "a23",
+   "name": "Island Rhythms!",
+   "desc": "Freeze Everyone in less than 30 seconds",
+   "points": 10,
+   "steam": "23",
+   "rule": {
+    "type": "flag",
+    "find": "Achievements_22",
+    "offset": 0,
+    "size": 4,
+    "max": 1
+   }
+  },
+  {
+   "id": "t_launch",
+   "name": "Wackadoo!",
+   "desc": "Launch Bluey: The Videogame 10 times",
+   "points": 10,
+   "rule": {
+    "type": "launches",
+    "target": 10
+   }
+  },
+  {
+   "id": "t_hours_3",
+   "name": "For Real Life",
+   "desc": "Play Bluey: The Videogame for 3 hours",
+   "points": 10,
+   "rule": {
+    "type": "playtime_hours",
+    "target": 3
+   }
+  },
+  {
+   "id": "t_hours_15",
+   "name": "Biscuits!",
+   "desc": "Play Bluey: The Videogame for 15 hours",
+   "points": 25,
+   "rule": {
+    "type": "playtime_hours",
+    "target": 15
+   }
+  },
+  {
+   "id": "t_hours_40",
+   "name": "Heeler Household",
+   "desc": "Play Bluey: The Videogame for 40 hours",
+   "points": 50,
+   "rule": {
+    "type": "playtime_hours",
+    "target": 40
+   }
+  }
+ ]
+}

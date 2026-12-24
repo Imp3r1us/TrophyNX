@@ -1,0 +1,891 @@
+{
+ "title_id": "01007C600EB42000",
+ "name": "No More Heroes 3",
+ "reader": "gvas",
+ "save_files": [
+  "JCTSaveSlot"
+ ],
+ "_note": "Real save: a (nearly) complete one shared on GBAtemp. GameDataArray holds 20 saves; the best of the first 16 counts for the collections (a rule holds 16 conditions at most). Totals (20 shells, 20 scorpions, 21 cards, 11 kittens, 33 / 10 / 24 figures) are those of a save with full collections. Left out: what the save does not show clearly (episodes 1-9, ranks, difficulty, small events).",
+ "min_app": "0.40.0",
+ "achievements": [
+  {
+   "id": "clear_episode_10",
+   "name": "Friends",
+   "desc": "Clear Episode 10: Friends",
+   "points": 50,
+   "steam": "ACH_CLEAR_EPISODE_10",
+   "rule": {
+    "type": "flag",
+    "path": "GameDataArray[*]/IsMainStoryClear"
+   }
+  },
+  {
+   "id": "use_pro_wrestling_tech_100_times",
+   "name": "Champion",
+   "desc": "Perform 100 wrestling moves",
+   "points": 25,
+   "steam": "ACH_USE_PRO_WRESTLING_TECH_100_TIMES",
+   "rule": {
+    "type": "flag",
+    "path": "GameDataArray[*]/TotalCountProwres",
+    "target": 100
+   }
+  },
+  {
+   "id": "release_all_deathglove_skill",
+   "name": "DeathGlove",
+   "desc": "Unlock all DeathGlove skills",
+   "points": 25,
+   "steam": "ACH_RELEASE_ALL_DEATHGLOVE_SKILL",
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "count",
+      "paths": [
+       "GameDataArray[0]/LearnSkillRain",
+       "GameDataArray[0]/LearnSkillWarp",
+       "GameDataArray[0]/LearnSkillSlow",
+       "GameDataArray[0]/LearnSkillForce"
+      ],
+      "target": 4
+     },
+     {
+      "type": "count",
+      "paths": [
+       "GameDataArray[1]/LearnSkillRain",
+       "GameDataArray[1]/LearnSkillWarp",
+       "GameDataArray[1]/LearnSkillSlow",
+       "GameDataArray[1]/LearnSkillForce"
+      ],
+      "target": 4
+     },
+     {
+      "type": "count",
+      "paths": [
+       "GameDataArray[2]/LearnSkillRain",
+       "GameDataArray[2]/LearnSkillWarp",
+       "GameDataArray[2]/LearnSkillSlow",
+       "GameDataArray[2]/LearnSkillForce"
+      ],
+      "target": 4
+     },
+     {
+      "type": "count",
+      "paths": [
+       "GameDataArray[3]/LearnSkillRain",
+       "GameDataArray[3]/LearnSkillWarp",
+       "GameDataArray[3]/LearnSkillSlow",
+       "GameDataArray[3]/LearnSkillForce"
+      ],
+      "target": 4
+     },
+     {
+      "type": "count",
+      "paths": [
+       "GameDataArray[4]/LearnSkillRain",
+       "GameDataArray[4]/LearnSkillWarp",
+       "GameDataArray[4]/LearnSkillSlow",
+       "GameDataArray[4]/LearnSkillForce"
+      ],
+      "target": 4
+     },
+     {
+      "type": "count",
+      "paths": [
+       "GameDataArray[5]/LearnSkillRain",
+       "GameDataArray[5]/LearnSkillWarp",
+       "GameDataArray[5]/LearnSkillSlow",
+       "GameDataArray[5]/LearnSkillForce"
+      ],
+      "target": 4
+     },
+     {
+      "type": "count",
+      "paths": [
+       "GameDataArray[6]/LearnSkillRain",
+       "GameDataArray[6]/LearnSkillWarp",
+       "GameDataArray[6]/LearnSkillSlow",
+       "GameDataArray[6]/LearnSkillForce"
+      ],
+      "target": 4
+     },
+     {
+      "type": "count",
+      "paths": [
+       "GameDataArray[7]/LearnSkillRain",
+       "GameDataArray[7]/LearnSkillWarp",
+       "GameDataArray[7]/LearnSkillSlow",
+       "GameDataArray[7]/LearnSkillForce"
+      ],
+      "target": 4
+     },
+     {
+      "type": "count",
+      "paths": [
+       "GameDataArray[8]/LearnSkillRain",
+       "GameDataArray[8]/LearnSkillWarp",
+       "GameDataArray[8]/LearnSkillSlow",
+       "GameDataArray[8]/LearnSkillForce"
+      ],
+      "target": 4
+     },
+     {
+      "type": "count",
+      "paths": [
+       "GameDataArray[9]/LearnSkillRain",
+       "GameDataArray[9]/LearnSkillWarp",
+       "GameDataArray[9]/LearnSkillSlow",
+       "GameDataArray[9]/LearnSkillForce"
+      ],
+      "target": 4
+     },
+     {
+      "type": "count",
+      "paths": [
+       "GameDataArray[10]/LearnSkillRain",
+       "GameDataArray[10]/LearnSkillWarp",
+       "GameDataArray[10]/LearnSkillSlow",
+       "GameDataArray[10]/LearnSkillForce"
+      ],
+      "target": 4
+     },
+     {
+      "type": "count",
+      "paths": [
+       "GameDataArray[11]/LearnSkillRain",
+       "GameDataArray[11]/LearnSkillWarp",
+       "GameDataArray[11]/LearnSkillSlow",
+       "GameDataArray[11]/LearnSkillForce"
+      ],
+      "target": 4
+     },
+     {
+      "type": "count",
+      "paths": [
+       "GameDataArray[12]/LearnSkillRain",
+       "GameDataArray[12]/LearnSkillWarp",
+       "GameDataArray[12]/LearnSkillSlow",
+       "GameDataArray[12]/LearnSkillForce"
+      ],
+      "target": 4
+     },
+     {
+      "type": "count",
+      "paths": [
+       "GameDataArray[13]/LearnSkillRain",
+       "GameDataArray[13]/LearnSkillWarp",
+       "GameDataArray[13]/LearnSkillSlow",
+       "GameDataArray[13]/LearnSkillForce"
+      ],
+      "target": 4
+     },
+     {
+      "type": "count",
+      "paths": [
+       "GameDataArray[14]/LearnSkillRain",
+       "GameDataArray[14]/LearnSkillWarp",
+       "GameDataArray[14]/LearnSkillSlow",
+       "GameDataArray[14]/LearnSkillForce"
+      ],
+      "target": 4
+     },
+     {
+      "type": "count",
+      "paths": [
+       "GameDataArray[15]/LearnSkillRain",
+       "GameDataArray[15]/LearnSkillWarp",
+       "GameDataArray[15]/LearnSkillSlow",
+       "GameDataArray[15]/LearnSkillForce"
+      ],
+      "target": 4
+     }
+    ]
+   }
+  },
+  {
+   "id": "destroy_all_shell",
+   "name": "True Artist",
+   "desc": "Destroy all alien shells",
+   "points": 25,
+   "steam": "ACH_DESTROY_ALL_SHELL",
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "count",
+      "path": "GameDataArray[0]/AlienShellRewardArray[*]",
+      "target": 20
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[1]/AlienShellRewardArray[*]",
+      "target": 20
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[2]/AlienShellRewardArray[*]",
+      "target": 20
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[3]/AlienShellRewardArray[*]",
+      "target": 20
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[4]/AlienShellRewardArray[*]",
+      "target": 20
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[5]/AlienShellRewardArray[*]",
+      "target": 20
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[6]/AlienShellRewardArray[*]",
+      "target": 20
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[7]/AlienShellRewardArray[*]",
+      "target": 20
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[8]/AlienShellRewardArray[*]",
+      "target": 20
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[9]/AlienShellRewardArray[*]",
+      "target": 20
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[10]/AlienShellRewardArray[*]",
+      "target": 20
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[11]/AlienShellRewardArray[*]",
+      "target": 20
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[12]/AlienShellRewardArray[*]",
+      "target": 20
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[13]/AlienShellRewardArray[*]",
+      "target": 20
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[14]/AlienShellRewardArray[*]",
+      "target": 20
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[15]/AlienShellRewardArray[*]",
+      "target": 20
+     }
+    ]
+   }
+  },
+  {
+   "id": "collect_all_scorpion",
+   "name": "Flavor Seeker",
+   "desc": "Acquire all scorpions",
+   "points": 25,
+   "steam": "ACH_COLLECT_ALL_SCORPION",
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "count",
+      "path": "GameDataArray[0]/ScorpionRewardArray[*]",
+      "target": 20
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[1]/ScorpionRewardArray[*]",
+      "target": 20
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[2]/ScorpionRewardArray[*]",
+      "target": 20
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[3]/ScorpionRewardArray[*]",
+      "target": 20
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[4]/ScorpionRewardArray[*]",
+      "target": 20
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[5]/ScorpionRewardArray[*]",
+      "target": 20
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[6]/ScorpionRewardArray[*]",
+      "target": 20
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[7]/ScorpionRewardArray[*]",
+      "target": 20
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[8]/ScorpionRewardArray[*]",
+      "target": 20
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[9]/ScorpionRewardArray[*]",
+      "target": 20
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[10]/ScorpionRewardArray[*]",
+      "target": 20
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[11]/ScorpionRewardArray[*]",
+      "target": 20
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[12]/ScorpionRewardArray[*]",
+      "target": 20
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[13]/ScorpionRewardArray[*]",
+      "target": 20
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[14]/ScorpionRewardArray[*]",
+      "target": 20
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[15]/ScorpionRewardArray[*]",
+      "target": 20
+     }
+    ]
+   }
+  },
+  {
+   "id": "collect_all_deathman_card",
+   "name": "Collector",
+   "desc": "Acquire all DeathMan cards",
+   "points": 25,
+   "steam": "ACH_COLLECT_ALL_DEATHMAN_CARD",
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "count",
+      "path": "GameDataArray[0]/DeathmanCardRewardArray[*]",
+      "target": 21
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[1]/DeathmanCardRewardArray[*]",
+      "target": 21
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[2]/DeathmanCardRewardArray[*]",
+      "target": 21
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[3]/DeathmanCardRewardArray[*]",
+      "target": 21
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[4]/DeathmanCardRewardArray[*]",
+      "target": 21
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[5]/DeathmanCardRewardArray[*]",
+      "target": 21
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[6]/DeathmanCardRewardArray[*]",
+      "target": 21
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[7]/DeathmanCardRewardArray[*]",
+      "target": 21
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[8]/DeathmanCardRewardArray[*]",
+      "target": 21
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[9]/DeathmanCardRewardArray[*]",
+      "target": 21
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[10]/DeathmanCardRewardArray[*]",
+      "target": 21
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[11]/DeathmanCardRewardArray[*]",
+      "target": 21
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[12]/DeathmanCardRewardArray[*]",
+      "target": 21
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[13]/DeathmanCardRewardArray[*]",
+      "target": 21
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[14]/DeathmanCardRewardArray[*]",
+      "target": 21
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[15]/DeathmanCardRewardArray[*]",
+      "target": 21
+     }
+    ]
+   }
+  },
+  {
+   "id": "find_all_kittens",
+   "name": "Foster Parent",
+   "desc": "Rescue all kittens",
+   "points": 25,
+   "steam": "ACH_FIND_ALL_KITTENS",
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "count",
+      "path": "GameDataArray[0]/JeaneChildRewardArray[*]",
+      "target": 11
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[1]/JeaneChildRewardArray[*]",
+      "target": 11
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[2]/JeaneChildRewardArray[*]",
+      "target": 11
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[3]/JeaneChildRewardArray[*]",
+      "target": 11
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[4]/JeaneChildRewardArray[*]",
+      "target": 11
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[5]/JeaneChildRewardArray[*]",
+      "target": 11
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[6]/JeaneChildRewardArray[*]",
+      "target": 11
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[7]/JeaneChildRewardArray[*]",
+      "target": 11
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[8]/JeaneChildRewardArray[*]",
+      "target": 11
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[9]/JeaneChildRewardArray[*]",
+      "target": 11
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[10]/JeaneChildRewardArray[*]",
+      "target": 11
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[11]/JeaneChildRewardArray[*]",
+      "target": 11
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[12]/JeaneChildRewardArray[*]",
+      "target": 11
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[13]/JeaneChildRewardArray[*]",
+      "target": 11
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[14]/JeaneChildRewardArray[*]",
+      "target": 11
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[15]/JeaneChildRewardArray[*]",
+      "target": 11
+     }
+    ]
+   }
+  },
+  {
+   "id": "collect_all_hitman_figure",
+   "name": "Who Do You Love?",
+   "desc": "Collect all Assassin capsule toys",
+   "points": 25,
+   "steam": "ACH_COLLECT_ALL_HITMAN_FIGURE",
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "count",
+      "path": "GameDataArray[0]/CapsuleToyKillerRewardArray[*]",
+      "target": 33
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[1]/CapsuleToyKillerRewardArray[*]",
+      "target": 33
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[2]/CapsuleToyKillerRewardArray[*]",
+      "target": 33
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[3]/CapsuleToyKillerRewardArray[*]",
+      "target": 33
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[4]/CapsuleToyKillerRewardArray[*]",
+      "target": 33
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[5]/CapsuleToyKillerRewardArray[*]",
+      "target": 33
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[6]/CapsuleToyKillerRewardArray[*]",
+      "target": 33
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[7]/CapsuleToyKillerRewardArray[*]",
+      "target": 33
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[8]/CapsuleToyKillerRewardArray[*]",
+      "target": 33
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[9]/CapsuleToyKillerRewardArray[*]",
+      "target": 33
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[10]/CapsuleToyKillerRewardArray[*]",
+      "target": 33
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[11]/CapsuleToyKillerRewardArray[*]",
+      "target": 33
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[12]/CapsuleToyKillerRewardArray[*]",
+      "target": 33
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[13]/CapsuleToyKillerRewardArray[*]",
+      "target": 33
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[14]/CapsuleToyKillerRewardArray[*]",
+      "target": 33
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[15]/CapsuleToyKillerRewardArray[*]",
+      "target": 33
+     }
+    ]
+   }
+  },
+  {
+   "id": "collect_all_great_game_figure",
+   "name": "Best Bout!",
+   "desc": "Collect all Battle Recreation capsule toys",
+   "points": 25,
+   "steam": "ACH_COLLECT_ALL_GREAT_GAME_FIGURE",
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "count",
+      "path": "GameDataArray[0]/CapsuleToyBattleRewardArray[*]",
+      "target": 10
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[1]/CapsuleToyBattleRewardArray[*]",
+      "target": 10
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[2]/CapsuleToyBattleRewardArray[*]",
+      "target": 10
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[3]/CapsuleToyBattleRewardArray[*]",
+      "target": 10
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[4]/CapsuleToyBattleRewardArray[*]",
+      "target": 10
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[5]/CapsuleToyBattleRewardArray[*]",
+      "target": 10
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[6]/CapsuleToyBattleRewardArray[*]",
+      "target": 10
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[7]/CapsuleToyBattleRewardArray[*]",
+      "target": 10
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[8]/CapsuleToyBattleRewardArray[*]",
+      "target": 10
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[9]/CapsuleToyBattleRewardArray[*]",
+      "target": 10
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[10]/CapsuleToyBattleRewardArray[*]",
+      "target": 10
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[11]/CapsuleToyBattleRewardArray[*]",
+      "target": 10
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[12]/CapsuleToyBattleRewardArray[*]",
+      "target": 10
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[13]/CapsuleToyBattleRewardArray[*]",
+      "target": 10
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[14]/CapsuleToyBattleRewardArray[*]",
+      "target": 10
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[15]/CapsuleToyBattleRewardArray[*]",
+      "target": 10
+     }
+    ]
+   }
+  },
+  {
+   "id": "collect_all_alien_figure",
+   "name": "©Space",
+   "desc": "Collect all Alien capsule toys",
+   "points": 25,
+   "steam": "ACH_COLLECT_ALL_ALIEN_FIGURE",
+   "rule": {
+    "type": "any",
+    "rules": [
+     {
+      "type": "count",
+      "path": "GameDataArray[0]/CapsuleToyAlienRewardArray[*]",
+      "target": 24
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[1]/CapsuleToyAlienRewardArray[*]",
+      "target": 24
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[2]/CapsuleToyAlienRewardArray[*]",
+      "target": 24
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[3]/CapsuleToyAlienRewardArray[*]",
+      "target": 24
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[4]/CapsuleToyAlienRewardArray[*]",
+      "target": 24
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[5]/CapsuleToyAlienRewardArray[*]",
+      "target": 24
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[6]/CapsuleToyAlienRewardArray[*]",
+      "target": 24
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[7]/CapsuleToyAlienRewardArray[*]",
+      "target": 24
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[8]/CapsuleToyAlienRewardArray[*]",
+      "target": 24
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[9]/CapsuleToyAlienRewardArray[*]",
+      "target": 24
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[10]/CapsuleToyAlienRewardArray[*]",
+      "target": 24
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[11]/CapsuleToyAlienRewardArray[*]",
+      "target": 24
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[12]/CapsuleToyAlienRewardArray[*]",
+      "target": 24
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[13]/CapsuleToyAlienRewardArray[*]",
+      "target": 24
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[14]/CapsuleToyAlienRewardArray[*]",
+      "target": 24
+     },
+     {
+      "type": "count",
+      "path": "GameDataArray[15]/CapsuleToyAlienRewardArray[*]",
+      "target": 24
+     }
+    ]
+   }
+  },
+  {
+   "id": "t_launch",
+   "name": "Santa Destroy Resident",
+   "desc": "Launch No More Heroes 3 10 times",
+   "points": 10,
+   "rule": {
+    "type": "launches",
+    "target": 10
+   }
+  },
+  {
+   "id": "t_hours_3",
+   "name": "Ranked Assassin",
+   "desc": "Play No More Heroes 3 for 3 hours",
+   "points": 10,
+   "rule": {
+    "type": "playtime_hours",
+    "target": 3
+   }
+  },
+  {
+   "id": "t_hours_15",
+   "name": "Garden of Madness",
+   "desc": "Play No More Heroes 3 for 15 hours",
+   "points": 25,
+   "rule": {
+    "type": "playtime_hours",
+    "target": 15
+   }
+  },
+  {
+   "id": "t_hours_40",
+   "name": "No More Heroes",
+   "desc": "Play No More Heroes 3 for 40 hours",
+   "points": 50,
+   "rule": {
+    "type": "playtime_hours",
+    "target": 40
+   }
+  }
+ ]
+}

@@ -1,0 +1,300 @@
+{
+ "title_id": "010073401175E000",
+ "name": "Crash Bandicoot 4: It's About Time",
+ "reader": "gvas",
+ "save_files": [
+  "PlayerSaveSlot*Save"
+ ],
+ "_note": "Real save: a (nearly) complete one shared on GBAtemp. The Unlocks group has one entry per level: gems, relics, tapes, completed. Totals are those of a 106% save (38 levels with 6 gems each, 43 N. Verted, 21 flashbacks; relic 3 and flashback 2 = platinum). Left out: the achievements for a move or an event, the coloured gems and the bosses whose level is not certain.",
+ "achievements": [
+  {
+   "id": "bizarro_level_first",
+   "name": "IT’S MESSING WITH MY HEAD, MAN!!!",
+   "desc": "Beat a level in N. Verted mode",
+   "points": 10,
+   "steam": "trophy.bizarro_level_first",
+   "rule": {
+    "type": "flag",
+    "path": "SaveGroupNameToSaveGroup[Key=Unlocks]/Value/OwnerToSaveCategories[*]/Value/CategoryToValueMap[Key=bBizarroCompleted]/Value/CategoryValue[0]"
+   },
+   "hidden": true
+  },
+  {
+   "id": "bizarro_level_all",
+   "name": "Backwards & Forwards",
+   "desc": "Complete ALL levels in N. Verted mode",
+   "points": 50,
+   "steam": "trophy.bizarro_level_all",
+   "rule": {
+    "type": "count",
+    "path": "SaveGroupNameToSaveGroup[Key=Unlocks]/Value/OwnerToSaveCategories[*]/Value/CategoryToValueMap[Key=bBizarroCompleted]/Value/CategoryValue[0]",
+    "target": 43
+   },
+   "hidden": true
+  },
+  {
+   "id": "buddy_first",
+   "name": "Putting Things In Perspective",
+   "desc": "Complete any Timeline",
+   "points": 10,
+   "steam": "trophy.buddy_first",
+   "rule": {
+    "type": "flag",
+    "paths": [
+     "SaveGroupNameToSaveGroup[Key=Unlocks]/Value/OwnerToSaveCategories[Key=2-3B]/Value/CategoryToValueMap[Key=bCompleted]/Value/CategoryValue[0]",
+     "SaveGroupNameToSaveGroup[Key=Unlocks]/Value/OwnerToSaveCategories[Key=3-1B]/Value/CategoryToValueMap[Key=bCompleted]/Value/CategoryValue[0]",
+     "SaveGroupNameToSaveGroup[Key=Unlocks]/Value/OwnerToSaveCategories[Key=4-1B]/Value/CategoryToValueMap[Key=bCompleted]/Value/CategoryValue[0]",
+     "SaveGroupNameToSaveGroup[Key=Unlocks]/Value/OwnerToSaveCategories[Key=5-3B]/Value/CategoryToValueMap[Key=bCompleted]/Value/CategoryValue[0]",
+     "SaveGroupNameToSaveGroup[Key=Unlocks]/Value/OwnerToSaveCategories[Key=6-1B]/Value/CategoryToValueMap[Key=bCompleted]/Value/CategoryValue[0]",
+     "SaveGroupNameToSaveGroup[Key=Unlocks]/Value/OwnerToSaveCategories[Key=6-3B]/Value/CategoryToValueMap[Key=bCompleted]/Value/CategoryValue[0]",
+     "SaveGroupNameToSaveGroup[Key=Unlocks]/Value/OwnerToSaveCategories[Key=7-3B]/Value/CategoryToValueMap[Key=bCompleted]/Value/CategoryValue[0]",
+     "SaveGroupNameToSaveGroup[Key=Unlocks]/Value/OwnerToSaveCategories[Key=8-1B]/Value/CategoryToValueMap[Key=bCompleted]/Value/CategoryValue[0]",
+     "SaveGroupNameToSaveGroup[Key=Unlocks]/Value/OwnerToSaveCategories[Key=9-3B]/Value/CategoryToValueMap[Key=bCompleted]/Value/CategoryValue[0]",
+     "SaveGroupNameToSaveGroup[Key=Unlocks]/Value/OwnerToSaveCategories[Key=10-3B]/Value/CategoryToValueMap[Key=bCompleted]/Value/CategoryValue[0]"
+    ]
+   }
+  },
+  {
+   "id": "buddy_all",
+   "name": "The Whole Picture",
+   "desc": "Complete all Timelines",
+   "points": 25,
+   "steam": "trophy.buddy_all",
+   "rule": {
+    "type": "count",
+    "paths": [
+     "SaveGroupNameToSaveGroup[Key=Unlocks]/Value/OwnerToSaveCategories[Key=2-3B]/Value/CategoryToValueMap[Key=bCompleted]/Value/CategoryValue[0]",
+     "SaveGroupNameToSaveGroup[Key=Unlocks]/Value/OwnerToSaveCategories[Key=3-1B]/Value/CategoryToValueMap[Key=bCompleted]/Value/CategoryValue[0]",
+     "SaveGroupNameToSaveGroup[Key=Unlocks]/Value/OwnerToSaveCategories[Key=4-1B]/Value/CategoryToValueMap[Key=bCompleted]/Value/CategoryValue[0]",
+     "SaveGroupNameToSaveGroup[Key=Unlocks]/Value/OwnerToSaveCategories[Key=5-3B]/Value/CategoryToValueMap[Key=bCompleted]/Value/CategoryValue[0]",
+     "SaveGroupNameToSaveGroup[Key=Unlocks]/Value/OwnerToSaveCategories[Key=6-1B]/Value/CategoryToValueMap[Key=bCompleted]/Value/CategoryValue[0]",
+     "SaveGroupNameToSaveGroup[Key=Unlocks]/Value/OwnerToSaveCategories[Key=6-3B]/Value/CategoryToValueMap[Key=bCompleted]/Value/CategoryValue[0]",
+     "SaveGroupNameToSaveGroup[Key=Unlocks]/Value/OwnerToSaveCategories[Key=7-3B]/Value/CategoryToValueMap[Key=bCompleted]/Value/CategoryValue[0]",
+     "SaveGroupNameToSaveGroup[Key=Unlocks]/Value/OwnerToSaveCategories[Key=8-1B]/Value/CategoryToValueMap[Key=bCompleted]/Value/CategoryValue[0]",
+     "SaveGroupNameToSaveGroup[Key=Unlocks]/Value/OwnerToSaveCategories[Key=9-3B]/Value/CategoryToValueMap[Key=bCompleted]/Value/CategoryValue[0]",
+     "SaveGroupNameToSaveGroup[Key=Unlocks]/Value/OwnerToSaveCategories[Key=10-3B]/Value/CategoryToValueMap[Key=bCompleted]/Value/CategoryValue[0]"
+    ],
+    "target": 10
+   }
+  },
+  {
+   "id": "defeat_ngin",
+   "name": "Beaten With His Own Drum",
+   "desc": "Defeat N. Gin and his Weapon of Mass Percussion",
+   "points": 10,
+   "steam": "trophy.defeat_ngin",
+   "rule": {
+    "type": "flag",
+    "path": "SaveGroupNameToSaveGroup[Key=Unlocks]/Value/OwnerToSaveCategories[Key=2-BOSS]/Value/CategoryToValueMap[Key=bCompleted]/Value/CategoryValue[0]"
+   },
+   "hidden": true
+  },
+  {
+   "id": "defeat_cortex_final",
+   "name": "What Has Been, Will Be Again",
+   "desc": "Defeat Dr. Neo Cortex… again.",
+   "points": 25,
+   "steam": "trophy.defeat_cortex_final",
+   "rule": {
+    "type": "flag",
+    "path": "SaveGroupNameToSaveGroup[Key=Unlocks]/Value/OwnerToSaveCategories[Key=10-BOSS]/Value/CategoryToValueMap[Key=bCompleted]/Value/CategoryValue[0]"
+   },
+   "hidden": true
+  },
+  {
+   "id": "ending_100",
+   "name": "Overachiever",
+   "desc": "Watch the 100% bonus ending",
+   "points": 50,
+   "steam": "trophy.ending_100",
+   "rule": {
+    "type": "flag",
+    "path": "SaveGroupNameToSaveGroup[Key=Player]/Value/OwnerToSaveCategories[Key=Cinematics]/Value/CategoryToValueMap[Key=GAME_COMPLETE_100]/Value/CategoryValue[0]"
+   },
+   "hidden": true
+  },
+  {
+   "id": "ending_200",
+   "name": "OVER-Overachiever",
+   "desc": "Watch the 106% bonus ending",
+   "points": 100,
+   "steam": "trophy.ending_200",
+   "rule": {
+    "type": "flag",
+    "path": "SaveGroupNameToSaveGroup[Key=Player]/Value/OwnerToSaveCategories[Key=Cinematics]/Value/CategoryToValueMap[Key=GAME_COMPLETE_106]/Value/CategoryValue[0]"
+   },
+   "hidden": true
+  },
+  {
+   "id": "gem_clear_50",
+   "name": "Like a Rhinestone Bandicoot",
+   "desc": "Earn half of the Clear Gems",
+   "points": 25,
+   "steam": "trophy.gem_clear_50",
+   "rule": {
+    "type": "count",
+    "paths": [
+     "SaveGroupNameToSaveGroup[Key=Unlocks]/Value/OwnerToSaveCategories[*]/Value/CategoryToValueMap[Key=ELavaGemType::AllCrates]/Value/CategoryValue[0]",
+     "SaveGroupNameToSaveGroup[Key=Unlocks]/Value/OwnerToSaveCategories[*]/Value/CategoryToValueMap[Key=ELavaGemType::HiddenGem]/Value/CategoryValue[0]",
+     "SaveGroupNameToSaveGroup[Key=Unlocks]/Value/OwnerToSaveCategories[*]/Value/CategoryToValueMap[Key=ELavaGemType::WumpaLowPct]/Value/CategoryValue[0]",
+     "SaveGroupNameToSaveGroup[Key=Unlocks]/Value/OwnerToSaveCategories[*]/Value/CategoryToValueMap[Key=ELavaGemType::WumpaMediumPct]/Value/CategoryValue[0]",
+     "SaveGroupNameToSaveGroup[Key=Unlocks]/Value/OwnerToSaveCategories[*]/Value/CategoryToValueMap[Key=ELavaGemType::WumpaHighPct]/Value/CategoryValue[0]",
+     "SaveGroupNameToSaveGroup[Key=Unlocks]/Value/OwnerToSaveCategories[*]/Value/CategoryToValueMap[Key=ELavaGemType::LowDeaths]/Value/CategoryValue[0]"
+    ],
+    "target": 114
+   }
+  },
+  {
+   "id": "gem_clear_100",
+   "name": "King of Bling",
+   "desc": "Earn ALL of the Clear Gems",
+   "points": 50,
+   "steam": "trophy.gem_clear_100",
+   "rule": {
+    "type": "count",
+    "paths": [
+     "SaveGroupNameToSaveGroup[Key=Unlocks]/Value/OwnerToSaveCategories[*]/Value/CategoryToValueMap[Key=ELavaGemType::AllCrates]/Value/CategoryValue[0]",
+     "SaveGroupNameToSaveGroup[Key=Unlocks]/Value/OwnerToSaveCategories[*]/Value/CategoryToValueMap[Key=ELavaGemType::HiddenGem]/Value/CategoryValue[0]",
+     "SaveGroupNameToSaveGroup[Key=Unlocks]/Value/OwnerToSaveCategories[*]/Value/CategoryToValueMap[Key=ELavaGemType::WumpaLowPct]/Value/CategoryValue[0]",
+     "SaveGroupNameToSaveGroup[Key=Unlocks]/Value/OwnerToSaveCategories[*]/Value/CategoryToValueMap[Key=ELavaGemType::WumpaMediumPct]/Value/CategoryValue[0]",
+     "SaveGroupNameToSaveGroup[Key=Unlocks]/Value/OwnerToSaveCategories[*]/Value/CategoryToValueMap[Key=ELavaGemType::WumpaHighPct]/Value/CategoryValue[0]",
+     "SaveGroupNameToSaveGroup[Key=Unlocks]/Value/OwnerToSaveCategories[*]/Value/CategoryToValueMap[Key=ELavaGemType::LowDeaths]/Value/CategoryValue[0]"
+    ],
+    "target": 228
+   }
+  },
+  {
+   "id": "gem_clear_all_bizarro",
+   "name": "gnilB fo gniK",
+   "desc": "Earn ALL N. Verted Gems",
+   "points": 50,
+   "steam": "trophy.gem_clear_all_bizarro",
+   "rule": {
+    "type": "count",
+    "paths": [
+     "SaveGroupNameToSaveGroup[Key=Unlocks]/Value/OwnerToSaveCategories[*]/Value/CategoryToValueMap[Key=ELavaGemType::AllCrates_Bizarro]/Value/CategoryValue[0]",
+     "SaveGroupNameToSaveGroup[Key=Unlocks]/Value/OwnerToSaveCategories[*]/Value/CategoryToValueMap[Key=ELavaGemType::HiddenGem_Bizarro]/Value/CategoryValue[0]",
+     "SaveGroupNameToSaveGroup[Key=Unlocks]/Value/OwnerToSaveCategories[*]/Value/CategoryToValueMap[Key=ELavaGemType::WumpaLowPct_Bizarro]/Value/CategoryValue[0]",
+     "SaveGroupNameToSaveGroup[Key=Unlocks]/Value/OwnerToSaveCategories[*]/Value/CategoryToValueMap[Key=ELavaGemType::WumpaMediumPct_Bizarro]/Value/CategoryValue[0]",
+     "SaveGroupNameToSaveGroup[Key=Unlocks]/Value/OwnerToSaveCategories[*]/Value/CategoryToValueMap[Key=ELavaGemType::WumpaHighPct_Bizarro]/Value/CategoryValue[0]",
+     "SaveGroupNameToSaveGroup[Key=Unlocks]/Value/OwnerToSaveCategories[*]/Value/CategoryToValueMap[Key=ELavaGemType::LowDeaths_Bizarro]/Value/CategoryValue[0]"
+    ],
+    "target": 228
+   },
+   "hidden": true
+  },
+  {
+   "id": "relic_flashback_platinum_all",
+   "name": "Closing the Experiment Log",
+   "desc": "Earn ALL of the platinum Flashback Relics",
+   "points": 50,
+   "steam": "trophy.relic_flashback_platinum_all",
+   "rule": {
+    "type": "count",
+    "path": "SaveGroupNameToSaveGroup[Key=Unlocks]/Value/OwnerToSaveCategories[*]/Value/CategoryToValueMap[Key=FlashbackRelic]/Value/CategoryValue[0]",
+    "target": 21,
+    "equals": 2
+   }
+  },
+  {
+   "id": "relic_n_sane_first",
+   "name": "So-Called Perfectionist",
+   "desc": "Earn any N.Sanely Perfect Relic",
+   "points": 25,
+   "steam": "trophy.relic_n_sane_first",
+   "rule": {
+    "type": "flag",
+    "path": "SaveGroupNameToSaveGroup[Key=Unlocks]/Value/OwnerToSaveCategories[*]/Value/CategoryToValueMap[Key=bHasNSaneSkull]/Value/CategoryValue[0]"
+   },
+   "hidden": true
+  },
+  {
+   "id": "relic_n_sane_all",
+   "name": "Perfectionist",
+   "desc": "Earn ALL N.Sanely Perfect Relics",
+   "points": 100,
+   "steam": "trophy.relic_n_sane_all",
+   "rule": {
+    "type": "count",
+    "path": "SaveGroupNameToSaveGroup[Key=Unlocks]/Value/OwnerToSaveCategories[*]/Value/CategoryToValueMap[Key=bHasNSaneSkull]/Value/CategoryValue[0]",
+    "target": 38
+   },
+   "hidden": true
+  },
+  {
+   "id": "relic_time_trial_any",
+   "name": "Faster Than a Tortoise",
+   "desc": "Earn any Time Trial Relic",
+   "points": 10,
+   "steam": "trophy.relic_time_trial_any",
+   "rule": {
+    "type": "flag",
+    "path": "SaveGroupNameToSaveGroup[Key=Unlocks]/Value/OwnerToSaveCategories[*]/Value/CategoryToValueMap[Key=TimeTrialRelic]/Value/CategoryValue[0]"
+   }
+  },
+  {
+   "id": "relic_time_trial_platinum_all",
+   "name": "Faster Than Sound",
+   "desc": "Earn ALL of the platinum Time Trial Relics",
+   "points": 100,
+   "steam": "trophy.relic_time_trial_platinum_all",
+   "rule": {
+    "type": "count",
+    "path": "SaveGroupNameToSaveGroup[Key=Unlocks]/Value/OwnerToSaveCategories[*]/Value/CategoryToValueMap[Key=TimeTrialRelic]/Value/CategoryValue[0]",
+    "target": 38,
+    "equals": 3
+   }
+  },
+  {
+   "id": "vhs_first",
+   "name": "A/V Club Founder",
+   "desc": "Acquire a Flashback Tape",
+   "points": 10,
+   "steam": "trophy.vhs_first",
+   "rule": {
+    "type": "flag",
+    "path": "SaveGroupNameToSaveGroup[Key=Unlocks]/Value/OwnerToSaveCategories[*]/Value/CategoryToValueMap[Key=bHasVHSFlashbackCollectible]/Value/CategoryValue[0]"
+   }
+  },
+  {
+   "id": "t_launch",
+   "name": "Woah!",
+   "desc": "Launch Crash Bandicoot 4: It's About Time 10 times",
+   "points": 10,
+   "rule": {
+    "type": "launches",
+    "target": 10
+   }
+  },
+  {
+   "id": "t_hours_3",
+   "name": "Spin Cycle",
+   "desc": "Play Crash Bandicoot 4: It's About Time for 3 hours",
+   "points": 10,
+   "rule": {
+    "type": "playtime_hours",
+    "target": 3
+   }
+  },
+  {
+   "id": "t_hours_15",
+   "name": "Wumpa Collector",
+   "desc": "Play Crash Bandicoot 4: It's About Time for 15 hours",
+   "points": 25,
+   "rule": {
+    "type": "playtime_hours",
+    "target": 15
+   }
+  },
+  {
+   "id": "t_hours_40",
+   "name": "It's About Time",
+   "desc": "Play Crash Bandicoot 4: It's About Time for 40 hours",
+   "points": 50,
+   "rule": {
+    "type": "playtime_hours",
+    "target": 40
+   }
+  }
+ ]
+}

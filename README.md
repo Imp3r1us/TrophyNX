@@ -104,6 +104,15 @@ game's card: **Save** or **Needs a hook**.
 | **PAW Patrol World** | 21 + 4 play-time | the 21 Steam achievements, from the game's own record |
 | **Demon Slayer: The Hinokami Chronicles** 1 and 2 | 37, 22 (+ 4 each) | 37 of 47 and 22 of 38 Steam achievements, from the game's own record |
 | **Stardew Valley** | 42 + 4 play-time | 42 of 49 Steam achievements: the game's own record, the mines, skill levels |
+| **Risk of Rain 2** | 205 + 4 play-time | every Steam achievement, from the game's own record (the newest DLC may not be on Switch) |
+| **Sonic Origins** | 36 + 4 play-time | every achievement, from the game's own record |
+| **TMNT: Shredder's Revenge** | 26 + 4 play-time | 26 of 30 Steam achievements, from the game's own record |
+| **Bluey: The Videogame** | 22 + 4 play-time | every Steam achievement, from the game's own record |
+| **Aeterna Noctis** | 21 + 4 play-time | 21 of 142 Steam achievements: bosses, story, level 20, 1,000 deaths |
+| **Doki Doki Literature Club Plus!** | 19 + 4 play-time | every Steam achievement, from the game's own record |
+| **Crash Bandicoot 4** | 17 + 4 play-time | 17 of 51 Steam achievements: gems, relics, N. Verted levels, tapes, 100% and 106% |
+| **No More Heroes 3** | 10 + 4 play-time | 10 of 51 Steam achievements: the end of the story and full collections |
+| **Sonic Mania** | 3 + 4 play-time | 3 of 18 Steam achievements: an ending, all silver and gold medallions |
 | **And more** | | Balatro, Celeste, Cat Quest, CrossCode, FEZ, Diablo II: Resurrected, DRAGON BALL Z: KAKAROT, Enter the Gungeon, The Binding of Isaac: Afterbirth+, Skyward Sword HD, Sifu, Moonlighter, We Love Katamari REROLL+, Overcooked!, Reigns, The Drifter, Heavenly Bodies, THEATRHYTHM FINAL BAR LINE… |
 
 Every list is in [`romfs/games/`](romfs/games) (one file per title ID), and each game's page in the app shows its

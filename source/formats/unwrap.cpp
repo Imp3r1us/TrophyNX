@@ -17,11 +17,26 @@ size_t gzipHeaderLen(const uint8_t* d, size_t n) {   // 0 = not a gzip header
     if (fl & 2) p += 2;
     return p < n ? p : 0;
 }
+bool isNrbfStart(const uint8_t* d, size_t n) {   // stream header: record 0, root id 1, header id -1, version 1.0
+    static const uint8_t h[17] = {0, 1, 0, 0, 0, 0xFF, 0xFF, 0xFF, 0xFF, 1, 0, 0, 0, 0, 0, 0, 0};
+    return n >= sizeof h && memcmp(d, h, sizeof h) == 0;
+}
 bool zlibHeader(const uint8_t* d, size_t n) { return n > 6 && (d[0] & 0x0F) == 8 && (d[0] >> 4) <= 7 && ((d[0] << 8) | d[1]) % 31 == 0 && !(d[1] & 0x20); }
 }  // namespace
 
 bool unwrapLayers(const std::vector<std::string>& steps, std::vector<uint8_t>& buf, std::string& error) {
     for (const std::string& st : steps) {
+        if (st.compare(0, 10, "nrbf_with:") == 0) {
+            const std::string text = st.substr(10);
+            const auto at = text.empty() ? buf.end() : std::search(buf.begin(), buf.end(), text.begin(), text.end());
+            size_t start = buf.size();
+            if (at != buf.end())
+                for (size_t p = (size_t)(at - buf.begin()) + 1; p-- > 0;)
+                    if (isNrbfStart(buf.data() + p, buf.size() - p)) { start = p; break; }
+            if (start == buf.size()) { error = "no .NET stream holds '" + text + "'"; return false; }
+            buf.erase(buf.begin(), buf.begin() + (std::ptrdiff_t)start);
+            continue;
+        }
         const int rounds = st == "auto" ? 4 : 1;
         for (int r = 0; r < rounds; r++) {
             size_t skip = 0;

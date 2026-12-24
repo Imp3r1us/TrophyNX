@@ -1,0 +1,91 @@
+{
+ "title_id": "01009AA000FAA000",
+ "name": "Sonic Mania",
+ "reader": "binary_le",
+ "save_files": [
+  "SaveData.bin"
+ ],
+ "_note": "Real save: a (nearly) complete one shared on GBAtemp. The game's progress block (0x2400): 32 medal bytes (2 = gold) and, further on, the counts of gold and silver medals (32 and 32 in a 100% save) and the ending reached. The other achievements are moves the save does not keep.",
+ "file_size": 65536,
+ "achievements": [
+  {
+   "id": "silver_medal",
+   "name": "Full Medal Jacket",
+   "desc": "Collect all 32 silver medallions in the Blue Spheres bonus stages",
+   "points": 50,
+   "steam": "ACH_SILVER_MEDAL",
+   "rule": {
+    "type": "flag",
+    "offset": "0x2520",
+    "target": 32,
+    "max": 32
+   }
+  },
+  {
+   "id": "gold_medal",
+   "name": "No Way? No Way!",
+   "desc": "Collect all 32 gold medallions in the Blue Spheres bonus stages",
+   "points": 50,
+   "steam": "ACH_GOLD_MEDAL",
+   "rule": {
+    "type": "flag",
+    "offset": "0x251C",
+    "target": 32,
+    "max": 32
+   }
+  },
+  {
+   "id": "game_cleared",
+   "name": "See You Next Game",
+   "desc": "Achieve any ending",
+   "points": 25,
+   "steam": "ACH_GAME_CLEARED",
+   "rule": {
+    "type": "flag",
+    "offset": "0x2518",
+    "target": 1,
+    "max": 16
+   }
+  },
+  {
+   "id": "t_launch",
+   "name": "Green Hill Again",
+   "desc": "Launch Sonic Mania 10 times",
+   "points": 10,
+   "rule": {
+    "type": "launches",
+    "target": 10
+   }
+  },
+  {
+   "id": "t_hours_3",
+   "name": "Studiopolis Star",
+   "desc": "Play Sonic Mania for 3 hours",
+   "points": 10,
+   "rule": {
+    "type": "playtime_hours",
+    "target": 3
+   }
+  },
+  {
+   "id": "t_hours_15",
+   "name": "Mania Mode",
+   "desc": "Play Sonic Mania for 15 hours",
+   "points": 25,
+   "rule": {
+    "type": "playtime_hours",
+    "target": 15
+   }
+  },
+  {
+   "id": "t_hours_40",
+   "name": "Encore!",
+   "desc": "Play Sonic Mania for 40 hours",
+   "points": 50,
+   "rule": {
+    "type": "playtime_hours",
+    "target": 40
+   }
+  }
+ ]
+}

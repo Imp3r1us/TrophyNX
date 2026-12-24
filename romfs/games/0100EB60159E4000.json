@@ -1,0 +1,325 @@
+{
+ "title_id": "0100EB60159E4000",
+ "name": "Aeterna Noctis",
+ "reader": "json",
+ "save_files": [
+  "savefile*.save"
+ ],
+ "_note": "Real save: a (nearly) complete one shared on GBAtemp. A list of key -> value, each value the bytes of a text (\"true\" starts with 116, digits are 48-57; a 4th digit means 1000 or more). Only the achievements with a clear key are here: 21 of 142. The others (no damage, trials, boss rush...) are not in the save under a clear name.",
+ "achievements": [
+  {
+   "id": "game_finishtutorial",
+   "name": "You are prepared!",
+   "desc": "Finish the tutorial",
+   "points": 10,
+   "steam": "GAME.finishtutorial",
+   "rule": {
+    "type": "flag",
+    "path": "elements[key=TutorialTotallyDone]/value/bytes[0]",
+    "equals": 116
+   }
+  },
+  {
+   "id": "game_die1000times",
+   "name": "Immortality is insufferable",
+   "desc": "Die 1000 times",
+   "points": 50,
+   "steam": "GAME.die1000times",
+   "rule": {
+    "type": "flag",
+    "path": "elements[key=Progress.deathCounter]/value/bytes[3]",
+    "target": 48,
+    "show_progress": false
+   }
+  },
+  {
+   "id": "game_heal1000times",
+   "name": "Doctor in da House",
+   "desc": "Heal yourself 1000 times",
+   "points": 25,
+   "steam": "GAME.heal1000times",
+   "rule": {
+    "type": "flag",
+    "path": "elements[key=Progress.healCounter]/value/bytes[3]",
+    "target": 48,
+    "show_progress": false
+   }
+  },
+  {
+   "id": "lore_heroesrest",
+   "name": "Rest in peace",
+   "desc": "Defeat Garibaldi in Heroes' Rest",
+   "points": 10,
+   "steam": "LORE.heroesrest",
+   "rule": {
+    "type": "flag",
+    "path": "elements[key=HRCryptBossDead]/value/bytes[0]",
+    "equals": 116
+   }
+  },
+  {
+   "id": "lore_ascensioncave",
+   "name": "Alone in the dark",
+   "desc": "Defeat Wormorok in Ascension Cave",
+   "points": 10,
+   "steam": "LORE.ascensioncave",
+   "rule": {
+    "type": "flag",
+    "path": "elements[key=AC.Wormorok]/value/bytes[0]",
+    "target": 49,
+    "show_progress": false
+   }
+  },
+  {
+   "id": "lore_finishcradle",
+   "name": "A loose wire",
+   "desc": "Defeat the Robot in the Cradle of Light",
+   "points": 10,
+   "steam": "LORE.finishcradle",
+   "rule": {
+    "type": "flag",
+    "path": "elements[key=CradleBossDead]/value/bytes[0]",
+    "equals": 116
+   }
+  },
+  {
+   "id": "lore_finishforge",
+   "name": "Extinct the fires",
+   "desc": "Defeat the Phoenix in the Forge",
+   "points": 10,
+   "steam": "LORE.finishforge",
+   "rule": {
+    "type": "flag",
+    "path": "elements[key=TF.Phoenix]/value/bytes[0]",
+    "target": 49,
+    "show_progress": false
+   }
+  },
+  {
+   "id": "lore_visitoracle",
+   "name": "Know thyself",
+   "desc": "Visit the Oracle in the Infinite Sea",
+   "points": 10,
+   "steam": "LORE.visitoracle",
+   "rule": {
+    "type": "flag",
+    "path": "elements[key=VisitOracleFirst]/value/bytes[0]",
+    "equals": 116
+   },
+   "hidden": true
+  },
+  {
+   "id": "lore_finishuf",
+   "name": "Just pull the plug out",
+   "desc": "Defeat the AI in the Underground Fortress",
+   "points": 25,
+   "steam": "LORE.finishuf",
+   "rule": {
+    "type": "flag",
+    "path": "elements[key=UF.AI]/value/bytes[0]",
+    "target": 49,
+    "show_progress": false
+   },
+   "hidden": true
+  },
+  {
+   "id": "lore_finishabyss",
+   "name": "Doppelgänger",
+   "desc": "Defeath the Shadow of the King in the Abyss",
+   "points": 25,
+   "steam": "LORE.finishabyss",
+   "rule": {
+    "type": "flag",
+    "path": "elements[key=AbyssBossDead]/value/bytes[0]",
+    "equals": 116
+   },
+   "hidden": true
+  },
+  {
+   "id": "lore_escapefromchaos",
+   "name": "Run, you fools!",
+   "desc": "Flee from Chaos in the Cosmos",
+   "points": 25,
+   "steam": "LORE.escapefromchaos",
+   "rule": {
+    "type": "flag",
+    "path": "elements[key=ChaosChaseDone]/value/bytes[0]",
+    "equals": 116
+   },
+   "hidden": true
+  },
+  {
+   "id": "lore_endofhistory",
+   "name": "Hail to the King!",
+   "desc": "Defeat the Queen of Light and break the cycle",
+   "points": 50,
+   "steam": "LORE.endofhistory",
+   "rule": {
+    "type": "flag",
+    "path": "elements[key=QueenBossDeath]/value/bytes[0]",
+    "equals": 116
+   },
+   "hidden": true
+  },
+  {
+   "id": "game_level20",
+   "name": "All grown up",
+   "desc": "Reach level 20",
+   "points": 25,
+   "steam": "GAME.level20",
+   "rule": {
+    "type": "flag",
+    "path": "elements[key=DarkMatter.CurrentPlayerLevel]/value/bytes[0]",
+    "target": 50,
+    "show_progress": false,
+    "requires": [
+     {
+      "path": "elements[key=DarkMatter.CurrentPlayerLevel]/value/bytes[1]",
+      "min": 48
+     }
+    ]
+   }
+  },
+  {
+   "id": "game_piano",
+   "name": "Play it again, Sam",
+   "desc": "Play the organ",
+   "points": 10,
+   "steam": "GAME.piano",
+   "rule": {
+    "type": "flag",
+    "path": "elements[key=FirstTimePiano]/value/bytes[0]",
+    "equals": 116
+   }
+  },
+  {
+   "id": "is_beholder",
+   "name": "Eye of the Beholder",
+   "desc": "Defeat the Beholder in the Infinite Sea",
+   "points": 25,
+   "steam": "IS.beholder",
+   "rule": {
+    "type": "flag",
+    "path": "elements[key=BeholderDead]/value/bytes[0]",
+    "equals": 116
+   },
+   "hidden": true
+  },
+  {
+   "id": "hr_slime",
+   "name": "Sticky fingers",
+   "desc": "Defeath the Slime in the sewers",
+   "points": 25,
+   "steam": "HR.slime",
+   "rule": {
+    "type": "flag",
+    "path": "elements[key=BabosaBossDead]/value/bytes[0]",
+    "equals": 116
+   },
+   "hidden": true
+  },
+  {
+   "id": "ac_arena",
+   "name": "Arena Grand Master",
+   "desc": "Complete the Goblin Arena event",
+   "points": 25,
+   "steam": "AC.arena",
+   "rule": {
+    "type": "flag",
+    "path": "elements[key=GoblinArenaDone]/value/bytes[0]",
+    "equals": 116
+   },
+   "hidden": true
+  },
+  {
+   "id": "ma_finish",
+   "name": "Exhume",
+   "desc": "Succesfully finish the Mausoleum (Noctis)",
+   "points": 25,
+   "steam": "MA.finish",
+   "rule": {
+    "type": "flag",
+    "path": "elements[key=EmperorDead]/value/bytes[0]",
+    "equals": 116
+   }
+  },
+  {
+   "id": "cl_robot_advanced",
+   "name": "Unbreakable",
+   "desc": "Defeat the Robot in Cradle of Light in its advanced mode (Noctis)",
+   "points": 25,
+   "steam": "CL.robot.advanced",
+   "rule": {
+    "type": "flag",
+    "path": "elements[key=KilledRobotV2]/value/bytes[0]",
+    "equals": 116
+   }
+  },
+  {
+   "id": "lore_finishgari2",
+   "name": "I thought I finished you",
+   "desc": "Defeat Garibaldi in the Pit of the Damned",
+   "points": 25,
+   "steam": "LORE.finishGari2",
+   "rule": {
+    "type": "flag",
+    "path": "elements[key=GaribaldiV2Dead]/value/bytes[0]",
+    "equals": 116
+   },
+   "hidden": true
+  },
+  {
+   "id": "lore_finishgari3",
+   "name": "Rest in peace forever",
+   "desc": "Defeat Garibaldi once and for all in the Belly of the Beast in Noctis Mode",
+   "points": 50,
+   "steam": "LORE.finishGari3",
+   "rule": {
+    "type": "flag",
+    "path": "elements[key=FinalGaribaldiDead]/value/bytes[0]",
+    "equals": 116
+   },
+   "hidden": true
+  },
+  {
+   "id": "t_launch",
+   "name": "Prince of Darkness",
+   "desc": "Launch Aeterna Noctis 10 times",
+   "points": 10,
+   "rule": {
+    "type": "launches",
+    "target": 10
+   }
+  },
+  {
+   "id": "t_hours_3",
+   "name": "Eternal War",
+   "desc": "Play Aeterna Noctis for 3 hours",
+   "points": 10,
+   "rule": {
+    "type": "playtime_hours",
+    "target": 3
+   }
+  },
+  {
+   "id": "t_hours_15",
+   "name": "King's Return",
+   "desc": "Play Aeterna Noctis for 15 hours",
+   "points": 25,
+   "rule": {
+    "type": "playtime_hours",
+    "target": 15
+   }
+  },
+  {
+   "id": "t_hours_40",
+   "name": "Cycle Breaker",
+   "desc": "Play Aeterna Noctis for 40 hours",
+   "points": 50,
+   "rule": {
+    "type": "playtime_hours",
+    "target": 40
+   }
+  }
+ ]
+}

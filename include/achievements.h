@@ -55,6 +55,9 @@ struct Rule {
     /// "ranges": runs of values, "count" of them from "start", "stride" bytes apart: thousands of flags in a few numbers
     struct Range { uint32_t start = 0, count = 0, stride = 0; };
     std::vector<Range> ranges;
+    /// "find": the value sits right after this text (a whole word) in the file, for saves that hold "name, value" records of
+    /// changing length. Offsets are counted from the end of the text; without an offset the value is 1 when the text is there.
+    std::string find;
     int size = 4;          ///< bytes per value (1, 2 or 4)
     double maxSane = 0;    ///< > 0: values above this are treated as garbage (offset moved in a game update)
     uint32_t mask = 0;     ///< != 0: each value becomes 1 when any of these bits is set, else 0 (bit flags)

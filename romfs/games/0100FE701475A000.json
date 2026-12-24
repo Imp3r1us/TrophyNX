@@ -1,0 +1,477 @@
+{
+ "title_id": "0100FE701475A000",
+ "name": "Teenage Mutant Ninja Turtles: Shredder's Revenge",
+ "reader": "binary_le",
+ "save_files": [
+  "GameSave.sav"
+ ],
+ "_note": "Real save: a (nearly) complete one shared on GBAtemp. GameSave.sav holds each Steam id followed by a status byte: 2 on everything a finished save must have (Story Mode, its bosses), 1 on ones it may only have started. Only 2 counts. Four hidden ones whose names are not public are left out (Mode7, BewareLawbreakers, Ineffective, GettingAlong).",
+ "min_app": "0.53.0",
+ "achievements": [
+  {
+   "id": "buffoons",
+   "name": "Buffoons!",
+   "desc": "Put an end to Bebop and Rocksteady's run in Story Mode.",
+   "points": 10,
+   "steam": "Buffoons",
+   "rule": {
+    "type": "flag",
+    "find": "Buffoons",
+    "offset": 0,
+    "size": 1,
+    "max": 2,
+    "target": 2,
+    "show_progress": false
+   },
+   "hidden": true
+  },
+  {
+   "id": "specialreport",
+   "name": "Special Report",
+   "desc": "Stop the rogue Channel 6 broadcast in Story Mode.",
+   "points": 10,
+   "steam": "SpecialReport",
+   "rule": {
+    "type": "flag",
+    "find": "SpecialReport",
+    "offset": 0,
+    "size": 1,
+    "max": 2,
+    "target": 2,
+    "show_progress": false
+   },
+   "hidden": true
+  },
+  {
+   "id": "pipedpieper",
+   "name": "Piped Piper!",
+   "desc": "Trespass the royal grounds of NYC sewers and defeat the Rat King in Story Mode.",
+   "points": 10,
+   "steam": "PipedPieper",
+   "rule": {
+    "type": "flag",
+    "find": "PipedPieper",
+    "offset": 0,
+    "size": 1,
+    "max": 2,
+    "target": 2,
+    "show_progress": false
+   },
+   "hidden": true
+  },
+  {
+   "id": "empirestrikes",
+   "name": "Empire Strikes Out",
+   "desc": "Retreat the Triceraton empire in Story Mode.",
+   "points": 10,
+   "steam": "EmpireStrikes",
+   "rule": {
+    "type": "flag",
+    "find": "EmpireStrikes",
+    "offset": 0,
+    "size": 1,
+    "max": 2,
+    "target": 2,
+    "show_progress": false
+   },
+   "hidden": true
+  },
+  {
+   "id": "whosgoingto",
+   "name": "Clean Up in Aisle 4",
+   "desc": "Stop Chrome Dome before he can rebuild the old Technodrome in Story Mode.",
+   "points": 10,
+   "steam": "WhosGoingTo",
+   "rule": {
+    "type": "flag",
+    "find": "WhosGoingTo",
+    "offset": 0,
+    "size": 1,
+    "max": 2,
+    "target": 2,
+    "show_progress": false
+   },
+   "hidden": true
+  },
+  {
+   "id": "completeseason",
+   "name": "Complete Season",
+   "desc": "Complete the Story Mode.",
+   "points": 10,
+   "steam": "CompleteSeason",
+   "rule": {
+    "type": "flag",
+    "find": "CompleteSeason",
+    "offset": 0,
+    "size": 1,
+    "max": 2,
+    "target": 2,
+    "show_progress": false
+   }
+  },
+  {
+   "id": "liketheolddays",
+   "name": "Like the Old Days!",
+   "desc": "Complete the Arcade Mode on the hardest difficulty.",
+   "points": 25,
+   "steam": "LikeTheOldDays",
+   "rule": {
+    "type": "flag",
+    "find": "LikeTheOldDays",
+    "offset": 0,
+    "size": 1,
+    "max": 2,
+    "target": 2,
+    "show_progress": false
+   }
+  },
+  {
+   "id": "masterofone",
+   "name": "Master of One Quarter",
+   "desc": "Complete the Arcade Mode without using a credit.",
+   "points": 25,
+   "steam": "MasterOfOne",
+   "rule": {
+    "type": "flag",
+    "find": "MasterOfOne",
+    "offset": 0,
+    "size": 1,
+    "max": 2,
+    "target": 2,
+    "show_progress": false
+   }
+  },
+  {
+   "id": "mostfearsome",
+   "name": "Most Fearsome Fighting Team!",
+   "desc": "Complete a Stage in any mode in multiplayer.",
+   "points": 10,
+   "steam": "MostFearsome",
+   "rule": {
+    "type": "flag",
+    "find": "MostFearsome",
+    "offset": 0,
+    "size": 1,
+    "max": 2,
+    "target": 2,
+    "show_progress": false
+   }
+  },
+  {
+   "id": "sharingiscaring",
+   "name": "Sharing is Caring!",
+   "desc": "Cheer up the same teammate 3 times in a single stage.",
+   "points": 10,
+   "steam": "SharingIsCaring",
+   "rule": {
+    "type": "flag",
+    "find": "SharingIsCaring",
+    "offset": 0,
+    "size": 1,
+    "max": 2,
+    "target": 2,
+    "show_progress": false
+   }
+  },
+  {
+   "id": "buttonmasher",
+   "name": "Button Masher",
+   "desc": "Win the mini-game in Coney Island.",
+   "points": 10,
+   "steam": "ButtonMasher",
+   "rule": {
+    "type": "flag",
+    "find": "ButtonMasher",
+    "offset": 0,
+    "size": 1,
+    "max": 2,
+    "target": 2,
+    "show_progress": false
+   },
+   "hidden": true
+  },
+  {
+   "id": "ab",
+   "name": "A + B",
+   "desc": "Finish a boss using a Super Attack.",
+   "points": 10,
+   "steam": "AB",
+   "rule": {
+    "type": "flag",
+    "find": "AB",
+    "offset": 0,
+    "size": 1,
+    "max": 2,
+    "target": 2,
+    "show_progress": false
+   },
+   "hidden": true
+  },
+  {
+   "id": "comeon",
+   "name": "Come On!",
+   "desc": "Got hit while performing a taunt.",
+   "points": 10,
+   "steam": "ComeOn",
+   "rule": {
+    "type": "flag",
+    "find": "ComeOn",
+    "offset": 0,
+    "size": 1,
+    "max": 2,
+    "target": 2,
+    "show_progress": false
+   },
+   "hidden": true
+  },
+  {
+   "id": "whoneedsadock",
+   "name": "Who Needs A Dock?",
+   "desc": "Defeat Super Shredder without being hit.",
+   "points": 25,
+   "steam": "WhoNeedsADock",
+   "rule": {
+    "type": "flag",
+    "find": "WhoNeedsADock",
+    "offset": 0,
+    "size": 1,
+    "max": 2,
+    "target": 2,
+    "show_progress": false
+   },
+   "hidden": true
+  },
+  {
+   "id": "teamwork",
+   "name": "Teamwork",
+   "desc": "Perform 10 Team Attacks in multiplayer.",
+   "points": 10,
+   "steam": "Teamwork",
+   "rule": {
+    "type": "flag",
+    "find": "Teamwork",
+    "offset": 0,
+    "size": 1,
+    "max": 2,
+    "target": 2,
+    "show_progress": false
+   }
+  },
+  {
+   "id": "returnsender",
+   "name": "Return to Sender",
+   "desc": "Deflect 10 projectiles.",
+   "points": 10,
+   "steam": "ReturnSender",
+   "rule": {
+    "type": "flag",
+    "find": "ReturnSender",
+    "offset": 0,
+    "size": 1,
+    "max": 2,
+    "target": 2,
+    "show_progress": false
+   }
+  },
+  {
+   "id": "pizzatime",
+   "name": "Pizza Time!",
+   "desc": "Eat 20 pizzas.",
+   "points": 10,
+   "steam": "PizzaTime",
+   "rule": {
+    "type": "flag",
+    "find": "PizzaTime",
+    "offset": 0,
+    "size": 1,
+    "max": 2,
+    "target": 2,
+    "show_progress": false
+   }
+  },
+  {
+   "id": "kindbrother",
+   "name": "Kind Brother",
+   "desc": "Revive a teammate in multiplayer.",
+   "points": 10,
+   "steam": "KindBrother",
+   "rule": {
+    "type": "flag",
+    "find": "KindBrother",
+    "offset": 0,
+    "size": 1,
+    "max": 2,
+    "target": 2,
+    "show_progress": false
+   }
+  },
+  {
+   "id": "antiquestore",
+   "name": "Opening an Antique Store?",
+   "desc": "Find 5 different collectibles in Story Mode.",
+   "points": 10,
+   "steam": "AntiqueStore",
+   "rule": {
+    "type": "flag",
+    "find": "AntiqueStore",
+    "offset": 0,
+    "size": 1,
+    "max": 2,
+    "target": 2,
+    "show_progress": false
+   }
+  },
+  {
+   "id": "elephant",
+   "name": "Breaking Out!",
+   "desc": "Destroy 200 breakable objects.",
+   "points": 10,
+   "steam": "Elephant",
+   "rule": {
+    "type": "flag",
+    "find": "Elephant",
+    "offset": 0,
+    "size": 1,
+    "max": 2,
+    "target": 2,
+    "show_progress": false
+   }
+  },
+  {
+   "id": "biggestfan",
+   "name": "Biggest Fan!",
+   "desc": "Find all cameos in Story Mode.",
+   "points": 10,
+   "steam": "BiggestFan",
+   "rule": {
+    "type": "flag",
+    "find": "BiggestFan",
+    "offset": 0,
+    "size": 1,
+    "max": 2,
+    "target": 2,
+    "show_progress": false
+   }
+  },
+  {
+   "id": "multitasker",
+   "name": "Multitasker",
+   "desc": "Complete all of the special requests in Story Mode.",
+   "points": 10,
+   "steam": "Multitasker",
+   "rule": {
+    "type": "flag",
+    "find": "Multitasker",
+    "offset": 0,
+    "size": 1,
+    "max": 2,
+    "target": 2,
+    "show_progress": false
+   }
+  },
+  {
+   "id": "cowabunga",
+   "name": "Cowabunga It Is",
+   "desc": "Perform a 250-hits string.",
+   "points": 10,
+   "steam": "Cowabunga",
+   "rule": {
+    "type": "flag",
+    "find": "Cowabunga",
+    "offset": 0,
+    "size": 1,
+    "max": 2,
+    "target": 2,
+    "show_progress": false
+   }
+  },
+  {
+   "id": "classiccouch",
+   "name": "Classic Couch Memories",
+   "desc": "Complete the Arcade Mode in Multiplayer.",
+   "points": 10,
+   "steam": "ClassicCouch",
+   "rule": {
+    "type": "flag",
+    "find": "ClassicCouch",
+    "offset": 0,
+    "size": 1,
+    "max": 2,
+    "target": 2,
+    "show_progress": false
+   }
+  },
+  {
+   "id": "completecast",
+   "name": "Complete Cast!",
+   "desc": "See all of the different endings in Story Mode.",
+   "points": 25,
+   "steam": "CompleteCast",
+   "rule": {
+    "type": "flag",
+    "find": "CompleteCast",
+    "offset": 0,
+    "size": 1,
+    "max": 2,
+    "target": 2,
+    "show_progress": false
+   }
+  },
+  {
+   "id": "noneedmutagen",
+   "name": "No need for Mutagen!",
+   "desc": "Bring all characters to max Power Level in Story Mode.",
+   "points": 25,
+   "steam": "NoNeedMutagen",
+   "rule": {
+    "type": "flag",
+    "find": "NoNeedMutagen",
+    "offset": 0,
+    "size": 1,
+    "max": 2,
+    "target": 2,
+    "show_progress": false
+   }
+  },
+  {
+   "id": "t_launch",
+   "name": "Pizza Break",
+   "desc": "Launch Teenage Mutant Ninja Turtles: Shredder's Revenge 10 times",
+   "points": 10,
+   "rule": {
+    "type": "launches",
+    "target": 10
+   }
+  },
+  {
+   "id": "t_hours_3",
+   "name": "Radical Turtle",
+   "desc": "Play Teenage Mutant Ninja Turtles: Shredder's Revenge for 3 hours",
+   "points": 10,
+   "rule": {
+    "type": "playtime_hours",
+    "target": 3
+   }
+  },
+  {
+   "id": "t_hours_15",
+   "name": "Sewer Veteran",
+   "desc": "Play Teenage Mutant Ninja Turtles: Shredder's Revenge for 15 hours",
+   "points": 25,
+   "rule": {
+    "type": "playtime_hours",
+    "target": 15
+   }
+  },
+  {
+   "id": "t_hours_40",
+   "name": "Turtle Power",
+   "desc": "Play Teenage Mutant Ninja Turtles: Shredder's Revenge for 40 hours",
+   "points": 50,
+   "rule": {
+    "type": "playtime_hours",
+    "target": 40
+   }
+  }
+ ]
+}

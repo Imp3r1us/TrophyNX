@@ -1056,6 +1056,20 @@ function parseOff(v) {
   return 0;
 }
 const RANGES_MIN_APP = '0.50.0';   // first app version that reads "ranges"
+const FIND_MIN_APP = '0.53.0';     // first app version that reads "find" and the "nrbf_with:" unwrap step
+function findError(r) { return r.find !== undefined && (typeof r.find !== 'string' || new TextEncoder().encode(r.find).length < 2 || new TextEncoder().encode(r.find).length > 128 || r.ranges !== undefined); }
+// "find": where the text ends in data[base, base + size), or -1. Whole words only, same as the app (findWordEnd, rules.cpp)
+function findWordEnd(text, data, base, size) {
+  const t = new TextEncoder().encode(text), end = base + size;
+  const word = (c) => (c >= 48 && c <= 57) || (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || c === 95;
+  for (let p = data.indexOf(t[0], base); p >= 0 && p + t.length <= end; p = data.indexOf(t[0], p + 1)) {
+    let i = 1;
+    while (i < t.length && data[p + i] === t[i]) i++;
+    if (i < t.length || (p > base && word(data[p - 1])) || (p + t.length < end && word(data[p + t.length]))) continue;
+    return p + t.length - base;
+  }
+  return -1;
+}
 // Same checks as parseRule (rules.cpp): true when "ranges" is there but unusable.
 function rangeError(r) {
   if (r.ranges === undefined) return false;
@@ -1081,6 +1095,7 @@ function compileRule(r, fn) {
   rule.size = [1, 2, 4].includes(r.size) ? r.size : 4;
   // "ranges": [[start, count], [start, count, stride]]: values in a row, after those of offsets (same as the app)
   rule.ranges = rangeError(r) ? [] : (r.ranges || []).map(g => ({ start: parseOff(g[0]), count: parseOff(g[1]), stride: g.length > 2 ? parseOff(g[2]) : rule.size }));
+  rule.find = r.find !== undefined && !findError(r) ? r.find : '';
   rule.mask = r.mask !== undefined ? parseOff(r.mask) >>> 0 : 0;   // bit flags: value -> 1 when any bit of mask is set
   rule.masks = Array.isArray(r.masks) ? r.masks.map(m => parseOff(m) >>> 0) : [];   // one mask per offset
   rule.bits = !!r.bits;   // value -> its number of set bits (within mask, if any), same as the app
@@ -1198,7 +1213,13 @@ function evaluateLeaves(def, files, opts = {}) {
           else if (mask) v = (v & mask) ? 1 : 0;
           if (t === 'count') total += v ? 1 : 0; else total += v;
         };
-        for (let oi = 0; oi < r.offsets.length; oi++) addValue(r.offsets[oi], oi < r.masks.length ? r.masks[oi] : r.mask);
+        let from = 0;   // "find": offsets start at the end of the text; text not there: 0
+        if (r.find) {
+          from = findWordEnd(r.find, file.data, file.base, file.size);
+          if (from < 0) { if (!bestFile) bestFile = file; continue; }
+          if (!r.offsets.length) total = 1;
+        }
+        for (let oi = 0; oi < r.offsets.length; oi++) addValue(from + r.offsets[oi], oi < r.masks.length ? r.masks[oi] : r.mask);
         for (const g of r.ranges) for (let k = 0; k < g.count && !bad; k++) addValue(g.start + k * g.stride, r.mask);
         if (bad) { anyBad = true; continue; }
         if (!bestFile || total > best) { best = total; bestFile = file; bestRaw = raws.join(' ') + (files.length > 1 ? ' @ ' + file.path : ''); }
@@ -1523,7 +1544,7 @@ function versionLess(a, b) {
 }
 // A save rule (flag, count, sum) of a list, alone or inside "any" / "all".
 function validateSaveRule(id, r, def, errs) {
-  const hasSrc = r.name || r.hash || (r.names && r.names.length) || r.pattern || r.offset !== undefined || (r.offsets && r.offsets.length) || r.ranges !== undefined || r.path || (r.paths && r.paths.length);
+  const hasSrc = r.name || r.hash || (r.names && r.names.length) || r.pattern || r.offset !== undefined || (r.offsets && r.offsets.length) || r.ranges !== undefined || r.find !== undefined || r.path || (r.paths && r.paths.length);
   if (!hasSrc) errs.push(id + T(': needs an offset, a hash or a name', ' : il faut un offset, un hash ou un nom'));
   const hasPath = r.path || (r.paths && r.paths.length);
   if ((r.each_min !== undefined || r.each_below !== undefined) && !hasPath) errs.push(id + T(': "each_min" / "each_below" are for path readers', ' : "each_min" / "each_below" sont pour les lecteurs à chemins'));
@@ -1540,6 +1561,11 @@ function validateSaveRule(id, r, def, errs) {
       errs.push(id + T(': each "requires" condition needs a path and min and/or below', ' : chaque condition "requires" a besoin d\'un path et de min et/ou below'));
   }
   if (def.reader === 'binary_le' && (r.name || r.hash || r.names || r.pattern)) errs.push(id + T(': the binary_le reader only uses offsets', ' : le lecteur binary_le n\'utilise que des offsets'));
+  if (r.find !== undefined) {
+    if (def.reader !== 'binary_le') errs.push(id + T(': "find" only works with the binary_le reader', ' : "find" ne sert qu\'au lecteur binary_le'));
+    if (findError(r)) errs.push(id + T(': "find" is a text of 2 to 128 characters, used without "ranges"', ' : "find" est un texte de 2 à 128 caractères, sans "ranges"'));
+    if (!def.min_app || versionLess(def.min_app, FIND_MIN_APP)) errs.push(id + T(': "find" needs "min_app": "', ' : "find" demande "min_app": "') + FIND_MIN_APP + '"');
+  }
   if (r.ranges !== undefined) {
     if (def.reader !== 'binary_le') errs.push(id + T(': "ranges" only works with the binary_le reader', ' : "ranges" ne sert qu\'au lecteur binary_le'));
     if (rangeError(r)) errs.push(id + T(': "ranges" is a list of [start, count] or [start, count, stride], 65536 values at most', ' : "ranges" est une liste de [début, nombre] ou [début, nombre, pas], 65536 valeurs au plus'));
