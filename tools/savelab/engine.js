@@ -1141,6 +1141,31 @@ function evaluate(def, files, opts = {}) {
   });
   return out;
 }
+// "anchor": {offset, bytes: "45 4D ?? 00", repeat}: same checks as the app (parseAnchor), null when unusable
+function parseAnchor(a) {
+  if (!a || typeof a !== 'object' || typeof a.bytes !== 'string') return null;
+  const okOff = Number.isInteger(a.offset) ? a.offset >= 0 : typeof a.offset === 'string' && /^(0x[0-9a-f]+|[0-9]+)$/i.test(a.offset);
+  const text = a.bytes.replace(/ /g, ''), rep = a.repeat === undefined ? 1 : a.repeat;
+  if (!okOff || !/^([0-9a-f]{2}|\?\?)+$/i.test(text) || !(Number.isInteger(rep) && rep >= 1 && rep <= 4096)) return null;
+  const one = text.match(/../g).map(x => x === '??' ? -1 : parseInt(x, 16));
+  if (one.length * rep < 8 || one.length * rep > 4096) return null;
+  const bytes = [];
+  for (let i = 0; i < rep; i++) bytes.push(...one);
+  const known = bytes.filter(x => x >= 0);
+  return known.length >= 8 && known.some(x => x !== known[0]) ? { offset: parseOff(a.offset), bytes } : null;
+}
+// Every place of the anchor in the save (two are enough to refuse it)
+function findAnchor(a, data) {
+  const n = a.bytes.length, out = [];
+  let key = a.bytes.findIndex(x => x > 0);
+  if (key < 0) key = a.bytes.indexOf(0);
+  for (let p = data.indexOf(a.bytes[key], key); p >= 0 && p - key + n <= data.length && out.length < 2; p = data.indexOf(a.bytes[key], p + 1)) {
+    let i = 0;
+    while (i < n && (a.bytes[i] < 0 || data[p - key + i] === a.bytes[i])) i++;
+    if (i === n) out.push(p - key);
+  }
+  return out;
+}
 function parseShift(v) {
   if (typeof v !== 'string') return Number(v) || 0;
   const s = v.trim();
@@ -1175,8 +1200,12 @@ function evaluateLeaves(def, files, opts = {}) {
       if (files.some(x => x.data === f.data)) continue;
       // "other_versions": the save of another version of the game, its offsets moved by "shift" (same as the app)
       const other = (Array.isArray(def.other_versions) ? def.other_versions : []).find(v => v && v.file_size === f.data.length);
-      const shift = other ? parseShift(other.shift) : 0;
-      if (def.file_size && !other && f.data.length !== def.file_size) { why = p + T(': size ', ' : taille ') + f.data.length + ' ≠ ' + def.file_size; continue; }
+      let shift = other ? parseShift(other.shift) : 0, found = false;
+      if (def.file_size && !other && f.data.length !== def.file_size && def.anchor && !def.slots && (!def.magic || asciiAt(f.data, 0, def.magic.length) === def.magic)) {
+        const a = parseAnchor(def.anchor), at = a ? findAnchor(a, f.data) : [];
+        if (at.length === 1) { found = true; shift = at[0] - a.offset; }
+      }
+      if (def.file_size && !other && !found && f.data.length !== def.file_size) { why = p + T(': size ', ' : taille ') + f.data.length + ' ≠ ' + def.file_size; continue; }
       if (def.magic && asciiAt(f.data, 0, def.magic.length) !== def.magic) { why = p + T(': header differs from “', ' : en-tête différent de « ') + def.magic + T('”', ' »'); continue; }
       const L = def.slots && def.slots[p];
       if (!L) { files.push(Object.assign({}, f, { file: p, base: 0, size: f.data.length, shift })); continue; }
@@ -1512,6 +1541,8 @@ function validate(def) {
     if (def.reader !== 'binary_le' || !(def.file_size > 0) || !Array.isArray(v) || !v.every(o => o && Number.isInteger(o.file_size) && o.file_size > 0 && o.file_size !== def.file_size && num(o.shift)))
       errs.push(T('other_versions: needs reader binary_le, a file_size, and a list of { "file_size", "shift" } with other sizes', 'other_versions : il faut le lecteur binary_le, un file_size, et une liste de { "file_size", "shift" } avec d\'autres tailles'));
   }
+  if (def.anchor !== undefined && (def.reader !== 'binary_le' || !(def.file_size > 0) || def.slots || !parseAnchor(def.anchor)))
+    errs.push(T('anchor: needs reader binary_le, file_size, no slots, an offset and bytes (hex or ??; 8 to 4096 in all, 8 of them known and not all the same)', 'anchor : il faut le lecteur binary_le, un file_size, pas de slots, un offset et des octets (hexa ou ?? ; 8 à 4096 en tout, dont 8 connus et pas tous identiques)'));
   const ids = new Set();
   const types = ['flag', 'value', 'count', 'sum', 'playtime_hours', 'launches', 'days_played', 'streak_days', 'comeback_days', 'weekend_days', 'weekdays_covered', 'span_days', 'games_one_day', 'screenshots', 'videos', 'memory', 'any', 'all'];
   let composite = false;

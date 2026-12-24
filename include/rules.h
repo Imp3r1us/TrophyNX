@@ -56,6 +56,7 @@ struct GameDef {
     std::string sdSaveDir;   ///< "sd_save_dir": the save is a folder of the SD card (ports, recompilations), e.g. "sdmc:/switch/re3"
     uint64_t fileSize = 0;
     std::vector<SaveVersion> otherVersions;   ///< "other_versions": [{"file_size", "shift"}], see SaveVersion
+    SaveAnchor anchor;       ///< "anchor": {"offset", "bytes": "45 4D ?? 00", "repeat"}, see SaveAnchor
     bool closeScan = true;   ///< "close_scan": false -> the background module doesn't scan it when the game closes
     bool liveSave = true;    ///< "live_save": false -> the background module doesn't read the save while the game runs
     std::vector<std::string> saveFiles;

@@ -536,6 +536,42 @@ void dropHiddenAchievements(std::vector<Achievement>& achs, const std::set<std::
     achs = std::move(keep);
 }
 
+// "anchor": {"offset": "0x100", "bytes": "45 4D ?? 00", "repeat": 4} (repeat: the bytes that many times in a row)
+static bool parseAnchor(cJSON* o, SaveAnchor& a) {
+    cJSON *off = cJSON_GetObjectItemCaseSensitive(o, "offset"), *b = cJSON_GetObjectItemCaseSensitive(o, "bytes"), *rep = cJSON_GetObjectItemCaseSensitive(o, "repeat");
+    if (cJSON_IsNumber(off) && off->valuedouble >= 0 && off->valuedouble <= UINT32_MAX) a.offset = (uint32_t)off->valuedouble;
+    else if (cJSON_IsString(off)) {
+        char* end = nullptr;
+        const unsigned long long v = strtoull(off->valuestring, &end, 0);
+        if (end == off->valuestring || *end || off->valuestring[0] == '-' || v > UINT32_MAX) return false;
+        a.offset = (uint32_t)v;
+    } else return false;
+    if (!cJSON_IsString(b)) return false;
+    auto hex = [](char c) { return c >= '0' && c <= '9' ? c - '0' : c >= 'a' && c <= 'f' ? c - 'a' + 10 : c >= 'A' && c <= 'F' ? c - 'A' + 10 : -1; };
+    for (const char* p = b->valuestring; *p;) {
+        if (*p == ' ') { p++; continue; }
+        const bool any = p[0] == '?' && p[1] == '?';
+        if (!any && (hex(p[0]) < 0 || hex(p[1]) < 0)) return false;
+        a.bytes.push_back(any ? 0 : (uint8_t)(hex(p[0]) * 16 + hex(p[1])));
+        a.known.push_back(!any);
+        p += 2;
+    }
+    if (rep && !(cJSON_IsNumber(rep) && rep->valuedouble >= 1 && rep->valuedouble <= 4096)) return false;
+    const size_t one = a.bytes.size(), times = rep ? (size_t)rep->valuedouble : 1;
+    if (!one || one * times < 8 || one * times > 4096) return false;
+    for (size_t i = one; i < one * times; i++) { a.bytes.push_back(a.bytes[i - one]); a.known.push_back(a.known[i - one]); }
+    size_t known = 0;
+    int first = -1;
+    bool varied = false;
+    for (size_t i = 0; i < a.bytes.size(); i++) {
+        if (!a.known[i]) continue;
+        known++;
+        if (first < 0) first = a.bytes[i];
+        varied = varied || a.bytes[i] != first;
+    }
+    return known >= 8 && varied;
+}
+
 static bool gameDefFromJson(cJSON* root, GameDef& d, std::string& err) {
     d = GameDef();
     d.id = strtoull(jstr(root, "title_id").c_str(), nullptr, 16);
@@ -571,6 +607,12 @@ static bool gameDefFromJson(cJSON* root, GameDef& d, std::string& err) {
             } else if (sh) ok = false;
             if (ok) d.otherVersions.push_back(o);
             else err += "other_versions: needs a file_size of its own (and the list's), and shift must be a number\n";
+        }
+    }
+    if (cJSON* an = cJSON_GetObjectItemCaseSensitive(root, "anchor")) {
+        if (d.reader != "binary_le" || !d.fileSize || cJSON_GetObjectItemCaseSensitive(root, "slots") || !parseAnchor(an, d.anchor)) {
+            d.anchor = SaveAnchor();
+            err += "anchor: needs binary_le, file_size, no slots, an offset and bytes (hex or ??; 8 to 4096 in all, 8 of them known and not all the same)\n";
         }
     }
     d.closeScan = jbool(root, "close_scan", true);
@@ -690,6 +732,7 @@ void applyGameDef(Game& g, const GameDef& d) {
     g.reader = d.reader;
     g.fileSize = d.fileSize;
     g.otherVersions = d.otherVersions;
+    g.anchor = d.anchor;
     g.magic = d.magic;
     g.xorKey = d.xorKey;
     g.unwrap = d.unwrap;
@@ -886,6 +929,35 @@ static int64_t findWordEnd(const std::string& text, uint64_t size, const Read& r
     return -1;
 }
 
+// Where the anchor's bytes are, or -1 with `why`. The whole file is read (in pieces): a second place refuses the save.
+template <class Read>
+static int64_t findAnchor(const SaveAnchor& a, uint64_t size, const Read& read, std::string& why) {
+    const size_t n = a.bytes.size();
+    size_t key = 0;   // the byte to look for first: a known one, not 0 when there is one (saves are full of zeros)
+    while (key < n && !(a.known[key] && a.bytes[key])) key++;
+    if (key == n) { key = 0; while (!a.known[key]) key++; }
+    int64_t at = -1;
+    std::vector<uint8_t> piece;
+    for (uint64_t base = 0; base + n <= size;) {
+        const size_t len = (size_t)std::min<uint64_t>(size - base, 16 * 1024);
+        piece.resize(len);
+        if (!read(base, piece.data(), len)) { why = "can't be searched"; return -1; }
+        const uint8_t *p = piece.data(), *first = p + key, *last = p + (len - n) + key;
+        while (first <= last && (first = (const uint8_t*)memchr(first, a.bytes[key], (size_t)(last - first) + 1))) {
+            const uint8_t* start = first++ - key;
+            size_t i = 0;
+            while (i < n && (!a.known[i] || start[i] == a.bytes[i])) i++;
+            if (i < n) continue;
+            if (at >= 0) { why = "its values are not clear (pattern found twice)"; return -1; }
+            at = (int64_t)(base + (uint64_t)(start - p));
+        }
+        if (base + len >= size) break;
+        base += len - n + 1;   // the next piece starts where a place cut by this one can begin
+    }
+    if (at < 0) why = "its values were not found";
+    return at;
+}
+
 // Fixed-offset little-endian saves (Smash Ultimate system_data.bin, MK8D userdata.dat).
 static void evaluateBinary(Game& g, SaveSource& src) {
     if (!src.open(g.id)) {
@@ -916,19 +988,32 @@ static void evaluateBinary(Game& g, SaveSource& src) {
         std::string why;
         const SaveVersion* other = nullptr;
         for (const SaveVersion& v : g.otherVersions) if (v.fileSize == size) other = &v;
-        const int64_t shift = other ? other->shift : 0;
-        if (g.fileSize && size != g.fileSize && !other) {
+        int64_t shift = other ? other->shift : 0;
+        const bool magicOk = g.magic.empty() || (buf.size() >= g.magic.size() && memcmp(buf.data(), g.magic.data(), g.magic.size()) == 0);
+        bool anchored = false;   // an unknown size: the anchor can still tell where the values are
+        std::string anchorWhy;
+        if (g.fileSize && size != g.fileSize && !other && magicOk && !g.anchor.bytes.empty()) {
+            const int64_t at = findAnchor(g.anchor, size, [&](uint64_t off, uint8_t* out, size_t n) {
+                if (stream) return src.readAt(f, off, out, n);
+                memcpy(out, buf.data() + off, n);
+                return true;
+            }, anchorWhy);
+            anchored = at >= 0;
+            if (anchored) shift = at - (int64_t)g.anchor.offset;
+        }
+        if (g.fileSize && size != g.fileSize && !other && !anchored) {
             why = "size " + std::to_string(size) + ", expected " + std::to_string(g.fileSize);
             for (const SaveVersion& v : g.otherVersions) why += " or " + std::to_string(v.fileSize);
             why += " (other game version?)";
-        } else if (!g.magic.empty() && (buf.size() < g.magic.size() || memcmp(buf.data(), g.magic.data(), g.magic.size()) != 0))
+            if (!anchorWhy.empty()) why += ", " + anchorWhy;
+        } else if (!magicOk)
             why = "header is not '" + g.magic + "'";
         if (!why.empty()) { g.otherVersion = true; g.debug.push_back("  " + f + ": " + why + " -> NOT RECOGNISED"); continue; }
         int bi = -1;
         if (!stream) { bufs.push_back(std::move(buf)); bi = (int)bufs.size() - 1; }
         auto layout = g.slots.find(f);
         if (layout == g.slots.end()) {
-            g.debug.push_back("  " + f + ": " + std::to_string(size) + " bytes" + (other ? " (another version of the game)" : "") + " -> OK");
+            g.debug.push_back("  " + f + ": " + std::to_string(size) + " bytes" + (other ? " (another version of the game)" : anchored ? " (new version of the game: values found " + std::to_string(shift) + " bytes further)" : "") + " -> OK");
             usable.push_back(BinFile{f, f, 0, size, bi, shift});
             continue;
         }

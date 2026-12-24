@@ -151,6 +151,13 @@ struct SaveVersion {
     int64_t shift = 0;
 };
 
+/// binary_le, "anchor": bytes that a save of any version has exactly once, next to the list's values. In a save of an unknown
+/// size, the place where they are gives the shift. Found nowhere or twice: the save is refused, never guessed.
+struct SaveAnchor {
+    uint32_t offset = 0;                ///< where the bytes are in the version of file_size
+    std::vector<uint8_t> bytes, known;  ///< known[i] 0 = "??": any byte
+};
+
 /// What Scout did for a game, from its files on the SD card (hookstate.h).
 enum class HookState {
     None,        ///< never analyzed
@@ -203,6 +210,7 @@ struct Game {
     std::vector<std::string> saveFiles; ///< relative paths inside the save
     uint64_t fileSize = 0;              ///< binary_le: required file size (0 = any)
     std::vector<SaveVersion> otherVersions;   ///< binary_le: other sizes the save can have ("other_versions")
+    SaveAnchor anchor;                  ///< binary_le: finds the values in a save of an unknown size ("anchor"); no bytes = none
     std::string magic;                  ///< binary_le: required bytes at offset 0
     std::map<std::string, SlotLayout> slots;   ///< binary_le: save file -> its slot layout ("slots")
     std::string xorKey;                 ///< tree readers: repeating-key XOR undone before parsing ("xor_key")

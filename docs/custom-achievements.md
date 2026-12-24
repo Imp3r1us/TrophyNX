@@ -289,7 +289,22 @@ add that size next to it instead of replacing it:
 version. Keep the newest version in `file_size`: apps before 0.56.0 only read that one. Check each version with a real
 save. To find a shift, look for the same values in both saves with the Save Lab.
 
-A player whose save has none of these sizes sees "another version of the game" on the game's page, with **Send this save**.
+**Finding the values by themselves: `"anchor"`** (from 0.57.0). When the values sit next to bytes that never change, the
+app can find them again in a version nobody has seen yet:
+
+```json
+"file_size": 6430816,
+"anchor": { "offset": "0x5AB264", "bytes": "?? ?? ?? 00 01 00 00 00", "repeat": 24 }
+```
+
+`offset` is where these bytes are in the `file_size` version, `??` is a byte that changes, `repeat` writes the same bytes
+several times in a row. In a save of an unknown size (with the right `magic`), the app looks for them in the whole file.
+Found exactly once: every offset moves by the same distance. Found nowhere, or twice: the save is refused as before.
+At least 8 bytes must be known, and `slots` can't be used with it. Choose a long pattern that covers all the values the
+list reads, and check with real saves of two versions that it is there exactly once. It can't tell when a game changed the
+order or the meaning of its values. (The example shows the syntax: it hasn't been checked on real saves.)
+
+A player whose save can't be read sees "another version of the game" on the game's page, with **Send this save**.
 
 ### Getting saves without JKSV: save captures
 
