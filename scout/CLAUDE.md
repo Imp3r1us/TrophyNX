@@ -14,6 +14,7 @@ Paths below are relative to `scout/` unless they start with `../`.
 | Project history, pipeline, constraints, results | `docs/AI_BRIEF.md` |
 | One hook finder's internals and per-game status | `docs/HOOK_FINDERS.md`: **one `###` section** (grep its heading), never the whole file |
 | How hooks work, events files, recording | `docs/HOOKS.md` |
+| An engine/backend Scout doesn't cover yet: achievement APIs, id sources, hook strategy | `docs/ENGINE_ACHIEVEMENT_DATABASE.md`: **one engine's section** (grep its heading), never the whole file |
 | PC batch pipeline (`pc/`, `scout_batch`), report schema | `docs/BATCH.md` |
 | What players see: buttons, steps, troubleshooting | `../docs/scout.md` |
 | What still needs a real console | `docs/console-test-checklist.md` |
