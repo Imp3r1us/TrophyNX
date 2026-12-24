@@ -549,6 +549,7 @@ static bool gameDefFromJson(cJSON* root, GameDef& d, std::string& err) {
         else if (cJSON_IsArray(uw)) { cJSON* u; cJSON_ArrayForEach(u, uw) if (cJSON_IsString(u)) d.unwrap.push_back(u->valuestring); }
     }
     d.keyFile = jstr(root, "key_file");
+    d.steamApp = (long long)jnum(root, "steam_app", 0);
     d.decrypt = jstr(root, "decrypt");
     d.decryptSkip = (int)jnum(root, "decrypt_skip", 0);
     d.decryptHeaderless = jbool(root, "decrypt_headerless", false);
@@ -684,6 +685,7 @@ void applyGameDef(Game& g, const GameDef& d) {
     g.slots = d.slots;
     g.achs = d.achs;
     g.support = d.support;
+    g.steamApp = d.steamApp;
 }
 
 bool parseSupportIndex(const char* text, std::map<uint64_t, SupportInfo>& out, std::string& errors) {

@@ -1,6 +1,7 @@
 {
  "title_id": "0100E71018D1A000",
  "name": "We Love Katamari REROLL+ Royal Reverie",
+ "steam_app": 1730700,
  "min_app": "0.50.0",
  "reader": "binary_le",
  "endian": "big",

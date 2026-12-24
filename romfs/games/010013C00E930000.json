@@ -1,6 +1,7 @@
 {
  "title_id": "010013C00E930000",
  "name": "Hollow Knight: Silksong",
+ "steam_app": 1030300,
  "reader": "json",
  "save_files": [
   "user1.dat",

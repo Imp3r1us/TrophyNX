@@ -1,6 +1,7 @@
 {
  "title_id": "010000C013C42000",
  "name": "Ken Follett's The Pillars of the Earth",
+ "steam_app": 234270,
  "reader": "gamemaker",
  "save_files": [
   "Savegames/profile.dat"

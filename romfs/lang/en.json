@@ -17,6 +17,7 @@
   "loading.lists_check": "Checking achievement lists",
   "loading.lists_apply": "Applying the new achievement lists",
   "loading.steam": "Asking {store}",
+  "loading.names": "Downloading achievement names (hold B to skip)",
   "loading.rescan": "Rescanning saves",
   "loading.compat": "Checking every save",
   "loading.update_check": "Checking for updates",

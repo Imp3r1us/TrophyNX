@@ -10,6 +10,18 @@ How to write a section (see `tools/release/changelog.py`):
   written for players: what changed for them, and what they need to do, if anything.
 - A release without a section for its version fails in CI.
 
+## 0.54.0 (2026-12-24)
+
+TrophyNX speaks Portuguese, and achievements get their names in your language.
+
+### New
+- **Brazilian Portuguese** for the app, the popups and the play-time achievements. *Auto* picks it when the console is in Portuguese, or choose it in Settings > Popups, sound and language. If a text reads oddly, tell us in issue #200.
+- **Achievement names in your language.** When TrophyNX isn't in English, it downloads the names and descriptions of your games' achievements from Steam, in your language. This works for lists made from Steam's achievements and for games whose names Scout took from Steam, when Steam has them in that language; the others stay in English. It happens when you choose a language, then at most once a day at start-up for new games. Hold B to skip. Steam only gets the game's Steam number. Nobody has tried this on a console yet, so tell us if something looks wrong.
+- **For list makers:** `"steam_app"` in a list is the game's number on Steam, used to find these names.
+
+### Live module
+- Module 0.43.0 shows its popups in Portuguese and with the downloaded names. Update it with the app and restart the console.
+
 ## 0.53.0 (2026-12-24)
 
 Nine more games get their real achievements, read from your save.

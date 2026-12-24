@@ -60,6 +60,7 @@ struct GameDef {
     std::vector<std::string> saveFiles;
     std::map<std::string, SlotLayout> slots;   ///< binary_le "slots": save file -> slot layout
     std::vector<Achievement> achs;
+    long long steamApp = 0;  ///< "steam_app": the game's number on Steam, to download the names in other languages
     SupportInfo support;     ///< "support": verification status, confirmations, known limits (shown by the app only)
     /// A list TrophyScout made for its unlock hook alone ("_trophyscout_hook": {"created_list": true}): it adds to the
     /// game's own list (built-in or downloaded) instead of replacing it. See layerHookDef().

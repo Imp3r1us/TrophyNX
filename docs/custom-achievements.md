@@ -475,6 +475,11 @@ Stuck on a game? Open a
 [Save batch issue](https://github.com/Imp3r1us/TrophyNX/issues/new?template=save-batch.yml) with a few labelled
 JKSV backups from **the same game version**, and say what you did between them.
 
+**Names in other languages:** `"steam_app": <number>` next to `"name"` is the game's number on Steam (in its store page's
+address). With each achievement's `"steam"` (its id on Steam, or its English name there), players who don't use TrophyNX in
+English get Steam's names and descriptions in their language
+([how it works](translating.md#names-downloaded-from-steam)).
+
 ## 9. Support status: mark a list as tested
 
 Every game shows how far its support goes, on its library card and under its name on the game page (the debug log has

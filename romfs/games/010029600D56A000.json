@@ -1,6 +1,7 @@
 {
  "title_id": "010029600D56A000",
  "name": "Katana ZERO",
+ "steam_app": 460950,
  "reader": "gamemaker",
  "save_files": [
   "KatanaSave.zero",

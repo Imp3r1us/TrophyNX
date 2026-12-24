@@ -42,7 +42,8 @@ statistics and saves (read-only), unlocks achievements, and shows a popup in gam
 - **Your own lists**: achievement lists are plain JSON. The online [Save Lab](https://imp3r1us.github.io/TrophyNX/)
   compares your saves and drafts them for you.
 - **Updates from the app**, and new or fixed lists arrive on their own, without an update.
-- **English, French and Spanish**, and more through a language file.
+- **English, French, Spanish and Brazilian Portuguese**, and more through a language file. Achievement names come in
+  your language too when Steam has them.
 - **Read-only**: saves are opened with the system's read-only save API and game memory is only ever read.
   Unlocks stay on your SD card.
 
@@ -206,7 +207,7 @@ sdmc:/switch/TrophyNX/
   lists/                        achievement lists downloaded without an app update
   universal.json                optional: replace the play-time achievements
   theme.txt                     the look you picked ("new" or "classic")
-  prefs.json                    the Settings page: language ("" = automatic, "en", "fr", "es"), play-time sets hidden, games switched off
+  prefs.json                    the Settings page: language ("" = automatic, "en", "fr", "es", "pt"), play-time sets hidden, games switched off
   popup.json                    popup settings (docs/live-module.md, "Popups")
   keys/<name>.txt               passwords of encrypted saves (docs/encrypted-saves.md): yours only, never share them
   lang/<code>.json              optional: a language file that wins over the built-in one, or adds a language (docs/translating.md)

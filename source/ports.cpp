@@ -90,12 +90,12 @@ std::string tomlValue(const std::string& s) {
 }
 
 const char* xboxLanguage(const std::string& lang) {
-    return lang == "fr" ? "french" : lang == "es" ? "spanish" : lang == "de" ? "german" : lang == "it" ? "italian" : "english";
+    return lang == "fr" ? "french" : lang == "es" ? "spanish" : lang == "de" ? "german" : lang == "it" ? "italian" : lang == "pt" ? "portuguese" : "english";
 }
 
 // TROP_nn.SFM: the console's language numbers
 const char* trophyLanguage(const std::string& lang) {
-    return lang == "en" ? "TROP_01.SFM" : lang == "fr" ? "TROP_02.SFM" : lang == "es" ? "TROP_03.SFM" : lang == "de" ? "TROP_04.SFM" : lang == "it" ? "TROP_05.SFM" : "";
+    return lang == "en" ? "TROP_01.SFM" : lang == "fr" ? "TROP_02.SFM" : lang == "es" ? "TROP_03.SFM" : lang == "de" ? "TROP_04.SFM" : lang == "it" ? "TROP_05.SFM" : lang == "pt" ? "TROP_17.SFM" : "";
 }
 
 std::string xmlText(const std::string& s) {

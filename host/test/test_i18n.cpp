@@ -36,7 +36,7 @@ int main() {
         if (f.size() > 5 && f.compare(f.size() - 5, 5, ".json") == 0) codes.push_back(f.substr(0, f.size() - 5));
     std::sort(codes.begin(), codes.end());
     ok(std::find(codes.begin(), codes.end(), "en") != codes.end(), "romfs/lang/en.json exists");
-    ok(std::find(codes.begin(), codes.end(), "fr") != codes.end() && std::find(codes.begin(), codes.end(), "es") != codes.end(), "fr and es exist");
+    for (const char* c : {"fr", "es", "pt"}) ok(std::find(codes.begin(), codes.end(), c) != codes.end(), "fr, es and pt exist");
 
     KV en;
     ok(loadLang("en", en) && en.size() > 100, "en.json parses and has many keys");
@@ -109,6 +109,9 @@ int main() {
     ok(i18n::resolve("fr") == "fr" && i18n::resolve("") == "en" && i18n::resolve("auto") == "en", "resolve(): explicit code kept, auto = system language (en on the host)");
     i18n::select("es");
     ok(i18n::current() == "es" && std::string(i18n::tr("overview")) == "Resumen", "select()");
+
+    ok(i18n::load("pt") && std::string(i18n::tr("overview")) == "Resumo", "tr(): Portuguese text");
+    ok(i18n::plural("game.launches", 0) == "0 inicialização" && i18n::plural("game.launches", 2) == "2 inicializações", "plural(): Portuguese, 0 is singular");
 
     std::vector<i18n::LangInfo> av = i18n::available();
     ok(av.size() >= 3 && av[0].code == "en" && av[0].name == "English", "available(): English first with its own name");

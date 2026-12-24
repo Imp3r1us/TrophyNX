@@ -1,6 +1,7 @@
 {
  "title_id": "01009FB016286000",
  "name": "Sonic Origins",
+ "steam_app": 1794960,
  "reader": "binary_le",
  "save_files": [
   "game/data.dat"

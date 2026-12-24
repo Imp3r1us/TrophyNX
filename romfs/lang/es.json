@@ -17,6 +17,7 @@
   "loading.lists_check": "Buscando listas de logros",
   "loading.lists_apply": "Aplicando las nuevas listas de logros",
   "loading.steam": "Consultando {store}",
+  "loading.names": "Descargando los nombres de los logros (mantén B para omitir)",
   "loading.rescan": "Reanalizando guardados",
   "loading.compat": "Comprobando todos los guardados",
   "loading.update_check": "Buscando actualizaciones",

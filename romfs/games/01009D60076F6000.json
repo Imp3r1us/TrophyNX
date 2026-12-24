@@ -1,6 +1,7 @@
 {
  "title_id": "01009D60076F6000",
  "name": "Enter the Gungeon",
+ "steam_app": 311690,
  "reader": "json",
  "save_files": [
   "Slot?.save"

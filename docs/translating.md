@@ -1,6 +1,6 @@
 # Translating TrophyNX
 
-TrophyNX speaks English, French and Spanish. Every text the app and the live module show (menus, buttons, popups,
+TrophyNX speaks English, French, Spanish and Brazilian Portuguese. Every text the app and the live module show (menus, buttons, popups,
 messages) lives in a **language file**: nothing is written in the code, so adding or fixing a language means editing
 one JSON file. No programming needed.
 
@@ -12,7 +12,7 @@ has a file for it, and English otherwise. The live module (popups) follows the s
 | File | What |
 |---|---|
 | `romfs/lang/en.json` | the reference: every key, in English. Also the fallback for any key a language lacks |
-| `romfs/lang/fr.json`, `romfs/lang/es.json` | French, Spanish |
+| `romfs/lang/fr.json`, `es.json`, `pt.json` | French, Spanish, Brazilian Portuguese |
 | `switch/TrophyNX/lang/<code>.json` on the SD card | a file here wins over the built-in one with the same code, and adds languages that are not built in. Use it to try a translation on the console without a new build |
 
 A language file is a flat JSON object, `"key": "text"`, saved as UTF-8:
@@ -28,7 +28,7 @@ A language file is a flat JSON object, `"key": "text"`, saved as UTF-8:
 
 ## Adding a language
 
-1. Copy `romfs/lang/en.json` to `romfs/lang/<code>.json` (two letters: `de`, `it`, `pt`...).
+1. Copy `romfs/lang/en.json` to `romfs/lang/<code>.json` (two letters: `de`, `it`, `nl`...).
 2. Translate every value. Do not change the keys (the part before the colon).
 3. Set `lang.name` to the language's **own name** ("Deutsch", "Italiano"): it is what the Language row shows.
 4. Set `lang.plural` (see Plurals below).
@@ -36,7 +36,7 @@ A language file is a flat JSON object, `"key": "text"`, saved as UTF-8:
    module packs them all at build time (`sysmodule/pack_lang.py`): no code change is needed.
 
 The console's language is only used for *Auto* when the code matches one the console reports. Today that is
-`en`, `fr` and `es`; for another language, players pick it in Settings (a code to add in `source/i18n.cpp`,
+`en`, `fr`, `es` and `pt`; for another language, players pick it in Settings (a code to add in `source/i18n.cpp`,
 `systemLanguage()`, makes *Auto* pick it).
 
 ## Keys
@@ -116,6 +116,21 @@ only those texts. Achievements you added or changed in the rules are ignored (us
 The title id of a game is the name of its list file. Keep the style of the game's own translation (official item
 and place names) where there is one.
 
+### Names downloaded from Steam
+
+When the app isn't in English, it also downloads names and descriptions from the game's public Steam achievement page in
+the chosen language (`source/ach_names.cpp`). That covers the achievements with a `"steam"` name in a list that has
+`"steam_app"` (the game's number on Steam), and the ones Scout found when their names came from Steam.
+
+- **When:** as soon as a language is chosen in Settings, then at start-up, at most once a day, for games that have no names
+  yet. A game is asked again after a month, or when its list changed. Holding **B** skips the rest.
+- **What is sent:** the game's Steam number, to steamcommunity.com. In English nothing is downloaded.
+- **Where:** `switch/TrophyNX/lang/steam/<code>/<TITLEID>.txt`, which the live module reads for its popups. Translation files
+  (above), built in or on the SD card, win over it.
+- **English stays** when Steam doesn't have the game in that language, or when fewer than half of the achievements are
+  found on the page. A description Steam hides stays in English too.
+- A new language needs its Steam name in `steamLanguage()`; the common ones are there.
+
 ## Checking your file
 
 From the repository root (a PC with `g++` and Python 3):
@@ -143,6 +158,6 @@ i18n::plural("game.launches", n)                  // picks .one / .other, fills 
 ```
 
 `TR()` returns English when the language lacks the key, and the key itself when English lacks it too. Add the new key to
-**all three** files (the test fails if `fr` or `es` miss one) and keep texts out of the code. The live module embeds the keys
+**all** the language files (the test fails if one misses it) and keep texts out of the code. The live module embeds the keys
 starting with `pop.`, `mod.`, `univ.` and `lang.` (`sysmodule/pack_lang.py`): a text the module shows must use one of
 these prefixes. The module re-reads the chosen language (`prefs.json`, key `"language"`) every ten seconds.

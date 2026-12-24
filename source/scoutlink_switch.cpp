@@ -187,4 +187,9 @@ scoutlink::Net scoutlink::steamFetch(const SteamApp& app, uint64_t tid, const Ti
     const Net r = request(tick, why, [&] { return steam::fetchApp(a, selector::titleIdHex(tid), path, summary, why); });
     return r == Net::Offline && why.compare(0, 24, "no achievements on Steam") == 0 ? Net::NoList : r;
 }
+
+scoutlink::Net scoutlink::steamPage(long long app, const std::string& lang, std::string& page, const TickFn& tick, std::string& why) {
+    begin();
+    return request(tick, why, [&] { return net::get(steam::communityUrl(app, lang), page, why); });
+}
 #endif

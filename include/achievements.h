@@ -207,6 +207,8 @@ struct Game {
     uint64_t defHash = 0;               ///< of the list's files (GameDef::hash): a list that changed reads the save again
     std::string sdSaveDir;              ///< save kept in a folder of the SD card instead of the console's save data ("sd_save_dir")
     std::vector<Achievement> achs;
+    long long steamApp = 0;             ///< "steam_app": the game's number on Steam (names in other languages, ach_names.h); 0 = not known
+    std::map<std::string, std::string> englishNames;   ///< the list's own names by id, when another language replaced them (app only)
     SaveStatus saveStatus = SaveStatus::None;
     bool hasDefinition = false;
     SupportInfo support;                ///< the definition's "support", or the romfs/support.json entry of a game without a list

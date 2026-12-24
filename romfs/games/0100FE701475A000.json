@@ -1,6 +1,7 @@
 {
  "title_id": "0100FE701475A000",
  "name": "Teenage Mutant Ninja Turtles: Shredder's Revenge",
+ "steam_app": 1361510,
  "reader": "binary_le",
  "save_files": [
   "GameSave.sav"

@@ -72,8 +72,11 @@ Net psnSearch(uint64_t tid, const std::string& game, bool typed, std::vector<Ste
 /// Downloads that game's achievement names (from Steam, or its PlayStation page) for the next analysis.
 Net steamFetch(const SteamApp& app, uint64_t tid, const TickFn& tick, std::string& why);
 /// The names kept for a game (lists/<TID>.txt): how many, and the game they are from.
-struct Names { int count = 0; std::string game; Store store = Store::Steam; };
+struct Names { int count = 0; std::string game; Store store = Store::Steam; long long app = 0; };   ///< app: the game's number on Steam
 Names names(uint64_t tid);
+
+/// Steam's achievement page of a game, in one of Steam's languages ("brazilian"): names in the player's language (ach_names.h).
+Net steamPage(long long app, const std::string& lang, std::string& page, const TickFn& tick, std::string& why);
 
 // ---- the running game: TrophyNX opened from the album over it (scoutlink_tools.cpp)
 

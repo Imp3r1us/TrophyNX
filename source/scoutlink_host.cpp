@@ -183,4 +183,13 @@ scoutlink::Net scoutlink::steamFetch(const SteamApp& app, uint64_t tid, const Ti
     makeDirs(plat::sdRoot() + TNX_SCOUT_DIR "/lists");
     return writeFile(plat::sdRoot() + TNX_SCOUT_DIR "/lists/" + id + ".txt", s) ? Net::Ok : Net::Offline;
 }
+
+// PC: <sd>/steam_page_<app>_<language>.html, else no network.
+scoutlink::Net scoutlink::steamPage(long long app, const std::string& lang, std::string& page, const TickFn& tick, std::string& why) {
+    if (!wait(tick)) return Net::Cancelled;
+    std::vector<uint8_t> b;
+    if (!readFile(plat::sdRoot() + "steam_page_" + std::to_string(app) + "_" + lang + ".html", b)) { why = "Could not resolve host"; return Net::Offline; }
+    page.assign(b.begin(), b.end());
+    return Net::Ok;
+}
 #endif

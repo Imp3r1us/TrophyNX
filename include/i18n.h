@@ -6,6 +6,7 @@
 /// Shared by the app and the live module (sysmodule/source/shared_i18n.cpp). See docs/translating.md.
 #pragma once
 #include <cstddef>
+#include <functional>
 #include <initializer_list>
 #include <string>
 #include <utility>
@@ -54,6 +55,11 @@ std::vector<LangInfo> available();
 /// bundle as "g.<TITLEID>.<achievement id>.name|desc" keys). `titleId` is 16 upper-case hex digits. nullptr when the
 /// language has no text for it: the caller keeps the list's own (English) text. See docs/translating.md.
 const char* gameText(const std::string& titleId, const std::string& achId, bool desc);
+
+/// The names downloaded from Steam for a game in the current language (ach_names.h): calls back with each achievement's
+/// id, name and description ("" when Steam hides it). <user dir>/steam/<code>/<TITLEID>.txt, read line by line: the live
+/// module keeps nothing of it in memory. gameText() wins over them. See localizeGame().
+void downloadedTexts(const std::string& titleId, const std::function<void(const std::string& id, const std::string& name, const std::string& desc)>& each);
 
 /// Parses one language file / bundle entry. Exposed for the tests.
 bool parseFlat(const std::string& json, std::vector<std::pair<std::string, std::string>>& out);

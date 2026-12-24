@@ -1,6 +1,7 @@
 {
  "title_id": "0100A2F006FBE000",
  "name": "Cat Quest",
+ "steam_app": 593280,
  "reader": "json",
  "save_files": [
   "save.dat"

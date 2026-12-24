@@ -8,6 +8,7 @@
 #include "../scout/source/game_selector.h"
 #include "../scout/source/memscreen.h"
 #include "../scout/source/reflist.h"
+#include <cstdlib>
 #include <map>
 
 namespace {
@@ -46,6 +47,7 @@ scoutlink::Names scoutlink::names(uint64_t tid) {
     n.game = l.metaValue("title");
     if (n.game.empty()) n.game = l.source;
     if (reflist::fromPsn(l.source)) n.store = Store::PlayStation;
+    else n.app = atoll(l.metaValue("appid").c_str());
     return n;
 }
 
