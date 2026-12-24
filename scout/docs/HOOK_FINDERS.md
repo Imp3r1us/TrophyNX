@@ -13,7 +13,7 @@ Achievement words accept misspellings (`achiev`, `achiv`, `acheiv`, `troph`, exc
 - **Unity il2cpp:** [Unity il2cpp](#unity-il2cpp), [Unity: dead stubs, old static methods, flag arrays (0.16.9)](#unity-dead-stubs-old-static-methods-flag-arrays-0169), [Achievement objects, emptied classes (0.15.17)](#achievement-objects-emptied-classes-01517), [Own names, platform objects (0.15.18)](#own-names-platform-objects-01518), [Resync of past achievements (0.15.16)](#resync-of-past-achievements-01516)
 - **Unreal:** [Unreal](#unreal), [Unreal C++ unlock queue (0.16.2)](#unreal-c-unlock-queue-0162), [Unreal's own unlock by name (0.52.0)](#unreals-own-unlock-by-name-0520), [Unreal names (0.15.7)](#unreal-names-0157)
 - **GameMaker:** [GameMaker (YYC)](#gamemaker-yyc), [GameMaker bytecode, VM runner (0.16.10)](#gamemaker-bytecode-vm-runner-01610), [PlayStation lists for hooks by key (0.16.12)](#playstation-lists-for-hooks-by-key-01612)
-- **Native code (any engine, C++, C# ports, Sony ports):** [Any engine (C++)](#any-engine-c), [Emptied unlock(number, value) (0.51.0)](#emptied-unlocknumber-value-0510), [RE Engine: the game's own list of awards (0.51.0)](#re-engine-the-games-own-list-of-awards-0510), [Native script commands (0.15.8)](#native-script-commands-0158), [Native string objects (0.15.11)](#native-string-objects-01511), [Ids from main (0.15.12)](#ids-from-main-01512), [PS4 / PS5 in native ports (0.16.0)](#ps4--ps5-in-native-ports-0160), [Sony NP Trophy ports, stripped (after 0.16.7)](#sony-np-trophy-ports-stripped-after-0167), [PlayStation lists from TrueTrophies (0.16.11)](#playstation-lists-from-truetrophies-01611), [Level-5 32-bit trophy conditions (0.16.15)](#level-5-32-bit-trophy-conditions-01615)
+- **Native code (any engine, C++, C# ports, Sony ports):** [Any engine (C++)](#any-engine-c), [Emptied unlock(number, value) (0.51.0)](#emptied-unlocknumber-value-0510), [RE Engine: the game's own list of awards (0.51.0)](#re-engine-the-games-own-list-of-awards-0510), [Native script commands (0.15.8)](#native-script-commands-0158), [Native string objects (0.15.11)](#native-string-objects-01511), [Ids from main (0.15.12)](#ids-from-main-01512), [PS4 / PS5 in native ports (0.16.0)](#ps4--ps5-in-native-ports-0160), [Sony NP Trophy ports, stripped (after 0.16.7)](#sony-np-trophy-ports-stripped-after-0167), [PlayStation lists from TrueTrophies (0.16.11)](#playstation-lists-from-truetrophies-01611), [Level-5 32-bit trophy conditions (0.16.15)](#level-5-32-bit-trophy-conditions-01615), [PlayStation trophy packs in the game files (0.55.0)](#playstation-trophy-packs-in-the-game-files-0540)
 - **Events files and recording (ports that dropped their unlock calls):** [Events, any engine (0.15.7)](#events-any-engine-0157), [Recording, Unity / Unreal (0.15.10)](#recording-unity--unreal-01510), [Recording for every engine (0.15.14)](#recording-for-every-engine-01514), [Recording when nothing unlocks (0.15.15)](#recording-when-nothing-unlocks-01515)
 - **The patch itself: report, checks, durability (every engine):** [Direct report (0.15.20)](#direct-report-01520), [Port check (0.15.21)](#port-check-01521), [Hook durability (0.16.7)](#hook-durability-0167), [Patch check, ranked candidates (0.16.1)](#patch-check-ranked-candidates-0161), [Other platforms, stores, maps (0.15.19)](#other-platforms-stores-maps-01519), [All-games table (0.15.13)](#all-games-table-01513)
 
@@ -184,6 +184,38 @@ After a Sony trophy hook (enum_name "Sony") that no list names (fewer than half 
 **Status:** Checked on the real pages from a PC: P4G's Vita page parses to 50 trophies, TROPHY_034 = The Other Self (as the hook found in game); candidates found for P4G (8 versions), Undertale, Ni no Kuni (4), Phoenix Wright, UCH. Not run on the console yet.
 
 **The player's search (app 0.49.0):** `scoutlink::psnSearch` / `steamFetch` with a `page`, for a game Steam doesn't have. `truetrophies::search`: exact title, title + Remastered..., names that start with it, names with all its words, names with 2/3 of its words of 3+ letters; `sure` takes one without asking only on the exact title, main region, and not when a PS3 / Vita version sits beside it. `fetchPage` writes the same lists/<TID>.txt, whatever its size. `reflist::psnNumbers`: these TROPHY_<n> only name Sony hooks and MAGES. command hooks; any other enum that counts as far would get wrong names, so it gets none (the player links). TrueAchievements (Xbox) answers 403 to programs, sitemap included: not offered.
+
+
+### PlayStation trophy packs in the game files (0.55.0)
+
+A PS3 / Vita / PS4 port may ship its trophy pack (`sce_sys/trophy/NPWRxxxxx_00/TROPHY.TRP`, PS4 `trophy00.trp`,
+or a bare `TROPCONF.SFM`): the complete ordered list the Sony hook's numbers mean. `engines::scanGameFiles`
+step 5b reads it (`trophyConfEntries`, `trophyPackFromTrp` in engines.cpp; format from public sources: RPCS3
+`Loader/TRP.h`, psdevwiki Trophy / Trophy00.trp, homebrew pack builders). TRP is big-endian, magic `0xDCA24D00`,
+version 1/2 = PS3/Vita (0x40 header), 3 = PS4 (0x60 header); entry = name[32], u64 offset, u64 size, u32 flag.
+Only the header, the entry table and the SFM list are read (scan budget), never the icons. SFM is XML
+(`<trophyconf><npcommid>NPWRxxxxx_00</npcommid><trophy id="000" hidden="no" ttype="P" pid="-1" gid="001">
+<name>..</name><detail>..</detail></trophy>`; ttype P/G/S/B); an installed SFM's binary prefix is skipped by
+searching for `<trophyconf`. The named list (English `TROP_01.SFM`, then `TROP.SFM`, then another `TROP_<nn>.SFM`) beats the
+conf-only `TROPCONF.SFM`. Several packs (a second set, DLC) are not merged: ids restart per set, so the set with
+the most names wins and the log says so. PS4 definitions are ESFM-encrypted (flag 3): without Sony's key only
+the `TROPnnn.PNG` icons give the count, so the pack is recorded (`Analysis::trophy_pack`) but is not a reference
+list and TrueTrophies still names it. With names for at least half the trophies it becomes the reference list
+(source `PlayStation trophy pack ...`, ids `TROPHY_<n>`), so Sony and MAGES. hooks are named offline
+(`reflist::fromPsn` covers it; a list file the player chose still replaces it). The analyzer also marks
+PlayStation origin from `sceNpTrophy` / `SceNpTrophy` strings, an `NPWRxxxxx_00` communication id, PhyreEngine,
+Unity's `Sony.NP` / `UnityEngine.PS4`, Unreal's `OnlineSubsystemPS4` and PS5's Universal Data System
+(`sceNpUniversalDataSystem`, `_UnlockTrophy`); `ObtainTrophy` / `ReceiveTrophy` joined the unlock verbs
+(hook.cpp, discovery.cpp, scriptscan.cpp), with Check/Reset/On...Unlocked still refused. The Sony seed also
+accepts the PS4 spelling `libSceNpTrophyUnlockTrophy` and a leading underscore (`sonyApi`); the unlock order
+(context, handle, trophy id, int* platinum) is the same on PS3, Vita and PS4 in public sources, so the id stays
+w2. No direct PS5 `sceNpTrophy2UnlockTrophy` is verified in public sources (PS5 unlocks are UDS `_UnlockTrophy`
+events), so Trophy2 names remain seeds only, never a hooked shape.
+
+**Status:** PC only. Synthetic fixtures: SFM (named, conf-only, binary prefix, entities, group/hidden/grade),
+TRP v2 named, TRP v3 ESFM icon count, malformed packs refused, RomFS scan naming (tests/engines_test.cpp);
+`SONY_LIB` native fixture for the libSce spelling (tests/native/sony_game.cpp, needs devkitA64). No real
+PS-origin game with a pack in its RomFS has been analyzed yet, on PC or console.
 
 
 ### Level-5 32-bit trophy conditions (0.16.15)

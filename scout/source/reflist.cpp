@@ -583,7 +583,11 @@ size_t apply(const List& list, Analysis& a, const Finder* finder) {
     return n;
 }
 
-bool fromPsn(const std::string& source) { return source.compare(0, 12, "TrueTrophies") == 0; }
+// TrueTrophies, or the game's own PlayStation trophy pack (engines::scanGameFiles): both list TROPHY_<n> in
+// PSN order, Platinum 0, so their numbers name Sony / MAGES. hooks and no other enum.
+bool fromPsn(const std::string& source) {
+    return source.compare(0, 12, "TrueTrophies") == 0 || source.compare(0, 23, "PlayStation trophy pack") == 0;
+}
 
 bool psnNumbers(const std::string& hook_enum, const std::string& source) {
     if (hook_enum.find("Sony") != std::string::npos) return true;

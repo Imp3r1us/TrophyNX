@@ -71,6 +71,11 @@ On a game that already hooks, so a result is easy to check. Graveyard Keeper 2 `
 
 ## 6b. Trophy names (0.16.18)
 
+- [ ] **PlayStation trophy pack (0.55.0):** analyze a PS3 / Vita / PS4 port that ships `TROPHY.TRP` /
+      `TROPCONF.SFM` in its RomFS, offline: the log names the pack and its NPWR id, the trophies show their real
+      names without a TrueTrophies download, and earning one lights the trophy whose name matches. A PS4 pack
+      (encrypted list) should only give the count, with names still fetched online.
+
 Make Undertale's and Persona 5 Royal's hooks again online: TrophyNX should show the PlayStation names ("The Ruins"...), and a P5R unlock should light the trophy whose name matches what was earned.
 
 ## 7. Direct report (0.15.20–0.16.16; off from 0.16.17)
@@ -172,7 +177,7 @@ Install both files and restart. Do the first two once from the album and once wi
 - [ ] **RE Engine and limits (Monster Hunter Rise, 0.51.0):** Scout > Start the analysis with TrophyNX opened from a game (hold R): it ends,
       with a hook at main+0x665E120 and main+0x665E200. Opened from the album: it stops with "why it didn't work: not enough memory"
       and the app stays open. Close the app during the hook search, analyze again: the search is skipped once, with the reason.
-- [ ] **Translated titles (0.54.1):** with the console in Russian (or another language that renames the game), Scout > Start the analysis finds
+- [ ] **Translated titles (0.55.1):** with the console in Russian (or another language that renames the game), Scout > Start the analysis finds
       the game on Steam: the log shows a second search with "(English title)".
 - [ ] **PlayStation names (0.49.0):** THEATRHYTHM FINAL BAR LINE: Scout > Start the analysis finds nothing on Steam, then takes the
       PlayStation names by itself. Note how long the first search takes (it downloads the list of games). In the search, R switches

@@ -5,6 +5,7 @@
 //                (ctx, handle, w2, &platinum = -1), and the main thread's netTrophyUnlock(id) queue, called by a
 //                game dispatcher that checks 1..12. Expected: the queue hooked with w0, 13 slots, the stub as fallback.
 //   SONY_DIRECT  a sceNpTrophyUnlockTrophy stub that logs its name, called by the game with the id in w2.
+//   SONY_LIB     like SONY_DIRECT, but the stub logs the PS4 spelling libSceNpTrophyUnlockTrophy.
 //   SONY_DEAD    a sceNpTrophyUnlockTrophy stub nothing calls, a sceNpTrophyGetTrophyInfo stub the game calls with
 //                the same shape (a query), and look-alike strings (atrophy.c, UI text): nothing must be hooked.
 #include <switch.h>
@@ -122,15 +123,19 @@ __attribute__((noipa)) int awardTrophy(int id) {   // the game's dispatcher
 }
 #endif
 
-#if defined(SONY_DIRECT) || defined(SONY_DEAD)
+#if defined(SONY_DIRECT) || defined(SONY_LIB) || defined(SONY_DEAD)
 __attribute__((noipa, used)) int unlockTrophy(int ctx, int handle, int id, int* platinum) {
+#ifdef SONY_LIB
+    npLog("libSceNpTrophyUnlockTrophy: not implemented");
+#else
     npLog("sceNpTrophyUnlockTrophy");
+#endif
     g_sink += ctx + handle + id;
     *platinum = -1;
     return 0;
 }
 #endif
-#ifdef SONY_DIRECT
+#if defined(SONY_DIRECT) || defined(SONY_LIB)
 // Never run: moves the end of .text so the hook's code has room after it in this tiny program.
 asm(".text\n.balign 16\n.skip 1536\n");
 __attribute__((noipa)) void giveTrophy(int id) {
@@ -169,7 +174,7 @@ int main() {
     awardTrophy(g_sink & 7);
     netTrophyUnlock(5);
 #endif
-#ifdef SONY_DIRECT
+#if defined(SONY_DIRECT) || defined(SONY_LIB)
     giveTrophy(4);
     giveTrophy(9);
 #endif

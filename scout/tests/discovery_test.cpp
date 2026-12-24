@@ -178,6 +178,12 @@ void roleTests() {
     DCHECK(discovery::classify("BossController.OnBossDefeated", why) == Role::EventProxy);
     DCHECK(discovery::classify("StartBossFight", why) != Role::Reset);
     DCHECK(discovery::classify("Player.Update", why) == Role::Unknown);
+    // PlayStation-port wrappers; asking / resetting / counting stay refused.
+    DCHECK(discovery::classify("TrophyManager.ObtainTrophy(id)", why) == Role::Unlock);
+    DCHECK(discovery::classify("SonyNP.ReceiveTrophy(id)", why) == Role::Unlock);
+    DCHECK(discovery::classify("TrophyManager.CheckTrophy(id)", why) != Role::Unlock);
+    DCHECK(discovery::classify("TrophyManager.ResetTrophies()", why) != Role::Unlock);
+    DCHECK(discovery::classify("OnTrophyUnlocked(id)", why) != Role::Unlock);
 }
 
 void rankTests() {

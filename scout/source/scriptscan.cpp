@@ -148,7 +148,7 @@ std::vector<std::string> words(const std::string& name) {
 
 const char* const kNegative[] = {"no", "disable", "disabled", "disables", "skip", "without", "hide", "block", "off"};
 const char* const kPositive[] = {"enable", "enabled", "use", "uses", "support", "supports", "supported", "allow", "allowed", "available", "on"};
-const char* const kVerbs[] = {"unlock", "award", "give", "earn", "set", "grant", "activate", "trigger", "complete", "add", "obtain"};
+const char* const kVerbs[] = {"unlock", "award", "give", "earn", "set", "grant", "activate", "trigger", "complete", "add", "obtain", "receive"};
 
 // 1: true means achievements are on, -1: true means off, 0: not a switch (a game's own state).
 int meaning(const std::string& name) {

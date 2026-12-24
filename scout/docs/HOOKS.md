@@ -234,6 +234,12 @@ system call, and the routine kept the bit's place there. The routine now keeps t
 Unlocks still came through the memory rules; make the hook again to get instant reports. TrophyNX's log says
 `that report comes from a TrophyScout 0.15.20-0.15.21 patch` when it receives one.
 
+**PlayStation trophy packs in the game (0.55.0).** Some PS3 / Vita / PS4 ports still carry their trophy pack
+in the game files (`TROPHY.TRP`, `TROPCONF.SFM`): Scout now reads it, so the trophies get their real names,
+descriptions and hidden flags straight from the game, with no download. A PS4 pack's list is encrypted, so there
+Scout only learns how many trophies there are and the names still come from TrueTrophies. PC only so far: no
+real port with a pack has been tried on a console yet.
+
 **Real names for more PlayStation ports (0.16.18).** Undertale and Persona 5 Royal showed "Donate 1" or
 "Achievement 0" in TrophyNX: their hooks didn't get the PlayStation list's names. Make their hooks again (with
 the Switch online) to get the trophy names from TrueTrophies.

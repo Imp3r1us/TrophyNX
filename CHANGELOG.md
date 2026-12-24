@@ -10,7 +10,7 @@ How to write a section (see `tools/release/changelog.py`):
   written for players: what changed for them, and what they need to do, if anything.
 - A release without a section for its version fails in CI.
 
-## 0.54.1 (2026-12-24)
+## 0.55.1 (2026-12-24)
 
 Scout finds more games on Steam when the console isn't in English.
 
@@ -23,6 +23,18 @@ Scout finds more games on Steam when the console isn't in English.
 
 ### Live module
 - Module 0.43.1 has the same language changes. Update it with the app and restart the console.
+
+## 0.55.0
+
+PlayStation ports can now give their trophies' real names straight from the game.
+
+### New
+- **Trophy names from the game itself.** Some games first made for PS3, PS Vita or PS4 still carry their
+  PlayStation trophy list inside the Switch version. Scout now reads it, so those trophies show their real
+  names and descriptions with no download. Checked on a PC with synthetic trophy packs; no real port with one
+  has been tried on a console yet, so tell us if a name looks wrong.
+- Scout also recognises more PlayStation leftovers when it looks for the unlock function, including the PS4
+  spelling of Sony's trophy calls.
 
 ## 0.54.0 (2026-12-24)
 

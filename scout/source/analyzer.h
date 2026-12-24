@@ -64,6 +64,17 @@ struct RefAchievement {
     std::string key;                 // the game's own key for it, from the identifiers beside its name / description
 };
 
+// One trophy of a PlayStation trophy pack shipped in the game's files (TROPCONF.SFM / TROPHY.TRP):
+// id is the number sceNpTrophyUnlockTrophy takes (0 = Platinum in a base set), grade P/G/S/B.
+struct TrophyPackEntry {
+    int id = -1;
+    std::string name, desc;
+    char grade = 0;          // 'P', 'G', 'S', 'B', or 0 when the pack doesn't say (icon count only)
+    bool hidden = false;
+    int group = -1;          // gid of a DLC group, -1 = base game
+    int platinum = -1;       // pid: the Platinum this counts toward, -1 = none / itself
+};
+
 struct Analysis {
     bool success = false;
     std::string error;
@@ -84,6 +95,9 @@ struct Analysis {
     std::vector<AchievementEnum> achievement_enums; // complete lists, with each trophy's number
     std::string reference_source;                 // "Steam 1497440 COCOON", empty = no reference list
     std::vector<RefAchievement> reference;
+    std::vector<TrophyPackEntry> trophy_pack;     // PlayStation trophy pack in the game's files, by id
+    std::string trophy_pack_source;               // its path in romfs, empty = none found
+    std::string trophy_comm_id;                   // NPWRxxxxx_00 from the pack, when it says
     // Called with every string read (main and the game's files) while set: the reverse search of a reference
     // list (reflist::Finder). Cleared once the list is applied.
     std::function<void(const std::string& s, const std::string& where, u64 offset)> string_observer;

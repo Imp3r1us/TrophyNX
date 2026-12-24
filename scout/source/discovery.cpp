@@ -167,7 +167,7 @@ Role classify(const std::string& method, std::string& reason) {
         return Role::Progress;
     }
     if (has(t, {"unlock", "award", "grant", "earn", "trigger", "give", "achieve", "report", "post", "submit", "complete",
-                "write", "set", "send", "activate"}, w) && (ach || w == "unlock" || w == "award" || w == "grant" || w == "earn")) {
+                "write", "set", "send", "activate", "obtain", "receive"}, w) && (ach || w == "unlock" || w == "award" || w == "grant" || w == "earn")) {
         reason = "unlocks (\"" + w + "\"" + (ach ? " + achievement word" : "") + ")";
         return Role::Unlock;
     }
