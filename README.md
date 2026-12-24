@@ -91,7 +91,7 @@ game's card: **Save** or **Needs a hook**.
 | **Slay the Spire**, **Vampire Survivors**, **Vampire Crawlers** | 46, 243, 161 (+ 4 each) | every Steam achievement, from the game's own record |
 | **OCTOPATH TRAVELER** | 22 | travelers, levels, story chapters, chests, side stories, enemy weaknesses |
 | **KINGDOM HEARTS HD 1.5+2.5 ReMIX** | 53 + 5 play-time | 53 of the 197 Steam achievements of KH Final Mix and KH II Final Mix: keyholes, cups, superbosses, Data Organization XIII… (every save slot counts) |
-| **Paper Mario: The Origami King** | 22 + 4 play-time | coins, battles, enemies, Excellent hits, ring puzzles, museum… |
+| **Paper Mario: The Origami King** | 16 + 4 play-time | coins, battles won, ring puzzles, cheers, museum… |
 | **Cuphead** | 42 + 4 play-time | 42 of 42 Steam achievements, from the game's own `unlockedAchievements` list |
 | **Untitled Goose Game** | 24 + 4 play-time | 21 of 25 Steam achievements: finishing, every bonus goal, the four "Quickly" lists, the secret prize |
 | **Tetris Effect: Connected** | 8 + 4 play-time | 4 of 41 Steam achievements: player level 10 / 30 / 50 / 100, game modes, in-game play time |

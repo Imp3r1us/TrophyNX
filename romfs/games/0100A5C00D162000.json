@@ -13,7 +13,8 @@
       "points": 10,
       "rule": {
         "type": "flag",
-        "path": "unlockedAchievements[=0]"
+        "path": "unlockedAchievements[=0]",
+        "equals": 0
       }
     },
     {

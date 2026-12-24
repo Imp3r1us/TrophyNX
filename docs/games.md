@@ -41,7 +41,7 @@ Any game that isn't here still gets play-time achievements, and you can try Scou
 | Moonlighter | 5 | not yet |  |  |
 | OCTOPATH TRAVELER | 22 | not yet |  |  |
 | Overcooked! All You Can Eat | 10 | not yet |  |  |
-| Paper Mario: The Origami King | 22 | not yet |  |  |
+| Paper Mario: The Origami King | 16 | not yet |  |  |
 | Poppy Playtime: Chapter 1 | 5 | not yet | yes |  |
 | Poppy Playtime: Chapter 2 | 19 | not yet |  |  |
 | Reigns: Kings & Queens | 18 | not yet |  |  |

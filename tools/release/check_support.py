@@ -87,6 +87,15 @@ def main():
         with open(path, encoding="utf-8") as f:
             d = json.load(f)
         defined.add(str(d.get("title_id", "")).upper())
+        tid = str(d.get("title_id", "")).upper()
+        if tid + ".json" != name.upper().replace(".JSON", ".json"):
+            errors.append(f"{name}: the file name and title_id ({tid}) differ")
+        if TID.match(tid) and tid.startswith("01") and int(tid, 16) & 0x1FFF:
+            errors.append(f"{name}: {tid} is not a game's ID (an update or DLC ID?): the console never reports it")
+        for a in d.get("achievements", []):
+            r = a.get("rule", {})
+            if r.get("type") == "flag" and str(r.get("path", "")).endswith("[=0]") and "equals" not in r:
+                errors.append(f"{name} {a.get('id')}: a [=0] flag has the value 0 and never unlocks: add \"equals\": 0")
         status = check_def(name, d, errors)
         key = status or ("needs_testing (default)" if d.get("reader") else "play-time set")
         counts[key] = counts.get(key, 0) + 1
