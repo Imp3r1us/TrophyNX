@@ -71,6 +71,11 @@ On a game that already hooks, so a result is easy to check. Graveyard Keeper 2 `
 
 ## 6b. Trophy names (0.16.18)
 
+- [ ] **PlayStation trophy pack (0.55.0):** analyze a PS3 / Vita / PS4 port that ships `TROPHY.TRP` /
+      `TROPCONF.SFM` in its RomFS, offline: the log names the pack and its NPWR id, the trophies show their real
+      names without a TrueTrophies download, and earning one lights the trophy whose name matches. A PS4 pack
+      (encrypted list) should only give the count, with names still fetched online.
+
 Make Undertale's and Persona 5 Royal's hooks again online: TrophyNX should show the PlayStation names ("The Ruins"...), and a P5R unlock should light the trophy whose name matches what was earned.
 
 ## 7. Direct report (0.15.20–0.16.16; off from 0.16.17)
