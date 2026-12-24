@@ -5479,7 +5479,9 @@ std::string sonyApi(const std::string& s) {
         if (b > 0 && identChar(s[b - 1])) continue;   // part of a longer identifier: not this API
         size_t e = p;
         while (e < s.size() && identChar(s[e])) ++e;
-        return s.substr(p, e - p);
+        std::string api = s.substr(p, e - p);
+        if (b + 3 == p) api[0] = 's';   // libSceNpTrophyUnlockTrophy -> sceNpTrophyUnlockTrophy, the API's own name
+        return api;
     }
     return std::string();
 }

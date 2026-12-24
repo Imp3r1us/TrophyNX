@@ -196,7 +196,7 @@ version 1/2 = PS3/Vita (0x40 header), 3 = PS4 (0x60 header); entry = name[32], u
 Only the header, the entry table and the SFM list are read (scan budget), never the icons. SFM is XML
 (`<trophyconf><npcommid>NPWRxxxxx_00</npcommid><trophy id="000" hidden="no" ttype="P" pid="-1" gid="001">
 <name>..</name><detail>..</detail></trophy>`; ttype P/G/S/B); an installed SFM's binary prefix is skipped by
-searching for `<trophyconf`. The named list (`TROP.SFM`, then `TROP_<lang>.SFM`, English first) beats the
+searching for `<trophyconf`. The named list (English `TROP_01.SFM`, then `TROP.SFM`, then another `TROP_<nn>.SFM`) beats the
 conf-only `TROPCONF.SFM`. Several packs (a second set, DLC) are not merged: ids restart per set, so the set with
 the most names wins and the log says so. PS4 definitions are ESFM-encrypted (flag 3): without Sony's key only
 the `TROPnnn.PNG` icons give the count, so the pack is recorded (`Analysis::trophy_pack`) but is not a reference

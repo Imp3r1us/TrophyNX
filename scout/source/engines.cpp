@@ -520,13 +520,16 @@ bool trpTable(const u8* p, size_t n, u64 file_size, std::vector<TrpEntry>& out, 
     return !out.empty();
 }
 
-// Which SFM entry to read first: the one with names (TROP.SFM / a language TROP_xx.SFM) over the conf-only
-// TROPCONF.SFM, English first. -1: none plain (PS4 ESFM entries are encrypted).
+// Which SFM to read first: English, then the default language's TROP.SFM (Japanese in many packs), then another
+// language, then the conf-only TROPCONF.SFM. TROP_nn.SFM: nn is the console's language number (00 Japanese,
+// 01 English, 18 British English; source/ports.cpp uses the same). -1: none plain (PS4 ESFM entries are encrypted).
 int sfmRank(const std::string& lower_name) {
-    if (lower_name == "trop.sfm") return 0;
-    if (lower_name == "trop_en.sfm" || lower_name == "trop_us.sfm" || lower_name == "trop_gb.sfm") return 1;
-    if (lower_name.rfind("trop_", 0) == 0 && endsWith(lower_name, ".sfm")) return 2;
-    if (lower_name == "tropconf.sfm") return 3;
+    if (lower_name == "trop_01.sfm") return 0;
+    if (lower_name == "trop_18.sfm" || lower_name == "trop_en.sfm" || lower_name == "trop_us.sfm" ||
+        lower_name == "trop_gb.sfm") return 1;
+    if (lower_name == "trop.sfm") return 2;
+    if (lower_name.rfind("trop_", 0) == 0 && endsWith(lower_name, ".sfm")) return 3;
+    if (lower_name == "tropconf.sfm") return 4;
     return -1;
 }
 
@@ -542,8 +545,8 @@ bool trpPack(const std::vector<TrpEntry>& table, const std::function<std::vector
             l[4] >= '0' && l[4] <= '9' && l[5] >= '0' && l[5] <= '9' && l[6] >= '0' && l[6] <= '9')
             icons.push_back((l[4] - '0') * 100 + (l[5] - '0') * 10 + (l[6] - '0'));
     }
-    std::sort(sfms.begin(), sfms.end(),
-              [](const TrpEntry* x, const TrpEntry* y) { return sfmRank(lower(x->name)) < sfmRank(lower(y->name)); });
+    std::stable_sort(sfms.begin(), sfms.end(),
+                     [](const TrpEntry* x, const TrpEntry* y) { return sfmRank(lower(x->name)) < sfmRank(lower(y->name)); });
     for (const TrpEntry* e : sfms) {
         if (e->size == 0 || e->size > 4ull * 1024 * 1024) continue;
         const std::vector<u8> bytes = read(*e);
@@ -849,10 +852,13 @@ void scanGameFiles(const GameFiles& gf, Analysis& a, const std::function<void(do
         }
         if (!candidates.empty()) {
             // The set with the most names wins (a second set / DLC pack restarts its ids, so sets aren't merged).
+            // Bare SFMs of one set, a file per language, tie: English first there too.
             const Candidate& best = *std::max_element(candidates.begin(), candidates.end(),
                                                       [](const Candidate& x, const Candidate& y) {
                                                           if (x.named != y.named) return x.named < y.named;
-                                                          return x.pack.entries.size() < y.pack.entries.size();
+                                                          if (x.pack.entries.size() != y.pack.entries.size())
+                                                              return x.pack.entries.size() < y.pack.entries.size();
+                                                          return sfmRank(lower(x.pack.entry)) > sfmRank(lower(y.pack.entry));
                                                       });
             a.trophy_pack = best.pack.entries;
             a.trophy_pack_source = best.path;

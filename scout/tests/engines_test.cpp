@@ -359,6 +359,36 @@ void checkTrophyPacks() {
     ECHECK(pack.entry == "TROP.SFM" && pack.comm_id == "NPWR00001_00" && pack.entries.size() == 3);
     ECHECK(!pack.entries.empty() && pack.entries[1].name == "First Steps" && !pack.encrypted);
 
+    // Languages: English (01) before the default TROP.SFM and Japanese (00), in a pack and as bare files.
+    {
+        std::string ja = kTropSfm;
+        ja.replace(ja.find("First Steps"), 11, "Japanese");
+        const std::vector<std::vector<std::pair<std::string, std::string>>> sets = {
+            {{"TROPCONF.SFM", kTropConfSfm}, {"TROP_00.SFM", ja}, {"TROP_01.SFM", kTropSfm}},
+            {{"TROP.SFM", ja}, {"TROP_00.SFM", ja}, {"TROP_01.SFM", kTropSfm}, {"TROP_02.SFM", ja}},
+            {{"TROP.SFM", ja}, {"TROP_18.SFM", kTropSfm}},
+            {{"TROP_00.SFM", ja}, {"TROP.SFM", kTropSfm}}};
+        for (const auto& set : sets) {
+            engines::TrophyPack p;
+            ECHECK(engines::trophyPackFromTrp(makeTrp(2, set), p, why));
+            ECHECK(p.entries.size() == 3 && p.entries[1].name == "First Steps");
+            std::vector<RFile> files;
+            for (const auto& f : set) files.push_back(RFile{f.first, std::vector<u8>(f.second.begin(), f.second.end())});
+            const std::vector<u8> bare = makeRomfs(files, {});
+            GameFiles bare_gf;
+            ECHECK(romfs::open(bare.size(),
+                               [&](u64 off, void* b, size_t n) {
+                                   if (off + n > bare.size()) return false;
+                                   std::memcpy(b, bare.data() + off, n);
+                                   return true;
+                               },
+                               bare_gf, why));
+            Analysis ba;
+            engines::scanGameFiles(bare_gf, ba);
+            ECHECK(ba.reference.size() == 3 && ba.reference[1].name == "First Steps");
+        }
+    }
+
     // PS4 pack (v3, 0x60 header): definitions ESFM-encrypted (flag 3), so only the icon count is read.
     engines::TrophyPack ps4;
     const auto trp4 = makeTrp(3, {{"TROPCONF.ESFM", "encrypted-bytes"}, {"TROP000.PNG", "png"},
