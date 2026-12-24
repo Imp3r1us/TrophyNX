@@ -144,6 +144,13 @@ struct SlotLayout {
     double checkMin = 1, checkMax = 0;   ///< checkMax 0 = no upper limit
 };
 
+/// binary_le, "other_versions": the save of another version of the game, told by its size. Same values, but their
+/// offsets moved by `shift` bytes (0 = the file only grew at its end).
+struct SaveVersion {
+    uint64_t fileSize = 0;
+    int64_t shift = 0;
+};
+
 /// What Scout did for a game, from its files on the SD card (hookstate.h).
 enum class HookState {
     None,        ///< never analyzed
@@ -195,6 +202,7 @@ struct Game {
     std::string reader;                 ///< "" when the game only has universal achievements
     std::vector<std::string> saveFiles; ///< relative paths inside the save
     uint64_t fileSize = 0;              ///< binary_le: required file size (0 = any)
+    std::vector<SaveVersion> otherVersions;   ///< binary_le: other sizes the save can have ("other_versions")
     std::string magic;                  ///< binary_le: required bytes at offset 0
     std::map<std::string, SlotLayout> slots;   ///< binary_le: save file -> its slot layout ("slots")
     std::string xorKey;                 ///< tree readers: repeating-key XOR undone before parsing ("xor_key")
@@ -210,6 +218,7 @@ struct Game {
     long long steamApp = 0;             ///< "steam_app": the game's number on Steam (names in other languages, ach_names.h); 0 = not known
     std::map<std::string, std::string> englishNames;   ///< the list's own names by id, when another language replaced them (app only)
     SaveStatus saveStatus = SaveStatus::None;
+    bool otherVersion = false;          ///< Unreadable because the save's size or header isn't the list's: another version of the game
     bool hasDefinition = false;
     SupportInfo support;                ///< the definition's "support", or the romfs/support.json entry of a game without a list
     bool off = false;                  ///< prefs.json "off_games": TrophyNX does not read this game's save

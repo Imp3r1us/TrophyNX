@@ -6,9 +6,15 @@
  "save_files": [
   "game/data.dat"
  ],
- "_note": "12 of Steam's 36 achievements, from a table of (counter, 1) pairs, 8 bytes each, at 0x5AB264 in the current save (6430816 bytes, version 0x12D00 at offset 4). The 2022 save (4036224 bytes, version 0x12900) has the same table at 0x3D2284 and is not read. Meanings deduced by comparing a one-hour save (issue #71) with a complete 2022 one: 0 enemies, 1 Spin Dash, 2 rings, 16-19 S rank missions per game, 20 Mirror Mode, 21-23 movies / sounds / art, 16-23 in Steam's order. Not confirmed by a player yet. The first list read 36 flags at 0x3D3CED: those are museum entries, not achievements, so the ids changed (old unlocks must not carry over).",
+ "_note": "12 of Steam's 36 achievements, from a table of (counter, 1) pairs, 8 bytes each, at 0x5AB264 in the current save (6430816 bytes, version 0x12D00 at offset 4). The 2022 save (4036224 bytes, version 0x12900) has the same table at 0x3D2284 (other_versions, from app 0.56.0). Meanings deduced by comparing a one-hour save (issue #71) with a complete 2022 one: 0 enemies, 1 Spin Dash, 2 rings, 16-19 S rank missions per game, 20 Mirror Mode, 21-23 movies / sounds / art, 16-23 in Steam's order. Not confirmed by a player yet. The first list read 36 flags at 0x3D3CED: those are museum entries, not achievements, so the ids changed (old unlocks must not carry over).",
  "magic": "EMAG",
  "file_size": 6430816,
+ "other_versions": [
+  {
+   "file_size": 4036224,
+   "shift": "-0x1D8FE0"
+  }
+ ],
  "achievements": [
   {
    "id": "rings_1000",

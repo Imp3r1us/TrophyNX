@@ -274,6 +274,23 @@ This reads as "reached the last checkpoint, never died, in under 45 minutes". Th
 so one slot that finished and another that never died don't add up. Things the save doesn't remember (a no-damage
 boss fight the game never writes down) still can't be checked.
 
+### A save that changed with a game update
+
+With `binary_le`, `"file_size"` refuses a save of another size: its values may have moved. When you know where they went,
+add that size next to it instead of replacing it:
+
+```json
+"file_size": 6430816,
+"other_versions": [ { "file_size": 4036224, "shift": "-0x1D8FE0" } ]
+```
+
+`shift` is what to add to every offset of the list in that file (left out: 0, the file only grew at its end). Rules with
+`find` go by their text and don't move. If the values didn't all move by the same distance, one shift can't describe that
+version. Keep the newest version in `file_size`: apps before 0.56.0 only read that one. Check each version with a real
+save. To find a shift, look for the same values in both saves with the Save Lab.
+
+A player whose save has none of these sizes sees "another version of the game" on the game's page, with **Send this save**.
+
 ### Getting saves without JKSV: save captures
 
 TrophyNX can record the saves for you: open the game, **Save captures**, **A** to turn recording on, then play and close

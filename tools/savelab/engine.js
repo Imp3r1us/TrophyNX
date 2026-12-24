@@ -1141,6 +1141,11 @@ function evaluate(def, files, opts = {}) {
   });
   return out;
 }
+function parseShift(v) {
+  if (typeof v !== 'string') return Number(v) || 0;
+  const s = v.trim();
+  return s[0] === '-' ? -parseOff(s.slice(1)) : parseOff(s);
+}
 function evaluateLeaves(def, files, opts = {}) {
   const reader = def.reader || '';
   const fn = reader === 'totk_progress' ? murmur3 : crc32;
@@ -1168,10 +1173,13 @@ function evaluateLeaves(def, files, opts = {}) {
     let why = '';
     for (const { p, f } of expandNames()) {
       if (files.some(x => x.data === f.data)) continue;
-      if (def.file_size && f.data.length !== def.file_size) { why = p + T(': size ', ' : taille ') + f.data.length + ' ≠ ' + def.file_size; continue; }
+      // "other_versions": the save of another version of the game, its offsets moved by "shift" (same as the app)
+      const other = (Array.isArray(def.other_versions) ? def.other_versions : []).find(v => v && v.file_size === f.data.length);
+      const shift = other ? parseShift(other.shift) : 0;
+      if (def.file_size && !other && f.data.length !== def.file_size) { why = p + T(': size ', ' : taille ') + f.data.length + ' ≠ ' + def.file_size; continue; }
       if (def.magic && asciiAt(f.data, 0, def.magic.length) !== def.magic) { why = p + T(': header differs from “', ' : en-tête différent de « ') + def.magic + T('”', ' »'); continue; }
       const L = def.slots && def.slots[p];
-      if (!L) { files.push(Object.assign({}, f, { file: p, base: 0, size: f.data.length })); continue; }
+      if (!L) { files.push(Object.assign({}, f, { file: p, base: 0, size: f.data.length, shift })); continue; }
       // "slots": one file holding save slots at base + i * stride; each valid slot is read like a file (same as the app)
       const base = parseOff(L.base), stride = parseOff(L.stride), count = parseOff(L.count);
       for (let i = 0; i < count && stride > 0; i++) {
@@ -1185,7 +1193,7 @@ function evaluateLeaves(def, files, opts = {}) {
           const v = rd(f.data, start + co, cs, !be);
           if (v < (L.check.min ?? 1) || (L.check.max > 0 && v > L.check.max)) continue;
         }
-        files.push({ path: p + ' slot ' + i, data: f.data, file: p, base: start, size: len });
+        files.push({ path: p + ' slot ' + i, data: f.data, file: p, base: start, size: len, shift });
       }
     }
     for (const a of def.achievements || []) {
@@ -1197,14 +1205,16 @@ function evaluateLeaves(def, files, opts = {}) {
       for (const file of files) {
         if (r.file && r.file !== file.file) continue;
         if (r.needs) {
-          const nv = r.needs.offset + r.needs.size <= file.size ? rd(file.data, file.base + r.needs.offset, r.needs.size, !be) : 0;
+          const no = r.needs.offset + file.shift;
+          const nv = no >= 0 && no + r.needs.size <= file.size ? rd(file.data, file.base + no, r.needs.size, !be) : 0;
           if (nv < r.needs.min) { skipNote = T('not in this save: needs ', 'absent de cette sauvegarde : il faut ') + r.needs.min + T(', has ', ', a ') + nv; continue; }
         }
         allSkipped = false;
         let total = 0, bad = false;
         const raws = [];   // what is really at each offset, to check a list against a real save
-        const addValue = (o, mask) => {
-          if (o + r.size > file.size) { bad = true; return; }
+        const addValue = (at, mask) => {
+          const o = r.find ? at : at + file.shift;   // "find": counted from the text, wherever it is
+          if (o < 0 || o + r.size > file.size) { bad = true; return; }
           let v = rd(file.data, file.base + o, r.size, !be);
           if (raws.length < 4) raws.push('0x' + o.toString(16) + '=' + v);
           if (r.max > 0 && v > r.max) { bad = true; return; }
@@ -1497,6 +1507,11 @@ function validateMemRule(id, r, errs) {
 function validate(def) {
   const errs = [];
   if (!/^[0-9A-Fa-f]{16}$/.test(def.title_id || '')) errs.push(T('title_id must be 16 hexadecimal characters', 'title_id doit faire 16 caractères hexadécimaux'));
+  if (def.other_versions !== undefined) {
+    const v = def.other_versions, num = x => x === undefined || Number.isInteger(x) || (typeof x === 'string' && /^-?(0x[0-9a-f]+|[0-9]+)$/i.test(x));
+    if (def.reader !== 'binary_le' || !(def.file_size > 0) || !Array.isArray(v) || !v.every(o => o && Number.isInteger(o.file_size) && o.file_size > 0 && o.file_size !== def.file_size && num(o.shift)))
+      errs.push(T('other_versions: needs reader binary_le, a file_size, and a list of { "file_size", "shift" } with other sizes', 'other_versions : il faut le lecteur binary_le, un file_size, et une liste de { "file_size", "shift" } avec d\'autres tailles'));
+  }
   const ids = new Set();
   const types = ['flag', 'value', 'count', 'sum', 'playtime_hours', 'launches', 'days_played', 'streak_days', 'comeback_days', 'weekend_days', 'weekdays_covered', 'span_days', 'games_one_day', 'screenshots', 'videos', 'memory', 'any', 'all'];
   let composite = false;

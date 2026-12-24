@@ -1,5 +1,6 @@
 // TrophyNX app UI: overlays: new unlocks, debug log, re-lock confirmation, save sharing.
 #include "ui.h"
+#include "gamefile.h"
 #include "overlay_data.h"
 
 void drawPopup(UI& ui) {
@@ -109,12 +110,28 @@ void openShareList(UI& ui, const ScanSummary& sum) {
     ui.shareAsk = true;
 }
 
+void openShareGame(UI& ui) {
+    const Game& g = ui.lib.games[ui.sel];
+    if (!plat::openSave(g.id)) { ui.toast = i18n::fmt("toast.share_failed", {{"error", plat::lastError()}}); return; }
+    std::vector<std::pair<std::string, uint64_t>> files;
+    plat::listSaveFiles(files);
+    plat::closeSave();
+    ScanGame s;
+    s.id = g.id; s.name = g.name; s.reader = g.reader; s.verdict = "supported"; s.unreadable = true;
+    s.files = (int)files.size();
+    for (const auto& f : files) s.bytes += f.second;
+    if (!installedGameVersion(g.id, s.version)) s.version = 0;
+    ScanSummary sum;
+    sum.list.push_back(s);
+    openShareList(ui, sum);
+}
+
 void drawShareAsk(UI& ui) {
     Canvas& c = ui.cv;
     const std::vector<ScanGame>& list = ui.shareSum.list;
     const int w = 1040, h = 660, x = (1280 - w) / 2, y = 30;
     dialogFrame(ui, x, y, w, h, theme::GOLD);
-    ui.font.draw(c, x + 32, y + 24, 26, TR("share.title"), theme::TEXT, w - 64);
+    ui.font.draw(c, x + 32, y + 24, 26, TR(list.size() == 1 && list[0].unreadable ? "share.title_version" : "share.title"), theme::TEXT, w - 64);
     int ty = drawWrapped(ui, x + 32, y + 66, 16, TR("share.info"), theme::TEXT2, w - 64, 22, 4);
     ty = drawWrapped(ui, x + 32, ty + 4, 14, TR("share.private"), theme::MUTED, w - 64, 19, 2);
     int ly = ty + 12;
@@ -131,7 +148,7 @@ void drawShareAsk(UI& ui) {
         c.fillRound(x + 34, ry + 1, 18, 18, 4, big ? theme::BORDER : theme::MUTED);
         c.fillRound(x + 36, ry + 3, 14, 14, 3, theme::MODAL);
         if (ui.shareSel[i]) c.fillRound(x + 38, ry + 5, 10, 10, 2, theme::SUCCESS);
-        std::string right = (big ? std::string(TR("share.too_big")) + "  " : "") + g.verdict + "  " + fmtSize(g.bytes);
+        std::string right = (big ? std::string(TR("share.too_big")) + "  " : "") + (g.unreadable ? "" : g.verdict + "  ") + fmtSize(g.bytes);
         int rw = ui.font.measure(15, right);
         ui.font.draw(c, x + 64, ry, 17, g.name, big ? theme::MUTED : cur ? theme::TEXT : theme::TEXT2, w - 64 - 32 - rw - 24);
         ui.font.draw(c, x + w - 32 - rw, ry + 2, 15, right, big ? theme::MUTED : theme::TEXT2);

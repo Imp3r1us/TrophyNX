@@ -10,6 +10,21 @@ How to write a section (see `tools/release/changelog.py`):
   written for players: what changed for them, and what they need to do, if anything.
 - A release without a section for its version fails in CI.
 
+## 0.56.0 (2026-12-24)
+
+Saves from other versions of a game: TrophyNX tells you, and can read more than one.
+
+### New
+- **A clear message when your save comes from another version of the game.** The game's page says so, instead of "not readable".
+- **Send this save.** When TrophyNX can't read a game's save, its page has a button to send it, so your version can be added. You see what is sent first, and nothing leaves until you press X.
+- **Achievement lists can now support several versions of a save.** A game update no longer means choosing between old and new players.
+
+### Fixed
+- **Sonic Origins:** the first list was wrong: it read museum entries as achievements, and could unlock some you hadn't earned. It now has 12 achievements from the save instead of 36, plus the 4 for play time. The ones unlocked with the first list are gone. It reads the 2022 save and the current one. No player has confirmed it yet: tell us in issue #71 if something looks wrong.
+
+### Live module
+- Module 0.44.0 reads these saves too. Update it with the app and restart the console.
+
 ## 0.55.1 (2026-12-24)
 
 Scout finds more games on Steam when the console isn't in English.

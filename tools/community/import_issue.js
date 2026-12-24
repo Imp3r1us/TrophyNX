@@ -18,7 +18,7 @@ const OUT_DIR = path.join(ROOT, 'drafts', 'community');
 const RES_DIR = process.env.SHARE_OUT || '/tmp/share';
 const MAX_BYTES = 512 * 1024;
 const MAX_ACH = 400;
-const TOP_FIELDS = ['title_id', 'name', 'reader', 'magic', 'file_size', 'save_files', 'xor_key', 'close_scan', 'achievements'];
+const TOP_FIELDS = ['title_id', 'name', 'reader', 'magic', 'file_size', 'other_versions', 'save_files', 'xor_key', 'close_scan', 'achievements'];
 const ACH_FIELDS = ['id', 'name', 'desc', 'points', 'tier', 'hidden', 'rule'];
 
 // "### Heading\n\nvalue" sections of an issue form

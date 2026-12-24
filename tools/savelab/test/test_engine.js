@@ -277,6 +277,14 @@ ok(E.pathMatches('Hero.d2s', 'JKSV/Hero.d2s') && E.pathMatches('*.d2s', 'x/y.d2s
   const none = E.evaluate(def, [mkf('notes.txt', 99)]).results;
   ok(!none[0].met && /save_files/.test(none[0].note || ''), 'evaluate: no match = nothing found');
 }
+  {   // "other_versions": another save size, its offsets moved by "shift" (same as the app)
+    const def = { title_id: '0100000000ABC004', name: 'V', reader: 'binary_le', file_size: 32, other_versions: [{ file_size: 24, shift: '-0x08' }], save_files: ['s.dat'],
+      achievements: [{ id: 'x', name: 'x', rule: { type: 'flag', offset: '0x10', size: 1, target: 7 } }, { id: 'low', name: 'l', rule: { type: 'flag', offset: '0x04', size: 1, target: 1 } }] };
+    const at = (n, o) => { const d = new Uint8Array(n).fill(9); d[o] = 7; return E.evaluate(def, [{ path: 's.dat', data: d }]).results; };
+    ok(at(32, 16)[0].value === 7 && at(24, 8)[0].value === 7, 'other_versions: each size read at its own place');
+    ok(!at(24, 8)[1].met && !at(28, 16)[0].met, 'other_versions: before the file or an unknown size never unlocks');
+    ok(!E.validate(def).length && E.validate(Object.assign({}, def, { other_versions: [{ file_size: 32 }] })).length === 1 && E.validate(Object.assign({}, def, { other_versions: [{ file_size: 24, shift: 'x' }] })).length === 1, 'other_versions: validated');
+  }
   // binary_le "equals": 1 only when the value is exactly that (a class id), same as the app
   {
     const mk = (id, eq, extra) => ({ id, name: id, rule: Object.assign({ type: 'flag', offset: 2, size: 1, equals: eq }, extra || {}) });

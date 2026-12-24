@@ -204,6 +204,8 @@ bool writeSaveBackup(const std::vector<ScanGame>& games, const std::string& outP
         fputs(",\"name\":", f); jstr(f, g.name);
         fputs(",\"reader\":", f); jstr(f, g.reader);
         fputs(",\"verdict\":", f); jstr(f, g.verdict);
+        if (g.version) fprintf(f, ",\"game_version\":%u", g.version);
+        if (g.unreadable) fputs(",\"unreadable\":true", f);
         fputs(",\"files\":[", f);
         std::vector<std::pair<std::string, uint64_t>> list;
         plat::listSaveFiles(list);

@@ -38,7 +38,8 @@ function sanitize(b) {
       if (typeof f.data_b64 === 'string' && f.data_b64.length && USABLE.has(out.format) && B64_RE.test(f.data_b64)) out.data_b64 = f.data_b64;
       files.push(out);
     }
-    games.push({ title_id: tid, name: str(g.name, 200), reader: str(g.reader, 64), verdict: str(g.verdict, 32), files });
+    games.push({ title_id: tid, name: str(g.name, 200), reader: str(g.reader, 64), verdict: str(g.verdict, 32), files,
+      ...(g.unreadable === true ? { unreadable: true } : {}), ...(Number.isInteger(g.game_version) ? { game_version: g.game_version } : {}) });
   }
   if (!games.length) throw new Error('no game');
   return { format: 'trophynx-scan', version: 1, app_version: str(b.app_version, 32), generated: Number.isFinite(b.generated) ? b.generated : 0, games };
@@ -80,7 +81,7 @@ async function run({ base, token, dir, samples = SAMPLES, fetchFn = fetch, log =
   const warning = usageWarning(usage);
   if (warning) log((process.env.GITHUB_ACTIONS ? '::warning::' : '') + 'inbox: ' + warning);
 
-  const keep = new Set(), sum = { shared: 0, downloaded: 0, used: 0, games: 0, bad: 0, removed: 0 };
+  const keep = new Set(), sum = { shared: 0, downloaded: 0, used: 0, games: 0, bad: 0, removed: 0, unreadable: 0 };
   for (const o of objects) {
     const m = /\/([0-9a-f]+)\.json\.gz$/.exec(o.key || '');
     if (!m || !ID_RE.test(m[1])) continue;
@@ -99,6 +100,12 @@ async function run({ base, token, dir, samples = SAMPLES, fetchFn = fetch, log =
       fs.writeFileSync(out, JSON.stringify(b));
       sum.used++;
       sum.games += b.games.length;
+      // "Send this save" on a game's page: our list can't read it, most often because of another game version
+      for (const g of b.games) if (g.unreadable) {
+        sum.unreadable++;
+        const files = g.files.slice(0, 5).map(f => f.path + ' (' + f.size + ' bytes)').join(', ');
+        log((process.env.GITHUB_ACTIONS ? '::notice::' : '') + ('inbox: ' + id + ': the list of ' + g.name + ' [' + g.title_id + '] can\'t read this save, game version ' + (g.game_version ?? '?') + ': ' + files).replace(/[\r\n]+/g, ' '));
+      }
     } catch (e) {
       sum.bad++;
       log('inbox: ' + id + ' skipped (' + e.message + ')');

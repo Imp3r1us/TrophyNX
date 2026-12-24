@@ -42,7 +42,7 @@ static const uint32_t TIER_COLORS[4] = {0xFFCD8B4E, 0xFFC3CAD4, 0xFFF2C14E, 0xFF
 enum { SCR_LIBRARY = 0, SCR_GAME = 1 };
 enum { SORT_FEATURED, SORT_RECENT, SORT_PROGRESS, SORT_PLAYTIME, SORT_NAME, SORT_SCOUT, SORT_COUNT };
 enum { MENU_NONE, MENU_SORT, MENU_FILTER, MENU_HIDDEN };   ///< the small menus of the new look
-enum { TOOL_SCOUT, TOOL_CAPTURES, TOOL_DEBUG, TOOL_RELOCK, TOOL_HIDDEN };   ///< on a game's page
+enum { TOOL_SCOUT, TOOL_CAPTURES, TOOL_DEBUG, TOOL_RELOCK, TOOL_HIDDEN, TOOL_SEND };   ///< on a game's page
 enum { FILT_ALL, FILT_UNLOCKED, FILT_LOCKED, FILT_HIDDEN, FILT_SCOUT, FILT_COUNT };   // FILT_SCOUT: only for games with achievements from Scout
 
 /// New look: the sections of the left rail, from top to bottom.
@@ -89,6 +89,7 @@ struct UI {
     bool popup = false;
     bool debug = false;
     int confirm = 0;          ///< 0 none, 1 one achievement, 2 whole game, 3 everything
+    bool canSend = false;     ///< the game page's save can't be read and sharing is on: "Send this save" (openGamePage)
     bool shareAsk = false;    ///< after a compatibility scan: the games to share (share.h); nothing leaves without X
     ScanSummary shareSum;     ///< that scan; shareSum.list = the games with a save
     std::vector<char> shareSel;   ///< ticked, per shareSum.list entry
@@ -333,6 +334,8 @@ static const int SHARE_ROWS = 11;   ///< games shown at once in the share list
 bool shareTooBig(const ScanGame& g);
 /// Opens the share list for a finished scan: every game ticked except the too big ones.
 void openShareList(UI& ui, const ScanSummary& sum);
+/// The same list with this page's game alone: its save is one its achievement list can't read.
+void openShareGame(UI& ui);
 /// The share list: games with a save, ticked to share; what is sent and what for. Only X sends.
 void drawShareAsk(UI& ui);
 

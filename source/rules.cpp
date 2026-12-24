@@ -556,6 +556,23 @@ static bool gameDefFromJson(cJSON* root, GameDef& d, std::string& err) {
     d.sdSaveDir = jstr(root, "sd_save_dir");
     d.bigEndian = jstr(root, "endian") == "big";
     d.fileSize = (uint64_t)jnum(root, "file_size", 0);
+    {   // "other_versions": [{"file_size": 4036224, "shift": "-0x1D8FE0"}]
+        cJSON* v;
+        cJSON_ArrayForEach(v, cJSON_GetObjectItemCaseSensitive(root, "other_versions")) {
+            SaveVersion o;
+            o.fileSize = (uint64_t)jnum(v, "file_size", 0);
+            cJSON* sh = cJSON_GetObjectItemCaseSensitive(v, "shift");
+            bool ok = o.fileSize > 0 && o.fileSize != d.fileSize && d.fileSize > 0;
+            if (cJSON_IsNumber(sh)) o.shift = (int64_t)sh->valuedouble;
+            else if (cJSON_IsString(sh)) {
+                char* end = nullptr;
+                o.shift = strtoll(sh->valuestring, &end, 0);
+                ok = ok && end != sh->valuestring && !*end;
+            } else if (sh) ok = false;
+            if (ok) d.otherVersions.push_back(o);
+            else err += "other_versions: needs a file_size of its own (and the list's), and shift must be a number\n";
+        }
+    }
     d.closeScan = jbool(root, "close_scan", true);
     d.liveSave = jbool(root, "live_save", d.closeScan);   // same reasons to be off: wrong offsets...
     cJSON* sf = cJSON_GetObjectItemCaseSensitive(root, "save_files");
@@ -672,6 +689,7 @@ void applyGameDef(Game& g, const GameDef& d) {
     g.defHash = d.hash;
     g.reader = d.reader;
     g.fileSize = d.fileSize;
+    g.otherVersions = d.otherVersions;
     g.magic = d.magic;
     g.xorKey = d.xorKey;
     g.unwrap = d.unwrap;
@@ -879,7 +897,7 @@ static void evaluateBinary(Game& g, SaveSource& src) {
     const bool stream = src.streaming();
     // every recognised file (save slots): each achievement takes its best value over them, like the tree readers
     // A "slots" file gives one BinFile per valid slot: offsets are relative to `base`, limited to the slot's size.
-    struct BinFile { std::string name, file; uint64_t base, size; int buf; };   // buf: index in bufs (app only)
+    struct BinFile { std::string name, file; uint64_t base, size; int buf; int64_t shift; };   // buf: index in bufs (app only)
     std::vector<std::vector<uint8_t>> bufs;   // whole files (app only), shared by their slots
     std::vector<BinFile> usable;
     for (const std::string& f : expandSaveFiles(g.saveFiles, src)) {
@@ -896,17 +914,22 @@ static void evaluateBinary(Game& g, SaveSource& src) {
             size = buf.size();
         }
         std::string why;
-        if (g.fileSize && size != g.fileSize)
-            why = "size " + std::to_string(size) + ", expected " + std::to_string(g.fileSize) + " (other game version?)";
-        else if (!g.magic.empty() && (buf.size() < g.magic.size() || memcmp(buf.data(), g.magic.data(), g.magic.size()) != 0))
+        const SaveVersion* other = nullptr;
+        for (const SaveVersion& v : g.otherVersions) if (v.fileSize == size) other = &v;
+        const int64_t shift = other ? other->shift : 0;
+        if (g.fileSize && size != g.fileSize && !other) {
+            why = "size " + std::to_string(size) + ", expected " + std::to_string(g.fileSize);
+            for (const SaveVersion& v : g.otherVersions) why += " or " + std::to_string(v.fileSize);
+            why += " (other game version?)";
+        } else if (!g.magic.empty() && (buf.size() < g.magic.size() || memcmp(buf.data(), g.magic.data(), g.magic.size()) != 0))
             why = "header is not '" + g.magic + "'";
-        if (!why.empty()) { g.debug.push_back("  " + f + ": " + why + " -> NOT RECOGNISED"); continue; }
+        if (!why.empty()) { g.otherVersion = true; g.debug.push_back("  " + f + ": " + why + " -> NOT RECOGNISED"); continue; }
         int bi = -1;
         if (!stream) { bufs.push_back(std::move(buf)); bi = (int)bufs.size() - 1; }
         auto layout = g.slots.find(f);
         if (layout == g.slots.end()) {
-            g.debug.push_back("  " + f + ": " + std::to_string(size) + " bytes -> OK");
-            usable.push_back(BinFile{f, f, 0, size, bi});
+            g.debug.push_back("  " + f + ": " + std::to_string(size) + " bytes" + (other ? " (another version of the game)" : "") + " -> OK");
+            usable.push_back(BinFile{f, f, 0, size, bi, shift});
             continue;
         }
         const SlotLayout& L = layout->second;
@@ -932,7 +955,7 @@ static void evaluateBinary(Game& g, SaveSource& src) {
                 for (int k = 0; k < L.checkSize; k++) v |= (uint32_t)b[k] << (8 * (g.bigEndian ? L.checkSize - 1 - k : k));
                 if (v < L.checkMin || (L.checkMax > 0 && v > L.checkMax)) continue;
             }
-            usable.push_back(BinFile{f + " slot " + std::to_string(i), f, start, len, bi});
+            usable.push_back(BinFile{f + " slot " + std::to_string(i), f, start, len, bi, shift});
             found++;
         }
         g.debug.push_back("  " + f + ": " + std::to_string(size) + " bytes, " + std::to_string(found) + " save slot(s) -> " +
@@ -963,8 +986,9 @@ static void evaluateBinary(Game& g, SaveSource& src) {
             slotBuf.resize((size_t)bf.size);
             if (src.readAt(bf.file, bf.base, slotBuf.data(), slotBuf.size())) mem = slotBuf.data();
         }
-        auto readLe = [&](uint32_t off, int size, uint32_t& v) {
-            if ((uint64_t)off + size > bf.size) return false;
+        auto readLe = [&](uint64_t at, int size, uint32_t& v) {
+            const int64_t off = (int64_t)at + bf.shift;
+            if (off < 0 || (uint64_t)off + size > bf.size) return false;
             uint8_t b[4] = {0, 0, 0, 0};
             if (mem) memcpy(b, mem + off, size);
             else if (!src.readAt(bf.file, bf.base + off, b, size)) return false;
@@ -993,7 +1017,7 @@ static void evaluateBinary(Game& g, SaveSource& src) {
             allSkipped = false;
             double total = 0;
             bool bad = false;
-            auto addValue = [&](uint32_t off, uint32_t mask) {
+            auto addValue = [&](uint64_t off, uint32_t mask) {
                 uint32_t v = 0;
                 if (!readLe(off, a.rule.size, v)) { bad = true; return; }
                 if (a.rule.maxSane > 0 && v > a.rule.maxSane) { bad = true; return; }
@@ -1014,12 +1038,12 @@ static void evaluateBinary(Game& g, SaveSource& src) {
                 if (a.rule.offsets.empty()) total = 1;
             }
             for (size_t oi = 0; oi < a.rule.offsets.size(); oi++)
-                addValue((uint32_t)(from + a.rule.offsets[oi]), oi < a.rule.masks.size() ? a.rule.masks[oi] : a.rule.mask);
+                addValue(a.rule.find.empty() ? a.rule.offsets[oi] : from + a.rule.offsets[oi] - bf.shift, oi < a.rule.masks.size() ? a.rule.masks[oi] : a.rule.mask);
             for (const Rule::Range& r : a.rule.ranges)
                 for (uint32_t k = 0; k < r.count && !bad; k++) {
                     const uint64_t off = r.start + (uint64_t)k * r.stride;
                     if (off > UINT32_MAX) bad = true;
-                    else addValue((uint32_t)off, a.rule.mask);
+                    else addValue(off, a.rule.mask);
                 }
             if (bad) { anyBad = true; continue; }   // a suspicious value never unlocks anything
             if (bestFile < 0 || total > best) { best = total; bestFile = (int)fi; }
@@ -1624,6 +1648,7 @@ void evaluateSave(Game& g, SaveSource& src) {
 
 static void evaluateSaveFrom(Game& g, SaveSource& src) {
     g.saveStatus = SaveStatus::None;
+    g.otherVersion = false;
     if (g.reader.empty()) {
         g.debug.push_back(g.hasDefinition ? "Themed set based on the play log (this game's save format isn't supported yet)."
                                           : "No game-specific definition: play-time achievements only.");

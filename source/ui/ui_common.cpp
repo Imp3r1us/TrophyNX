@@ -319,7 +319,7 @@ std::string gameStatus(const Game& g, uint32_t& scol) {
         switch (g.saveStatus) {
             case SaveStatus::Ok: scol = C_GREEN; return TR("status.save_ok");
             case SaveStatus::NoSave: scol = C_GOLD; return TR("status.no_save");
-            case SaveStatus::Unreadable: scol = C_RED; return TR("status.unreadable");
+            case SaveStatus::Unreadable: scol = C_RED; return TR(g.otherVersion ? "status.other_version" : "status.unreadable");
             case SaveStatus::NeedsKey: scol = C_GOLD; return TR("status.needs_key");
             default: return "";
         }
