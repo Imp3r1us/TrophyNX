@@ -95,7 +95,20 @@ std::string searchTerm(const std::string& title) {
 std::string norm(const std::string& s) {
     std::string out;
     bool gap = false;
-    for (char c : s) {
+    for (size_t i = 0; i < s.size(); ++i) {
+        const char c = s[i];
+        const unsigned char lead = static_cast<unsigned char>(c);
+        if (lead >= 0xD0 && lead <= 0xD3 && i + 1 < s.size()) {   // Cyrillic, U+0400 to U+04FF: two bytes
+            unsigned cp = ((lead & 0x1Fu) << 6) | (static_cast<unsigned char>(s[++i]) & 0x3Fu);
+            if (cp >= 0x410 && cp <= 0x42F) cp += 0x20;        // capitals
+            else if (cp >= 0x400 && cp <= 0x40F) cp += 0x50;
+            if (cp == 0x451) cp = 0x435;                       // often written without its dots
+            if (gap) out.push_back(' ');
+            gap = false;
+            out.push_back(static_cast<char>(0xC0 | (cp >> 6)));
+            out.push_back(static_cast<char>(0x80 | (cp & 0x3F)));
+            continue;
+        }
         if (!alnum(c)) {
             gap = !out.empty();
             continue;

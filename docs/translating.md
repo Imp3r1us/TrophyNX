@@ -36,7 +36,7 @@ A language file is a flat JSON object, `"key": "text"`, saved as UTF-8:
    module packs them all at build time (`sysmodule/pack_lang.py`): no code change is needed.
 
 The console's language is only used for *Auto* when the code matches one the console reports. Today that is
-`en`, `fr`, `es` and `pt`; for another language, players pick it in Settings (a code to add in `source/i18n.cpp`,
+`en`, `fr`, `es`, `pt` and `ru` (as soon as there is a `ru.json`); for another language, players pick it in Settings (a code to add in `source/i18n.cpp`,
 `systemLanguage()`, makes *Auto* pick it).
 
 ## Keys
@@ -63,6 +63,11 @@ A count that changes the sentence has two keys, `<key>.one` and `<key>.other` (`
 
 - `"n1"`: only for 1 (English, Spanish, German...)
 - `"n01"`: for 0 and 1 (French, Portuguese...)
+- `"slavic"`: Russian and Ukrainian, which have more forms. Add these keys, which English doesn't have:
+  - `<key>.one`: 1, 21, 31, 101... (`"{n} игра"`)
+  - `<key>.few`: 2-4, 22-24... (`"{n} игры"`)
+  - `<key>.other`: the rest, 0, 5-20, 25... (`"{n} игр"`)
+  - `<key>.one21`: only when your `.one` has no `{n}` (`date.ago.one` "yesterday", `popup.title.one`): the text for 21, 31...
 
 If your language needs more forms, ask in an issue: the table is small and can grow.
 
@@ -146,7 +151,7 @@ pairs are complete. `check_lang.py` checks that every key the code uses exists, 
 
 To see it on the console, put your file in `switch/TrophyNX/lang/<code>.json` and choose the language in Settings.
 The font is the console's system font, which covers the Latin alphabets with accents (é è à ç ñ ¿ ¡ ü ß...);
-other scripts are not supported by the app's font yet.
+it should show Cyrillic too, but nobody has checked that on a console yet. Other scripts are not supported by the app's font.
 
 ## For developers
 

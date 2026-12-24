@@ -42,7 +42,7 @@ def get(url):
 
 
 def norm(s):
-    return " ".join(re.sub(r"[^0-9a-z]+", " ", s.lower()).split())
+    return " ".join(re.sub(r"[^0-9a-z\u0400-\u04ff]+", " ", s.lower().replace("\u0451", "\u0435")).split())   # Cyrillic too
 
 
 def find_app(term):

@@ -26,6 +26,7 @@ const Table* g_lang = nullptr;
 Table g_gameTexts;                 // "<TITLEID>.<id>.name|desc" of the games read so far, in the current language
 std::vector<std::string> g_gameLoaded;   // title ids already read (found or not)
 bool g_pluralZero = false;   // 0 takes the singular (French, Portuguese)
+bool g_pluralSlavic = false; // 1, 21, 31... / 2-4, 22-24... / the rest (Russian, Ukrainian)
 
 bool readText(const std::string& path, std::string& out) {
     std::vector<uint8_t> b;
@@ -115,7 +116,7 @@ std::vector<std::string> placeholders(const std::string& text) {
 }
 
 // Changing where the files are drops the loaded tables (the next load() reads them again).
-static void sourcesChanged() { g_gameTexts.clear(); g_gameLoaded.clear(); g_en = nullptr; g_lang = nullptr; g_cur = "en"; g_pluralZero = false; }
+static void sourcesChanged() { g_gameTexts.clear(); g_gameLoaded.clear(); g_en = nullptr; g_lang = nullptr; g_cur = "en"; g_pluralZero = g_pluralSlavic = false; }
 
 void setBuiltinDir(const std::string& dir) { g_dir = dir; g_haveBundle = false; sourcesChanged(); }
 void setBuiltinBundle(const char* json, size_t size) { g_bundle.assign(json, size); g_haveBundle = true; sourcesChanged(); }
@@ -131,9 +132,18 @@ const char* find(const char* key) { return lookup(key); }
 std::string fmt(const char* key, Args args) { return substitute(tr(key), args, nullptr, ""); }
 
 std::string plural(const char* key, long long n, Args args) {
-    bool one = n == 1 || (g_pluralZero && n == 0);
-    std::string k = std::string(key) + (one ? ".one" : ".other");
-    const char* t = lookup(k);
+    const std::string base = key;
+    std::string k = base + (n == 1 || (g_pluralZero && n == 0) ? ".one" : ".other");
+    const char* t = nullptr;
+    if (g_pluralSlavic && n != 1) {   // the forms English doesn't have; without them, ".other"
+        const long long d = n % 10, h = n % 100;
+        if (d >= 2 && d <= 4 && (h < 12 || h > 14)) t = lookup(base + ".few");
+        else if (d == 1 && h != 11) {   // 21 is written like 1, but a ".one" without the number ("yesterday") is for 1 only
+            t = lookup(base + ".one21");
+            if (!t && (t = lookup(base + ".one")) && !strstr(t, "{n}")) t = nullptr;
+        }
+    }
+    if (!t) t = lookup(k);
     return substitute(t ? t : k.c_str(), args, "n", std::to_string(n));
 }
 
@@ -195,6 +205,7 @@ std::string systemLanguage() {
                 case SetLanguage_FR: case SetLanguage_FRCA: code = "fr"; break;
                 case SetLanguage_ES: case SetLanguage_ES419: code = "es"; break;
                 case SetLanguage_PT: case SetLanguage_PTBR: code = "pt"; break;
+                case SetLanguage_RU: code = "ru"; break;   // English until there is a ru.json (resolve)
                 default: break;
             }
         }
@@ -219,8 +230,13 @@ bool load(const std::string& code) {
     g_gameTexts.clear();
     g_gameLoaded.clear();
     g_cur = (t || code == "en") ? code : "en";
-    g_pluralZero = false;
-    if (g_lang) { auto it = g_lang->find("lang.plural"); g_pluralZero = it != g_lang->end() && it->second == "n01"; }
+    g_pluralZero = g_pluralSlavic = false;
+    if (g_lang) {
+        auto it = g_lang->find("lang.plural");
+        const std::string rule = it == g_lang->end() ? "" : it->second;
+        g_pluralZero = rule == "n01";
+        g_pluralSlavic = rule == "slavic";
+    }
     return t != nullptr || code == "en";
 }
 

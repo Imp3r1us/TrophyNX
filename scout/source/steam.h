@@ -29,7 +29,7 @@ std::string communityUrl(long long appid, const std::string& language = "english
 // "Nintendo Switch Edition"), spaces collapsed.
 std::string searchTerm(const std::string& switch_title);
 
-// Lower-case ASCII letters and digits, one space apart (as fetch_steam.py's norm()).
+// Lower-case ASCII and Cyrillic letters and digits, one space apart (as fetch_steam.py's norm()).
 std::string norm(const std::string& s);
 
 // The store search's JSON ({"items": [{"id": 1497440, "name": "COCOON"}...]}).
@@ -39,7 +39,7 @@ bool parseSearch(const std::string& body, std::vector<App>& out, std::string& wh
 // then lists the candidates.
 int pick(const std::string& term, const std::vector<App>& apps, std::string& why);
 // The same title, so its names can be taken without asking (pick()'s only result can be another game). norm() drops
-// what isn't ASCII: a Japanese, Chinese or Korean title must be the same text.
+// other scripts: a Japanese, Chinese or Korean title must be the same text.
 bool sameTitle(const std::string& term, const std::string& steam_name);
 
 // The community achievements page: one entry per achievement (archived ones left out), in the page's order.
