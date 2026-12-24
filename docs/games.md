@@ -10,15 +10,18 @@ The app says the same on each game's card (**Save** or **Needs a hook**) and pag
 
 Any game that isn't here still gets play-time achievements, and you can try Scout on it.
 
-## From your save (56 games)
+## From your save (65 games)
 
 | Game | Achievements | Confirmed by a player | Hook also possible | Good to know |
 |---|---|---|---|---|
+| Aeterna Noctis | 21 | not yet |  |  |
 | Balatro | 22 | not yet | yes |  |
 | BALL x PIT | 66 | not yet | yes |  |
 | Blasphemous | 45 | not yet | yes |  |
+| Bluey: The Videogame | 22 | not yet |  |  |
 | Cat Quest | 3 | not yet |  |  |
 | Celeste | 29 | not yet |  |  |
+| Crash Bandicoot 4: It's About Time | 17 | not yet |  |  |
 | Croc Legend of the Gobbos | 36 | not yet |  |  |
 | CrossCode | 19 | not yet |  |  |
 | Cuphead | 42 | not yet |  |  |
@@ -28,6 +31,7 @@ Any game that isn't here still gets play-time achievements, and you can try Scou
 | Demon Slayer -Kimetsu no Yaiba- The Hinokami Chronicles 2 | 22 | not yet |  |  |
 | Diablo II: Resurrected | 19 | not yet |  | Offsets checked on one account only |
 | Disney Epic Mickey: Rebrushed | 32 | not yet |  |  |
+| Doki Doki Literature Club Plus! | 19 | not yet |  |  |
 | DRAGON BALL Z: KAKAROT | 29 | not yet |  |  |
 | Enter the Gungeon | 43 | not yet |  |  |
 | FEZ | 12 | not yet |  | Checked on a PC with a finished save: not tried on a console yet |
@@ -43,6 +47,7 @@ Any game that isn't here still gets play-time achievements, and you can try Scou
 | Mario Kart 8 Deluxe | 17 | not yet |  | Offsets are wrong on the current game version (17 false unlocks): no scan on close until they are fixed |
 | Monster Hunter Rise | 100 | not yet | yes | Checked on a PC with a real save: not tried on a console yet |
 | Moonlighter | 5 | not yet |  |  |
+| No More Heroes 3 | 10 | not yet |  |  |
 | OCTOPATH TRAVELER | 22 | not yet |  |  |
 | Overcooked! All You Can Eat | 10 | not yet |  |  |
 | Paper Mario: The Origami King | 16 | not yet |  |  |
@@ -50,14 +55,18 @@ Any game that isn't here still gets play-time achievements, and you can try Scou
 | Poppy Playtime: Chapter 1 | 5 | not yet | yes |  |
 | Poppy Playtime: Chapter 2 | 19 | not yet |  |  |
 | Reigns: Kings & Queens | 18 | not yet |  |  |
+| Risk of Rain 2 | 205 | not yet |  |  |
 | Sifu | 30 | not yet | yes |  |
 | SIGNALIS | 13 | not yet | yes |  |
 | Slay the Spire | 46 | not yet | yes |  |
+| Sonic Mania | 3 | not yet |  |  |
+| Sonic Origins | 36 | not yet |  |  |
 | SpongeBob SquarePants: The Patrick Star Game | 21 | not yet |  |  |
 | Stardew Valley | 42 | not yet |  |  |
 | Super Mario Odyssey | 59 | not yet |  |  |
 | Super Smash Bros. Ultimate | 23 | not yet |  |  |
 | Surgeon Simulator CPR | 2 | not yet |  |  |
+| Teenage Mutant Ninja Turtles: Shredder's Revenge | 26 | not yet |  |  |
 | Tetris Effect: Connected | 7 | not yet |  | Line, T-Spin and Zone counters are not read |
 | The Binding of Isaac: Afterbirth+ | 637 | not yet |  |  |
 | The Drifter | 8 | not yet |  | Only the chapter achievements: the others need saves made right after each one |

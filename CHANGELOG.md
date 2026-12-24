@@ -10,6 +10,27 @@ How to write a section (see `tools/release/changelog.py`):
   written for players: what changed for them, and what they need to do, if anything.
 - A release without a section for its version fails in CI.
 
+## 0.53.0 (2026-12-24)
+
+Nine more games get their real achievements, read from your save.
+
+### New
+- **Achievements you already have count straight away** in these games. All of them were checked on a PC with a real save; nobody has tried them on a console yet, so tell us if something looks wrong.
+  - Risk of Rain 2: all 205. The newest DLC ones may not exist in the Switch version.
+  - Sonic Origins: all 36.
+  - Teenage Mutant Ninja Turtles: Shredder's Revenge: 26 of 30.
+  - Bluey: The Videogame: all 22.
+  - Aeterna Noctis: 21 of 142.
+  - Doki Doki Literature Club Plus!: all 19.
+  - Crash Bandicoot 4: 17 of 51.
+  - No More Heroes 3: 10 of 51.
+  - Sonic Mania: 3 of 18.
+- When a game has only some of its achievements, the others are things its save doesn't keep clearly, such as a move or a fight won without being hit.
+- **For list makers:** a rule can look for a text in a save (`find`), and the .NET reader can open files made of several parts. Both work in the Save Lab too.
+
+### Live module
+- Module 0.42.0 reads these games too. Update it with the app and restart the console.
+
 ## 0.52.1 (2026-12-23)
 
 Popups you could hear but not see now show on screen.

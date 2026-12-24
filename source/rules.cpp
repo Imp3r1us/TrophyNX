@@ -299,6 +299,12 @@ static bool parseRule(cJSON* r, Rule& rule, std::string& err, HashFn fn) {
         }
         if (!ok) { err = "\"ranges\" is a list of [start, count] or [start, count, stride], 65536 values at most"; return false; }
     }
+    // "find": the value is read after this text (offset from its end), or is 1 when the text is there (no offset)
+    cJSON* find = cJSON_GetObjectItemCaseSensitive(r, "find");
+    if (find) {
+        rule.find = cJSON_IsString(find) ? find->valuestring : "";
+        if (rule.find.size() < 2 || rule.find.size() > 128 || !rule.ranges.empty()) { err = "\"find\" is a text of 2 to 128 characters, used without \"ranges\""; return false; }
+    }
     cJSON* mask = cJSON_GetObjectItemCaseSensitive(r, "mask");
     if (mask) rule.mask = parseOff(mask);
     rule.bits = jbool(r, "bits", false);
@@ -314,7 +320,7 @@ static bool parseRule(cJSON* r, Rule& rule, std::string& err, HashFn fn) {
     }
     rule.file = jstr(r, "file");
     bool saveRule = rule.type == RuleType::Flag || rule.type == RuleType::Count || rule.type == RuleType::Sum;
-    if (saveRule && rule.hashes.empty() && rule.offsets.empty() && rule.ranges.empty() && rule.paths.empty()) { err = "rule needs name, hash, names, pattern, offset(s), ranges or path(s)"; return false; }
+    if (saveRule && rule.hashes.empty() && rule.offsets.empty() && rule.ranges.empty() && rule.find.empty() && rule.paths.empty()) { err = "rule needs name, hash, names, pattern, offset(s), ranges, find or path(s)"; return false; }
     cJSON* reqs = cJSON_GetObjectItemCaseSensitive(r, "requires");
     if (reqs) {
         if (!cJSON_IsArray(reqs) || rule.paths.empty()) { err = "\"requires\" is a list of conditions for path rules"; return false; }
@@ -836,6 +842,30 @@ static std::string fmtd(double v) {
     return b;
 }
 
+// "find": where `text` ends in the `size` bytes that `read` gives, or -1. Whole words only ("Goal_1" is not in "Goal_10"):
+// no letter, digit or _ right before or after it. In pieces, so the live module can search a file bigger than its memory.
+template <class Read>
+static int64_t findWordEnd(const std::string& text, uint64_t size, const Read& read) {
+    auto word = [](uint8_t c) { return (c >= '0' && c <= '9') || (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || c == '_'; };
+    const size_t n = text.size();
+    std::vector<uint8_t> piece;
+    for (uint64_t base = 0; base + n <= size;) {
+        const size_t len = (size_t)std::min<uint64_t>(size - base, 16 * 1024);   // from one byte before to one after
+        piece.resize(len);
+        if (!read(base, piece.data(), len)) return -1;
+        for (auto it = piece.begin(); (it = std::search(it, piece.end(), text.begin(), text.end())) != piece.end(); ++it) {
+            const size_t p = (size_t)(it - piece.begin());
+            if (p + n == len && base + len < size) break;            // the byte after is in the next piece
+            if (p == 0 && base > 0) continue;                        // seen with the previous piece
+            if ((p > 0 && word(piece[p - 1])) || (p + n < len && word(piece[p + n]))) continue;
+            return (int64_t)(base + p + n);
+        }
+        if (base + len >= size) break;
+        base += len - n - 1;   // the next piece starts early enough to hold a text cut in two, with the byte before it
+    }
+    return -1;
+}
+
 // Fixed-offset little-endian saves (Smash Ultimate system_data.bin, MK8D userdata.dat).
 static void evaluateBinary(Game& g, SaveSource& src) {
     if (!src.open(g.id)) {
@@ -921,10 +951,12 @@ static void evaluateBinary(Game& g, SaveSource& src) {
     struct Acc { double best = 0; int bestFile = -1; bool anyBad = false, allSkipped = true; std::string skipNote; };
     std::vector<Acc> accs(g.achs.size());
     std::vector<uint8_t> slotBuf;
+    bool anyFind = false;   // each "find" rule goes through the file: worth reading it once
+    for (const Achievement& a : g.achs) if (isSaveRule(a.rule.type) && !a.rule.find.empty()) anyFind = true;
     for (size_t fi = 0; fi < usable.size(); fi++) {
         const BinFile& bf = usable[fi];
         const uint8_t* mem = stream ? nullptr : bufs[bf.buf].data() + bf.base;
-        if (stream && g.slots.count(bf.file) && bf.size <= 512 * 1024 &&
+        if (stream && (g.slots.count(bf.file) || anyFind) && bf.size <= 512 * 1024 &&
             src.memoryAvailable() > bf.size + 128 * 1024) {
             slotBuf.resize((size_t)bf.size);
             if (src.readAt(bf.file, bf.base, slotBuf.data(), slotBuf.size())) mem = slotBuf.data();
@@ -969,8 +1001,18 @@ static void evaluateBinary(Game& g, SaveSource& src) {
                 if (t == RuleType::Count) total += v ? 1 : 0;
                 else total += v;
             };
+            uint64_t from = 0;   // "find": offsets start at the end of the text. Text not there: 0, not a bad value
+            if (!a.rule.find.empty()) {
+                const int64_t at = findWordEnd(a.rule.find, bf.size, [&](uint64_t off, uint8_t* out, size_t n) {
+                    if (mem) { memcpy(out, mem + off, n); return true; }
+                    return src.readAt(bf.file, bf.base + off, out, n);
+                });
+                if (at < 0) { if (bestFile < 0) bestFile = (int)fi; continue; }
+                from = (uint64_t)at;
+                if (a.rule.offsets.empty()) total = 1;
+            }
             for (size_t oi = 0; oi < a.rule.offsets.size(); oi++)
-                addValue(a.rule.offsets[oi], oi < a.rule.masks.size() ? a.rule.masks[oi] : a.rule.mask);
+                addValue((uint32_t)(from + a.rule.offsets[oi]), oi < a.rule.masks.size() ? a.rule.masks[oi] : a.rule.mask);
             for (const Rule::Range& r : a.rule.ranges)
                 for (uint32_t k = 0; k < r.count && !bad; k++) {
                     const uint64_t off = r.start + (uint64_t)k * r.stride;

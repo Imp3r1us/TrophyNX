@@ -71,6 +71,8 @@ cJSON* sgbToJsonStream(const ReadAtFn& read, uint64_t size, const std::vector<st
                        std::string& error, SaveFormatInfo* info = nullptr);
 /// Generic layers peeled off a save before a tree reader sees it (definition field "unwrap": "gzip", "zlib", "deflate" = raw DEFLATE,
 /// "auto" = gzip / zlib as long as the bytes start like one; a list applies them in order). Not encryption: no key is involved.
+/// "nrbf_with:<text>" is not a compression: in a file made of several .NET streams, it keeps the file from the start of the
+/// stream that holds <text> (a class name), so that the "nrbf" reader reads that one (Doki Doki Literature Club Plus).
 bool unwrapLayers(const std::vector<std::string>& steps, std::vector<uint8_t>& buf, std::string& error);
 
 /// Lua table text "return {["key"]=value, [1]=...}" (LOVE games such as Balatro: .jkr files, plain or raw-DEFLATE compressed).

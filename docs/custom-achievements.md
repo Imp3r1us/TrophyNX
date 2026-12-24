@@ -247,6 +247,7 @@ and `"divisor": 4` divides the shown value (e.g. quarter hearts shown as hearts)
 `flag` takes the largest difference, `count` the non-zero ones, `sum` adds them. Needs `"min_app": "0.26.0"` in the list.
 
 **A compression layer around the save: `"unwrap"`.** `"unwrap": "auto"` removes gzip / zlib layers (as many as there are) before the reader looks at the file; `"gzip"`, `"zlib"` and `"deflate"` (raw DEFLATE, no header) name one layer, and a list applies them in order.
+`"nrbf_with:<text>"` (needs `"min_app": "0.53.0"`) is for a file made of several .NET streams one after the other: the `nrbf` reader then reads the stream that holds this text, a class name for example (Doki Doki Literature Club Plus).
 It is compression, not encryption: a save that is really encrypted needs the game's key (`key_file`, see the encrypted games in the README). The Save Lab tells the two apart and adds `unwrap` to the definition itself.
 
 **Items that pass a test: `"each_min"` / `"each_below"`.** On a path rule, only the matched values that are at least `each_min` and/or under `each_below`

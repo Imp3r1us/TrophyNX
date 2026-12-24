@@ -182,6 +182,7 @@ t scripthook       "-Iinclude host/test/test_scripthook.cpp source/scriptinstall
 asan startcache    "$NOEXC -Iinclude host/test/test_startcache.cpp source/startcache.cpp $CORE" "$WORK"
 asan patchcheck    "$NOEXC -Iinclude host/test/test_patchcheck.cpp"                                  # stale TrophyScout patches
 asan overlay_data  "$NOEXC -Iinclude host/test/test_overlay_data.cpp source/overlay_data.cpp $CJSON"   # Tesla overlay
+asan find         "$NOEXC -Iinclude host/test/test_find.cpp $CORE" tools/savelab/test/fixtures/nrbf/list.dat tools/savelab/test/fixtures/nrbf/save0.dat   # "find", "nrbf_with:"
 asan katamari     "$NOEXC -Iinclude host/test/test_katamari.cpp $CORE" romfs/games/0100E71018D1A000.json romfs/games/0100C22018D20000.json   # "ranges"
 asan binary_slots  "$NOEXC -Iinclude host/test/test_binary_slots.cpp $CORE"                           # binary_le slots, bits, masks
 t captures         "$NOEXC -Iinclude host/test/test_captures.cpp source/captures.cpp source/share_server.cpp source/fileutil.cpp $CJSON -lpthread"

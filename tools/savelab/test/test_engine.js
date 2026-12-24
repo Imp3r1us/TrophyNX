@@ -357,6 +357,21 @@ ok(E.pathMatches('Hero.d2s', 'JKSV/Hero.d2s') && E.pathMatches('*.d2s', 'x/y.d2s
     ok(E.versionLess('0.39.9', '0.40.0') && !E.versionLess('0.40.0', '0.40.0') && !E.versionLess('1.0.0', '0.40.0') && E.versionLess('', '0.40.0'), 'versionLess');
     ok(E.validate(Object.assign({}, def, { min_app: undefined, achievements: [{ id: 'p', name: 'p', rule: { type: 'flag', path: 'a' } }] })).length === 0, 'validate: lists without any / all need no min_app');
   }
+  // "find" (binary_le) and "nrbf_with:", same results as host/test/test_find.cpp
+  {
+    const def = (rule, o) => Object.assign({ title_id: '0100000000ABC000', name: 'f', min_app: '0.53.0', reader: 'binary_le', save_files: ['s'], achievements: [{ id: 'a', name: 'a', rule }] }, o);
+    const data = new Uint8Array(Buffer.from('..Goal_10\x07\0\0\0xGoal_1\x08\0Goal_1\x02\x01\0\0Last', 'latin1'));
+    const v = (find, o) => E.evaluate(def(Object.assign({ type: 'flag', find }, o)), [{ path: 's', data }]).results[0].value;
+    ok(v('Goal_1', { offset: 0, size: 1 }) === 2 && v('Goal_1', { offset: 0, size: 4 }) === 258 && v('Goal_10', { offset: 0, size: 4 }) === 7, 'find: value after the whole word');
+    ok(v('Goal_2', { offset: 0, size: 4 }) === 0 && v('Last') === 1 && v('Nope') === 0 && v('Last', { offset: 0, size: 4 }) === 0, 'find: presence, text not there, past the end');
+    const good = { type: 'flag', find: 'Goal' }, says = (d, re) => E.validate(d).some(m => re.test(m));
+    ok(E.validate(def(good)).length === 0 && says(def(good, { min_app: '0.52.1' }), /min_app/) && says(def(good, { reader: 'json' }), /binary_le/), 'validate: find needs min_app and binary_le');
+    ok([{ type: 'flag', find: 'G' }, { type: 'flag', find: 5 }, { type: 'flag', find: 'Goal', ranges: [[0, 2]] }].every(r => says(def(r), /"find" is a text/)), 'validate: bad find');
+    const F = require('../formats.js'), fx = n => fs.readFileSync(path.join(__dirname, 'fixtures/nrbf', n)), T = b => JSON.stringify(F.parseNrbf(new Uint8Array(b)).tree);
+    const both = Buffer.concat([fx('list.dat'), fx('save0.dat')]), refused = (b, s) => { try { F.unwrapLayers(new Uint8Array(b), [s]); return false; } catch (e) { return true; } };
+    ok(T(both) === T(fx('list.dat')) && T(F.unwrapLayers(new Uint8Array(both), ['nrbf_with:SaveData'])) === T(fx('save0.dat')), 'nrbf_with: the .NET stream that holds the text');
+    ok(refused(both, 'nrbf_with:NotThere') && refused(both, 'nrbf_with:') && refused(Buffer.from('SaveData alone'), 'nrbf_with:SaveData'), 'nrbf_with: refused without such a stream');
+  }
   // "ranges" (binary_le), same results as host/test/test_katamari.cpp
   {
     const def = r => ({ title_id: '0100000000ABC000', name: 'r', min_app: '0.50.0', reader: 'binary_le', save_files: ['s'], achievements: [
