@@ -88,7 +88,7 @@ def mk8d():
 
 if __name__ == "__main__":
     out = sys.argv[2]
-    for doc in (smash(sys.argv[1]), mk8d()):
+    for doc in (smash(sys.argv[1]),):   # not mk8d(): its offsets are wrong on the current game version
         path = os.path.join(out, doc["title_id"] + ".json")
         if os.path.exists(path):   # keep the themed play-time goals that were there
             old = json.load(open(path))

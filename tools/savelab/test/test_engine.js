@@ -285,6 +285,14 @@ ok(E.pathMatches('Hero.d2s', 'JKSV/Hero.d2s') && E.pathMatches('*.d2s', 'x/y.d2s
     ok(!at(24, 8)[1].met && !at(28, 16)[0].met, 'other_versions: before the file or an unknown size never unlocks');
     ok(!E.validate(def).length && E.validate(Object.assign({}, def, { other_versions: [{ file_size: 32 }] })).length === 1 && E.validate(Object.assign({}, def, { other_versions: [{ file_size: 24, shift: 'x' }] })).length === 1, 'other_versions: validated');
   }
+  {   // "anchor": the values of an unknown version found by the bytes around them (same as the app)
+    const def = { title_id: '0100000000ABC005', name: 'A', reader: 'binary_le', magic: 'MG', file_size: 100, anchor: { offset: '0x10', bytes: '?? ?? 00 00 01 00 00 00', repeat: 4 }, save_files: ['s.dat'],
+      achievements: [{ id: 'x', name: 'x', rule: { type: 'flag', offset: '0x18', size: 2, target: 700 } }] };
+    const run = (n, places) => { const d = new Uint8Array(n).fill(9); d.set([0x4D, 0x47]); for (const p of places) for (let k = 0; k < 4; k++) d.set([k === 1 ? 0xBC : k, k === 1 ? 2 : 0, 0, 0, 1, 0, 0, 0], p + 8 * k); return E.evaluate(def, [{ path: 's.dat', data: d }]).results[0]; };
+    ok(run(100, [16]).met && [2, 16, 77, 168].every(p => run(200, [p]).value === 700), 'anchor: values found wherever they moved');
+    ok(!run(200, []).met && !run(200, [20, 120]).met && !run(20, []).met, 'anchor: nowhere or twice never unlocks');
+    ok(!E.validate(def).length && [{ offset: 1, bytes: '01 02' }, { offset: 1, bytes: '00', repeat: 64 }, { bytes: '0102030405060708' }, { offset: 1, bytes: '0102030405060708', repeat: 600 }].every(a => E.validate(Object.assign({}, def, { anchor: a })).length === 1), 'anchor: validated');
+  }
   // binary_le "equals": 1 only when the value is exactly that (a class id), same as the app
   {
     const mk = (id, eq, extra) => ({ id, name: id, rule: Object.assign({ type: 'flag', offset: 2, size: 1, equals: eq }, extra || {}) });

@@ -9,7 +9,7 @@
   "scripts": {
     "test": "npm run test:savelab && npm run test:tools",
     "test:savelab": "node tools/savelab/test/test_engine.js && node tools/savelab/test/test_formats.js",
-    "test:tools": "node tools/test/test_batch.js && node tools/pc2switch/test/test_pc2switch.js && node tools/discovery/test/test_discovery.js && node tools/cheats2memory/test/test_import.js && node tools/gamescan/test/test_gamescan.js",
+    "test:tools": "node tools/test/test_batch.js && node tools/pc2switch/test/test_pc2switch.js && node tools/pc2switch/test/test_inbox.js && node tools/pc2switch/test/test_reports.js && node tools/discovery/test/test_discovery.js && node tools/cheats2memory/test/test_import.js && node tools/gamescan/test/test_gamescan.js",
     "build:savelab": "python3 tools/savelab/build.py",
     "fixtures:engine": "node tools/savelab/test/make_engine_fixtures.js",
     "fixtures:theatrhythm": "node tools/savelab/test/make_theatrhythm_fixtures.js"

@@ -45,6 +45,7 @@ std::vector<std::string> expandSaveFiles(const std::vector<std::string>& pattern
 
 struct GameDef {
     uint64_t id = 0;
+    uint64_t listHash = 0;   ///< of the text of the list alone, without what a Scout hook laid over it
     uint64_t hash = 0;       ///< of the text of its file, and of the files layered on it (loadGameDefs)
     std::string name, reader, magic, xorKey;
     std::vector<std::string> unwrap;   ///< "unwrap": layers peeled before a tree reader ("gzip", "zlib", "deflate", "auto")
@@ -56,6 +57,7 @@ struct GameDef {
     std::string sdSaveDir;   ///< "sd_save_dir": the save is a folder of the SD card (ports, recompilations), e.g. "sdmc:/switch/re3"
     uint64_t fileSize = 0;
     std::vector<SaveVersion> otherVersions;   ///< "other_versions": [{"file_size", "shift"}], see SaveVersion
+    SaveAnchor anchor;       ///< "anchor": {"offset", "bytes": "45 4D ?? 00", "repeat"}, see SaveAnchor
     bool closeScan = true;   ///< "close_scan": false -> the background module doesn't scan it when the game closes
     bool liveSave = true;    ///< "live_save": false -> the background module doesn't read the save while the game runs
     std::vector<std::string> saveFiles;

@@ -380,6 +380,8 @@ void buildLibrary(Library& lib, plat::ProgressFn progress, void* ctx, bool reuse
         plat::trace("library: downloaded lists");
         loadGameDefs(lists, defs, lib.loadErrors, lib.defsLoaded, &installed);
     }
+    std::map<uint64_t, uint64_t> published;   // the lists as TrophyNX publishes them: what an answer can be about (report.h)
+    for (const auto& d : defs) published[d.first] = d.second.listHash;
     plat::trace("library: ports");   // Xbox 360 / PS Vita / PS3 ports: lists made from the files they write (ports.h)
     {
         std::vector<std::pair<uint64_t, std::string>> names;
@@ -422,6 +424,8 @@ void buildLibrary(Library& lib, plat::ProgressFn progress, void* ctx, bool reuse
             g.name = it->second.name;   // console gave no usable name
         if (it != defs.end()) {
             applyGameDef(g, it->second);
+            const auto pub = published.find(g.id);
+            if (pub != published.end() && pub->second == it->second.listHash) g.listHash = pub->second;
             if (i18n::current() != "en") for (const Achievement& a : g.achs) g.englishNames[a.id] = a.name;
             localizeGame(g);
         }

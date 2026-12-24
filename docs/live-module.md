@@ -86,8 +86,7 @@ Knight, SIGNALIS, TotK...), not only BotW. Play-time achievements still come fro
   **🔑 Save password** page (<https://imp3r1us.github.io/TrophyNX/#key>) makes the key file from that file and one save
   (see [docs/dumping-guide.md](dumping-guide.md)).
 - More than 4 new unlocks at once (first scan of an advanced save): 3 cards, then a "+N more achievements" card.
-- `"close_scan": false` in a definition turns it off for that game (set for Mario Kart 8 Deluxe until its
-  offsets are fixed).
+- `"close_scan": false` in a definition turns it off for that game.
 - Report of the last scan on close: `sdmc:/switch/TrophyNX/close_log.txt`; one summary line per scan in
   `live_log.txt` (`close scan: <game> - save read in 120 ms, 12/37 met, 2 new`).
 

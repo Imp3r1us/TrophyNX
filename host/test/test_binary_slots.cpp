@@ -146,6 +146,44 @@ int main() {
         check(value(now, "low") == 9 && value(old, "low") == 0, "moved before the start of the file: no value");
         check(unknown.saveStatus == SaveStatus::Unreadable && unknown.otherVersion && !now.otherVersion && value(unknown, "x") == 0, "an unknown size: refused, said to be another version");
     }
+    // "anchor": a save of an unknown size, its values found by the bytes around them, or refused
+    GameDef ad;
+    err.clear();
+    check(parseGameDef(R"({"title_id":"0100000000ABC001","name":"A","reader":"binary_le","magic":"MG","file_size":100000,
+        "anchor":{"offset":"0x100","bytes":"?? ?? 00 00 01 00 00 00","repeat":4},"save_files":["s.dat"],"achievements":[
+        {"id":"x","name":"x","rule":{"type":"flag","offset":"0x108","size":2,"target":700}}]})", ad, err) && err.empty() && ad.anchor.bytes.size() == 32, "anchor parsed, repeated");
+    for (int stream = 0; stream < 2; stream++) {
+        auto run = [&](size_t size, std::vector<size_t> places, const char* magic = "MG") {
+            MemSource s;
+            s.stream = stream;
+            std::vector<uint8_t> d(size, 9);
+            memcpy(d.data(), magic, 2);
+            for (size_t p : places)
+                for (int k = 0; k < 4; k++) { const uint8_t e[8] = {(uint8_t)(k == 1 ? 0xBC : k), (uint8_t)(k == 1 ? 2 : 0), 0, 0, 1, 0, 0, 0}; memcpy(&d[p + 8 * k], e, 8); }
+            s.files["s.dat"] = d;
+            Game g;
+            g.id = ad.id;
+            applyGameDef(g, ad);
+            evaluateSave(g, s);
+            return g;
+        };
+        bool all = true;   // every place around the 16 KB pieces, the start and the end of the file
+        for (size_t p : {(size_t)2, (size_t)0x100, (size_t)16352, (size_t)16353, (size_t)16368, (size_t)16383, (size_t)16384, (size_t)32737, (size_t)32738, (size_t)(120000 - 32)})
+            all = all && value(run(120000, {p}), "x") == 700;
+        for (size_t p = 16300; p < 16420; p += 3) all = all && value(run(20000, {p}), "x") == 700;
+        check(all, "anchor: the values are found wherever they moved");
+        const Game twice = run(120000, {500, 90000}), none = run(120000, {}), other = run(120000, {500}, "XX"), usual = run(100000, {0x100});
+        for (const Game* g : {&twice, &none, &other}) check(g->saveStatus == SaveStatus::Unreadable && g->otherVersion && value(*g, "x") == 0, "anchor: twice, nowhere or another header: refused");
+        check(value(usual, "x") == 700, "the known size doesn't need it");
+        check(run(20, {}).saveStatus == SaveStatus::Unreadable, "a file smaller than the anchor");
+    }
+    for (const char* bad : {R"({"offset":1,"bytes":"01 02 03 04 05 06 07"})", R"({"offset":1,"bytes":"00","repeat":64})", R"({"offset":1,"bytes":"01 02 ?? ?? ?? ?? ?? ?? ??"})", R"({"offset":-1,"bytes":"0102030405060708"})",
+                            R"({"offset":1,"bytes":"0102030405060708","repeat":600})", R"({"offset":1,"bytes":"01 02 03 04 05 06 07 0"})", R"({"bytes":"0102030405060708"})"}) {
+        GameDef d;
+        std::string e;
+        parseGameDef((std::string(R"({"title_id":"0100000000ABC001","name":"V","reader":"binary_le","file_size":32,"anchor":)") + bad + R"(,"save_files":["s.dat"],"achievements":[{"id":"x","name":"x","rule":{"type":"flag","offset":1}}]})").c_str(), d, e);
+        check(d.anchor.bytes.empty() && e.find("anchor") != std::string::npos, "a pattern that is too weak or wrong is refused");
+    }
     for (const char* bad : {R"({"file_size":32})", R"({"file_size":24,"shift":"8 bytes"})", R"({"shift":4})"}) {
         GameDef d;
         std::string e;

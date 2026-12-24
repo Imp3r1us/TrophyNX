@@ -10,6 +10,7 @@ std::vector<int> gameTools(const UI& ui) {
     if (ui.sel == 0) return {TOOL_DEBUG, TOOL_RELOCK};
     std::vector<int> v;
     if (ui.canSend) v.push_back(TOOL_SEND);
+    if (ui.canReport && canReport(ui.lib.games[ui.sel])) v.push_back(TOOL_REPORT);
     v.push_back(TOOL_SCOUT);
     if (!ui.lib.games[ui.sel].hiddenAchs.empty()) v.push_back(TOOL_HIDDEN);
     v.insert(v.end(), {TOOL_CAPTURES, TOOL_DEBUG, TOOL_RELOCK});
@@ -177,7 +178,7 @@ static void drawSide(UI& ui, const Game& g) {
         text(ui, x + 6, by + 51, theme::T_SMALL, a.name, theme::TEXT, SEMIBOLD, iw - 24 - pw);
         bar(c, x + 6, by + 66, iw - 12, theme::BAR_H, a.value / a.rule.target, theme::GOLD);
     }
-    static const char* const KEYS[] = {"hint.scout", "hint.captures", "settings.debug", "hint.relock_game", "hidden.title", "hint.send_save"};
+    static const char* const KEYS[] = {"hint.scout", "hint.captures", "settings.debug", "hint.relock_game", "hidden.title", "hint.send_save", "report.tool"};
     for (size_t i = 0; i < tools.size(); i++) {
         const int ty = toolsY + (int)i * 46, k = tools[i];
         const bool sel = ui.toolFocus && (int)i == ui.toolSel;
@@ -192,6 +193,7 @@ static void drawSide(UI& ui, const Game& g) {
             static const char* const SHORT[] = {"scout.short.none", "scout.short.analyzed", "scout.short.ready", "scout.short.installed", "scout.short.stale"};
             vw = textRight(ui, x + iw, ty + 30, theme::T_SMALL, TR(SHORT[(int)g.hook]), theme::TEXT2) + 12;
         }
+        if (k == TOOL_REPORT) vw = textRight(ui, x + iw, ty + 30, theme::T_SMALL, reportAnswer(ui), theme::TEXT2) + 12;
         if (k == TOOL_HIDDEN) vw = textRight(ui, x + iw, ty + 30, theme::T_SMALL, std::to_string(g.hiddenAchs.size()), theme::TEXT2) + 12;
         text(ui, x, ty + 30, theme::T_SMALL, TR(KEYS[k]), tc, SEMIBOLD, iw - vw);
         addHit(ui, SIDE_X, ty, SIDE_W, 46, touch::HIT_TOOL, (int)i);

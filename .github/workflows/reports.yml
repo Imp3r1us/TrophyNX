@@ -1,0 +1,37 @@
+# "Does this work?" answers, sent from a game's page in the app: every day, counts them in the issue "Player reports" and opens
+# a pull request for each list that players confirmed (tools/pc2switch/reports.js). Merging it marks the list as tested.
+# Needs the variable SHARE_URL and the secret SHARE_TOKEN (tools/share-worker/README.md), and
+# Settings > Actions > General > "Allow GitHub Actions to create and approve pull requests".
+name: Player reports
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '47 17 * * *'       # every day, 17:47 UTC
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+concurrency:
+  group: player-reports
+  cancel-in-progress: false
+jobs:
+  reports:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0        # an answer about an older text of a list counts when the rules are the same
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Count the answers
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHARE_URL: ${{ vars.SHARE_URL }}
+          SHARE_TOKEN: ${{ secrets.SHARE_TOKEN }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          node tools/pc2switch/reports.js

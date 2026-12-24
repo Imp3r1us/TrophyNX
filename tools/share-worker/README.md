@@ -15,6 +15,9 @@ PC to Switch workflow ── inbox.js (/list, /object, token) ──> samples/sc
 Shared saves are private: they are never committed, never stored in the Actions cache (fork pull requests can read it)
 and never published. Only the drafts made from them reach the pull request, and the drafts name no scan.
 
+The answers to **Does this work?** (a game's page) use the same `/upload`: a few KB of JSON, format `trophynx-report`. The daily
+**Player reports** workflow reads them (`tools/pc2switch/reports.js`); `inbox.js` leaves them out.
+
 ## Setting it up (once)
 
 Free Cloudflare plan: Workers (100,000 requests a day) and R2 (10 GB) are enough, and the Worker's caps keep it there

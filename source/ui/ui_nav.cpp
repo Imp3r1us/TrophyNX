@@ -52,6 +52,7 @@ void openGamePage(UI& ui) {
     ui.toolSel = 0;
     const Game& g = ui.lib.games[ui.sel];
     ui.canSend = ui.sel && g.saveStatus == SaveStatus::Unreadable && g.sdSaveDir.empty() && !shareUrl().empty();
+    loadReportTool(ui);
     loadSteamDetails(ui);
     buildAchView(ui);
 }
@@ -208,6 +209,7 @@ static void useTool(UI& ui, int tool) {
         case TOOL_SCOUT: openScout(ui); break;
         case TOOL_CAPTURES: openCaptures(ui); break;
         case TOOL_SEND: openShareGame(ui); break;
+        case TOOL_REPORT: openReport(ui); break;
         case TOOL_HIDDEN: openMenu(ui, MENU_HIDDEN); break;
         case TOOL_DEBUG: ui.debug = true; ui.debugScroll = 0; break;
         default:

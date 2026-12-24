@@ -110,17 +110,23 @@ void openShareList(UI& ui, const ScanSummary& sum) {
     ui.shareAsk = true;
 }
 
-void openShareGame(UI& ui) {
-    const Game& g = ui.lib.games[ui.sel];
-    if (!plat::openSave(g.id)) { ui.toast = i18n::fmt("toast.share_failed", {{"error", plat::lastError()}}); return; }
+bool saveToShare(const Game& g, ScanGame& s) {
+    if (!g.sdSaveDir.empty() || !plat::openSave(g.id)) return false;
     std::vector<std::pair<std::string, uint64_t>> files;
     plat::listSaveFiles(files);
     plat::closeSave();
-    ScanGame s;
-    s.id = g.id; s.name = g.name; s.reader = g.reader; s.verdict = "supported"; s.unreadable = true;
+    s = ScanGame();
+    s.id = g.id; s.name = g.name; s.reader = g.reader; s.verdict = "supported";
     s.files = (int)files.size();
     for (const auto& f : files) s.bytes += f.second;
     if (!installedGameVersion(g.id, s.version)) s.version = 0;
+    return !files.empty();
+}
+
+void openShareGame(UI& ui) {
+    ScanGame s;
+    if (!saveToShare(ui.lib.games[ui.sel], s)) { ui.toast = i18n::fmt("toast.share_failed", {{"error", plat::lastError()}}); return; }
+    s.unreadable = true;
     ScanSummary sum;
     sum.list.push_back(s);
     openShareList(ui, sum);

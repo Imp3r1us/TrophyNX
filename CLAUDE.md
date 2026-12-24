@@ -54,6 +54,13 @@ passwords). The app and the live module find it, in this order:
 
 Players can also make the key file with the Save Lab's 🔑 tab (`…/TrophyNX/#key`). When no password is found, the game status is `SaveStatus::NeedsKey`.
 
+## "Does this work?" answers
+
+`source/report.cpp` + `source/ui/ui_report.cpp` send a player's answer to the collector of the shared saves; every day
+`tools/pc2switch/reports.js` (`reports.yml`) counts them in the *Player reports* issue and opens a `tested/<TITLEID>` pull
+request for a confirmed list. An answer names the list by the hash of its file (`GameDef::listHash`, `listHash()` in
+`reports.js`: keep both the same). Anyone can send one: never show or trust its text.
+
 ## Achievement lists without a release
 
 Every push to main publishes `romfs/games` as `lists.json` + `lists_bundle.json` on the `builds` branch
@@ -97,13 +104,10 @@ sh sysmodule/make_data.sh && make -C sysmodule -j3   # make_data.sh first, or ga
   first copy sometimes silently doesn't replace.
   - App: `switch/TrophyNX.nro`.
   - Live module: `atmosphere/contents/420000000000AC01/exefs.nsp`, then restart the console.
-- **Logs:** the game page's **X** shows its log. **Y** (Send logs, `hook-experiment` branch) posts them to the PC
-  address in `switch/TrophyNX/log_server.txt`. `tools/logserver/trophynx_logserver.py` receives them and serves them at
-  `http://<pc>:8421/latest/` (`log.txt`, `live_log.txt`, …).
+- **Logs:** the game page's **Debug log** shows its log; the files are in `switch/TrophyNX/` (`log.txt`, `live_log.txt`, …).
 
 ## Git
 
 - Never push to `main`: work on a branch and open a PR. The owner merges.
-- `hook-experiment`: the experimental Unity achievement hook (`hook/`, `tools/unityhook/`), open as a draft PR.
-  Don't merge it until the hook has been confirmed in a real game.
+- `hook-experiment` is an old branch (PR #46, closed): Scout replaced its Unity hook. Its "Send logs" isn't in `main`.
 - The owner's main checkout may hold uncommitted work: never clean, reset or stash it. Use a separate worktree.

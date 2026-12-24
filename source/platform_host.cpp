@@ -1,5 +1,6 @@
 // PC test harness: fake games and stats, scripted input, frames written as PNG.
 #ifndef __SWITCH__
+#include <random>
 #include "gamefile.h"
 #include "tnx_paths.h"
 #include "platform.h"
@@ -127,6 +128,8 @@ bool plat::gameIcon(uint64_t id, std::vector<uint8_t>& jpeg) {
     return readFile(p, jpeg);
 }
 // PC: the files' sizes and times
+std::string plat::gameDisplayVersion(uint64_t) { return "1.0.0"; }
+uint64_t plat::random64() { static std::random_device r; return (uint64_t)r() << 32 | r(); }
 void plat::saveMarks(const std::set<uint64_t>& wanted, std::map<uint64_t, std::string>& out) {
     out.clear();
     for (const std::string& t : listDir(g_root + "/saves")) {

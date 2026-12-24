@@ -38,6 +38,8 @@ namespace plat {
     void listGames(std::vector<GameInfo>& out, ProgressFn progress, void* ctx);
     /// The game's own icon (JPEG), read from the console. false: none.
     bool gameIcon(uint64_t titleId, std::vector<uint8_t>& jpeg);
+    std::string gameDisplayVersion(uint64_t titleId);   ///< "1.2.0", as the HOME menu shows it ("" = not known)
+    uint64_t random64();
     PlayStats playStats(uint64_t titleId);
     /// Days each game was played by the selected user (system play log) and album capture counts.
     /// Read once per scan; valid=false when the service is unavailable.
