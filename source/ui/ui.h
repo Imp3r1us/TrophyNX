@@ -19,6 +19,7 @@
 #include "version.h"
 #include "scan.h"
 #include "share.h"
+#include "report.h"
 #include "update.h"
 #include "lists.h"
 #include "captures.h"
@@ -42,7 +43,7 @@ static const uint32_t TIER_COLORS[4] = {0xFFCD8B4E, 0xFFC3CAD4, 0xFFF2C14E, 0xFF
 enum { SCR_LIBRARY = 0, SCR_GAME = 1 };
 enum { SORT_FEATURED, SORT_RECENT, SORT_PROGRESS, SORT_PLAYTIME, SORT_NAME, SORT_SCOUT, SORT_COUNT };
 enum { MENU_NONE, MENU_SORT, MENU_FILTER, MENU_HIDDEN };   ///< the small menus of the new look
-enum { TOOL_SCOUT, TOOL_CAPTURES, TOOL_DEBUG, TOOL_RELOCK, TOOL_HIDDEN, TOOL_SEND };   ///< on a game's page
+enum { TOOL_SCOUT, TOOL_CAPTURES, TOOL_DEBUG, TOOL_RELOCK, TOOL_HIDDEN, TOOL_SEND, TOOL_REPORT };   ///< on a game's page
 enum { FILT_ALL, FILT_UNLOCKED, FILT_LOCKED, FILT_HIDDEN, FILT_SCOUT, FILT_COUNT };   // FILT_SCOUT: only for games with achievements from Scout
 
 /// New look: the sections of the left rail, from top to bottom.
@@ -90,6 +91,15 @@ struct UI {
     bool debug = false;
     int confirm = 0;          ///< 0 none, 1 one achievement, 2 whole game, 3 everything
     bool canSend = false;     ///< the game page's save can't be read and sharing is on: "Send this save" (openGamePage)
+    bool canReport = false;   ///< the game page can ask "Does this work?" (report.h)
+    int report = 0;           ///< 0 none, 1 the question, 2 which achievements are wrong (ui_report.cpp)
+    int repSel = 0;           ///< the question: button with the focus
+    ReportStates repStates;
+    uint32_t repVersion = 0;  ///< installed version of the page's game
+    std::vector<int> repList; ///< achievements shown, and the ones marked wrong
+    std::vector<char> repMarks;
+    int repCur = 0, repTop = 0;
+    bool repSave = false, repCanSave = false;   ///< send the save with the answer
     bool shareAsk = false;    ///< after a compatibility scan: the games to share (share.h); nothing leaves without X
     ScanSummary shareSum;     ///< that scan; shareSum.list = the games with a save
     std::vector<char> shareSel;   ///< ticked, per shareSum.list entry
@@ -336,6 +346,15 @@ bool shareTooBig(const ScanGame& g);
 void openShareList(UI& ui, const ScanSummary& sum);
 /// The same list with this page's game alone: its save is one its achievement list can't read.
 void openShareGame(UI& ui);
+/// The game with all its save files, ready to share. False: the save can't be opened (plat::lastError()).
+bool saveToShare(const Game& g, ScanGame& out);
+/// "Does this work?" (ui_report.cpp)
+static const int REPORT_ROWS = 10;
+void loadReportTool(UI& ui);              ///< ui.canReport for the page's game
+std::string reportAnswer(const UI& ui);   ///< what the player already said, "" = nothing yet
+void openReport(UI& ui);
+void reportInput(UI& ui, uint32_t down);
+void drawReport(UI& ui);
 /// The share list: games with a save, ticked to share; what is sent and what for. Only X sends.
 void drawShareAsk(UI& ui);
 

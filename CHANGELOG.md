@@ -10,6 +10,20 @@ How to write a section (see `tools/release/changelog.py`):
   written for players: what changed for them, and what they need to do, if anything.
 - A release without a section for its version fails in CI.
 
+## 0.57.0 (2026-12-25)
+
+Tell TrophyNX whether a game's achievements are right, with one button.
+
+### New
+- **Does this work?** A new button on a game's page, once its save has unlocked something. Say yes, or tick the achievements that are wrong. You see what is sent first, and nothing leaves before you answer: no name, no user id, and your save only if you choose to add it.
+- **Your answers make lists "Tested".** They are counted every day on GitHub. When two players confirm the same version of a game and nobody disagrees, its list is proposed as tested.
+
+### Fixed
+- **Mario Kart 8 Deluxe no longer unlocks achievements you haven't earned.** The 17 read from its save were wrong on the current version of the game, so they are gone, including the ones already unlocked. The 4 for play time stay. The others will come back once they are right.
+
+### Live module
+- Module 0.45.0. Update it with the app and restart the console.
+
 ## 0.56.0 (2026-12-24)
 
 Saves from other versions of a game: TrophyNX tells you, and can read more than one.

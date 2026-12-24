@@ -76,7 +76,6 @@ game's card: **Save** or **Needs a hook**.
 | **Zelda: Breath of the Wild** | 33 (also live, from its memory) | first minutes (Old Shirt, Sheikah Slate, leaving the cave), shrines, Divine Beasts, Master Sword, Ganon, Koroks, hearts, stamina, Lynels… |
 | **Zelda: Tears of the Kingdom** | 37 | shrines, Skyview Towers, Lightroots, Koroks, caves, wells, Bubbulfrogs, Gleeoks… |
 | **Super Smash Bros. Ultimate** | 23 + 4 play-time | fighters unlocked, KOs, Classic Mode, World of Light, spirits, online, Elite Smash… |
-| **Mario Kart 8 Deluxe** | 17 + 4 play-time | coins, drifts, mini-turbos, online races/wins, VR, battles (offsets not yet confirmed on a current save) |
 | **Super Mario Odyssey** | 59 + 4 play-time | Power Moons, captures, kingdoms visited and cleared, regional coins, outfits, souvenirs, checkpoints, Jaxi, Toadette's achievements… |
 | **Hollow Knight** | 56 + 4 play-time | charms, masks, soul vessels, every boss and dream boss, Dreamers, grubs, Hunter's Journal, Colosseum, Grimm Troupe, pantheons, 112%… |
 | **SIGNALIS** | 13 + 4 play-time | the game's own 13 achievements, with their original names (3 endings hidden) |
@@ -218,6 +217,7 @@ sdmc:/switch/TrophyNX/
   scan_bundle.json              written by the compatibility scan: save formats + copies of readable saves (upload for drafts)
   scan_report.txt               written by the compatibility scan: the same verdicts in plain text, with the time each game took
   shared_scans.txt              the ids of your save shares (ask for deletion with them)
+  reports.json                  your answers to "Does this work?"
   captures/settings.json        games recorded on close and how many captures to keep
   captures/<TITLEID>/<stamp>/   one save capture (the save's files) + <stamp>.json (time, session length, CRC32s)
 ```
@@ -332,6 +332,17 @@ yourself: nothing is sent otherwise.
 - **Deleting them:** the ids of your shares are in `switch/TrophyNX/shared_scans.txt`. Open an issue with them.
 - Collector setup (for maintainers): [tools/share-worker](tools/share-worker/README.md).
 
+### Say whether a list works
+
+**Does this work?**, on the right of a game's page, appears once its save has unlocked something. Answer **Yes, all
+correct**, or **No** and tick the achievements that are wrong.
+
+- **What is sent:** your answer, the game and its version, the versions of the app and the list, which achievements are
+  unlocked, and a random number for that game, so that a new answer replaces the old one. No name, no user id. Your save
+  goes with it only if you add it (**Y**).
+- **What for:** the answers are counted every day in the *Player reports* issue on GitHub, without anything about you, and
+  deleted from the collector after 90 days. Two "yes" for the same version and no "no": the list is proposed as **Tested**.
+
 ### 1. Share batches of saves (most useful)
 
 Achievements are made by comparing saves of the same game at different moments. For a game you'd like supported:
@@ -360,12 +371,13 @@ Things like "beat the game without taking damage" or speedruns usually can't be 
 
 ### 3. Test and report
 
-- Most lists show **Unverified** in the app: nobody has confirmed them on a console yet. Played one and its
-  achievements unlocked correctly? Open a
+- Most lists show **Unverified** in the app: nobody has confirmed them on a console yet. Played one? Press
+  **Does this work?** on its page: that's all it takes (see below). With a GitHub account, you can also open a
   [List works / tested issue](https://github.com/Imp3r1us/TrophyNX/issues/new?template=tested.yml) with the game
   version and what unlocked: it turns the list into **Tested** for that version
   ([what counts as evidence](docs/custom-achievements.md#what-counts-as-evidence)).
-- Especially wanted: **Mario Kart 8 Deluxe** (offsets probably wrong on the current version), **Smash Ultimate**,
+- Especially wanted: a save of the current version of **Mario Kart 8 Deluxe** (its save achievements were wrong and are
+  out for now), and answers for **Smash Ultimate**,
   **Super Mario Odyssey**, **Tears of the Kingdom**.
 - If an achievement unlocks too early, too late or never, open a
   [Bug report](https://github.com/Imp3r1us/TrophyNX/issues/new?template=bug.yml) with

@@ -78,8 +78,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # samples/pc only exists once harvest.js has run (it is skipped with harvest=false)
-          for p in data/pc2switch drafts romfs/games samples/pc tools/savelab/index.html; do
+          # samples/pc stays out (git-ignored): other people's PC saves are only read to make the drafts
+          for p in data/pc2switch drafts romfs/games tools/savelab/index.html; do
             if [ -e "$p" ]; then git add "$p"; fi
           done
           if git diff --cached --quiet; then echo "Nothing new."; exit 0; fi
@@ -90,6 +90,6 @@ jobs:
           git commit -q -m "PC to Switch: catalogue and drafts ($(date -u +%F))"
           git push -f origin "$branch"
           if ! gh pr view "$branch" --json state -q .state 2>/dev/null | grep -q OPEN; then
-            { echo "Automatic update (no AI). Review the drafts, then merge."; echo; cat drafts/README.md; echo; sed -n 3p drafts/all/coverage.md; echo; echo "Every game: drafts/all/coverage.md"; echo "PC saves found: samples/pc/SOURCES.md"; echo "Catalogue: data/pc2switch/catalog.md"; } > /tmp/body.md
+            { echo "Automatic update (no AI). Review the drafts, then merge."; echo; cat drafts/README.md; echo; sed -n 3p drafts/all/coverage.md; echo; echo "Every game: drafts/all/coverage.md"; echo "Catalogue: data/pc2switch/catalog.md"; } > /tmp/body.md
             gh pr create --head "$branch" --base main --title "PC to Switch: catalogue and drafts" --body-file /tmp/body.md
           fi

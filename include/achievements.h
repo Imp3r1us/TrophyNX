@@ -221,6 +221,7 @@ struct Game {
     std::string keyFile;                ///< encrypted saves: password file in <data folder>/keys ("key_file")
     bool bigEndian = false;             ///< binary_le: integers are big-endian ("endian": "big")
     uint64_t defHash = 0;               ///< of the list's files (GameDef::hash): a list that changed reads the save again
+    uint64_t listHash = 0;              ///< which published list this is (built in or downloaded); 0: the player's own, or a port's (report.h)
     std::string sdSaveDir;              ///< save kept in a folder of the SD card instead of the console's save data ("sd_save_dir")
     std::vector<Achievement> achs;
     long long steamApp = 0;             ///< "steam_app": the game's number on Steam (names in other languages, ach_names.h); 0 = not known

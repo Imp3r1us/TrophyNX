@@ -75,6 +75,7 @@ The workflow runs it on every pass; tick **install** when starting it by hand to
 4. downloads the data files of the best folders (never executables, archives or files over 2 MB), parses them like the
    console and scores them against the Steam achievements;
 5. writes the winner to `samples/pc/<Steam app id>/`, with its origin in `samples/pc/SOURCES.md` and `sources.json`.
+   That folder is git-ignored: these are other people's saves, only the drafts made from them reach the pull request.
 
 `bulk.js` then drafts those games. Games with a Switch save or a hand-made set are skipped; games with nothing usable are
 retried after 30 days. The workflow runs it every Monday and on manual runs (**harvest** box). If GitHub refuses the code

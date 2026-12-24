@@ -114,14 +114,13 @@ std::vector<std::vector<size_t>> shareBatches(const std::vector<uint64_t>& sizes
     return out;
 }
 
-// One upload: the backup of these games, gzipped, posted. Retries a few times on 429 (the collector's rate limit).
-static bool sendBatch(const std::string& url, const std::vector<ScanGame>& games, plat::ProgressFn progress, void* ctx,
-                      std::string& id, std::string& err) {
-    std::string json = plat::dataDir() + "/share_upload.json", gz = json + ".gz";
+std::string postShareFile(const std::string& url, const std::string& json, plat::ProgressFn progress, void* ctx, std::string& err) {
+    const std::string gz = json + ".gz";
     uint64_t raw = 0, packed = 0;
-    bool ok = writeSaveBackup(games, json, raw, err) && makeShareUpload(json, gz, raw, packed, err);
+    const bool ok = makeShareUpload(json, gz, raw, packed, err);
     remove(json.c_str());
-    if (!ok) return false;
+    if (!ok) return "";
+    std::string id;
     std::vector<std::string> headers = {"Content-Type: application/gzip", "Expect:", "X-TrophyNX-Version: " APP_VERSION};
     for (int attempt = 0; attempt < 5; attempt++) {
         std::vector<uint8_t> resp;
@@ -132,6 +131,16 @@ static bool sendBatch(const std::string& url, const std::vector<ScanGame>& games
         break;
     }
     remove(gz.c_str());
+    return id;
+}
+
+// One upload: the backup of these games, gzipped, posted.
+static bool sendBatch(const std::string& url, const std::vector<ScanGame>& games, plat::ProgressFn progress, void* ctx,
+                      std::string& id, std::string& err) {
+    const std::string json = plat::dataDir() + "/share_upload.json";
+    uint64_t raw = 0;
+    if (!writeSaveBackup(games, json, raw, err)) { remove(json.c_str()); return false; }
+    id = postShareFile(url, json, progress, ctx, err);
     return !id.empty();
 }
 

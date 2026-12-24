@@ -711,6 +711,7 @@ void loadGameDefs(const std::string& dir, std::map<uint64_t, GameDef>& defs, std
         bool ok = gameDefFromJson(root, d, e);
         d.hash = 1469598103934665603ULL;   // FNV-1a
         for (uint8_t c : text) d.hash = (d.hash ^ c) * 1099511628211ULL;
+        d.listHash = d.hash;
         std::vector<uint8_t>().swap(text);
         cJSON_Delete(root);
         if (!e.empty()) errors += f + ": " + e;

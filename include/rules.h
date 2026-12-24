@@ -45,6 +45,7 @@ std::vector<std::string> expandSaveFiles(const std::vector<std::string>& pattern
 
 struct GameDef {
     uint64_t id = 0;
+    uint64_t listHash = 0;   ///< of the text of the list alone, without what a Scout hook laid over it
     uint64_t hash = 0;       ///< of the text of its file, and of the files layered on it (loadGameDefs)
     std::string name, reader, magic, xorKey;
     std::vector<std::string> unwrap;   ///< "unwrap": layers peeled before a tree reader ("gzip", "zlib", "deflate", "auto")

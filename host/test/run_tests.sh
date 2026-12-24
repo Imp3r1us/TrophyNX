@@ -190,6 +190,8 @@ t captures         "$NOEXC -Iinclude host/test/test_captures.cpp source/captures
 asan capdiff       "$NOEXC -Iinclude host/test/test_capdiff.cpp source/capdiff.cpp source/captures.cpp $CORE"
 t prefs            "$NOEXC -Iinclude host/test/test_prefs.cpp source/prefs.cpp source/fileutil.cpp $CJSON"
 # save sharing: batches, the gzip upload without the user id, 429 retries, shared_scans.txt (share.cpp)
+# "Does this work?": who can be asked, the answer, the list's hash (also in tools/pc2switch/test/test_reports.js)
+asan report        "$NOEXC -Iinclude host/test/test_report.cpp source/report.cpp $CORE" "$WORK/report"
 asan share         "$NOEXC -Iinclude host/test/test_share.cpp source/share.cpp source/fileutil.cpp $CJSON -lz"
 # compatibility scan: quick and deep format names agree, reads stay bounded, the save backup (scan.cpp)
 asan scan          "$NOEXC -Iinclude host/test/test_scan.cpp source/scan.cpp $CORE -lz"

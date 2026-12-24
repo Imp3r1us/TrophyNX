@@ -562,6 +562,9 @@ unlocked something on a real console. After a change, run `python3 tools/release
 
 - A player (not the list's author alone) reports on a GitHub issue or pull request that the achievements their save
   shows unlocked in the app or the live module, and none that shouldn't. Say which ones, and the game version.
+- Or two players answer **Yes, all correct** to *Does this work?* in the app, for the same version of the game and the same
+  rules, and nobody answers no. The *Player reports* workflow (`tools/pc2switch/reports.js`) counts them in an issue and opens
+  the pull request; the owner checks it and merges.
 - Or a maintainer's test on a console with a real save of that game version, written in the pull request (which save,
   which version, what unlocked). The Save Lab or a sample save from the internet alone is not enough: it shows the
   rules match a save, not that the app reads the game's real save on a console.

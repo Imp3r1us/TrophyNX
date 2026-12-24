@@ -10,7 +10,7 @@ The app says the same on each game's card (**Save** or **Needs a hook**) and pag
 
 Any game that isn't here still gets play-time achievements, and you can try Scout on it.
 
-## From your save (65 games)
+## From your save (64 games)
 
 | Game | Achievements | Confirmed by a player | Hook also possible | Good to know |
 |---|---|---|---|---|
@@ -44,7 +44,6 @@ Any game that isn't here still gets play-time achievements, and you can try Scou
 | Ken Follett's The Pillars of the Earth | 41 | yes |  |  |
 | KINGDOM HEARTS - HD 1.5+2.5 ReMIX - | 53 | not yet |  |  |
 | Maestro | 53 | not yet |  |  |
-| Mario Kart 8 Deluxe | 17 | not yet |  | Offsets are wrong on the current game version (17 false unlocks): no scan on close until they are fixed |
 | Monster Hunter Rise | 100 | not yet | yes | Checked on a PC with a real save: not tried on a console yet |
 | Moonlighter | 5 | not yet |  |  |
 | No More Heroes 3 | 10 | not yet |  |  |
@@ -105,8 +104,8 @@ Any game that isn't here still gets play-time achievements, and you can try Scou
 | Ultimate Chicken Horse | 31 | not yet |
 | Undertale | 29 | not yet |
 
-## Play-time achievements only, for now (19 games)
+## Play-time achievements only, for now (20 games)
 
 The save can't be read yet and no hook is known.
 
-BioShock: The Collection, DELTARUNE Chapter 1&2, GTA: San Andreas – The Definitive Edition, Kirby and the Forgotten Land, Luigi's Mansion 2 HD, Luigi's Mansion 3, Mario Party Superstars, Metroid Dread, Metroid Prime 4: Beyond, NES – Nintendo Switch Online, Nintendo 64 – Nintendo Classics, Once Upon A KATAMARI, Pokémon Legends: Arceus, Pokémon Legends: Z-A, Super Mario Galaxy, Super Mario Party Jamboree, The Legend of Zelda: Echoes of Wisdom, The Legend of Zelda: Link's Awakening, Wizard of Legend 2.
+BioShock: The Collection, DELTARUNE Chapter 1&2, GTA: San Andreas – The Definitive Edition, Kirby and the Forgotten Land, Luigi's Mansion 2 HD, Luigi's Mansion 3, Mario Kart 8 Deluxe, Mario Party Superstars, Metroid Dread, Metroid Prime 4: Beyond, NES – Nintendo Switch Online, Nintendo 64 – Nintendo Classics, Once Upon A KATAMARI, Pokémon Legends: Arceus, Pokémon Legends: Z-A, Super Mario Galaxy, Super Mario Party Jamboree, The Legend of Zelda: Echoes of Wisdom, The Legend of Zelda: Link's Awakening, Wizard of Legend 2.

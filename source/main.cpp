@@ -26,6 +26,7 @@ static void drawAll(UI& ui) {
     if (ui.popup) drawPopup(ui);
     if (ui.debug) drawDebug(ui);
     if (ui.shareAsk) drawShareAsk(ui);
+    if (ui.report) drawReport(ui);
     if (ui.upd) drawUpdate(ui);
     if (ui.cap) drawCaptures(ui);
     if (ui.scout) drawScout(ui);
@@ -237,6 +238,7 @@ static bool touchScroll(UI& ui, int list, int rows) {
         return moved;
     }
     case touch::SCROLL_SHARE:
+        if (ui.report) return touch::scrollWindow(ui.repTop, ui.repCur, (int)ui.repList.size(), REPORT_ROWS, rows);
         return ui.shareAsk && touch::scrollWindow(ui.shareTop, ui.shareCur, (int)ui.shareSum.list.size(), SHARE_ROWS, rows);
     case touch::SCROLL_CHANGES:
         return ui.cap == 3 && touch::scrollWindow(ui.capDiffTop, ui.capDiffSel, (int)ui.capDiff.changes.size(), CAPDIFF_ROWS, rows);
@@ -282,7 +284,7 @@ static uint32_t touchTap(UI& ui, int x, int y) {
         if (v != ui.section) setSection(ui, v);
         return 0;
     case touch::HIT_CHOICE:
-        (ui.achInfo ? ui.infoSel : ui.confirmSel) = v;
+        (ui.report ? ui.repSel : ui.achInfo ? ui.infoSel : ui.confirmSel) = v;
         return plat::BTN_A;
     case touch::HIT_MENU:
         ui.menuCur = v;
@@ -312,7 +314,7 @@ static uint32_t touchTap(UI& ui, int x, int y) {
         ui.screen = SCR_LIBRARY;
         return 0;
     case touch::HIT_SHARE:
-        ui.shareCur = v;
+        (ui.report ? ui.repCur : ui.shareCur) = v;
         return plat::BTN_A;   // tick / untick
     case touch::HIT_SETTING:
         if (v == ui.psSel) return plat::BTN_A;   // next value
@@ -537,6 +539,8 @@ int main(int argc, char** argv) {
                 dirty = true;
                 if (ui.listsRebuild) applyNewLists(ui);
             }
+        } else if (ui.report) {
+            if (down) { dirty = true; reportInput(ui, down); }
         } else if (ui.shareAsk) {
             const std::vector<ScanGame>& list = ui.shareSum.list;
             int n = (int)list.size();

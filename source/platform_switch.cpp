@@ -270,6 +270,15 @@ bool plat::gameIcon(uint64_t id, std::vector<uint8_t>& jpeg) {
     return true;
 }
 
+std::string plat::gameDisplayVersion(uint64_t id) {
+    std::unique_ptr<NsApplicationControlData> ctl(new NsApplicationControlData);
+    u64 sz = 0;
+    if (R_FAILED(nsGetApplicationControlData(NsApplicationControlSource_Storage, id, ctl.get(), sizeof(NsApplicationControlData), &sz)) ||
+        sz < sizeof(NacpStruct)) return "";
+    return std::string(ctl->nacp.display_version, strnlen(ctl->nacp.display_version, sizeof(ctl->nacp.display_version)));
+}
+uint64_t plat::random64() { return randomGet64(); }
+
 // The console gives every save a new commit id and time when it is written, by the game or by a save manager.
 void plat::saveMarks(const std::set<uint64_t>& wanted, std::map<uint64_t, std::string>& out) {
     out.clear();

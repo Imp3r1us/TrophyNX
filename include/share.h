@@ -30,6 +30,8 @@ std::string shareResponseId(int status, const std::string& body, std::string& er
 
 // App ---------------------------------------------------------------------------------------------------------
 std::string shareUrl();   // from sdmc:/switch/TrophyNX/update.json
+/// Gzips the JSON file, posts it and removes it. Its id, or "" with err. Retries a few times on 429 (the collector's rate limit).
+std::string postShareFile(const std::string& url, const std::string& json, plat::ProgressFn progress, void* ctx, std::string& err);
 struct ShareResult {
     int sentGames = 0;
     std::vector<std::string> ids;   // the collector's ids (also appended to <data>/shared_scans.txt, to ask for deletion)
