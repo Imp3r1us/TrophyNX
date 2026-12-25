@@ -1,0 +1,51 @@
+# Logs players sent from a game's page ("Send logs"), for whoever is helping them. Run by hand. The repository is public, so
+# they come out encrypted for the public key given here: tools/pc2switch/logs.js makes one, and opens the result, which is the
+# only file of the branch player-logs (replaced at each run; delete the branch when done).
+# Needs the variable SHARE_URL and the secret SHARE_TOKEN (tools/share-worker/README.md).
+name: Player logs
+on:
+  workflow_dispatch:
+    inputs:
+      public_key:
+        description: 'Public key (node tools/pc2switch/logs.js key <folder>)'
+        required: true
+      title_id:
+        description: 'Only this game (title id)'
+        required: false
+      log_id:
+        description: 'Only these logs (the number the app showed)'
+        required: false
+permissions:
+  contents: write
+concurrency:
+  group: player-logs
+  cancel-in-progress: false
+jobs:
+  logs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Fetch and encrypt
+        env:
+          SHARE_URL: ${{ vars.SHARE_URL }}
+          SHARE_TOKEN: ${{ secrets.SHARE_TOKEN }}
+          PUBLIC_KEY: ${{ inputs.public_key }}
+          TITLE_ID: ${{ inputs.title_id }}
+          LOG_ID: ${{ inputs.log_id }}
+        run: node tools/pc2switch/logs.js seal "$RUNNER_TEMP/logs.sealed.json"
+      - name: Put it on the branch player-logs
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -q --orphan player-logs
+          git rm -rfq --cached .
+          cp "$RUNNER_TEMP/logs.sealed.json" .
+          git add -f logs.sealed.json
+          git commit -q -m "Encrypted player logs"
+          git push -q -f origin player-logs

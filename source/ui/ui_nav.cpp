@@ -57,6 +57,8 @@ void openGamePage(UI& ui) {
     ui.canSend = ui.sel && g.saveStatus == SaveStatus::Unreadable && g.sdSaveDir.empty() && !shareUrl().empty();
     loadReportTool(ui);
     loadNamesToShare(ui);
+    ui.canLogs = !shareUrl().empty();
+    ui.logsSent.clear();
     loadSteamDetails(ui);
     buildAchView(ui);
 }
@@ -217,6 +219,7 @@ static void useTool(UI& ui, int tool) {
         case TOOL_SEND: openShareGame(ui); break;
         case TOOL_REPORT: openReport(ui); break;
         case TOOL_NAMES: actConfirm(ui, CONFIRM_NAMES); break;
+        case TOOL_LOGS: actConfirm(ui, CONFIRM_LOGS); break;
         case TOOL_HIDDEN: openMenu(ui, MENU_HIDDEN); break;
         case TOOL_DEBUG: ui.debug = true; ui.debugScroll = 0; break;
         default:

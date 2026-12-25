@@ -50,6 +50,9 @@ Steam and PlayStation with **R**, or go on without names with **Y**. Offline, it
 need them, so analyze again once online. Wrong game? **X** in the panel picks another one.
 Check matches marked as guesses in your list.
 
+Steam doesn't give the descriptions of hidden achievements. When you analyze a game while online, Scout fills them from the game's
+PlayStation trophies, for the names that are the same in both. The others stay empty.
+
 PlayStation names come from TrueTrophies. Its list of games is downloaded once a month and searched on the console, so the game's
 name isn't sent. A trophy list has no ids from the game's code, only names: Scout can name the achievements by itself in games that
 kept PlayStation's trophy numbers. In the others, [link them](#linking-an-achievement-without-a-clear-name) yourself. Xbox isn't
@@ -99,6 +102,9 @@ it. What was unlocked through the link stays unlocked: use **Re-lock** if it was
 Scout also tries on its own: it reads what the game's code does around each unlock and compares it with Steam's texts. Where that isn't
 enough, the most likely name is already selected on the link page, and after three links that follow the list's order TrophyNX offers to name
 the others. Those are a guess: they aren't shared, and **Unlink** on one takes them all back.
+
+If something doesn't work, **Send logs** on the game's page sends what Scout and the live module wrote about this game to the project.
+The app shows a number: put it in your issue.
 
 **Share my names**, on the game's page, sends the names you gave. When two players agree, everybody can get them. If a name you received is
 wrong, link the achievement to the right one: your own choice always wins.

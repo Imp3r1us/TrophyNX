@@ -1,6 +1,7 @@
 #include "truetrophies.h"
 
 #include <algorithm>
+#include <map>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -360,6 +361,77 @@ std::string listText(const std::string& path, const std::string& retrieved, cons
 bool fits(size_t entries, size_t slots) {
     if (entries == 0) return false;
     return slots == 0 || entries == slots || entries + 1 == slots;
+}
+
+const char* const kNoDescriptions = "# descriptions: none found for the hidden achievements\n";
+
+namespace {
+struct Line {
+    size_t at = 0, end = 0;                 // in the text, without the line break
+    std::vector<std::string> fields;        // id, name, description[, hidden]
+};
+// The achievements of a list file that says it is from Steam (4 fields at most, 3 at least), none for another one.
+std::vector<Line> steamLines(const std::string& t) {
+    std::vector<Line> out;
+    if (t.find("# source: Steam ") == std::string::npos) return out;
+    for (size_t at = 0; at < t.size();) {
+        size_t end = t.find('\n', at);
+        if (end == std::string::npos) end = t.size();
+        if (t[at] != '#') {
+            Line l;
+            l.at = at;
+            l.end = end;
+            for (size_t p = at; p <= end;) {
+                size_t bar = t.find('|', p);
+                if (bar == std::string::npos || bar > end) bar = end;
+                l.fields.push_back(trim(t.substr(p, bar - p)));
+                p = bar + 1;
+            }
+            if (l.fields.size() == 3 || l.fields.size() == 4) out.push_back(l);
+        }
+        at = end + 1;
+    }
+    return out;
+}
+} // namespace
+
+bool wantsDescriptions(const std::string& list_text) {
+    if (list_text.find("# descriptions:") != std::string::npos) return false;
+    for (const Line& l : steamLines(list_text)) {
+        if (l.fields[2].empty() && !l.fields[1].empty()) return true;
+    }
+    return false;
+}
+
+std::string withDescriptions(const std::string& list_text, const std::vector<reflist::Entry>& trophies, const std::string& slug, size_t& filled) {
+    filled = 0;
+    const std::vector<Line> lines = steamLines(list_text);
+    std::map<std::string, std::string> texts;   // name -> description, "" when two trophies share the name
+    for (const auto& e : trophies) {
+        const std::string k = reflist::plainNormalise(e.name);
+        if (k.size() < 3) continue;             // no Latin letter or digit: nothing to compare
+        const auto had = texts.emplace(k, e.desc);
+        if (!had.second && had.first->second != e.desc) had.first->second.clear();
+    }
+    size_t common = 0;
+    for (const Line& l : lines) common += texts.count(reflist::plainNormalise(l.fields[1]));
+    if (common < 3 || common * 2 < std::min(lines.size(), trophies.size())) return list_text;
+    std::string out;
+    size_t from = 0;
+    for (const Line& l : lines) {
+        if (!l.fields[2].empty()) continue;
+        const auto it = texts.find(reflist::plainNormalise(l.fields[1]));
+        if (it == texts.end() || it->second.empty()) continue;
+        out += list_text.substr(from, l.at - from) + l.fields[0] + " | " + l.fields[1] + " | " + clean(it->second);
+        if (l.fields.size() == 4) out += " | " + l.fields[3];
+        from = l.end;
+        ++filled;
+    }
+    if (!filled) return list_text;
+    out += list_text.substr(from);
+    const size_t first = lines[0].at;           // nothing before it was changed
+    out.insert(first, "# descriptions: " + std::to_string(filled) + " hidden one(s) from TrueTrophies " + slug + "\n");
+    return out;
 }
 
 } // namespace truetrophies

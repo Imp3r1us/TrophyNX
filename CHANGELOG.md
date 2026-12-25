@@ -10,6 +10,20 @@ How to write a section (see `tools/release/changelog.py`):
   written for players: what changed for them, and what they need to do, if anything.
 - A release without a section for its version fails in CI.
 
+## 0.58.1 (2026-12-25)
+
+Send a game's logs from the app, and hidden achievements get their descriptions.
+
+### New
+- **Send logs**, on a game's page: when something doesn't work, the logs about this game go to the TrophyNX project without taking the SD card out. The app then shows a number: write it in your GitHub issue. They stay private, are deleted after 90 days, and hold neither your name, your passwords nor your saves. Nothing is sent unless you ask.
+
+### Fixed
+- **Achievements without a description.** Steam gives the name of a hidden achievement but not its description, so Scout left it empty. Scout now takes the missing texts from the game's PlayStation trophies (TrueTrophies) when the names are the same. **Analyze the game again, then install its hook**, while online. A few can stay empty: games without a PlayStation version, or with other trophies there.
+- **"Low system memory" when memory was fine.** The live module showed this message for every system limit that was almost full. It now says "low memory" only when memory is low, and otherwise that the console's system resources are almost used up, often by many background modules.
+
+### Live module (sys-trophynx)
+- 0.46.1: the clearer message. Restart the console after the update.
+
 ## 0.58.0 (2026-12-25)
 
 See what the running game just unlocked with one button, and name it yourself.

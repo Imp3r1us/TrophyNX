@@ -62,6 +62,9 @@ request for a confirmed list. "Share my names" (what players linked Scout's numb
 request with `data/scout_names/<TITLEID>.json`, which `make_lists.py` publishes in `lists.json`. An answer names the list by the hash of its file (`GameDef::listHash`, `listHash()` in
 `reports.js`: keep both the same). Anyone can send one: never show or trust its text.
 
+**Send logs** (`collectLogs` in `source/report.cpp`) goes the same way, but stays private: `player-logs.yml` (run by hand) gives them
+encrypted for the reader's key (`tools/pc2switch/logs.js`, steps in `tools/share-worker/README.md`). Never commit or publish them.
+
 ## Achievement lists without a release
 
 Every push to main publishes `romfs/games` as `lists.json` + `lists_bundle.json` on the `builds` branch

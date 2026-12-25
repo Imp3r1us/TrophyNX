@@ -5,6 +5,7 @@
 #include "game_selector.h"
 #include "net.h"
 
+#include <algorithm>
 #include <cstdio>
 #include <ctime>
 #include <sys/stat.h>
@@ -165,6 +166,56 @@ bool fetchList(const std::string& switch_title, const std::string& tid, size_t s
     }
     why = "no TrueTrophies page of \"" + switch_title + "\" has " + std::to_string(slots) + " trophies: " + tried;
     return false;
+}
+
+bool fillDescriptions(const std::string& tid, const std::vector<std::string>& titles, size_t& filled, std::string& why) {
+    filled = 0;
+    const std::string path = std::string(selector::kListsDir) + "/" + tid + ".txt";
+    std::string old;
+    if (FILE* fp = std::fopen(path.c_str(), "rb")) {
+        char b[4096];
+        for (size_t n; (n = std::fread(b, 1, sizeof(b), fp)) > 0;) old.append(b, n);
+        std::fclose(fp);
+    }
+    if (!wantsDescriptions(old) || !net::online(why)) return false;
+    net::Session session;
+    if (!session.ok) {
+        why = "couldn't start the network (sockets / curl)";
+        return false;
+    }
+    std::vector<std::string> paths;
+    if (!loadGames(paths, why)) return false;
+    std::vector<std::string> pages;
+    for (const auto& t : titles) {
+        if (t.empty()) continue;
+        for (const Page& p : candidates(paths, t)) {
+            if (std::find(pages.begin(), pages.end(), p.path) == pages.end()) pages.push_back(p.path);
+        }
+    }
+    std::string text;
+    for (size_t i = 0; i < pages.size() && i < kMaxPages && !filled; ++i) {
+        std::string html;
+        if (!net::get(pageUrl(pages[i]), html, why)) return false;   // asked again at the next analysis
+        text = withDescriptions(old, parseTrophies(html), pages[i], filled);
+    }
+    if (!filled) {
+        why = pages.empty() ? "no TrueTrophies page has this game's name" : "TrueTrophies' page has no text for them";
+        text = kNoDescriptions + old;
+    }
+    // Written beside, then put in its place: a failed write loses nothing.
+    const std::string tmp = path + ".tmp";
+    FILE* fp = std::fopen(tmp.c_str(), "wb");
+    bool ok = fp && std::fwrite(text.data(), 1, text.size(), fp) == text.size();
+    if (fp) ok = std::fclose(fp) == 0 && ok;
+    if (ok) {
+        std::remove(path.c_str());
+        ok = std::rename(tmp.c_str(), path.c_str()) == 0;
+    }
+    if (!ok) {
+        filled = 0;
+        why = "can't write " + path;
+    }
+    return filled > 0;
 }
 
 } // namespace truetrophies

@@ -19,6 +19,19 @@ The answers to **Does this work?** (a game's page) use the same `/upload`: a few
 **Player reports** workflow reads them (`tools/pc2switch/reports.js`); `inbox.js` leaves them out. The same goes for **Share my names** (format `trophynx-names`, read by
 `tools/pc2switch/names.js`).
 
+**Send logs** (a game's page) uses it too: format `trophynx-logs`, the logs about one game. Nothing reads them by itself. To read some:
+
+```sh
+node tools/pc2switch/logs.js key ~/logs-key          # once: private.pem stays there; prints the public key
+gh workflow run player-logs.yml -f public_key=<it> -f log_id=<the number the app showed>     # or -f title_id=...
+git fetch origin player-logs && git show FETCH_HEAD:logs.sealed.json > logs.sealed.json
+node tools/pc2switch/logs.js open logs.sealed.json ~/logs-key/private.pem logs/
+git push origin --delete player-logs                 # when done
+```
+
+The repository is public, so the workflow only lets them out encrypted for that key. With `SHARE_URL` and `SHARE_TOKEN` on your PC,
+`logs.js seal` does the workflow's part. Players' logs are never committed or quoted in an issue as they are.
+
 ## Setting it up (once)
 
 Free Cloudflare plan: Workers (100,000 requests a day) and R2 (10 GB) are enough, and the Worker's caps keep it there
