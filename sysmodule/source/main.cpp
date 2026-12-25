@@ -46,7 +46,7 @@
 #include "stackmark.h"
 #include "lang_json.h"
 
-#define MODULE_VERSION "0.46.0"
+#define MODULE_VERSION "0.46.1"
 static const u64 BOTW_ID = 0x01007EF00011E000ULL;
 
 extern "C" {
@@ -358,6 +358,8 @@ static bool g_lowMemMode = false;   // crash guard (guard.h)
 static bool g_memTight = false;
 static bool g_resTight = false;     // sessions / events / transfer memory near their limit: popups as toasts too
 static bool g_forced = false;       // "Keep popups on" in the overlay (<data>/popups_force.flag): low memory alone limits nothing
+// The notice when safe mode starts: which of the two it is (the overlay's switch only helps with low memory).
+static const char* safeNotice() { return g_resTight ? "mod.uh.low_resources" : "mod.uh.safe_mode"; }
 static long long g_freeKb = -1;     // shared system memory free at the last check
 
 // <data>/overlay/module_status.json for the overlay (overlay_data.h): written when something in it changes.
@@ -491,7 +493,7 @@ struct LiveModule {
         g_forced = stat(ov::popupsForcePath(dataDir()).c_str(), &forceSt) == 0;
         if (g_forced) logf("popups kept on (overlay): low memory alone does not limit them");
         safe = healthCheck("start", true) && g_resTight;
-        if (safe) { popupNotice("mod.uh.safe_mode"); safeNoticed = true; }
+        if (safe) { popupNotice(safeNotice()); safeNoticed = true; }
         popupSetSafeMode(g_resTight);
         writeStatus(safe);
         lastHealth = (u64)time(NULL);
@@ -557,7 +559,7 @@ struct LiveModule {
                 healthCheck(safe ? "safe mode on" : "safe mode off", true);
                 logf(safe ? "SAFE MODE: system resources low - no popup layers, scans, live save or new memory watches until it recovers"
                           : "safe mode off: system resources back to normal");
-                if (safe && !safeNoticed) { popupNotice("mod.uh.safe_mode"); safeNoticed = true; }
+                if (safe && !safeNoticed) { popupNotice(safeNotice()); safeNoticed = true; }
             }
         }
     }

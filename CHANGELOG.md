@@ -19,6 +19,10 @@ Send a game's logs from the app, and hidden achievements get their descriptions.
 
 ### Fixed
 - **Achievements without a description.** Steam gives the name of a hidden achievement but not its description, so Scout left it empty. Scout now takes the missing texts from the game's PlayStation trophies (TrueTrophies) when the names are the same. **Analyze the game again, then install its hook**, while online. A few can stay empty: games without a PlayStation version, or with other trophies there.
+- **"Low system memory" when memory was fine.** The live module showed this message for every system limit that was almost full. It now says "low memory" only when memory is low, and otherwise that the console's system resources are almost used up, often by many background modules.
+
+### Live module (sys-trophynx)
+- 0.46.1: the clearer message. Restart the console after the update.
 
 ## 0.58.0 (2026-12-25)
 

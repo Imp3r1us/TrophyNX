@@ -595,6 +595,7 @@
   "mod.uh.unlock": "Conquista desbloqueada!",
   "mod.uh.unlock_text": "{title}  (+{points} pts)  {game}",
   "mod.uh.line_text": "{title}  {line}",
+  "mod.uh.low_resources": "Os recursos do sistema do console (não a memória) estão quase esgotados, geralmente por causa de muitos módulos em segundo plano: por enquanto, os pop-ups do TrophyNX são pequenos avisos e algumas conquistas só aparecerão quando você abrir o app.",
   "mod.uh.safe_mode": "Pouca memória do sistema: os pop-ups do TrophyNX estão limitados e algumas conquistas só aparecerão quando você abrir o app. Para mantê-los mesmo assim: TrophyNX no menu Tesla.",
   "mod.summary_desc": "Abra o TrophyNX para ver todas",
   "univ.u_first_launch.name": "Press Start",

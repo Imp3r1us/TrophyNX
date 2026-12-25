@@ -595,6 +595,7 @@
   "mod.uh.unlock": "Achievement unlocked!",
   "mod.uh.unlock_text": "{title}  (+{points} pts)  {game}",
   "mod.uh.line_text": "{title}  {line}",
+  "mod.uh.low_resources": "The console's system resources (not its memory) are almost used up, often by many background modules: TrophyNX popups are small notices for now, and some achievements will only show when you open the app.",
   "mod.uh.safe_mode": "Low system memory: TrophyNX popups are limited and some achievements will only show when you open the app. To keep them on anyway: TrophyNX in the Tesla menu.",
   "mod.summary_desc": "Open TrophyNX to see them all",
   "univ.u_first_launch.name": "Press Start",
