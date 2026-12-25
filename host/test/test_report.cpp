@@ -84,9 +84,9 @@ int main(int argc, char** argv) {
     Achievement a;
     a.id = "boss"; a.name = "Le boss"; a.linked = {"achievement_1"};
     n.achs.push_back(a);
-    a.id = "achievement_2"; a.name = "Chef"; a.linked = {"achievement_2"};
+    a.id = "achievement_2"; a.name = "Chef"; a.linked = {"achievement_2", "achievement_2b"};
     n.achs.push_back(a);
-    const auto names = namesToShare(n, {{"achievement_1", {"boss", "Le boss", ""}}, {"achievement_2", {"", "Chef", ""}}, {"achievement_9", {"", "Gone", ""}}});
+    const auto names = namesToShare(n, {{"achievement_1", {"boss", "Le boss", ""}}, {"achievement_2", {"", "Chef", ""}}, {"achievement_9", {"", "Gone", ""}}, {"achievement_2b", {"", "Guessed", "", true}}});
     ok(names.size() == 2 && names.at("achievement_1") == "The Boss" && names.at("achievement_2") == "Chef", "names to share: in English, not those of a hook that is gone");
     ok(sendNames(n.id, "00000000000000aa", names, err) == "0123456789abcdef" &&
        g_sent.find(R"("format":"trophynx-names")") != std::string::npos && g_sent.find(R"("title_id":"0100000000ABC000","key":"00000000000000aa","names":{"achievement_1":"The Boss","achievement_2":"Chef"})") != std::string::npos, "what is sent");

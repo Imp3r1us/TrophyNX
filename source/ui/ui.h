@@ -182,6 +182,9 @@ struct UI {
     bool scoutCheckScript = false;   // that game has a script hook instead
     int scoutPick = 0;             ///< function of scoutCheck.ran an achievement is being chosen for
     std::vector<scoutlink::Choice> scoutChoices;
+    int linkLikely = -1;              ///< the one of scoutChoices that the list's order suggests
+    std::map<std::string, scoutlink::Choice> orderNames;   ///< CONFIRM_ORDER: names for the achievements still without one
+    uint64_t orderAsked = 0;          ///< asked once per game
     std::string linkFrom, linkName;   ///< the Scout achievement being linked to one of scoutChoices
     std::vector<scoutlink::Event> scoutEvents;
     scout::View scoutView;         ///< the memory search's page
@@ -272,11 +275,13 @@ void confirmInput(UI& ui, uint32_t down);
 enum { INFO_CLOSE, INFO_RELOCK, INFO_HIDE, INFO_MARK, INFO_LINK, INFO_UNLINK };   ///< buttons of an achievement's details
 std::vector<int> infoButtons(const UI& ui);
 void openLink(UI& ui, const std::string& achId, const std::string& name);   ///< page 9 of the Scout panel: which achievement is it?
+scoutlink::ByOrder linkOrder(UI& ui, const std::vector<std::string>& ids);   ///< for the selected game, from the player's links
+void actOrder(UI& ui);   ///< gives ui.orderNames
 void actLink(UI& ui, const scoutlink::Choice& target);   ///< ui.linkFrom is this one
 void actUnlink(UI& ui, int ach);
 void actHide(UI& ui, const std::string& achId, bool hide);   ///< one of the selected game's Scout achievements
 
-enum { CONFIRM_ACH = 1, CONFIRM_GAME, CONFIRM_ALL, CONFIRM_QUIT, CONFIRM_HOOK, CONFIRM_NAMES };
+enum { CONFIRM_ACH = 1, CONFIRM_GAME, CONFIRM_ALL, CONFIRM_QUIT, CONFIRM_HOOK, CONFIRM_NAMES, CONFIRM_ORDER };
 
 /// New look, shared parts (ui_widgets.cpp). Text is placed by its baseline, so it lands the same with any font.
 int text(UI& ui, int x, int base, int px, const std::string& s, uint32_t col, int weight = REGULAR, int maxW = -1);

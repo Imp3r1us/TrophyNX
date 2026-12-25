@@ -6,6 +6,7 @@
 #pragma once
 #include <cstdint>
 #include <functional>
+#include <map>
 #include <string>
 #include <vector>
 #include "../scout/source/livecheck.h"
@@ -94,6 +95,10 @@ struct Choice { std::string id, name, desc; };
 std::vector<Choice> choices(uint64_t tid, const std::vector<Choice>& shown);
 /// For each of `shown`, its description in the list of names kept for the game ("" when it isn't in it).
 std::vector<std::string> steamDetails(uint64_t tid, const std::vector<Choice>& shown);
+/// Achievements known by number ("achievement_12") when the list of names is in the game's order. known: the ones the player
+/// named, id -> name. next: the name each of `ids` has in that order (none when the known ones follow no order).
+struct ByOrder { std::map<std::string, Choice> next; size_t agree = 0; };
+ByOrder byOrder(uint64_t tid, const std::vector<std::string>& ids, const std::map<std::string, std::string>& known);
 
 /// Recording: the next analysis makes a hook that counts which functions run instead of an unlock hook.
 bool recording(uint64_t tid);

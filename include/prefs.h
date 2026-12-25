@@ -13,7 +13,12 @@
 
 /// What a Scout achievement really is, chosen by the player: `to` is the id of one in the game's list; "" when only its
 /// name is known (Steam's or PlayStation's list), then the Scout one takes that name and description.
-struct ScoutLink { std::string to, name, desc; };
+struct ScoutLink {
+    std::string to, name, desc;
+    bool guess = false;   ///< not chosen one by one: from the list's order, once other links followed it
+    ScoutLink() {}
+    ScoutLink(const std::string& t, const std::string& n, const std::string& d, bool g = false) : to(t), name(n), desc(d), guess(g) {}
+};
 using ScoutLinks = std::map<std::string, ScoutLink>;   ///< by id of the Scout achievement
 
 struct Prefs {

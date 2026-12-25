@@ -177,7 +177,7 @@ if wanted scout; then rm -rf "$WORK/scout_sd"; fi
 asan scout         "$NOEXC -Iinclude host/test/test_scout.cpp source/hookstate.cpp source/scripthook.cpp source/sha256.cpp $CORE" "$WORK/scout_sd"
 # script hooks (Balatro): the recipe, the game's list, other mods, game updates
 if wanted scripthook; then rm -rf "$WORK/script_sd"; fi
-t scripthook       "-Iinclude host/test/test_scripthook.cpp source/scriptinstall.cpp source/scripthook.cpp source/hookstate.cpp source/sha256.cpp $(echo scout/source/{hook,level5,gmvm,il2cpp,json,reflist,analyzer,nso,scanner,engines,scriptscan,romfs,applog}.cpp) $CORE" "$WORK/script_sd" romfs/games
+t scripthook       "-Iinclude host/test/test_scripthook.cpp source/scriptinstall.cpp source/scripthook.cpp source/hookstate.cpp source/sha256.cpp $(echo scout/source/{hook,deduce,level5,gmvm,il2cpp,json,reflist,analyzer,nso,scanner,engines,scriptscan,romfs,applog}.cpp) $CORE" "$WORK/script_sd" romfs/games
 # faster start: results of unchanged saves, names, play log (startcache.cpp)
 asan startcache    "$NOEXC -Iinclude host/test/test_startcache.cpp source/startcache.cpp $CORE" "$WORK"
 asan patchcheck    "$NOEXC -Iinclude host/test/test_patchcheck.cpp"                                  # stale TrophyScout patches

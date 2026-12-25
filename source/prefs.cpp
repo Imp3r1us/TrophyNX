@@ -35,7 +35,7 @@ Prefs loadPrefs(const std::string& dataDir) {
         const cJSON* a;
         cJSON_ArrayForEach(a, e) {
             auto str = [&](const char* k) { const cJSON* s = cJSON_GetObjectItem(a, k); return std::string(cJSON_IsString(s) ? s->valuestring : ""); };
-            const ScoutLink l = {str("to"), str("name"), str("desc")};
+            const ScoutLink l = {str("to"), str("name"), str("desc"), (bool)cJSON_IsTrue(cJSON_GetObjectItem(a, "guess"))};
             if (id && a->string && a->string[0] && (!l.to.empty() || !l.name.empty())) p.links[id][a->string] = l;
         }
     }
@@ -72,6 +72,7 @@ bool savePrefs(const std::string& dataDir, const Prefs& p) {
             cJSON_AddStringToObject(o, "to", l.second.to.c_str());
             cJSON_AddStringToObject(o, "name", l.second.name.c_str());
             cJSON_AddStringToObject(o, "desc", l.second.desc.c_str());
+            if (l.second.guess) cJSON_AddBoolToObject(o, "guess", true);
         }
     }
     char* txt = cJSON_Print(root);

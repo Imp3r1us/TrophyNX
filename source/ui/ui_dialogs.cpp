@@ -66,10 +66,17 @@ void drawDebug(UI& ui) {
 // Cancel on the left, the action on the right; confirmInput() gives the focus to Cancel when something would be lost.
 void drawConfirm(UI& ui) {
     const Game& g = ui.lib.games[ui.sel];
-    const bool quit = ui.confirm == CONFIRM_QUIT, hook = ui.confirm == CONFIRM_HOOK, names = ui.confirm == CONFIRM_NAMES;
-    const uint32_t accent = quit ? theme::GOLD : names ? theme::CYAN : theme::DANGER;
-    std::string title, line1, line2 = quit ? "" : TR(names ? "names.info" : hook ? "scout.tool.remove.help" : "confirm.note");
+    const bool quit = ui.confirm == CONFIRM_QUIT, hook = ui.confirm == CONFIRM_HOOK, names = ui.confirm == CONFIRM_NAMES, order = ui.confirm == CONFIRM_ORDER;
+    const uint32_t accent = quit ? theme::GOLD : names || order ? theme::CYAN : theme::DANGER;
+    std::string title, line1, line2 = quit ? "" : TR(order ? "order.info" : names ? "names.info" : hook ? "scout.tool.remove.help" : "confirm.note");
     if (quit) { title = TR("confirm.quit"); line1 = TR("confirm.quit_line"); }
+    else if (order) {
+        title = i18n::plural("order.title", (int)ui.orderNames.size());
+        for (const auto& n : ui.orderNames) {
+            if (line1.size() > 60) { line1 += "..."; break; }
+            line1 += (line1.empty() ? "" : ", ") + n.second.name;
+        }
+    }
     else if (names) { title = TR("names.tool"); line1 = i18n::plural("names.count", (int)ui.names.size()) + "  \xC2\xB7  " + g.name; }
     else if (hook) { title = TR("confirm.hook"); line1 = g.name; }
     else if (ui.confirm == CONFIRM_ACH) {
@@ -89,7 +96,7 @@ void drawConfirm(UI& ui) {
     text(ui, x + 32, y + 56, theme::T_SECTION, title, theme::TEXT, SEMIBOLD, w - 64);
     text(ui, x + 32, y + 94, theme::T_SMALL, line1, quit ? theme::TEXT2 : theme::TEXT, REGULAR, w - 64);
     if (!quit) for (size_t i = 0; i < note.size(); i++) text(ui, x + 32, y + 128 + (int)i * 26, theme::T_SMALL, note[i], theme::TEXT2);
-    choiceButtons(ui, x + 32, y + h - 80, {TR("hint.cancel"), TR(names ? "hint.share" : quit ? "hint.exit" : hook ? "hint.remove_hook" : "hint.relock")}, ui.confirmSel, theme::GOLD, accent);
+    choiceButtons(ui, x + 32, y + h - 80, {TR("hint.cancel"), TR(order ? "hint.name_them" : names ? "hint.share" : quit ? "hint.exit" : hook ? "hint.remove_hook" : "hint.relock")}, ui.confirmSel, theme::GOLD, accent);
 }
 
 // Text wrapped to the width (never cut with "..."): returns the y below it.

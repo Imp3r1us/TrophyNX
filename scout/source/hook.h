@@ -15,6 +15,7 @@
 //  - patch: per method, its first instruction becomes a branch to a code cave that sets the bit, replays that
 //    instruction and branches back. Methods starting with a PC-relative instruction are left out.
 // Portable (no libnx): the console app and tests/hook_cli.cpp use it.
+#include "deduce.h"
 #include "gmvm.h"
 #include "il2cpp.h"
 #include "types.h"
@@ -73,6 +74,7 @@ struct Result {
     u64 bits = 0;                       // main offset of the bit array: value v -> byte bits + v/8, bit v%8
     u64 report_status = 0;              // main offset of the direct report's 4 status words (0: none)
     std::vector<u8> ips;                // IPS32 patch
+    std::vector<deduce::Clue> clues;    // number ids: what the code around each unlock says (deduce.h)
     std::string reenabled;              // emptied achievement classes sent back to their base's code ("" none)
     std::string resync;                 // the game's own resync of earned achievements, called by the hook ("" none)
     u64 resync_state = 0;               // its cave's words: runs of the trigger, running, calls started (0: none)

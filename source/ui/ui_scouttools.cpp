@@ -157,7 +157,10 @@ static Page pageOf(UI& ui) {
     } else if (ui.scout == 9) {
         p.title = TR("link.title");
         top(i18n::fmt("link.help", {{"name", ui.linkName}}), 16, theme::TEXT2);
-        for (const scoutlink::Choice& c : ui.scoutChoices) p.rows.push_back({c.name, c.desc});
+        for (size_t i = 0; i < ui.scoutChoices.size(); i++) {
+            const scoutlink::Choice& c = ui.scoutChoices[i];
+            p.rows.push_back({c.name, (int)i == ui.linkLikely ? std::string(TR("link.likely")) + "  \xC2\xB7  " + c.desc : c.desc});
+        }
         p.hints = {{"A", TR("hint.link")}, {"B", TR("hint.cancel")}};
     } else if (ui.scout == 8) {   // Scout's own words, in English like its log
         const scoutlink::Report& r = ui.scoutRep;
@@ -438,6 +441,10 @@ void openLink(UI& ui, const std::string& achId, const std::string& name) {
     ui.linkFromCheck = false;
     ui.scoutMsg.clear();
     go(ui, 9);
+    ui.linkLikely = -1;   // by the list's order, as far as the player's links follow it: the cursor starts there
+    const scoutlink::ByOrder o = linkOrder(ui, {achId});
+    for (size_t i = 0; i < ui.scoutChoices.size() && !o.next.empty(); i++)
+        if (ui.scoutChoices[i].name == o.next.begin()->second.name) ui.scoutSel = ui.linkLikely = (int)i;
 }
 
 void scoutToolInput(UI& ui, uint32_t down) {

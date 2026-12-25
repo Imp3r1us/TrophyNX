@@ -96,6 +96,10 @@ pick the real one, from the game's list and the names Scout fetched. In the game
 unlocks; otherwise Scout's one takes the name. **X** in **Hidden achievements** does the same for a hidden one. **Unlink** undoes
 it. What was unlocked through the link stays unlocked: use **Re-lock** if it was a mistake.
 
+Scout also tries on its own: it reads what the game's code does around each unlock and compares it with Steam's texts. Where that isn't
+enough, the most likely name is already selected on the link page, and after three links that follow the list's order TrophyNX offers to name
+the others. Those are a guess: they aren't shared, and **Unlink** on one takes them all back.
+
 **Share my names**, on the game's page, sends the names you gave. When two players agree, everybody can get them. If a name you received is
 wrong, link the achievement to the right one: your own choice always wins.
 

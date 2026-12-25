@@ -129,6 +129,7 @@ bool saveNameStates(const std::string& dataDir, const NameStates& states) {
 std::map<std::string, std::string> namesToShare(const Game& g, const ScoutLinks& links) {
     std::map<std::string, std::string> out;
     for (const auto& l : links) {
+        if (l.second.guess) continue;   // two players who agree must both have seen it
         const bool there = std::any_of(g.achs.begin(), g.achs.end(), [&](const Achievement& a) {   // else its hook is gone
             return std::find(a.linked.begin(), a.linked.end(), l.first) != a.linked.end();
         });

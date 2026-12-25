@@ -9,6 +9,7 @@
 #include "hook.h"
 #include "reflist.h"
 
+#include <algorithm>
 #include <cstdio>
 #include <malloc.h>
 #include <cstdlib>
@@ -175,7 +176,9 @@ int main(int argc, char** argv) {
         }
         if (!r.by_name && named * 2 < values.size()) {
             std::string how;   // as main.cpp's nameByNumber
-            const std::vector<int> num = reflist::forValues(a.reference, values, r.enum_name.find("Sony") != std::string::npos, how);
+            std::vector<int> num = reflist::forValues(a.reference, values, r.enum_name.find("Sony") != std::string::npos, how);
+            if (std::all_of(num.begin(), num.end(), [](int x) { return x < 0; })) num = deduce::names(a.reference, values, r.clues, how);
+            if (!how.empty()) std::printf("numbered ids: by %s\n", how.c_str());
             size_t n = 0;
             for (size_t k = 0; k < num.size(); ++k) {
                 if (num[k] < 0) continue;

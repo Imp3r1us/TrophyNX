@@ -25,6 +25,12 @@ From `global-metadata.dat`: an enum named after achievements, and methods taking
 
 **Status:** Logic OK. **Every hook built before 0.14 was wrong** (see section 4).
 
+### Names for numbered achievements (deduce, TrophyNX 0.58.0)
+
+`deduce.cpp`, for number and enum hooks that the list's ids don't name (`nameByNumber`). `findClues`: every `bl` / `b` to the hooked method with a constant in its number register (movz, movn, orr wzr, through movs and callee-saved registers), following up to 3 levels of functions that only hand their parameter on; for each, the function it is in, those called up to 48 instructions before (not past the previous unlock, b or ret), and constants from 10 up. `names`: words and numbers against each PC entry, rare ones weighing more, those around over a quarter of the numbers ignored. 4 votes or more on one shift between numbers and list positions, at most 1 in 5 elsewhere, and every number inside the list: the order is proven and names all (disputed ones left out). Else one by one, with two signs or more. The order alone never names anything. The clues are in the analysis file ("clues:"). In the app, `scoutlink::byOrder` uses the player's own links the same way: the likely name is preselected, and 3 links without a contradiction offer the rest (`"guess"` in prefs.json, never shared).
+
+**Status:** Host tests only, on made-up code. Not run on a real game yet: Overcooked! 2 (01006FD0080B2000) and THEATRHYTHM are the ones to try. Unity only.
+
 ### Unity: dead stubs, old static methods, flag arrays (0.16.9)
 
 `deadStub`: a non-virtual candidate whose code is just `ret` and that nothing calls or jumps to is left out ("empty and never called": the compiler dropped the calls); virtual ones stay (called through the vtable). `staticArgRegister` / `firstAccess` / `regAccess`: old il2cpp (Unity 2018 and earlier, metadata v24) gives static methods an unused null first argument, so the argument is x(k+1) when the code reads it first and not x(k). Number ids, when no candidate is left: `setsFlagByParam`, a called method of a trophy / achievement class taking one Int32 whose body does sxtw(id) + add to an array + strb/str of 1 at +0x20 (array[id] = 1), any name. Slots: only the PC list's ids count (`make(..., list_ids)`; the ids found in the game's files made 80 of a 30 list), and a numbered list gives its top number + 1. 32-bit mains (AArch32, 8-byte dynamic entries) are named as such in `loadImage` instead of "no relocations".

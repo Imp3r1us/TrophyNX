@@ -44,15 +44,14 @@ void nameByNumber(hook::Result& r, const Analysis& a) {
     }
     if (named * 2 >= values.size()) return;
     const bool sony = reflist::psnNumbers(r.enum_name, a.reference_source);
-    if (!sony && reflist::fromPsn(a.reference_source)) {
-        r.log.push_back("PlayStation list: its trophy numbers aren't this hook's, so none is named (link them by hand)");
-        return;
-    }
     std::string how;
-    const std::vector<int> num = reflist::forValues(a.reference, values, sony, how);
+    std::vector<int> num(values.size(), -1);
+    const bool psn_only = !sony && reflist::fromPsn(a.reference_source);   // its trophy numbers aren't this hook's
+    if (!psn_only) num = reflist::forValues(a.reference, values, sony, how);
+    if (std::all_of(num.begin(), num.end(), [](int x) { return x < 0; })) num = deduce::names(a.reference, values, r.clues, how);
     size_t got = 0;
     for (size_t k = 0; k < num.size(); ++k) {
-        if (num[k] < 0) continue;
+        if (num[k] < 0 || !r.achievements[k].display.empty()) continue;
         const RefAchievement& x = a.reference[static_cast<size_t>(num[k])];
         r.achievements[k].display = x.name;
         r.achievements[k].desc = x.desc;
@@ -61,8 +60,9 @@ void nameByNumber(hook::Result& r, const Analysis& a) {
     }
     r.log.push_back(got ? "names from the reference list by " + how + ": " + std::to_string(got) + " of " +
                               std::to_string(values.size())
+                        : psn_only ? std::string("PlayStation list: its trophy numbers aren't this hook's, so none is named (link them by hand)")
                         : std::string("reference list: its ids aren't numbered like the hook's ") +
-                              (sony ? "Sony trophy ids (nor a PSN list of the same count)" : "values"));
+                              (sony ? "Sony trophy ids (nor a PSN list of the same count)" : "values, and the code around the unlocks doesn't tell"));
 }
 
 // A PlayStation port's trophy names from TrueTrophies, for a hook that no list names: a Sony trophy hook (by
