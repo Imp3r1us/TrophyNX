@@ -10,9 +10,13 @@ How to write a section (see `tools/release/changelog.py`):
   written for players: what changed for them, and what they need to do, if anything.
 - A release without a section for its version fails in CI.
 
-## 0.57.1 (2026-12-25)
+## 0.58.0 (2026-12-25)
 
-Castle Crashers Remastered gets its real achievement names.
+See what the running game just unlocked with one button, and name it yourself.
+
+### New
+- **− opens the running game's achievements**, from the library or a game's page. Start a game, press HOME, open TrophyNX from the album, press −. It used to take a trip through the game's page, Scout and its tools.
+- **Name an achievement on the spot.** Some games only give Scout a number ("Achievement 12"). Do something in the game, come back with −: what just unlocked is marked **New**. Press A and choose its real name. A mistake can be undone from the achievement's details.
 
 ### Fixed
 - **Castle Crashers Remastered no longer shows "Achievement 0", "Achievement 1"...** Scout looked for "Remastered" on Steam, where the game is just called Castle Crashers, and kept a PlayStation list that doesn't fit. If you already installed the hook, open the game's Scout panel, press **Start the analysis**, then install it again with an internet connection. What you unlocked is kept.

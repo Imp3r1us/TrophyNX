@@ -157,6 +157,8 @@ Install both files and restart. Do the first two once from the album and once wi
       is left in `switch/TrophyScout/memsearch/<TID>`.
 - [ ] **Recording over a hook that works:** Tools > Record warns first; turned off, the normal hook is installed again
       and its achievements are back in the list (Ultimate Chicken Horse: 31).
+- [ ] **− for the running game (0.58.0):** from the album over a hooked game, the footer shows "− Running game" (not without a game);
+      − opens what was recorded. Unlock one more, come back: it is marked New; A links an unnamed one, and its popup has that name.
 - [ ] **Keyboard from the album** over a running game (memory search Y, Steam "type a name"): it may refuse to open.
       Then the digit picker still works and the app shows why.
 - [ ] **Touch** (handheld): panel buttons, Tools rows, scrolling the lists, tapping digits in the number picker.

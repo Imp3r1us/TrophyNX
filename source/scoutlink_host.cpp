@@ -62,7 +62,7 @@ static void writeHookInfo(uint64_t tid, bool record) {
         snprintf(b, sizeof(b), "hook 0x%X 0x%X ", 0x100 + 4 * i, 0x14000010 + i);
         s += b + std::string(record ? RAN[i] : "AchievementManager.Unlock") + "\n";
     }
-    if (!record) s += "ach 0 ACH_ONE\tFirst steps\nach 1 ACH_TWO\tThe long way home\n";
+    if (!record) s += getenv("ACH_NUMBERED") ? "ach 0 ACHIEVEMENT_0\nach 1 ACHIEVEMENT_1\nach 2 ACHIEVEMENT_2\n" : "ach 0 ACH_ONE\tFirst steps\nach 1 ACH_TWO\tThe long way home\n";
     makeDirs(plat::sdRoot() + TNX_SCOUT_DIR "/hooks/" + t);
     writeFile(plat::sdRoot() + TNX_SCOUT_DIR "/hooks/" + t + "/hook.txt", s);
 }

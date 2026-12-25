@@ -160,6 +160,7 @@ The buttons that do something are always written at the bottom of the screen.
 | B | Back. In the Library: quit (asks first) |
 | X | Library: sort. Game page: filter (all, unlocked, locked, hidden, from Scout) |
 | Y | Scout, for the selected game |
+| − | What the running game just unlocked (TrophyNX opened from the album over it) |
 | L / R | Previous / next section (Overview, Library, Recent, Scout, Settings). Game page: previous / next game |
 | ZL / ZR | Page up / down |
 

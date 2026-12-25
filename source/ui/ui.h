@@ -174,6 +174,9 @@ struct UI {
     bool scoutRecordAsk = false;   ///< asked once: recording takes the place of a hook that works
     bool scoutRecording = false;   ///< the next analysis makes a recording hook
     livecheck::Report scoutCheck;
+    bool scoutDirect = false;      ///< page 4 was opened with -: B closes it
+    bool scoutDetails = false;     ///< page 4: Scout's own words instead of what was recorded
+    bool linkFromCheck = false;    ///< page 9 was opened from page 4
     bool scoutCheckScript = false;   // that game has a script hook instead
     int scoutPick = 0;             ///< function of scoutCheck.ran an achievement is being chosen for
     std::vector<scoutlink::Choice> scoutChoices;
@@ -279,7 +282,7 @@ int textRight(UI& ui, int right, int base, int px, const std::string& s, uint32_
 void textCenter(UI& ui, int cx, int base, int px, const std::string& s, uint32_t col, int weight = REGULAR);
 void bar(Canvas& c, int x, int y, int w, int h, double frac, uint32_t col);   ///< progress bar on theme::TRACK
 struct Action { const char* btn; std::string label; };
-void actionFooter(UI& ui, const std::vector<Action>& actions);   ///< 5 at most, always what the buttons do now
+void actionFooter(UI& ui, const std::vector<Action>& actions);   ///< 6 at most, always what the buttons do now
 int buttonGlyph(UI& ui, int x, int cy, const char* btn);         ///< the button's round or pill, returns its width
 void screenTitle(UI& ui, const std::string& title, const std::string& sub);
 void modalFrame(UI& ui, int w, int h, uint32_t accent, int& x, int& y);   ///< centred
@@ -381,7 +384,9 @@ void scoutInstall(UI& ui);   ///< installs the hook the last analysis made
 void scoutRecordOff(UI& ui);   ///< recording off: the normal hook is made again, and installed if the recorder was
 void drawScoutProgress(UI& ui, const std::string& what, const std::string& detail, double frac);   ///< a loading screen
 /// Its tools for the running game (ui_scouttools.cpp), pages 3 and up of UI::scout
+void closeScout(UI& ui, bool seeAchievements);
 void openScoutTools(UI& ui);
+void openRunningGame(UI& ui);   ///< - on any page: what the running game's hook recorded, without its Scout panel first
 void scoutToolInput(UI& ui, uint32_t down);
 void drawScoutTool(UI& ui);
 std::string hookLabel(HookState s, uint32_t& col);

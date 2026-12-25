@@ -175,6 +175,16 @@ void liveTests() {
     g.poke(kMain + 0x4009, &two, 1);
     r = livecheck::run(g_root);
     TCHECK(r.state == State::Works && r.recorded == 1 && r.total == 2 && r.calls == 3);
+    TCHECK(r.seen.size() == 1 && r.seen[0].id == "ach_two" && r.seen[0].name == "Second" && r.seen[0].fresh);   // since the last check
+    TCHECK(livecheck::run(g_root).seen[0].fresh);   // nothing more happened: still marked
+    const u8 one = 1;
+    g.poke(kMain + 0x4008, &one, 1);
+    r = livecheck::run(g_root);
+    TCHECK(r.seen.size() == 2 && r.seen[0].id == "ach_one" && r.seen[0].fresh && !r.seen[1].fresh);
+    g.meta.process_id = 76;   // the game was started again: nothing to compare with
+    r = livecheck::run(g_root);
+    TCHECK(r.seen.size() == 2 && !r.seen[0].fresh && !r.seen[1].fresh);
+    g.meta.process_id = 77;
 
     // Recording: a snapshot, what always runs, then what only the action ran.
     info(g_build64, "record 1\nhook 0x100 0x14000010 A.Always\nhook 0x104 0x14000011 B.Boss\nhook 0x108 0x14000012 C.Never\n");

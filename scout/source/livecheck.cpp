@@ -1,5 +1,6 @@
 #include "livecheck.h"
 
+#include "analyzer.h"
 #include "game_selector.h"
 #include "hook.h"
 #include "il2cpp.h"
@@ -188,6 +189,43 @@ void recordCheck(const std::string& root, u64 base, u64 pid, const std::string& 
     }
 }
 
+// Marks what is new. hooks/<tid>/seen.txt: the game's process, then "- id" (known before the last change) and "+ id" (new
+// then). A check that finds nothing more changes nothing, so opening the page twice doesn't lose the marks.
+void markFresh(const std::string& path, u64 pid, std::vector<Seen>& seen) {
+    const std::string head = std::to_string(pid);
+    std::vector<std::string> before, all;
+    bool known = false;
+    const std::string text = readText(path);
+    for (size_t at = 0, line = 0; at < text.size(); ++line) {
+        size_t nl = text.find('\n', at);
+        if (nl == std::string::npos) nl = text.size();
+        const std::string s = text.substr(at, nl - at);
+        at = nl + 1;
+        if (line == 0) {
+            if (s != head) break;   // the game was started again
+            known = true;
+        } else if (s.size() > 2) {
+            all.push_back(s.substr(2));
+            if (s[0] == '-') before.push_back(s.substr(2));
+        }
+    }
+    auto in = [](const std::vector<std::string>& v, const std::string& id) { return std::find(v.begin(), v.end(), id) != v.end(); };
+    bool more = false;
+    for (const Seen& x : seen) more = more || !in(all, x.id);
+    if (more) before = all;
+    for (Seen& x : seen) x.fresh = known && !in(before, x.id);
+    if (!known || more) {
+        if (FILE* fp = std::fopen(path.c_str(), "wb")) {
+            std::fprintf(fp, "%s\n", head.c_str());
+            for (const Seen& x : seen) std::fprintf(fp, "%c %s\n", x.fresh ? '+' : '-', x.id.c_str());
+            std::fclose(fp);
+        }
+    }
+    std::stable_sort(seen.begin(), seen.end(), [](const Seen& a, const Seen& b) {
+        return a.fresh != b.fresh ? a.fresh : a.name.empty() && !b.name.empty();
+    });
+}
+
 } // namespace
 
 Report run(const std::string& root) {
@@ -307,6 +345,7 @@ Report run(const std::string& root) {
             continue;
         }
         ++on;
+        t.seen.push_back({analyzer::slugify(a.name), a.display, false});
         got.push_back("  [x] " + (a.display.empty() ? a.name : a.display + "  (" + a.name + ")"));
     }
     if (probes < info.achievements.size()) {
@@ -317,6 +356,7 @@ Report run(const std::string& root) {
         L.push_back(fmt("Probes (events, not unlocks) that ran: %llu of %llu", probes_ran, probes));
         for (const auto& g : ran) L.push_back(g);
     }
+    if (active) markFresh(root + "/switch/TrophyScout/hooks/" + tid + "/seen.txt", meta.process_id, t.seen);
     t.calls = calls;
     t.recorded = static_cast<int>(on);
     t.total = static_cast<int>(info.achievements.size() - probes);

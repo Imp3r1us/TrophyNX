@@ -120,7 +120,11 @@ what is hidden there is hidden in the classic look too.
 | **Last analysis** | what Scout checked, or the technical reason of a failure |
 | **Remove the hook** | takes out the hook and the achievements it added (it asks first) |
 
-The first two tools read the running game: start it, press **HOME**, then open TrophyNX **from the album**.
+The first two tools read the running game: start it, press **HOME**, then open TrophyNX **from the album**. **−**, in the library
+or on a game's page, goes straight to the check.
+
+**Achievements without a name** ("Achievement 12"): some games only give a number. Open the check, do something in the game, open it
+again: what just unlocked is marked **New**. **A** links it to its real name. To undo: the achievement's details, **Unlink**.
 
 ## Recording: when nothing unlocks
 
