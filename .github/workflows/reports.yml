@@ -1,5 +1,7 @@
 # "Does this work?" answers, sent from a game's page in the app: every day, counts them in the issue "Player reports" and opens
 # a pull request for each list that players confirmed (tools/pc2switch/reports.js). Merging it marks the list as tested.
+# Then the names players gave to Scout's numbered achievements ("Share my names"): a pull request per game where two agree
+# (tools/pc2switch/names.js). Merging it gives the names to everybody, without a release.
 # Needs the variable SHARE_URL and the secret SHARE_TOKEN (tools/share-worker/README.md), and
 # Settings > Actions > General > "Allow GitHub Actions to create and approve pull requests".
 name: Player reports
@@ -35,3 +37,13 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           node tools/pc2switch/reports.js
+      - name: Names of Scout's achievements
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHARE_URL: ${{ vars.SHARE_URL }}
+          SHARE_TOKEN: ${{ secrets.SHARE_TOKEN }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          node tools/pc2switch/names.js

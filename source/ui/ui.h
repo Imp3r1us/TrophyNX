@@ -43,7 +43,7 @@ static const uint32_t TIER_COLORS[4] = {0xFFCD8B4E, 0xFFC3CAD4, 0xFFF2C14E, 0xFF
 enum { SCR_LIBRARY = 0, SCR_GAME = 1 };
 enum { SORT_FEATURED, SORT_RECENT, SORT_PROGRESS, SORT_PLAYTIME, SORT_NAME, SORT_SCOUT, SORT_COUNT };
 enum { MENU_NONE, MENU_SORT, MENU_FILTER, MENU_HIDDEN };   ///< the small menus of the new look
-enum { TOOL_SCOUT, TOOL_CAPTURES, TOOL_DEBUG, TOOL_RELOCK, TOOL_HIDDEN, TOOL_SEND, TOOL_REPORT };   ///< on a game's page
+enum { TOOL_SCOUT, TOOL_CAPTURES, TOOL_DEBUG, TOOL_RELOCK, TOOL_HIDDEN, TOOL_SEND, TOOL_REPORT, TOOL_NAMES };   ///< on a game's page
 enum { FILT_ALL, FILT_UNLOCKED, FILT_LOCKED, FILT_HIDDEN, FILT_SCOUT, FILT_COUNT };   // FILT_SCOUT: only for games with achievements from Scout
 
 /// New look: the sections of the left rail, from top to bottom.
@@ -91,6 +91,8 @@ struct UI {
     bool debug = false;
     int confirm = 0;          ///< 0 none, 1 one achievement, 2 whole game, 3 everything
     bool canSend = false;     ///< the game page's save can't be read and sharing is on: "Send this save" (openGamePage)
+    std::map<std::string, std::string> names;   ///< the names the player gave in this game (report.h)
+    bool namesNew = false;   ///< they weren't shared yet: the page offers it
     bool canReport = false;   ///< the game page can ask "Does this work?" (report.h)
     int report = 0;           ///< 0 none, 1 the question, 2 which achievements are wrong (ui_report.cpp)
     int repSel = 0;           ///< the question: button with the focus
@@ -174,9 +176,15 @@ struct UI {
     bool scoutRecordAsk = false;   ///< asked once: recording takes the place of a hook that works
     bool scoutRecording = false;   ///< the next analysis makes a recording hook
     livecheck::Report scoutCheck;
+    bool scoutDirect = false;      ///< page 4 was opened with -: B closes it
+    bool scoutDetails = false;     ///< page 4: Scout's own words instead of what was recorded
+    bool linkFromCheck = false;    ///< page 9 was opened from page 4
     bool scoutCheckScript = false;   // that game has a script hook instead
     int scoutPick = 0;             ///< function of scoutCheck.ran an achievement is being chosen for
     std::vector<scoutlink::Choice> scoutChoices;
+    int linkLikely = -1;              ///< the one of scoutChoices that the list's order suggests
+    std::map<std::string, scoutlink::Choice> orderNames;   ///< CONFIRM_ORDER: names for the achievements still without one
+    uint64_t orderAsked = 0;          ///< asked once per game
     std::string linkFrom, linkName;   ///< the Scout achievement being linked to one of scoutChoices
     std::vector<scoutlink::Event> scoutEvents;
     scout::View scoutView;         ///< the memory search's page
@@ -267,11 +275,13 @@ void confirmInput(UI& ui, uint32_t down);
 enum { INFO_CLOSE, INFO_RELOCK, INFO_HIDE, INFO_MARK, INFO_LINK, INFO_UNLINK };   ///< buttons of an achievement's details
 std::vector<int> infoButtons(const UI& ui);
 void openLink(UI& ui, const std::string& achId, const std::string& name);   ///< page 9 of the Scout panel: which achievement is it?
+scoutlink::ByOrder linkOrder(UI& ui, const std::vector<std::string>& ids);   ///< for the selected game, from the player's links
+void actOrder(UI& ui);   ///< gives ui.orderNames
 void actLink(UI& ui, const scoutlink::Choice& target);   ///< ui.linkFrom is this one
 void actUnlink(UI& ui, int ach);
 void actHide(UI& ui, const std::string& achId, bool hide);   ///< one of the selected game's Scout achievements
 
-enum { CONFIRM_ACH = 1, CONFIRM_GAME, CONFIRM_ALL, CONFIRM_QUIT, CONFIRM_HOOK };
+enum { CONFIRM_ACH = 1, CONFIRM_GAME, CONFIRM_ALL, CONFIRM_QUIT, CONFIRM_HOOK, CONFIRM_NAMES, CONFIRM_ORDER };
 
 /// New look, shared parts (ui_widgets.cpp). Text is placed by its baseline, so it lands the same with any font.
 int text(UI& ui, int x, int base, int px, const std::string& s, uint32_t col, int weight = REGULAR, int maxW = -1);
@@ -279,7 +289,7 @@ int textRight(UI& ui, int right, int base, int px, const std::string& s, uint32_
 void textCenter(UI& ui, int cx, int base, int px, const std::string& s, uint32_t col, int weight = REGULAR);
 void bar(Canvas& c, int x, int y, int w, int h, double frac, uint32_t col);   ///< progress bar on theme::TRACK
 struct Action { const char* btn; std::string label; };
-void actionFooter(UI& ui, const std::vector<Action>& actions);   ///< 5 at most, always what the buttons do now
+void actionFooter(UI& ui, const std::vector<Action>& actions);   ///< 6 at most, always what the buttons do now
 int buttonGlyph(UI& ui, int x, int cy, const char* btn);         ///< the button's round or pill, returns its width
 void screenTitle(UI& ui, const std::string& title, const std::string& sub);
 void modalFrame(UI& ui, int w, int h, uint32_t accent, int& x, int& y);   ///< centred
@@ -353,6 +363,8 @@ static const int REPORT_ROWS = 10;
 void loadReportTool(UI& ui);              ///< ui.canReport for the page's game
 std::string reportAnswer(const UI& ui);   ///< what the player already said, "" = nothing yet
 void openReport(UI& ui);
+void loadNamesToShare(UI& ui);           ///< ui.namesNew for the selected game
+void shareNames(UI& ui);                 ///< sends them (after CONFIRM_NAMES)
 void reportInput(UI& ui, uint32_t down);
 void drawReport(UI& ui);
 /// The share list: games with a save, ticked to share; what is sent and what for. Only X sends.
@@ -381,7 +393,9 @@ void scoutInstall(UI& ui);   ///< installs the hook the last analysis made
 void scoutRecordOff(UI& ui);   ///< recording off: the normal hook is made again, and installed if the recorder was
 void drawScoutProgress(UI& ui, const std::string& what, const std::string& detail, double frac);   ///< a loading screen
 /// Its tools for the running game (ui_scouttools.cpp), pages 3 and up of UI::scout
+void closeScout(UI& ui, bool seeAchievements);
 void openScoutTools(UI& ui);
+void openRunningGame(UI& ui);   ///< - on any page: what the running game's hook recorded, without its Scout panel first
 void scoutToolInput(UI& ui, uint32_t down);
 void drawScoutTool(UI& ui);
 std::string hookLabel(HookState s, uint32_t& col);

@@ -92,7 +92,7 @@ static Act mainAct(const UI& ui) {
     const Game& g = ui.lib.games[ui.sel];
     if (ui.scoutPending) return ACT_INSTALL;
     if (ui.scoutRecording) return ACT_ANALYZE;   // makes the normal hook again
-    if (g.hook == HookState::Installed && !g.achs.empty()) return ACT_SEE;
+    if (g.hook == HookState::Installed && !g.achs.empty() && !(ui.scoutNames.wanted && !analyzed(ui))) return ACT_SEE;   // else: names it has now
     return ui.scoutNames.count || byScript(ui) ? ACT_ANALYZE : ACT_START;
 }
 static const char* mainLabel(const UI& ui) {

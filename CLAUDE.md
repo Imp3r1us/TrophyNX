@@ -58,7 +58,8 @@ Players can also make the key file with the Save Lab's 🔑 tab (`…/TrophyNX/#
 
 `source/report.cpp` + `source/ui/ui_report.cpp` send a player's answer to the collector of the shared saves; every day
 `tools/pc2switch/reports.js` (`reports.yml`) counts them in the *Player reports* issue and opens a `tested/<TITLEID>` pull
-request for a confirmed list. An answer names the list by the hash of its file (`GameDef::listHash`, `listHash()` in
+request for a confirmed list. "Share my names" (what players linked Scout's numbered achievements to) goes the same way: `tools/pc2switch/names.js` opens a `names/<TITLEID>` pull
+request with `data/scout_names/<TITLEID>.json`, which `make_lists.py` publishes in `lists.json`. An answer names the list by the hash of its file (`GameDef::listHash`, `listHash()` in
 `reports.js`: keep both the same). Anyone can send one: never show or trust its text.
 
 ## Achievement lists without a release

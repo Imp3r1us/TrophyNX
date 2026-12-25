@@ -13,7 +13,12 @@
 
 /// What a Scout achievement really is, chosen by the player: `to` is the id of one in the game's list; "" when only its
 /// name is known (Steam's or PlayStation's list), then the Scout one takes that name and description.
-struct ScoutLink { std::string to, name, desc; };
+struct ScoutLink {
+    std::string to, name, desc;
+    bool guess = false;   ///< not chosen one by one: from the list's order, once other links followed it
+    ScoutLink() {}
+    ScoutLink(const std::string& t, const std::string& n, const std::string& d, bool g = false) : to(t), name(n), desc(d), guess(g) {}
+};
 using ScoutLinks = std::map<std::string, ScoutLink>;   ///< by id of the Scout achievement
 
 struct Prefs {
@@ -32,4 +37,6 @@ void setGameOff(Prefs& p, uint64_t titleId, bool off);
 void setAchievementHidden(Prefs& p, uint64_t titleId, const std::string& achId, bool hidden);
 /// The ids hidden in this game (empty: none).
 const ScoutLinks& scoutLinks(const Prefs& p, uint64_t titleId);
+/// Names other players gave this game's Scout achievements ("scout_names" of the lists index the app downloads, lists.h): by id.
+ScoutLinks sharedNames(const std::string& dataDir, uint64_t titleId);
 const std::set<std::string>& hiddenAchievements(const Prefs& p, uint64_t titleId);

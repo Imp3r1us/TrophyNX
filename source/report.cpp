@@ -4,6 +4,7 @@
 #include "rules.h"
 #include "share.h"
 #include "version.h"
+#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 
@@ -82,10 +83,84 @@ std::string reportJson(const Report& r, const std::string& appVersion) {
     return s;
 }
 
-std::string sendReport(const Report& r, std::string& err) {
-    const std::string url = shareUrl(), json = plat::dataDir() + "/report_upload.json", text = reportJson(r, APP_VERSION);
+static std::string sendJson(const std::string& text, std::string& err) {
+    const std::string url = shareUrl(), json = plat::dataDir() + "/report_upload.json";
     if (url.empty()) { err = "sharing is off"; return ""; }
     if (text.empty() || !writeFile(json, text)) { err = "cannot write " + json; return ""; }
-    std::string id = postShareFile(url, json, nullptr, nullptr, err);
-    return id;
+    return postShareFile(url, json, nullptr, nullptr, err);
+}
+
+std::string sendReport(const Report& r, std::string& err) { return sendJson(reportJson(r, APP_VERSION), err); }
+
+// ---------------------------------------------------------------- names of Scout's achievements
+static std::string printed(cJSON* o) {
+    char* t = cJSON_PrintUnformatted(o);
+    const std::string s = t ? t : "";
+    cJSON_free(t);
+    cJSON_Delete(o);
+    return s;
+}
+
+NameStates loadNameStates(const std::string& dataDir) {
+    NameStates out;
+    std::vector<uint8_t> b;
+    if (!readFile(dataDir + "/names_sent.json", b)) return out;
+    b.push_back(0);
+    cJSON* root = cJSON_Parse((const char*)b.data());
+    cJSON* e;
+    cJSON_ArrayForEach(e, root) {
+        cJSON *k = cJSON_GetObjectItem(e, "key"), *s = cJSON_GetObjectItem(e, "sent");
+        if (e->string && cJSON_IsString(k) && cJSON_IsString(s)) out[strtoull(e->string, nullptr, 16)] = {k->valuestring, s->valuestring};
+    }
+    cJSON_Delete(root);
+    return out;
+}
+
+bool saveNameStates(const std::string& dataDir, const NameStates& states) {
+    cJSON* root = cJSON_CreateObject();
+    for (const auto& kv : states) {
+        cJSON* o = cJSON_AddObjectToObject(root, hex64(kv.first).c_str());
+        cJSON_AddStringToObject(o, "key", kv.second.key.c_str());
+        cJSON_AddStringToObject(o, "sent", kv.second.sent.c_str());
+    }
+    return writeFile(dataDir + "/names_sent.json", printed(root) + "\n");
+}
+
+std::map<std::string, std::string> namesToShare(const Game& g, const ScoutLinks& links) {
+    std::map<std::string, std::string> out;
+    for (const auto& l : links) {
+        if (l.second.guess) continue;   // two players who agree must both have seen it
+        const bool there = std::any_of(g.achs.begin(), g.achs.end(), [&](const Achievement& a) {   // else its hook is gone
+            return std::find(a.linked.begin(), a.linked.end(), l.first) != a.linked.end();
+        });
+        const auto en = g.englishNames.find(l.second.to);   // an achievement of the list, shown in the player's language
+        const std::string& name = en != g.englishNames.end() ? en->second : l.second.name;
+        if (there && !name.empty()) out[l.first] = name;
+    }
+    return out;
+}
+
+static cJSON* namesObject(const std::map<std::string, std::string>& names) {
+    cJSON* o = cJSON_CreateObject();
+    for (const auto& n : names) cJSON_AddStringToObject(o, n.first.c_str(), n.second.c_str());
+    return o;
+}
+
+std::string namesText(const std::map<std::string, std::string>& names) { return printed(namesObject(names)); }
+
+std::string namesJson(uint64_t id, const std::string& key, const std::map<std::string, std::string>& names, const std::string& appVersion) {
+    cJSON* o = cJSON_CreateObject();
+    cJSON_AddStringToObject(o, "format", "trophynx-names");
+    cJSON_AddNumberToObject(o, "version", 1);
+    cJSON_AddStringToObject(o, "app_version", appVersion.c_str());
+    char tid[24];
+    snprintf(tid, sizeof(tid), "%016llX", (unsigned long long)id);
+    cJSON_AddStringToObject(o, "title_id", tid);
+    cJSON_AddStringToObject(o, "key", key.c_str());
+    cJSON_AddItemToObject(o, "names", namesObject(names));
+    return printed(o);
+}
+
+std::string sendNames(uint64_t id, const std::string& key, const std::map<std::string, std::string>& names, std::string& err) {
+    return sendJson(namesJson(id, key, names, APP_VERSION), err);
 }

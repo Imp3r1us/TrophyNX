@@ -238,11 +238,47 @@ std::vector<reflist::Entry> parseCommunity(const std::string& page) {
     return out;
 }
 
-std::string builtinMap(const std::string& tid) {
+namespace {
+const builtin::IdMap* builtinFor(const std::string& tid) {
     std::string up = tid;
     for (char& c : up) c = static_cast<char>(c >= 'a' && c <= 'z' ? c - 32 : c);
     for (const auto& m : builtin::kIdMaps)
-        if (up == m.tid) return m.text;
+        if (up == m.tid) return &m;
+    return nullptr;
+}
+} // namespace
+
+std::string builtinMap(const std::string& tid) {
+    const builtin::IdMap* m = builtinFor(tid);
+    return m ? m->text : "";
+}
+
+App builtinApp(const std::string& tid) {
+    App a;
+    if (const builtin::IdMap* m = builtinFor(tid)) {
+        a.id = m->app;
+        a.name = m->name;
+    }
+    return a;
+}
+
+bool listFits(const std::string& tid, const std::string& list_ids) {
+    return !builtinFor(tid) || !list_ids.empty();
+}
+
+std::string withoutEdition(const std::string& term) {
+    static const char* const ENDS[] = {" remastered", " remaster", " definitive edition", " complete edition", " deluxe edition",
+                                       " ultimate edition", " special edition", " anniversary edition", " enhanced edition",
+                                       " royal edition", " standard edition", " collection", " deluxe", " redux"};
+    std::string low = term;
+    for (char& c : low) c = static_cast<char>(c >= 'A' && c <= 'Z' ? c + 32 : c);
+    for (const char* e : ENDS) {
+        const std::string end = e;
+        if (low.size() <= end.size() || low.compare(low.size() - end.size(), end.size(), end) != 0) continue;
+        std::string s = term.substr(0, term.size() - end.size());
+        while (!s.empty() && (s.back() == '-' || s.back() == ':' || s.back() == ' ')) s.pop_back();
+        return s;
+    }
     return "";
 }
 

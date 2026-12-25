@@ -85,6 +85,43 @@ static void send(UI& ui, bool works) {
     ui.toast = TR("toast.report_sent");
 }
 
+void loadNamesToShare(UI& ui) {
+    const Game& g = ui.lib.games[ui.sel];
+    ui.names.clear();
+    ui.namesNew = false;
+    const Prefs p = loadPrefs(plat::dataDir());
+    const ScoutLinks& links = scoutLinks(p, g.id);
+    if (!ui.sel || links.empty() || shareUrl().empty()) return;
+    ui.names = namesToShare(g, links);
+    const NameStates sent = loadNameStates(plat::dataDir());
+    const auto it = sent.find(g.id);
+    ui.namesNew = !ui.names.empty() && (it == sent.end() || it->second.sent != namesText(ui.names));
+}
+
+void shareNames(UI& ui) {
+    const uint64_t id = ui.lib.games[ui.sel].id;
+    ui.loadingKey = "loading.share_names";
+    ui.lastProgress = -1;
+    drawLoading(ui, 0, 0);
+    NameStates states = loadNameStates(plat::dataDir());
+    NameState& st = states[id];
+    if (st.key.empty()) {
+        char t[24];
+        snprintf(t, sizeof(t), "%016llx", (unsigned long long)plat::random64());
+        st.key = t;
+    }
+    std::string err;
+    const bool sent = !sendNames(id, st.key, ui.names, err).empty();
+    ui.loadingKey = "loading.reading";
+    if (sent) {
+        st.sent = namesText(ui.names);
+        saveNameStates(plat::dataDir(), states);   // not written: they are only offered again
+        ui.namesNew = false;
+        ui.toolSel = std::min(ui.toolSel, (int)gameTools(ui).size() - 1);
+    }
+    ui.toast = sent ? std::string(TR("toast.names_sent")) : i18n::fmt("toast.names_failed", {{"error", err}});
+}
+
 void reportInput(UI& ui, uint32_t down) {
     if (ui.report == ASK) {
         if (down & plat::BTN_LEFT) ui.repSel = std::max(0, ui.repSel - 1);

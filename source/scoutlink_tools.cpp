@@ -4,10 +4,12 @@
 #include "platform.h"
 #include "tnx_paths.h"
 #include "../scout/source/applog.h"
+#include "../scout/source/deduce.h"
 #include "../scout/source/eventsfile.h"
 #include "../scout/source/game_selector.h"
 #include "../scout/source/memscreen.h"
 #include "../scout/source/reflist.h"
+#include "../scout/source/steam.h"
 #include <cstdlib>
 #include <map>
 
@@ -34,7 +36,7 @@ std::vector<memsearch::Achievement> toScout(const std::vector<scoutlink::Choice>
 bool steamList(uint64_t tid, reflist::List& out) {
     std::string why;
     const std::string path = root() + "/" TNX_SCOUT_DIR "/lists/" + selector::titleIdHex(tid) + ".txt";
-    return pathExists(path) && reflist::load(path, out, why);
+    return pathExists(path) && reflist::load(path, out, why) && steam::listFits(selector::titleIdHex(tid), out.metaValue("ids"));
 }
 
 }  // namespace
@@ -42,7 +44,7 @@ bool steamList(uint64_t tid, reflist::List& out) {
 scoutlink::Names scoutlink::names(uint64_t tid) {
     Names n;
     reflist::List l;
-    if (!steamList(tid, l)) return n;
+    if (!steamList(tid, l)) { n.wanted = steam::builtinApp(selector::titleIdHex(tid)).id != 0; return n; }
     n.count = (int)l.entries.size();
     n.game = l.metaValue("title");
     if (n.game.empty()) n.game = l.source;
@@ -78,6 +80,37 @@ livecheck::Report scoutlink::check() {
     for (const std::string& l : r.lines) applog::write("check: %s", l.c_str());
     for (size_t i = 0; i < r.ran.size() && i < 100; i++) applog::write("check: ran %d x %s", r.ran[i].times, r.ran[i].function.c_str());
     return r;
+}
+
+static bool numberOf(const std::string& id, long long& n) {   // achievement_12: only Scout's own numbered ids
+    static const std::string PREFIX = "achievement_";
+    if (id.compare(0, PREFIX.size(), PREFIX) != 0 || id.size() > PREFIX.size() + 4 || id.size() == PREFIX.size() ||
+        id.find_first_not_of("0123456789", PREFIX.size()) != std::string::npos) return false;
+    n = atoll(id.c_str() + PREFIX.size());
+    return true;
+}
+
+scoutlink::ByOrder scoutlink::byOrder(uint64_t tid, const std::vector<std::string>& ids, const std::map<std::string, std::string>& known) {
+    ByOrder out;
+    reflist::List l;
+    if (!steamList(tid, l) || l.entries.size() < 4) return out;
+    std::vector<std::pair<long long, int>> pairs;
+    for (const auto& k : known) {
+        long long n = 0;
+        if (!numberOf(k.first, n)) continue;
+        for (size_t i = 0; i < l.entries.size(); i++)
+            if (reflist::plainNormalise(l.entries[i].name) == reflist::plainNormalise(k.second)) { pairs.push_back({n, (int)i}); break; }
+    }
+    const deduce::Order o = deduce::orderOf(pairs);
+    if (o.against) return out;   // one that doesn't follow it is enough: this isn't the order
+    out.agree = o.agree;
+    for (const std::string& id : ids) {
+        long long n = 0;
+        if (!numberOf(id, n) || n < o.shift || n - o.shift >= (long long)l.entries.size()) continue;
+        const reflist::Entry& e = l.entries[(size_t)(n - o.shift)];
+        if (!e.name.empty()) out.next[id] = {e.id.empty() ? e.name : e.id, e.name, e.desc};
+    }
+    return out;
 }
 
 std::vector<scoutlink::Choice> scoutlink::choices(uint64_t tid, const std::vector<Choice>& shown) {

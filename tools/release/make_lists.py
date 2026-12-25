@@ -3,7 +3,7 @@
 
     make_lists.py <romfs/games> <rev> <commit> <out dir>
 
-writes <out>/lists.json      {"rev", "commit", "files": {"<TID>.json": {"sha256", "min_app"}}}
+writes <out>/lists.json      {"rev", "commit", "files": {"<TID>.json": {"sha256", "min_app"}}, "scout_names"}
        <out>/lists_bundle.json {"rev", "files": {"<TID>.json": "<file text>"}}
 <rev> is the commit time (the same number CI writes to romfs/lists_rev.txt for the app it builds): the app uses
 downloaded lists only while they are newer than its own. A list that needs a newer app than the released one
@@ -41,6 +41,21 @@ def needed_min_app(d):
                 need = v
     return need
 
+# data/scout_names/<TID>.json (names players gave to Scout's numbered achievements, tools/pc2switch/names.js) goes in the index
+# itself: the app keeps it as lists_index.json, where the app and the live module read it (sharedNames in prefs.cpp).
+def scout_names(folder):
+    out = {}
+    for path in sorted(glob.glob(os.path.join(folder, '*.json'))):
+        tid = os.path.basename(path)[:-5]
+        names = json.load(open(path, encoding='utf-8')).get('names')
+        if not re.fullmatch(r'01[0-9A-F]{14}', tid) or not isinstance(names, dict) or not names:
+            sys.exit(f'{path}: not a list of names')
+        for k, v in names.items():
+            if not isinstance(v, dict) or not isinstance(v.get('name'), str) or not v['name'] or not isinstance(v.get('desc', ''), str):
+                sys.exit(f'{path}: "{k}" has no name')
+        out[tid] = {k: {'name': v['name'], 'desc': v.get('desc', '')} for k, v in names.items()}
+    return out
+
 def main():
     games, rev, commit, out = sys.argv[1], int(sys.argv[2]), sys.argv[3], sys.argv[4]
     index, bundle = {}, {}
@@ -56,9 +71,10 @@ def main():
             sys.exit(f'{name}: uses rules that need "min_app": "{need}" (has "{d.get("min_app", "")}")')
         index[name] = {'sha256': hashlib.sha256(raw).hexdigest(), 'min_app': str(d.get('min_app', ''))}
         bundle[name] = text
+    names = scout_names(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'data', 'scout_names'))
     os.makedirs(out, exist_ok=True)
     with open(os.path.join(out, 'lists.json'), 'w', encoding='utf-8') as f:
-        json.dump({'rev': rev, 'commit': commit, 'files': index}, f, ensure_ascii=False, separators=(',', ':'))
+        json.dump({'rev': rev, 'commit': commit, 'files': index, 'scout_names': names}, f, ensure_ascii=False, separators=(',', ':'))
     with open(os.path.join(out, 'lists_bundle.json'), 'w', encoding='utf-8') as f:
         json.dump({'rev': rev, 'files': bundle}, f, ensure_ascii=False, separators=(',', ':'))
     print('lists:', len(index), 'files, rev', rev)

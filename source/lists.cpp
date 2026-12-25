@@ -66,6 +66,23 @@ static void writeLocalIndex(const std::string& dataDir, cJSON* index, uint64_t n
     if (s) { writeFile(dataDir + "/lists_index.json", s); free(s); }
 }
 
+// "scout_names": names players gave to Scout's numbered achievements (sharedNames in prefs.h). Kept with the index.
+static std::string namesText(cJSON* index) {
+    char* s = cJSON_PrintUnformatted(cJSON_GetObjectItemCaseSensitive(index, "scout_names"));
+    const std::string out = s ? s : "";
+    free(s);
+    return out == "{}" ? "" : out;
+}
+static std::string savedNames(const std::string& dataDir) {
+    std::vector<uint8_t> b;
+    if (!readFile(dataDir + "/lists_index.json", b)) return "";
+    b.push_back(0);
+    cJSON* r = cJSON_Parse((const char*)b.data());
+    const std::string out = namesText(r);
+    cJSON_Delete(r);
+    return out;
+}
+
 static int removeAllLists(const std::string& dir) {
     int n = 0;
     for (const std::string& f : listDir(dir))
@@ -109,10 +126,11 @@ ListsResult updateLists(const ListsFetch& fetch, const std::string& dataDir, int
         return r;
     }
     int64_t rev = (int64_t)revv->valuedouble;
+    const bool newNames = namesText(index) != savedNames(dataDir);   // shown at the next library read, like a new list
     makeDirs(dir);
     if (rev <= builtinRev) {   // this app already has these lists (or newer) built in
         r.removed = removeAllLists(dir);
-        r.changed = r.removed > 0;
+        r.changed = r.removed > 0 || newNames;
         r.ok = true;
         writeLocalIndex(dataDir, index, now);
         cJSON_Delete(index);
@@ -169,7 +187,7 @@ ListsResult updateLists(const ListsFetch& fetch, const std::string& dataDir, int
     writeLocalIndex(dataDir, index, now);
     cJSON_Delete(index);
     r.ok = true;
-    r.changed = r.updated > 0 || r.removed > 0;
+    r.changed = r.updated > 0 || r.removed > 0 || newNames;
     if (r.updated) r.message = i18n::fmt("lists.updated", {{"n", std::to_string(r.updated)}});
     else r.message = TR("lists.uptodate");
     if (newer) r.message += " " + i18n::fmt("lists.need_newer", {{"n", std::to_string(newer)}});

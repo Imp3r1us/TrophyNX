@@ -13,6 +13,9 @@
 //   Dialogs      the focused   cancel            -            -       -                 -
 //                button
 //
+//   - opens the running game's achievements (what its hook recorded) from every section and game page; the footer shows it
+//   when TrophyNX was opened from the album over a game.
+//
 //   Directions move the focus: left from the first column goes to the rail, right comes back; on a game's page, right
 //   goes to the tools and left to the achievements. + is never read: the platform layer doesn't even report it. A
 //   button that does something is written on the screen (the footer; next to the sort for ZL / ZR; the scroll bar on a
@@ -53,6 +56,7 @@ void openGamePage(UI& ui) {
     const Game& g = ui.lib.games[ui.sel];
     ui.canSend = ui.sel && g.saveStatus == SaveStatus::Unreadable && g.sdSaveDir.empty() && !shareUrl().empty();
     loadReportTool(ui);
+    loadNamesToShare(ui);
     loadSteamDetails(ui);
     buildAchView(ui);
 }
@@ -152,6 +156,7 @@ static void quitOrLibrary(UI& ui) {
 }
 
 void sectionInput(UI& ui, uint32_t down) {
+    if (down & plat::BTN_MINUS) { openRunningGame(ui); return; }
     if (down & (plat::BTN_L | plat::BTN_R)) {
         setSection(ui, (ui.section + ((down & plat::BTN_R) ? 1 : SEC_COUNT - 1)) % SEC_COUNT);
         return;
@@ -198,6 +203,7 @@ void drawSectionFooter(UI& ui) {
         if (ui.section == SEC_LIBRARY) a.push_back({"X", TR("hint.sort")});
         if (grid || (ui.section == SEC_OVERVIEW && overviewGame(ui))) a.push_back({"Y", TR("hint.scout")});
     }
+    if (plat::gameRunning()) a.push_back({"-", TR("hint.running")});
     a.push_back({"L/R", TR("hint.sections")});
     a.push_back({"B", ui.section == SEC_LIBRARY ? TR("hint.exit") : TR("nav.library")});
     actionFooter(ui, a);
@@ -210,6 +216,7 @@ static void useTool(UI& ui, int tool) {
         case TOOL_CAPTURES: openCaptures(ui); break;
         case TOOL_SEND: openShareGame(ui); break;
         case TOOL_REPORT: openReport(ui); break;
+        case TOOL_NAMES: actConfirm(ui, CONFIRM_NAMES); break;
         case TOOL_HIDDEN: openMenu(ui, MENU_HIDDEN); break;
         case TOOL_DEBUG: ui.debug = true; ui.debugScroll = 0; break;
         default:
@@ -219,6 +226,7 @@ static void useTool(UI& ui, int tool) {
 }
 
 void gameInput(UI& ui, uint32_t down) {
+    if (down & plat::BTN_MINUS) { openRunningGame(ui); return; }
     if (down & plat::BTN_B) { ui.screen = SCR_LIBRARY; return; }
     if (down & plat::BTN_X) { openMenu(ui, MENU_FILTER); return; }
     if ((down & plat::BTN_Y) && ui.sel) { openScout(ui); return; }
@@ -281,6 +289,7 @@ void drawGameFooter(UI& ui) {
         a.push_back({"Y", TR("hint.scout")});
         a.push_back({"L/R", TR("hint.other_game")});
     }
+    if (plat::gameRunning()) a.push_back({"-", TR("hint.running")});
     a.push_back({"B", TR("hint.back")});
     actionFooter(ui, a);
 }

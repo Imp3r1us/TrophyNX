@@ -53,10 +53,10 @@ static int actionRow(UI& ui, int x, int cy, const std::vector<Action>& actions, 
     return x;
 }
 
-// The only place that says what the buttons do: 5 actions at most. Too long in a language: less space, never a cut word.
+// The only place that says what the buttons do: 6 actions at most. Too long in a language: less space, never a cut word.
 void actionFooter(UI& ui, const std::vector<Action>& actions) {
     const int x0 = ui.screen == SCR_GAME && !ui.classic ? 48 : CONTENT_X, right = 1264;
-    const size_t n = std::min<size_t>(actions.size(), 5);
+    const size_t n = std::min<size_t>(actions.size(), 6);
     int need = 0;
     for (size_t i = 0; i < n; i++) need += actionWidth(ui, actions[i]);
     actionRow(ui, x0, FOOTER_Y + 34, actions, n, n > 1 ? std::max(8, std::min(30, (right - x0 - need) / (int)(n - 1))) : 0);

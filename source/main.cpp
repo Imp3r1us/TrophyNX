@@ -579,6 +579,7 @@ int main(int argc, char** argv) {
             if (down) { dirty = true; achInfoInput(ui, down); }
         } else if (ui.popup) {
             if (down & (plat::BTN_A | plat::BTN_B)) { ui.popup = false; dirty = true; }
+            else if ((down & plat::BTN_MINUS) && !ui.classic) { ui.popup = false; dirty = true; openRunningGame(ui); clampScroll(ui); }
         } else if (ui.debug) {
             if (down) {
                 dirty = true;

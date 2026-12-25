@@ -96,6 +96,13 @@ pick the real one, from the game's list and the names Scout fetched. In the game
 unlocks; otherwise Scout's one takes the name. **X** in **Hidden achievements** does the same for a hidden one. **Unlink** undoes
 it. What was unlocked through the link stays unlocked: use **Re-lock** if it was a mistake.
 
+Scout also tries on its own: it reads what the game's code does around each unlock and compares it with Steam's texts. Where that isn't
+enough, the most likely name is already selected on the link page, and after three links that follow the list's order TrophyNX offers to name
+the others. Those are a guess: they aren't shared, and **Unlink** on one takes them all back.
+
+**Share my names**, on the game's page, sends the names you gave. When two players agree, everybody can get them. If a name you received is
+wrong, link the achievement to the right one: your own choice always wins.
+
 ## Hiding what Scout added
 
 Scout's achievements carry a **SCOUT** mark (**+ SCOUT**: one of the game's list that the hook unlocks too).
@@ -120,7 +127,11 @@ what is hidden there is hidden in the classic look too.
 | **Last analysis** | what Scout checked, or the technical reason of a failure |
 | **Remove the hook** | takes out the hook and the achievements it added (it asks first) |
 
-The first two tools read the running game: start it, press **HOME**, then open TrophyNX **from the album**.
+The first two tools read the running game: start it, press **HOME**, then open TrophyNX **from the album**. **−**, in the library
+or on a game's page, goes straight to the check.
+
+**Achievements without a name** ("Achievement 12"): some games only give a number. Open the check, do something in the game, open it
+again: what just unlocked is marked **New**. **A** links it to its real name. To undo: the achievement's details, **Unlink**.
 
 ## Recording: when nothing unlocks
 

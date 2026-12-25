@@ -56,6 +56,21 @@ static uint32_t stateColor(livecheck::State s) {
     return s == S::NoGame || s == S::NoHook ? theme::TEXT2 : theme::GOLD;
 }
 
+/// What the running game's hook recorded can be shown as a list (else Scout's own words).
+static bool seenList(const UI& ui) { return !ui.scoutCheck.seen.empty() && !ui.scoutDetails; }
+
+/// The achievement of the app's list that a recorded one is: by its id, or the ids linked to it.
+static const Achievement* seenAch(const UI& ui, const livecheck::Seen& s) {
+    const Game* g = gameOf(ui, ui.scoutCheck.tid);
+    if (!g) return nullptr;
+    for (const Achievement& a : g->achs)
+        if (a.id == s.id || std::find(a.aliases.begin(), a.aliases.end(), s.id) != a.aliases.end()) return &a;
+    for (const Achievement& a : g->achs) if (!s.name.empty() && a.name == s.name) return &a;
+    return nullptr;
+}
+/// Found by Scout under a number or a code, and nobody said yet which achievement it is.
+static bool unnamed(const Achievement* a, const livecheck::Seen& s) { return a && s.name.empty() && scoutUnnamed(*a); }
+
 struct Line { std::string text; int px; uint32_t col; };
 struct Page {
     std::string title;
@@ -95,7 +110,19 @@ static Page pageOf(UI& ui) {
         else top(i18n::fmt((std::string("scout.check.") + stateKey(r.state)).c_str(), {{"n", std::to_string(r.recorded)}, {"total", std::to_string(r.total)}}), 19, stateColor(r.state));
         if (r.state == livecheck::State::Recording) top(tr(std::string("scout.check.") + "step" + std::to_string(r.step)), 16, theme::TEXT2);
         if (r.new_metadata) top(TR("scout.check.new_metadata"), 16, theme::GOLD);
-        if (!r.ran.empty()) {
+        if (seenList(ui)) {
+            if (std::any_of(r.seen.begin(), r.seen.end(), [&](const livecheck::Seen& s) { return unnamed(seenAch(ui, s), s); }))
+                top(TR("scout.seen.help"), 16, theme::TEXT2);
+            for (const livecheck::Seen& s : r.seen) {
+                const Achievement* a = seenAch(ui, s);
+                std::string v = s.fresh ? TR("scout.seen.new") : "";
+                if (unnamed(a, s)) v += (v.empty() ? "" : "  \xC2\xB7  ") + std::string(TR("scout.seen.which"));
+                p.rows.push_back({a ? a->name : s.name.empty() ? s.id : s.name, v});
+            }
+            const livecheck::Seen& now = r.seen[std::min<size_t>(std::max(0, ui.scoutSel), r.seen.size() - 1)];
+            const Achievement* a = seenAch(ui, now);
+            if (a && a->scout) p.hints.push_back({"A", TR("hint.link")});
+        } else if (!r.ran.empty()) {
             for (const livecheck::Ran& x : r.ran) p.rows.push_back({x.function, "\xC3\x97 " + std::to_string(x.times)});
             p.hints.push_back({"A", TR("hint.choose_ach")});
         } else {
@@ -105,6 +132,9 @@ static Page pageOf(UI& ui) {
             for (const std::string& l : lines) p.rows.push_back({l, ""});
         }
         p.hints.push_back({"X", TR("hint.check_again")});
+        if (!r.seen.empty()) p.hints.push_back({"R", TR(ui.scoutDetails ? "hint.back_list" : "hint.details")});
+        if (ui.namesNew && gameOf(ui, r.tid)) p.hints.push_back({"L", TR("hint.share_names")});
+        if (ui.scoutDirect && gameOf(ui, r.tid)) p.hints.push_back({"Y", TR("hint.scout")});
         p.hints.push_back({"B", TR("hint.back")});
     } else if (ui.scout == 5) {
         const scout::View& v = ui.scoutView;
@@ -127,7 +157,10 @@ static Page pageOf(UI& ui) {
     } else if (ui.scout == 9) {
         p.title = TR("link.title");
         top(i18n::fmt("link.help", {{"name", ui.linkName}}), 16, theme::TEXT2);
-        for (const scoutlink::Choice& c : ui.scoutChoices) p.rows.push_back({c.name, c.desc});
+        for (size_t i = 0; i < ui.scoutChoices.size(); i++) {
+            const scoutlink::Choice& c = ui.scoutChoices[i];
+            p.rows.push_back({c.name, (int)i == ui.linkLikely ? std::string(TR("link.likely")) + "  \xC2\xB7  " + c.desc : c.desc});
+        }
         p.hints = {{"A", TR("hint.link")}, {"B", TR("hint.cancel")}};
     } else if (ui.scout == 8) {   // Scout's own words, in English like its log
         const scoutlink::Report& r = ui.scoutRep;
@@ -257,7 +290,47 @@ static void runCheck(UI& ui) {
     }
     ui.loadingKey = "loading.reading";
     ui.scoutMsg.clear();
+    ui.scoutDetails = false;
+    loadNamesToShare(ui);
     go(ui, 4);
+}
+
+void openRunningGame(UI& ui) {
+    scoutlink::start();
+    runCheck(ui);
+    const uint64_t tid = ui.scoutCheck.tid;
+    if (gameOf(ui, tid)) {
+        auto shown = [&] { return std::any_of(ui.order.begin(), ui.order.end(), [&](int i) { return ui.lib.games[i].id == tid; }); };
+        if (ui.screen == SCR_LIBRARY && !shown()) setSection(ui, SEC_LIBRARY);   // Recent leaves some out
+        for (int i = 0; i < (int)ui.lib.games.size(); i++) if (ui.lib.games[i].id == tid) ui.sel = i;
+        for (int k = 0; k < (int)ui.order.size(); k++) if (ui.order[k] == ui.sel) ui.gridPos = k;
+        openScout(ui);   // its names and state, for the other pages
+        openTools(ui);
+    }
+    loadNamesToShare(ui);
+    ui.scoutDirect = true;
+    go(ui, 4);
+}
+
+/// Back to the page it was opened from, which now shows the running game.
+static void closeCheck(UI& ui) {
+    ui.scoutMsg.clear();
+    if (!ui.scoutDirect) { go(ui, 3); return; }
+    ui.scoutDirect = false;
+    closeScout(ui, false);
+    if (ui.screen == SCR_GAME) openGamePage(ui);
+}
+
+static void linkSeen(UI& ui) {
+    const livecheck::Seen s = ui.scoutCheck.seen[ui.scoutSel];
+    const Achievement* a = seenAch(ui, s);
+    if (!a || !a->scout) return;
+    const int row = ui.scoutSel;
+    const std::string id = a->linked.empty() ? a->id : a->linked[0], name = a->name;
+    openLink(ui, id, name);
+    if (ui.scout != 9) { say(ui, TR("link.none"), true); ui.toast.clear(); return; }
+    ui.scoutPick = row;
+    ui.linkFromCheck = true;
 }
 
 static void openMemory(UI& ui) {
@@ -365,13 +438,18 @@ void openLink(UI& ui, const std::string& achId, const std::string& name) {
     if (ui.scoutChoices.empty()) { ui.toast = TR("link.none"); return; }
     ui.linkFrom = achId;
     ui.linkName = name;
+    ui.linkFromCheck = false;
     ui.scoutMsg.clear();
     go(ui, 9);
+    ui.linkLikely = -1;   // by the list's order, as far as the player's links follow it: the cursor starts there
+    const scoutlink::ByOrder o = linkOrder(ui, {achId});
+    for (size_t i = 0; i < ui.scoutChoices.size() && !o.next.empty(); i++)
+        if (ui.scoutChoices[i].name == o.next.begin()->second.name) ui.scoutSel = ui.linkLikely = (int)i;
 }
 
 void scoutToolInput(UI& ui, uint32_t down) {
     if (ui.scout == 5) { memoryInput(ui, down); return; }
-    const int n = ui.scout == 3 ? (int)TOOL_COUNT : ui.scout == 4 ? (int)ui.scoutCheck.ran.size()
+    const int n = ui.scout == 3 ? (int)TOOL_COUNT : ui.scout == 4 ? (int)(seenList(ui) ? ui.scoutCheck.seen.size() : ui.scoutDetails ? 0 : ui.scoutCheck.ran.size())
                 : ui.scout == 8 ? 0 : ui.scout == 6 || ui.scout == 9 ? (int)ui.scoutChoices.size() : (int)ui.scoutEvents.size();
     const int step = (down & plat::BTN_DOWN ? 1 : 0) - (down & plat::BTN_UP ? 1 : 0);
     const int page = (down & plat::BTN_RIGHT ? 1 : 0) - (down & plat::BTN_LEFT ? 1 : 0);
@@ -401,9 +479,12 @@ void scoutToolInput(UI& ui, uint32_t down) {
         else if (down & plat::BTN_B) { ui.scoutMsg.clear(); ui.scout = 1; }
         break;
     case 4:
-        if ((down & plat::BTN_A) && n) pickFunction(ui);
+        if ((down & plat::BTN_A) && n) { if (seenList(ui)) linkSeen(ui); else pickFunction(ui); }
         else if (down & plat::BTN_X) runCheck(ui);
-        else if (down & plat::BTN_B) { ui.scoutMsg.clear(); go(ui, 3); }
+        else if ((down & plat::BTN_R) && !ui.scoutCheck.seen.empty()) { ui.scoutDetails = !ui.scoutDetails; ui.scoutSel = ui.scoutTop = 0; }
+        else if ((down & plat::BTN_L) && ui.namesNew && gameOf(ui, ui.scoutCheck.tid)) actConfirm(ui, CONFIRM_NAMES);
+        else if ((down & plat::BTN_Y) && ui.scoutDirect && gameOf(ui, ui.scoutCheck.tid)) { ui.scoutDirect = false; openScout(ui); }
+        else if (down & (plat::BTN_B | plat::BTN_MINUS)) closeCheck(ui);
         break;
     case 8:
         if (down & plat::BTN_B) { go(ui, 3); ui.scoutSel = TOOL_LAST; }
@@ -415,7 +496,12 @@ void scoutToolInput(UI& ui, uint32_t down) {
     case 9:
         if (!(down & (plat::BTN_A | plat::BTN_B))) break;
         ui.scout = 0;
-        if (down & plat::BTN_A) { const scoutlink::Choice c = ui.scoutChoices[ui.scoutSel]; actLink(ui, c); }
+        {
+            const bool back = ui.linkFromCheck;
+            const int row = ui.scoutPick;
+            if (down & plat::BTN_A) { const scoutlink::Choice c = ui.scoutChoices[ui.scoutSel]; actLink(ui, c); }
+            if (back) { go(ui, 4); ui.scoutSel = row; say(ui, ui.toast); ui.toast.clear(); }
+        }
         break;
     case 7:
         if ((down & plat::BTN_A) && n) setRecording(ui, false);

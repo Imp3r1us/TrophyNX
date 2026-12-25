@@ -38,6 +38,7 @@ namespace plat {
     void listGames(std::vector<GameInfo>& out, ProgressFn progress, void* ctx);
     /// The game's own icon (JPEG), read from the console. false: none.
     bool gameIcon(uint64_t titleId, std::vector<uint8_t>& jpeg);
+    bool gameRunning();   ///< a game is suspended behind the app (opened from the album)
     std::string gameDisplayVersion(uint64_t titleId);   ///< "1.2.0", as the HOME menu shows it ("" = not known)
     uint64_t random64();
     PlayStats playStats(uint64_t titleId);

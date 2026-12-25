@@ -2649,6 +2649,7 @@ static Result makeOnce(const std::string& main_nso, const std::vector<u8>& metad
                (analyzer::achievementWord(l) ? 1 : 0);
     };
     std::vector<Candidate> best;
+    Module global;   // metadata v23 - v24.1: the one table of method pointers
     std::vector<il2cpp::EnumMember> best_members;
     std::string best_enum;
     std::vector<std::string> ids;
@@ -2844,7 +2845,6 @@ static Result makeOnce(const std::string& main_nso, const std::vector<u8>& metad
     }
 
     // Where a method's code is: v24.2+ per image (CodeGenModule, row = token), before one table for all.
-    Module global;
     if (md.methodIndexUsable()) {
         s32 top = -1;
         for (size_t i = 0; i < md.methodCount(); ++i) top = std::max(top, md.method(i).method_index);
@@ -3636,6 +3636,39 @@ static Result makeOnce(const std::string& main_nso, const std::vector<u8>& metad
     // IPS32: per hook, the branch at the method's entry and its cave. First with the direct report (its routine at
     // the start of the room, longer caves); when that doesn't fit what the plain caves fit, without it.
     const std::vector<Target> chosen = [&] { std::vector<Target> v; for (const auto& b : best) v.push_back(b.t); return v; }();
+    if (!by_name && !metadata.empty() && md.methodCount()) {
+        // Numbers say nothing: what the code around each unlock does can (nameByNumber gives them names with it).
+        std::map<std::string, Module> tables;
+        std::vector<deduce::Method> methods;
+        for (size_t i = 0; i < md.methodCount(); ++i) {
+            const il2cpp::MethodDef m = md.method(i);
+            if (m.declaring_type < 0) continue;
+            const Module* mod = &global;
+            s64 slot = m.method_index;
+            if (!md.methodIndexUsable()) {
+                const std::string image = md.imageOfType(m.declaring_type);
+                const auto it = tables.find(image);
+                if (it == tables.end()) findModule(img, image, tables[image]);
+                mod = &tables[image];
+                slot = static_cast<s64>(m.token & 0xFFFFFF) - 1;
+            }
+            if (slot < 0 || slot >= static_cast<s64>(mod->count)) continue;
+            const u64 at = img.rd64(mod->pointers + static_cast<u64>(slot) * 8);
+            if (at >= img.text_off && at < img.text_off + img.text_size) methods.push_back({at, static_cast<u32>(i)});
+        }
+        std::vector<std::pair<u64, u32>> targets;
+        for (const Target& t : chosen) targets.emplace_back(t.address, t.arg_register);
+        r.clues = deduce::findClues(img.mem, img.text_off, img.text_size, std::move(methods), [&](u32 i) {
+            const il2cpp::MethodDef m = md.method(i);
+            return md.type(static_cast<size_t>(m.declaring_type)).full() + "." + m.name;
+        }, targets, r.log);
+        for (size_t k = 0; k < r.clues.size() && k < 200; ++k) {   // in the analysis file: a number still without a name can be told by hand
+            std::string line = "  " + std::to_string(r.clues[k].value) + ":";
+            for (size_t j = 0; j < r.clues[k].texts.size() && j < 6; ++j) line += (j ? ", " : " ") + r.clues[k].texts[j];
+            for (size_t j = 0; j < r.clues[k].numbers.size() && j < 6; ++j) line += " #" + std::to_string(r.clues[k].numbers[j]);
+            r.log.push_back(line);
+        }
+    }
     const size_t log_before = r.log.size();
     bool placed = false;
     for (int pass = 0; pass < 2 && !placed; ++pass) {

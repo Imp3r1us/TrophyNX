@@ -89,6 +89,17 @@ int main(int argc, char** argv) {
         applyScoutLinks(d.achs, {{"trophy_1", {"old_id", "THE BOSS!", ""}}, {"trophy_2", {"old_id", "", ""}}});
         ok(find(d, "boss")->linked.size() == 1 && find(d, "trophy_2") && find(d, "trophy_2")->linked.empty(), "the list changed: found by its name, or left alone");
     }
+    {   // names from other players
+        GameDef d = parse(READER, own("boss", "The Boss", "x") + "," + bit("achievement_1", "Achievement 1", "", 1) + "," + bit("achievement_2", "Achievement 2", "", 2) + "," +
+                                  bit("achievement_3", "Named here", "", 4) + "," + bit("achievement_4", "Achievement 4", "", 8) + "," + bit("achievement_5", "Achievement 5", "", 16));
+        applyScoutLinks(d.achs, {{"achievement_2", {"", "Mine", ""}}});
+        applySharedNames(d.achs, {{"achievement_1", {"", "Chef", "Cook"}}, {"achievement_2", {"", "Theirs", ""}}, {"achievement_3", {"", "Other", ""}},
+                                  {"achievement_4", {"", "MINE!", ""}}, {"achievement_5", {"", "The boss", ""}}, {"boss", {"", "No", ""}}});
+        ok(find(d, "achievement_1")->name == "Chef" && find(d, "achievement_1")->desc == "Cook" && find(d, "achievement_1")->linked.empty(), "a shared name: only a name, the player can still link it");
+        ok(find(d, "achievement_2")->name == "Mine" && find(d, "achievement_3")->name == "Named here" && find(d, "boss")->name == "The Boss", "the player's own name and the list's stay");
+        ok(find(d, "achievement_4")->name == "Achievement 4" && find(d, "achievement_5")->name == "Achievement 5", "a name that is taken isn't given twice");
+        ok(scoutUnnamed(*find(d, "achievement_4")) && !scoutUnnamed(*find(d, "achievement_1")) && !scoutUnnamed(*find(d, "achievement_2")), "which ones still need a name");
+    }
     {   // never merge on a doubtful sign
         GameDef d = parse(READER,
             own("a", "One", "Complete the chapter") + "," + own("b", "Two", "Complete the chapter") + "," + own("ach_01", "Three", "x") + "," +

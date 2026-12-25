@@ -208,6 +208,8 @@ header named here.
 | `cache/*.txt` (results of unchanged saves, game names, play log, overlay hashes) | app | app | `startcache.h`; safe to delete |
 | `captures/` | module | app (Wi-Fi share) | `captures.h` |
 | `reports.json` (answers to "Does this work?") | app | app | `report.h` |
+| `names_sent.json` (names shared with "Share my names") | app | app | `report.h` |
+| `lists_index.json` (its `scout_names`: names from other players) | app | app, module | `lists.h`, `prefs.h` |
 | `keys/<name>.txt` | player, app, Save Lab | app, module | [encrypted-saves.md](encrypted-saves.md) |
 | `log.txt`, `live_log.txt`, `startup_log.txt` | app / module | player, bug reports | text |
 | `module_paused.txt`, `late_start.flag` | module / app | module, app | `guard.h` |
@@ -224,6 +226,8 @@ flowchart LR
     issue["issue with a shared list"] --> share["share-list.yml<br/>drafts/community/"]
     steam["Steam achievement data"] --> pc2["pc2switch.yml<br/>drafts"]
     answers["Does this work?<br/>(answers from the app)"] --> reports["reports.yml<br/>issue + tested/ pull requests"]
+    names["Share my names<br/>(from the app)"] --> njob["reports.yml<br/>names/ pull requests"]
+    njob -- "merged: data/scout_names" --> builds
 ```
 
 | Tool | Folder | Job |

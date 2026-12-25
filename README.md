@@ -160,6 +160,7 @@ The buttons that do something are always written at the bottom of the screen.
 | B | Back. In the Library: quit (asks first) |
 | X | Library: sort. Game page: filter (all, unlocked, locked, hidden, from Scout) |
 | Y | Scout, for the selected game |
+| − | What the running game just unlocked (TrophyNX opened from the album over it) |
 | L / R | Previous / next section (Overview, Library, Recent, Scout, Settings). Game page: previous / next game |
 | ZL / ZR | Page up / down |
 
@@ -218,6 +219,7 @@ sdmc:/switch/TrophyNX/
   scan_report.txt               written by the compatibility scan: the same verdicts in plain text, with the time each game took
   shared_scans.txt              the ids of your save shares (ask for deletion with them)
   reports.json                  your answers to "Does this work?"
+  names_sent.json               the achievement names you shared
   captures/settings.json        games recorded on close and how many captures to keep
   captures/<TITLEID>/<stamp>/   one save capture (the save's files) + <stamp>.json (time, session length, CRC32s)
 ```
@@ -342,6 +344,13 @@ correct**, or **No** and tick the achievements that are wrong.
   goes with it only if you add it (**Y**).
 - **What for:** the answers are counted every day in the *Player reports* issue on GitHub, without anything about you, and
   deleted from the collector after 90 days. Two "yes" for the same version and no "no": the list is proposed as **Tested**.
+
+### Share the names you gave
+
+Some games only give Scout numbers ("Achievement 12"). Once you linked one to its real achievement, **Share my names** appears on the
+game's page (and **L** on the running game's page). It sends the names, the game, the app's version and a random number for that
+game. No name of yours, no user id, no save. When two players give the same name and nobody another one, it is proposed on GitHub; once accepted,
+everybody gets it with the next lists. Names are only ever taken from the game's Steam list.
 
 ### 1. Share batches of saves (most useful)
 

@@ -270,6 +270,20 @@ bool plat::gameIcon(uint64_t id, std::vector<uint8_t>& jpeg) {
     return true;
 }
 
+bool plat::gameRunning() {
+    static int running = -1;   // the app is closed before the game can change
+    if (running < 0) {
+        running = 0;
+        const AppletType type = appletGetAppletType();
+        if (type != AppletType_Application && type != AppletType_SystemApplication && R_SUCCEEDED(pmdmntInitialize())) {
+            u64 pid = 0;
+            running = R_SUCCEEDED(pmdmntGetApplicationProcessId(&pid)) && pid != 0;
+            pmdmntExit();
+        }
+    }
+    return running == 1;
+}
+
 std::string plat::gameDisplayVersion(uint64_t id) {
     std::unique_ptr<NsApplicationControlData> ctl(new NsApplicationControlData);
     u64 sz = 0;

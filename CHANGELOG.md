@@ -10,6 +10,24 @@ How to write a section (see `tools/release/changelog.py`):
   written for players: what changed for them, and what they need to do, if anything.
 - A release without a section for its version fails in CI.
 
+## 0.58.0 (2026-12-25)
+
+See what the running game just unlocked with one button, and name it yourself.
+
+### New
+- **− opens the running game's achievements**, from the library or a game's page. Start a game, press HOME, open TrophyNX from the album, press −. It used to take a trip through the game's page, Scout and its tools.
+- **Name an achievement on the spot.** Some games only give Scout a number ("Achievement 12"). Do something in the game, come back with −: what just unlocked is marked **New**. Press A and choose its real name. A mistake can be undone from the achievement's details.
+- **Scout works out names by itself.** When a game only has numbers, Scout now reads what its code does around each unlock ("plates washed, 300") and compares it with Steam's texts. If enough of them prove that the numbers follow Steam's order, all get their name. If not, only the clear ones do. Analyze a game again to try it.
+- **Fewer names to give yourself.** The most likely name is already selected. After three that follow the list's order, TrophyNX offers to name all the others at once; one **Unlink** takes them back.
+- **Share your names.** On the same page (L) or on the game's page: when two players give the same name, everybody can get it with the next lists, in the app and in the popups. Nothing is sent unless you choose it.
+
+### Live module
+- 0.46.0: its popups use the shared names too. Restart the console after the update.
+
+### Fixed
+- **Castle Crashers Remastered no longer shows "Achievement 0", "Achievement 1"...** Scout looked for "Remastered" on Steam, where the game is just called Castle Crashers, and kept a PlayStation list that doesn't fit. If you already installed the hook, open the game's Scout panel, press **Start the analysis**, then install it again with an internet connection. What you unlocked is kept.
+- **Scout finds more games on Steam:** when "Remastered", "Definitive Edition" and the like give no result, it searches again without them and lets you choose the game.
+
 ## 0.57.0 (2026-12-25)
 
 Tell TrophyNX whether a game's achievements are right, with one button.

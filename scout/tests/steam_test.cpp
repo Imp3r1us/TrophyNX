@@ -61,7 +61,18 @@ int runSteamTests() {
         SCHECK(bm.count("ACH_JUMP_KILL") && bm.at("ACH_JUMP_KILL") == "jump_kill");
         SCHECK(bm.count("ACH_SUBWAY") && bm.at("ACH_SUBWAY") == "subway");
         SCHECK(steam::builtinMap("0100000000000000").empty());
+        // Castle Crashers Remastered is "Castle Crashers" on Steam, and a list from elsewhere can't name its numbers.
+        const std::string castle = "010001300D14A000";
+        SCHECK(steam::builtinApp(castle).id == 204360 && !steam::builtinApp("0100000000000000").id);
+        const auto cm = steam::parseMap(steam::builtinMap(castle));
+        reflist::List good, plain, psn;
+        SCHECK(reflist::parse(steam::listText(204360, "Castle Crashers", "u", "d", castle, {{"ACH_MEDIC", "Medic", "Heal", false}}, cm), good, why));
+        SCHECK(reflist::parse(steam::listText(204360, "Castle Crashers", "u", "d", castle, {{"ACH_MEDIC", "Medic", "Heal", false}}, {}), plain, why));
+        SCHECK(good.entries.size() == 1 && good.entries[0].id == "ACHIEVEMENT_11" && steam::listFits(castle, good.metaValue("ids")));
+        SCHECK(!steam::listFits(castle, plain.metaValue("ids")) && !steam::listFits(castle, psn.metaValue("ids")) && steam::listFits("0100000000000000", plain.metaValue("ids")));
     }
+    SCHECK(steam::withoutEdition("Alan Wake Remastered") == "Alan Wake" && steam::withoutEdition("GRIME - Definitive Edition") == "GRIME");
+    SCHECK(steam::withoutEdition("Overcooked! 2").empty() && steam::withoutEdition("Remastered").empty());
     const auto map = steam::parseMap("# SUPERHOT\nACH_BULLET_SHOT = bullet_to_bullet\nbad line\n");
     SCHECK(map.size() == 1 && map.at("ACH_BULLET_SHOT") == "bullet_to_bullet");
     const std::string t = steam::listText(1497440, "COCOON", steam::communityUrl(1497440), "2026-12-18T10:00:00Z",

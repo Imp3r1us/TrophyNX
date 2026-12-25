@@ -30,6 +30,13 @@ struct Ran {
     uint64_t address = 0;   // in main
 };
 
+// An achievement the hook recorded since the game started.
+struct Seen {
+    std::string id;        // as in TrophyNX's list
+    std::string name;      // "" when no list names it
+    bool fresh = false;    // it wasn't there at an earlier check of this run of the game
+};
+
 struct Report {
     State state = State::NoGame;
     uint64_t tid = 0;
@@ -41,6 +48,7 @@ struct Report {
     // and left out of ran.
     int step = 0;
     std::vector<Ran> ran;
+    std::vector<Seen> seen;           // the fresh ones first, then those without a name
     std::vector<std::string> lines;   // details, in English
 };
 

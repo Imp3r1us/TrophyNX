@@ -35,7 +35,7 @@ Prefs loadPrefs(const std::string& dataDir) {
         const cJSON* a;
         cJSON_ArrayForEach(a, e) {
             auto str = [&](const char* k) { const cJSON* s = cJSON_GetObjectItem(a, k); return std::string(cJSON_IsString(s) ? s->valuestring : ""); };
-            const ScoutLink l = {str("to"), str("name"), str("desc")};
+            const ScoutLink l = {str("to"), str("name"), str("desc"), (bool)cJSON_IsTrue(cJSON_GetObjectItem(a, "guess"))};
             if (id && a->string && a->string[0] && (!l.to.empty() || !l.name.empty())) p.links[id][a->string] = l;
         }
     }
@@ -72,6 +72,7 @@ bool savePrefs(const std::string& dataDir, const Prefs& p) {
             cJSON_AddStringToObject(o, "to", l.second.to.c_str());
             cJSON_AddStringToObject(o, "name", l.second.name.c_str());
             cJSON_AddStringToObject(o, "desc", l.second.desc.c_str());
+            if (l.second.guess) cJSON_AddBoolToObject(o, "guess", true);
         }
     }
     char* txt = cJSON_Print(root);
@@ -103,6 +104,24 @@ const ScoutLinks& scoutLinks(const Prefs& p, uint64_t id) {
     static const ScoutLinks none;
     auto it = p.links.find(id);
     return it == p.links.end() ? none : it->second;
+}
+
+ScoutLinks sharedNames(const std::string& dataDir, uint64_t id) {
+    ScoutLinks out;
+    std::vector<uint8_t> b;
+    char tid[24];
+    snprintf(tid, sizeof(tid), "%016llX", (unsigned long long)id);
+    if (!readFile(dataDir + "/lists_index.json", b)) return out;
+    b.push_back(0);
+    if (!strstr((const char*)b.data(), (std::string("\"") + tid + "\":").c_str())) return out;   // most games: not even parsed
+    cJSON* root = cJSON_Parse((const char*)b.data());
+    const cJSON* a;
+    cJSON_ArrayForEach(a, cJSON_GetObjectItem(cJSON_GetObjectItem(root, "scout_names"), tid)) {
+        const cJSON *n = cJSON_GetObjectItem(a, "name"), *d = cJSON_GetObjectItem(a, "desc");
+        if (a->string && cJSON_IsString(n) && n->valuestring[0]) out[a->string] = {"", n->valuestring, cJSON_IsString(d) ? d->valuestring : ""};
+    }
+    cJSON_Delete(root);
+    return out;
 }
 
 const std::set<std::string>& hiddenAchievements(const Prefs& p, uint64_t id) {

@@ -435,6 +435,7 @@ void buildLibrary(Library& lib, plat::ProgressFn progress, void* ctx, bool reuse
             else g.support.hook = si->second.hook;   // the rest is in the list itself
         }
         applyScoutLinks(g.achs, scoutLinks(prefs, g.id));
+        if (std::any_of(g.achs.begin(), g.achs.end(), scoutUnnamed)) applySharedNames(g.achs, sharedNames(plat::dataDir(), g.id));
         for (const Achievement& a : g.achs) {
             if (a.scout) g.scoutAdded++;
             else if (a.hookBeside()) g.scoutBeside++;
