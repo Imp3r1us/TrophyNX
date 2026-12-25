@@ -50,6 +50,9 @@ Steam and PlayStation with **R**, or go on without names with **Y**. Offline, it
 need them, so analyze again once online. Wrong game? **X** in the panel picks another one.
 Check matches marked as guesses in your list.
 
+Steam doesn't give the descriptions of hidden achievements. When you analyze a game while online, Scout fills them from the game's
+PlayStation trophies, for the names that are the same in both. The others stay empty.
+
 PlayStation names come from TrueTrophies. Its list of games is downloaded once a month and searched on the console, so the game's
 name isn't sent. A trophy list has no ids from the game's code, only names: Scout can name the achievements by itself in games that
 kept PlayStation's trophy numbers. In the others, [link them](#linking-an-achievement-without-a-clear-name) yourself. Xbox isn't

@@ -292,7 +292,18 @@ bool analyzeGame(const GameTarget& target, const std::vector<std::string>& keywo
     const std::string list_path = std::string(selector::kListsDir) + "/" + draft_id + ".txt";
     reflist::List ref;
     std::string ref_why;
-    const bool have_ref = reflist::load(list_path, ref, ref_why);
+    bool have_ref = reflist::load(list_path, ref, ref_why);
+    if (have_ref && ref.source.rfind("Steam", 0) == 0 &&
+        std::any_of(ref.entries.begin(), ref.entries.end(), [](const reflist::Entry& e) { return e.desc.empty(); })) {
+        // Steam keeps a hidden achievement's description to itself; the PlayStation list has it.
+        report(5, "Getting the hidden achievements' descriptions", "PlayStation list from TrueTrophies", 0.0);
+        size_t filled = 0;
+        std::string why;
+        const bool got = truetrophies::fillDescriptions(draft_id, {target.title_name.empty() ? target.display_name : target.title_name,
+                                                                   target.english_name, ref.metaValue("title")}, filled, why);
+        if (got) have_ref = reflist::load(list_path, ref, ref_why);
+        if (got || !why.empty()) applog::write("descriptions: %u from TrueTrophies%s%s", static_cast<unsigned>(filled), why.empty() ? "" : ": ", why.c_str());
+    }
     std::unique_ptr<reflist::Finder> ref_finder;
     if (have_ref) ref_finder.reset(new reflist::Finder(ref));
     std::function<void(const std::string&, const std::string&, u64)> observer;

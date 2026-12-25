@@ -159,6 +159,7 @@ Install both files and restart. Do the first two once from the album and once wi
       and its achievements are back in the list (Ultimate Chicken Horse: 31).
 - [ ] **− for the running game (0.58.0):** from the album over a hooked game, the footer shows "− Running game" (not without a game);
       − opens what was recorded. Unlock one more, come back: it is marked New; A links an unnamed one, and its popup has that name.
+- [ ] **Hidden descriptions (0.58.1):** analyze a game whose Steam list has empty descriptions (NEW MONOPOLY); the log's "descriptions:" line, the `# descriptions:` line in `lists/<TID>.txt`, the texts on the game's page after installing.
 - [ ] **Names worked out (0.58.0):** analyze Overcooked! 2 again; the log's "clues:" line and "names from the reference list by ...". Check the time and memory of the analysis too.
 - [ ] **Share my names (0.58.0):** after a link, L on that page (or the game's page) asks, sends, and isn't offered again until a name changes.
 - [ ] **Keyboard from the album** over a running game (memory search Y, Steam "type a name"): it may refuse to open.

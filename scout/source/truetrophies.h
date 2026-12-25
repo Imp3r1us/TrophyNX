@@ -70,6 +70,15 @@ std::string listText(const std::string& path, const std::string& retrieved, cons
 // (no Platinum on the page).
 bool fits(size_t entries, size_t slots);
 
+// Steam gives no description of a hidden achievement; the PlayStation list usually has the same one, with its text.
+// A Steam list's file with those blanks filled from a trophy page (same name, letters and digits compared). It must be
+// the same game: at least 3 names and half of the shorter list in common, else filled = 0 and the text is returned as it is.
+// slug: noted in the file.
+std::string withDescriptions(const std::string& list_text, const std::vector<reflist::Entry>& trophies, const std::string& slug, size_t& filled);
+// A Steam list with blanks that nothing was looked up for yet.
+bool wantsDescriptions(const std::string& list_text);
+extern const char* const kNoDescriptions;   // the line added when no page had any, so it isn't asked at each analysis
+
 // The console (truetrophies_switch.cpp): finds the title's page (the sitemap kept on the SD card for 30 days),
 // reads at most a few candidates and writes lists/<tid>.txt from the first that fits (an older list kept as
 // .txt.bak). summary: one line for the log and the hook's checks.
@@ -79,6 +88,8 @@ bool fetchList(const std::string& switch_title, const std::string& tid, size_t s
 
 // The same in two steps, for the player's own search: the pages found (none: true and empty), then the chosen one's
 // list, whatever its size. empty_page: the page was read, but it has no trophies.
+// Fills the blanks of lists/<tid>.txt, when it wants any. titles: the game's names to look for. False: nothing was filled (why).
+bool fillDescriptions(const std::string& tid, const std::vector<std::string>& titles, size_t& filled, std::string& why);
 bool searchGames(const std::string& term, std::vector<Page>& out, std::string& why);
 bool fetchPage(const std::string& path, const std::string& tid, std::string& out_path, std::string& summary,
                bool& empty_page, std::string& why);

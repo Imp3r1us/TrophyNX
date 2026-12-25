@@ -130,6 +130,31 @@ int runTrueTrophiesTests() {
         TCHECK(kt.find("\nruins | A Prince Appears | Rescue Yukiko Amagi | hidden\n") != std::string::npos);
     }
 
+    // Steam's blanks (hidden achievements) filled from the PlayStation list.
+    {
+        const std::string steam = "# TrophyScout reference list: id | name | description | hidden\n# source: Steam 1 Game\n# title: Game\n"
+                                  "A1 | Good Start | Buy a property.\nA2 | The Tycoon! |  | hidden\nA3 | Jail Bird |  | hidden\n"
+                                  "A4 | Only On Steam |  | hidden\nA5 | Twice |  | hidden\n";
+        auto entry = [](const char* name, const char* desc) { reflist::Entry x; x.name = name; x.desc = desc; return x; };
+        const std::vector<reflist::Entry> psn = {entry("Platinum", "All"), entry("Good start", "Other words"), entry("The Tycoon", "Own it | all"),
+                                                 entry("Jail bird", "Go to jail"), entry("Twice", "One"), entry("Twice", "Two")};
+        size_t filled = 0;
+        TCHECK(truetrophies::wantsDescriptions(steam));
+        const std::string full = truetrophies::withDescriptions(steam, psn, "Game", filled);
+        TCHECK(filled == 2);
+        reflist::List l;
+        std::string why;
+        TCHECK(reflist::parse(full, l, why) && l.entries.size() == 5 && l.source == "Steam 1 Game" && l.metaValue("title") == "Game");
+        if (l.entries.size() == 5) {
+            TCHECK(l.entries[0].desc == "Buy a property." && l.entries[1].desc.find("Own it") == 0 && l.entries[1].hidden);
+            TCHECK(l.entries[2].id == "A3" && l.entries[2].desc == "Go to jail" && l.entries[3].desc.empty() && l.entries[4].desc.empty());
+        }
+        TCHECK(!truetrophies::wantsDescriptions(full) && !truetrophies::wantsDescriptions(truetrophies::kNoDescriptions + steam));
+        // another game with one name in common, and lists that aren't Steam's
+        TCHECK(truetrophies::withDescriptions(steam, {entry("The Tycoon", "x"), entry("B", "y"), entry("C", "z"), entry("D", "z")}, "Other", filled) == steam && !filled);
+        TCHECK(!truetrophies::wantsDescriptions("# source: my list\nA | B | \n"));
+    }
+
     if (!failures) std::printf("truetrophies: all checks passed\n");
     return failures;
 }

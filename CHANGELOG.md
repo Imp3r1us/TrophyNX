@@ -10,6 +10,13 @@ How to write a section (see `tools/release/changelog.py`):
   written for players: what changed for them, and what they need to do, if anything.
 - A release without a section for its version fails in CI.
 
+## 0.58.1 (2026-12-25)
+
+Hidden achievements found by Scout get their descriptions.
+
+### Fixed
+- **Achievements without a description.** Steam gives the name of a hidden achievement but not its description, so Scout left it empty. Scout now takes the missing texts from the game's PlayStation trophies (TrueTrophies) when the names are the same. **Analyze the game again, then install its hook**, while online. A few can stay empty: games without a PlayStation version, or with other trophies there.
+
 ## 0.58.0 (2026-12-25)
 
 See what the running game just unlocked with one button, and name it yourself.
