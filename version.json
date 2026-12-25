@@ -1,0 +1,45 @@
+{
+ "commit": "be58a9e51c3d0ee0c8c51a31b8c024bf2ee292f9",
+ "date": "2026-12-25 22:48 UTC",
+ "message": "Merge pull request #210 from Imp3r1us/claude/gallant-johnson-xgddpi",
+ "notes": [
+  "Send logs, on a game's page: when something doesn't work, the logs about this game go to the Trop...",
+  "Fixed: Achievements without a description. Steam gives the name of a hidden achievement but not i...",
+  "Fixed: \"Low system memory\" when memory was fine. The live module showed this message for every sy...",
+  "Module: 0.46.1: the clearer message. Restart the console after the update."
+ ],
+ "app_version": "0.58.1",
+ "module_version": "0.46.1",
+ "files": [
+  {
+   "path": "atmosphere/contents/420000000000AC01/exefs.nsp",
+   "asset": "sys-trophynx.nsp",
+   "size": 934310,
+   "sha256": "80feb4d207c4d5b3072eea9029239fd719d3a0784be8d9864ade898df223a4ef"
+  },
+  {
+   "path": "atmosphere/contents/420000000000AC01/flags/boot2.flag",
+   "asset": "sys-trophynx-flags-boot2.flag",
+   "size": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "path": "atmosphere/contents/420000000000AC01/toolbox.json",
+   "asset": "sys-trophynx-toolbox.json",
+   "size": 92,
+   "sha256": "950061068b5fd9c554891f1e21538f2755dfd2c81073ef753fef0eadc9d7af49"
+  },
+  {
+   "path": "switch/.overlays/TrophyNX.ovl",
+   "asset": "TrophyNX.ovl",
+   "size": 467000,
+   "sha256": "d90cebf7b8470308da8d9c40a0537bc436f108d50adcd4be927278975e2f079f"
+  },
+  {
+   "path": "switch/TrophyNX.nro",
+   "asset": "TrophyNX.nro",
+   "size": 8343214,
+   "sha256": "d216775e5ad5da1a31cf8972ad103e59b26bcd7e41c789037bafd985f5bab9d2"
+  }
+ ]
+}
