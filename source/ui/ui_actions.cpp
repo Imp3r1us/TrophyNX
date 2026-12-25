@@ -156,6 +156,7 @@ void confirmInput(UI& ui, uint32_t down) {
     if (!ui.confirmSel) return;
     if (what == CONFIRM_QUIT) { ui.quit = true; return; }
     if (what == CONFIRM_ORDER) { actOrder(ui); return; }
+    if (what == CONFIRM_LOGS) { shareLogs(ui); return; }
     if (what == CONFIRM_NAMES) { shareNames(ui); return; }
     if (what == CONFIRM_HOOK) { scoutUninstall(ui); viewChanged(ui); clampScroll(ui); return; }
     const int n = what == CONFIRM_ACH ? relockAchievements(ui.lib, ui.sel, ui.relockAch) : relockAchievements(ui.lib, what == CONFIRM_GAME ? ui.sel : -1, -1);

@@ -122,6 +122,17 @@ void shareNames(UI& ui) {
     ui.toast = sent ? std::string(TR("toast.names_sent")) : i18n::fmt("toast.names_failed", {{"error", err}});
 }
 
+void shareLogs(UI& ui) {
+    ui.loadingKey = "loading.logs";
+    ui.lastProgress = -1;
+    drawLoading(ui, 0, 0);
+    std::string err;
+    const std::string id = sendLogs(ui.lib.games[ui.sel], err);
+    ui.loadingKey = "loading.reading";
+    if (!id.empty()) ui.logsSent = id.substr(0, 8);
+    ui.toast = id.empty() ? i18n::fmt("toast.logs_failed", {{"error", err}}) : i18n::fmt("toast.logs_sent", {{"id", ui.logsSent}});
+}
+
 void reportInput(UI& ui, uint32_t down) {
     if (ui.report == ASK) {
         if (down & plat::BTN_LEFT) ui.repSel = std::max(0, ui.repSel - 1);

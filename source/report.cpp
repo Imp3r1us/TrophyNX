@@ -3,6 +3,7 @@
 #include "platform.h"
 #include "rules.h"
 #include "share.h"
+#include "tnx_paths.h"
 #include "version.h"
 #include <algorithm>
 #include <cstdio>
@@ -163,4 +164,82 @@ std::string namesJson(uint64_t id, const std::string& key, const std::map<std::s
 
 std::string sendNames(uint64_t id, const std::string& key, const std::map<std::string, std::string>& names, std::string& err) {
     return sendJson(namesJson(id, key, names, APP_VERSION), err);
+}
+
+// ---------------------------------------------------------------- logs
+static const size_t LOG_MAX = 256 * 1024, ANALYSIS_MAX = 1024 * 1024;
+
+std::string withoutUserIds(const std::string& t) {
+    std::string out;
+    for (size_t i = 0; i < t.size();) {
+        size_t e = i;
+        bool hex = true;
+        for (; e < t.size() && isalnum((unsigned char)t[e]); e++) hex = hex && isxdigit((unsigned char)t[e]);
+        if (e == i) { out += t[i++]; continue; }
+        out += hex && e - i == 32 ? "<id>" : t.substr(i, e - i);
+        i = e;
+    }
+    return out;
+}
+
+/// The end of a log (its newest lines), or the start of any other file.
+static void addLog(std::vector<LogFile>& out, const std::string& path, const std::string& name, size_t most, bool end) {
+    std::string t;
+    if (FILE* f = fopen(path.c_str(), "rb")) {
+        fseek(f, 0, SEEK_END);
+        const long size = ftell(f), from = end && size > (long)most ? size - (long)most : 0;
+        fseek(f, from, SEEK_SET);
+        t.resize(size > 0 ? std::min((size_t)size, most) : 0);
+        t.resize(t.empty() ? 0 : fread(&t[0], 1, t.size(), f));
+        fclose(f);
+        if (from) {   // not half a line, nor half an id
+            const size_t nl = t.find('\n');
+            t.erase(0, nl == std::string::npos ? 0 : nl + 1);
+        }
+    }
+    std::replace(t.begin(), t.end(), '\0', ' ');   // a card pulled out while it was written
+    if (!t.empty()) out.push_back({name, withoutUserIds(t)});
+}
+
+std::vector<LogFile> collectLogs(const Game& g, const std::string& dataDir, const std::string& scoutDir) {
+    std::vector<LogFile> out;
+    char tid[24];
+    snprintf(tid, sizeof(tid), "%016llX", (unsigned long long)g.id);
+    const std::string id = tid;
+    addLog(out, scoutDir + "/log.txt", "scout_log.txt", LOG_MAX, true);
+    addLog(out, scoutDir + "/output/" + id + "_analysis.txt", "analysis.txt", ANALYSIS_MAX, false);
+    addLog(out, scoutDir + "/hooks/" + id + "/hook.txt", "hook.txt", LOG_MAX, false);
+    addLog(out, scoutDir + "/lists/" + id + ".txt", "names.txt", LOG_MAX, false);
+    addLog(out, dataDir + "/games/" + id + ".json", "list.json", LOG_MAX, false);
+    addLog(out, dataDir + "/live_log.txt", "live_log.txt", LOG_MAX, true);
+    std::string debug;
+    for (const std::string& l : g.debug) debug += l + "\n";
+    if (!debug.empty()) out.push_back({"debug.txt", withoutUserIds(debug)});
+    return out;
+}
+
+std::string logsJson(const Game& g, const std::string& gameVersion, const std::vector<LogFile>& files, const std::string& appVersion) {
+    cJSON* o = cJSON_CreateObject();
+    cJSON_AddStringToObject(o, "format", "trophynx-logs");
+    cJSON_AddNumberToObject(o, "version", 1);
+    cJSON_AddStringToObject(o, "app_version", appVersion.c_str());
+    char tid[24];
+    snprintf(tid, sizeof(tid), "%016llX", (unsigned long long)g.id);
+    cJSON_AddStringToObject(o, "title_id", tid);
+    cJSON_AddStringToObject(o, "name", g.name.c_str());
+    cJSON_AddStringToObject(o, "game_display", gameVersion.c_str());
+    cJSON* a = cJSON_AddArrayToObject(o, "files");
+    for (const LogFile& f : files) {
+        cJSON* x = cJSON_CreateObject();
+        cJSON_AddStringToObject(x, "name", f.name.c_str());
+        cJSON_AddStringToObject(x, "text", f.text.c_str());
+        cJSON_AddItemToArray(a, x);
+    }
+    return printed(o);
+}
+
+std::string sendLogs(const Game& g, std::string& err) {
+    const std::vector<LogFile> files = collectLogs(g, plat::dataDir(), plat::sdRoot() + TNX_SCOUT_DIR);
+    if (files.empty()) { err = "no logs"; return ""; }
+    return sendJson(logsJson(g, plat::gameDisplayVersion(g.id), files, APP_VERSION), err);
 }

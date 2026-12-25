@@ -228,6 +228,7 @@ flowchart LR
     answers["Does this work?<br/>(answers from the app)"] --> reports["reports.yml<br/>issue + tested/ pull requests"]
     names["Share my names<br/>(from the app)"] --> njob["reports.yml<br/>names/ pull requests"]
     njob -- "merged: data/scout_names" --> builds
+    logs["Send logs<br/>(from the app)"] --> ljob["player-logs.yml, by hand<br/>branch player-logs, encrypted for its reader"]
 ```
 
 | Tool | Folder | Job |

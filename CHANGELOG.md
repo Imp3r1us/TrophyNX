@@ -12,7 +12,10 @@ How to write a section (see `tools/release/changelog.py`):
 
 ## 0.58.1 (2026-12-25)
 
-Hidden achievements found by Scout get their descriptions.
+Send a game's logs from the app, and hidden achievements get their descriptions.
+
+### New
+- **Send logs**, on a game's page: when something doesn't work, the logs about this game go to the TrophyNX project without taking the SD card out. The app then shows a number: write it in your GitHub issue. They stay private, are deleted after 90 days, and hold neither your name, your passwords nor your saves. Nothing is sent unless you ask.
 
 ### Fixed
 - **Achievements without a description.** Steam gives the name of a hidden achievement but not its description, so Scout left it empty. Scout now takes the missing texts from the game's PlayStation trophies (TrueTrophies) when the names are the same. **Analyze the game again, then install its hook**, while online. A few can stay empty: games without a PlayStation version, or with other trophies there.

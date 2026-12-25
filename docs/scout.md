@@ -103,6 +103,9 @@ Scout also tries on its own: it reads what the game's code does around each unlo
 enough, the most likely name is already selected on the link page, and after three links that follow the list's order TrophyNX offers to name
 the others. Those are a guess: they aren't shared, and **Unlink** on one takes them all back.
 
+If something doesn't work, **Send logs** on the game's page sends what Scout and the live module wrote about this game to the project.
+The app shows a number: put it in your issue.
+
 **Share my names**, on the game's page, sends the names you gave. When two players agree, everybody can get them. If a name you received is
 wrong, link the achievement to the right one: your own choice always wins.
 

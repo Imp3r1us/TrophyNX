@@ -11,6 +11,8 @@ static int fails = 0;
 static void ok(bool c, const char* m) { printf("%s %s\n", c ? "ok  " : "FAIL", m); if (!c) fails++; }
 static std::string g_dir;
 std::string plat::dataDir() { return g_dir; }
+std::string plat::sdRoot() { return g_dir + "/"; }
+std::string plat::gameDisplayVersion(uint64_t) { return "1.0"; }
 std::string shareUrl() { return "https://collector"; }
 static std::string g_sent;
 std::string postShareFile(const std::string&, const std::string& json, plat::ProgressFn, void*, std::string& err) {
@@ -93,6 +95,20 @@ int main(int argc, char** argv) {
     NameStates ns;
     ns[n.id] = {"00000000000000aa", namesText(names)};
     ok(saveNameStates(g_dir, ns) && loadNameStates(g_dir).at(n.id).sent == namesText(names) && loadNameStates(g_dir).at(n.id).key == "00000000000000aa", "remembered, so that they aren't offered again");
+    // "Send logs"
+    ok(withoutUserIds("user 0123456789abcdef0123456789ABCDEF.json, build 0123456789ABCDEF0123456789ABCDEF01234567") ==
+       "user <id>.json, build 0123456789ABCDEF0123456789ABCDEF01234567", "user ids are left out, build ids stay");
+    const std::string sc = g_dir + "/scout";
+    makeDirs(sc + "/output"); makeDirs(sc + "/hooks/0100000000ABC000");
+    writeFile(sc + "/log.txt", std::string(300 * 1024, 'x') + "\nlast line\n");
+    writeFile(sc + "/hooks/0100000000ABC000/hook.txt", "hook");
+    writeFile(g_dir + "/log.txt", "User: Somebody");
+    n.debug = {"one", "two"};
+    const auto logs = collectLogs(n, g_dir, sc);
+    ok(logs.size() == 3 && logs[0].name == "scout_log.txt" && logs[0].text == "last line\n" && logs[1].text == "hook" && logs[2].text == "one\ntwo\n", "the game's logs, the end of a long one, not log.txt");
+    const std::string lj = logsJson(n, "1.0", logs, "9.9.9");
+    ok(lj.find(R"("format":"trophynx-logs")") != std::string::npos && lj.find(R"("title_id":"0100000000ABC000")") != std::string::npos &&
+       lj.find(R"({"name":"hook.txt","text":"hook"})") != std::string::npos && lj.find("Somebody") == std::string::npos, "what is sent");
     printf(fails ? "%d FAILED\n" : "ALL PASSED\n", fails);
     return fails ? 1 : 0;
 }

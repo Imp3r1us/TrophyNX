@@ -52,3 +52,14 @@ std::string sendNames(uint64_t id, const std::string& key, const std::map<std::s
 std::string reportJson(const Report& r, const std::string& appVersion);
 /// Sends it. Its id on the collector, or "" with err.
 std::string sendReport(const Report& r, std::string& err);
+
+/// "Send logs" on a game's page: what Scout and the live module wrote about it, for when something doesn't work and copying files
+/// off the SD card isn't possible. Sent only when the player says so; stays private on the collector (tools/pc2switch/logs.js).
+struct LogFile { std::string name, text; };
+/// Those that exist: Scout's log, analysis, hook and names of the game, its list, the end of live_log.txt, the page's debug log.
+/// Not log.txt (every game, the user's name), a save or a password file.
+std::vector<LogFile> collectLogs(const Game& g, const std::string& dataDir, const std::string& scoutDir);
+std::string withoutUserIds(const std::string& text);   ///< 32 hex digits on their own (a user id) -> "<id>"
+std::string logsJson(const Game& g, const std::string& gameVersion, const std::vector<LogFile>& files, const std::string& appVersion);
+/// Sends them. The id on the collector, or "" with err.
+std::string sendLogs(const Game& g, std::string& err);
