@@ -262,8 +262,8 @@ App builtinApp(const std::string& tid) {
     return a;
 }
 
-bool listFits(const std::string& tid, const reflist::List& list) {
-    return !builtinFor(tid) || !list.metaValue("ids").empty();
+bool listFits(const std::string& tid, const std::string& list_ids) {
+    return !builtinFor(tid) || !list_ids.empty();
 }
 
 std::string withoutEdition(const std::string& term) {

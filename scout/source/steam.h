@@ -55,8 +55,8 @@ std::string builtinMap(const std::string& tid);
 // The Steam game that map is for (id 0: no map). The map fits no other list, and the Switch title can be another one
 // (Castle Crashers Remastered is "Castle Crashers" on Steam).
 App builtinApp(const std::string& tid);
-// Whether a kept list (lists/<TID>.txt) can name this title's hook: with a built-in map, only one made through a map.
-bool listFits(const std::string& tid, const reflist::List& list);
+// Whether a kept list (lists/<TID>.txt; list_ids: its "ids" line) can name this title's hook: with a built-in map, only one made through a map.
+bool listFits(const std::string& tid, const std::string& list_ids);
 // A search term without what an edition adds at its end ("Alan Wake Remastered" -> "Alan Wake"); "" when there's nothing to drop.
 std::string withoutEdition(const std::string& term);
 

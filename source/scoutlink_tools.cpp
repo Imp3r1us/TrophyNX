@@ -35,7 +35,7 @@ std::vector<memsearch::Achievement> toScout(const std::vector<scoutlink::Choice>
 bool steamList(uint64_t tid, reflist::List& out) {
     std::string why;
     const std::string path = root() + "/" TNX_SCOUT_DIR "/lists/" + selector::titleIdHex(tid) + ".txt";
-    return pathExists(path) && reflist::load(path, out, why) && steam::listFits(selector::titleIdHex(tid), out);
+    return pathExists(path) && reflist::load(path, out, why) && steam::listFits(selector::titleIdHex(tid), out.metaValue("ids"));
 }
 
 }  // namespace

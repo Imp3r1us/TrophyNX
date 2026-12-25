@@ -68,8 +68,8 @@ int runSteamTests() {
         reflist::List good, plain, psn;
         SCHECK(reflist::parse(steam::listText(204360, "Castle Crashers", "u", "d", castle, {{"ACH_MEDIC", "Medic", "Heal", false}}, cm), good, why));
         SCHECK(reflist::parse(steam::listText(204360, "Castle Crashers", "u", "d", castle, {{"ACH_MEDIC", "Medic", "Heal", false}}, {}), plain, why));
-        SCHECK(good.entries.size() == 1 && good.entries[0].id == "ACHIEVEMENT_11" && steam::listFits(castle, good));
-        SCHECK(!steam::listFits(castle, plain) && !steam::listFits(castle, psn) && steam::listFits("0100000000000000", plain));
+        SCHECK(good.entries.size() == 1 && good.entries[0].id == "ACHIEVEMENT_11" && steam::listFits(castle, good.metaValue("ids")));
+        SCHECK(!steam::listFits(castle, plain.metaValue("ids")) && !steam::listFits(castle, psn.metaValue("ids")) && steam::listFits("0100000000000000", plain.metaValue("ids")));
     }
     SCHECK(steam::withoutEdition("Alan Wake Remastered") == "Alan Wake" && steam::withoutEdition("GRIME - Definitive Edition") == "GRIME");
     SCHECK(steam::withoutEdition("Overcooked! 2").empty() && steam::withoutEdition("Remastered").empty());
