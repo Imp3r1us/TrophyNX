@@ -43,7 +43,7 @@ static const uint32_t TIER_COLORS[4] = {0xFFCD8B4E, 0xFFC3CAD4, 0xFFF2C14E, 0xFF
 enum { SCR_LIBRARY = 0, SCR_GAME = 1 };
 enum { SORT_FEATURED, SORT_RECENT, SORT_PROGRESS, SORT_PLAYTIME, SORT_NAME, SORT_SCOUT, SORT_COUNT };
 enum { MENU_NONE, MENU_SORT, MENU_FILTER, MENU_HIDDEN };   ///< the small menus of the new look
-enum { TOOL_SCOUT, TOOL_CAPTURES, TOOL_DEBUG, TOOL_RELOCK, TOOL_HIDDEN, TOOL_SEND, TOOL_REPORT };   ///< on a game's page
+enum { TOOL_SCOUT, TOOL_CAPTURES, TOOL_DEBUG, TOOL_RELOCK, TOOL_HIDDEN, TOOL_SEND, TOOL_REPORT, TOOL_NAMES };   ///< on a game's page
 enum { FILT_ALL, FILT_UNLOCKED, FILT_LOCKED, FILT_HIDDEN, FILT_SCOUT, FILT_COUNT };   // FILT_SCOUT: only for games with achievements from Scout
 
 /// New look: the sections of the left rail, from top to bottom.
@@ -91,6 +91,8 @@ struct UI {
     bool debug = false;
     int confirm = 0;          ///< 0 none, 1 one achievement, 2 whole game, 3 everything
     bool canSend = false;     ///< the game page's save can't be read and sharing is on: "Send this save" (openGamePage)
+    std::map<std::string, std::string> names;   ///< the names the player gave in this game (report.h)
+    bool namesNew = false;   ///< they weren't shared yet: the page offers it
     bool canReport = false;   ///< the game page can ask "Does this work?" (report.h)
     int report = 0;           ///< 0 none, 1 the question, 2 which achievements are wrong (ui_report.cpp)
     int repSel = 0;           ///< the question: button with the focus
@@ -274,7 +276,7 @@ void actLink(UI& ui, const scoutlink::Choice& target);   ///< ui.linkFrom is thi
 void actUnlink(UI& ui, int ach);
 void actHide(UI& ui, const std::string& achId, bool hide);   ///< one of the selected game's Scout achievements
 
-enum { CONFIRM_ACH = 1, CONFIRM_GAME, CONFIRM_ALL, CONFIRM_QUIT, CONFIRM_HOOK };
+enum { CONFIRM_ACH = 1, CONFIRM_GAME, CONFIRM_ALL, CONFIRM_QUIT, CONFIRM_HOOK, CONFIRM_NAMES };
 
 /// New look, shared parts (ui_widgets.cpp). Text is placed by its baseline, so it lands the same with any font.
 int text(UI& ui, int x, int base, int px, const std::string& s, uint32_t col, int weight = REGULAR, int maxW = -1);
@@ -356,6 +358,8 @@ static const int REPORT_ROWS = 10;
 void loadReportTool(UI& ui);              ///< ui.canReport for the page's game
 std::string reportAnswer(const UI& ui);   ///< what the player already said, "" = nothing yet
 void openReport(UI& ui);
+void loadNamesToShare(UI& ui);           ///< ui.namesNew for the selected game
+void shareNames(UI& ui);                 ///< sends them (after CONFIRM_NAMES)
 void reportInput(UI& ui, uint32_t down);
 void drawReport(UI& ui);
 /// The share list: games with a save, ticked to share; what is sent and what for. Only X sends.

@@ -25,7 +25,7 @@ const USABLE = new Set(['json', 'json-xor', 'byml', 'gvas', 'nrbf', 'sgb', 'delt
 
 // A shared scan -> the bundle samples/ gets, or throws with the reason. Only known fields are kept: no "user".
 function sanitize(b) {
-  if (b && b.format === 'trophynx-report') return null;   // an answer to "Does this work?" (reports.js)
+  if (b && (b.format === 'trophynx-report' || b.format === 'trophynx-names')) return null;   // answers, names (reports.js, names.js)
   if (!b || typeof b !== 'object' || b.format !== 'trophynx-scan') throw new Error('not a TrophyNX scan');
   if (!Array.isArray(b.games) || b.games.length > MAX_GAMES) throw new Error('no game list');
   const games = [];

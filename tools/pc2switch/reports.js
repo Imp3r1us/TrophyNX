@@ -142,7 +142,8 @@ function markTested(l, g, issue, date) {
   return setSupport(fs.readFileSync(l.file, 'utf8'), { ...old, status: 'tested', tested: [...(old.tested || []), entry] });
 }
 
-async function fetchAnswers({ base, token, lists, fetchFn = fetch, log = console.log }) {
+// read(gz): one upload -> what is wanted from it, or null (names.js reads its own kind)
+async function fetchAnswers({ base, token, read, what = 'reports', fetchFn = fetch, log = console.log }) {
   const api = async p => {
     const r = await fetchFn(base.replace(/\/+$/, '') + p, { headers: { authorization: 'Bearer ' + token } });
     if (!r.ok) throw new Error(p.split('?')[0] + ': HTTP ' + r.status);
@@ -158,10 +159,10 @@ async function fetchAnswers({ base, token, lists, fetchFn = fetch, log = console
   const small = objects.filter(o => o.size <= MAX_GZ && /\.json\.gz$/.test(o.key || '')).sort((a, b) => a.uploaded < b.uploaded ? -1 : a.uploaded > b.uploaded ? 1 : 0);
   const answers = [];
   for (const o of small) {
-    const a = parse(Buffer.from(await (await api('/object?key=' + encodeURIComponent(o.key))).arrayBuffer()), lists);
+    const a = read(Buffer.from(await (await api('/object?key=' + encodeURIComponent(o.key))).arrayBuffer()));
     if (a) answers.push(a);
   }
-  log(`reports: ${objects.length} upload(s), ${answers.length} answer(s)`);
+  log(`${what}: ${objects.length} upload(s), ${answers.length} answer(s)`);
   return answers;
 }
 
@@ -169,7 +170,7 @@ async function fetchAnswers({ base, token, lists, fetchFn = fetch, log = console
 async function run({ base, token, root = ROOT, repo, gh, git, python, fetchFn, dry = false, today = new Date().toISOString().slice(0, 10), log = console.log }) {
   const cache = new Map();
   const lists = tid => { if (!cache.has(tid)) cache.set(tid, loadList(root, tid, git)); return cache.get(tid); };
-  const t = tally(await fetchAnswers({ base, token, lists, fetchFn, log }));
+  const t = tally(await fetchAnswers({ base, token, read: gz => parse(gz, lists), fetchFn, log }));
   const body = issueBody(t, lists);
   if (dry) { log(body); return t; }
   const api = (p, method, data) => JSON.parse(gh(['api', `repos/${repo}/${p}`, ...(method ? ['-X', method, '--input', '-'] : [])], data && JSON.stringify(data)).toString() || 'null');
@@ -233,4 +234,4 @@ async function main(argv) {
 }
 
 if (require.main === module) main(process.argv.slice(2)).then(c => process.exit(c), e => { console.error('reports: ' + e.message); process.exit(1); });
-module.exports = { listHash, behaviour, parse, tally, issueBody, setSupport, run, TITLE };
+module.exports = { listHash, behaviour, parse, tally, issueBody, setSupport, run, fetchAnswers, md, MAX_JSON, TITLE };

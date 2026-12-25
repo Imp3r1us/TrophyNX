@@ -32,4 +32,6 @@ void setGameOff(Prefs& p, uint64_t titleId, bool off);
 void setAchievementHidden(Prefs& p, uint64_t titleId, const std::string& achId, bool hidden);
 /// The ids hidden in this game (empty: none).
 const ScoutLinks& scoutLinks(const Prefs& p, uint64_t titleId);
+/// Names other players gave this game's Scout achievements ("scout_names" of the lists index the app downloads, lists.h): by id.
+ScoutLinks sharedNames(const std::string& dataDir, uint64_t titleId);
 const std::set<std::string>& hiddenAchievements(const Prefs& p, uint64_t titleId);

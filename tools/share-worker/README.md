@@ -16,7 +16,8 @@ Shared saves are private: they are never committed, never stored in the Actions 
 and never published. Only the drafts made from them reach the pull request, and the drafts name no scan.
 
 The answers to **Does this work?** (a game's page) use the same `/upload`: a few KB of JSON, format `trophynx-report`. The daily
-**Player reports** workflow reads them (`tools/pc2switch/reports.js`); `inbox.js` leaves them out.
+**Player reports** workflow reads them (`tools/pc2switch/reports.js`); `inbox.js` leaves them out. The same goes for **Share my names** (format `trophynx-names`, read by
+`tools/pc2switch/names.js`).
 
 ## Setting it up (once)
 

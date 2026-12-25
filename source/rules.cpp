@@ -526,6 +526,20 @@ void applyScoutLinks(std::vector<Achievement>& achs, const ScoutLinks& links) {
     }
 }
 
+bool scoutUnnamed(const Achievement& a) { return a.scout && a.linked.empty() && matchKey(a.name) == matchKey(a.id); }
+
+void applySharedNames(std::vector<Achievement>& achs, const ScoutLinks& names) {
+    for (Achievement& a : achs) {
+        const auto n = names.find(a.id);
+        if (n == names.end() || !scoutUnnamed(a)) continue;
+        const std::string key = matchKey(n->second.name);   // the list has it already, or the player gave it to another one
+        if (std::any_of(achs.begin(), achs.end(), [&](const Achievement& o) { return matchKey(o.name) == key; })) continue;
+        a.name = n->second.name;
+        a.desc = n->second.desc;
+        a.hidden = false;
+    }
+}
+
 void dropHiddenAchievements(std::vector<Achievement>& achs, const std::set<std::string>& ids, std::vector<Achievement>* dropped) {
     if (ids.empty()) return;
     std::vector<Achievement> keep;

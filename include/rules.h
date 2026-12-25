@@ -83,6 +83,10 @@ void dropScoutAchievements(std::vector<Achievement>& achs);
 /// memory rules and its id as an alias; one linked to a name only takes that name. A link whose achievement or target
 /// is gone (list changed, hook removed) does nothing, or falls back to the name.
 void applyScoutLinks(std::vector<Achievement>& achs, const ScoutLinks& links);
+/// Found by Scout under a number or a code only: its name is its id ("Achievement 12"), and nobody linked it.
+bool scoutUnnamed(const Achievement& a);
+/// Names from other players (sharedNames), after the player's own links: only for the ones without a name.
+void applySharedNames(std::vector<Achievement>& achs, const ScoutLinks& names);
 /// Only from the play log (hours, days...): no save, no memory.
 bool playLogOnly(const Achievement& a);
 /// The single ones the player hid (Prefs::hiddenAchs): the same, for the achievements Scout added with one of these ids.

@@ -76,6 +76,23 @@ int main(int argc, char** argv) {
     ok(back.size() == 2 && back.at(g.id).list == 0xfedcba9876543210ULL && back.at(g.id).works && back.at(g.id).key == "00000000000000aa" && !back.at(2).works, "...and read again");
     writeFile(g_dir + "/reports.json", "{broken");
     ok(loadReportStates(g_dir).empty(), "a broken file: no answers");
+
+    // "Share my names"
+    Game n;
+    n.id = g.id;
+    n.englishNames["boss"] = "The Boss";
+    Achievement a;
+    a.id = "boss"; a.name = "Le boss"; a.linked = {"achievement_1"};
+    n.achs.push_back(a);
+    a.id = "achievement_2"; a.name = "Chef"; a.linked = {"achievement_2"};
+    n.achs.push_back(a);
+    const auto names = namesToShare(n, {{"achievement_1", {"boss", "Le boss", ""}}, {"achievement_2", {"", "Chef", ""}}, {"achievement_9", {"", "Gone", ""}}});
+    ok(names.size() == 2 && names.at("achievement_1") == "The Boss" && names.at("achievement_2") == "Chef", "names to share: in English, not those of a hook that is gone");
+    ok(sendNames(n.id, "00000000000000aa", names, err) == "0123456789abcdef" &&
+       g_sent.find(R"("format":"trophynx-names")") != std::string::npos && g_sent.find(R"("title_id":"0100000000ABC000","key":"00000000000000aa","names":{"achievement_1":"The Boss","achievement_2":"Chef"})") != std::string::npos, "what is sent");
+    NameStates ns;
+    ns[n.id] = {"00000000000000aa", namesText(names)};
+    ok(saveNameStates(g_dir, ns) && loadNameStates(g_dir).at(n.id).sent == namesText(names) && loadNameStates(g_dir).at(n.id).key == "00000000000000aa", "remembered, so that they aren't offered again");
     printf(fails ? "%d FAILED\n" : "ALL PASSED\n", fails);
     return fails ? 1 : 0;
 }

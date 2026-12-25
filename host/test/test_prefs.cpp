@@ -40,6 +40,13 @@ int main() {
     CHECK(gameOff(q, 0x0100ABCD00012000ULL) && gameOff(q, 0x01000000000AA000ULL) && !gameOff(q, 1));
     setGameOff(q, 0x0100ABCD00012000ULL, false);
     CHECK(!gameOff(q, 0x0100ABCD00012000ULL) && q.offGames.size() == 1);
+    CHECK(sharedNames(dir, 0x0100ABCD00012000ULL).empty());
+    writeFile(dir + "/lists_index.json", "{\"rev\":1,\"files\":{\"0100ABCD00013000.json\":{}},\"scout_names\":{\"0100ABCD00012000\":{\"achievement_1\":{\"name\":\"Chef\",\"desc\":\"Cook\"},\"x\":{\"name\":5}}}}");
+    const ScoutLinks sn = sharedNames(dir, 0x0100ABCD00012000ULL);
+    CHECK(sn.size() == 1 && sn.at("achievement_1").name == "Chef" && sn.at("achievement_1").desc == "Cook" && sharedNames(dir, 0x0100ABCD00013000ULL).empty());
+    writeFile(dir + "/lists_index.json", "{\"0100ABCD00012000\": broken");
+    CHECK(sharedNames(dir, 0x0100ABCD00012000ULL).empty());
+    remove((dir + "/lists_index.json").c_str());
     writeFile(dir + "/prefs.json", "not json");
     CHECK(!loadPrefs(dir).hideGeneric);
     printf(fails ? "%d failures\n" : "prefs: ok\n", fails);

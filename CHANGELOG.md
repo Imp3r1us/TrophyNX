@@ -17,6 +17,10 @@ See what the running game just unlocked with one button, and name it yourself.
 ### New
 - **− opens the running game's achievements**, from the library or a game's page. Start a game, press HOME, open TrophyNX from the album, press −. It used to take a trip through the game's page, Scout and its tools.
 - **Name an achievement on the spot.** Some games only give Scout a number ("Achievement 12"). Do something in the game, come back with −: what just unlocked is marked **New**. Press A and choose its real name. A mistake can be undone from the achievement's details.
+- **Share your names.** On the same page (L) or on the game's page: when two players give the same name, everybody can get it with the next lists, in the app and in the popups. Nothing is sent unless you choose it.
+
+### Live module
+- 0.46.0: its popups use the shared names too. Restart the console after the update.
 
 ### Fixed
 - **Castle Crashers Remastered no longer shows "Achievement 0", "Achievement 1"...** Scout looked for "Remastered" on Steam, where the game is just called Castle Crashers, and kept a PlayStation list that doesn't fit. If you already installed the hook, open the game's Scout panel, press **Start the analysis**, then install it again with an internet connection. What you unlocked is kept.

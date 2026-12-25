@@ -21,10 +21,12 @@ struct FakeBranch {
     std::map<std::string, std::string> minApp;           // name -> "X.Y.Z"
     std::map<std::string, std::string> badBundleText;    // name -> text served in the bundle instead
     int fetches = 0, bundleFetches = 0, status = 200;
+    std::string names;                                   // "scout_names"
     std::string index() const {
         cJSON* r = cJSON_CreateObject();
         cJSON_AddNumberToObject(r, "rev", (double)rev);
         cJSON_AddStringToObject(r, "commit", "abc");
+        if (!names.empty()) cJSON_AddItemToObject(r, "scout_names", cJSON_Parse(names.c_str()));
         cJSON* f = cJSON_AddObjectToObject(r, "files");
         for (auto& kv : lists) {
             cJSON* e = cJSON_AddObjectToObject(f, kv.first.c_str());
@@ -97,6 +99,14 @@ int main(int argc, char** argv) {
     gh.fetches = gh.bundleFetches = 0;
     r = updateLists(gh.fetcher(), data, 50, "0.22.0", 2000);
     check(r.ok && r.updated == 0 && !r.changed && gh.bundleFetches == 0 && gh.fetches == 1, "unchanged: one request, no bundle");
+
+    gh.names = "{}";
+    check(!updateLists(gh.fetcher(), data, 50, "0.22.0", 2100).changed, "no shared names yet: nothing changed");
+    gh.names = R"({"0100ABCD00012000":{"achievement_1":{"name":"Chef","desc":""}}})";
+    check(updateLists(gh.fetcher(), data, 50, "0.22.0", 2200).changed && readText(data + "/lists_index.json").find("Chef") != std::string::npos &&
+          !updateLists(gh.fetcher(), data, 50, "0.22.0", 2300).changed, "new shared names are kept with the index, and the library is read again once");
+    check(!updateLists(gh.fetcher(), data, 200, "0.22.0", 2400).updated && readText(data + "/lists_index.json").find("Chef") != std::string::npos, "...also when the app's own lists are newer");
+    updateLists(gh.fetcher(), data, 50, "0.22.0", 2500);
 
     gh.rev = 101;
     gh.lists["0100A5C00D162000.json"] += "\n";

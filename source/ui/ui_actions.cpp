@@ -53,6 +53,7 @@ static bool applyAchPrefs(UI& ui, const std::string& id) {
     if (!savePrefs(plat::dataDir(), ui.prefs)) { ui.toast = TR("toast.prefs_write_fail"); return false; }
     applyNewLists(ui);   // the counts and the overlay follow
     loadSteamDetails(ui);
+    loadNamesToShare(ui);
     ui.toolSel = std::min(ui.toolSel, (int)gameTools(ui).size() - 1);
     for (int i = 0; i < (int)ui.achView.size(); i++) if (ui.lib.games[ui.sel].achs[ui.achView[i]].id == id) { ui.achSel = i; ui.toolFocus = false; }
     viewChanged(ui);
@@ -100,6 +101,7 @@ void confirmInput(UI& ui, uint32_t down) {
     ui.confirm = 0;
     if (!ui.confirmSel) return;
     if (what == CONFIRM_QUIT) { ui.quit = true; return; }
+    if (what == CONFIRM_NAMES) { shareNames(ui); return; }
     if (what == CONFIRM_HOOK) { scoutUninstall(ui); viewChanged(ui); clampScroll(ui); return; }
     const int n = what == CONFIRM_ACH ? relockAchievements(ui.lib, ui.sel, ui.relockAch) : relockAchievements(ui.lib, what == CONFIRM_GAME ? ui.sel : -1, -1);
     ui.toast = i18n::plural("toast.relocked", n);

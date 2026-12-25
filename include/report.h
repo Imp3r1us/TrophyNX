@@ -3,6 +3,7 @@
 /// the collector of the shared saves (share.h); every day tools/pc2switch/reports.js counts the answers in a GitHub issue and
 /// proposes the lists that players confirmed as tested. Nothing is sent before the player answers.
 #include "achievements.h"
+#include "prefs.h"
 #include <cstdint>
 #include <map>
 #include <string>
@@ -34,6 +35,20 @@ bool saveReportStates(const std::string& dataDir, const ReportStates& states);
 std::vector<int> reportAchievements(const Game& g);
 /// The question makes sense: a published list, the save was read, and it unlocked at least one of them.
 bool canReport(const Game& g);
+
+/// "Share my names": what the player linked Scout's numbered achievements to (Prefs::links). tools/pc2switch/names.js proposes
+/// the names two players agree on; everybody then gets them with the lists. Sent only when the player says so.
+struct NameState { std::string key, sent; };       ///< key: random, one per game and console; sent: the names as they were sent
+typedef std::map<uint64_t, NameState> NameStates;  ///< <data>/names_sent.json
+NameStates loadNameStates(const std::string& dataDir);
+bool saveNameStates(const std::string& dataDir, const NameStates& states);
+/// Scout's id -> the English name, for the game's links ({} = nothing to share).
+std::map<std::string, std::string> namesToShare(const Game& g, const ScoutLinks& links);
+std::string namesText(const std::map<std::string, std::string>& names);   ///< JSON object
+std::string namesJson(uint64_t id, const std::string& key, const std::map<std::string, std::string>& names, const std::string& appVersion);
+/// Sends them. The id on the collector, or "" with err.
+std::string sendNames(uint64_t id, const std::string& key, const std::map<std::string, std::string>& names, std::string& err);
+
 std::string reportJson(const Report& r, const std::string& appVersion);
 /// Sends it. Its id on the collector, or "" with err.
 std::string sendReport(const Report& r, std::string& err);

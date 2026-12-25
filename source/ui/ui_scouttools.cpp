@@ -69,7 +69,7 @@ static const Achievement* seenAch(const UI& ui, const livecheck::Seen& s) {
     return nullptr;
 }
 /// Found by Scout under a number or a code, and nobody said yet which achievement it is.
-static bool unnamed(const Achievement* a, const livecheck::Seen& s) { return a && a->scout && a->linked.empty() && s.name.empty(); }
+static bool unnamed(const Achievement* a, const livecheck::Seen& s) { return a && s.name.empty() && scoutUnnamed(*a); }
 
 struct Line { std::string text; int px; uint32_t col; };
 struct Page {
@@ -133,6 +133,7 @@ static Page pageOf(UI& ui) {
         }
         p.hints.push_back({"X", TR("hint.check_again")});
         if (!r.seen.empty()) p.hints.push_back({"R", TR(ui.scoutDetails ? "hint.back_list" : "hint.details")});
+        if (ui.namesNew && gameOf(ui, r.tid)) p.hints.push_back({"L", TR("hint.share_names")});
         if (ui.scoutDirect && gameOf(ui, r.tid)) p.hints.push_back({"Y", TR("hint.scout")});
         p.hints.push_back({"B", TR("hint.back")});
     } else if (ui.scout == 5) {
@@ -287,6 +288,7 @@ static void runCheck(UI& ui) {
     ui.loadingKey = "loading.reading";
     ui.scoutMsg.clear();
     ui.scoutDetails = false;
+    loadNamesToShare(ui);
     go(ui, 4);
 }
 
@@ -302,6 +304,7 @@ void openRunningGame(UI& ui) {
         openScout(ui);   // its names and state, for the other pages
         openTools(ui);
     }
+    loadNamesToShare(ui);
     ui.scoutDirect = true;
     go(ui, 4);
 }
@@ -472,6 +475,7 @@ void scoutToolInput(UI& ui, uint32_t down) {
         if ((down & plat::BTN_A) && n) { if (seenList(ui)) linkSeen(ui); else pickFunction(ui); }
         else if (down & plat::BTN_X) runCheck(ui);
         else if ((down & plat::BTN_R) && !ui.scoutCheck.seen.empty()) { ui.scoutDetails = !ui.scoutDetails; ui.scoutSel = ui.scoutTop = 0; }
+        else if ((down & plat::BTN_L) && ui.namesNew && gameOf(ui, ui.scoutCheck.tid)) actConfirm(ui, CONFIRM_NAMES);
         else if ((down & plat::BTN_Y) && ui.scoutDirect && gameOf(ui, ui.scoutCheck.tid)) { ui.scoutDirect = false; openScout(ui); }
         else if (down & (plat::BTN_B | plat::BTN_MINUS)) closeCheck(ui);
         break;

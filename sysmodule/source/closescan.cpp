@@ -12,6 +12,7 @@
 #include "overlay_data.h"
 #include "heap.h"
 #include <malloc.h>
+#include <algorithm>
 #include <strings.h>
 #include <sys/stat.h>
 #include <unistd.h>
@@ -165,6 +166,7 @@ bool findDef(uint64_t tid, GameDef& out, std::string& source, void (*logf)(const
     if (found) {   // hidden in the app, all of Scout's or single ones: no unlocks or popups for them either
         const Prefs prefs = loadPrefs(dataDir());
         applyScoutLinks(out.achs, scoutLinks(prefs, tid));   // before the hidden ones, like the app
+        if (std::any_of(out.achs.begin(), out.achs.end(), scoutUnnamed)) applySharedNames(out.achs, sharedNames(dataDir(), tid));
         const size_t before = out.achs.size();
         if (prefs.hideScout) dropScoutAchievements(out.achs);
         else dropHiddenAchievements(out.achs, hiddenAchievements(prefs, tid));
