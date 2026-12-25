@@ -73,7 +73,8 @@ Net psnSearch(uint64_t tid, const std::string& game, bool typed, std::vector<Ste
 /// Downloads that game's achievement names (from Steam, or its PlayStation page) for the next analysis.
 Net steamFetch(const SteamApp& app, uint64_t tid, const TickFn& tick, std::string& why);
 /// The names kept for a game (lists/<TID>.txt): how many, and the game they are from.
-struct Names { int count = 0; std::string game; Store store = Store::Steam; long long app = 0; };   ///< app: the game's number on Steam
+struct Names { int count = 0; std::string game; Store store = Store::Steam; long long app = 0; bool wanted = false; };
+///< app: the game's number on Steam. wanted: none kept that fit, but Scout knows which Steam game has them
 Names names(uint64_t tid);
 
 /// Steam's achievement page of a game, in one of Steam's languages ("brazilian"): names in the player's language (ach_names.h).

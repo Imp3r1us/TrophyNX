@@ -8,6 +8,7 @@
 #include "../scout/source/game_selector.h"
 #include "../scout/source/memscreen.h"
 #include "../scout/source/reflist.h"
+#include "../scout/source/steam.h"
 #include <cstdlib>
 #include <map>
 
@@ -34,7 +35,7 @@ std::vector<memsearch::Achievement> toScout(const std::vector<scoutlink::Choice>
 bool steamList(uint64_t tid, reflist::List& out) {
     std::string why;
     const std::string path = root() + "/" TNX_SCOUT_DIR "/lists/" + selector::titleIdHex(tid) + ".txt";
-    return pathExists(path) && reflist::load(path, out, why);
+    return pathExists(path) && reflist::load(path, out, why) && steam::listFits(selector::titleIdHex(tid), out);
 }
 
 }  // namespace
@@ -42,7 +43,7 @@ bool steamList(uint64_t tid, reflist::List& out) {
 scoutlink::Names scoutlink::names(uint64_t tid) {
     Names n;
     reflist::List l;
-    if (!steamList(tid, l)) return n;
+    if (!steamList(tid, l)) { n.wanted = steam::builtinApp(selector::titleIdHex(tid)).id != 0; return n; }
     n.count = (int)l.entries.size();
     n.game = l.metaValue("title");
     if (n.game.empty()) n.game = l.source;

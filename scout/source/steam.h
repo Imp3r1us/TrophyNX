@@ -52,6 +52,13 @@ std::map<std::string, std::string> parseMap(const std::string& text);
 // The map built into TrophyScout for a title (source/maps_builtin.h, from maps/ by tools/make_maps.py); "" if none.
 // The console uses it when the SD card has no maps/<TID>.txt, so a downloaded list keeps the game's own keys.
 std::string builtinMap(const std::string& tid);
+// The Steam game that map is for (id 0: no map). The map fits no other list, and the Switch title can be another one
+// (Castle Crashers Remastered is "Castle Crashers" on Steam).
+App builtinApp(const std::string& tid);
+// Whether a kept list (lists/<TID>.txt) can name this title's hook: with a built-in map, only one made through a map.
+bool listFits(const std::string& tid, const reflist::List& list);
+// A search term without what an edition adds at its end ("Alan Wake Remastered" -> "Alan Wake"); "" when there's nothing to drop.
+std::string withoutEdition(const std::string& term);
 
 // The reference list file, as fetch_steam.py writes it. retrieved: "2026-12-18T10:00:00Z".
 std::string listText(long long appid, const std::string& name, const std::string& url, const std::string& retrieved,

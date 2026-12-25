@@ -138,6 +138,12 @@ scoutlink::Net scoutlink::steamSearch(uint64_t tid, const std::string& game, boo
     begin();
     out.clear();
     exact = -1;
+    const steam::App known = steam::builtinApp(selector::titleIdHex(tid));
+    if (!typed && known.id) {   // its ids are known for that game only
+        out.push_back({known.id, known.name, true});
+        exact = 0;
+        return Net::Ok;
+    }
     std::string term = typed ? game : steam::searchTerm(game);
     std::vector<steam::App> apps;
     Net r = request(tick, why, [&] { return steam::searchApps(term, apps, why); });
@@ -154,8 +160,17 @@ scoutlink::Net scoutlink::steamSearch(uint64_t tid, const std::string& game, boo
         applog::write("steam: search \"%s\" (English title): %u result(s)", title.c_str(), static_cast<unsigned>(english.size()));
         if (!english.empty()) { apps = english; term = title; exact = steam::pick(term, apps, several); }
     }
+    bool shorter = false;   // the title without "Remastered"...: the player chooses
+    const std::string base = !typed && apps.empty() ? steam::withoutEdition(term) : std::string();
+    if (!base.empty()) {
+        r = request(tick, why, [&] { return steam::searchApps(base, apps, why); });
+        if (r != Net::Ok) return r;
+        applog::write("steam: search \"%s\" (without the edition): %u result(s)", base.c_str(), static_cast<unsigned>(apps.size()));
+        exact = steam::pick(base, apps, several);
+        shorter = true;
+    }
     for (const steam::App& a : apps) out.push_back({a.id, a.name});
-    if (exact >= 0) out[(size_t)exact].sure = steam::sameTitle(term, out[(size_t)exact].name);
+    if (exact >= 0 && !shorter) out[(size_t)exact].sure = steam::sameTitle(term, out[(size_t)exact].name);
     return r;
 }
 
