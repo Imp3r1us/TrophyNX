@@ -57,7 +57,8 @@ Safety (module 0.8.2+):
   `sdmc:/switch/TrophyNX/probe.flag` to turn them on again.
 - Health check: every minute the module reads how much of the shared "system" resources (sessions,
   events, threads, transfer memory) all background modules use, and logs it every 30 minutes and after
-  each scan on close (`health:` lines in `live_log.txt`). Above 90 % of a limit it switches to **safe mode**:
+  each scan on close (`health:` lines in `live_log.txt`). Above 90 % of a limit (sessions: with fewer
+  than 40 left) it switches to **safe mode**:
   no display layer (popups become Ultrahand toasts), no save mounts, no probes, until usage drops again. The Ultrahand notice says which it is: low memory, or the other
   resources (the log names them after `high:`).
 

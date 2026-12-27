@@ -10,6 +10,16 @@ How to write a section (see `tools/release/changelog.py`):
   written for players: what changed for them, and what they need to do, if anything.
 - A release without a section for its version fails in CI.
 
+## 0.58.2 (2026-12-27)
+
+The live module no longer steps back on consoles that still have room.
+
+### Fixed
+- **"Low system memory" on consoles with a few background modules** (such as OvlloadNX and SaltyNX). TrophyNX paused its live achievements when 90 % of the console's "sessions" (connections between modules) were in use, which can be normal while a game runs. It now steps back only when fewer than 40 are left. Memory, events and transfer memory keep their limits.
+
+### Live module (sys-trophynx)
+- 0.46.2: the new limit. Restart the console after the update.
+
 ## 0.58.1 (2026-12-25)
 
 Send a game's logs from the app, and hidden achievements get their descriptions.
