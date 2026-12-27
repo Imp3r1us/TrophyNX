@@ -44,9 +44,10 @@
 #include "prefs.h"
 #include "i18n.h"
 #include "stackmark.h"
+#include "syslimits.h"
 #include "lang_json.h"
 
-#define MODULE_VERSION "0.46.1"
+#define MODULE_VERSION "0.46.2"
 static const u64 BOTW_ID = 0x01007EF00011E000ULL;
 
 extern "C" {
@@ -344,7 +345,7 @@ static bool readUsage(s64 cur[5], s64 lim[5]) {
 }
 
 
-// Returns true when the system is close to a limit (>= 90 %) on something the module's tasks use:
+// Returns true when the system is close to a limit (syslimits.h) on something the module's tasks use:
 // sessions, events, transfer memory (popup layer: vi/nv; save reads: fs). Threads are logged but don't
 // count: after start the module creates none (the popup thread exists from boot). Memory is checked by
 // heapAcquire() right before each task that needs more of it.
@@ -357,6 +358,7 @@ static const s64 LOWMEM_FREE_ON = 6 * 1024 * 1024, LOWMEM_FREE_OFF = 7 * 1024 * 
 static bool g_lowMemMode = false;   // crash guard (guard.h)
 static bool g_memTight = false;
 static bool g_resTight = false;     // sessions / events / transfer memory near their limit: popups as toasts too
+static bool g_sessionsTight = false;   // the sessions alone (syslimits.h: they come back later than they step back)
 static bool g_forced = false;       // "Keep popups on" in the overlay (<data>/popups_force.flag): low memory alone limits nothing
 // The notice when safe mode starts: which of the two it is (the overlay's switch only helps with low memory).
 static const char* safeNotice() { return g_resTight ? "mod.uh.low_resources" : "mod.uh.safe_mode"; }
@@ -408,9 +410,11 @@ static bool healthCheck(const char* why, bool log) {
         }
     }
     if (ok) {
+        const bool was = g_sessionsTight;
+        g_sessionsTight = sessionsTight(cur[4], lim[4], was);
         g_resTight = false;
         for (int i = 1; i < 5; i++) {
-            if (lim[i] > 0 && cur[i] * 10 >= lim[i] * 9) {
+            if (i == 4 ? g_sessionsTight : nearLimit(cur[i], lim[i])) {
                 worst += std::string(" ") + RES_NAMES[i];
                 if (i != 1) tight = g_resTight = true;   // 1 = threads: high, but the module never adds any
             }

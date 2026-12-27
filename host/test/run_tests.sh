@@ -180,6 +180,7 @@ if wanted scripthook; then rm -rf "$WORK/script_sd"; fi
 t scripthook       "-Iinclude host/test/test_scripthook.cpp source/scriptinstall.cpp source/scripthook.cpp source/hookstate.cpp source/sha256.cpp $(echo scout/source/{hook,deduce,level5,gmvm,il2cpp,json,reflist,analyzer,nso,scanner,engines,scriptscan,romfs,applog}.cpp) $CORE" "$WORK/script_sd" romfs/games
 # faster start: results of unchanged saves, names, play log (startcache.cpp)
 asan startcache    "$NOEXC -Iinclude host/test/test_startcache.cpp source/startcache.cpp $CORE" "$WORK"
+asan syslimits     "$NOEXC -Isysmodule/include host/test/test_syslimits.cpp"                              # when the live module steps back
 asan patchcheck    "$NOEXC -Iinclude host/test/test_patchcheck.cpp"                                  # stale TrophyScout patches
 asan overlay_data  "$NOEXC -Iinclude host/test/test_overlay_data.cpp source/overlay_data.cpp $CJSON"   # Tesla overlay
 asan find         "$NOEXC -Iinclude host/test/test_find.cpp $CORE" tools/savelab/test/fixtures/nrbf/list.dat tools/savelab/test/fixtures/nrbf/save0.dat   # "find", "nrbf_with:"
