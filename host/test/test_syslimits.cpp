@@ -1,6 +1,7 @@
-// When the live module steps back (sysmodule/include/limits.h).
-#include "limits.h"
+// When the live module steps back (sysmodule/include/syslimits.h).
+#include "syslimits.h"
 #include <cstdio>
+#include <initializer_list>
 
 static int fails = 0;
 static void ok(bool c, const char* what) { printf("%s %s\n", c ? "ok  " : "FAIL", what); if (!c) fails++; }
