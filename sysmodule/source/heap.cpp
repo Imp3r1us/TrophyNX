@@ -8,6 +8,7 @@
 //      save read) or when A is full, and given back as soon as nothing is left in it.
 #include "heap.h"
 #include "pool_alloc.h"
+#include "syslimits.h"
 #include <switch.h>
 #include <cerrno>
 #include <cstdio>
@@ -213,16 +214,29 @@ void heapStats(HeapStats& s) {
     mutexUnlock(&g_alloc);
 }
 
-// Free memory of the shared system group (InfoType_ResourceLimit only takes INVALID_HANDLE).
-static bool systemFree(s64& freeBytes) {
+// What the shared system group uses of one resource, and its limit (InfoType_ResourceLimit only takes INVALID_HANDLE).
+static bool systemUsage(LimitableResource what, s64& cur, s64& lim) {
     u64 h = 0;
     if (R_FAILED(svcGetInfo(&h, InfoType_ResourceLimit, INVALID_HANDLE, 0)) || h == 0) return false;
-    s64 cur = 0, lim = 0;
-    bool ok = R_SUCCEEDED(svcGetResourceLimitCurrentValue(&cur, (Handle)h, LimitableResource_Memory)) &&
-              R_SUCCEEDED(svcGetResourceLimitLimitValue(&lim, (Handle)h, LimitableResource_Memory));
+    bool ok = R_SUCCEEDED(svcGetResourceLimitCurrentValue(&cur, (Handle)h, what)) &&
+              R_SUCCEEDED(svcGetResourceLimitLimitValue(&lim, (Handle)h, what));
     svcCloseHandle((Handle)h);
+    return ok;
+}
+
+static bool systemFree(s64& freeBytes) {
+    s64 cur = 0, lim = 0;
+    const bool ok = systemUsage(LimitableResource_Memory, cur, lim);
     freeBytes = lim - cur;
     return ok;
+}
+
+bool heapSystemSessions(long long& used, long long& limit) {
+    s64 cur = 0, lim = 0;
+    if (!systemUsage(LimitableResource_Sessions, cur, lim)) return false;
+    used = cur;
+    limit = lim;
+    return true;
 }
 
 bool heapSystemFree(long long& freeBytes) {
@@ -334,6 +348,13 @@ static const char* g_taskName = nullptr;
 static size_t g_taskStart = 0;
 static int g_taskDepth = 0;
 
+static SessionMeter g_sessions;   // of the current task: only touched by the thread that holds g_task
+
+void heapTaskSample() {
+    long long used, limit;
+    if (heapSystemSessions(used, limit)) g_sessions.sample(used);
+}
+
 void heapTaskBegin(const char* name) {
     rmutexLock(&g_task);
     if (g_taskDepth++ > 0) return;   // nested (same thread): one task
@@ -341,6 +362,9 @@ void heapTaskBegin(const char* name) {
     g_taskStart = g_taskPeak = g_a.used() + g_b.used();
     mutexUnlock(&g_alloc);
     g_taskName = name;
+    long long used, limit;
+    g_sessions = SessionMeter();
+    if (heapSystemSessions(used, limit)) g_sessions.begin(used, limit);
 }
 
 void heapTaskEnd() {
@@ -349,9 +373,13 @@ void heapTaskEnd() {
     const size_t peak = g_taskPeak, now = g_a.used() + g_b.used(), region = g_b.length();
     mutexUnlock(&g_alloc);
     const char* name = g_taskName;
+    heapTaskSample();
+    const SessionMeter ses = g_sessions;
     g_taskName = nullptr;
     rmutexUnlock(&g_task);
     if (g_log && name)
         g_log("memory: %s used %u KB at most (peak %u KB in all, %u KB left after it; heap region %u KB)", name,
               (unsigned)((peak - g_taskStart) >> 10), (unsigned)(peak >> 10), (unsigned)(now >> 10), (unsigned)(region >> 10));
+    if (g_log && name && ses.limit > 0)
+        g_log("sessions: %s: %lld more at most (all modules together), %lld of %lld left then", name, ses.more(), ses.left(), ses.limit);
 }

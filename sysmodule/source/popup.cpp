@@ -17,6 +17,7 @@
 #include "blocklinear.h"
 #include "stackmark.h"
 #include "heap.h"
+#include "syslimits.h"
 #include "sound.h"
 #include <switch.h>
 #include <algorithm>
@@ -53,7 +54,7 @@ static bool g_threadOk = false;
 static volatile const char* g_stage = nullptr;
 static volatile u64 g_stageTick = 0;
 static volatile bool g_stuck = false;
-static void stage(const char* s) { g_stageTick = armGetSystemTick(); g_stage = s; }
+static void stage(const char* s) { g_stageTick = armGetSystemTick(); g_stage = s; heapTaskSample(); }
 // Safety: layers currently open (must be 0 between popups) and "safe mode" (system close to its limits:
 // no display layer at all, Ultrahand toast only), set by the main loop's health check.
 static volatile int g_layersOpen = 0;
@@ -479,8 +480,13 @@ static void worker(void*) {
         // The unlock sound plays on its own thread while the card or toast is shown (achievements only, not the
         // progress / live check popups). It must leave room for the card: started after the heap is taken.
         long long sysFree = 0;
-        const bool lowSystem = g_safe || (heapSystemFree(sysFree) && sysFree < POPUP_MIN_SYSTEM_FREE);   // fresh: safe mode lags up to 10 s
-        if (lowSystem && !g_safe) PLOG("popup: only %lld KB of shared system memory free - toast, no display layer or sound", sysFree >> 10);
+        // Both fresh: safe mode lags up to 10 s, and a game that starts opens about 85 sessions.
+        const bool lowMemory = heapSystemFree(sysFree) && sysFree < POPUP_MIN_SYSTEM_FREE;
+        long long sessions = 0, sessionsMax = 0;
+        const bool lowSessions = heapSystemSessions(sessions, sessionsMax) && sessionsTight(sessions, sessionsMax, false);
+        const bool lowSystem = g_safe || lowMemory || lowSessions;
+        if (lowSessions && !g_safe) PLOG("popup: only %lld sessions left - toast, no display layer or sound", sessionsMax - sessions);
+        if (lowMemory && !g_safe) PLOG("popup: only %lld KB of shared system memory free - toast, no display layer or sound", sysFree >> 10);
         const bool sound = r.kind == POPUP_UNLOCK && cfg.s.sound != "off" && !lowSystem;
         bool big = false;
         bool toastOnly = cfg.style == "ultrahand" || lowSystem;

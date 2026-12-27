@@ -1,5 +1,6 @@
 #include "capture.h"
 #include "captures.h"
+#include "heap.h"
 #include "store.h"
 #include <ctime>
 #include <string>
@@ -16,6 +17,7 @@ CaptureStep captureOnClose(u64 tid, const AccountUid& uid, int sessionMinutes, v
     std::string msg;
     u64 t0 = armGetSystemTick();
     captureFromDir("capsave:/", dataDir(), tid, "", (uint64_t)time(NULL), sessionMinutes, s.keep, msg);
+    heapTaskSample();
     fsdevUnmountDevice("capsave");
     logf("%s [%016llX, %llu ms]", msg.c_str(), (unsigned long long)tid,
          (unsigned long long)(armTicksToNs(armGetSystemTick() - t0) / 1000000));

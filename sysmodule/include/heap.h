@@ -48,6 +48,10 @@ void heapStats(HeapStats& s);
 void heapSetLog(void (*logFn)(const char* fmt, ...));
 /// One heavy task at a time (a popup on screen, a scan on close, a live save read): each waits for the one running, so
 /// their memory never adds up. Nested calls on the same thread count as one task. heapTaskEnd logs how much memory the
-/// task took at most ("memory: <name> used N KB at most ...").
+/// task took at most ("memory: <name> used N KB at most ..."), and the system's sessions (syslimits.h, SessionMeter).
 void heapTaskBegin(const char* name);
 void heapTaskEnd();
+/// Sessions of the system group in use, and their limit (false if unreadable).
+bool heapSystemSessions(long long& used, long long& limit);
+/// Counts the sessions now, for heapTaskEnd's line: called by the running task where it holds the most.
+void heapTaskSample();

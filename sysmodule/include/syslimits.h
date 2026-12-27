@@ -13,3 +13,13 @@ static const long long SESSIONS_LEFT_ON = 40, SESSIONS_LEFT_OFF = 60;
 inline bool sessionsTight(long long used, long long limit, bool wasTight) {
     return limit > 0 && limit - used < (wasTight ? SESSIONS_LEFT_OFF : SESSIONS_LEFT_ON);
 }
+
+/// The sessions in use while one task runs (a popup, a save read), for the log: is SESSIONS_LEFT_ON enough? The system
+/// only counts them for all modules together, so what the game or another module opens meanwhile is in it too.
+struct SessionMeter {
+    long long start = 0, peak = 0, limit = 0;   // limit 0: nothing read
+    void begin(long long used, long long max) { start = peak = used; limit = max; }
+    void sample(long long used) { if (limit > 0 && used > peak) peak = used; }
+    long long more() const { return peak - start; }
+    long long left() const { return limit - peak; }
+};

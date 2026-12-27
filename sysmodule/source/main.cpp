@@ -47,7 +47,7 @@
 #include "syslimits.h"
 #include "lang_json.h"
 
-#define MODULE_VERSION "0.46.2"
+#define MODULE_VERSION "0.46.3"
 static const u64 BOTW_ID = 0x01007EF00011E000ULL;
 
 extern "C" {

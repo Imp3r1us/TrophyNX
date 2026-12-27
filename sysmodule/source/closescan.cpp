@@ -50,6 +50,7 @@ public:
         return m_mounted;
     }
     void close() override {
+        if (m_mounted) heapTaskSample();   // the save and its file are still open
         if (m_file) { fclose(m_file); m_file = nullptr; m_fileRel.clear(); }
         if (m_mounted) fsdevUnmountDevice("acsave");
         m_mounted = false;

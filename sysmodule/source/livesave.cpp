@@ -116,6 +116,7 @@ bool readSave(const saveimg::ReadFn& rd, LiveLogFn log) {
         heapTaskBegin("live save read");   // one heavy task at a time (heap.h)
         saveimg::ImageSaveSource src(rd, moduleMemoryAvailable, moduleReserveMemory);
         evaluateSave(g, src);
+        heapTaskSample();
         heapUnreserve();   // memory taken for a big save file (if any) goes back now
         seen = src.commit();
         openError = src.lastError();
@@ -245,6 +246,7 @@ void sdTick(u64 now, bool canRead, LiveLogFn log, bool safe) {
         heapTaskBegin("live save read");   // one heavy task at a time (heap.h)
         ModuleLimits lim;
         evaluateSave(g, lim);
+        heapTaskSample();
         heapUnreserve();
         heapTaskEnd();
     }

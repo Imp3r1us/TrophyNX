@@ -59,7 +59,9 @@ Safety (module 0.8.2+):
   events, threads, transfer memory) all background modules use, and logs it every 30 minutes and after
   each scan on close (`health:` lines in `live_log.txt`). Above 90 % of a limit (sessions: with fewer
   than 40 left) it switches to **safe mode**:
-  no display layer (popups become Ultrahand toasts), no save mounts, no probes, until usage drops again. The Ultrahand notice says which it is: low memory, or the other
+  no display layer (popups become Ultrahand toasts), no save mounts, no probes, until usage drops again. Memory and sessions are
+  read again right before each popup. `sessions:` lines say how many were in use during each popup and save read (counted
+  for all modules together, so a game that starts meanwhile is in it). The Ultrahand notice says which it is: low memory, or the other
   resources (the log names them after `high:`).
 
 Install: copy `atmosphere/contents/420000000000AC01/` to the SD card. The `boot2.flag` starts it at boot;

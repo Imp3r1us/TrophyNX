@@ -10,6 +10,15 @@ How to write a section (see `tools/release/changelog.py`):
   written for players: what changed for them, and what they need to do, if anything.
 - A release without a section for its version fails in CI.
 
+## 0.58.3 (2026-12-27)
+
+One more safety check before each popup.
+
+### Live module (sys-trophynx)
+- 0.46.3: right before a popup, the live module counts the console's free "sessions" (connections between modules) again. With fewer than 40 left, it shows a small Ultrahand notice instead of the card. Before, that count could be up to 10 seconds old.
+- `live_log.txt` now says how many sessions were in use during each popup and save read (lines starting with `sessions:`). If you report a problem with popups or a crash, please send this file.
+- Restart the console after the update.
+
 ## 0.58.2 (2026-12-27)
 
 The live module no longer steps back on consoles that still have room.
