@@ -155,9 +155,10 @@ fs.rmSync(root, { recursive: true, force: true });
     { id: '0100BBBB00000000', name: 'PC Only Game', appid: 222, steam: 'PC Only Game', how: 'exact', ach: 6 },  // PC save only
     { id: '0100CCCC00000000', name: 'Other Layout', appid: 333, steam: 'Other Layout', how: 'exact', ach: 6 },  // Switch save + different PC save
     { id: '0100DDDD00000000', name: 'No Save Yet', appid: 444, steam: 'No Save Yet', how: 'exact', ach: 30 },
-    { id: '0100EEEE00000000', name: 'No Achievements', appid: 555, steam: 'No Achievements', how: 'exact', ach: 0 }];
+    { id: '0100EEEE00000000', name: 'No Achievements', appid: 555, steam: 'No Achievements', how: 'exact', ach: 0 },
+    { id: '0100FFFF00000000', name: 'Unreadable Switch Save', appid: 666, steam: 'Unreadable Switch Save', how: 'exact', ach: 6 }];   // Switch save not readable + PC save
   fs.writeFileSync(path.join(r3, 'data/pc2switch/catalog.json'), JSON.stringify({ games }));
-  for (const a of [111, 222, 333, 444]) fs.writeFileSync(path.join(r3, 'data/pc2switch/steam', a + '.json'), JSON.stringify({ appid: a, achievements: ach }));
+  for (const a of [111, 222, 333, 444, 666]) fs.writeFileSync(path.join(r3, 'data/pc2switch/steam', a + '.json'), JSON.stringify({ appid: a, achievements: ach }));
   const b64s = s => Buffer.from(s).toString('base64');
   fs.writeFileSync(path.join(r3, 'samples/scan_bundle.json'), JSON.stringify({ format: 'trophynx-scan', games: [
     { title_id: '0100AAAA00000000', name: 'Same Game', verdict: 'draftable', files: [{ path: 'SaveData', format: 'json', data_b64: b64s(save(['WIN_1', 'WIN_2', 'WIN_3', 'WIN_4', 'WIN_5'])) }] }] }));
@@ -167,19 +168,23 @@ fs.rmSync(root, { recursive: true, force: true });
   fs.writeFileSync(path.join(r3, 'samples/0100CCCC00000000/SaveData'), save(['WIN_1', 'WIN_2', 'WIN_3', 'WIN_4', 'WIN_5']));
   fs.mkdirSync(path.join(r3, 'samples/pc/333'));
   fs.writeFileSync(path.join(r3, 'samples/pc/333/prefs.json'), JSON.stringify({ volume: 1, lang: 'en', window: { w: 1, h: 2 } }));
+  for (const d of ['samples/0100FFFF00000000', 'samples/pc/666']) fs.mkdirSync(path.join(r3, d));
+  fs.writeFileSync(path.join(r3, 'samples/0100FFFF00000000/SaveData'), Buffer.from([0, 1, 2, 3, 0, 0, 0, 9]));
+  fs.writeFileSync(path.join(r3, 'samples/pc/666/SaveData'), save(['WIN_1', 'WIN_2', 'WIN_3', 'WIN_4', 'WIN_5', 'WIN_6']));
   const log = execFileSync(process.execPath, [path.join(__dirname, '..', 'bulk.js'), '--install', '--cache', path.join(r3, 'cache')], { env: { ...process.env, PC2SWITCH_ROOT: r3 } }).toString();
   const rows = fs.readFileSync(path.join(r3, 'drafts/all/coverage.csv'), 'utf8').trim().split('\n');
   const row = tid => rows.find(l => l.startsWith(tid)) || '';
-  ok(rows.length === 1 + 4, 'bulk: one line per game with achievements (' + log.trim() + ')');
+  ok(rows.length === 1 + 5, 'bulk: one line per game with achievements (' + log.trim() + ')');
   ok(/,compatible,1\.00,6,0,"?drafted \(self-recorded\), installed"?$/.test(row('0100AAAA00000000')), 'bulk: PC and Switch saves compared, compatible, installed');
   ok(/,pc-only,,6,0,drafted/.test(row('0100BBBB00000000')) && !/installed/.test(row('0100BBBB00000000')), 'bulk: PC-only save drafted, not installed without --allow-pc-only');
   ok(/,different,0\.00,/.test(row('0100CCCC00000000')), 'bulk: different PC layout detected, Switch save used');
+  ok(/,binary,json,pc-only \(Switch save unreadable\),,6,0,drafted/.test(row('0100FFFF00000000')) && !/installed/.test(row('0100FFFF00000000')), 'bulk: unreadable Switch save, drafted from the PC save, not installed');
   ok(/needs a save$/.test(row('0100DDDD00000000')), 'bulk: games without a save listed');
   const pcd = JSON.parse(fs.readFileSync(path.join(r3, 'drafts/all/0100BBBB00000000.json'), 'utf8'));
   ok(pcd._compat === 'pc-only' && pcd.save_files.includes('76561198000000000/SaveData') && E.validate(pcd).length === 0, 'bulk: PC-only draft keeps the PC path and validates');
   const inst = JSON.parse(fs.readFileSync(path.join(r3, 'romfs/games/0100AAAA00000000.json'), 'utf8'));
   ok(inst.achievements.length === 6 && inst.achievements.every(a => !('_draft' in a)) && E.validate(inst).length === 0, 'bulk: installed definition is clean and validates');
-  ok(fs.readFileSync(path.join(r3, 'drafts/all/coverage.md'), 'utf8').includes('**3 drafted**'), 'bulk: coverage report');
+  ok(fs.readFileSync(path.join(r3, 'drafts/all/coverage.md'), 'utf8').includes('**4 drafted**'), 'bulk: coverage report');
   fs.rmSync(r3, { recursive: true, force: true });
 }
 

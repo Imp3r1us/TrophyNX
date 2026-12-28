@@ -161,7 +161,7 @@ async function main() {
       trees = S.trees; from = s.from + ' (PC save ' + row.compat + ', ' + Math.round(cmp.overlap * 100) + '% of fields shared)';
     } else if (S && S.trees.length) { row.compat = 'switch'; trees = S.trees; from = s.from; }
     else if (P && P.trees.length) {
-      row.compat = S && S.files.length ? 'pc-only (Switch save unreadable)' : 'pc-only';
+      row.compat = S ? 'pc-only (Switch save unreadable)' : 'pc-only';
       trees = P.trees; from = p.from + ' (PC save — layout not yet confirmed on Switch)';
     }
     if (def && def.reader && !def._generated) row.status = 'supported:' + def.reader;
