@@ -15,10 +15,11 @@ namespace_id = "1001"
 simple = { limit = 10, period = 60 }
 
 # Cost guard (R2's free tier is 10 GB): uploads are refused once the bucket holds MAX_TOTAL_BYTES or once
-# MAX_DAY_BYTES were accepted today; scans older than KEEP_DAYS are deleted by the daily cron below.
+# MAX_DAY_BYTES or MAX_DAY_UPLOADS (R2 bills writes past 1 million a month) were accepted today; scans older than KEEP_DAYS are deleted by the daily cron below.
 [vars]
 MAX_TOTAL_BYTES = "8000000000"
 MAX_DAY_BYTES = "1000000000"
+MAX_DAY_UPLOADS = "5000"
 KEEP_DAYS = "90"
 
 [triggers]

@@ -38,9 +38,17 @@ try { I.readShared(Buffer.from('not gzip')); ok(false, 'garbage refused'); } cat
   const src = fs.readFileSync(path.join(__dirname, '..', '..', 'share-worker', 'worker.js'), 'utf8');
   const W = (await import('data:text/javascript,' + encodeURIComponent(src))).default;
   const store = new Map();
+  const tick = () => new Promise(r => setImmediate(r));   // lets uploads sent together overlap, as on the real R2
+  const etag = o => require('crypto').createHash('md5').update(o.body).digest('hex');
   const r2 = {
-    async put(key, body, opts) { store.set(key, { body: Buffer.from(body), meta: (opts || {}).customMetadata, uploaded: new Date() }); },
-    async get(key) { const o = store.get(key); return o ? { body: o.body, text: async () => o.body.toString('utf8') } : null; },
+    async put(key, body, opts) {
+      await tick();
+      const c = (opts || {}).onlyIf, o = store.get(key);
+      if (c && (c.etagMatches ? !o || etag(o) !== c.etagMatches : c.etagDoesNotMatch === '*' && o)) return null;
+      store.set(key, { body: Buffer.from(body), meta: (opts || {}).customMetadata, uploaded: new Date() });
+      return { key };
+    },
+    async get(key) { await tick(); const o = store.get(key); return o ? { etag: etag(o), body: o.body, text: async () => o.body.toString('utf8') } : null; },
     async head(key) { const o = store.get(key); return o ? { size: o.body.length } : null; },
     async delete(keys) { for (const k of [].concat(keys)) store.delete(k); },
     async list({ prefix, cursor }) {
@@ -96,6 +104,26 @@ try { I.readShared(Buffer.from('not gzip')); ok(false, 'garbage refused'); } cat
   ok(listed.usage && listed.usage.total === stored && listed.usage.max_total === 8e9 && listed.usage.keep_days === 90, '/list reports usage and caps');
   ok(I.usageWarning({ total: 7e9, max_total: 8e9 }).includes('88 %') && I.usageWarning({ total: 1e9, max_total: 8e9 }) === '' && I.usageWarning(null) === '',
     'pipeline warns from 80 % of the cap');
+
+  // ---- uploads at the same moment can't pass the cap together, and the counter misses none of them
+  const before = new Map(store), one1 = gz(bundle(7)).length;
+  env.MAX_TOTAL_BYTES = String(stored + 2 * one1 + 5);
+  const burst = await Promise.all(Array.from({ length: 8 }, () => up(gz(bundle(7)))));
+  const accepted = burst.filter(x => x.status === 200).length;
+  const held = inboxKeys().reduce((n, k) => n + store.get(k).body.length, 0);
+  ok(accepted === 2 && burst.every(x => [200, 429, 507].includes(x.status)) && held === usage().total && held <= +env.MAX_TOTAL_BYTES,
+    '8 uploads at once, room for 2: ' + burst.map(x => x.status).join(' '));
+  store.delete('meta/usage.json');   // counter lost: rebuilt from the bucket, not taken as 0
+  ok((await up(gz(bundle(7)))).status === 507, 'total cap holds without the counter file');
+  delete env.MAX_TOTAL_BYTES;
+  store.set('meta/usage.json', { body: Buffer.from('broken') });
+  ok((await up(gz(bundle(7)))).status === 200 && usage().count === 6, 'damaged counter: rebuilt from the bucket');
+  env.MAX_DAY_UPLOADS = '1';
+  r = await up(gz(bundle(7)));
+  ok(r.status === 507 && /today/.test((await r.json()).error), 'cap on the number of uploads a day');
+  delete env.MAX_DAY_UPLOADS;
+  store.clear();
+  for (const [k, v] of before) store.set(k, v);
 
   // ---- daily cron: scans older than KEEP_DAYS go, the total is recounted from the bucket
   const oldKey = 'inbox/2026-01-01/0123456789abcdef.json.gz';

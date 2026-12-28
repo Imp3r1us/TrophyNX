@@ -61,20 +61,22 @@ retries when it hits it). Remove it if your account refuses it; the Worker works
 - **Worker requests:** on the free Workers plan, requests past 100,000 a day are refused, never billed. Keep the Worker
   on the free plan.
 - **R2** is the only part that can bill, and it has no spending cap of its own. The Worker keeps it inside the free tier
-  (10 GB stored, 1 million writes a month) with three limits in `wrangler.toml` `[vars]`:
+  (10 GB stored, 1 million writes a month) with four limits in `wrangler.toml` `[vars]`:
 
   | | default | |
   |---|---|---|
   | `MAX_TOTAL_BYTES` | 8 GB | uploads are refused once the bucket holds this much |
   | `MAX_DAY_BYTES` | 1 GB | ...or once this much was accepted today (UTC) |
+  | `MAX_DAY_UPLOADS` | 5000 | ...or this many uploads (R2 also bills writes past 1 million a month) |
   | `KEEP_DAYS` | 90 | the daily cron (04:17 UTC) deletes older scans |
 
   A refused upload writes nothing (the check uses the request's size, before the body is read), and the app shows
   "the collector is full". Someone flooding it can therefore fill the day's quota and hold off sharing until the next
   day, but can't make you pay. Each accepted upload costs 2 writes (the scan and `meta/usage.json`), so 1 GB a day of
   scans stays far below the free million.
-- The running total is in `meta/usage.json`; the daily cron recounts it from the bucket, so it is never off by more than
-  a day. The weekly workflow prints a warning from 80 % of `MAX_TOTAL_BYTES` (`inbox.js`, `usage` in `/list`).
+- The running total is in `meta/usage.json`. Each upload reserves its size there before it is stored, with a conditional
+  write, so uploads at the same moment can't pass a cap together. If the file is lost, it is rebuilt from the bucket; if it
+  can't be updated, the upload is refused (429, the app retries). The daily cron recounts it from the bucket. The weekly workflow prints a warning from 80 % of `MAX_TOTAL_BYTES` (`inbox.js`, `usage` in `/list`).
 - Change a limit: edit `wrangler.toml`, then `npx wrangler deploy`.
 
 ## Endpoints
