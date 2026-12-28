@@ -78,6 +78,20 @@ ok(by.ALL_KEYS.rule && by.ALL_KEYS.rule.type === 'count' && by.ALL_KEYS.rule.pat
   const vb = Object.fromEntries(vc.drafts.map(d => [d.api, d]));
   ok(vb.Character_Antonio.rule.path === 'P/AchievementsUnlocked[Key=SimpleAchievement_Character_Antonio]/Value' && vb.Character_Antonio.confidence === 'sure', 'self-recorded: Key/Value list with prefixes');
   ok(vb.Inn.rule.path.includes('DungeonAchievement_Inn') && vb.Inn.confidence === 'maybe' && vb.Crown.confidence === 'maybe', 'self-recorded: listed-but-locked and guessed prefixes are maybe');
+  // counters under the achievement names (PC Building Simulator): never "unlocked at 1"
+  const pcAch = [['CASH_4', '$1,000,000 in the bank.'], ['CRYSIS', 'Build a PC with parts costing more than $10k.'], ['JOBS_1', 'Complete 10 jobs.'], ['AMD', 'Pair an AMD CPU with a NVIDIA GPU.'],
+    ['STOCK', ''], ['SICK', 'Skip work 7 days in a row.'], ['STARS_2', 'Get a 4.5 star rating.'], ['GIFT_10', 'Get 10 gifts'], ['SETUP', 'Set up in 120 seconds or less']].map(([name, description]) => ({ name, description }));
+  const pcs = M.selfTracked(pcAch, [{ path: 'AchievementProgress.binary', flat: flat({ m_progress: [['CASH_4', 1879], ['CRYSIS', 4590], ['JOBS_1', 10], ['AMD', 1], ['STOCK', 4647], ['SICK', 0], ['STARS_2', 0]].map(([Key, Value]) => ({ Key, Value })) }) }]);
+  const pb = Object.fromEntries(pcs.drafts.map(d => [d.api, d]));
+  ok(pb.CASH_4.confidence === 'sure' && pb.CASH_4.rule.type === 'flag' && pb.CASH_4.rule.target === 1000000 && pb.CRYSIS.rule.target === 10000 && pb.JOBS_1.rule.target === 10, 'self-recorded counters: target from the description');
+  ok(pb.STOCK.confidence === 'unmatched' && pb.STOCK.rule === null, 'self-recorded counters: no rule when the target is unknown');
+  ok(pb.AMD.confidence === 'maybe' && pb.AMD.rule.target === 1 && pb.SICK.confidence === 'maybe' && pb.SICK.rule.target === 7 && pb.STARS_2.rule.target === 1 && pb.STARS_2.confidence === 'maybe', 'self-recorded counters: the rest to check');
+  ok(pb.GIFT_10.confidence === 'maybe' && pb.GIFT_10.rule.target === 10 && pb.SETUP.confidence === 'maybe', 'self-recorded counters: unseen ones are never sure');
+  const mt = M.selfTracked([{ name: 'Smash', description: 'Win 100 points.' }, { name: 'Tutorial', description: 'Complete the tutorial' }, { name: 'Ace', description: 'Hit 100 aces' }],
+    [{ path: 'SaveData6', flat: flat({ achievementProgress: { Smash: 1, Tutorial: 1, Ace: 0 } }) }]);
+  ok(mt.drafts[0].confidence === 'maybe' && mt.drafts[1].confidence === 'sure', 'self-recorded: 1 with a bigger number in the description is to check');
+  const idAch = [{ name: '0033', displayName: 'Fatal Blow', description: 'Perish from low health.' }];
+  ok(M.draftRules(idAch, flat({ LowHealth: { Id: 33, IdToString: '33', _unlocked: true } }))[0].rule.path === 'LowHealth/_unlocked', 'an entry number (Id) is never progress');
   ok(M.selfTracked(ach, [{ path: 'x', flat: flat({ Purity: 1, Strike: 1, Defend: 1, Bash: 1, Clash: 1, Anger: 1, Flex: 1, Rage: 1, Feed: 1, Havoc: 1 }) }]) === null, 'self-recorded: a few name collisions are not a pattern');
   ok(E.parseJson(new Uint8Array(Buffer.from('{"a":"True","b":"12","c":"3.5","d":"0012x","e":"FALSE"}'))).tree.b === 12, 'JSON text values read as numbers/booleans');
 }

@@ -10,7 +10,7 @@ The app says the same on each game's card (**Save** or **Needs a hook**) and pag
 
 Any game that isn't here still gets play-time achievements, and you can try Scout on it.
 
-## From your save (64 games)
+## From your save (67 games)
 
 | Game | Achievements | Confirmed by a player | Hook also possible | Good to know |
 |---|---|---|---|---|
@@ -43,7 +43,9 @@ Any game that isn't here still gets play-time achievements, and you can try Scou
 | Katana ZERO | 9 | not yet | yes |  |
 | Ken Follett's The Pillars of the Earth | 41 | yes |  |  |
 | KINGDOM HEARTS - HD 1.5+2.5 ReMIX - | 53 | not yet |  |  |
+| Little Goody Two Shoes | 15 | not yet |  | 15 of 40 Steam achievements: the others need another look at a save |
 | Maestro | 53 | not yet |  |  |
+| Matchpoint - Tennis Championships | 16 | not yet |  | Checked on one save from the start of the game. 7 achievements with several steps are not tracked |
 | Monster Hunter Rise | 100 | not yet | yes | Checked on a PC with a real save: not tried on a console yet |
 | Moonlighter | 5 | not yet |  |  |
 | No More Heroes 3 | 10 | not yet |  |  |
@@ -51,6 +53,7 @@ Any game that isn't here still gets play-time achievements, and you can try Scou
 | Overcooked! All You Can Eat | 10 | not yet |  |  |
 | Paper Mario: The Origami King | 16 | not yet |  |  |
 | PAW Patrol World | 21 | not yet |  |  |
+| PC Building Simulator | 36 | not yet |  | Checked on one shared save only. Ratings, company shares, a few hidden achievements and the expansions are not tracked |
 | Poppy Playtime: Chapter 1 | 5 | not yet | yes |  |
 | Poppy Playtime: Chapter 2 | 19 | not yet |  |  |
 | Reigns: Kings & Queens | 18 | not yet |  |  |

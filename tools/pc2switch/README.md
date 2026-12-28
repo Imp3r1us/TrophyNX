@@ -150,6 +150,9 @@ clone), `--skip-tests`, `--skip-memory`, `--dry-run`. Environment: `STEAM_API_KE
   rarer words weighing more, dialogue/UI flags weighing less. Numbers in descriptions become targets;
   "half"/"all" use the value in the reference save; a family of flags (`mapCrossroads`, `mapGreenpath`…)
   becomes a `count` rule. Time limits, "without…", difficulty modes and online play are skipped.
+- **Games that record their own achievements**: the rule reads the game's own entry. Some keep a counter there, not
+  "unlocked" (PC Building Simulator: 1879 for *$1,000,000 in the bank*). When one value is above 1, the target comes from the
+  description's number; without a clear number the achievement gets no rule, or a `maybe` one.
 - **Points**: from the share of Steam players who unlocked the achievement (kept by `catalog.js` as `percent`, and
   copied to the draft as `_steam_percent`): 20 % and more → 10 (bronze), 5 to 20 % → 25 (silver), under 5 % → 50 (gold).
   Lists without percentages (fetched before they were kept, or picked by hand in Save Lab) fall back to 25 for hidden
