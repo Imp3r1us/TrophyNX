@@ -1,0 +1,404 @@
+{
+ "title_id": "0100A7C01B792000",
+ "name": "Minecraft Dungeons II",
+ "steam_app": 1912410,
+ "reader": "json",
+ "save_files": [
+  "Character*"
+ ],
+ "_note": "From a shared save. One file per character. Achievements has the game's own names. Left out: the ones whose finished value is not known (collections, upgrades to level 3, TNT, larva buckets, burrowers).",
+ "min_app": "0.53.0",
+ "support": {
+  "status": "needs_testing",
+  "limits": "9 of 42 Steam achievements are left out: their finished value is not known yet"
+ },
+ "achievements": [
+  {
+   "id": "completearriveinbravehavenquest",
+   "name": "Home is Where Your Stuff Is",
+   "desc": "Arrive in Brave Haven",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "CharacterSaveV1/Achievements/QuestAchievements/SW.Achievements.CompleteArriveInBraveHavenQuest/bCompleted"
+   },
+   "steam": "COMPLETE_ARRIVE_IN_BRAVE_HAVEN_QUEST",
+   "hidden": true
+  },
+  {
+   "id": "completeenterthenewdimensionquest",
+   "name": "Brave the Unknown",
+   "desc": "Enter the Sift",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "CharacterSaveV1/Achievements/QuestAchievements/SW.Achievements.CompleteEnterTheNewDimensionQuest/bCompleted"
+   },
+   "steam": "COMPLETE_ENTER_THE_NEW_DIMENSION_QUEST",
+   "hidden": true
+  },
+  {
+   "id": "completedefeatthewanderingwitchquest",
+   "name": "Craftier than Witchcraft",
+   "desc": "Defeat the Witch of Howling Woods",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "CharacterSaveV1/Achievements/QuestAchievements/SW.Achievements.CompleteDefeatTheWanderingWitchQuest/bCompleted"
+   },
+   "steam": "COMPLETE_DEFEAT_THE_WANDERING_WITCH_QUEST",
+   "hidden": true
+  },
+  {
+   "id": "completedefeatthetwistedwardenquest",
+   "name": "Twisted Madness",
+   "desc": "Defeat the Twisted Warden",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "CharacterSaveV1/Achievements/QuestAchievements/SW.Achievements.CompleteDefeatTheTwistedWardenQuest/bCompleted"
+   },
+   "steam": "COMPLETE_DEFEAT_THE_TWISTED_WARDEN_QUEST",
+   "hidden": true
+  },
+  {
+   "id": "completedefeatacoppermonstrosityquest",
+   "name": "Copper Stopper",
+   "desc": "Defeat the Supreme Evoker's monstrosity",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "CharacterSaveV1/Achievements/QuestAchievements/SW.Achievements.CompleteDefeatACopperMonstrosityQuest/bCompleted"
+   },
+   "steam": "COMPLETE_DEFEAT_A_COPPER_MONSTROSITY_QUEST",
+   "hidden": true
+  },
+  {
+   "id": "completedefeattheprimeenchanterquest",
+   "name": "Past Their Prime",
+   "desc": "Defeat the Prime Enchanter",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "CharacterSaveV1/Achievements/QuestAchievements/SW.Achievements.CompleteDefeatThePrimeEnchanterQuest/bCompleted"
+   },
+   "steam": "COMPLETE_DEFEAT_THE_PRIME_ENCHANTER_QUEST",
+   "hidden": true
+  },
+  {
+   "id": "completeactivatethenoteblockmachinequest",
+   "name": "Note Block Virtuoso",
+   "desc": "Activate the note block machine",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "CharacterSaveV1/Achievements/QuestAchievements/SW.Achievements.CompleteActivateTheNoteblockMachineQuest/bCompleted"
+   },
+   "steam": "COMPLETE_ACTIVATE_THE_NOTEBLOCK_MACHINE_QUEST",
+   "hidden": true
+  },
+  {
+   "id": "completefriendofthesiftquest",
+   "name": "Friend of the Sift",
+   "desc": "Receive the Singer's gift of song",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "CharacterSaveV1/Achievements/QuestAchievements/SW.Achievements.CompleteFriendOfTheWellspringQuest/bCompleted"
+   },
+   "steam": "COMPLETE_FRIEND_OF_THE_SIFT_QUEST",
+   "hidden": true
+  },
+  {
+   "id": "completecarapaceexplorerquest",
+   "name": "Carapace Explorer",
+   "desc": "Enter a humbler husk",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "CharacterSaveV1/Achievements/QuestAchievements/SW.Achievements.CompleteCarapaceExplorerQuest/bCompleted"
+   },
+   "steam": "COMPLETE_CARAPACE_EXPLORER_QUEST",
+   "hidden": true
+  },
+  {
+   "id": "completedefeatthesupremeevokerandsoulconstructquest",
+   "name": "Monstrous Crescendo",
+   "desc": "Defeat the Monstrous Opus",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "CharacterSaveV1/Achievements/QuestAchievements/SW.Achievements.CompleteDefeatTheSupremeEvokerAndSoulConstructQuest/bCompleted"
+   },
+   "steam": "COMPLETE_DEFEAT_THE_SUPREME_EVOKER_AND_SOUL_CONSTRUCT_QUEST",
+   "hidden": true
+  },
+  {
+   "id": "completethecorequest",
+   "name": "Defender of Dimensions",
+   "desc": "Save the Overworld and the Sift.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "CharacterSaveV1/Achievements/QuestAchievements/SW.Achievements.CompleteTheCoreQuest/bCompleted"
+   },
+   "steam": "COMPLETE_THE_CORE_QUEST",
+   "hidden": true
+  },
+  {
+   "id": "completethesoulcandleconspiracyquest",
+   "name": "Blowout",
+   "desc": "Defuse the Creeper Candles in Honeycomb Fields",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "CharacterSaveV1/Achievements/QuestAchievements/SW.Achievements.CompleteTheSoulCandleConspiracyQuest/bCompleted"
+   },
+   "steam": "COMPLETE_THE_SOUL_CANDLE_CONSPIRACY_QUEST",
+   "hidden": true
+  },
+  {
+   "id": "completetheclericsapprenticequest",
+   "name": "Spider Slayer",
+   "desc": "Rescue The Cleric's Apprentice in Howling Woods",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "CharacterSaveV1/Achievements/QuestAchievements/SW.Achievements.CompleteTheClericsApprenticeQuest/bCompleted"
+   },
+   "steam": "COMPLETE_THE_CLERICS_APPRENTICE_QUEST",
+   "hidden": true
+  },
+  {
+   "id": "completetrueillagerintelligencequest",
+   "name": "Code Cracker",
+   "desc": "Crack the secret illager code in Frozen Highlands",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "CharacterSaveV1/Achievements/QuestAchievements/SW.Achievements.CompleteTrueIllagerIntelligenceQuest/bCompleted"
+   },
+   "steam": "COMPLETE_TRUE_ILLAGER_INTELLIGENCE_QUEST",
+   "hidden": true
+  },
+  {
+   "id": "completerecyclingyourmonstrosityquest",
+   "name": "Scrapping over Scraps",
+   "desc": "Bring the illager copper to Puddle Pond",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "CharacterSaveV1/Achievements/QuestAchievements/SW.Achievements.CompleteRecyclingYourMonstrosityQuest/bCompleted"
+   },
+   "steam": "COMPLETE_RECYCLING_YOUR_MONSTROSITY_QUEST",
+   "hidden": true
+  },
+  {
+   "id": "completewobblerunquest",
+   "name": "Wobble Watcher",
+   "desc": "Find the lost wobbles of Singer's Meadow",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "CharacterSaveV1/Achievements/QuestAchievements/SW.Achievements.CompleteWobbleRunQuest/bCompleted"
+   },
+   "steam": "COMPLETE_WOBBLE_RUN_QUEST",
+   "hidden": true
+  },
+  {
+   "id": "completelonesomeinlullabyhillsquest",
+   "name": "Choir Conductor",
+   "desc": "Wake up the echo golems in Lullaby Hills",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "CharacterSaveV1/Achievements/QuestAchievements/SW.Achievements.CompleteLonesomeInLullabyHillsQuest/bCompleted"
+   },
+   "steam": "COMPLETE_LONESOME_IN_LULLABY_HILLS_QUEST",
+   "hidden": true
+  },
+  {
+   "id": "completecarapacesidequest",
+   "name": "Guardian of the Golems",
+   "desc": "Drive off the illagers camped near the Echo Den",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "CharacterSaveV1/Achievements/QuestAchievements/SW.Achievements.CompleteCarapaceSideQuest/bCompleted"
+   },
+   "steam": "COMPLETE_CARAPACE_SIDE_QUEST",
+   "hidden": true
+  },
+  {
+   "id": "equipauniqueitem",
+   "name": "One-of-a-Kind",
+   "desc": "Equip a unique item",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "CharacterSaveV1/Achievements/BoolAchievements/SW.Achievements.EquipAUniqueItem/bCompleted"
+   },
+   "steam": "EQUIP_A_UNIQUE_ITEM"
+  },
+  {
+   "id": "reforgeaspecialpieceofgear",
+   "name": "Strike While it's Hot",
+   "desc": "Re-roll a special piece of gear",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "CharacterSaveV1/Achievements/BoolAchievements/SW.Achievements.ReforgeASpecialPieceOfGear/bCompleted"
+   },
+   "steam": "REFORGE_A_SPECIAL_PIECE_OF_GEAR"
+  },
+  {
+   "id": "purchaseaspecialgearpiecefromthevillagemerchant",
+   "name": "Shop Till You Drop",
+   "desc": "Purchase a special gear piece from the town merchant",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "CharacterSaveV1/Achievements/BoolAchievements/SW.Achievements.PurchaseASpecialGearPieceFromTheVillageMerchant/bCompleted"
+   },
+   "steam": "PURCHASE_A_SPECIAL_GEAR_PIECE_FROM_THE_VILLAGE_MERCHANT"
+  },
+  {
+   "id": "open100chests",
+   "name": "Treasure Hunter",
+   "desc": "Open 100 chests",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "CharacterSaveV1/Achievements/CountAchievements/SW.Achievements.Open100Chests/Count",
+    "target": 100
+   },
+   "steam": "OPEN_100_CHESTS"
+  },
+  {
+   "id": "defeatamonarch",
+   "name": "Regicide",
+   "desc": "Defeat a monarch",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "CharacterSaveV1/Achievements/BoolAchievements/SW.Achievements.DefeatAMonarch/bCompleted"
+   },
+   "steam": "DEFEAT_A_MONARCH",
+   "hidden": true
+  },
+  {
+   "id": "defeat1000mobswithjumpattacks",
+   "name": "Y-Axis Unlocked",
+   "desc": "Defeat 1000 mobs with jump attacks",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "CharacterSaveV1/Achievements/CountAchievements/SW.Achievements.Defeat1000MobsWithJumpAttacks/Count",
+    "target": 1000
+   },
+   "steam": "DEFEAT_1000_MOBS_WITH_JUMP_ATTACKS"
+  },
+  {
+   "id": "reachlevel50",
+   "name": "Expert Explorer",
+   "desc": "Reach level 50",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "CharacterSaveV1/Achievements/CountAchievements/SW.Achievements.ReachLevel50/Count",
+    "target": 50
+   },
+   "steam": "REACH_LEVEL_50"
+  },
+  {
+   "id": "reachlevel100",
+   "name": "Venerable Voyager",
+   "desc": "Reach level 100",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "CharacterSaveV1/Achievements/CountAchievements/SW.Achievements.ReachLevel100/Count",
+    "target": 100
+   },
+   "steam": "REACH_LEVEL_100"
+  },
+  {
+   "id": "completeenterthefungus",
+   "name": "Welcome to the Fungal",
+   "desc": "Reach Fungal Sporefields",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "CharacterSaveV1/Achievements/QuestAchievements/SW.Achievements.DLC1.CompleteEnterTheFungus/bCompleted"
+   },
+   "steam": "COMPLETE_ENTER_THE_FUNGUS"
+  },
+  {
+   "id": "completewaterthefungus",
+   "name": "Bloomin' Shrooms",
+   "desc": "Help the Singer nourish the fungalith",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "CharacterSaveV1/Achievements/QuestAchievements/SW.Achievements.DLC1.CompleteWaterTheFungus/bCompleted"
+   },
+   "steam": "COMPLETE_WATER_THE_FUNGUS"
+  },
+  {
+   "id": "completedefeatthenewtwistedwarden",
+   "name": "Nothing You Can't Handle",
+   "desc": "Defeat the Twisted Warden in the Grand Illusioner's lair",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "CharacterSaveV1/Achievements/QuestAchievements/SW.Achievements.DLC1.CompleteDefeatTheNewTwistedWarden/bCompleted"
+   },
+   "steam": "COMPLETE_DEFEAT_THE_NEW_TWISTED_WARDEN"
+  },
+  {
+   "id": "completedefeatathena",
+   "name": "Humbler, Humbled",
+   "desc": "Defeat the Humbler imago",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "CharacterSaveV1/Achievements/QuestAchievements/SW.Achievements.DLC1.CompleteDefeatAthena/bCompleted"
+   },
+   "steam": "COMPLETE_DEFEAT_ATHENA"
+  },
+  {
+   "id": "destroy500bugs",
+   "name": "Pest Control",
+   "desc": "Defeat 500 Humblers",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "CharacterSaveV1/Achievements/CountAchievements/SW.Achievements.DLC1.Destroy500Bugs/Count",
+    "target": 500
+   },
+   "steam": "DESTROY_500_BUGS"
+  },
+  {
+   "id": "wheresmyglider",
+   "name": "Should Have Brought a Water Bucket",
+   "desc": "Plummet from a fungalith",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "CharacterSaveV1/Achievements/BoolAchievements/SW.Achievements.DLC1.WheresMyGlider/bCompleted"
+   },
+   "steam": "WHERES_MY_GLIDER"
+  },
+  {
+   "id": "defeatathenaonhardmode",
+   "name": "Humbler Brag",
+   "desc": "Defeat the Humbler imago without activating any of the detonators",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "CharacterSaveV1/Achievements/BoolAchievements/SW.Achievements.DLC1.DefeatAthenaOnHardMode/bCompleted"
+   },
+   "steam": "DEFEAT_ATHENA_ON_HARD_MODE"
+  }
+ ]
+}

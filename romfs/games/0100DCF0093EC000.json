@@ -1,0 +1,417 @@
+{
+ "title_id": "0100DCF0093EC000",
+ "name": "EVERSPACE",
+ "steam_app": 396750,
+ "reader": "gvas",
+ "save_files": [
+  "CurrentPlayerSave"
+ ],
+ "_note": "From a shared save. Achievements lists the Steam names with a Progress in percent (ACH_Die = 100 in the shared save).",
+ "support": {
+  "status": "needs_testing"
+ },
+ "achievements": [
+  {
+   "id": "die",
+   "name": "Welcome To Everspace",
+   "desc": "Die.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "Achievements[AchievementID=ACH_Die]/Progress",
+    "target": 100
+   },
+   "steam": "ACH_Die"
+  },
+  {
+   "id": "sector3",
+   "name": "Getting Somewhere",
+   "desc": "Reach sector 3.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "Achievements[AchievementID=ACH_Sector3]/Progress",
+    "target": 100
+   },
+   "steam": "ACH_Sector3"
+  },
+  {
+   "id": "sector4",
+   "name": "Getting Closer",
+   "desc": "Reach sector 4.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "Achievements[AchievementID=ACH_Sector4]/Progress",
+    "target": 100
+   },
+   "steam": "ACH_Sector4"
+  },
+  {
+   "id": "sector5",
+   "name": "Onwards And Upwards",
+   "desc": "Reach sector 5.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "Achievements[AchievementID=ACH_Sector5]/Progress",
+    "target": 100
+   },
+   "steam": "ACH_Sector5"
+  },
+  {
+   "id": "sector6",
+   "name": "Almost There",
+   "desc": "Reach sector 6.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "Achievements[AchievementID=ACH_Sector6]/Progress",
+    "target": 100
+   },
+   "steam": "ACH_Sector6"
+  },
+  {
+   "id": "win",
+   "name": "The Way You're Meant To Die",
+   "desc": "Reach the lab.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "Achievements[AchievementID=ACH_Win]/Progress",
+    "target": 100
+   },
+   "steam": "ACH_Win"
+  },
+  {
+   "id": "winhard",
+   "name": "Better Off Dead",
+   "desc": "Reach the lab on \"Hard\" difficulty.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "Achievements[AchievementID=ACH_Win_Hard]/Progress",
+    "target": 100
+   },
+   "steam": "ACH_Win_Hard"
+  },
+  {
+   "id": "clone",
+   "name": "Evil Twin",
+   "desc": "Kill your own clone.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "Achievements[AchievementID=ACH_Clone]/Progress",
+    "target": 100
+   },
+   "steam": "ACH_Clone",
+   "hidden": true
+  },
+  {
+   "id": "dna",
+   "name": "Whole Again",
+   "desc": "Collect all DNA fragments.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "Achievements[AchievementID=ACH_DNA]/Progress",
+    "target": 100
+   },
+   "steam": "ACH_DNA",
+   "hidden": true
+  },
+  {
+   "id": "admiral",
+   "name": "Taking One For The Team",
+   "desc": "Defeat Admiral Gorc.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "Achievements[AchievementID=ACH_Admiral]/Progress",
+    "target": 100
+   },
+   "steam": "ACH_Admiral",
+   "hidden": true
+  },
+  {
+   "id": "buyship",
+   "name": "Proud Owner",
+   "desc": "Buy a new ship.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "Achievements[AchievementID=ACH_Buy_Ship]/Progress",
+    "target": 100
+   },
+   "steam": "ACH_Buy_Ship"
+  },
+  {
+   "id": "challenges",
+   "name": "Getting Sidetracked",
+   "desc": "Complete all challenges.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "Achievements[AchievementID=ACH_Challenges]/Progress",
+    "target": 100
+   },
+   "steam": "ACH_Challenges"
+  },
+  {
+   "id": "subroutines",
+   "name": "Mr. Robot",
+   "desc": "Collect all subroutines.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "Achievements[AchievementID=ACH_Subroutines]/Progress",
+    "target": 100
+   },
+   "steam": "ACH_Subroutines"
+  },
+  {
+   "id": "glyphs",
+   "name": "Mr. Ancient",
+   "desc": "Collect all glyphs.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "Achievements[AchievementID=ACH_Glyphs]/Progress",
+    "target": 100
+   },
+   "steam": "ACH_Glyphs"
+  },
+  {
+   "id": "kills",
+   "name": "Wrong Time, Wrong Place",
+   "desc": "Kill 1000 enemies.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "Achievements[AchievementID=ACH_Kills]/Progress",
+    "target": 100
+   },
+   "steam": "ACH_Kills"
+  },
+  {
+   "id": "winspeed",
+   "name": "No Time To Die",
+   "desc": "Reach the lab in less than an hour.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "Achievements[AchievementID=ACH_Win_Speed]/Progress",
+    "target": 100
+   },
+   "steam": "ACH_Win_Speed"
+  },
+  {
+   "id": "drones",
+   "name": "Fly, My Lovely",
+   "desc": "Have 5 or more drones working for you at the same time.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "Achievements[AchievementID=ACH_Drones]/Progress",
+    "target": 100
+   },
+   "steam": "ACH_Drones"
+  },
+  {
+   "id": "scrap",
+   "name": "Scrapman",
+   "desc": "Accumulate 500 scrap in a single run.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "Achievements[AchievementID=ACH_Scrap]/Progress",
+    "target": 100
+   },
+   "steam": "ACH_Scrap"
+  },
+  {
+   "id": "frigate",
+   "name": "Friggin' Awesome",
+   "desc": "Destroy an Okkar Frigate.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "Achievements[AchievementID=ACH_Frigate]/Progress",
+    "target": 100
+   },
+   "steam": "ACH_Frigate"
+  },
+  {
+   "id": "perkspilot",
+   "name": "Perked Up",
+   "desc": "Max out all pilot perks.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "Achievements[AchievementID=ACH_Perks_Pilot]/Progress",
+    "target": 100
+   },
+   "steam": "ACH_Perks_Pilot"
+  },
+  {
+   "id": "perksship",
+   "name": "Tinkerer",
+   "desc": "Get all perks for the Interceptor, the Scout or the Gunship.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "Achievements[AchievementID=ACH_Perks_Ship]/Progress",
+    "target": 100
+   },
+   "steam": "ACH_Perks_Ship"
+  },
+  {
+   "id": "winenhancement",
+   "name": "Enhanced Victory",
+   "desc": "Finish a run having both the Predetermination and Sensory Overload enhancements equipped.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "Achievements[AchievementID=ACH_Win_Enhancement]/Progress",
+    "target": 100
+   },
+   "steam": "ACH_Win_Enhancement"
+  },
+  {
+   "id": "scout",
+   "name": "Fast And Fragile",
+   "desc": "Use the Colonial Scout 15 times.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "Achievements[AchievementID=ACH_Scout]/Progress",
+    "target": 100
+   },
+   "steam": "ACH_Scout",
+   "hidden": true
+  },
+  {
+   "id": "gunship",
+   "name": "Slow And Sturdy",
+   "desc": "Use the Colonial Gunship 15 times.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "Achievements[AchievementID=ACH_Gunship]/Progress",
+    "target": 100
+   },
+   "steam": "ACH_Gunship",
+   "hidden": true
+  },
+  {
+   "id": "sector2",
+   "name": "Getting Started",
+   "desc": "Reach sector 2.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "Achievements[AchievementID=ACH_Sector2]/Progress",
+    "target": 100
+   },
+   "steam": "ACH_Sector2"
+  },
+  {
+   "id": "missionstrader",
+   "name": "Quid Pro Quo",
+   "desc": "Complete all tasks for Tareen.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "Achievements[AchievementID=ACH_Missions_Trader]/Progress",
+    "target": 100
+   },
+   "steam": "ACH_Missions_Trader"
+  },
+  {
+   "id": "missionsscientist",
+   "name": "Weird Science",
+   "desc": "Complete all tasks for Throng.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "Achievements[AchievementID=ACH_Missions_Scientist]/Progress",
+    "target": 100
+   },
+   "steam": "ACH_Missions_Scientist"
+  },
+  {
+   "id": "missionsseducer",
+   "name": "Nobody Expects The Coalition",
+   "desc": "Help the Coalition become a force to be reckoned with.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "Achievements[AchievementID=ACH_Missions_Seducer]/Progress",
+    "target": 100
+   },
+   "steam": "ACH_Missions_Seducer"
+  },
+  {
+   "id": "missionsshifter",
+   "name": "And That's That",
+   "desc": "Decide Karlie's Fate.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "Achievements[AchievementID=ACH_Missions_Shifter]/Progress",
+    "target": 100
+   },
+   "steam": "ACH_Missions_Shifter"
+  },
+  {
+   "id": "perkstechfighter",
+   "name": "Tuned To The Max",
+   "desc": "Max out all perks for the Colonial Sentinel.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "Achievements[AchievementID=ACH_Perks_Techfighter]/Progress",
+    "target": 100
+   },
+   "steam": "ACH_Perks_Techfighter"
+  },
+  {
+   "id": "greengoo",
+   "name": "Gooey Mess",
+   "desc": "Feed a Green Goo until it bursts.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "Achievements[AchievementID=ACH_GreenGoo]/Progress",
+    "target": 100
+   },
+   "steam": "ACH_GreenGoo"
+  },
+  {
+   "id": "weapondamage",
+   "name": "Painbringer",
+   "desc": "Have a primary weapon other than the Ancient Weapon installed that does more than 200 shield or hull dps.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "Achievements[AchievementID=ACH_WeaponDamage]/Progress",
+    "target": 100
+   },
+   "steam": "ACH_WeaponDamage"
+  },
+  {
+   "id": "techfighter",
+   "name": "Vigorous And Versatile",
+   "desc": "Use the Colonial Sentinel 15 times.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "Achievements[AchievementID=ACH_Techfighter]/Progress",
+    "target": 100
+   },
+   "steam": "ACH_Techfighter",
+   "hidden": true
+  }
+ ]
+}

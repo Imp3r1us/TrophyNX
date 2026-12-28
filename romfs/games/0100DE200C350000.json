@@ -1,0 +1,303 @@
+{
+ "title_id": "0100DE200C350000",
+ "name": "Chasm",
+ "steam_app": 312200,
+ "reader": "binary_le",
+ "save_files": [
+  "Chasm/Saves/UserInfo.cfg"
+ ],
+ "_note": "From a shared save. UserInfo.cfg holds the 20 Steam names, each followed by a byte: 1 when earned.",
+ "min_app": "0.53.0",
+ "support": {
+  "status": "needs_testing",
+  "limits": "Checked on one save with nothing unlocked yet"
+ },
+ "achievements": [
+  {
+   "id": "kill100",
+   "name": "Warrior",
+   "desc": "Defeat 100 enemies.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "ACH_KILL_100",
+    "offset": 0,
+    "size": 1,
+    "max": 1
+   },
+   "steam": "ACH_KILL_100"
+  },
+  {
+   "id": "kill1000",
+   "name": "Monster Slayer",
+   "desc": "Defeat 1,000 enemies.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "ACH_KILL_1000",
+    "offset": 0,
+    "size": 1,
+    "max": 1
+   },
+   "steam": "ACH_KILL_1000"
+  },
+  {
+   "id": "bosswen",
+   "name": "Wendigo",
+   "desc": "Defeat the Wendigo.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "ACH_BOSS_WEN",
+    "offset": 0,
+    "size": 1,
+    "max": 1
+   },
+   "steam": "ACH_BOSS_WEN",
+   "hidden": true
+  },
+  {
+   "id": "bosscata",
+   "name": "Bone Worm",
+   "desc": "Defeat the Bone Worm.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "ACH_BOSS_CATA",
+    "offset": 0,
+    "size": 1,
+    "max": 1
+   },
+   "steam": "ACH_BOSS_CATA",
+   "hidden": true
+  },
+  {
+   "id": "bossgol",
+   "name": "Titan",
+   "desc": "Defeat the Titan.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "ACH_BOSS_GOL",
+    "offset": 0,
+    "size": 1,
+    "max": 1
+   },
+   "steam": "ACH_BOSS_GOL",
+   "hidden": true
+  },
+  {
+   "id": "bossking",
+   "name": "King Trell",
+   "desc": "Defeat King Trell.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "ACH_BOSS_KING",
+    "offset": 0,
+    "size": 1,
+    "max": 1
+   },
+   "steam": "ACH_BOSS_KING",
+   "hidden": true
+  },
+  {
+   "id": "bosssha",
+   "name": "Shaman",
+   "desc": "Defeat the Shaman.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "ACH_BOSS_SHA",
+    "offset": 0,
+    "size": 1,
+    "max": 1
+   },
+   "steam": "ACH_BOSS_SHA",
+   "hidden": true
+  },
+  {
+   "id": "bossulak",
+   "name": "Ulak",
+   "desc": "Defeat Ulak.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "ACH_BOSS_ULAK",
+    "offset": 0,
+    "size": 1,
+    "max": 1
+   },
+   "steam": "ACH_BOSS_ULAK",
+   "hidden": true
+  },
+  {
+   "id": "spend5000",
+   "name": "Big Spender",
+   "desc": "Spend 5,000 gold.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "ACH_SPEND_5000",
+    "offset": 0,
+    "size": 1,
+    "max": 1
+   },
+   "steam": "ACH_SPEND_5000"
+  },
+  {
+   "id": "100journal",
+   "name": "Bookworm",
+   "desc": "Find all the Journal Entries in the game.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "ACH_100_JOURNAL",
+    "offset": 0,
+    "size": 1,
+    "max": 1
+   },
+   "steam": "ACH_100_JOURNAL"
+  },
+  {
+   "id": "100power",
+   "name": "Superhero",
+   "desc": "Find all the Powerups in the game.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "ACH_100_POWER",
+    "offset": 0,
+    "size": 1,
+    "max": 1
+   },
+   "steam": "ACH_100_POWER"
+  },
+  {
+   "id": "100crate",
+   "name": "Crate Buster",
+   "desc": "Break all the crates in the game.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "ACH_100_CRATE",
+    "offset": 0,
+    "size": 1,
+    "max": 1
+   },
+   "steam": "ACH_100_CRATE"
+  },
+  {
+   "id": "100npc",
+   "name": "Socialite",
+   "desc": "Rescue all the missing villagers.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "ACH_100_NPC",
+    "offset": 0,
+    "size": 1,
+    "max": 1
+   },
+   "steam": "ACH_100_NPC"
+  },
+  {
+   "id": "100side",
+   "name": "Good Samaritan",
+   "desc": "Complete all villager sidequests.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "ACH_100_SIDE",
+    "offset": 0,
+    "size": 1,
+    "max": 1
+   },
+   "steam": "ACH_100_SIDE"
+  },
+  {
+   "id": "100map",
+   "name": "Explorer",
+   "desc": "Explore 100% of the map.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "ACH_100_MAP",
+    "offset": 0,
+    "size": 1,
+    "max": 1
+   },
+   "steam": "ACH_100_MAP"
+  },
+  {
+   "id": "100bestiary",
+   "name": "Zoologist",
+   "desc": "Unlock all the Bestiary entries.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "ACH_100_BESTIARY",
+    "offset": 0,
+    "size": 1,
+    "max": 1
+   },
+   "steam": "ACH_100_BESTIARY"
+  },
+  {
+   "id": "100bossdrop",
+   "name": "Prizefighter",
+   "desc": "Defeat a boss without getting hit.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "ACH_100_BOSSDROP",
+    "offset": 0,
+    "size": 1,
+    "max": 1
+   },
+   "steam": "ACH_100_BOSSDROP"
+  },
+  {
+   "id": "beathard",
+   "name": "Guildean Knight",
+   "desc": "Complete the game on Hard difficulty.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "ACH_BEAT_HARD",
+    "offset": 0,
+    "size": 1,
+    "max": 1
+   },
+   "steam": "ACH_BEAT_HARD"
+  },
+  {
+   "id": "beatmortal",
+   "name": "Mere Mortal",
+   "desc": "Complete the game as a Mortal.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "ACH_BEAT_MORTAL",
+    "offset": 0,
+    "size": 1,
+    "max": 1
+   },
+   "steam": "ACH_BEAT_MORTAL"
+  },
+  {
+   "id": "gladiator",
+   "name": "Gladiator",
+   "desc": "Become the Arena champion.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "ACH_GLADIATOR",
+    "offset": 0,
+    "size": 1,
+    "max": 1
+   },
+   "steam": "ACH_GLADIATOR"
+  }
+ ]
+}

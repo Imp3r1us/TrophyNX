@@ -1,0 +1,819 @@
+{
+ "title_id": "01003CE016CC6000",
+ "name": "Zombie Rollerz: Pinball Heroes",
+ "steam_app": 915230,
+ "reader": "binary_le",
+ "save_files": [
+  "ZrzSaveData"
+ ],
+ "_note": "From a shared save. JSON after a 2-byte length. achievementMetaDatas lists the achievements started, under the Steam names: state 5 = started, 10 = done.",
+ "min_app": "0.53.0",
+ "support": {
+  "status": "needs_testing"
+ },
+ "achievements": [
+  {
+   "id": "clgchapternodamage",
+   "name": "Untouchable",
+   "desc": "Complete a chapter without being damaged by enemies.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "{\"id\":\"CLG_CHAPTER_NODAMAGE\",\"state\":10"
+   },
+   "steam": "CLG_CHAPTER_NODAMAGE"
+  },
+  {
+   "id": "clgchapternodropball",
+   "name": "1 is all I need",
+   "desc": "Complete a chapter without dropping the pinball.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "{\"id\":\"CLG_CHAPTER_NODROPBALL\",\"state\":10"
+   },
+   "steam": "CLG_CHAPTER_NODROPBALL"
+  },
+  {
+   "id": "clglevelballistashot",
+   "name": "Right in the kisser!",
+   "desc": "Hit enemies with 5 Ballista shots in a level.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "{\"id\":\"CLG_LEVEL_BALLISTASHOT\",\"state\":10"
+   },
+   "steam": "CLG_LEVEL_BALLISTASHOT"
+  },
+  {
+   "id": "clglevelbullseye",
+   "name": "Bullseye!",
+   "desc": "Hit 30 enemies with Bullseyes in a level.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "{\"id\":\"CLG_LEVEL_BULLSEYE\",\"state\":10"
+   },
+   "steam": "CLG_LEVEL_BULLSEYE"
+  },
+  {
+   "id": "clglevelcombo",
+   "name": "Combo Master",
+   "desc": "Reach 250 combo in a level.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "{\"id\":\"CLG_LEVEL_COMBO\",\"state\":10"
+   },
+   "steam": "CLG_LEVEL_COMBO"
+  },
+  {
+   "id": "clglevelkillstreak",
+   "name": "Kill-streak",
+   "desc": "Reach 30+ kill streak in a level.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "{\"id\":\"CLG_LEVEL_KILLSTREAK\",\"state\":10"
+   },
+   "steam": "CLG_LEVEL_KILLSTREAK"
+  },
+  {
+   "id": "clgrunlevelup1",
+   "name": "Level Up!",
+   "desc": "Upgrade the hero to level 3 in a run.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "{\"id\":\"CLG_RUN_LEVELUP_1\",\"state\":10"
+   },
+   "steam": "CLG_RUN_LEVELUP_1"
+  },
+  {
+   "id": "clgrunlevelup2",
+   "name": "Level Up!!",
+   "desc": "Upgrade the hero to level 9 in a run.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "{\"id\":\"CLG_RUN_LEVELUP_2\",\"state\":10"
+   },
+   "steam": "CLG_RUN_LEVELUP_2"
+  },
+  {
+   "id": "clgskilllevel51",
+   "name": "Topped up",
+   "desc": "Upgrade a skill to level 5 in a run.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "{\"id\":\"CLG_SKILL_LEVEL5_1\",\"state\":10"
+   },
+   "steam": "CLG_SKILL_LEVEL5_1"
+  },
+  {
+   "id": "clgskilllevel52",
+   "name": "Power Overwhelming",
+   "desc": "Upgrade 4 skills to level 5 in a run.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "{\"id\":\"CLG_SKILL_LEVEL5_2\",\"state\":10"
+   },
+   "steam": "CLG_SKILL_LEVEL5_2"
+  },
+  {
+   "id": "prgaccumbless",
+   "name": "Divinity",
+   "desc": "Receive 100 Blessings",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "{\"id\":\"PRG_ACCUM_BLESS\",\"state\":10"
+   },
+   "steam": "PRG_ACCUM_BLESS"
+  },
+  {
+   "id": "prgaccumcurse",
+   "name": "Really Bad Luck",
+   "desc": "Receive 100 Curses",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "{\"id\":\"PRG_ACCUM_CURSE\",\"state\":10"
+   },
+   "steam": "PRG_ACCUM_CURSE"
+  },
+  {
+   "id": "prgaccumevent",
+   "name": "It's a Trap!",
+   "desc": "Encounter 100 random map events",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "{\"id\":\"PRG_ACCUM_EVENT\",\"state\":10"
+   },
+   "steam": "PRG_ACCUM_EVENT"
+  },
+  {
+   "id": "prgaccumgold",
+   "name": "I'm Rich",
+   "desc": "Obtain 50000 gold",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "{\"id\":\"PRG_ACCUM_GOLD\",\"state\":10"
+   },
+   "steam": "PRG_ACCUM_GOLD"
+  },
+  {
+   "id": "prgbossbird",
+   "name": "The Bird",
+   "desc": "Defeat the Boss: Batwing Midas",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "{\"id\":\"PRG_BOSS_BIRD\",\"state\":10"
+   },
+   "steam": "PRG_BOSS_BIRD"
+  },
+  {
+   "id": "prgbossflower",
+   "name": "The Flower",
+   "desc": "Defeat the Boss: Glutton Mary",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "{\"id\":\"PRG_BOSS_FLOWER\",\"state\":10"
+   },
+   "steam": "PRG_BOSS_FLOWER"
+  },
+  {
+   "id": "prgbossgiant",
+   "name": "The Giant",
+   "desc": "Defeat the Boss: Heavy-Z",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "{\"id\":\"PRG_BOSS_GIANT\",\"state\":10"
+   },
+   "steam": "PRG_BOSS_GIANT"
+  },
+  {
+   "id": "prgbossmage",
+   "name": "The Shaman",
+   "desc": "Defeat the Boss: Shaman Var’tahar",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "{\"id\":\"PRG_BOSS_MAGE\",\"state\":10"
+   },
+   "steam": "PRG_BOSS_MAGE"
+  },
+  {
+   "id": "prgbossmagician",
+   "name": "The Magician",
+   "desc": "Defeat the Boss: Gachambler",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "{\"id\":\"PRG_BOSS_MAGICIAN\",\"state\":10"
+   },
+   "steam": "PRG_BOSS_MAGICIAN"
+  },
+  {
+   "id": "prgbossninja",
+   "name": "The Ninja",
+   "desc": "Defeat the Boss: Shadow Koga",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "{\"id\":\"PRG_BOSS_NINJA\",\"state\":10"
+   },
+   "steam": "PRG_BOSS_NINJA"
+  },
+  {
+   "id": "prgbossooze",
+   "name": "The Ooze",
+   "desc": "Defeat the Boss: Melt-a-chanic",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "{\"id\":\"PRG_BOSS_OOZE\",\"state\":10"
+   },
+   "steam": "PRG_BOSS_OOZE"
+  },
+  {
+   "id": "prgbossshield",
+   "name": "The Shield",
+   "desc": "Defeat the Boss: Spiky Scutum Barain",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "{\"id\":\"PRG_BOSS_SHIELD\",\"state\":10"
+   },
+   "steam": "PRG_BOSS_SHIELD"
+  },
+  {
+   "id": "prgbossslime",
+   "name": "The Slime",
+   "desc": "Defeat the Boss: Stone Mask",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "{\"id\":\"PRG_BOSS_SLIME\",\"state\":10"
+   },
+   "steam": "PRG_BOSS_SLIME"
+  },
+  {
+   "id": "prgbossthrower",
+   "name": "The Thrower",
+   "desc": "Defeat the Boss: Longshot",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "{\"id\":\"PRG_BOSS_THROWER\",\"state\":10"
+   },
+   "steam": "PRG_BOSS_THROWER"
+  },
+  {
+   "id": "prgbosstunneler",
+   "name": "The Tunneler",
+   "desc": "Defeat the Boss: Drill Head",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "{\"id\":\"PRG_BOSS_TUNNELER\",\"state\":10"
+   },
+   "steam": "PRG_BOSS_TUNNELER"
+  },
+  {
+   "id": "prgchapter1",
+   "name": "Villfir Forest",
+   "desc": "Complete Chapter 1",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "{\"id\":\"PRG_CHAPTER_1\",\"state\":10"
+   },
+   "steam": "PRG_CHAPTER_1"
+  },
+  {
+   "id": "prgchapter2",
+   "name": "Duscot Steamcity",
+   "desc": "Complete Chapter 2",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "{\"id\":\"PRG_CHAPTER_2\",\"state\":10"
+   },
+   "steam": "PRG_CHAPTER_2"
+  },
+  {
+   "id": "prgchapter3",
+   "name": "Inferno Ruins",
+   "desc": "Complete Chapter 3",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "{\"id\":\"PRG_CHAPTER_3\",\"state\":10"
+   },
+   "steam": "PRG_CHAPTER_3"
+  },
+  {
+   "id": "prghard10001",
+   "name": "Blaze",
+   "desc": "Complete a run in Hard difficulty with hero Burnjamin",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "{\"id\":\"PRG_HARD_10001\",\"state\":10"
+   },
+   "steam": "PRG_HARD_10001"
+  },
+  {
+   "id": "prghard10002",
+   "name": "Topaz",
+   "desc": "Complete a run in Hard difficulty with hero Pennie",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "{\"id\":\"PRG_HARD_10002\",\"state\":10"
+   },
+   "steam": "PRG_HARD_10002"
+  },
+  {
+   "id": "prghard10003",
+   "name": "Chorus",
+   "desc": "Complete a run in Hard difficulty with hero Relm",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "{\"id\":\"PRG_HARD_10003\",\"state\":10"
+   },
+   "steam": "PRG_HARD_10003"
+  },
+  {
+   "id": "prghard10004",
+   "name": "Mithril",
+   "desc": "Complete a run in Hard difficulty with hero Rusty",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "{\"id\":\"PRG_HARD_10004\",\"state\":10"
+   },
+   "steam": "PRG_HARD_10004"
+  },
+  {
+   "id": "prghard10005",
+   "name": "TNT",
+   "desc": "Complete a run in Hard difficulty with hero Bombjour",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "{\"id\":\"PRG_HARD_10005\",\"state\":10"
+   },
+   "steam": "PRG_HARD_10005"
+  },
+  {
+   "id": "prghard10006",
+   "name": "Analyzed",
+   "desc": "Complete a run in Hard difficulty with hero Abe",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "{\"id\":\"PRG_HARD_10006\",\"state\":10"
+   },
+   "steam": "PRG_HARD_10006"
+  },
+  {
+   "id": "prghard10007",
+   "name": "Immortality",
+   "desc": "Complete a run in Hard difficulty with hero Zhang",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "{\"id\":\"PRG_HARD_10007\",\"state\":10"
+   },
+   "steam": "PRG_HARD_10007"
+  },
+  {
+   "id": "prghard10008",
+   "name": "Titanium",
+   "desc": "Complete a run in Hard difficulty with hero No.8",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "{\"id\":\"PRG_HARD_10008\",\"state\":10"
+   },
+   "steam": "PRG_HARD_10008"
+  },
+  {
+   "id": "prghard10009",
+   "name": "Tongs",
+   "desc": "Complete a run in Hard difficulty with hero Specky",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "{\"id\":\"PRG_HARD_10009\",\"state\":10"
+   },
+   "steam": "PRG_HARD_10009"
+  },
+  {
+   "id": "prghard10010",
+   "name": "Rocket",
+   "desc": "Complete a run in Hard difficulty with hero Gagarin",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "{\"id\":\"PRG_HARD_10010\",\"state\":10"
+   },
+   "steam": "PRG_HARD_10010"
+  },
+  {
+   "id": "prghardall",
+   "name": "Zombie Hunter",
+   "desc": "Complete Hard difficulty with all heroes",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "{\"id\":\"PRG_HARD_ALL\",\"state\":10"
+   },
+   "steam": "PRG_HARD_ALL"
+  },
+  {
+   "id": "prghell10001",
+   "name": "Inferno",
+   "desc": "Complete a run in Hell difficulty with hero Burnjamin",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "{\"id\":\"PRG_HELL_10001\",\"state\":10"
+   },
+   "steam": "PRG_HELL_10001"
+  },
+  {
+   "id": "prghell10002",
+   "name": "Sapphire",
+   "desc": "Complete a run in Hell difficulty with hero Pennie",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "{\"id\":\"PRG_HELL_10002\",\"state\":10"
+   },
+   "steam": "PRG_HELL_10002"
+  },
+  {
+   "id": "prghell10003",
+   "name": "Encore",
+   "desc": "Complete a run in Hell difficulty with hero Relm",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "{\"id\":\"PRG_HELL_10003\",\"state\":10"
+   },
+   "steam": "PRG_HELL_10003"
+  },
+  {
+   "id": "prghell10004",
+   "name": "Adamantite",
+   "desc": "Complete a run in Hell difficulty with hero Rusty",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "{\"id\":\"PRG_HELL_10004\",\"state\":10"
+   },
+   "steam": "PRG_HELL_10004"
+  },
+  {
+   "id": "prghell10005",
+   "name": "Nuclear Bomb",
+   "desc": "Complete a run in Hell difficulty with hero Bombjour",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "{\"id\":\"PRG_HELL_10005\",\"state\":10"
+   },
+   "steam": "PRG_HELL_10005"
+  },
+  {
+   "id": "prghell10006",
+   "name": "Concluded",
+   "desc": "Complete a run in Hell difficulty with hero Abe",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "{\"id\":\"PRG_HELL_10006\",\"state\":10"
+   },
+   "steam": "PRG_HELL_10006"
+  },
+  {
+   "id": "prghell10007",
+   "name": "Divinity",
+   "desc": "Complete a run in Hell difficulty with hero Zhang",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "{\"id\":\"PRG_HELL_10007\",\"state\":10"
+   },
+   "steam": "PRG_HELL_10007"
+  },
+  {
+   "id": "prghell10008",
+   "name": "Platinum",
+   "desc": "Complete a run in Hell difficulty with hero No.8",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "{\"id\":\"PRG_HELL_10008\",\"state\":10"
+   },
+   "steam": "PRG_HELL_10008"
+  },
+  {
+   "id": "prghell10009",
+   "name": "Hammer",
+   "desc": "Complete a run in Hell difficulty with hero Specky",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "{\"id\":\"PRG_HELL_10009\",\"state\":10"
+   },
+   "steam": "PRG_HELL_10009"
+  },
+  {
+   "id": "prghell10010",
+   "name": "Warp Drive Spacecraft",
+   "desc": "Complete a run in Hell difficulty with hero Gagarin",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "{\"id\":\"PRG_HELL_10010\",\"state\":10"
+   },
+   "steam": "PRG_HELL_10010"
+  },
+  {
+   "id": "prghellall",
+   "name": "Zombie Exterminator",
+   "desc": "Complete Hell difficulty with all heroes",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "{\"id\":\"PRG_HELL_ALL\",\"state\":10"
+   },
+   "steam": "PRG_HELL_ALL"
+  },
+  {
+   "id": "prgmodehard",
+   "name": "Out of the Frying Pan...",
+   "desc": "Unlock Hard difficulty",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "{\"id\":\"PRG_MODE_HARD\",\"state\":10"
+   },
+   "steam": "PRG_MODE_HARD"
+  },
+  {
+   "id": "prgmodehell",
+   "name": "Highway to Hell",
+   "desc": "Unlock Hell difficulty",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "{\"id\":\"PRG_MODE_HELL\",\"state\":10"
+   },
+   "steam": "PRG_MODE_HELL"
+  },
+  {
+   "id": "prgnormal10001",
+   "name": "Ember",
+   "desc": "Complete a run in Normal difficulty with hero Burnjamin",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "{\"id\":\"PRG_NORMAL_10001\",\"state\":10"
+   },
+   "steam": "PRG_NORMAL_10001"
+  },
+  {
+   "id": "prgnormal10002",
+   "name": "Turquoise",
+   "desc": "Complete a run in Normal difficulty with hero Pennie",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "{\"id\":\"PRG_NORMAL_10002\",\"state\":10"
+   },
+   "steam": "PRG_NORMAL_10002"
+  },
+  {
+   "id": "prgnormal10003",
+   "name": "Verse",
+   "desc": "Complete a run in Normal difficulty with hero Relm",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "{\"id\":\"PRG_NORMAL_10003\",\"state\":10"
+   },
+   "steam": "PRG_NORMAL_10003"
+  },
+  {
+   "id": "prgnormal10004",
+   "name": "Iron",
+   "desc": "Complete a run in Normal difficulty with hero Rusty",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "{\"id\":\"PRG_NORMAL_10004\",\"state\":10"
+   },
+   "steam": "PRG_NORMAL_10004"
+  },
+  {
+   "id": "prgnormal10005",
+   "name": "Gunpowder",
+   "desc": "Complete a run in Normal difficulty with hero Bombjour",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "{\"id\":\"PRG_NORMAL_10005\",\"state\":10"
+   },
+   "steam": "PRG_NORMAL_10005"
+  },
+  {
+   "id": "prgnormal10006",
+   "name": "Tested",
+   "desc": "Complete a run in Normal difficulty with hero Abe",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "{\"id\":\"PRG_NORMAL_10006\",\"state\":10"
+   },
+   "steam": "PRG_NORMAL_10006"
+  },
+  {
+   "id": "prgnormal10007",
+   "name": "Wu-wei",
+   "desc": "Complete a run in Normal difficulty with hero Zhang",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "{\"id\":\"PRG_NORMAL_10007\",\"state\":10"
+   },
+   "steam": "PRG_NORMAL_10007"
+  },
+  {
+   "id": "prgnormal10008",
+   "name": "Aluminum",
+   "desc": "Complete a run in Normal difficulty with hero No.8",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "{\"id\":\"PRG_NORMAL_10008\",\"state\":10"
+   },
+   "steam": "PRG_NORMAL_10008"
+  },
+  {
+   "id": "prgnormal10009",
+   "name": "Anvil",
+   "desc": "Complete a run in Normal difficulty with hero Specky",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "{\"id\":\"PRG_NORMAL_10009\",\"state\":10"
+   },
+   "steam": "PRG_NORMAL_10009"
+  },
+  {
+   "id": "prgnormal10010",
+   "name": "Satellite",
+   "desc": "Complete a run in Normal difficulty with hero Gagarin",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "{\"id\":\"PRG_NORMAL_10010\",\"state\":10"
+   },
+   "steam": "PRG_NORMAL_10010"
+  },
+  {
+   "id": "prgnormalall",
+   "name": "Zombie Slayer",
+   "desc": "Complete the Normal difficulty with all heroes",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "{\"id\":\"PRG_NORMAL_ALL\",\"state\":10"
+   },
+   "steam": "PRG_NORMAL_ALL"
+  },
+  {
+   "id": "prgsparcadeftux",
+   "name": "Graduation!",
+   "desc": "Complete the tutorial chapter",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "{\"id\":\"PRG_SP_arcadeFTUX\",\"state\":10"
+   },
+   "steam": "PRG_SP_arcadeFTUX"
+  },
+  {
+   "id": "clgunlock10002",
+   "name": "The Penguin",
+   "desc": "Unlock the hero Penny",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "{\"id\":\"CLG_UNLOCK_10002\",\"state\":10"
+   },
+   "steam": "CLG_UNLOCK_10002"
+  },
+  {
+   "id": "clgunlock10003",
+   "name": "The Idol",
+   "desc": "Unlock the hero Relm",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "{\"id\":\"CLG_UNLOCK_10003\",\"state\":10"
+   },
+   "steam": "CLG_UNLOCK_10003"
+  },
+  {
+   "id": "clgunlock10004",
+   "name": "The Blacksmith",
+   "desc": "Unlock the hero Rusty",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "{\"id\":\"CLG_UNLOCK_10004\",\"state\":10"
+   },
+   "steam": "CLG_UNLOCK_10004"
+  },
+  {
+   "id": "clgunlock10005",
+   "name": "The Bomber",
+   "desc": "Unlock the hero Bombjour",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "{\"id\":\"CLG_UNLOCK_10005\",\"state\":10"
+   },
+   "steam": "CLG_UNLOCK_10005"
+  },
+  {
+   "id": "clgunlock10006",
+   "name": "The Assistant",
+   "desc": "Unlock the hero Abe",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "{\"id\":\"CLG_UNLOCK_10006\",\"state\":10"
+   },
+   "steam": "CLG_UNLOCK_10006"
+  },
+  {
+   "id": "clgunlock10007",
+   "name": "The Exorcist",
+   "desc": "Unlock the hero Zhang",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "{\"id\":\"CLG_UNLOCK_10007\",\"state\":10"
+   },
+   "steam": "CLG_UNLOCK_10007"
+  },
+  {
+   "id": "clgunlock10008",
+   "name": "The Droid",
+   "desc": "Unlock the hero No.8",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "{\"id\":\"CLG_UNLOCK_10008\",\"state\":10"
+   },
+   "steam": "CLG_UNLOCK_10008"
+  },
+  {
+   "id": "clgunlock10009",
+   "name": "The Steampunk",
+   "desc": "Unlock the hero Specky",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "{\"id\":\"CLG_UNLOCK_10009\",\"state\":10"
+   },
+   "steam": "CLG_UNLOCK_10009"
+  },
+  {
+   "id": "clgunlock10010",
+   "name": "The Astronaut",
+   "desc": "Unlock the hero Gagarin",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "{\"id\":\"CLG_UNLOCK_10010\",\"state\":10"
+   },
+   "steam": "CLG_UNLOCK_10010"
+  }
+ ]
+}

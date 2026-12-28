@@ -1,0 +1,1949 @@
+{
+ "title_id": "010057D0021E8000",
+ "name": "Shovel Knight: Treasure Trove",
+ "steam_app": 250760,
+ "reader": "binary_le",
+ "save_files": [
+  "saveData.bin"
+ ],
+ "_note": "From a shared save. saveData.bin is text: uAchievementUnlocked= holds 138 digits (0 or 1) with a space between, in the order of the 138 Steam achievements. The ones set in a real save are the ones most players have.",
+ "min_app": "0.53.0",
+ "support": {
+  "status": "needs_testing",
+  "limits": "The order was checked on one save"
+ },
+ "achievements": [
+  {
+   "id": "victory",
+   "name": "Victory!",
+   "desc": "Finish the game. (Shovel Knight)",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 1,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "Victory"
+  },
+  {
+   "id": "musiclover",
+   "name": "Music Lover",
+   "desc": "Obtain all song scrolls. (Shovel Knight)",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 3,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "MusicLover"
+  },
+  {
+   "id": "masterangler",
+   "name": "Master Angler",
+   "desc": "Successfully fish 5 sparkling fishing spots. (Shovel Knight)",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 5,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "MasterAngler"
+  },
+  {
+   "id": "deckedout",
+   "name": "Decked Out",
+   "desc": "Purchase or unlock all relics, equipment, and upgrades. (Shovel Knight)",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 7,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "DeckedOut"
+  },
+  {
+   "id": "relicroundtable",
+   "name": "Relic Roundtable",
+   "desc": "Defeat an enemy by using each relic. (Shovel Knight)",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 9,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "RelicRoundtable"
+  },
+  {
+   "id": "iscreamforichor",
+   "name": "I Scream For Ichor",
+   "desc": "Sample each of the Troupple King's ichors. (Shovel Knight)",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 11,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "IScreamForIchor"
+  },
+  {
+   "id": "nicehat",
+   "name": "Nice Hat...",
+   "desc": "Help out all the moochers in the fancy shop. (Shovel Knight)",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 13,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "NiceHat"
+  },
+  {
+   "id": "reflectlord",
+   "name": "Reflect Lord",
+   "desc": "Hit enemies with a reflected projectile 30 times. (Shovel Knight)",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 15,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "ReflectLord"
+  },
+  {
+   "id": "again",
+   "name": "Again!",
+   "desc": "Finish New Game Plus. (Shovel Knight)",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 17,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "Again"
+  },
+  {
+   "id": "hallchampion",
+   "name": "Hall Champion",
+   "desc": "Solve the woes of the Hall of Champions. (Shovel Knight)",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 19,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "HallChampion"
+  },
+  {
+   "id": "wellmet",
+   "name": "Well Met",
+   "desc": "Defeat all of the wandering travelers. (Shovel Knight)",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 21,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "WellMet"
+  },
+  {
+   "id": "halfway",
+   "name": "Halfway",
+   "desc": "Defeat 4 of the Order of No Quarter. (Shovel Knight)",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 23,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "Halfway"
+  },
+  {
+   "id": "heybigspender",
+   "name": "Hey Big Spender",
+   "desc": "Spend a combined 25000 gold at the shop. (Shovel Knight)",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 25,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "HeyBigSpender"
+  },
+  {
+   "id": "nodamage",
+   "name": "No Damage!",
+   "desc": "Finish any Stage without taking damage. (Shovel Knight)",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 27,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "NoDamage"
+  },
+  {
+   "id": "impossible",
+   "name": "Impossible!",
+   "desc": "Finish the game without dying. (Shovel Knight)",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 29,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "Impossible"
+  },
+  {
+   "id": "pennypincher",
+   "name": "Penny Pincher",
+   "desc": "Finish the game without spending any money. (Shovel Knight)",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 31,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "PennyPincher"
+  },
+  {
+   "id": "perfectplatformer",
+   "name": "Perfect Platformer",
+   "desc": "Finish the game without falling into a bottomless pit. (Shovel Knight)",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 33,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "PerfectPlatformer"
+  },
+  {
+   "id": "checkpointless",
+   "name": "Checkpointless",
+   "desc": "Destroy every possible checkpoint in the game. (Shovel Knight)",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 35,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "Checkpointless"
+  },
+  {
+   "id": "firstpurchase",
+   "name": "First Purchase",
+   "desc": "Buy your first item. (Shovel Knight)",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 37,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "FirstPurchase"
+  },
+  {
+   "id": "mastershoveler",
+   "name": "Master Shoveler",
+   "desc": "Purchase all available Shovel Blade upgrades. (Shovel Knight)",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 39,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "MasterShoveler"
+  },
+  {
+   "id": "flarewander",
+   "name": "Flare Wander",
+   "desc": "Defeat an enemy with the Flare Wand from more than 25 blocks away. (Shovel Knight)",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 41,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "FlareWander"
+  },
+  {
+   "id": "anotherdimension",
+   "name": "Another Dimension",
+   "desc": "Collect 2000 worth of gold lying on spikes, while using the Phase Locket. (Shovel Knight)",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 43,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "AnotherDimension"
+  },
+  {
+   "id": "supersphere",
+   "name": "Super Sphere",
+   "desc": "Destroy 5 enemies within 5 seconds using the Chaos Spheres. (Shovel Knight)",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 45,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "SuperSphere"
+  },
+  {
+   "id": "knuckledown",
+   "name": "Knuckle Down",
+   "desc": "Hang in the air for more than 4 seconds using the Dust Knuckles. (Shovel Knight)",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 47,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "KnuckleDown"
+  },
+  {
+   "id": "reflectedriches",
+   "name": "Reflected Riches",
+   "desc": "Bounce the same Alchemical Coin 5 times in a row. (Shovel Knight)",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 49,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "ReflectedRiches"
+  },
+  {
+   "id": "arcofiron",
+   "name": "Arc of Iron",
+   "desc": "Defeat 3 enemies with one Throwing Anchor. (Shovel Knight)",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 51,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "ArcOfIron"
+  },
+  {
+   "id": "flyingfeat",
+   "name": "Flying Feat",
+   "desc": "Defeat 3 enemies using the Propeller Dagger without touching the ground. (Shovel Knight)",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 53,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "FlyingFeat"
+  },
+  {
+   "id": "boom",
+   "name": "Boom!",
+   "desc": "Defeat 5 foes at once using the Booming Horn. (Shovel Knight)",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 55,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "Boom"
+  },
+  {
+   "id": "clearingapath",
+   "name": "Clearing a Path",
+   "desc": "Run over 5 enemies using the same Mobile Gear. (Shovel Knight)",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 57,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "ClearingAPath"
+  },
+  {
+   "id": "imalive",
+   "name": "I'm Alive!",
+   "desc": "Finish any stage without dying. (Shovel Knight)",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 59,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "ImAlive!"
+  },
+  {
+   "id": "trueshovelry",
+   "name": "True Shovelry",
+   "desc": "Beat the game without collecting any relics. (Shovel Knight)",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 61,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "TrueShovelry"
+  },
+  {
+   "id": "hurryup",
+   "name": "HurryUp!",
+   "desc": "Beat the game within 1 hour and 30 minutes. (Shovel Knight)",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 63,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "HurryUp!"
+  },
+  {
+   "id": "orderofhoarders",
+   "name": "Order of Hoarders",
+   "desc": "Have 50000 gold on hand. (Shovel Knight)",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 65,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "OrderOfHoarders"
+  },
+  {
+   "id": "getthepoint",
+   "name": "Get the Point",
+   "desc": "Destroy all checkpoints in a single stage. (Shovel Knight)",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 67,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "GetThePoint"
+  },
+  {
+   "id": "untouched",
+   "name": "Untouched",
+   "desc": "Emerge unscathed from a battle with any Knight of the Order of No Quarter. (Shovel Knight)",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 69,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "Untouched"
+  },
+  {
+   "id": "shoveleconomy",
+   "name": "Shovel Economy",
+   "desc": "Finish a level and swing the Shovel Blade fewer than 20 times. (Shovel Knight)",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 71,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "ShovelEconomy"
+  },
+  {
+   "id": "onadiet",
+   "name": "On a Diet",
+   "desc": "Finish a level without eating any food. (Shovel Knight)",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 73,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "OnADiet"
+  },
+  {
+   "id": "sparker",
+   "name": "Sparker",
+   "desc": "Finish off any boss using the Ground Spark technique. (Shovel Knight)",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 75,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "Sparker"
+  },
+  {
+   "id": "yourefired",
+   "name": "You're Fired",
+   "desc": "Finish off the Black Knight with a reflected shot. (Shovel Knight)",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 77,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "YoureFired"
+  },
+  {
+   "id": "pungent",
+   "name": "Pungent",
+   "desc": "Listen to all of Croaker's puns. (Shovel Knight)",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 79,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "Pungent"
+  },
+  {
+   "id": "juggler",
+   "name": "Juggler",
+   "desc": "Impress Mona with your skills. (Shovel Knight)",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 81,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "Juggler"
+  },
+  {
+   "id": "dirtpoor",
+   "name": "Dirt Poor",
+   "desc": "Don't collect any gold for an entire Order of No Quarter stage. (Shovel Knight)",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 83,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "DirtPoor"
+  },
+  {
+   "id": "hooper",
+   "name": "Hooper",
+   "desc": "Bounce on the Hoop Kid's hoop for 5 seconds. (Shovel Knight)",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 85,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "Hooper"
+  },
+  {
+   "id": "trouppleacolyte",
+   "name": "Troupple Acolyte",
+   "desc": "Discover the secrets of the Troupple King. (Shovel Knight)",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 87,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "TrouppleAcolyte"
+  },
+  {
+   "id": "onlyyou",
+   "name": "Only You",
+   "desc": "Use caution and common sense around campfires. (Shovel Knight)",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 89,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "OnlyYou"
+  },
+  {
+   "id": "plkvictory",
+   "name": "Victory!",
+   "desc": "Finish the game. (Plague Knight)",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 91,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "PLK_Victory"
+  },
+  {
+   "id": "plkmintcondition",
+   "name": "Mint Condition",
+   "desc": "Collect all Cipher Coins.  (Plague Knight)",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 93,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "PLK_MintCondition"
+  },
+  {
+   "id": "plkdeckedout",
+   "name": "Maxed Out",
+   "desc": "Purchase or unlock all relics equipment and upgrades.  (Plague Knight)",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 95,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "PLK_DeckedOut"
+  },
+  {
+   "id": "plkagain",
+   "name": "Again!",
+   "desc": "Finish New Game Plus. (Plague Knight)",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 97,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "PLK_Again"
+  },
+  {
+   "id": "plkhallvillain",
+   "name": "Hall Villain",
+   "desc": "Clear the the Hall of Champions in 3 minutes and 30 seconds or less.  (Plague Knight)",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 99,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "PLK_HallVillain"
+  },
+  {
+   "id": "plknodamage",
+   "name": "No Damage!",
+   "desc": "Finish any Stage without taking damage.  (Plague Knight)",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 101,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "PLK_NoDamage"
+  },
+  {
+   "id": "plkpennypincher",
+   "name": "Penny Pincher",
+   "desc": "Finish the game without spending any money... including Cipher Coins!  (Plague Knight)",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 103,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "PLK_PennyPincher"
+  },
+  {
+   "id": "plknakedplague",
+   "name": "Naked Plague",
+   "desc": "Finish the game without collecting any arcana, bomb parts, or armors.  (Plague Knight)",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 105,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "PLK_NakedPlague"
+  },
+  {
+   "id": "plkhurryup",
+   "name": "Hurry Up!",
+   "desc": "Beat the game within 1 hour and 30 minutes.  (Plague Knight)",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 107,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "PLK_HurryUp"
+  },
+  {
+   "id": "plkcheckpointless",
+   "name": "Checkpointless",
+   "desc": "Destroy every possible checkpoint in the game.  (Plague Knight)",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 109,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "PLK_Checkpointless"
+  },
+  {
+   "id": "plkuntouched",
+   "name": "Untouched",
+   "desc": "Emerge unscathed from a battle with any Knight of the Order of No Quarter... except for King Knight!  (Plague Knight)",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 111,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "PLK_Untouched"
+  },
+  {
+   "id": "plkdefendthelab",
+   "name": "Defend the Lab!",
+   "desc": "Retake the Explodatorium without breaking any grey blocks during the boss fight.  (Plague Knight)",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 113,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "PLK_DefendTheLab"
+  },
+  {
+   "id": "plktradingup",
+   "name": "Trading Up",
+   "desc": "Trade each of the useless relics to Chester. (Plague Knight)",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 115,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "PLK_TradingUp"
+  },
+  {
+   "id": "plkhangtime",
+   "name": "Hang Time",
+   "desc": "Stay in the air for 10 seconds without landing on anything. (Plague Knight)",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 117,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "PLK_HangTime"
+  },
+  {
+   "id": "plkbombjumpblitz",
+   "name": "Bomb Jump Blitz",
+   "desc": "Defeat an Order Knight using only bomb jump explosions. (Plague Knight)",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 119,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "PLK_BombJumpBlitz"
+  },
+  {
+   "id": "plkpooroolong",
+   "name": "Poor Oolong",
+   "desc": "Give Oolong a sample of every explosion. (Plague Knight)",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 121,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "PLK_PoorOolong"
+  },
+  {
+   "id": "plkbombeconomy",
+   "name": "Bomb Economy",
+   "desc": "Finish any order of no quarter stage using 15 bombs or fewer. (Plague Knight)",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 123,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "PLK_BombEconomy"
+  },
+  {
+   "id": "plkcreep",
+   "name": "Creep",
+   "desc": "Watch all of Mona's dance. (Plague Knight)",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 125,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "PLK_Creep"
+  },
+  {
+   "id": "plkteetotaler",
+   "name": "Teetotaler",
+   "desc": "Finish the game without drinking any tonics. (Plague Knight)",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 127,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "PLK_Teetotaler"
+  },
+  {
+   "id": "plkgetoutofmyroom",
+   "name": "Get Out Of My Room!",
+   "desc": "Find Plague Knight's secret room. (Plague Knight)",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 129,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "PLK_GetOutOfMyRoom"
+  },
+  {
+   "id": "spkvictory",
+   "name": "Victory!",
+   "desc": "Finish the game. (Specter Knight)",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 131,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "SPK_Victory"
+  },
+  {
+   "id": "spkskullseeker",
+   "name": "Skull Seeker",
+   "desc": "Find and return all Red Skulls. (Specter Knight)",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 133,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "SPK_SkullSeeker"
+  },
+  {
+   "id": "spkdeckedout",
+   "name": "Spec'd Out",
+   "desc": "Acquire all armor, curios, and upgrades. (Specter Knight)",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 135,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "SPK_DeckedOut"
+  },
+  {
+   "id": "spkagain",
+   "name": "Again!",
+   "desc": "Finish New Game Plus. (Specter Knight)",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 137,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "SPK_Again"
+  },
+  {
+   "id": "spknakedspecter",
+   "name": "Naked Specter",
+   "desc": "Finish the game without acquiring any Will or Darkness upgrades. (Specter Knight)",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 139,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "SPK_NakedSpecter"
+  },
+  {
+   "id": "spknodamage",
+   "name": "No Damage!",
+   "desc": "Finish any main stage without taking damage. (Specter Knight)",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 141,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "SPK_NoDamage"
+  },
+  {
+   "id": "spkhurryup",
+   "name": "Hurry Up!",
+   "desc": "Beat the game within 1 hour and 30 minutes. (Specter Knight)",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 143,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "SPK_HurryUp"
+  },
+  {
+   "id": "spkcheckpointless",
+   "name": "Checkpointless",
+   "desc": "Destroy every possible checkpoint in the game. (Specter Knight)",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 145,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "SPK_Checkpointless"
+  },
+  {
+   "id": "spkuntouched",
+   "name": "Untouched",
+   "desc": "Emerge unscathed from a battle with any boss besides Black Knight! (Specter Knight)",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 147,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "SPK_Untouched"
+  },
+  {
+   "id": "spkselfmotivated",
+   "name": "Wisp Whisperer",
+   "desc": "Obtain all Darkness and Will Upgrades from within the stages. (Specter Knight)",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 149,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "SPK_SelfMotivated"
+  },
+  {
+   "id": "spkriseandshine",
+   "name": "Vector Victor",
+   "desc": "Reach the top of the climbing mini game. (Specter Knight)",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 151,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "SPK_RiseAndShine"
+  },
+  {
+   "id": "spkmakeakilling",
+   "name": "Make A Killing",
+   "desc": "Without replaying any stage or minigame, finish the game while holding 60000 gold or more. (Specter Knight)",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 153,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "SPK_MakeAKilling"
+  },
+  {
+   "id": "spkcheers",
+   "name": "Inhuman Resources",
+   "desc": "Speak with every recruit within the Tower. (Specter Knight)",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 155,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "SPK_Cheers"
+  },
+  {
+   "id": "spkharvestofheights",
+   "name": "Harvest of Heights",
+   "desc": "Chain together multiple targets with dash slashes 500 times. (Specter Knight)",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 157,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "SPK_HarvestOfHeights"
+  },
+  {
+   "id": "spknoslashing",
+   "name": "Scythe Economy",
+   "desc": "Complete any Order of No Quarter recruit stage using your standing slash 10 times or fewer. Dash Slashes are ok! (Specter Knight)",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 159,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "SPK_NoSlashing"
+  },
+  {
+   "id": "spkgetoutofmyroom",
+   "name": "Get Out Of My Room!",
+   "desc": "Find Specter Knight's secret room! (Specter Knight)",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 161,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "SPK_GetOutOfMyRoom"
+  },
+  {
+   "id": "spktowerpatron",
+   "name": "Spirit of Giving",
+   "desc": "Fill both of the tower's mysterious jars. (Specter Knight)",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 163,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "SPK_TowerPatron"
+  },
+  {
+   "id": "spkdarkslide",
+   "name": "Darkslide",
+   "desc": "Land all 3 rail tricks in a single grind. (Specter Knight)",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 165,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "SPK_Darkslide"
+  },
+  {
+   "id": "spkcuriosonly",
+   "name": "Curio Conquest",
+   "desc": "Use only curios to defeat any Boss Specter Knight is trying to recruit! (Specter Knight)",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 167,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "SPK_CuriosOnly"
+  },
+  {
+   "id": "spkmoodyknight",
+   "name": "Melancholy",
+   "desc": "Reminisce and remain still on the Tower's rooftop for 30 seconds. (Specter Knight)",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 169,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "SPK_MoodyKnight"
+  },
+  {
+   "id": "kkvictory",
+   "name": "Victory!",
+   "desc": "Finish the game. (King Knight)",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 171,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "KK_Victory"
+  },
+  {
+   "id": "kkmeritbadge",
+   "name": "Merit Badge",
+   "desc": "Collect all Merit Medals. (King Knight)",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 173,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "KK_MeritBadge"
+  },
+  {
+   "id": "kkdeckedout",
+   "name": "Decked Out",
+   "desc": "Acquire all armor, heirlooms, fancy things, and upgrades. (King Knight)",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 175,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "KK_DeckedOut"
+  },
+  {
+   "id": "kkagain",
+   "name": "Again!",
+   "desc": "Finish New Game Plus. (King Knight)",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 177,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "KK_Again"
+  },
+  {
+   "id": "kkcartographyking",
+   "name": "Cartography King",
+   "desc": "Find and complete all stages and stage paths, and defeat all wandering travelers. (King Knight)",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 179,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "KK_CartographyKing"
+  },
+  {
+   "id": "kkcardcompletionist",
+   "name": "Card Completionist",
+   "desc": "Obtain all Joustus cards. (King Knight)",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 181,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "KK_CardCompletionist"
+  },
+  {
+   "id": "kkhousechamp",
+   "name": "House Champ",
+   "desc": "Clear all 4 houses of Joustus, and win the final battle... (King Knight)",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 183,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "KK_HouseChamp"
+  },
+  {
+   "id": "kkbeeline",
+   "name": "Beeline",
+   "desc": "Complete the game in fewer than 25 stages. (King Knight)",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 185,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "KK_Beeline"
+  },
+  {
+   "id": "kknakedking",
+   "name": "Naked King",
+   "desc": "Finish the game without acquiring any heirlooms, health upgrades, or vigor upgrades. Armors are ok! (King Knight)",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 187,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "KK_NakedKing"
+  },
+  {
+   "id": "kkhurryup",
+   "name": "Hurry Up!",
+   "desc": "Beat the game within 1 hour and 30 minutes. (King Knight)",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 189,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "KK_HurryUp"
+  },
+  {
+   "id": "kkfearlesschamp",
+   "name": "Fearless Champ",
+   "desc": "Clear all 4 houses of Joustus without buying or reclaiming cards from Chester. (Not in New Game+) (King Knight)",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 191,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "KK_FearlessChamp"
+  },
+  {
+   "id": "kkkingofcards",
+   "name": "King of Cards",
+   "desc": "Defeat every possible Joustus opponent. (King Knight)",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 193,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "KK_KingOfCards"
+  },
+  {
+   "id": "kkpatronofthearts",
+   "name": "Patron of the Arts",
+   "desc": "Commission a finished portrait! (King Knight)",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 195,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "KK_PatronOfTheArts"
+  },
+  {
+   "id": "kkgetoutofmyroom",
+   "name": "Get Out Of My Room!",
+   "desc": "Find King Knight's secret room! (King Knight)",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 197,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "KK_GetOutOfMyRoom"
+  },
+  {
+   "id": "kkthatsmine",
+   "name": "That's Mine!",
+   "desc": "Lose a unique card, then win it back! (King Knight)",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 199,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "KK_ThatsMine"
+  },
+  {
+   "id": "kkimacheater",
+   "name": "I'm a Cheater!",
+   "desc": "Use each one of Chester's Cheat Cards. (King Knight)",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 201,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "KK_ImACheater"
+  },
+  {
+   "id": "kkheirloomsonly",
+   "name": "Heirlooms Only!",
+   "desc": "Use only heirlooms to defeat any boss! (King Knight)",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 203,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "KK_HeirloomsOnly"
+  },
+  {
+   "id": "kkjumpeconomy",
+   "name": "Jump Economy",
+   "desc": "Finish a stage and jump fewer than 10 times. (King Knight)",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 205,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "KK_JumpEconomy"
+  },
+  {
+   "id": "kkheartless",
+   "name": "Heartless",
+   "desc": "Finish a Joustus Judge stage without dying or collecting any food or health hearts. (King Knight)",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 207,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "KK_Heartless"
+  },
+  {
+   "id": "kkgemsweep",
+   "name": "Gem Sweep",
+   "desc": "In a Joustus match with more than one gem, win by claiming every gem. (King Knight)",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 209,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "KK_GemSweep"
+  },
+  {
+   "id": "btsmackback",
+   "name": "Smack Back",
+   "desc": "As Shovel Knight, win the match with a reflected projectile. (Showdown)",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 211,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "BT_SmackBack"
+  },
+  {
+   "id": "btdestructiondominoes",
+   "name": "Destruction Dominoes",
+   "desc": "As Plague Knight, defeat multiple foes by hurtling through them with a single Spin Burst. (Showdown)",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 213,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "BT_DestructionDominoes"
+  },
+  {
+   "id": "btdarkdunk",
+   "name": "Dark Dunk",
+   "desc": "As Specter Knight, use a Dash Slash to win by dunking a foe into lava or a pit that you would've fallen into. (Showdown)",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 215,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "BT_DarkDunk"
+  },
+  {
+   "id": "btfancyfeet",
+   "name": "Fancy Feet",
+   "desc": "As King Knight, reach the winning gem while still spinning after bashing into a foe. (Showdown)",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 217,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "BT_FancyFeet"
+  },
+  {
+   "id": "btstaywhereyouare",
+   "name": "Stay Where You Are!",
+   "desc": "As Shield Knight, use a single Shield Rush to both block a projectile and win the match. (Showdown)",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 219,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "BT_StayWhereYouAre"
+  },
+  {
+   "id": "btfromshadow",
+   "name": "From Shadow!",
+   "desc": "As Black Knight, win the match by dodging a player and hitting them with a Dark Wave. (Showdown)",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 221,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "BT_FromShadow"
+  },
+  {
+   "id": "btaerialace",
+   "name": "Aerial Ace",
+   "desc": "As Propeller Knight, defeat 2 or more foes without touching the ground. (Showdown)",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 223,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "BT_AerialAce"
+  },
+  {
+   "id": "btundermined",
+   "name": "Undermined",
+   "desc": "As Mole Knight, absorb 10 hits while submerged in a single match. (Showdown)",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 225,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "BT_Undermined"
+  },
+  {
+   "id": "btchainreaction",
+   "name": "Chain Reaction",
+   "desc": "As Treasure Knight, win the match by defeating a foe with a bouncing diamond that you popped. (Showdown)",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 227,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "BT_ChainReaction"
+  },
+  {
+   "id": "btplowerpower",
+   "name": "Plower Power",
+   "desc": "As Polar Knight, defeat multiple foes with a single use of the Polar Plow. (Showdown)",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 229,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "BT_PlowerPower"
+  },
+  {
+   "id": "btwhoops",
+   "name": "Whoops!",
+   "desc": "As Tinker Knight, win the match by knocking an enemy into lava or a pit with the Definitely Intentional Trip. (Showdown)",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 231,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "BT_Whoops"
+  },
+  {
+   "id": "bthoverqueenie",
+   "name": "Hover Queenie",
+   "desc": "As The Enchantress, remain in the air for 30 seconds without touching the ground. (Showdown)",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 233,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "BT_HoverQueenie"
+  },
+  {
+   "id": "btthestormiscoming",
+   "name": "The Storm Is Coming!",
+   "desc": "As Baz, stun multiple foes using one use of Electrify, then hit them before they recover. (Showdown)",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 235,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "BT_TheStormIsComing"
+  },
+  {
+   "id": "btreizeforthesky",
+   "name": "Reize for the Sky",
+   "desc": "As Reize, win the match by Dive Kicking an enemy to propel yourself to the winning gem. (Showdown)",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 237,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "BT_ReizeForTheSky"
+  },
+  {
+   "id": "bthattrick",
+   "name": "Hat Trick",
+   "desc": "As Mr. Hat, get a KO with each of your 3 hats in a single match. (Showdown)",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 239,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "BT_HatTrick"
+  },
+  {
+   "id": "btshroudedstrike",
+   "name": "Shrouded Strike",
+   "desc": "As Phantom Striker, use the Strike Step to reach the winning gem while donning the Phantom Shroud. (Showdown)",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 241,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "BT_ShroudedStrike"
+  },
+  {
+   "id": "btelementary",
+   "name": "Elementary!",
+   "desc": "As Mona, win a match by knocking a charged hazardous potion at a foe. (Showdown)",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 243,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "BT_Elementary"
+  },
+  {
+   "id": "btfromnowhere",
+   "name": "From Nowhere",
+   "desc": "As Dark Reize, defeat 3 foes as you exit your teleport in a single match. (Showdown)",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 245,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "BT_FromNowhere"
+  },
+  {
+   "id": "bthopsanddreams",
+   "name": "Hops and Dreams",
+   "desc": "As Goldarmor, win the match by down thrusting off of the Throwing Anchor to reach the winning gem. (Showdown)",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 247,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "BT_HopsAndDreams"
+  },
+  {
+   "id": "btliquidassets",
+   "name": "Liquid Assets",
+   "desc": "As Liquid Samurai, win a match by collecting 3 gems without breaking your run stride. (Showdown)",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 249,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "BT_LiquidAssets"
+  },
+  {
+   "id": "btdoneinone",
+   "name": "Done In One",
+   "desc": "Finish Story Mode without using a continue. (Showdown)",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 251,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "BT_DoneInOne"
+  },
+  {
+   "id": "btpercyspal",
+   "name": "Percy's Pal",
+   "desc": "Attain a score of 100,000 in Targets. (Showdown)",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 253,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "BT_PercysPal"
+  },
+  {
+   "id": "btsurefooted",
+   "name": "Sure-Footed",
+   "desc": "Finish 10 matches in any stage with lava or a pit without falling in. (Showdown)",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 255,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "BT_SureFooted"
+  },
+  {
+   "id": "btitemlord",
+   "name": "Item Lord",
+   "desc": "Use each of the items once. (Showdown)",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 257,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "BT_ItemLord"
+  },
+  {
+   "id": "btorderofthwarters",
+   "name": "Order of Thwarters",
+   "desc": "Successfully parry 10 times during one match. (Showdown)",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 259,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "BT_OrderOfThwarters"
+  },
+  {
+   "id": "btwarpwalker",
+   "name": "Warp Walker",
+   "desc": "Fall through the warp floor 50 times. (Showdown)",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 261,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "BT_WarpWalker"
+  },
+  {
+   "id": "btshatterer",
+   "name": "Shatterer",
+   "desc": "Complete Story Mode on Hard difficulty. (Showdown)",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 263,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "BT_Shatterer"
+  },
+  {
+   "id": "btmagmaday",
+   "name": "Magma Day",
+   "desc": "Knock opponents into lava 50 times. (Showdown)",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 265,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "BT_MagmaDay"
+  },
+  {
+   "id": "bttrouppletango",
+   "name": "Troupple Tango",
+   "desc": "Defeat 50 Troupples during an encounter with the Troupple King. (Showdown)",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 267,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "BT_TrouppleTango"
+  },
+  {
+   "id": "bteliminator",
+   "name": "Eliminator",
+   "desc": "KO 100 total opponents. (Showdown)",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 269,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "BT_Eliminator"
+  },
+  {
+   "id": "btstomped",
+   "name": "Stomped!",
+   "desc": "Win a stock match of 3 or more without losing a single stock. (Showdown)",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 271,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "BT_Stomped"
+  },
+  {
+   "id": "btclutch",
+   "name": "Clutch!",
+   "desc": "Win Sudden Death 5 times. (Showdown)",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 273,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "BT_Clutch"
+  },
+  {
+   "id": "btchesterschum",
+   "name": "Chester's Chum",
+   "desc": "See 20 different modes in Chester's Choice. (Showdown)",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "offset": 275,
+    "size": 1,
+    "mask": "0x01"
+   },
+   "steam": "BT_ChestersChum"
+  }
+ ]
+}

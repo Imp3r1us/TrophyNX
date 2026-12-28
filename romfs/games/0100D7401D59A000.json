@@ -1,0 +1,129 @@
+{
+ "title_id": "0100D7401D59A000",
+ "name": "Discounty",
+ "steam_app": 2274620,
+ "reader": "binary_le",
+ "save_files": [
+  "SaveData*.json"
+ ],
+ "_note": "From a shared save. JSON after a 4-byte length. achievementData lists the Steam names with their progress. Only the ones done in one step are here.",
+ "min_app": "0.53.0",
+ "support": {
+  "status": "needs_testing",
+  "limits": "10 of 23 Steam achievements: the ones done in one step"
+ },
+ "achievements": [
+  {
+   "id": "tutorial",
+   "name": "Blomkest beginnings",
+   "desc": "Complete your training at Discounty.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "\"StringID\": \"tutorial\",\n      \"progress\": 1"
+   },
+   "steam": "tutorial"
+  },
+  {
+   "id": "chapter1",
+   "name": "Everything's on sale, proudly!",
+   "desc": "Complete chapter 1.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "\"StringID\": \"chapter1\",\n      \"progress\": 1"
+   },
+   "steam": "chapter1"
+  },
+  {
+   "id": "chapter2",
+   "name": "Where are we going?",
+   "desc": "Complete chapter 2.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "\"StringID\": \"chapter2\",\n      \"progress\": 1"
+   },
+   "steam": "chapter2"
+  },
+  {
+   "id": "chapter3",
+   "name": "Discounty!",
+   "desc": "Complete Chapter 3.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "\"StringID\": \"chapter3\",\n      \"progress\": 1"
+   },
+   "steam": "chapter3"
+  },
+  {
+   "id": "rats",
+   "name": "The streets beneath",
+   "desc": "Find out what's going on with the rats.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "\"StringID\": \"rats\",\n      \"progress\": 1"
+   },
+   "steam": "rats"
+  },
+  {
+   "id": "trade",
+   "name": "It's a deal!",
+   "desc": "Unlock a trade deal.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "\"StringID\": \"trade\",\n      \"progress\": 1"
+   },
+   "steam": "trade"
+  },
+  {
+   "id": "lemonade",
+   "name": "The secret ingredient",
+   "desc": "Shut down the lemonade stand.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "\"StringID\": \"lemonade\",\n      \"progress\": 1"
+   },
+   "steam": "lemonade",
+   "hidden": true
+  },
+  {
+   "id": "revolt",
+   "name": "That wasn't meant to happen",
+   "desc": "Instigate the townspeople to start a protest against Discounty.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "\"StringID\": \"revolt\",\n      \"progress\": 1"
+   },
+   "steam": "revolt",
+   "hidden": true
+  },
+  {
+   "id": "cat",
+   "name": "Can you pet the cat?",
+   "desc": "Attempt petting Ms. Andersen's cat.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "\"StringID\": \"cat\",\n      \"progress\": 1"
+   },
+   "steam": "cat"
+  },
+  {
+   "id": "hearts",
+   "name": "Service with a smile",
+   "desc": "Complete a working day at Discounty getting only heart reactions from customers.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "\"StringID\": \"hearts\",\n      \"progress\": 1"
+   },
+   "steam": "hearts"
+  }
+ ]
+}

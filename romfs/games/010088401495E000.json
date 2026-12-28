@@ -1,0 +1,474 @@
+{
+ "title_id": "010088401495E000",
+ "name": "THE HOUSE OF THE DEAD: Remake",
+ "steam_app": 1694600,
+ "reader": "nrbf",
+ "save_files": [
+  "savedGames.gd"
+ ],
+ "_note": "From a shared save. UnlockedAchievements[n] is the Steam achievement n (0 = all of them). It agrees with the counters of a real save.",
+ "support": {
+  "status": "needs_testing"
+ },
+ "achievements": [
+  {
+   "id": "a0",
+   "name": "The House Of The Dead",
+   "desc": "Unlock all achievements of The House Of The Dead!",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "UnlockedAchievements[0]"
+   },
+   "steam": "00"
+  },
+  {
+   "id": "a1",
+   "name": "Agent",
+   "desc": "Finish the campaign at any difficulty.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "UnlockedAchievements[1]"
+   },
+   "steam": "1"
+  },
+  {
+   "id": "a2",
+   "name": "Blood Bath",
+   "desc": "Finish the campaign at ARCADE difficulty.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "UnlockedAchievements[2]"
+   },
+   "steam": "2"
+  },
+  {
+   "id": "a3",
+   "name": "Chariot",
+   "desc": "Beat Chariot at the end of the first chapter.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "UnlockedAchievements[3]"
+   },
+   "steam": "3"
+  },
+  {
+   "id": "a4",
+   "name": "Hangedman",
+   "desc": "Beat Hangedman at the end of the second chapter.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "UnlockedAchievements[4]"
+   },
+   "steam": "4"
+  },
+  {
+   "id": "a5",
+   "name": "Hermit",
+   "desc": "Beat Hermit at the end of the third chapter.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "UnlockedAchievements[5]"
+   },
+   "steam": "5"
+  },
+  {
+   "id": "a6",
+   "name": "Magician",
+   "desc": "Beat the Magician at the end of the fourth chapter.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "UnlockedAchievements[6]"
+   },
+   "steam": "6"
+  },
+  {
+   "id": "a7",
+   "name": "Normal ending",
+   "desc": "Finish the game with a final score below 62,000 and the last score digit not equal to zero.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "UnlockedAchievements[7]"
+   },
+   "steam": "7"
+  },
+  {
+   "id": "a8",
+   "name": "True ending",
+   "desc": "Complete the game with a total score of over 62,000.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "UnlockedAchievements[8]"
+   },
+   "steam": "8"
+  },
+  {
+   "id": "a9",
+   "name": "Third ending",
+   "desc": "Finish the game with a final score below 62,000 and the last score digit equal to zero.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "UnlockedAchievements[9]"
+   },
+   "steam": "9"
+  },
+  {
+   "id": "a10",
+   "name": "Ender",
+   "desc": "Discover all three endings.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "UnlockedAchievements[10]"
+   },
+   "steam": "10"
+  },
+  {
+   "id": "a11",
+   "name": "Hero",
+   "desc": "Save a Scientist.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "UnlockedAchievements[11]"
+   },
+   "steam": "11"
+  },
+  {
+   "id": "a12",
+   "name": "Saviour",
+   "desc": "Save all the Scientists through the campaign.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "UnlockedAchievements[12]"
+   },
+   "steam": "12"
+  },
+  {
+   "id": "a13",
+   "name": "Murderer",
+   "desc": "Kill a Scientist.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "UnlockedAchievements[13]"
+   },
+   "steam": "13"
+  },
+  {
+   "id": "a14",
+   "name": "Psychopath",
+   "desc": "Kill all the Scientists at any chapter.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "UnlockedAchievements[14]"
+   },
+   "steam": "14"
+  },
+  {
+   "id": "a15",
+   "name": "Traveller",
+   "desc": "Discover all paths available in the game.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "UnlockedAchievements[15]"
+   },
+   "steam": "15"
+  },
+  {
+   "id": "a16",
+   "name": "Secret Room",
+   "desc": "Enter the secret room in Chapter 4.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "UnlockedAchievements[16]"
+   },
+   "steam": "16",
+   "hidden": true
+  },
+  {
+   "id": "a17",
+   "name": "Collector",
+   "desc": "Collect all items in a single campaign.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "UnlockedAchievements[17]"
+   },
+   "steam": "17"
+  },
+  {
+   "id": "a18",
+   "name": "Catch'em All!",
+   "desc": "Collect all creature entries.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "UnlockedAchievements[18]"
+   },
+   "steam": "18"
+  },
+  {
+   "id": "a19",
+   "name": "Full Armory",
+   "desc": "Collect all additional weapons available in the game.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "UnlockedAchievements[19]"
+   },
+   "steam": "19",
+   "hidden": true
+  },
+  {
+   "id": "a20",
+   "name": "Try this!",
+   "desc": "Collect your first additional weapon.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "UnlockedAchievements[20]"
+   },
+   "steam": "20",
+   "hidden": true
+  },
+  {
+   "id": "a21",
+   "name": "Headhunter",
+   "desc": "Blow off 666 heads!",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "UnlockedAchievements[21]"
+   },
+   "steam": "21"
+  },
+  {
+   "id": "a22",
+   "name": "Sadist",
+   "desc": "Devastate the opponent's body as much as possible!",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "UnlockedAchievements[22]"
+   },
+   "steam": "22"
+  },
+  {
+   "id": "a23",
+   "name": "Triple-Kill!",
+   "desc": "Kill 3 enemies in a row.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "UnlockedAchievements[23]"
+   },
+   "steam": "23"
+  },
+  {
+   "id": "a24",
+   "name": "Penta-Kill!",
+   "desc": "Kill 5 enemies in a row.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "UnlockedAchievements[24]"
+   },
+   "steam": "24"
+  },
+  {
+   "id": "a25",
+   "name": "Butcher",
+   "desc": "Kill 666 enemies.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "UnlockedAchievements[25]"
+   },
+   "steam": "25"
+  },
+  {
+   "id": "a26",
+   "name": "Granadier",
+   "desc": "Kill 5 enemies at the same time.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "UnlockedAchievements[26]"
+   },
+   "steam": "26",
+   "hidden": true
+  },
+  {
+   "id": "a27",
+   "name": "Dance Macabre",
+   "desc": "Nail down the opponent's head with the Pitter.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "UnlockedAchievements[27]"
+   },
+   "steam": "27",
+   "hidden": true
+  },
+  {
+   "id": "a28",
+   "name": "Swifty",
+   "desc": "Shoot down 50 enemy projectiles.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "UnlockedAchievements[28]"
+   },
+   "steam": "28"
+  },
+  {
+   "id": "a29",
+   "name": "Not this time!",
+   "desc": "Finish single chapter without taking any damage.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "UnlockedAchievements[29]"
+   },
+   "steam": "29"
+  },
+  {
+   "id": "a30",
+   "name": "Invincible!",
+   "desc": "Finish the whole campaign without taking any damage.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "UnlockedAchievements[30]"
+   },
+   "steam": "30"
+  },
+  {
+   "id": "a31",
+   "name": "Agent G",
+   "desc": "Finish the full campaign with your friend!",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "UnlockedAchievements[31]"
+   },
+   "steam": "31"
+  },
+  {
+   "id": "a32",
+   "name": "Partner",
+   "desc": "Finish any chapter with help of Player 2.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "UnlockedAchievements[32]"
+   },
+   "steam": "32"
+  },
+  {
+   "id": "a33",
+   "name": "Reinforcements!",
+   "desc": "Let Player 2 join the game while in a middle of a campaing.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "UnlockedAchievements[33]"
+   },
+   "steam": "33"
+  },
+  {
+   "id": "a34",
+   "name": "Really?",
+   "desc": "Lose all credits and die.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "UnlockedAchievements[34]"
+   },
+   "steam": "34",
+   "hidden": true
+  },
+  {
+   "id": "a35",
+   "name": "Who let the dogs out?",
+   "desc": "Knock back the Kenfis.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "UnlockedAchievements[35]"
+   },
+   "steam": "35"
+  },
+  {
+   "id": "a36",
+   "name": "Ringo",
+   "desc": "Knock up an enemy as high as possible.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "UnlockedAchievements[36]"
+   },
+   "steam": "36"
+  },
+  {
+   "id": "a37",
+   "name": "No ammo wasted",
+   "desc": "Finish a chapter without reloading with bullets in the chamber.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "UnlockedAchievements[37]"
+   },
+   "steam": "37"
+  },
+  {
+   "id": "a38",
+   "name": "Glass cleaner",
+   "desc": "Don't destroy any glass panels on chapter 2.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "UnlockedAchievements[38]"
+   },
+   "steam": "38",
+   "hidden": true
+  },
+  {
+   "id": "a39",
+   "name": "Deratization",
+   "desc": "Kill all the rats in the game.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "UnlockedAchievements[39]"
+   },
+   "steam": "39",
+   "hidden": true
+  },
+  {
+   "id": "a40",
+   "name": "Unwinged",
+   "desc": "Shoot all of the Hangedman's Devilions.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "UnlockedAchievements[40]"
+   },
+   "steam": "40"
+  }
+ ]
+}
