@@ -484,6 +484,64 @@ void scanHvp(const GameFiles& gf, const RomfsFile& file, const std::function<boo
     }
 }
 
+// Godot's own pack: "GDPC", u32 format, engine version (3 u32), [2+: u32 flags, u64 files' start], [3+: u64 place of the list],
+// 16 u32; the list: u32 files, then {u32 length, path, u64 place, u64 size, MD5, [2+: u32 flags]} (file_access_pack.cpp).
+void scanPck(const GameFiles& gf, const RomfsFile& file, const std::function<bool(u64)>& take, u64& total, Finds& out) {
+    u64 at = 0;
+    std::string buf;   // read in pieces: the list is a few bytes per file
+    u64 buf_at = 0;
+    bool bad = false;
+    const auto get = [&](void* to, size_t n) {
+        if (bad || at > file.size || n > file.size - at) { bad = true; std::memset(to, 0, n); return; }
+        if (at < buf_at || at + n > buf_at + buf.size()) {
+            const size_t piece = static_cast<size_t>(std::min<u64>(file.size - at, std::max<size_t>(n, 64 * 1024)));
+            buf.resize(piece);
+            buf_at = at;
+            if (!take(piece) || !gf.read(file, at, &buf[0], piece)) { bad = true; buf.clear(); std::memset(to, 0, n); return; }
+        }
+        std::memcpy(to, buf.data() + (at - buf_at), n);
+        at += n;
+    };
+    const auto u32At = [&] { u32 v; get(&v, 4); return v; };
+    const auto u64At = [&] { u64 v; get(&v, 8); return v; };
+    const u32 magic = u32At(), format = u32At();
+    at += 12;
+    u32 flags = 0;
+    u64 base = 0;
+    if (format >= 2) flags = u32At(), base = u64At();
+    if (format >= 3) at = u64At();
+    else at += 64;
+    if (bad || magic != 0x43504447u || format < 1 || format > 4 || (flags & 5)) { ++out.packed; return; }   // encrypted list, or files kept apart
+    const u32 files = u32At();
+    struct Script { std::string path; u64 at, size; bool locked; };
+    std::vector<Script> scripts;
+    std::string path;
+    for (u32 i = 0; i < files && !bad; ++i) {
+        const u32 length = u32At();
+        if (!length || length > 4096) { bad = true; break; }
+        path.resize(length);
+        get(&path[0], length);
+        const u64 place = u64At(), size = u64At();
+        at += 16;
+        const u32 mark = format >= 2 ? u32At() : 0;
+        path.resize(std::strlen(path.c_str()));
+        if (path.compare(0, 6, "res://") == 0) path.erase(0, 6);
+        if (compiledScript(lower(path))) ++out.compiled;
+        else if (endsWith(lower(path), ".gd") && !(mark & 2) && size) scripts.push_back({path, base + place, size, (mark & 1) != 0});
+    }
+    if (bad) { ++out.skipped; return; }
+    std::string text;
+    for (const Script& s : scripts) {
+        if (s.locked) { ++out.compiled; continue; }
+        if (s.size > kMaxFile || s.at > file.size || s.size > file.size - s.at || total + s.size > kMaxTotal || !take(s.size)) { ++out.skipped; continue; }
+        total += s.size;
+        text.resize(static_cast<size_t>(s.size));
+        if (!gf.read(file, s.at, &text[0], text.size())) { ++out.skipped; continue; }
+        ++out.files;
+        scanText(file.path + "/" + s.path, text, out);
+    }
+}
+
 } // namespace
 
 bool unpackLzo(const std::string& in, size_t size, std::string& out) {
@@ -554,7 +612,7 @@ bool unpackLzo(const std::string& in, size_t size, std::string& out) {
 }
 
 std::string neverUnlocks(const Finds& r) {
-    if (r.functions.size() >= kMaxFunctions || r.skipped) return std::string();   // not all was seen
+    if (r.functions.size() >= kMaxFunctions || r.skipped || r.compiled || r.packed) return std::string();   // not all was seen
     size_t calls = 0, off = 0, other = 0;
     std::string where;
     for (const Function& f : r.functions) {
@@ -603,9 +661,11 @@ Finds scan(const GameFiles& gf, const std::function<bool(u64)>& take,
         const std::string l = lower(file.path);
         if (compiledScript(l)) { ++out.compiled; continue; }
         if (endsWith(l, ".love") || endsWith(l, ".rpa")) { ++out.packed; continue; }
-        if (endsWith(l, ".hvp")) {
+        if (endsWith(l, ".hvp") || endsWith(l, ".pck")) {
             if (progress) progress(static_cast<double>(seen) / static_cast<double>(gf.files.size()), "Scripts: reading " + file.path);
-            scanHvp(gf, file, take, total, out);
+            u32 magic = 0;   // Wwise sound banks are .pck too
+            if (endsWith(l, ".hvp")) scanHvp(gf, file, take, total, out);
+            else if (file.size >= 100 && gf.read(file, 0, &magic, 4) && magic == 0x43504447u) scanPck(gf, file, take, total, out);
             continue;
         }
         if (languageOf(l) == Lang::None || !file.size) continue;

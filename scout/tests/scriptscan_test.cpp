@@ -96,6 +96,42 @@ int main(int argc, char** argv) {
             }
         }
     }
+    for (u32 format = 1; format <= 4; ++format) {   // Godot's own pack
+        const auto u = [](u32 v) { return std::string(reinterpret_cast<const char*>(&v), 4); };
+        const auto u8b = [&](u64 v) { return u(static_cast<u32>(v)) + u(static_cast<u32>(v >> 32)); };
+        const auto pack = [&](const std::string& ext, u32 flags, u32 mark) {
+            const std::string path = "res://a/service" + ext + std::string(format == 1 ? 1 : 2, '\0');
+            const auto list = [&](u64 place) { return u(1) + u(static_cast<u32>(path.size())) + path + u8b(place) + u8b(kSkip.size()) + std::string(16, 'm') + (format > 1 ? u(mark) : std::string()); };
+            std::string head = "GDPC" + u(format) + u(4) + u(2) + u(1);
+            if (format == 1) { head += std::string(64, '\0'); return head + list(head.size() + list(0).size()) + kSkip; }
+            if (format == 2) { head += u(flags) + u8b(20 + 12 + 64 + list(0).size()) + std::string(64, '\0'); return head + list(0) + kSkip; }
+            head += u(flags | 2) + u8b(20 + 20 + 64) + u8b(20 + 20 + 64 + kSkip.size()) + std::string(64, '\0');
+            return head + kSkip + list(0);
+        };
+        const auto all = [](u64) { return true; };
+        const auto scanOf = [&](const std::string& file) { return scriptscan::scan(gameFiles({{"/game.pck", file}}), all); };
+        Finds r = scanOf(pack(".gd", 0, 0));
+        CHECK(r.files == 1 && r.functions.size() == 1 && r.functions[0].off_where == "/game.pck/a/service.gd:4" && !scriptscan::neverUnlocks(r).empty());
+        r = scanOf(pack(".gdc", 0, 0));
+        CHECK(r.files == 0 && r.compiled == 1 && scriptscan::neverUnlocks(r).empty());
+        if (format > 1) {
+            CHECK(scanOf(pack(".gd", 1, 0)).packed == 1);     // the list is encrypted
+            CHECK(scanOf(pack(".gd", 0, 1)).compiled == 1);   // the file is
+            CHECK(scanOf(pack(".gd", 0, 2)).files == 0);      // removed by a patch
+        }
+        const std::string whole = pack(".gd", 0, 0);
+        for (size_t n = 0; n < whole.size(); ++n) CHECK(scanOf(whole.substr(0, n)).files == 0);   // cut anywhere
+        CHECK(scanOf("AKPK" + std::string(200, 'x')).packed == 0);   // Wwise sounds
+    }
+    {   // scripts nobody can read: no verdict
+        Finds r = one("/service.gd", kSkip);
+        CHECK(!scriptscan::neverUnlocks(r).empty());
+        r.compiled = 1;
+        CHECK(scriptscan::neverUnlocks(r).empty());
+        r.compiled = 0;
+        r.packed = 1;
+        CHECK(scriptscan::neverUnlocks(r).empty());
+    }
     {   // the archive: one folder, one script as it is
         const auto u = [](u32 v) { return std::string(reinterpret_cast<const char*>(&v), 4); };
         const std::string names("res\0service.gd\0", 15);

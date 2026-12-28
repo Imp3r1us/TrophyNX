@@ -21,7 +21,7 @@ Brotato, Mina the Hollower, Graveyard Keeper 2 and SpongeBob: Titans of the Tide
 - **SpongeBob SquarePants: Titans of the Tide**: 14 of the 27 Steam achievements, the ones whose goal is certain.
 - These lists were made from saves shared by players, and are not tested on a console yet. If an achievement unlocks too early or not at all, tell us in a GitHub issue.
 
-- **Scout finds one more kind of unlock**: games that keep their own achievement list, such as Mina the Hollower (50 of 50 named). Not tested on a console yet.
+- **Scout finds one more kind of unlock**: games that keep their own achievement list, in any order, as an array or as bits. Found in Mina the Hollower (50 of 50 named). Not tested on a console yet.
 
 ### Fixed
 - **Scout no longer offers a hook that could never work** in Godot games whose scripts turn achievements off on Switch, such as Brotato. It says which line does it.

@@ -7078,18 +7078,29 @@ static Result emptiedHook(const Image& img, Result r, const Emptied& e) {
 
 // A game that keeps its own achievements (its own menu and popups, no platform code left): one function sets entry
 // <number> of a saved array to true, and almost every achievement is unlocked by a call with its number as a constant.
-// main also builds the table of achievements in code, one id after the other: in the list's order, it names the numbers.
+// main also has the table of those achievements (ownTable), which proves what the function is and can name the numbers.
+// "Sets" is a true / false value in an array, or a bit (1 << number).
 // Hooked on the store itself, so the ones the function sets on its own (the last one, "earn all the others") count too,
 // and only when what is stored is true (Mina the Hollower).
 struct OwnNumbers {
     Target t;
     u32 guard = 32;        // the register stored, when it can be false; 32: always true
     u32 first = 0;         // the number of the list's first achievement
-    size_t named = 0;      // ids seen in the table's code
+    std::vector<int> id;   // OwnTable::id
 };
 
-// The longest run of code that uses the ids one after the other, in the list's order.
-static size_t idsInOrder(const Image& img, const std::vector<std::string>& ids) {
+// The game's own table of achievements: how many of the list's ids it has, and which one each number is.
+struct OwnTable {
+    size_t named = 0;
+    std::vector<int> id;   // number -> place in the list, -1: not known. Empty: the table doesn't say (its order can't be proven)
+    std::string how;
+};
+
+// Where main keeps that table. As data, {id, ...} rows at a constant distance: the row is the number, whatever the order.
+// Built in code, one id after the other: the number is the place in the list when both have the same order; else no names.
+static OwnTable ownTable(const Image& img, const std::vector<std::string>& ids) {
+    OwnTable out;
+    const size_t many = ids.size() * 4 / 5;
     std::unordered_map<std::string, size_t> want;
     for (size_t i = 0; i < ids.size(); ++i) want.emplace(ids[i], i);
     std::unordered_map<u64, size_t> at;
@@ -7104,40 +7115,91 @@ static size_t idsInOrder(const Image& img, const std::vector<std::string>& ids) 
         }
         a += n;
     }
-    size_t best = 0, run = 0, last = 0;
+    if (at.empty()) return out;
+
+    std::map<u64, size_t> slots;   // pointers to the ids
+    for (const auto& x : img.relative) {
+        const auto it = at.find(x.second);
+        if (it != at.end()) slots.emplace(x.first, it->second);
+    }
+    std::map<u64, size_t> distances;
+    for (auto a = slots.begin(); a != slots.end() && std::next(a) != slots.end(); ++a) {
+        const u64 d = std::next(a)->first - a->first;
+        if (d >= 8 && d <= 1024) ++distances[d];
+    }
+    for (const auto& d : distances) {
+        if (d.second * 2 < ids.size()) continue;   // most rows follow each other
+        for (const auto& s : slots) {
+            const u64 row = d.first, base = s.first;
+            if (slots.count(base - row) || slots.count(base + ids.size() * row) || !slots.count(base + (ids.size() - 1) * row)) continue;   // exactly the list's size
+            std::vector<int> id(ids.size(), -1);
+            std::set<size_t> seen;
+            for (size_t k = 0; k < ids.size(); ++k) {
+                const auto it = slots.find(base + k * row);
+                if (it != slots.end() && seen.insert(it->second).second) id[k] = static_cast<int>(it->second);
+            }
+            if (seen.size() < many || seen.size() <= out.named) continue;
+            out.named = seen.size();
+            out.id = id;
+            out.how = "main has its own table of achievements at main+" + hexOf(base) + ", a row every " + std::to_string(row) + " bytes: its rows name the numbers";
+        }
+    }
+    if (out.named) return out;
+
+    size_t rising = 0, best_rising = 0, best = 0, last = 0;
+    std::set<size_t> run;
     u64 last_at = 0;
-    const auto seen = [&](u64 site, size_t id) {
-        run = run && site - last_at <= 0x400 && id > last ? run + 1 : 1;
+    const auto use = [&](u64 site, size_t id) {
+        const bool near = !run.empty() && site - last_at <= 0x400;
+        rising = near && id > last ? rising + 1 : 1;
+        if (!near || run.count(id)) run.clear();
+        run.insert(id);
         last = id;
         last_at = site;
-        best = std::max(best, run);
+        best_rising = std::max(best_rising, rising);
+        best = std::max(best, run.size());
     };
-    if (at.empty()) return 0;
     for (u64 a = img.text_off; a + 4 <= text_end; a += 4) {
         const u32 w = img.rd32(a);
         if ((w & 0x9F000000u) == 0x10000000u) {   // adr
             const auto it = at.find(a + static_cast<u64>(signExtend(((w >> 29) & 3) | (((w >> 5) & 0x7FFFF) << 2), 21)));
-            if (it != at.end()) seen(a, it->second);
+            if (it != at.end()) use(a, it->second);
         }
-        if ((w & 0x9F000000u) != 0x90000000u) continue;   // adrp + add
+        if ((w & 0x9F000000u) != 0x90000000u) continue;   // adrp + add, adrp + ldr of a pointer to it
         for (u64 b = a + 4; b < a + 32 && b + 4 <= text_end; b += 4) {
             const u32 x = img.rd32(b);
-            if ((x & 0xFF800000u) == 0x91000000u && ((x >> 5) & 31) == (w & 31)) {
+            if (((x >> 5) & 31) == (w & 31) && (x & 0xFF800000u) == 0x91000000u) {
                 const auto it = at.find(sPage(a, w) + ((x >> 10) & 0xFFF));
-                if (it != at.end()) seen(a, it->second);
+                if (it != at.end()) use(a, it->second);
+                break;
+            }
+            if (((x >> 5) & 31) == (w & 31) && (x & 0xFFC00000u) == 0xF9400000u) {
+                const auto it = slots.find(sPage(a, w) + ((x >> 10) & 0xFFF) * 8);
+                if (it != slots.end()) use(a, it->second);
                 break;
             }
             if (sWrites(x, w & 31) || sB(x) || sRet(x)) break;
         }
     }
-    return best;
+    if (best_rising >= many) {
+        out.named = best_rising;
+        for (size_t k = 0; k < ids.size(); ++k) out.id.push_back(static_cast<int>(k));
+        out.how = "main builds its own table of achievements: " + std::to_string(best_rising) + " of " + std::to_string(ids.size()) + " ids, in the list's order";
+    } else if (best >= many) {
+        out.named = best;
+        out.how = "main builds its own table of achievements: " + std::to_string(best) + " of " + std::to_string(ids.size()) +
+                  " ids, in another order than the list: numbers without names";
+    }
+    return out;
 }
 
-// In the function at f with its number in w<reg>: the first store of a true / false value in an array, at that number.
+// In the function at f with its number in w<reg>: the first store that marks it: a true / false
+// value in an array at that number, or a value with bit <number> set.
 static bool storesByNumber(const Image& img, u64 f, u32 reg, OwnNumbers& out) {
-    enum : u8 { kNone, kNumber, kScaled, kAddress, kBool, kTrue };   // kScaled: worked out from the number (its offset)
+    enum : u8 { kNone, kNumber, kScaled, kAddress, kBool, kTrue, kMask, kMarked };   // kScaled: worked out from the number (its offset)
     u8 is[32] = {};
     is[reg] = kNumber;
+    std::map<u32, u8> kept;   // stack place -> what is kept there across a call
     const u64 text_end = img.text_off + img.text_size;
     u64 last = f;
     for (u64 a = f; a + 4 <= text_end && a < f + 256 * 4; a += 4) {
@@ -7154,26 +7216,39 @@ static bool storesByNumber(const Image& img, u64 f, u32 reg, OwnNumbers& out) {
         }
         const bool flat = (w & 0xFFC00000u) == 0xB9000000u || (w & 0xFFC00000u) == 0x39000000u;    // str / strb w, [address, #imm]
         const bool indexed = (w & 0xFFE00C00u) == 0xB8200800u || (w & 0xFFE00C00u) == 0x38200800u;   // str / strb w, [array, number]
-        if ((flat && is[n] == kAddress) || (indexed && (is[m] == kNumber || is[m] == kScaled))) {
-            if (d == 31 || (is[d] != kBool && is[d] != kTrue)) return false;   // a reset, a progress, a time: not an unlock
+        const bool any = flat || indexed || (w & 0xFFC00000u) == 0xF9000000u || (w & 0xFFE00C00u) == 0xF8200800u;   // str x too, for bits
+        const bool bit = any && n != 31 && is[d] == kMarked && d != 31;
+        if (bit || (flat && is[n] == kAddress) || (indexed && (is[m] == kNumber || is[m] == kScaled))) {
+            if (d == 31 || (is[d] != kBool && is[d] != kTrue && is[d] != kMarked)) return false;   // a reset, a progress, a time: not an unlock
             for (u32 k = 0; k < 31; ++k) {
                 if (is[k] != kNumber || k == 18) continue;
                 out.t.address = a;
                 out.t.arg_register = k;
                 out.t.first_instruction = w;
                 out.t.mid = true;
-                out.guard = is[d] == kTrue ? 32 : d;
+                out.guard = is[d] == kBool ? d : 32;
                 return true;
             }
             return false;
         }
         u8 v = kNone;
         const u32 immr = w >> 16 & 63, imms = w >> 10 & 63;
+        if (n == 31 && (w & 0xBF800000u) == 0xB9000000u) {   // str / ldr w or x, [sp, #imm]
+            const u32 place = (w >> 10 & 0xFFF) << (w >> 30);
+            if (!(w & 0x400000u)) {
+                kept[place] = d == 31 ? static_cast<u8>(kNone) : is[d];
+                continue;
+            }
+            const auto it = kept.find(place);
+            if (it != kept.end()) v = it->second;
+        }
         if ((w & 0x7FE0FFE0u) == 0x2A0003E0u) v = m == 31 ? static_cast<u8>(kNone) : is[m];                      // mov
-        else if ((w & 0xFFFFFFE0u) == 0x52800020u) v = kTrue;                                                     // mov w, #1
+        else if ((w & 0x7FFFFFE0u) == 0x52800020u) v = kTrue;                                                     // mov w, #1
+        else if ((w & 0x7FE0FC00u) == 0x1AC02000u && is[n] == kTrue && (is[m] == kNumber || is[m] == kScaled)) v = kMask;   // lsl w, one, number
+        else if ((w & 0x7F20FC00u) == 0x2A000000u && (is[n] == kMask || is[m] == kMask)) v = kMarked;                // orr w, old, mask
         else if ((w & 0xFFFFFC00u) == 0x12000000u || (w & 0xFFFF0FE0u) == 0x1A9F07E0u) v = kBool;                 // and w, w, #1; cset
         else if (((w & 0x7F800000u) == 0x53000000u || (w & 0xFF800000u) == 0x93000000u) && (is[n] == kNumber || is[n] == kScaled))   // sxtw; lsl, sbfiz, ubfiz
-            v = immr == 0 && imms == 31 ? is[n] : immr > imms ? kScaled : kNone;
+            v = immr == 0 && imms == 31 ? is[n] : static_cast<u8>(immr > imms ? kScaled : kNone);
         else if ((w & 0xFFE00000u) == 0x8B200000u && (is[m] == kNumber || is[m] == kScaled)) v = kAddress;         // add x, x, w, sxtw #n
         else if ((w & 0xFFE00000u) == 0x8B000000u && (is[m] == kNumber || is[m] == kScaled || is[n] == kScaled)) v = kAddress;
         else if ((w & 0x7F800000u) == 0x11000000u && is[n] >= kNumber && is[n] <= kAddress) v = is[n] == kNumber ? static_cast<u8>(kScaled) : is[n];   // add x, x, #imm
@@ -7191,9 +7266,9 @@ static std::vector<OwnNumbers> ownNumbers(const Image& img, const Xrefs& xr, Res
     std::vector<OwnNumbers> out;
     const size_t many = ids.size() * 4 / 5;   // of the numbers, of the names
     if (ids.size() < 10) return out;
-    const size_t named = idsInOrder(img, ids);
-    if (named < many) return out;
-    r.log.push_back("main builds its own table of achievements: " + std::to_string(named) + " of " + std::to_string(ids.size()) + " ids, in the list's order");
+    const OwnTable table = ownTable(img, ids);
+    if (table.named < many) return out;
+    r.log.push_back(table.how);
     for (size_t i = 0; i < xr.calls.size();) {
         size_t j = i;
         while (j < xr.calls.size() && xr.calls[j].first == xr.calls[i].first) ++j;
@@ -7220,12 +7295,12 @@ static std::vector<OwnNumbers> ownNumbers(const Image& img, const Xrefs& xr, Res
                                          " numbers in w" + std::to_string(reg) + ", " + std::to_string(j - i) + " calls)";
                 OwnNumbers o;
                 if (!storesByNumber(img, f, reg, o)) {
-                    r.log.push_back("  left out " + what + ": it doesn't set a true / false entry by number");
+                    r.log.push_back("  left out " + what + ": it doesn't mark an entry by number");
                     continue;
                 }
                 if (!usable(f, what)) continue;
                 o.first = zero ? 0 : 1;
-                o.named = named;
+                o.id = table.id;
                 o.t.method = "own unlock at main+" + hexOf(f) + "(number)";
                 r.log.push_back("candidate " + what + ": sets the game's own entry <number> (w" + std::to_string(o.t.arg_register) + ") at main+" + hexOf(o.t.address) +
                                 (o.guard < 32 ? ", counted when w" + std::to_string(o.guard) + " isn't 0" : ""));
@@ -7263,8 +7338,13 @@ static Result ownNumbersHook(const Image& img, Result r, const OwnNumbers& own, 
         return r;
     }
     r.enum_name = "numbers (the game's own list)";
-    for (size_t i = 0; i < ids.size(); ++i) r.achievements.push_back(Achievement{ids[i], static_cast<s64>(i + own.first), "", "", false});
-    r.log.push_back("hooked 1 place, " + std::to_string(ids.size()) + " achievements, named by the game's own table; counter at main+" + hexOf(r.counter) + ", bits at main+" +
+    size_t named = 0;
+    for (size_t i = 0; i < ids.size(); ++i) {
+        const int k = i < own.id.size() ? own.id[i] : -1;
+        named += k >= 0;
+        r.achievements.push_back(Achievement{k >= 0 ? ids[static_cast<size_t>(k)] : "ACHIEVEMENT_" + std::to_string(i + own.first), static_cast<s64>(i + own.first), "", "", false});
+    }
+    r.log.push_back("hooked 1 place, " + std::to_string(ids.size()) + " achievements, " + std::to_string(named) + " named by the game's own table; counter at main+" + hexOf(r.counter) + ", bits at main+" +
                     hexOf(r.bits));
     r.ok = true;
     return r;
