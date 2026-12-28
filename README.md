@@ -103,6 +103,9 @@ game's card: **Save** or **Needs a hook**.
 | **Caves of Qud**, **Zombie Rollerz: Pinball Heroes**, **EVERSPACE** | 150, 73, 33 (+ 4 each) | every Steam achievement, from the game's own record (not verified yet) |
 | **Formula Legends**, **Chasm**, **Expeditions: A MudRunner Game** | 25, 20, 20 (+ 4 each) | every Steam achievement, from the game's own record (not verified yet) |
 | **Barony**, **Minecraft Dungeons II**, **Discounty** | 233, 33, 10 (+ 4 each) | 233 of 301, 33 of 42 and 10 of 23 Steam achievements, from the game's own record (not verified yet) |
+| **Mina the Hollower** | 50 + 4 play-time | every Steam achievement, from the game's own record (not verified yet) |
+| **Brotato** | 177 + 4 play-time | 177 of 200 Steam achievements, 62 of them for the Abyssal Terrors DLC (not verified yet) |
+| **Graveyard Keeper 2**, **SpongeBob SquarePants: Titans of the Tide** | 17, 14 (+ 4 each) | 17 of 38 and 14 of 27 Steam achievements, from the game's own record (not verified yet) |
 | **Croc Legend of the Gobbos** | 36 + 4 play-time | every achievement but "Kersplatinum!", from the game's own record |
 | **PAW Patrol World** | 21 + 4 play-time | the 21 Steam achievements, from the game's own record |
 | **Demon Slayer: The Hinokami Chronicles** 1 and 2 | 37, 22 (+ 4 each) | 37 of 47 and 22 of 38 Steam achievements, from the game's own record |

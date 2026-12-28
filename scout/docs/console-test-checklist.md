@@ -179,6 +179,8 @@ Install both files and restart. Do the first two once from the album and once wi
 - [ ] **Unreal's own unlock (It Takes Two, 0.52.0):** remove the recording hook, Scout > Start the analysis finds main+0x318AD9C. The report's
       "Ids given to them" line lists the names from the scripts: keep it, to link them to the real titles. Install, restart the game,
       earn one achievement: it pops up.
+- [ ] **The game's own list (Mina the Hollower, 0.59.0):** Scout > Start the analysis finds main+0x33A89C and names 50 of 50; install, restart the
+      game, buy something for the first time or beat the first boss on a new save: the right achievement pops up, once.
 - [ ] **RE Engine and limits (Monster Hunter Rise, 0.51.0):** Scout > Start the analysis with TrophyNX opened from a game (hold R): it ends,
       with a hook at main+0x665E120 and main+0x665E200. Opened from the album: it stops with "why it didn't work: not enough memory"
       and the app stays open. Close the app during the hook search, analyze again: the search is skipped once, with the reason.

@@ -434,6 +434,8 @@ bool runHook(Context& c, std::string& res) {
         finder = "native";
         if (unity) c.r.warnings.push_back("Unity il2cpp game without metadata: only the any-engine finder ran");
         c.hook = hook::makeNative(c.g.main_path, ids);
+        const std::string never = scriptscan::neverUnlocks(c.a.scripts);
+        if (c.hook.ok && !never.empty()) hook::refuse(c.hook, never);
     }
     c.hook_tried = true;
     nameHook(c, finder == "gamemaker-events" || finder == "gamemaker-record");

@@ -238,7 +238,7 @@ which extracts ids/functions/switches from loose script files.
 
 | Engine | Exact markers on `main` | Beyond the marker |
 |---|---|---|
-| Godot | `"Godot Engine"`, `"GDScript"`; file `*.pck` | `.pck` string-scanned (256 MB cap); `scriptscan` reads loose `.gd`. No PCK parser, no hook |
+| Godot | `"Godot Engine"`, `"GDScript"`; file `*.pck` | `.pck` string-scanned (256 MB cap); `scriptscan` reads loose `.gd` and those in Seaven Studio's `.hvp`. No PCK parser; a hook only through the native finders, refused when the scripts skip it on Switch |
 | Ren'Py | `"renpy"`; files `*.rpa`, `*.rpyc` | `scriptscan` reads `.rpy`/`.rpym`/`.py`; `.rpa` counted "archive not opened", `.rpyc` not read |
 | RPG Maker | `"RPG Maker"`, `"rpg_core"`; `/data/system.json` under a path containing `www` | `reader_guess = "rpgmaker"`; `scriptscan` reads `.js`, with a `js/plugins.js` special case |
 | Cocos2d-x | `"cocos2d"` | Nothing else |

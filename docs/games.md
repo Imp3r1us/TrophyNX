@@ -10,7 +10,7 @@ The app says the same on each game's card (**Save** or **Needs a hook**) and pag
 
 Any game that isn't here still gets play-time achievements, and you can try Scout on it.
 
-## From your save (81 games)
+## From your save (85 games)
 
 | Game | Achievements | Confirmed by a player | Hook also possible | Good to know |
 |---|---|---|---|---|
@@ -20,6 +20,7 @@ Any game that isn't here still gets play-time achievements, and you can try Scou
 | Barony | 233 | not yet |  | The Steam achievements that the Switch version does not have are left out |
 | Blasphemous | 45 | not yet | yes |  |
 | Bluey: The Videogame | 22 | not yet |  |  |
+| Brotato | 177 | not yet |  | 177 of the 200 Steam achievements: the others are not in this Switch version yet. Those of The Abyss need the DLC. Checked on one save, without the DLC, with 11 challenges done |
 | Cat Quest | 3 | not yet |  |  |
 | Caves of Qud | 150 | not yet |  | Checked on one save with nothing unlocked yet |
 | Celeste | 29 | not yet |  |  |
@@ -43,6 +44,7 @@ Any game that isn't here still gets play-time achievements, and you can try Scou
 | Expeditions: A MudRunner Game | 20 | not yet |  | Checked on one save with nothing unlocked yet |
 | FEZ | 12 | not yet |  | Checked on a PC with a finished save: not tried on a console yet |
 | Formula Legends | 25 | not yet |  |  |
+| Graveyard Keeper 2 | 17 | not yet | yes | 17 of 38 Steam achievements: the ones the save keeps. Checked on two saves with nothing unlocked yet |
 | Hades | 41 | not yet |  | 11 Steam achievements that happen during a run leave nothing in the save and are not tracked |
 | Heavenly Bodies | 25 | yes |  | Encrypted save: when the app can't read the password from the installed game, dump resources.assets (issue #33) |
 | Hollow Knight | 56 | not yet | yes |  |
@@ -54,6 +56,7 @@ Any game that isn't here still gets play-time achievements, and you can try Scou
 | Little Goody Two Shoes | 15 | not yet |  | 15 of 40 Steam achievements: the others need another look at a save |
 | Maestro | 53 | not yet |  |  |
 | Matchpoint - Tennis Championships | 16 | not yet |  | Checked on one save from the start of the game. 7 achievements with several steps are not tracked |
+| Mina the Hollower | 50 | not yet |  |  |
 | Minecraft Dungeons II | 33 | not yet |  | 9 of 42 Steam achievements are left out: their finished value is not known yet |
 | Monster Hunter Rise | 100 | not yet | yes | Checked on a PC with a real save: not tried on a console yet |
 | Moonlighter | 5 | not yet |  |  |
@@ -74,6 +77,7 @@ Any game that isn't here still gets play-time achievements, and you can try Scou
 | Sonic Mania | 3 | not yet |  |  |
 | Sonic Origins | 12 | not yet |  |  |
 | SpongeBob SquarePants: The Patrick Star Game | 21 | not yet |  |  |
+| SpongeBob SquarePants: Titans of the Tide | 14 | not yet |  | 14 of 27 Steam achievements: the ones whose goal is certain |
 | Stardew Valley | 42 | not yet |  |  |
 | Super Mario Odyssey | 59 | not yet |  |  |
 | Super Smash Bros. Ultimate | 23 | not yet |  |  |
@@ -96,7 +100,7 @@ Any game that isn't here still gets play-time achievements, and you can try Scou
 | We Love Katamari REROLL+ Royal Reverie | 35 | not yet |  | Made from the 0100E71018D1A000 version: this one is expected to save the same way |
 | Zombie Rollerz: Pinball Heroes | 73 | not yet |  |  |
 
-## Needs a Scout hook (18 games)
+## Needs a Scout hook (17 games)
 
 "Not yet" means Scout makes the hook on a PC, but nobody has confirmed it on a console: it may not work.
 
@@ -105,7 +109,6 @@ Any game that isn't here still gets play-time achievements, and you can try Scou
 | Castle Crashers Remastered | 12 | not yet |
 | COCOON | 18 | not yet |
 | Dragon Quest I & II HD-2D Remake | 48 | not yet |
-| Graveyard Keeper 2 | 38 | not yet |
 | GTA: The Trilogy – The Definitive Edition | 135 | not yet |
 | It Takes Two | not known | not yet |
 | Ni no Kuni: Wrath of the White Witch | not known | not yet |

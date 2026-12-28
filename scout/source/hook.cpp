@@ -1502,7 +1502,8 @@ std::vector<u32> progressStubCode(u64 cave, u64 unlock, bool script, u64 check, 
     return c;
 }
 
-std::vector<u32> midCaveCode(u64 cave, u64 counter, u64 bits, u32 a, u32 limit, u32 displaced, u64 back, u64 report) {
+// guard: counts only when this register isn't 0 (32: always).
+std::vector<u32> midCaveCode(u64 cave, u64 counter, u64 bits, u32 a, u32 limit, u32 displaced, u64 back, u64 report, u32 guard) {
     auto pair = [](u32 base, u32 r1, u32 off) { return base | ((off / 8) << 15) | ((r1 + 1) << 10) | (31u << 5) | r1; };
     std::vector<u32> c;
     c.push_back(0xD10183FFu);                                   // sub  sp, sp, #0x60
@@ -1513,12 +1514,20 @@ std::vector<u32> midCaveCode(u64 cave, u64 counter, u64 bits, u32 a, u32 limit, 
     }
     c.push_back(0xD53B4209u);                                   // mrs  x9, nzcv
     c.push_back(0xF9000000u | (10u << 10) | (31u << 5) | 9);    // str  x9, [sp, #80]
+    size_t skip = 0;
+    if (guard < 31) {
+        const bool own = guard >= 8 && guard <= 13;             // may be overwritten by now: read back from the stack
+        if (own) c.push_back(0xB9400000u | ((guard - 8) * 2 << 10) | (31u << 5) | 10);   // ldr  w10, [sp, #saved]
+        skip = c.size();
+        c.push_back(0x34000000u | (own ? 10 : guard));          // cbz  w<guard>, the restores
+    }
     const size_t saved = c.size();
     // The plain cave, placed after the saves; its last two words (the moved instruction, b back) are replaced: its
     // "done" branch lands where they were, now the restores.
     std::vector<u32> body = caveCode(cave + saved * 4, counter, bits, a, limit, displaced, back, report);
     body.resize(body.size() - 2);
     c.insert(c.end(), body.begin(), body.end());
+    if (skip) c[skip] |= static_cast<u32>(c.size() - skip) << 5;
     c.push_back(0xF9400000u | (10u << 10) | (31u << 5) | 9);    // ldr  x9, [sp, #80]
     c.push_back(0xD51B4209u);                                   // msr  nzcv, x9
     for (u32 k = 5; k-- > 0;) c.push_back(pair(0xA9400000u, 8 + 2 * k, 16 * k));    // ldp
@@ -1576,6 +1585,16 @@ void setLimits(const Limits& l) {
 }
 bool stopped(const Result& r) { return !r.ok && (r.why.rfind(kNoMemory, 0) == 0 || r.why.rfind(kNoTime, 0) == 0); }
 
+void refuse(Result& r, const std::string& why) {
+    for (const Target& t : r.hooks) r.log.push_back("  left out " + t.method + " at main+" + hexOf(t.address) + ": " + why);
+    r.ok = false;
+    r.why = why;
+    r.hooks.clear();
+    r.achievements.clear();
+    r.ips.clear();
+    r.signatures.clear();
+}
+
 void explain(Result& r) {
     if (r.ok) return;
     size_t uncalled = 0, checks = 0;
@@ -1606,6 +1625,9 @@ void explain(Result& r) {
         todo = "a list read from its save can still work: attach a save to a request on GitHub";
     } else if (r.why.find("after .text") != std::string::npos || r.why.find(".bss") != std::string::npos) {
         why = "the function that unlocks was found, but this game leaves no free room for the hook: " + r.why;
+        todo = "a list read from its save can still work: attach a save to a request on GitHub";
+    } else if (r.why.find("a hook would never run") != std::string::npos) {
+        why = r.why;
         todo = "a list read from its save can still work: attach a save to a request on GitHub";
     } else if (!re.empty()) {
         why = re + ": the names in its code can't be read yet";
@@ -7054,6 +7076,200 @@ static Result emptiedHook(const Image& img, Result r, const Emptied& e) {
     return r;
 }
 
+// A game that keeps its own achievements (its own menu and popups, no platform code left): one function sets entry
+// <number> of a saved array to true, and almost every achievement is unlocked by a call with its number as a constant.
+// main also builds the table of achievements in code, one id after the other: in the list's order, it names the numbers.
+// Hooked on the store itself, so the ones the function sets on its own (the last one, "earn all the others") count too,
+// and only when what is stored is true (Mina the Hollower).
+struct OwnNumbers {
+    Target t;
+    u32 guard = 32;        // the register stored, when it can be false; 32: always true
+    u32 first = 0;         // the number of the list's first achievement
+    size_t named = 0;      // ids seen in the table's code
+};
+
+// The longest run of code that uses the ids one after the other, in the list's order.
+static size_t idsInOrder(const Image& img, const std::vector<std::string>& ids) {
+    std::unordered_map<std::string, size_t> want;
+    for (size_t i = 0; i < ids.size(); ++i) want.emplace(ids[i], i);
+    std::unordered_map<u64, size_t> at;
+    const u64 ro_end = img.data_off + img.data_size, text_end = img.text_off + img.text_size;
+    for (u64 a = img.ro_off; a < ro_end; ++a) {
+        if (!img.mem[a]) continue;
+        size_t n = 0;
+        while (a + n < ro_end && img.mem[a + n]) ++n;
+        if (n <= 128) {
+            const auto it = want.find(std::string(reinterpret_cast<const char*>(&img.mem[a]), n));
+            if (it != want.end()) at.emplace(a, it->second);
+        }
+        a += n;
+    }
+    size_t best = 0, run = 0, last = 0;
+    u64 last_at = 0;
+    const auto seen = [&](u64 site, size_t id) {
+        run = run && site - last_at <= 0x400 && id > last ? run + 1 : 1;
+        last = id;
+        last_at = site;
+        best = std::max(best, run);
+    };
+    if (at.empty()) return 0;
+    for (u64 a = img.text_off; a + 4 <= text_end; a += 4) {
+        const u32 w = img.rd32(a);
+        if ((w & 0x9F000000u) == 0x10000000u) {   // adr
+            const auto it = at.find(a + static_cast<u64>(signExtend(((w >> 29) & 3) | (((w >> 5) & 0x7FFFF) << 2), 21)));
+            if (it != at.end()) seen(a, it->second);
+        }
+        if ((w & 0x9F000000u) != 0x90000000u) continue;   // adrp + add
+        for (u64 b = a + 4; b < a + 32 && b + 4 <= text_end; b += 4) {
+            const u32 x = img.rd32(b);
+            if ((x & 0xFF800000u) == 0x91000000u && ((x >> 5) & 31) == (w & 31)) {
+                const auto it = at.find(sPage(a, w) + ((x >> 10) & 0xFFF));
+                if (it != at.end()) seen(a, it->second);
+                break;
+            }
+            if (sWrites(x, w & 31) || sB(x) || sRet(x)) break;
+        }
+    }
+    return best;
+}
+
+// In the function at f with its number in w<reg>: the first store of a true / false value in an array, at that number.
+static bool storesByNumber(const Image& img, u64 f, u32 reg, OwnNumbers& out) {
+    enum : u8 { kNone, kNumber, kScaled, kAddress, kBool, kTrue };   // kScaled: worked out from the number (its offset)
+    u8 is[32] = {};
+    is[reg] = kNumber;
+    const u64 text_end = img.text_off + img.text_size;
+    u64 last = f;
+    for (u64 a = f; a + 4 <= text_end && a < f + 256 * 4; a += 4) {
+        const u32 w = img.rd32(a);
+        const u32 d = w & 31, n = w >> 5 & 31, m = w >> 16 & 31;
+        if (isCondBranch(w)) last = std::max(last, condTarget(w, a));
+        if (sRet(w) || sB(w)) {
+            if (a >= last) return false;
+            continue;
+        }
+        if (sBl(w) || (w & 0xFFFFFC1Fu) == 0xD63F0000u) {   // bl, blr
+            for (u32 k = 0; k <= 18; ++k) is[k] = kNone;
+            continue;
+        }
+        const bool flat = (w & 0xFFC00000u) == 0xB9000000u || (w & 0xFFC00000u) == 0x39000000u;    // str / strb w, [address, #imm]
+        const bool indexed = (w & 0xFFE00C00u) == 0xB8200800u || (w & 0xFFE00C00u) == 0x38200800u;   // str / strb w, [array, number]
+        if ((flat && is[n] == kAddress) || (indexed && (is[m] == kNumber || is[m] == kScaled))) {
+            if (d == 31 || (is[d] != kBool && is[d] != kTrue)) return false;   // a reset, a progress, a time: not an unlock
+            for (u32 k = 0; k < 31; ++k) {
+                if (is[k] != kNumber || k == 18) continue;
+                out.t.address = a;
+                out.t.arg_register = k;
+                out.t.first_instruction = w;
+                out.t.mid = true;
+                out.guard = is[d] == kTrue ? 32 : d;
+                return true;
+            }
+            return false;
+        }
+        u8 v = kNone;
+        const u32 immr = w >> 16 & 63, imms = w >> 10 & 63;
+        if ((w & 0x7FE0FFE0u) == 0x2A0003E0u) v = m == 31 ? static_cast<u8>(kNone) : is[m];                      // mov
+        else if ((w & 0xFFFFFFE0u) == 0x52800020u) v = kTrue;                                                     // mov w, #1
+        else if ((w & 0xFFFFFC00u) == 0x12000000u || (w & 0xFFFF0FE0u) == 0x1A9F07E0u) v = kBool;                 // and w, w, #1; cset
+        else if (((w & 0x7F800000u) == 0x53000000u || (w & 0xFF800000u) == 0x93000000u) && (is[n] == kNumber || is[n] == kScaled))   // sxtw; lsl, sbfiz, ubfiz
+            v = immr == 0 && imms == 31 ? is[n] : immr > imms ? kScaled : kNone;
+        else if ((w & 0xFFE00000u) == 0x8B200000u && (is[m] == kNumber || is[m] == kScaled)) v = kAddress;         // add x, x, w, sxtw #n
+        else if ((w & 0xFFE00000u) == 0x8B000000u && (is[m] == kNumber || is[m] == kScaled || is[n] == kScaled)) v = kAddress;
+        else if ((w & 0x7F800000u) == 0x11000000u && is[n] >= kNumber && is[n] <= kAddress) v = is[n] == kNumber ? static_cast<u8>(kScaled) : is[n];   // add x, x, #imm
+        else if (((w & 0xFFE08000u) == 0x9B200000u || (w & 0xFFE08000u) == 0x9BA00000u) && (is[n] == kNumber || is[m] == kNumber)) v = kAddress;
+        for (u32 k = 0; k < 31; ++k) {
+            if (sWrites(w, k)) is[k] = kNone;
+        }
+        if (v != kNone && d != 31 && sWrites(w, d)) is[d] = v;
+    }
+    return false;
+}
+
+static std::vector<OwnNumbers> ownNumbers(const Image& img, const Xrefs& xr, Result& r, const std::vector<std::string>& ids,
+                                          const std::function<bool(u64, const std::string&)>& usable) {
+    std::vector<OwnNumbers> out;
+    const size_t many = ids.size() * 4 / 5;   // of the numbers, of the names
+    if (ids.size() < 10) return out;
+    const size_t named = idsInOrder(img, ids);
+    if (named < many) return out;
+    r.log.push_back("main builds its own table of achievements: " + std::to_string(named) + " of " + std::to_string(ids.size()) + " ids, in the list's order");
+    for (size_t i = 0; i < xr.calls.size();) {
+        size_t j = i;
+        while (j < xr.calls.size() && xr.calls[j].first == xr.calls[i].first) ++j;
+        const u64 f = xr.calls[i].first;
+        if (j - i >= many && j - i <= ids.size() * 4 && f >= img.text_off && f < img.text_off + img.text_size) {
+            for (u32 reg = 0; reg < 4; ++reg) {
+                std::set<u32> numbers;
+                for (size_t k = i; k < j; ++k) {
+                    const u64 site = xr.calls[k].second;
+                    for (u64 a = site; a >= img.text_off + 4 && site - a < 16 * 4;) {
+                        a -= 4;
+                        const u32 w = img.rd32(a);
+                        if (sB(w) || sBl(w) || sBr(w) || sRet(w) || (w & 0xFFFFFC1Fu) == 0xD63F0000u) break;
+                        if (!sWrites(w, reg)) continue;
+                        if ((w & 0x7FE00000u) == 0x52800000u) numbers.insert(w >> 5 & 0xFFFF);                 // mov w, #number
+                        else if ((w & 0x7FFFFFE0u) == 0x2A1F03E0u) numbers.insert(0);                          // mov w, wzr
+                        break;
+                    }
+                }
+                if (numbers.size() < many) continue;
+                const bool zero = *numbers.begin() == 0, top = *numbers.rbegin() == ids.size();
+                if (*numbers.rbegin() > ids.size() || zero == top) continue;   // other numbers, or no telling where they start
+                const std::string what = "the function at main+" + hexOf(f) + " (" + std::to_string(numbers.size()) + " of the " + std::to_string(ids.size()) +
+                                         " numbers in w" + std::to_string(reg) + ", " + std::to_string(j - i) + " calls)";
+                OwnNumbers o;
+                if (!storesByNumber(img, f, reg, o)) {
+                    r.log.push_back("  left out " + what + ": it doesn't set a true / false entry by number");
+                    continue;
+                }
+                if (!usable(f, what)) continue;
+                o.first = zero ? 0 : 1;
+                o.named = named;
+                o.t.method = "own unlock at main+" + hexOf(f) + "(number)";
+                r.log.push_back("candidate " + what + ": sets the game's own entry <number> (w" + std::to_string(o.t.arg_register) + ") at main+" + hexOf(o.t.address) +
+                                (o.guard < 32 ? ", counted when w" + std::to_string(o.guard) + " isn't 0" : ""));
+                out.push_back(o);
+            }
+        }
+        i = j;
+    }
+    if (out.size() > 1) {
+        r.log.push_back("  " + std::to_string(out.size()) + " functions look like it: none is taken");
+        out.clear();
+    }
+    return out;
+}
+
+static Result ownNumbersHook(const Image& img, Result r, const OwnNumbers& own, const std::vector<std::string>& ids) {
+    r.engine = "native";
+    const u32 nbits = static_cast<u32>(ids.size()) + own.first;
+    const RamPlan ram = planRam(img.end, img.mapped, false, nbits);
+    r.counter = ram.counter;
+    r.bits = ram.bits;
+    if (!ram.note.empty()) r.log.push_back(ram.note);
+    if (nbits > 1024 || nbits > ram.room_bits || !ramCheck(r, img.mapped, nbits, false)) {
+        r.why = "no free memory after .bss for the bit array";
+        return r;
+    }
+    std::vector<Target> targets{own.t};
+    const std::vector<Region> regions = codeRegions(img, std::vector<GmFunc>(), 80 * 4, r.log);
+    size_t fit = 0;
+    placeHooks(r, targets, regions, [&](size_t, u64 cave, u64 report) {
+        return midCaveCode(cave, r.counter, r.bits, own.t.arg_register, nbits, own.t.first_instruction, own.t.address + 4, report, own.guard);
+    }, fit);
+    if (!fit) {
+        r.why = "no free space after .text for the hook code";
+        return r;
+    }
+    r.enum_name = "numbers (the game's own list)";
+    for (size_t i = 0; i < ids.size(); ++i) r.achievements.push_back(Achievement{ids[i], static_cast<s64>(i + own.first), "", "", false});
+    r.log.push_back("hooked 1 place, " + std::to_string(ids.size()) + " achievements, named by the game's own table; counter at main+" + hexOf(r.counter) + ", bits at main+" +
+                    hexOf(r.bits));
+    r.ok = true;
+    return r;
+}
+
 static Result nativeOnce(const std::string& main_nso, const std::vector<std::string>& string_ids) {
     Result r;
     r.engine = "native";
@@ -7362,6 +7578,14 @@ static Result nativeOnce(const std::string& main_nso, const std::vector<std::str
         picks.push_back(p);
     }
     if (nsyms) r.log.push_back(std::to_string(nsyms) + " exported functions");
+
+    // 1b. The game's own list, set by number: see ownNumbers. Before the ids as strings: they are also the names of the
+    //     game's weapons and places ("Whip", "Shield"), passed to functions that have nothing to do with achievements.
+    if (picks.empty() && outOfTime(r.why)) return r;
+    if (picks.empty() && !g_platforms) {
+        const std::vector<OwnNumbers> own = ownNumbers(img, xr, r, ids, usable);
+        if (!own.empty()) return ownNumbersHook(img, r, own[0], ids);
+    }
 
     // 2. The known ids as strings in main, and the one function they are passed to (adrp + add, or a pointer
     // loaded from .data, then a call within a few instructions with that register untouched).

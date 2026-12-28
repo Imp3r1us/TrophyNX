@@ -1,0 +1,12 @@
+Victory | Victory name | What to do
+Whip | Whip name | What to do
+Shield | Shield name | What to do
+Hammer | Hammer name | What to do
+Fishing | Fishing name | What to do
+Axe | Axe name | What to do
+Miniboss | Miniboss name | What to do
+SpeedRun | SpeedRun name | What to do
+Parasol | Parasol name | What to do
+Minigame | Minigame name | What to do
+Pawned | Pawned name | What to do
+Lopsided | Lopsided name | What to do

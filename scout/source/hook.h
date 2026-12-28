@@ -275,6 +275,9 @@ bool stopped(const Result& r);        // not ok because of a limit
 // Not ok: two checks for the player, "why it didn't work" (in plain words, from `why` and the log) and "what you can do".
 void explain(Result& r);
 
+// A hook that was found but can't work, for a reason outside main (the game's scripts never reach it): taken back, with why.
+void refuse(Result& r, const std::string& why);
+
 // After any make*(): the checks the log tells (candidates left out for a PC-relative first instruction or no
 // callers, no room for code or bits), and the hook itself.
 void summarize(Result& r);
@@ -306,9 +309,9 @@ std::vector<u32> progressCaveCode(u64 cave, u64 counter, u64 bits, const std::ve
 std::vector<u32> progressStubCode(u64 cave, u64 unlock, bool script, u64 check, u64 read, u32 displaced, u64 back);
 // caveCode for a hook inside a function, where x8-x17 and the flags may be live: they are kept on the stack (0x60
 // bytes below sp) around it, and restored before the moved instruction. That instruction must not be PC-relative
-// and arg_register must not be x9-x13 (the cave's own).
+// and arg_register may be any but sp. guard: it counts only when this register isn't 0 (32: always).
 std::vector<u32> midCaveCode(u64 cave, u64 counter, u64 bits, u32 arg_register, u32 limit, u32 displaced, u64 back,
-                             u64 report = 0);
+                             u64 report = 0, u32 guard = 32);
 std::vector<u32> stringCaveCode(u64 cave, u64 counter, u64 bits, u32 arg_register, const std::vector<u32>& table,
                                 u32 displaced, u64 back, s32 id_field = -1, s32 require_true = -1, u64 report = 0,
                                 s32 percent_register = -1, u32 percent_kind = 0);

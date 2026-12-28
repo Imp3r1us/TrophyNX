@@ -1,0 +1,617 @@
+{
+ "title_id": "0100DCD01F306000",
+ "name": "Mina the Hollower",
+ "steam_app": 1875580,
+ "reader": "binary_le",
+ "save_files": [
+  "saveData.yc"
+ ],
+ "_note": "From a shared save. saveData.yc is text: uAchievementUnlocked: [ , , , 1, ... ] has 50 entries in the order of the Steam list, blank until earned. The game numbers its own texts (achievement_name_1 to _50) in that order too. The two set in a real save are the two most players have (first boss, first purchase). The line is not there before the first one.",
+ "min_app": "0.59.0",
+ "support": {
+  "status": "needs_testing"
+ },
+ "achievements": [
+  {
+   "id": "victory",
+   "name": "Hollow Victory",
+   "desc": "Reach the conclusion of the game.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "item": 0
+   },
+   "steam": "Victory"
+  },
+  {
+   "id": "fullyequipped",
+   "name": "Fully Equipped",
+   "desc": "Unlock all Weapons, Trinkets, Cloaks, and Upgrades.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "item": 1
+   },
+   "steam": "FullyEquipped"
+  },
+  {
+   "id": "hollowinagain",
+   "name": "Hollowin' Again!",
+   "desc": "Finish the game in New Game Plus.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "item": 2
+   },
+   "steam": "HollowinAgain"
+  },
+  {
+   "id": "thornebeater",
+   "name": "Thorne Beater",
+   "desc": "Defeat Thorne for the first time.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "item": 3
+   },
+   "steam": "ThorneBeater"
+  },
+  {
+   "id": "towerfixer",
+   "name": "Sparks of Genius",
+   "desc": "Restore half of the Spark Generators.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "item": 4
+   },
+   "steam": "TowerFixer"
+  },
+  {
+   "id": "bigspender",
+   "name": "Big Spender",
+   "desc": "Spend a combined 50,000 Bones in shops.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "item": 5
+   },
+   "steam": "BigSpender"
+  },
+  {
+   "id": "firstpurchase",
+   "name": "First Purchase",
+   "desc": "Buy your first item.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "item": 6
+   },
+   "steam": "FirstPurchase"
+  },
+  {
+   "id": "fishing",
+   "name": "Fishin' Reactor",
+   "desc": "Acquire all trophies on the Fish Board.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "item": 7
+   },
+   "steam": "Fishing"
+  },
+  {
+   "id": "miniboss",
+   "name": "Renegade Roundup",
+   "desc": "Defeat Armand, Maxi, Willis, the Dugin, and Evra.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "item": 8
+   },
+   "steam": "Miniboss"
+  },
+  {
+   "id": "minigame",
+   "name": "Minigame Master",
+   "desc": "Master all Racing, Ring Dive, and Wrecker challenges.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "item": 9
+   },
+   "steam": "Minigame"
+  },
+  {
+   "id": "modifierhard",
+   "name": "Hardifier",
+   "desc": "Finish the game with 3 active Hard Modifiers.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "item": 10
+   },
+   "steam": "ModifierHard"
+  },
+  {
+   "id": "modifierweird",
+   "name": "Weirdifier",
+   "desc": "Finish the game with 3 active Weird Modifiers.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "item": 11
+   },
+   "steam": "ModifierWeird"
+  },
+  {
+   "id": "speedrun",
+   "name": "Speed Runner",
+   "desc": "Complete the game in under 4 hours.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "item": 12
+   },
+   "steam": "SpeedRun"
+  },
+  {
+   "id": "unscathed",
+   "name": "Untouchable",
+   "desc": "Defeat a Spark Generator boss without taking damage.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "item": 13
+   },
+   "steam": "Unscathed"
+  },
+  {
+   "id": "bonepincher",
+   "name": "Bone Pincher",
+   "desc": "Finish the game without spending any Bones in shops.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "item": 14
+   },
+   "steam": "BonePincher"
+  },
+  {
+   "id": "bonekeeper",
+   "name": "Bone Keeper",
+   "desc": "Complete the game without ever losing your Bones.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "item": 15
+   },
+   "steam": "BoneKeeper"
+  },
+  {
+   "id": "underlabless",
+   "name": "Off the Grid",
+   "desc": "Finish the game without ever entering the Underlab.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "item": 16
+   },
+   "steam": "UnderLabless"
+  },
+  {
+   "id": "bikehopper",
+   "name": "Steed Hopper",
+   "desc": "Using the Iron Steed, hop on 3 enemies' heads without touching the ground.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "item": 17
+   },
+   "steam": "BikeHopper"
+  },
+  {
+   "id": "roundtrip",
+   "name": "Drag Race",
+   "desc": "Ride the Iron Steed across 6 unique screens without doubling back.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "item": 18
+   },
+   "steam": "RoundTrip"
+  },
+  {
+   "id": "chemicalclackers",
+   "name": "Bounding Bonanza",
+   "desc": "Kill an enemy with a Bounding Bomb explosion, after both orbs bounce 3 times.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "item": 19
+   },
+   "steam": "ChemicalClackers"
+  },
+  {
+   "id": "skippinstone",
+   "name": "Skippin' Stone",
+   "desc": "Kill an enemy across 8 tiles of water using the Hollower's Rocks.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "item": 20
+   },
+   "steam": "SkippinStone"
+  },
+  {
+   "id": "axe",
+   "name": "Four-Point Hatchet",
+   "desc": "Hit 4 enemies, one with each spark of a single Volt Hatchet.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "item": 21
+   },
+   "steam": "Axe"
+  },
+  {
+   "id": "boomerangknife",
+   "name": "Boomerang Blade",
+   "desc": "Kill 2 foes with a single Gyro Dagger, changing its direction with each strike.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "item": 22
+   },
+   "steam": "BoomerangKnife"
+  },
+  {
+   "id": "warpportal",
+   "name": "Wormhole",
+   "desc": "Kill an enemy after warping from offscreen with the Recall Disc.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "item": 23
+   },
+   "steam": "WarpPortal"
+  },
+  {
+   "id": "rocketshield",
+   "name": "Bashful",
+   "desc": "Strike 3 enemies with one charge of the Drill Driver.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "item": 24
+   },
+   "steam": "RocketShield"
+  },
+  {
+   "id": "chargelantern",
+   "name": "Light 'em Up",
+   "desc": "Avoid a certain fate in the darkness by using the Dynamo Lantern.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "item": 25
+   },
+   "steam": "ChargeLantern"
+  },
+  {
+   "id": "parasol",
+   "name": "Pitfall Parasol",
+   "desc": "Knock multiple enemies into a pit using a single Deflector Parasol.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "item": 26
+   },
+   "steam": "Parasol"
+  },
+  {
+   "id": "leashedphantom",
+   "name": "Beckoning Buddy",
+   "desc": "Keep the Beckoning Collar creature active for most of a boss fight.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "item": 27
+   },
+   "steam": "LeashedPhantom"
+  },
+  {
+   "id": "hauntedurn",
+   "name": "Haunting Reach",
+   "desc": "Hit a foe from 25 tiles away using the Gnawing Ghosts.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "item": 28
+   },
+   "steam": "HauntedUrn"
+  },
+  {
+   "id": "mistshift",
+   "name": "Mist Glide",
+   "desc": "Use the Mist Jar to phase through 3 enemies in one use.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "item": 29
+   },
+   "steam": "MistShift"
+  },
+  {
+   "id": "fogthrower",
+   "name": "Fogburst",
+   "desc": "Eliminate 6 enemies using one continuous spray of the Fog Thrower.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "item": 30
+   },
+   "steam": "FogThrower"
+  },
+  {
+   "id": "whip",
+   "name": "Tip Tapper",
+   "desc": "Kill 10 enemies in a row using Nightstar's Dread Mace upgrade, hitting only with the tip.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "item": 31
+   },
+   "steam": "Whip"
+  },
+  {
+   "id": "hammer",
+   "name": "Hammerama",
+   "desc": "Defeat a boss using only fully charged attacks from the Blaststrike Maul.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "item": 32
+   },
+   "steam": "Hammer"
+  },
+  {
+   "id": "daggers",
+   "name": "Sniper Dagger",
+   "desc": "Kill a boss with Whisper and Vesper thrown from across the screen.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "item": 33
+   },
+   "steam": "Daggers"
+  },
+  {
+   "id": "shield",
+   "name": "Perfect Guard",
+   "desc": "Parry 15 consecutive attacks with the Guardian Casket.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "item": 34
+   },
+   "steam": "Shield"
+  },
+  {
+   "id": "busterbat",
+   "name": "Buster Bounce",
+   "desc": "Defeat 3 enemies in a row with only double bank shots using the Battery Buster.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "item": 35
+   },
+   "steam": "BusterBat"
+  },
+  {
+   "id": "combocapacitor",
+   "name": "Combo Conductor",
+   "desc": "While in combat, maintain max combo with the Chain Capacitor Trinket for 10 seconds.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "item": 36
+   },
+   "steam": "ComboCapacitor"
+  },
+  {
+   "id": "shockflint",
+   "name": "Shock Tactician",
+   "desc": "Defeat a boss using a spark from the Shock Flint Trinket.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "item": 37
+   },
+   "steam": "ShockFlint"
+  },
+  {
+   "id": "plasmajug",
+   "name": "Plasma Survivor",
+   "desc": "Fill your reserve tank with the Plasma Jug Trinket while at 1 HP.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "item": 38
+   },
+   "steam": "PlasmaJug"
+  },
+  {
+   "id": "joulesyringe",
+   "name": "Joule Junkie",
+   "desc": "Kill a boss while at 1 HP, using only Sidearms and the Joule Syringe Trinket.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "item": 39
+   },
+   "steam": "JouleSyringe"
+  },
+  {
+   "id": "dodgingpendulum",
+   "name": "Pendulum Master",
+   "desc": "Parry 10 attacks without getting hit using the Dodging Pendulum Trinket.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "item": 40
+   },
+   "steam": "DodgingPendulum"
+  },
+  {
+   "id": "puppetdance",
+   "name": "Traumatized",
+   "desc": "Dance with Poppit.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "item": 41
+   },
+   "steam": "PuppetDance",
+   "hidden": true
+  },
+  {
+   "id": "masochist",
+   "name": "Masochist",
+   "desc": "Defeat a boss while wearing exactly 3 Beastium Trinkets.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "item": 42
+   },
+   "steam": "Masochist"
+  },
+  {
+   "id": "pawned",
+   "name": "Pawned Off",
+   "desc": "Sell the maximum number of items at Pawnty's Exchange.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "item": 43
+   },
+   "steam": "Pawned"
+  },
+  {
+   "id": "bonestone",
+   "name": "Bonestone Tycoon",
+   "desc": "Convert over 20,000 in the Bone Sinterer in one go.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "item": 44
+   },
+   "steam": "Bonestone"
+  },
+  {
+   "id": "lopsided",
+   "name": "Lopsided",
+   "desc": "Raise one stat to 10 while keeping all others at 3 or below.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "item": 45
+   },
+   "steam": "Lopsided"
+  },
+  {
+   "id": "negperc",
+   "name": "Below Zero",
+   "desc": "Finish the game with -1% Collection or less.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "item": 46
+   },
+   "steam": "NegPerc"
+  },
+  {
+   "id": "sillyhub",
+   "name": "Trash Juggler",
+   "desc": "Knock the kids' can below the bottom of the bridge.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "item": 47
+   },
+   "steam": "SillyHub"
+  },
+  {
+   "id": "jumpchallenge",
+   "name": "Opossum Impressem",
+   "desc": "Show Lena that you can clear 10 tiles without touching the ground.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "item": 48
+   },
+   "steam": "JumpChallenge"
+  },
+  {
+   "id": "allfeats",
+   "name": "Feat Accompli",
+   "desc": "Earn all other Feats.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "find": "uAchievementUnlocked",
+    "item": 49
+   },
+   "steam": "AllFeats"
+  }
+ ]
+}

@@ -47,6 +47,12 @@ for v in table plain works log; do
         tests/native/emptied_game.cpp -L$L/lib -lnx -o "$out/emptied_$v.elf"
     /opt/devkitpro/tools/bin/elf2nso "$out/emptied_$v.elf" "$out/emptied_$v.nso" >/dev/null
 done
+for v in saved order count ask; do
+    def=-DOWN_$(echo $v | tr a-z A-Z)
+    $B/aarch64-none-elf-g++ -O2 -march=armv8-a+crc+crypto -mtp=soft -fPIE -specs=$L/switch.specs -I$L/include $def \
+        tests/native/own_game.cpp -L$L/lib -lnx -o "$out/own_$v.elf"
+    /opt/devkitpro/tools/bin/elf2nso "$out/own_$v.elf" "$out/own_$v.nso" >/dev/null
+done
 for v in awards dead other version; do
     def=-DRE_$(echo $v | tr a-z A-Z)
     $B/aarch64-none-elf-g++ -O2 -march=armv8-a+crc+crypto -mtp=soft -fPIE -specs=$L/switch.specs -I$L/include $def \
@@ -209,6 +215,19 @@ grep -q "left out RecordManager::updateAwardUnlock: nothing calls it on Switch" 
 grep -q "why it didn't work: FAILED, this is an RE Engine game and its method names were read" "$out/re_other.txt" || { echo "FAIL (RE Engine other)"; cat "$out/re_other.txt"; fail=1; }
 grep -q "why it didn't work: FAILED, RE Engine type database version 99 isn't supported" "$out/re_version.txt" || { echo "FAIL (RE Engine version)"; cat "$out/re_version.txt"; fail=1; }
 ! grep -q "^hook " "$out/re_dead.txt" "$out/re_other.txt" "$out/re_version.txt" || { echo "FAIL (RE Engine): a look-alike was hooked"; fail=1; }
+# The game's own list, set by number: hooked where the entry is stored, named by the table main builds in the list's order.
+# Not a progress, not a function that only asks, not when the table is in another order.
+for v in saved order count ask; do
+    "$out/hook_cli" "$out/own_$v.nso" native "$out/own_$v" FAKE fake tests/native/list_own.txt > "$out/own_$v.txt" 2>&1 || true
+done
+for want in "its own table of achievements: 12 of 12 ids, in the list's order" "(1[12] of the 12 numbers in w0, 12 calls): sets the game's own entry" \
+            "counted when w" "check patch structure: ok" "^hook own unlock at main+.*(number) at" "^12 achievements"; do
+    grep -q "$want" "$out/own_saved.txt" || { echo "FAIL (own list): $want"; cat "$out/own_saved.txt"; fail=1; }
+done
+! grep -q "^hook own unlock" "$out/own_order.txt" "$out/own_count.txt" "$out/own_ask.txt" || { echo "FAIL (own list): a look-alike was hooked"; fail=1; }
+for v in count ask; do
+    grep -q "it doesn't set a true / false entry by number" "$out/own_$v.txt" || { echo "FAIL (own list $v)"; cat "$out/own_$v.txt"; fail=1; }
+done
 # An unlock(number, value) the port emptied but still calls: hooked, with the names and targets of the table the game
 # builds; without one, only for the calls that pass -1. Not one that works, nor an emptied function without any -1.
 for v in table plain works log; do

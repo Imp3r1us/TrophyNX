@@ -383,6 +383,21 @@ ok(E.pathMatches('Hero.d2s', 'JKSV/Hero.d2s') && E.pathMatches('*.d2s', 'x/y.d2s
     const good = { type: 'flag', find: 'Goal' }, says = (d, re) => E.validate(d).some(m => re.test(m));
     ok(E.validate(def(good)).length === 0 && says(def(good, { min_app: '0.52.1' }), /min_app/) && says(def(good, { reader: 'json' }), /binary_le/), 'validate: find needs min_app and binary_le');
     ok([{ type: 'flag', find: 'G' }, { type: 'flag', find: 5 }, { type: 'flag', find: 'Goal', ranges: [[0, 2]] }].every(r => says(def(r), /"find" is a text/)), 'validate: bad find');
+    // "utf16" and "item", same cases as the C++ test
+    const wide = t => Buffer.from(t, 'utf16le'), bin = t => Buffer.from(t, 'latin1');
+    const on = (rule, d) => E.evaluate(def(Object.assign({ type: 'flag' }, rule), { min_app: '0.59.0' }), [{ path: 's', data: new Uint8Array(d) }]).results[0].value;
+    const u = Buffer.concat([bin('\x05\0\0\0'), wide('ach_10'), bin('\x17\x01\x04\0\0\0'), wide('ach_1'), bin('\x17\x01\x09'), wide('Last')]);
+    ok(on({ find: 'ach_1', utf16: true, offset: 2, size: 1 }, u) === 9 && on({ find: 'Last', utf16: true }, u) === 1 && on({ find: 'ach_1' }, u) === 0, 'find: utf16');
+    const l = bin('uA: [ , , , 1, , 25, true, x, -3,  ],\n\tuB: 5, uC: [ 1, [ 2 ], 3 ], uD: [ 1, 2'), it = (find, item, type = 'flag') => on({ type, find, item }, l);
+    ok([0, 3, 4, 5, 6, 7, 8, 9, 40].map(i => it('uA', i)).join() === '0,1,0,25,1,0,0,0,0' && it('uA', 5, 'count') === 1, 'find: item values, blanks, past the end');
+    ok([it('uB', 0), it('uC', 0), it('uC', 2), it('uD', 0), it('uD', 1), it('uE', 0)].join() === '0,1,0,1,0,0', 'find: item of something else than a plain list');
+    const j = bin('id":"b","z":[{"m":{"v":3},"id":0},{"m":{"v":-1,"s":"a]\\"}"},"id":1}] , "id":"c","z":[{"m":{"v":0},"id":1.0},{"m":{"v":true},"id":2},{"m":{"v":"x"},"id":3}], "id":"d","z": 5, "id":"e","z":[{"id":1}, "id":"f","z":[{"id":1,"m":{"v":7}'), js = (id, json_path, more, type = 'count') => on(Object.assign({ type, find: 'id":"' + id + '","z', json_path }, more), j), won = { each_min: 0 };
+    ok([js('b', '[id=0]/m/v', won), js('b', '[id=1]/m/v', won), js('b', '[id=2]/m/v', won), js('c', '[id=1]/m/v', won), js('b', '[id=0]/m/v', {}, 'flag'), js('b', '[id=1]/m/v', {}, 'flag')].join() === '1,0,0,1,3,0', 'find: json_path values');
+    ok([js('c', '[id=2]/m/v', {}, 'flag'), js('c', '[id=3]/m/v'), js('b', '[*]/m/v', { each_below: 3 }), js('d', '[id=1]/m/v'), js('e', '[id=1]/m/v'), js('f', '[id=1]/m/v'), js('g', '[id=1]/m/v')].join() === '1,0,1,0,0,0,0', 'find: json_path of a text, a number, broken or cut JSON');
+    ok(E.validate(def({ type: 'count', find: 'Goal', json_path: '[id=1]/v', each_min: 0 }, { min_app: '0.59.0' })).length === 0 && says(def({ type: 'flag', find: 'Goal', json_path: 'a' }), /min_app/), 'validate: json_path needs a newer app');
+    ok(E.validate(def({ type: 'flag', find: 'Goal', item: 1 }, { min_app: '0.59.0' })).length === 0 && E.validate(def({ type: 'flag', find: 'Goal', utf16: true }, { min_app: '0.59.0' })).length === 0 && says(def({ type: 'flag', find: 'Goal', item: 1 }), /min_app/), 'validate: item / utf16 need a newer app');
+    ok([{ find: 'Goal', item: -1 }, { find: 'Goal', item: 1.5 }, { find: 'Goal', item: 1, offset: 0 }, { find: 'Goal', item: 1, utf16: true }, { offset: 1, item: 1 }, { offset: 1, utf16: true }, { find: 'Go\u00e9', utf16: true }, { find: 'Goal', json_path: '' }, { find: 'Goal', json_path: 'a', item: 1 }, { find: 'Goal', json_path: 'a', offset: 0 }, { offset: 1, json_path: 'a' }]
+      .every(r => says(def(Object.assign({ type: 'flag' }, r), { min_app: '0.59.0' }), /go with "find"/)), 'validate: bad item / utf16');
     const F = require('../formats.js'), fx = n => fs.readFileSync(path.join(__dirname, 'fixtures/nrbf', n)), T = b => JSON.stringify(F.parseNrbf(new Uint8Array(b)).tree);
     const both = Buffer.concat([fx('list.dat'), fx('save0.dat')]), refused = (b, s) => { try { F.unwrapLayers(new Uint8Array(b), [s]); return false; } catch (e) { return true; } };
     ok(T(both) === T(fx('list.dat')) && T(F.unwrapLayers(new Uint8Array(both), ['nrbf_with:SaveData'])) === T(fx('save0.dat')), 'nrbf_with: the .NET stream that holds the text');

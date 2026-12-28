@@ -58,6 +58,9 @@ struct Rule {
     /// "find": the value sits right after this text (a whole word) in the file, for saves that hold "name, value" records of
     /// changing length. Offsets are counted from the end of the text; without an offset the value is 1 when the text is there.
     std::string find;
+    bool findUtf16 = false;   ///< "utf16": the text is in the file as UTF-16 (.NET / Unity binary saves)
+    int item = -1;            ///< "item": >= 0: the value is this entry of the text list "[ , , 1, ]" that follows the text (blank = 0)
+    std::string jsonPath;     ///< "json_path": the value is at this path in the JSON list or object that follows the text (with each_min / each_below)
     int size = 4;          ///< bytes per value (1, 2 or 4)
     double maxSane = 0;    ///< > 0: values above this are treated as garbage (offset moved in a game update)
     uint32_t mask = 0;     ///< != 0: each value becomes 1 when any of these bits is set, else 0 (bit flags)

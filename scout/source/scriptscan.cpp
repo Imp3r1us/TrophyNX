@@ -274,6 +274,117 @@ void tryNamed(const File& f, size_t last, Finds& out) {
     if (!w.empty() && analyzer::achievementWord(w.back())) addId(id, out);
 }
 
+// ------------------------------------------------------------------ GDScript: calls that are skipped on Switch
+
+const char* const kConsole[] = {"nintendo", "switch", "nx", "horizon"};
+const char* const kStores[] = {"steam", "epic", "eos", "gog", "xbox", "gdk", "uwp", "playstation", "psn", "ps4", "ps5", "google", "apple", "gamecenter", "itch"};
+
+struct Line {
+    std::string text;      // without its indentation and comment; empty: nothing on it
+    size_t indent = 0;
+};
+
+Line lineOf(const std::string& all, size_t from, size_t to) {
+    Line l;
+    size_t i = from;
+    while (i < to && (all[i] == '\t' || all[i] == ' ')) ++i;
+    l.indent = i - from;
+    char quote = 0;
+    size_t end = i;
+    for (; end < to; ++end) {
+        const char c = all[end];
+        if (quote) { if (c == '\\') ++end; else if (c == quote) quote = 0; }
+        else if (c == '"' || c == '\'') quote = c;
+        else if (c == '#') break;
+    }
+    end = std::min(end, to);
+    while (end > i && static_cast<unsigned char>(all[end - 1]) <= ' ') --end;
+    l.text = all.substr(i, end - i);
+    return l;
+}
+
+bool starts(const std::string& s, const char* with) { return s.compare(0, std::strlen(with), with) == 0; }
+
+// "if a.b:" -> "a.b", and what follows on the line ("return") in `then`. Empty: not an if.
+std::string condition(const std::string& l, std::string* then = nullptr) {
+    if (!starts(l, "if ") && !starts(l, "if(")) return std::string();
+    const size_t colon = l.find(':');
+    if (colon == std::string::npos) return std::string();
+    if (then) {
+        const size_t at = l.find_first_not_of(' ', colon + 1);
+        *then = at == std::string::npos ? std::string() : l.substr(at);
+    }
+    std::string c = l.substr(2, colon - 2);
+    while (!c.empty() && (c[0] == ' ' || c[0] == '(')) c.erase(0, 1);
+    while (!c.empty() && (c.back() == ' ' || c.back() == ')')) c.pop_back();
+    return c;
+}
+
+// The condition is just "this is a Switch" (1) or "this isn't" (-1); 0: something else, or more than that.
+int onSwitch(const std::string& cond) {
+    if (cond.find(" and ") != std::string::npos || cond.find(" or ") != std::string::npos || cond.find("&&") != std::string::npos ||
+        cond.find("||") != std::string::npos || cond.find('=') != std::string::npos) return 0;
+    const bool no = starts(cond, "not ") || starts(cond, "!");
+    const auto w = words(cond);
+    return std::any_of(w.begin(), w.end(), [](const std::string& x) { return oneOf(x, kConsole); }) ? (no ? -1 : 1) : 0;
+}
+
+// Is the call on line `at` (from 0) of a GDScript file skipped on Switch? The line that skips it, from 1; 0: no.
+size_t skippedOnSwitch(const std::vector<Line>& all, size_t at) {
+    size_t indent = all[at].indent, first = at;
+    std::vector<std::string> needed;   // the conditions around the call
+    for (size_t i = at; i-- > 0;) {
+        const Line& l = all[i];
+        if (l.text.empty() || l.indent >= indent) continue;
+        first = i;
+        indent = l.indent;
+        if (starts(l.text, "func ") || starts(l.text, "static func ")) break;
+        const std::string c = condition(l.text);
+        if (onSwitch(c) < 0) return i + 1;
+        if (!c.empty() && c.find(" or ") == std::string::npos && c.find("||") == std::string::npos) needed.push_back(c);
+        if (!indent) return 0;
+    }
+    if (!starts(all[first].text, "func ") && !starts(all[first].text, "static func ")) return 0;
+    size_t body = 0;
+    for (size_t i = first + 1; i <= at && !body; ++i) {
+        if (!all[i].text.empty()) body = all[i].indent;
+    }
+    for (size_t i = first + 1; i < at; ++i) {
+        std::string then;
+        if (all[i].text.empty() || all[i].indent != body || onSwitch(condition(all[i].text, &then)) <= 0) continue;
+        std::vector<std::pair<std::string, size_t>> block;   // what is always done on Switch
+        if (!then.empty()) block.emplace_back(then, i);
+        size_t deeper = 0;
+        for (size_t k = i + 1; k < at && (all[k].text.empty() || all[k].indent > body); ++k) {
+            if (all[k].text.empty()) continue;
+            if (!deeper) deeper = all[k].indent;
+            if (all[k].indent == deeper) block.emplace_back(all[k].text, k);
+        }
+        for (const auto& b : block) {
+            if (b.first == "return" || starts(b.first, "return ")) return b.second + 1;
+            const size_t eq = b.first.find('=');
+            if (eq == std::string::npos || eq == 0 || b.first.substr(eq + 1).find_first_not_of(' ') == std::string::npos) continue;
+            std::string name = b.first.substr(0, eq), value = b.first.substr(b.first.find_first_not_of(' ', eq + 1));
+            while (!name.empty() && name.back() == ' ') name.pop_back();
+            if (value != "false" || name.empty() || !std::all_of(name.begin(), name.end(), [](char c) { return nameChar(static_cast<unsigned char>(c)); })) continue;
+            for (std::string c : needed) {   // "a == true and b": each part must hold
+                for (size_t p; !c.empty();) {
+                    p = c.find(" and ");
+                    std::string part = c.substr(0, p);
+                    c = p == std::string::npos ? std::string() : c.substr(p + 5);
+                    if (part != name && part != name + " == true") continue;
+                    bool again = false;   // given another value before the call
+                    for (size_t k = b.second + 1; k < at; ++k) again = again || starts(all[k].text, (name + " =").c_str());
+                    if (!again) return b.second + 1;
+                }
+            }
+        }
+    }
+    return 0;
+}
+
+std::string fileName(const std::string& path) { return path.substr(path.find_last_of('/') + 1); }
+
 // `name(` : a function that unlocks an achievement, called or defined.
 void tryFunction(const File& f, size_t first, size_t last, Finds& out) {
     const std::string name = f.str(last);
@@ -309,6 +420,24 @@ void tryFunction(const File& f, size_t first, size_t last, Finds& out) {
     it->defined |= defined;
     if (defined) return;
     ++it->calls;
+    if (endsWith(lower(f.path), ".gd")) {
+        const auto file = words(fileName(f.path));
+        if (std::any_of(file.begin(), file.end(), [](const std::string& x) { return oneOf(x, kStores); }) ||
+            starts(lower(fileName(f.path)), "ps4") || starts(lower(fileName(f.path)), "ps5")) {
+            ++it->other_calls;
+        } else {
+            std::vector<Line> lines;
+            for (size_t p = 0; p < f.text.size();) {
+                const size_t e = std::min(f.text.find('\n', p), f.text.size());
+                lines.push_back(lineOf(f.text, p, e));
+                p = e + 1;
+            }
+            if (const size_t skip = skippedOnSwitch(lines, f.line(first) - 1)) {
+                ++it->off_calls;
+                if (it->off_where.empty()) it->off_where = f.path + ":" + std::to_string(skip);
+            }
+        }
+    }
     if (f.kind(args + 1) == 's') addId(f.str(args + 1), out);
     int depth = 1;   // UnlockAchievement(Player, n"MinigamesDone")
     for (size_t i = args + 1; depth && i < args + 64 && i < f.t.size(); ++i) {
@@ -324,7 +453,120 @@ std::string shortText(std::string s) {
     return s.size() > kMaxText ? s.substr(0, kMaxText) + "..." : s;
 }
 
+// Seaven Studio's archive (its Godot ports: Brotato): {u32 version 0x60000, 0, entries, checksum, names' size}, the names, a
+// u32, then 28 bytes per entry {flags: 1 = LZO, 4 = folder; checksum, size, name, place in the file, packed size, name's hash}.
+void scanHvp(const GameFiles& gf, const RomfsFile& file, const std::function<bool(u64)>& take, u64& total, Finds& out) {
+    u32 head[5] = {};
+    if (file.size < sizeof(head) || !take(sizeof(head)) || !gf.read(file, 0, head, sizeof(head))) return;
+    const u64 table = sizeof(head) + u64(head[4]) + 4, bytes = u64(head[2]) * 28;
+    if (head[0] != 0x60000 || head[1] || !head[2] || table + bytes > file.size || head[4] > kMaxFile || bytes > kMaxFile || !take(head[4] + bytes)) {
+        ++out.packed;
+        return;
+    }
+    std::string names(head[4], '\0'), packed, text;
+    std::vector<u32> entries(size_t(head[2]) * 7);
+    if (!gf.read(file, sizeof(head), &names[0], names.size()) || !gf.read(file, table, entries.data(), static_cast<size_t>(bytes))) {
+        ++out.skipped;
+        return;
+    }
+    for (size_t i = 0; i < entries.size(); i += 7) {
+        const u32 flags = entries[i], size = entries[i + 2], name_at = entries[i + 3], at = entries[i + 4], held = entries[i + 5];
+        if ((flags & 4) || name_at >= names.size() || !size) continue;
+        const std::string name = names.c_str() + name_at;
+        if (compiledScript(lower(name))) { ++out.compiled; continue; }
+        if (!endsWith(lower(name), ".gd")) continue;
+        if (size > kMaxFile || held > kMaxFile || u64(at) + held > file.size || total + size > kMaxTotal || !take(held)) { ++out.skipped; continue; }
+        total += size;
+        packed.resize(held);
+        if (!held || !gf.read(file, at, &packed[0], held) || ((flags & 1) && !unpackLzo(packed, size, text))) { ++out.skipped; continue; }
+        ++out.files;
+        scanText(file.path + "/" + name, (flags & 1) ? text : packed, out);
+    }
+}
+
 } // namespace
+
+bool unpackLzo(const std::string& in, size_t size, std::string& out) {
+    out.clear();
+    out.reserve(size);
+    size_t i = 0;
+    bool bad = false;
+    const auto next = [&]() -> size_t {
+        if (i >= in.size()) { bad = true; return 0; }
+        return static_cast<unsigned char>(in[i++]);
+    };
+    const auto copy = [&](size_t n) {   // as it is
+        if (n > in.size() - i || n > size - out.size()) { bad = true; return; }
+        out.append(in, i, n);
+        i += n;
+    };
+    const auto repeat = [&](size_t back, size_t n) {
+        if (back > out.size() || n > size - out.size()) { bad = true; return; }
+        for (size_t from = out.size() - back; n--; ++from) out.push_back(out[from]);
+    };
+    const auto length = [&](size_t n, size_t more) {
+        if (n) return n;
+        n = more;
+        for (size_t b = 0; !bad && (b = next()) == 0;) n += 255;
+        return bad ? 0 : n + static_cast<unsigned char>(in[i - 1]);
+    };
+    size_t state = 0;   // how many plain bytes came last: 4 for a run
+    if (!in.empty() && static_cast<unsigned char>(in[0]) > 17) {
+        const size_t n = next() - 17;
+        copy(n);
+        state = std::min<size_t>(n, 4);
+    }
+    while (!bad) {
+        const size_t t = next();
+        size_t tail = 0;
+        if (bad) break;
+        if (t < 16) {
+            if (!state) {
+                copy(length(t, 15) + 3);
+                state = 4;
+                continue;
+            }
+            const size_t h = next();
+            if (state == 4) repeat((h << 2) + (t >> 2) + 2049, 3);
+            else repeat((h << 2) + (t >> 2) + 1, 2);
+            tail = t & 3;
+        } else if (t >= 64) {
+            const size_t h = next();
+            repeat((h << 3) + (t >> 2 & 7) + 1, (t >> 5) + 1);
+            tail = t & 3;
+        } else {
+            const size_t n = (t >= 32 ? length(t & 31, 31) : length(t & 7, 7)) + 2;
+            size_t x = next();
+            x |= next() << 8;
+            if (t >= 32) {
+                repeat((x >> 2) + 1, n);
+            } else {
+                const size_t back = ((t & 8) << 11) + (x >> 2);
+                if (!back) return !bad && out.size() == size;   // the end
+                repeat(back + 16384, n);
+            }
+            tail = x & 3;
+        }
+        if (!bad) copy(tail);
+        state = tail;
+    }
+    return false;
+}
+
+std::string neverUnlocks(const Finds& r) {
+    if (r.functions.size() >= kMaxFunctions || r.skipped) return std::string();   // not all was seen
+    size_t calls = 0, off = 0, other = 0;
+    std::string where;
+    for (const Function& f : r.functions) {
+        if (f.defined || !analyzer::achievementWord(lower(f.name))) continue;   // the scripts' own: what it calls counts
+        calls += f.calls;
+        off += f.off_calls;
+        other += f.other_calls;
+        if (where.empty()) where = f.off_where;
+    }
+    if (!off || off + other != calls) return std::string();
+    return "the game's own scripts skip their achievements on Switch (" + where + "), so a hook would never run";
+}
 
 size_t Finds::off() const {
     return static_cast<size_t>(std::count_if(switches.begin(), switches.end(), [](const Switch& s) { return s.off; }));
@@ -361,6 +603,11 @@ Finds scan(const GameFiles& gf, const std::function<bool(u64)>& take,
         const std::string l = lower(file.path);
         if (compiledScript(l)) { ++out.compiled; continue; }
         if (endsWith(l, ".love") || endsWith(l, ".rpa")) { ++out.packed; continue; }
+        if (endsWith(l, ".hvp")) {
+            if (progress) progress(static_cast<double>(seen) / static_cast<double>(gf.files.size()), "Scripts: reading " + file.path);
+            scanHvp(gf, file, take, total, out);
+            continue;
+        }
         if (languageOf(l) == Lang::None || !file.size) continue;
         if (progress) progress(static_cast<double>(seen) / static_cast<double>(gf.files.size()), "Scripts: reading " + file.path);
         if (file.size > kMaxFile || total + file.size > kMaxTotal || !take(file.size)) { ++out.skipped; continue; }
@@ -390,7 +637,9 @@ std::vector<std::string> describe(const Finds& r) {
     }
     for (const Function& x : r.functions) {
         out.push_back("Unlock function: " + x.name + "  " + (x.defined ? "defined in " : "called in ") + x.where + ", " +
-                      std::to_string(x.calls) + " call(s)");
+                      std::to_string(x.calls) + " call(s)" +
+                      (x.off_calls ? ", " + std::to_string(x.off_calls) + " skipped on Switch by " + x.off_where : std::string()) +
+                      (x.other_calls ? ", " + std::to_string(x.other_calls) + " for other stores" : std::string()));
     }
     if (!r.ids.empty()) {
         std::string ids = "Ids given to them (" + std::to_string(r.ids.size()) + "): ";

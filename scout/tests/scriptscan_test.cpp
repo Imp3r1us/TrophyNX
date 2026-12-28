@@ -53,6 +53,63 @@ static int realGame(const char* root) {
 
 int main(int argc, char** argv) {
     if (argc > 1) return realGame(argv[1]);
+    // GDScript: a call the scripts skip on Switch, one for another store, one that runs
+    const std::string kSkip = "func complete(id: int, also: bool = true) -> void:\n\t#if on_switch: return\n\tif Utils.on_nintendo_nx:\n\t\talso = false\n\n"
+                              "\tif need == true and also:\n\t\tif mapping.has(id):\n\t\t\tOS_Port.unlock_achievement(mapping[id])\n";
+    {
+        Finds r = one("/boot.hvp/service.gd", kSkip);
+        CHECK(r.functions.size() == 1 && r.functions[0].off_calls == 1 && r.functions[0].off_where == "/boot.hvp/service.gd:4");
+        CHECK(!scriptscan::neverUnlocks(r).empty());
+        scriptscan::scanText("/boot.hvp/epic.gd", "func complete(id):\n\tepic.unlock_achievement(names[id])\n", r);
+        CHECK(r.functions[0].other_calls == 1 && !scriptscan::neverUnlocks(r).empty());
+        scriptscan::scanText("/boot.hvp/boss.gd", "func _on_death():\n\tOS_Port.unlock_achievement(3)\n", r);
+        CHECK(r.functions[0].calls == 3 && scriptscan::neverUnlocks(r).empty());
+    }
+    {
+        const auto never = [](const std::string& body) { return !scriptscan::neverUnlocks(one("/a.gd", "func f(id):\n" + body)).empty(); };
+        CHECK(never("\tif OS.is_switch():\n\t\treturn\n\tP.unlock_achievement(id)\n"));
+        CHECK(never("\tif on_switch: return\n\tP.unlock_achievement(id)\n"));
+        CHECK(never("\tif not on_switch:\n\t\tP.unlock_achievement(id)\n"));
+        CHECK(!never("\tif on_switch:\n\t\tP.unlock_achievement(id)\n"));
+        CHECK(!never("\tif not on_switch:\n\t\treturn\n\tP.unlock_achievement(id)\n"));
+        CHECK(!never("\tif on_switch and muted:\n\t\treturn\n\tP.unlock_achievement(id)\n"));
+        CHECK(!never("\tif on_switch:\n\t\tif muted:\n\t\t\treturn\n\tP.unlock_achievement(id)\n"));
+        CHECK(!never("\tif on_switch:\n\t\talso = false\n\tif also or forced:\n\t\tP.unlock_achievement(id)\n"));
+        CHECK(!never("\tif on_switch:\n\t\talso = false\n\talso = true\n\tif also:\n\t\tP.unlock_achievement(id)\n"));
+        CHECK(!never("\tif on_switch:\n\t\tother = false\n\tif also:\n\t\tP.unlock_achievement(id)\n"));
+        CHECK(!never("\tP.unlock_achievement(id)\n"));
+    }
+    {   // LZO: plain bytes, a repeat, the end; then broken ones
+        const std::string packed("\x15" "abcd\x0A\x00\x11\x00\x00", 10);
+        std::string text;
+        CHECK(!scriptscan::unpackLzo(packed, 7, text));   // back before the start
+        const std::string good("\x15" "abcd\x6C\x00\x11\x00\x00", 10);
+        CHECK(scriptscan::unpackLzo(good, 8, text) && text == "abcdabcd");
+        CHECK(!scriptscan::unpackLzo(good, 7, text) && !scriptscan::unpackLzo(good, 9, text));
+        for (size_t n = 0; n < good.size(); ++n) CHECK(!scriptscan::unpackLzo(good.substr(0, n), 8, text));
+        for (size_t n = 0; n < good.size(); ++n) {
+            for (int c = 0; c < 256; ++c) {
+                std::string bad = good;
+                bad[n] = static_cast<char>(c);
+                scriptscan::unpackLzo(bad, 8, text);
+                CHECK(text.size() <= 8);
+            }
+        }
+    }
+    {   // the archive: one folder, one script as it is
+        const auto u = [](u32 v) { return std::string(reinterpret_cast<const char*>(&v), 4); };
+        const std::string names("res\0service.gd\0", 15);
+        const u32 at = 20 + 15 + 4 + 2 * 28;
+        const std::string hvp = u(0x60000) + u(0) + u(2) + u(0) + u(15) + names + u(0) + u(4) + u(0) + u(0) + u(0) + u(1) + u(1) + u(0) +
+                                u(0) + u(0) + u(static_cast<u32>(kSkip.size())) + u(4) + u(at) + u(static_cast<u32>(kSkip.size())) + u(0) + kSkip;
+        const auto all = [](u64) { return true; };
+        Finds r = scriptscan::scan(gameFiles({{"/boot.hvp", hvp}}), all);
+        CHECK(r.files == 1 && r.functions.size() == 1 && r.functions[0].off_where == "/boot.hvp/service.gd:4");
+        r = scriptscan::scan(gameFiles({{"/boot.hvp", hvp.substr(0, hvp.size() - 1)}}), all);
+        CHECK(r.files == 0 && r.skipped == 1);
+        r = scriptscan::scan(gameFiles({{"/boot.hvp", hvp.substr(0, 40)}}), all);
+        CHECK(r.files == 0 && r.packed == 1);
+    }
     {   // Lua, like the first game found this way
         const Finds r = one("/globals.lua",
             "-- self.F_NO_ACHIEVEMENTS = true in a comment\n--[[ F_NO_TROPHIES = true\n]]\nself.F_NO_ACHIEVEMENTS = false --Disable\n"
