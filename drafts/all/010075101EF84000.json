@@ -1,0 +1,16 @@
+{
+ "title_id": "010075101EF84000",
+ "name": "Stray",
+ "reader": "gvas",
+ "save_files": [
+  "Slots_Slot_1_Data",
+  "Global",
+  "Slots_Slot_2_Data",
+  "Slots_Slot_3_Data",
+  "Slots_Slot_4_Data"
+ ],
+ "_steam_appid": 1332010,
+ "_generated": "pc2switch (review before use)",
+ "achievements": [],
+ "_compat": "switch"
+}

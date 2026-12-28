@@ -1,0 +1,286 @@
+{
+ "appid": 1812370,
+ "name": "Little Goody Two Shoes",
+ "achievements": [
+  {
+   "name": "0001",
+   "displayName": " Fated Encounter",
+   "description": "",
+   "hidden": 1,
+   "percent": 88.6
+  },
+  {
+   "name": "0002",
+   "displayName": " An Old Hag's Tale",
+   "description": "",
+   "hidden": 1,
+   "percent": 65.9
+  },
+  {
+   "name": "0003",
+   "displayName": " Carrier of Life",
+   "description": "",
+   "hidden": 1,
+   "percent": 52.8
+  },
+  {
+   "name": "0004",
+   "displayName": " Sigil of the Crow",
+   "description": "",
+   "hidden": 1,
+   "percent": 47.4
+  },
+  {
+   "name": "0005",
+   "displayName": " Mari Lwyd",
+   "description": "",
+   "hidden": 1,
+   "percent": 43.8
+  },
+  {
+   "name": "0006",
+   "displayName": " Broken Shackles",
+   "description": "",
+   "hidden": 1,
+   "percent": 38.1
+  },
+  {
+   "name": "0007",
+   "displayName": " The Tender Flesh",
+   "description": "",
+   "hidden": 1,
+   "percent": 36.5
+  },
+  {
+   "name": "0008",
+   "displayName": " Sigil of the Serpent",
+   "description": "",
+   "hidden": 1,
+   "percent": 35.2
+  },
+  {
+   "name": "0009",
+   "displayName": " All Eyes on Me",
+   "description": "",
+   "hidden": 1,
+   "percent": 32
+  },
+  {
+   "name": "0010",
+   "displayName": " Sunken Aventesma",
+   "description": "",
+   "hidden": 1,
+   "percent": 30.9
+  },
+  {
+   "name": "0011",
+   "displayName": " The Sweetest Nectar",
+   "description": "",
+   "hidden": 1,
+   "percent": 30.6
+  },
+  {
+   "name": "0012",
+   "displayName": " Walpurgisnacht",
+   "description": "",
+   "hidden": 1,
+   "percent": 30.5
+  },
+  {
+   "name": "0013",
+   "displayName": " Canto X",
+   "description": "",
+   "hidden": 1,
+   "percent": 23.2
+  },
+  {
+   "name": "0014",
+   "displayName": "Moira",
+   "description": "",
+   "hidden": 1,
+   "percent": 13.7
+  },
+  {
+   "name": "0015",
+   "displayName": "Treacherous Rose",
+   "description": "",
+   "hidden": 1,
+   "percent": 10.5
+  },
+  {
+   "name": "0016",
+   "displayName": "Judas' Kiss",
+   "description": "",
+   "hidden": 1,
+   "percent": 13.4
+  },
+  {
+   "name": "0017",
+   "displayName": "Expiation",
+   "description": "",
+   "hidden": 1,
+   "percent": 21.1
+  },
+  {
+   "name": "0018",
+   "displayName": "Star-crossed",
+   "description": "",
+   "hidden": 1,
+   "percent": 14
+  },
+  {
+   "name": "0019",
+   "displayName": "Grape Jewel",
+   "description": "",
+   "hidden": 1,
+   "percent": 11.3
+  },
+  {
+   "name": "0020",
+   "displayName": "Bells of Dawn",
+   "description": "",
+   "hidden": 1,
+   "percent": 14.4
+  },
+  {
+   "name": "0021",
+   "displayName": "The Kiss",
+   "description": "",
+   "hidden": 1,
+   "percent": 13.1
+  },
+  {
+   "name": "0022",
+   "displayName": "Auto-da-fé",
+   "description": "",
+   "hidden": 1,
+   "percent": 14.7
+  },
+  {
+   "name": "0023",
+   "displayName": "Motherly Cocoon",
+   "description": "",
+   "hidden": 1,
+   "percent": 15.6
+  },
+  {
+   "name": "0024",
+   "displayName": "Apostasy",
+   "description": "",
+   "hidden": 1,
+   "percent": 15.7
+  },
+  {
+   "name": "0025",
+   "displayName": "Das Ende",
+   "description": "",
+   "hidden": 1,
+   "percent": 5.9
+  },
+  {
+   "name": "0026",
+   "displayName": " Nightly Whisper",
+   "description": " Find a Golden Maiden.",
+   "hidden": 0,
+   "percent": 71.8
+  },
+  {
+   "name": "0027",
+   "displayName": " Bathed in Gold",
+   "description": "Uncover the truth of the Golden Maidens.",
+   "hidden": 0,
+   "percent": 6.3
+  },
+  {
+   "name": "0028",
+   "displayName": " Maid-of-all-work",
+   "description": " Get an S rank on all chores.",
+   "hidden": 0,
+   "percent": 12.4
+  },
+  {
+   "name": "0029",
+   "displayName": " Helping Hand",
+   "description": " Bring Rozenmarine along for a chore.",
+   "hidden": 0,
+   "percent": 39.4
+  },
+  {
+   "name": "0030",
+   "displayName": " Budding Love",
+   "description": " Achieve one heart with someone.",
+   "hidden": 0,
+   "percent": 71.7
+  },
+  {
+   "name": "0031",
+   "displayName": " Flowering Romance",
+   "description": " Achieve five hearts with someone.",
+   "hidden": 0,
+   "percent": 29.8
+  },
+  {
+   "name": "0032",
+   "displayName": " Full Bloom of the Heart",
+   "description": "",
+   "hidden": 1,
+   "percent": 14.8
+  },
+  {
+   "name": "0033",
+   "displayName": " Fatal Blow",
+   "description": " Perish from low health.",
+   "hidden": 0,
+   "percent": 66
+  },
+  {
+   "name": "0034",
+   "displayName": " Blackout",
+   "description": " Perish from low fullness.",
+   "hidden": 0,
+   "percent": 34.6
+  },
+  {
+   "name": "0035",
+   "displayName": " Phantasmagoria",
+   "description": " Perish from low sanity.",
+   "hidden": 0,
+   "percent": 27.3
+  },
+  {
+   "name": "0036",
+   "displayName": " Forsaken",
+   "description": "",
+   "hidden": 1,
+   "percent": 7.5
+  },
+  {
+   "name": "0037",
+   "displayName": " Cunning Lies",
+   "description": "",
+   "hidden": 1,
+   "percent": 47.3
+  },
+  {
+   "name": "0038",
+   "displayName": " Petty Cash",
+   "description": " Spend 500 tiffle.",
+   "hidden": 0,
+   "percent": 32.2
+  },
+  {
+   "name": "0039",
+   "displayName": " Star Briber",
+   "description": " Successfully bribe Muffy for a whole week.",
+   "hidden": 0,
+   "percent": 16.5
+  },
+  {
+   "name": "0000",
+   "displayName": "Little Goody Two Shoes",
+   "description": "Earn all achievements.",
+   "hidden": 0,
+   "percent": 4.3
+  }
+ ]
+}

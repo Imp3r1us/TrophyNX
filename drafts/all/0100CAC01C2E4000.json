@@ -1,0 +1,42 @@
+{
+ "title_id": "0100CAC01C2E4000",
+ "name": "Mighty Morphin Power Rangers: Rita's Rewind",
+ "reader": "json",
+ "save_files": [
+  "alpha_settings.json",
+  "alpha_controls.json"
+ ],
+ "_steam_appid": 2816870,
+ "_generated": "pc2switch (review before use)",
+ "achievements": [
+  {
+   "id": "may_the_power",
+   "name": "May the Power Protect You",
+   "desc": "Complete the training mode",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "fullscreen_mode",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "may_the_power",
+   "_steam_percent": 68.8
+  },
+  {
+   "id": "token",
+   "name": "Token Achievement",
+   "desc": "Achieve a high score on all arcade games in the Juice Bar",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "arcade_scores/drive",
+    "target": 1730
+   },
+   "_draft": "maybe",
+   "_api": "token",
+   "_steam_percent": 6.4
+  }
+ ],
+ "_compat": "switch"
+}

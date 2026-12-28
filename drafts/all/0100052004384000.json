@@ -1,0 +1,62 @@
+{
+ "title_id": "0100052004384000",
+ "name": "Axiom Verge",
+ "reader": "xml",
+ "save_files": [
+  "Save0.sav",
+  "Save1.sav",
+  "Settings.xml",
+  "Save2.sav",
+  "Save3.sav",
+  "Save4.sav"
+ ],
+ "_steam_appid": 332200,
+ "_generated": "pc2switch (review before use)",
+ "achievements": [
+  {
+   "id": "hallucination",
+   "name": "Hallucination",
+   "desc": "Hallucination",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "THSaveData/mHallucinationAmount[0]/_text",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "Hallucination",
+   "hidden": true,
+   "_steam_percent": 39.6
+  },
+  {
+   "id": "secretworld",
+   "name": "Secret World",
+   "desc": "Secret World",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "THSaveData/mSecretWindow[0]/_text",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "SecretWorld",
+   "hidden": true,
+   "_steam_percent": 40.3
+  },
+  {
+   "id": "brickbreaker",
+   "name": "Brick Breaker",
+   "desc": "Destroy 2000 bricks.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "THSaveData/mBricksDestroyed[0]/_text",
+    "target": 2000
+   },
+   "_draft": "maybe",
+   "_api": "BrickBreaker",
+   "_steam_percent": 29.8
+  }
+ ],
+ "_compat": "switch"
+}

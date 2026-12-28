@@ -1,0 +1,216 @@
+{
+ "appid": 1361510,
+ "name": "Teenage Mutant Ninja Turtles: Shredder's Revenge",
+ "achievements": [
+  {
+   "name": "Buffoons",
+   "displayName": "Buffoons!",
+   "description": "",
+   "hidden": 1,
+   "percent": 56.6
+  },
+  {
+   "name": "SpecialReport",
+   "displayName": "Special Report",
+   "description": "",
+   "hidden": 1,
+   "percent": 86
+  },
+  {
+   "name": "PipedPieper",
+   "displayName": "Piped Piper! ",
+   "description": "",
+   "hidden": 1,
+   "percent": 62.9
+  },
+  {
+   "name": "EmpireStrikes",
+   "displayName": "Empire Strikes Out",
+   "description": "",
+   "hidden": 1,
+   "percent": 48.3
+  },
+  {
+   "name": "WhosGoingTo",
+   "displayName": "Clean Up in Aisle 4",
+   "description": "",
+   "hidden": 1,
+   "percent": 42.9
+  },
+  {
+   "name": "CompleteSeason",
+   "displayName": "Complete Season",
+   "description": "Complete the Story Mode.",
+   "hidden": 0,
+   "percent": 36
+  },
+  {
+   "name": "CompleteCast",
+   "displayName": "Complete Cast!",
+   "description": "See all of the different endings in Story Mode.",
+   "hidden": 0,
+   "percent": 2.6
+  },
+  {
+   "name": "ClassicCouch",
+   "displayName": "Classic Couch Memories",
+   "description": "Complete the Arcade Mode in Multiplayer.",
+   "hidden": 0,
+   "percent": 5.2
+  },
+  {
+   "name": "LikeTheOldDays",
+   "displayName": "Like the Old Days!",
+   "description": "Complete the Arcade Mode on the hardest difficulty.",
+   "hidden": 0,
+   "percent": 2.1
+  },
+  {
+   "name": "MasterOfOne",
+   "displayName": "Master of One Quarter",
+   "description": "Complete the Arcade Mode without using a credit.",
+   "hidden": 0,
+   "percent": 4.6
+  },
+  {
+   "name": "MostFearsome",
+   "displayName": "Most Fearsome Fighting Team!",
+   "description": "Complete a Stage in any mode in multiplayer.",
+   "hidden": 0,
+   "percent": 59.7
+  },
+  {
+   "name": "Teamwork",
+   "displayName": "Teamwork",
+   "description": "Perform 10 Team Attacks in multiplayer.",
+   "hidden": 0,
+   "percent": 57.5
+  },
+  {
+   "name": "KindBrother",
+   "displayName": "Kind Brother",
+   "description": "Revive a teammate in multiplayer.",
+   "hidden": 0,
+   "percent": 50
+  },
+  {
+   "name": "SharingIsCaring",
+   "displayName": "Sharing is Caring!",
+   "description": "Cheer up the same teammate 3 times in a single stage.",
+   "hidden": 0,
+   "percent": 19.1
+  },
+  {
+   "name": "BiggestFan",
+   "displayName": "Biggest Fan!",
+   "description": "Find all cameos in Story Mode.",
+   "hidden": 0,
+   "percent": 19.6
+  },
+  {
+   "name": "Multitasker",
+   "displayName": "Multitasker",
+   "description": "Complete all of the special requests in Story Mode.",
+   "hidden": 0,
+   "percent": 12.6
+  },
+  {
+   "name": "BewareLawbreakers",
+   "displayName": "Beware Lawbreakers!",
+   "description": "",
+   "hidden": 1,
+   "percent": 22.4
+  },
+  {
+   "name": "Elephant",
+   "displayName": "Breaking Out!",
+   "description": "Destroy 200 breakable objects.",
+   "hidden": 0,
+   "percent": 40.2
+  },
+  {
+   "name": "Ineffective",
+   "displayName": "INEFFECTIVE!",
+   "description": "",
+   "hidden": 1,
+   "percent": 14
+  },
+  {
+   "name": "ButtonMasher",
+   "displayName": "Button Masher",
+   "description": "",
+   "hidden": 1,
+   "percent": 43.8
+  },
+  {
+   "name": "AB",
+   "displayName": "A + B",
+   "description": "",
+   "hidden": 1,
+   "percent": 67.4
+  },
+  {
+   "name": "Mode7",
+   "displayName": "Mode 7 ",
+   "description": "",
+   "hidden": 1,
+   "percent": 35.5
+  },
+  {
+   "name": "Cowabunga",
+   "displayName": "Cowabunga It Is",
+   "description": "Perform a 250-hits string.",
+   "hidden": 0,
+   "percent": 5.9
+  },
+  {
+   "name": "ComeOn",
+   "displayName": "Come On!",
+   "description": "",
+   "hidden": 1,
+   "percent": 68.7
+  },
+  {
+   "name": "WhoNeedsADock",
+   "displayName": "Who Needs A Dock?",
+   "description": "",
+   "hidden": 1,
+   "percent": 1.5
+  },
+  {
+   "name": "PizzaTime",
+   "displayName": "Pizza Time! ",
+   "description": "Eat 20 pizzas.",
+   "hidden": 0,
+   "percent": 50.8
+  },
+  {
+   "name": "AntiqueStore",
+   "displayName": "Opening an Antique Store?",
+   "description": "Find 5 different collectibles in Story Mode.",
+   "hidden": 0,
+   "percent": 47.3
+  },
+  {
+   "name": "NoNeedMutagen",
+   "displayName": "No need for Mutagen!",
+   "description": "Bring all characters to max Power Level in Story Mode.",
+   "hidden": 0,
+   "percent": 2.3
+  },
+  {
+   "name": "GettingAlong",
+   "displayName": "Finally Getting Along!",
+   "description": "",
+   "hidden": 1,
+   "percent": 3.2
+  },
+  {
+   "name": "ReturnSender",
+   "displayName": "Return to Sender",
+   "description": "Deflect 10 projectiles. ",
+   "hidden": 0,
+   "percent": 53.4
+  }
+ ]
+}

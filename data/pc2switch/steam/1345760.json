@@ -1,0 +1,167 @@
+{
+ "appid": 1345760,
+ "name": "Matchpoint - Tennis Championships",
+ "achievements": [
+  {
+   "name": "You did it",
+   "displayName": "You did it",
+   "description": "Complete all other achievements.",
+   "hidden": 0,
+   "percent": 0.2
+  },
+  {
+   "name": "Straight Sets",
+   "displayName": "Straight Sets",
+   "description": "Defeat an opponent in straight sets in Career.",
+   "hidden": 0,
+   "percent": 56
+  },
+  {
+   "name": "Gym Bag",
+   "displayName": "Gym Bag",
+   "description": "Acquire all rackets in the game.",
+   "hidden": 0,
+   "percent": 20.7
+  },
+  {
+   "name": "Challenger",
+   "displayName": "Challenger",
+   "description": "Win a match in Career.",
+   "hidden": 0,
+   "percent": 58.9
+  },
+  {
+   "name": "Comeback Kid",
+   "displayName": "Comeback Kid",
+   "description": "Win a set from 5 games down in Career.",
+   "hidden": 0,
+   "percent": 2.3
+  },
+  {
+   "name": "World's Best",
+   "displayName": "World's Best",
+   "description": "Become Ranked World #1 in Career.",
+   "hidden": 0,
+   "percent": 9.6
+  },
+  {
+   "name": "I See You",
+   "displayName": "I See You",
+   "description": "Learn all Strengths and Weaknesses of an opponent in Career.",
+   "hidden": 0,
+   "percent": 51.4
+  },
+  {
+   "name": "Good Eye",
+   "displayName": "Good Eye",
+   "description": "Win a match with a 90% or higher 1st Serve %",
+   "hidden": 0,
+   "percent": 59.3
+  },
+  {
+   "name": "Smooth",
+   "displayName": "Smooth",
+   "description": "Win a match with fewer than 5 Unforced Errors.",
+   "hidden": 0,
+   "percent": 58.6
+  },
+  {
+   "name": "World Tour",
+   "displayName": "World Tour",
+   "description": "Win the finals of each tournament type in Career.",
+   "hidden": 0,
+   "percent": 5.6
+  },
+  {
+   "name": "Smashtastic",
+   "displayName": "Smashtastic",
+   "description": "Win 100 points with Smash shots.",
+   "hidden": 0,
+   "percent": 11.3
+  },
+  {
+   "name": "Grand Slam",
+   "displayName": "Grand Slam",
+   "description": "Win a Grand Slam in Career.",
+   "hidden": 0,
+   "percent": 8.4
+  },
+  {
+   "name": "Training Pays Off",
+   "displayName": "Training Pays Off",
+   "description": "Reach max in all attributes in Career.",
+   "hidden": 0,
+   "percent": 0.9
+  },
+  {
+   "name": "Up and Comer",
+   "displayName": "Up and Comer",
+   "description": "Reach the top 100 ranked in Career.",
+   "hidden": 0,
+   "percent": 34.7
+  },
+  {
+   "name": "Look Out",
+   "displayName": "Look Out",
+   "description": "Reach the top 10 ranked in Career.",
+   "hidden": 0,
+   "percent": 18.7
+  },
+  {
+   "name": "GG EZ",
+   "displayName": "GG EZ",
+   "description": "Win a match in Online mode.",
+   "hidden": 0,
+   "percent": 14.3
+  },
+  {
+   "name": "Schooled",
+   "displayName": "Schooled",
+   "description": "Win 25 Online matches.",
+   "hidden": 0,
+   "percent": 2.8
+  },
+  {
+   "name": "Denied",
+   "displayName": "Denied",
+   "description": "Come back from Break Point to win a game.",
+   "hidden": 0,
+   "percent": 64.4
+  },
+  {
+   "name": "Flawless Serves",
+   "displayName": "Flawless Serves",
+   "description": "Hit 0 Double Faults during a match.",
+   "hidden": 0,
+   "percent": 81.9
+  },
+  {
+   "name": "Ace Master",
+   "displayName": "Ace Master",
+   "description": "Hit 100 Aces in total.",
+   "hidden": 0,
+   "percent": 20.9
+  },
+  {
+   "name": "Ace of Aces",
+   "displayName": "Ace of Aces",
+   "description": "Get 3 Aces in a game.",
+   "hidden": 0,
+   "percent": 61.3
+  },
+  {
+   "name": "Gold Cup",
+   "displayName": "Gold Cup",
+   "description": "Reach a score of Gold or better in all training games.",
+   "hidden": 0,
+   "percent": 1.7
+  },
+  {
+   "name": "Training Day",
+   "displayName": "Training Day",
+   "description": "Complete the Matchpoint Tutorial",
+   "hidden": 0,
+   "percent": 47.8
+  }
+ ]
+}

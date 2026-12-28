@@ -6,79 +6,92 @@
    "name": "ACH_1",
    "displayName": "SYNCHRONIZITÄT",
    "description": "",
-   "hidden": 1
+   "hidden": 1,
+   "percent": 89.6
   },
   {
    "name": "ACH_2",
    "displayName": "BESCHLAGNAHMT",
    "description": "",
-   "hidden": 1
+   "hidden": 1,
+   "percent": 64.9
   },
   {
    "name": "ACH_3",
    "displayName": "ABWÄRTS",
    "description": "",
-   "hidden": 1
+   "hidden": 1,
+   "percent": 54.8
   },
   {
    "name": "ACH_4",
    "displayName": "LIMINALITÄT",
    "description": "",
-   "hidden": 1
+   "hidden": 1,
+   "percent": 44.9
   },
   {
    "name": "ACH_5",
    "displayName": "DAS ENDE",
    "description": "",
-   "hidden": 1
+   "hidden": 1,
+   "percent": 38.2
   },
   {
    "name": "ACH_6",
    "displayName": "GESTALTZERFALL",
    "description": "",
-   "hidden": 1
+   "hidden": 1,
+   "percent": 35.8
   },
   {
    "name": "ACH_7",
    "displayName": "VERSPRECHEN",
    "description": "",
-   "hidden": 1
+   "hidden": 1,
+   "percent": 31.1
   },
   {
    "name": "ACH_8",
    "displayName": "SCHWERER AUSNAHMEFEHLER",
    "description": "",
-   "hidden": 1
+   "hidden": 1,
+   "percent": 53.2
   },
   {
    "name": "ACH_9",
    "displayName": "EINHORN",
    "description": "",
-   "hidden": 1
+   "hidden": 1,
+   "percent": 45.2
   },
   {
    "name": "ACH_10",
    "displayName": "NITRO",
    "description": "",
-   "hidden": 1
+   "hidden": 1,
+   "percent": 34.1
   },
   {
    "name": "ACH_11",
    "displayName": "LÖCHER",
    "description": "",
-   "hidden": 1
+   "hidden": 1,
+   "percent": 7.5
   },
   {
    "name": "ACH_12",
    "displayName": "ÜBERLEBEN",
    "description": "",
-   "hidden": 1
+   "hidden": 1,
+   "percent": 4.7
   },
   {
    "name": "ACH_13",
    "displayName": "ACHTUNG",
    "description": "",
-   "hidden": 1
+   "hidden": 1,
+   "percent": 4.5
   }
  ]
 }

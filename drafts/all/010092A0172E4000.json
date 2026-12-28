@@ -12,7 +12,7 @@
    "id": "achievement_goscc_2",
    "name": "Minigame Megalomania",
    "desc": "All minigames found!",
-   "points": 10,
+   "points": 50,
    "rule": {
     "type": "count",
     "paths": [
@@ -25,7 +25,8 @@
     "target": 5
    },
    "_draft": "maybe",
-   "_api": "Achievement_GOSCC_2"
+   "_api": "Achievement_GOSCC_2",
+   "_steam_percent": 3.1
   },
   {
    "id": "t_launch",
@@ -68,5 +69,5 @@
    }
   }
  ],
- "_compat": "switch"
+ "_compat": "different"
 }

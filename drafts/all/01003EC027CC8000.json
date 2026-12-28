@@ -1,0 +1,100 @@
+{
+ "title_id": "01003EC027CC8000",
+ "name": "Deep Rock Galactic: Survivor - Nintendo Switch™ 2 Edition",
+ "reader": "json",
+ "save_files": [
+  "saves/save_slot1.dat",
+  "saves/save_slot2.dat",
+  "saves/save_slot3.dat",
+  "saves/save_slot4.dat"
+ ],
+ "_steam_appid": 548430,
+ "_generated": "pc2switch (review before use)",
+ "achievements": [
+  {
+   "id": "miner",
+   "name": "Miner",
+   "desc": "Complete your first mission.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "MissionGoalPoints",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "MINER",
+   "_steam_percent": 92.2
+  },
+  {
+   "id": "expertminer",
+   "name": "Expert Miner",
+   "desc": "Complete 100 missions.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "MissionGoalPoints",
+    "target": 100
+   },
+   "_draft": "maybe",
+   "_api": "EXPERTMINER",
+   "_steam_percent": 16.9
+  },
+  {
+   "id": "legendaryminer",
+   "name": "Legendary Miner",
+   "desc": "Complete 500 missions.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "MissionGoalPoints",
+    "target": 500
+   },
+   "_draft": "maybe",
+   "_api": "LEGENDARYMINER",
+   "_steam_percent": 3.4
+  },
+  {
+   "id": "babydiver",
+   "name": "Going Deeper",
+   "desc": "Complete A Deep Dive",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "NumDivesTotal",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "BABYDIVER",
+   "_steam_percent": 18.2
+  },
+  {
+   "id": "expertdiver",
+   "name": "Elite Diver",
+   "desc": "Complete An Elite Deep Dive",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "NumDivesTotal",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "EXPERTDIVER",
+   "_steam_percent": 7.6
+  },
+  {
+   "id": "veterandiver",
+   "name": "Veteran Diver",
+   "desc": "Complete Any 5 Deep Dives",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "NumDivesTotal",
+    "target": 5
+   },
+   "_draft": "maybe",
+   "_api": "VETERANDIVER",
+   "_steam_percent": 7.7
+  }
+ ],
+ "_compat": "switch"
+}

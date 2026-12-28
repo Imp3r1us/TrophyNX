@@ -1,0 +1,18 @@
+{
+ "title_id": "01008900211C4000",
+ "name": "Kvark",
+ "reader": "gvas",
+ "save_files": [
+  "SaveSlot3",
+  "gameStatistics",
+  "SaveSlot3_info",
+  "Collectibles",
+  "SaveSlot1",
+  "SaveSlot2",
+  "SaveSlot4"
+ ],
+ "_steam_appid": 2319390,
+ "_generated": "pc2switch (review before use)",
+ "achievements": [],
+ "_compat": "switch"
+}

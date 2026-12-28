@@ -1,0 +1,50 @@
+{
+ "title_id": "010083501AB36000",
+ "name": "Solar Ash",
+ "reader": "gvas",
+ "save_files": [
+  "Save_0",
+  "GameplaySettingsData",
+  "AudioSettingsData",
+  "KeyBindingSettingsData",
+  "ControlSettingsData",
+  "GlobalSettings",
+  "Save_1",
+  "Save_2",
+  "Save_3",
+  "Save_4"
+ ],
+ "_steam_appid": 1867530,
+ "_generated": "pc2switch (review before use)",
+ "achievements": [
+  {
+   "id": "journalsfound1",
+   "name": "A Veruki's Tale",
+   "desc": "Find 5 of Tarragon Danderpaw's lost journals",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "SaveData/VerukiJournalsFound",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "JournalsFound1",
+   "_steam_percent": 60.7
+  },
+  {
+   "id": "journalsfound2",
+   "name": "There and Back Again",
+   "desc": "Find all of Tarragon Danderpaws' lost journals",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "SaveData/VerukiJournalsFound",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "JournalsFound2",
+   "_steam_percent": 9.3
+  }
+ ],
+ "_compat": "switch"
+}

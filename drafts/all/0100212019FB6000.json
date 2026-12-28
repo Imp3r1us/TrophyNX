@@ -1,0 +1,13 @@
+{
+ "title_id": "0100212019FB6000",
+ "name": "20 Minutes Till Dawn",
+ "reader": "json",
+ "save_files": [
+  "gamedata.json",
+  "PlayerPrefsExt"
+ ],
+ "_steam_appid": 1966900,
+ "_generated": "pc2switch (review before use)",
+ "achievements": [],
+ "_compat": "switch"
+}

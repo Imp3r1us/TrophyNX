@@ -1,0 +1,29 @@
+{
+ "title_id": "0100FAA020246000",
+ "name": "Tetris® Forever",
+ "reader": "json",
+ "save_files": [
+  "settings.json",
+  "timeline_progress.json",
+  "recently_played.json"
+ ],
+ "_steam_appid": 3180240,
+ "_generated": "pc2switch (review before use)",
+ "achievements": [
+  {
+   "id": "from_russia",
+   "name": "From Russia With Love",
+   "desc": "Get a Tetris on Electronika 60",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "controls/native_tetris_e60/control_version",
+    "target": 60
+   },
+   "_draft": "maybe",
+   "_api": "from_russia",
+   "_steam_percent": 20.2
+  }
+ ],
+ "_compat": "switch"
+}

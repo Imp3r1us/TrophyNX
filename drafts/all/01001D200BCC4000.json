@@ -1,0 +1,13 @@
+{
+ "title_id": "01001D200BCC4000",
+ "name": "Forager",
+ "reader": "json",
+ "save_files": [
+  "Forager/fileList",
+  "Forager/gameConfig"
+ ],
+ "_steam_appid": 751780,
+ "_generated": "pc2switch (review before use)",
+ "achievements": [],
+ "_compat": "switch"
+}

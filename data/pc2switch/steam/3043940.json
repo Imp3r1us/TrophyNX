@@ -1,0 +1,258 @@
+{
+ "appid": 3043940,
+ "name": "Croc Legend of the Gobbos",
+ "achievements": [
+  {
+   "name": "cagedGobbo",
+   "displayName": "Yippee!",
+   "description": "Free the first caged Gobbo",
+   "hidden": 0,
+   "percent": 88.1
+  },
+  {
+   "name": "collectSix",
+   "displayName": "No Gobbo Left Behind",
+   "description": "Collect all the Gobbos in a level",
+   "hidden": 0,
+   "percent": 80.8
+  },
+  {
+   "name": "firstSecret",
+   "displayName": "Bonus Level",
+   "description": "",
+   "hidden": 1,
+   "percent": 48.9
+  },
+  {
+   "name": "beatFeeble",
+   "displayName": "Feeble Excused",
+   "description": "",
+   "hidden": 1,
+   "percent": 74.9
+  },
+  {
+   "name": "beatFlibby",
+   "displayName": "Gettin' Flibby Wit It",
+   "description": "",
+   "hidden": 1,
+   "percent": 60.1
+  },
+  {
+   "name": "beatChumly",
+   "displayName": "What Goes Up...",
+   "description": "",
+   "hidden": 1,
+   "percent": 43.5
+  },
+  {
+   "name": "beatItsy",
+   "displayName": "Itsy Beatsy",
+   "description": "",
+   "hidden": 1,
+   "percent": 37.8
+  },
+  {
+   "name": "beatNeptuna",
+   "displayName": "Ker-Splash!",
+   "description": "",
+   "hidden": 1,
+   "percent": 26.7
+  },
+  {
+   "name": "beatCactus",
+   "displayName": "Jack of all Tirades",
+   "description": "",
+   "hidden": 1,
+   "percent": 21.3
+  },
+  {
+   "name": "beatFosley",
+   "displayName": "Fosley's Final Flotation",
+   "description": "",
+   "hidden": 1,
+   "percent": 19.4
+  },
+  {
+   "name": "beatDante",
+   "displayName": "Dante's Infernal",
+   "description": "Defeat Baron Dante",
+   "hidden": 0,
+   "percent": 17.7
+  },
+  {
+   "name": "beatSentinel",
+   "displayName": "Wonky Gong",
+   "description": "",
+   "hidden": 1,
+   "percent": 12.8
+  },
+  {
+   "name": "allGobbos",
+   "displayName": "Rescue Them All",
+   "description": "Rescue all the Gobbos",
+   "hidden": 0,
+   "percent": 13.9
+  },
+  {
+   "name": "allJiggies",
+   "displayName": "The Jig Is Up",
+   "description": "Collect all the jigsaw pieces",
+   "hidden": 0,
+   "percent": 18.7
+  },
+  {
+   "name": "crystalCollect",
+   "displayName": "Crystal Clear",
+   "description": "Collect 500 crystals.",
+   "hidden": 0,
+   "percent": 34.5
+  },
+  {
+   "name": "noKill",
+   "displayName": "Give Peas A Chance",
+   "description": "Complete 5 levels without defeating an enemy",
+   "hidden": 0,
+   "percent": 34.6
+  },
+  {
+   "name": "noCollect",
+   "displayName": "Empty Backpack",
+   "description": "Complete 5 levels without collecting a crystal",
+   "hidden": 0,
+   "percent": 13.9
+  },
+  {
+   "name": "partyGames",
+   "displayName": "Why That's Defrightful",
+   "description": "Rescue all the Gobbos from the party games in Dungeon of Defright",
+   "hidden": 0,
+   "percent": 14.2
+  },
+  {
+   "name": "desertChallenge",
+   "displayName": "Spoo-key Challenge",
+   "description": "Rescue all the crystal door Gobbos on the Desert Island",
+   "hidden": 0,
+   "percent": 15.6
+  },
+  {
+   "name": "noHit",
+   "displayName": "Like a Boss",
+   "description": "Complete all the boss levels without taking damage",
+   "hidden": 0,
+   "percent": 12.3
+  },
+  {
+   "name": "secretAdventureBegins",
+   "displayName": "Three Stomps Where The Bee Romps",
+   "description": "Find the secret area in level 1-1",
+   "hidden": 0,
+   "percent": 21.4
+  },
+  {
+   "name": "secretShoutinLava",
+   "displayName": "Between A Rock And A Charred Place",
+   "description": "Find the secret area in level 1-3",
+   "hidden": 0,
+   "percent": 53.2
+  },
+  {
+   "name": "secretFlibby",
+   "displayName": "No Stone Left Unturned",
+   "description": "Find the secret area in level 1-B2",
+   "hidden": 0,
+   "percent": 24.1
+  },
+  {
+   "name": "secretWheelyCareful",
+   "displayName": "Over The Icy Edge",
+   "description": "Find the secret area in level 2-2",
+   "hidden": 0,
+   "percent": 29.8
+  },
+  {
+   "name": "secretSnowHimSoWell",
+   "displayName": "Penguin Party",
+   "description": "Find the secret area in level 2-4",
+   "hidden": 0,
+   "percent": 40.4
+  },
+  {
+   "name": "secretLicenceToChill",
+   "displayName": "End Of The Line",
+   "description": "Find the secret area in level 2-6",
+   "hidden": 0,
+   "percent": 26.4
+  },
+  {
+   "name": "secretLightsCamelAction",
+   "displayName": "Flat Jelly, Flat Jelly, Flat Jelly",
+   "description": "Find the secret area in level 3-1",
+   "hidden": 0,
+   "percent": 12.9
+  },
+  {
+   "name": "secretLeapOfFaith",
+   "displayName": "Fell For It",
+   "description": "Find the secret area in level 3-5",
+   "hidden": 0,
+   "percent": 19.8
+  },
+  {
+   "name": "secretHassleInTheCastle",
+   "displayName": "Ain't No Monkey",
+   "description": "Find the secret area in level 4-2",
+   "hidden": 0,
+   "percent": 15
+  },
+  {
+   "name": "secretSwipeSwiftly",
+   "displayName": "Three Stomps Past The Piston Path",
+   "description": "Find the secret area in level 4-5",
+   "hidden": 0,
+   "percent": 10.3
+  },
+  {
+   "name": "speedrunAdventureBegins",
+   "displayName": "No Time To Waste",
+   "description": "Complete level 1-1 with 6 Gobbos rescued in under 97 seconds",
+   "hidden": 0,
+   "percent": 12
+  },
+  {
+   "name": "challengeAdventureBegins",
+   "displayName": "Green Crocs Can't Jump",
+   "description": "Complete level 1-1 without jumping",
+   "hidden": 0,
+   "percent": 16.5
+  },
+  {
+   "name": "challengeJailhouseCroc",
+   "displayName": "No Fly Zone",
+   "description": "Complete level 4-S2 without jumping, defeating an enemy, collecting a crystal, or taking damage",
+   "hidden": 0,
+   "percent": 8.3
+  },
+  {
+   "name": "challengeSentinel",
+   "displayName": "Vicious Circles",
+   "description": "Complete level 5-B without jumping",
+   "hidden": 0,
+   "percent": 8.6
+  },
+  {
+   "name": "timeTrialHard",
+   "displayName": "Challenging Times",
+   "description": "",
+   "hidden": 1,
+   "percent": 11.8
+  },
+  {
+   "name": "timeTrialAll",
+   "displayName": "Times Like These...",
+   "description": "Beat the gold target time for any 30 levels",
+   "hidden": 0,
+   "percent": 13.8
+  }
+ ]
+}

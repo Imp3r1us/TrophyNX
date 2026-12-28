@@ -1,0 +1,664 @@
+{
+ "appid": 621060,
+ "name": "PC Building Simulator",
+ "achievements": [
+  {
+   "name": "CRYSIS",
+   "displayName": "But can it run Crysis?",
+   "description": "Build a PC with parts costing more than $10k and have it boot to desktop.",
+   "hidden": 0,
+   "percent": 27.9
+  },
+  {
+   "name": "STOP_IT",
+   "displayName": "Stop it",
+   "description": "Make a PC with full tower case, AIO cooler, at least 1 RGB fan, Maximum RAM supported for the motherboard, any 1080 Ti (or even SLI), but use a Celeron.",
+   "hidden": 0,
+   "percent": 1.9
+  },
+  {
+   "name": "BSOD",
+   "displayName": "If you fail the first time...",
+   "description": "BSOD a computer 10 times from overclocking.",
+   "hidden": 0,
+   "percent": 7.8
+  },
+  {
+   "name": "1920X1080",
+   "displayName": "1920x1080",
+   "description": "Install a Threadripper 1920x and a GTX 1080 or GTX 1080ti.",
+   "hidden": 0,
+   "percent": 2.6
+  },
+  {
+   "name": "SICK",
+   "displayName": "Calling in Sick",
+   "description": "Skip work 7 days in a row.",
+   "hidden": 0,
+   "percent": 5
+  },
+  {
+   "name": "BROKE",
+   "displayName": "I'm broke, Uncle!",
+   "description": "Get into $3000 of debt.",
+   "hidden": 0,
+   "percent": 9.5
+  },
+  {
+   "name": "BRICK",
+   "displayName": "Overvolted",
+   "description": "Break your CPU.",
+   "hidden": 0,
+   "percent": 5.9
+  },
+  {
+   "name": "REPAY",
+   "displayName": "Building isn't cheap!",
+   "description": "Get out of a $2500 debt.",
+   "hidden": 0,
+   "percent": 7.3
+  },
+  {
+   "name": "AMD_NVIDIA",
+   "displayName": "The Best of Both Worlds",
+   "description": "Pair an AMD CPU with a NVIDIA GPU.",
+   "hidden": 0,
+   "percent": 59.8
+  },
+  {
+   "name": "PERFECTION",
+   "displayName": "Perfection",
+   "description": "Get exactly the requested 3DMark score.",
+   "hidden": 0,
+   "percent": 13.8
+  },
+  {
+   "name": "HOARDER",
+   "displayName": "Hoarder",
+   "description": "Have every possible part in your inventory.",
+   "hidden": 0,
+   "percent": 1.1
+  },
+  {
+   "name": "CASH_1",
+   "displayName": "Back in the black",
+   "description": "$1,000 in the bank.",
+   "hidden": 0,
+   "percent": 63.4
+  },
+  {
+   "name": "CASH_2",
+   "displayName": "Seems you're pretty good at this",
+   "description": "$10,000 in the bank.",
+   "hidden": 0,
+   "percent": 12.2
+  },
+  {
+   "name": "CASH_3",
+   "displayName": "You rock at this!",
+   "description": "$100,000 in the bank.",
+   "hidden": 0,
+   "percent": 6.5
+  },
+  {
+   "name": "CASH_4",
+   "displayName": "Maybe you should try something else?",
+   "description": "$1,000,000 in the bank.",
+   "hidden": 0,
+   "percent": 5.1
+  },
+  {
+   "name": "JOBS_1",
+   "displayName": "That's what I'm talking about",
+   "description": "Complete 10 jobs in a single playthrough.",
+   "hidden": 0,
+   "percent": 59.9
+  },
+  {
+   "name": "JOBS_2",
+   "displayName": "Smashing it",
+   "description": "Complete 30 jobs in a single playthrough.",
+   "hidden": 0,
+   "percent": 36.8
+  },
+  {
+   "name": "JOBS_3",
+   "displayName": "Taking care of business",
+   "description": "Complete 100 jobs in a single playthrough.",
+   "hidden": 0,
+   "percent": 11
+  },
+  {
+   "name": "JOBS_4",
+   "displayName": "Work ethic 101",
+   "description": "Complete 200 jobs in a single playthrough.",
+   "hidden": 0,
+   "percent": 5
+  },
+  {
+   "name": "JOBS_5",
+   "displayName": "Wow, you really like PCs",
+   "description": "Complete 500 jobs in a single playthrough.",
+   "hidden": 0,
+   "percent": 1.9
+  },
+  {
+   "name": "STARS_1",
+   "displayName": "Customer satisfaction",
+   "description": "Get a 4 star rating.",
+   "hidden": 0,
+   "percent": 30.8
+  },
+  {
+   "name": "STARS_2",
+   "displayName": "Bending over backwards",
+   "description": "Get a 4.5 star rating.",
+   "hidden": 0,
+   "percent": 20.1
+  },
+  {
+   "name": "STARS_3",
+   "displayName": "Customer's ALWAYS right.",
+   "description": "Get a 5 star rating.",
+   "hidden": 0,
+   "percent": 4.5
+  },
+  {
+   "name": "HBPC",
+   "displayName": "Get your wings",
+   "description": "Complete How To Build A PC mode",
+   "hidden": 0,
+   "percent": 29.6
+  },
+  {
+   "name": "TREAT_1",
+   "displayName": "Treat yourself - GPU",
+   "description": "Install a GTX 1080Ti in your office machine.",
+   "hidden": 0,
+   "percent": 2.1
+  },
+  {
+   "name": "TREAT_2",
+   "displayName": "Treat yourself - CPU",
+   "description": "Install a Threadripper CPU in your office machine.",
+   "hidden": 0,
+   "percent": 2.7
+  },
+  {
+   "name": "TREAT_3",
+   "displayName": "Treat yourself - RAM",
+   "description": "Install 128GB of RAM in your office machine.",
+   "hidden": 0,
+   "percent": 3.4
+  },
+  {
+   "name": "OPC_BM_1",
+   "displayName": "Show off",
+   "description": "Get a score of 5000 on your office PC.",
+   "hidden": 0,
+   "percent": 6.4
+  },
+  {
+   "name": "OPC_BM_2",
+   "displayName": "Lead by example",
+   "description": "Get a score of 10000 on your office PC.",
+   "hidden": 0,
+   "percent": 4.6
+  },
+  {
+   "name": "OPC_BM_3",
+   "displayName": "Blow 'em away",
+   "description": "Get a score of 20000 on your office PC.",
+   "hidden": 0,
+   "percent": 2.3
+  },
+  {
+   "name": "OPC_WC",
+   "displayName": "Getting your feet wet",
+   "description": "Custom water cool your office PC.",
+   "hidden": 0,
+   "percent": 3.2
+  },
+  {
+   "name": "OPC_LIGHTS",
+   "displayName": "Stars in your eyes (maybe try squinting)",
+   "description": "Add loads of lighting to your office PC.",
+   "hidden": 0,
+   "percent": 4.5
+  },
+  {
+   "name": "OPC_PURPLE",
+   "displayName": "The Stuart Morton Award for Purpleness",
+   "description": "Make your office PC as purple as possible.",
+   "hidden": 0,
+   "percent": 5.1
+  },
+  {
+   "name": "SHARES_1",
+   "displayName": "Majority Shareholder",
+   "description": "Buy 51% of the company stock from Uncle Tim.",
+   "hidden": 0,
+   "percent": 5.1
+  },
+  {
+   "name": "SHARES_2",
+   "displayName": "Owner",
+   "description": "Buy all of the company stock from Uncle Tim.",
+   "hidden": 0,
+   "percent": 4.3
+  },
+  {
+   "name": "RADS",
+   "displayName": "Going loopy",
+   "description": "Create a water cooling loop with 5 or more radiators.",
+   "hidden": 0,
+   "percent": 1.9
+  },
+  {
+   "name": "HBPC_TIME",
+   "displayName": "Wow to build a PC!",
+   "description": "",
+   "hidden": 1,
+   "percent": 1.5
+  },
+  {
+   "name": "INVENTORY",
+   "displayName": "Sitting on a fortune",
+   "description": "",
+   "hidden": 1,
+   "percent": 1.5
+  },
+  {
+   "name": "MONITOR",
+   "displayName": "You need to plug it in...",
+   "description": "",
+   "hidden": 1,
+   "percent": 64.2
+  },
+  {
+   "name": "DATE",
+   "displayName": "Hasta La Vista, Baby.",
+   "description": "",
+   "hidden": 1,
+   "percent": 1.1
+  },
+  {
+   "name": "DELIVERY",
+   "displayName": "Amazonian",
+   "description": "",
+   "hidden": 1,
+   "percent": 5
+  },
+  {
+   "name": "PLAY_MUSIC",
+   "displayName": "Your music sucks",
+   "description": "Play some of your own music in the music player.",
+   "hidden": 0,
+   "percent": 7.7
+  },
+  {
+   "name": "PLAY_INET",
+   "displayName": "My favourite feature...",
+   "description": "Play some internet radio in the music player.",
+   "hidden": 0,
+   "percent": 19.7
+  },
+  {
+   "name": "GPUS",
+   "displayName": "So you're the reason why the prices are so high?",
+   "description": "Have 100 GPUs in your inventory.",
+   "hidden": 0,
+   "percent": 2.3
+  },
+  {
+   "name": "NO_PASTE",
+   "displayName": "Easy to forget",
+   "description": "Forget to apply thermal paste to the CPU.",
+   "hidden": 0,
+   "percent": 65.8
+  },
+  {
+   "name": "LEVEL_1",
+   "displayName": "From humble beginnings...",
+   "description": "Get to level 6.",
+   "hidden": 0,
+   "percent": 28.4
+  },
+  {
+   "name": "LEVEL_2",
+   "displayName": "Things are under control",
+   "description": "Get to level 12.",
+   "hidden": 0,
+   "percent": 8.6
+  },
+  {
+   "name": "LEVEL_3",
+   "displayName": "Building momentum",
+   "description": "Get to level 18.",
+   "hidden": 0,
+   "percent": 4.3
+  },
+  {
+   "name": "LEVEL_4",
+   "displayName": "Mr big business",
+   "description": "Get to level 24.",
+   "hidden": 0,
+   "percent": 3
+  },
+  {
+   "name": "LEVEL_5",
+   "displayName": "Mister Big",
+   "description": "Get to level 30.",
+   "hidden": 0,
+   "percent": 2.5
+  },
+  {
+   "name": "BUILD_1",
+   "displayName": "Double trouble",
+   "description": "Buy the second workbench.",
+   "hidden": 0,
+   "percent": 42.5
+  },
+  {
+   "name": "BUILD_2",
+   "displayName": "Triple threat",
+   "description": "Buy the third workbench.",
+   "hidden": 0,
+   "percent": 12
+  },
+  {
+   "name": "BUILD_3",
+   "displayName": "Keeping things neat",
+   "description": "Buy the storage cupboard.",
+   "hidden": 0,
+   "percent": 15.8
+  },
+  {
+   "name": "STICK_TEAM_A",
+   "displayName": "Esports DLC: Stable Configuration",
+   "description": "Stick with the Vandals through your entire career",
+   "hidden": 0,
+   "percent": 1.2
+  },
+  {
+   "name": "EVERY_TEAM",
+   "displayName": "Esports DLC: Team Player",
+   "description": "Work for every available company",
+   "hidden": 0,
+   "percent": 1.4
+  },
+  {
+   "name": "HAPPY_TEAMMATE",
+   "displayName": "Esports DLC: Playing Favourites",
+   "description": "Receive 20 Likes from a single player",
+   "hidden": 0,
+   "percent": 1.9
+  },
+  {
+   "name": "WATCH_GOLD",
+   "displayName": "Esports DLC: Top Tier Technician",
+   "description": "End your career with a gold watch",
+   "hidden": 0,
+   "percent": 1.3
+  },
+  {
+   "name": "WATCH_SILVER",
+   "displayName": "Esports DLC: PC Pro",
+   "description": "End your career with a silver watch",
+   "hidden": 0,
+   "percent": 1.4
+  },
+  {
+   "name": "WATCH_BRONZE",
+   "displayName": "Esports DLC: Repair Rookie",
+   "description": "End your career with a bronze watch",
+   "hidden": 0,
+   "percent": 1.4
+  },
+  {
+   "name": "GIFT_1",
+   "displayName": "Esports DLC: Remember Me",
+   "description": "Get your first gift from a player",
+   "hidden": 0,
+   "percent": 4.2
+  },
+  {
+   "name": "GIFT_10",
+   "displayName": "Esports DLC: Modest Collection",
+   "description": "Get 10 gifts from players",
+   "hidden": 0,
+   "percent": 1.4
+  },
+  {
+   "name": "GIFT_15",
+   "displayName": "Esports DLC: Serious Collector",
+   "description": "Get 15 gifts from players",
+   "hidden": 0,
+   "percent": 1
+  },
+  {
+   "name": "GIFT_ALL",
+   "displayName": "Esports DLC: The Complete Set",
+   "description": "Get all 26 gifts from the players",
+   "hidden": 0,
+   "percent": 1
+  },
+  {
+   "name": "GIFT_ALL_SIGNED",
+   "displayName": "Esports DLC: Collector's Item",
+   "description": "",
+   "hidden": 1,
+   "percent": 1.5
+  },
+  {
+   "name": "TOP_LEAGUE",
+   "displayName": "Esports DLC: Race to the Top",
+   "description": "Get your team to the top of the league!",
+   "hidden": 0,
+   "percent": 4.1
+  },
+  {
+   "name": "COMPLETE_SIDE_CEO",
+   "displayName": "Esports DLC: Friends in High Places",
+   "description": "",
+   "hidden": 1,
+   "percent": 2.5
+  },
+  {
+   "name": "SEND_EMOJIS",
+   "displayName": "Esports DLC: Emoji Whizz",
+   "description": "",
+   "hidden": 1,
+   "percent": 1.1
+  },
+  {
+   "name": "LOST_MATCH",
+   "displayName": "Esports DLC: System Failure",
+   "description": "",
+   "hidden": 1,
+   "percent": 1.2
+  },
+  {
+   "name": "UNLOCK_SECOND_WORKSHOP",
+   "displayName": "Esports DLC: Room to Grow",
+   "description": "Move into a bigger workshop",
+   "hidden": 0,
+   "percent": 2.6
+  },
+  {
+   "name": "UNLOCK_THIRD_WORKSHOP",
+   "displayName": "Esports DLC: Living the Dream",
+   "description": "Move into the elite workshop",
+   "hidden": 0,
+   "percent": 1.7
+  },
+  {
+   "name": "TRAITOR",
+   "displayName": "Esports DLC: Hardware Conflict",
+   "description": "",
+   "hidden": 1,
+   "percent": 2.2
+  },
+  {
+   "name": "SPEEDY_SETUP",
+   "displayName": "Esports DLC: Setup Wizard",
+   "description": "Set up your whole team in the Arena in 120 seconds or less",
+   "hidden": 0,
+   "percent": 2
+  },
+  {
+   "name": "SPEEDY_DISASTER",
+   "displayName": "Esports DLC: Clean Sweep",
+   "description": "Deal with a disaster in the Arena in 120 seconds or less",
+   "hidden": 0,
+   "percent": 2
+  },
+  {
+   "name": "NO_CHEAT_COMPLETE",
+   "displayName": "Esports DLC: Purist's Playthrough",
+   "description": "",
+   "hidden": 1,
+   "percent": 1
+  },
+  {
+   "name": "PRINTER_HIT",
+   "displayName": "PC LOAD LETTER",
+   "description": "Fix 5 printers by hitting them.",
+   "hidden": 0,
+   "percent": 5.9
+  },
+  {
+   "name": "FIRST_OFFSITE",
+   "displayName": "Free at Last!",
+   "description": "Leave your workshop for the first time.",
+   "hidden": 0,
+   "percent": 6
+  },
+  {
+   "name": "SECOND_WORKSHOP",
+   "displayName": "Growth Strategy",
+   "description": "Upgrade to a bigger workshop.",
+   "hidden": 0,
+   "percent": 2.4
+  },
+  {
+   "name": "THIRD_WORKSHOP",
+   "displayName": "Executive Suite",
+   "description": "Upgrade to an even bigger workshop.",
+   "hidden": 0,
+   "percent": 1.4
+  },
+  {
+   "name": "SELL_PC_ONE",
+   "displayName": "Making Money",
+   "description": "Sell a spare PC.",
+   "hidden": 0,
+   "percent": 2.8
+  },
+  {
+   "name": "SELL_PC_LOW",
+   "displayName": "Side Hustle",
+   "description": "Sell 10 PCs.",
+   "hidden": 0,
+   "percent": 1.5
+  },
+  {
+   "name": "SELL_PC_HIGH",
+   "displayName": "Tim 2.0",
+   "description": "Sell 20 PCs.",
+   "hidden": 0,
+   "percent": 1
+  },
+  {
+   "name": "COMPLETE_LOW",
+   "displayName": "Hot TikkIT",
+   "description": "Complete 25 tickets yourself.",
+   "hidden": 0,
+   "percent": 3.2
+  },
+  {
+   "name": "COMPLETE_MEDIUM",
+   "displayName": "Golden TikkIT",
+   "description": "Complete 50 tickets yourself.",
+   "hidden": 0,
+   "percent": 2.3
+  },
+  {
+   "name": "COMPLETE_HIGH",
+   "displayName": "TikkIT Master",
+   "description": "Complete 100 tickets yourself.",
+   "hidden": 0,
+   "percent": 1.4
+  },
+  {
+   "name": "COMPLETED_STORY",
+   "displayName": "Employee of the Month",
+   "description": "Complete all story jobs by yourself or with Natalia's help.",
+   "hidden": 0,
+   "percent": 0.8
+  },
+  {
+   "name": "SLIDE_FIRST",
+   "displayName": "Weeeee!",
+   "description": "Play on the slide.",
+   "hidden": 0,
+   "percent": 1.3
+  },
+  {
+   "name": "SLIDE_MANY",
+   "displayName": "Weeeeeeeeeeeeeeeeeee!",
+   "description": "Play on the slide 3 times. Don't you have work to do?",
+   "hidden": 0,
+   "percent": 1
+  },
+  {
+   "name": "MOTHERSHIP_FIRST",
+   "displayName": "Retail Therapy",
+   "description": "Purchase an item from the DEKOR catalogue.",
+   "hidden": 0,
+   "percent": 2.2
+  },
+  {
+   "name": "UNCLE_TIM_FIRST",
+   "displayName": "Feeling Lucky...?",
+   "description": "Buy a Mystery Parts Pack from Uncle Tim's Bargain Basement.",
+   "hidden": 0,
+   "percent": 2.6
+  },
+  {
+   "name": "MOTHERSHIP_MANY",
+   "displayName": "Money to Burn",
+   "description": "Purchase 25 different items from the DEKOR catalogue.",
+   "hidden": 0,
+   "percent": 1
+  },
+  {
+   "name": "UNCLE_TIM_MANY",
+   "displayName": "Nothing Ventured, Nothing Gained",
+   "description": "Buy 15 different Mystery Parts Packs from Uncle Tim's Bargain Basement.",
+   "hidden": 0,
+   "percent": 1.8
+  },
+  {
+   "name": "SPECIFIC_STORY_A",
+   "displayName": "Matchmaker",
+   "description": "Play cupid for two sweethearts on the HypeReach project.",
+   "hidden": 0,
+   "percent": 0.9
+  },
+  {
+   "name": "SPECIFIC_STORY_B",
+   "displayName": "Reunion Tour",
+   "description": "Get Mangled Cabbage back together again for one last concert.",
+   "hidden": 0,
+   "percent": 1.1
+  },
+  {
+   "name": "SPECIFIC_STORY_C",
+   "displayName": "PCBS Fit Adventure",
+   "description": "Help launch the hit new game, Yoga Simulator.",
+   "hidden": 0,
+   "percent": 1.4
+  }
+ ]
+}

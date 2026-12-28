@@ -1,0 +1,132 @@
+{
+ "appid": 584400,
+ "name": "Sonic Mania",
+ "achievements": [
+  {
+   "name": "ACH_GOLD_MEDAL",
+   "displayName": "No Way? No Way!",
+   "description": "Collect gold medallions in Blue Spheres Bonus stage",
+   "hidden": 0,
+   "percent": 3.3
+  },
+  {
+   "name": "ACH_SILVER_MEDAL",
+   "displayName": "Full Medal Jacket",
+   "description": "Collect silver medallions in Blue Spheres Bonus stage",
+   "hidden": 0,
+   "percent": 4.5
+  },
+  {
+   "name": "ACH_EMERALDS",
+   "displayName": "Magnificent Seven",
+   "description": "Collect all seven Chaos Emeralds",
+   "hidden": 0,
+   "percent": 14
+  },
+  {
+   "name": "ACH_GAME_CLEARED",
+   "displayName": "See You Next Game",
+   "description": "Achieve any ending",
+   "hidden": 0,
+   "percent": 19
+  },
+  {
+   "name": "ACH_STARPOST",
+   "displayName": "Superstar",
+   "description": "Spin the Star Post!",
+   "hidden": 0,
+   "percent": 57.8
+  },
+  {
+   "name": "ACH_SIGNPOST",
+   "displayName": "That's a Two-fer",
+   "description": "Find the hidden item boxes at the end of the Zone",
+   "hidden": 0,
+   "percent": 13.1
+  },
+  {
+   "name": "ACH_GHZ",
+   "displayName": "Now It Can't Hurt You Anymore",
+   "description": "What would happen if you cross a bridge with a fire shield?",
+   "hidden": 0,
+   "percent": 58
+  },
+  {
+   "name": "ACH_CPZ",
+   "displayName": "Triple Trouble",
+   "description": "Try for a 3 chain combo!",
+   "hidden": 0,
+   "percent": 12.1
+  },
+  {
+   "name": "ACH_SPZ",
+   "displayName": "The Most Famous Hedgehog in the World",
+   "description": "Have your photos taken in Studiopolis Zone",
+   "hidden": 0,
+   "percent": 14.9
+  },
+  {
+   "name": "ACH_FBZ",
+   "displayName": "Window Shopping",
+   "description": "Let the wind take you through",
+   "hidden": 0,
+   "percent": 11.7
+  },
+  {
+   "name": "ACH_PGZ",
+   "displayName": "Crate Expectations",
+   "description": "Wreak havoc at the propaganda factory",
+   "hidden": 0,
+   "percent": 7.2
+  },
+  {
+   "name": "ACH_SSZ",
+   "displayName": "King of Speed",
+   "description": "Get through Stardust Speedway Zone as quickly as possible",
+   "hidden": 0,
+   "percent": 3.5
+  },
+  {
+   "name": "ACH_HCZ",
+   "displayName": "Boat Enthusiast",
+   "description": "We really like boats",
+   "hidden": 0,
+   "percent": 17.5
+  },
+  {
+   "name": "ACH_MSZ",
+   "displayName": "The Password is \"Special Stage\"",
+   "description": "Try pushing a barrel to see how far it goes",
+   "hidden": 0,
+   "percent": 8.7
+  },
+  {
+   "name": "ACH_OOZ",
+   "displayName": "Secret Sub",
+   "description": "You might have to submerge to find it",
+   "hidden": 0,
+   "percent": 3.9
+  },
+  {
+   "name": "ACH_LRZ",
+   "displayName": "Without a Trace",
+   "description": "Barrel through the lava, don't let anything stop you",
+   "hidden": 0,
+   "percent": 21.8
+  },
+  {
+   "name": "ACH_MMZ",
+   "displayName": "Collect 'Em All",
+   "description": "Gotta gacha 'em all",
+   "hidden": 0,
+   "percent": 3.7
+  },
+  {
+   "name": "ACH_TMZ",
+   "displayName": "Professional Hedgehog",
+   "description": "That elusive perfect run, only a professional can achieve",
+   "hidden": 0,
+   "percent": 4.2
+  }
+ ]
+}

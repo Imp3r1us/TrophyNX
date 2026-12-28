@@ -1,0 +1,363 @@
+{
+ "appid": 1378990,
+ "name": "Crash Bandicoot™ 4: It’s About Time",
+ "achievements": [
+  {
+   "name": "trophy.play_as_coco",
+   "displayName": "Ladies First",
+   "description": "Complete a level as Coco",
+   "hidden": 0,
+   "percent": 41.4
+  },
+  {
+   "name": "trophy.z_tv_stations",
+   "displayName": "Channel Surfer",
+   "description": "Spend some time surfin' the waves",
+   "hidden": 0,
+   "percent": 54.7
+  },
+  {
+   "name": "trophy.bizarro_boss_first",
+   "displayName": "Beat ‘Em Any Which Way",
+   "description": "",
+   "hidden": 1,
+   "percent": 17
+  },
+  {
+   "name": "trophy.bizarro_level_all",
+   "displayName": "Backwards & Forwards",
+   "description": "",
+   "hidden": 1,
+   "percent": 3.5
+  },
+  {
+   "name": "trophy.bizarro_level_first",
+   "displayName": "IT’S MESSING WITH MY HEAD, MAN!!!",
+   "description": "",
+   "hidden": 1,
+   "percent": 24.1
+  },
+  {
+   "name": "trophy.bonus_first",
+   "displayName": "Taking the Side Road",
+   "description": "Complete a Bonus Path",
+   "hidden": 0,
+   "percent": 90.8
+  },
+  {
+   "name": "trophy.buddy_all",
+   "displayName": "The Whole Picture",
+   "description": "Complete all Timelines",
+   "hidden": 0,
+   "percent": 6.7
+  },
+  {
+   "name": "trophy.buddy_first",
+   "displayName": "Putting Things In Perspective ",
+   "description": "Complete any Timeline",
+   "hidden": 0,
+   "percent": 36.2
+  },
+  {
+   "name": "trophy.checkpoint_race",
+   "displayName": "Fleet of Feet",
+   "description": "Play a game of Checkpoint Race",
+   "hidden": 0,
+   "percent": 6.7
+  },
+  {
+   "name": "trophy.crate_combo_clash",
+   "displayName": "Settle the Score",
+   "description": "Play a game of Crate Combo",
+   "hidden": 0,
+   "percent": 7.1
+  },
+  {
+   "name": "trophy.defeat_cortex_final",
+   "displayName": "What Has Been, Will Be Again",
+   "description": "",
+   "hidden": 1,
+   "percent": 17.9
+  },
+  {
+   "name": "trophy.defeat_cortex_first",
+   "displayName": "The Fourth Time",
+   "description": "",
+   "hidden": 1,
+   "percent": 29.6
+  },
+  {
+   "name": "trophy.defeat_nbrio",
+   "displayName": "Master Mixologist",
+   "description": "",
+   "hidden": 1,
+   "percent": 39.8
+  },
+  {
+   "name": "trophy.defeat_ngin",
+   "displayName": "Beaten With His Own Drum",
+   "description": "",
+   "hidden": 1,
+   "percent": 57.8
+  },
+  {
+   "name": "trophy.defeat_tropies",
+   "displayName": "Twinsanity",
+   "description": "",
+   "hidden": 1,
+   "percent": 23.8
+  },
+  {
+   "name": "trophy.ending_100",
+   "displayName": "Overachiever",
+   "description": "",
+   "hidden": 1,
+   "percent": 3.4
+  },
+  {
+   "name": "trophy.ending_200",
+   "displayName": "OVER-Overachiever",
+   "description": "",
+   "hidden": 1,
+   "percent": 2.5
+  },
+  {
+   "name": "trophy.gem_blue",
+   "displayName": "Sapphire-er Acquirer",
+   "description": "",
+   "hidden": 1,
+   "percent": 11.5
+  },
+  {
+   "name": "trophy.gem_clear_50",
+   "displayName": "Like a Rhinestone Bandicoot",
+   "description": "Earn half of the Clear Gems",
+   "hidden": 0,
+   "percent": 14.2
+  },
+  {
+   "name": "trophy.gem_clear_100",
+   "displayName": "King of Bling",
+   "description": "Earn ALL of the Clear Gems",
+   "hidden": 0,
+   "percent": 4.4
+  },
+  {
+   "name": "trophy.gem_clear_all_bizarro",
+   "displayName": "gnilB fo gniK",
+   "description": "",
+   "hidden": 1,
+   "percent": 3.4
+  },
+  {
+   "name": "trophy.gem_green",
+   "displayName": "Emerald Gemerald",
+   "description": "",
+   "hidden": 1,
+   "percent": 20.3
+  },
+  {
+   "name": "trophy.gem_red",
+   "displayName": "Ruby Red",
+   "description": "",
+   "hidden": 1,
+   "percent": 21.9
+  },
+  {
+   "name": "trophy.gem_yellow",
+   "displayName": "Topaz Pizazz",
+   "description": "",
+   "hidden": 1,
+   "percent": 13.7
+  },
+  {
+   "name": "trophy.high_jump",
+   "displayName": "Altitude Sickness",
+   "description": "",
+   "hidden": 1,
+   "percent": 87.3
+  },
+  {
+   "name": "trophy.mask_dark_matter",
+   "displayName": "Silent Protagonist",
+   "description": "",
+   "hidden": 1,
+   "percent": 49.1
+  },
+  {
+   "name": "trophy.mask_gravity",
+   "displayName": "Ups & Downs",
+   "description": "",
+   "hidden": 1,
+   "percent": 27
+  },
+  {
+   "name": "trophy.mask_phase_shift",
+   "displayName": "Reality-Shattering Proportions",
+   "description": "",
+   "hidden": 1,
+   "percent": 85.5
+  },
+  {
+   "name": "trophy.mask_time_slow",
+   "displayName": "I Can See Through Time",
+   "description": "",
+   "hidden": 1,
+   "percent": 34.1
+  },
+  {
+   "name": "trophy.pass_and_play",
+   "displayName": "No It’s MY Turn",
+   "description": "Complete a level with Pass N. Play enabled",
+   "hidden": 0,
+   "percent": 7.5
+  },
+  {
+   "name": "trophy.quisine",
+   "displayName": "Sudden But Inevitable",
+   "description": "",
+   "hidden": 1,
+   "percent": 20.5
+  },
+  {
+   "name": "trophy.relic_flashback_first",
+   "displayName": "Model Test Subject",
+   "description": "Earn any Flashback Relic",
+   "hidden": 0,
+   "percent": 46.2
+  },
+  {
+   "name": "trophy.relic_flashback_platinum_all",
+   "displayName": "Closing the Experiment Log",
+   "description": "Earn ALL of the platinum Flashback Relics",
+   "hidden": 0,
+   "percent": 4.2
+  },
+  {
+   "name": "trophy.relic_n_sane_all",
+   "displayName": "Perfectionist",
+   "description": "",
+   "hidden": 1,
+   "percent": 3.1
+  },
+  {
+   "name": "trophy.relic_n_sane_first",
+   "displayName": "So-Called Perfectionist",
+   "description": "",
+   "hidden": 1,
+   "percent": 30.5
+  },
+  {
+   "name": "trophy.relic_time_trial_any",
+   "displayName": "Faster Than a Tortoise",
+   "description": "Earn any Time Trial Relic",
+   "hidden": 0,
+   "percent": 21.9
+  },
+  {
+   "name": "trophy.relic_time_trial_platinum_all",
+   "displayName": "Faster Than Sound",
+   "description": "Earn ALL of the platinum Time Trial Relics",
+   "hidden": 0,
+   "percent": 2.5
+  },
+  {
+   "name": "trophy.skin_first",
+   "displayName": "All Gussied Up",
+   "description": "Try on a Skin",
+   "hidden": 0,
+   "percent": 66.5
+  },
+  {
+   "name": "trophy.triple_spin_first",
+   "displayName": "Whoa!",
+   "description": "",
+   "hidden": 1,
+   "percent": 13.5
+  },
+  {
+   "name": "trophy.triple_spin_win",
+   "displayName": "Showoff",
+   "description": "",
+   "hidden": 1,
+   "percent": 9.9
+  },
+  {
+   "name": "trophy.undying",
+   "displayName": "N. Vincible",
+   "description": "Beat a story level without dying",
+   "hidden": 0,
+   "percent": 54.1
+  },
+  {
+   "name": "trophy.vhs_first",
+   "displayName": "A/V Club Founder",
+   "description": "Acquire a Flashback Tape",
+   "hidden": 0,
+   "percent": 66.6
+  },
+  {
+   "name": "trophy.z_bizaroo_tree",
+   "displayName": "Tree Droppings",
+   "description": "Find the source of the Bumpa Berries",
+   "hidden": 0,
+   "percent": 8.7
+  },
+  {
+   "name": "trophy.z_cat_in_dumpster",
+   "displayName": "Here Kitty Kitty",
+   "description": "Scare the cat hiding from a party",
+   "hidden": 0,
+   "percent": 21.6
+  },
+  {
+   "name": "trophy.z_dingo_cannons",
+   "displayName": "Give 'Em a Broadside!",
+   "description": "Aim and fire!",
+   "hidden": 0,
+   "percent": 11.9
+  },
+  {
+   "name": "trophy.z_dingo_target_practice",
+   "displayName": "Bad Signs",
+   "description": "Do some target practice",
+   "hidden": 0,
+   "percent": 16.1
+  },
+  {
+   "name": "trophy.z_klank_tunes",
+   "displayName": "Junkyard Jams",
+   "description": "Make music in an unlikely place",
+   "hidden": 0,
+   "percent": 6.9
+  },
+  {
+   "name": "trophy.z_spin_lani_loli",
+   "displayName": "WOAH YEAH!",
+   "description": "Grabbed a bushel of Bumpa",
+   "hidden": 0,
+   "percent": 13.3
+  },
+  {
+   "name": "trophy.z_stfu_nbrio",
+   "displayName": "Silence the Scientist",
+   "description": "Shut N. Brio up",
+   "hidden": 0,
+   "percent": 47.9
+  },
+  {
+   "name": "trophy.z_stfu_ngin",
+   "displayName": "Megaphoning It In",
+   "description": "Shut N. Gin up",
+   "hidden": 0,
+   "percent": 66
+  },
+  {
+   "name": "trophy.z_temple_gongs",
+   "displayName": "Hammer it Home",
+   "description": "Make some noise!",
+   "hidden": 0,
+   "percent": 6.3
+  }
+ ]
+}

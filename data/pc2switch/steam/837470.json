@@ -1,0 +1,181 @@
+{
+ "appid": 837470,
+ "name": "Untitled Goose Game",
+ "achievements": [
+  {
+   "name": "ACH_SECRET_PRIZE",
+   "displayName": "A Secret Prize",
+   "description": "Earn every other trophy",
+   "hidden": 0,
+   "percent": 1.7
+  },
+  {
+   "name": "ACH_GARDEN",
+   "displayName": "The Garden",
+   "description": "Complete the garden to-do list",
+   "hidden": 0,
+   "percent": 44.5
+  },
+  {
+   "name": "ACH_SHOPS",
+   "displayName": "The High Street",
+   "description": "Complete the high street to-do list",
+   "hidden": 0,
+   "percent": 38.4
+  },
+  {
+   "name": "ACH_BACKYARD",
+   "displayName": "The Back Gardens",
+   "description": "Complete the back gardens to-do list",
+   "hidden": 0,
+   "percent": 27.4
+  },
+  {
+   "name": "ACH_PUB",
+   "displayName": "The Pub",
+   "description": "Complete the pub to-do list",
+   "hidden": 0,
+   "percent": 20
+  },
+  {
+   "name": "ACH_THANK_YOU",
+   "displayName": "Thank you for playing our videogame",
+   "description": "Finish the game",
+   "hidden": 0,
+   "percent": 21
+  },
+  {
+   "name": "ACH_NASTY",
+   "displayName": "Nasty",
+   "description": "",
+   "hidden": 1,
+   "percent": 37.4
+  },
+  {
+   "name": "ACH_YUMMY",
+   "displayName": "Yummy",
+   "description": "",
+   "hidden": 1,
+   "percent": 12.2
+  },
+  {
+   "name": "ACH_GHASTLY",
+   "displayName": "Ghastly",
+   "description": "",
+   "hidden": 1,
+   "percent": 18.1
+  },
+  {
+   "name": "ACH_NOISY",
+   "displayName": "Noisy",
+   "description": "",
+   "hidden": 1,
+   "percent": 11.7
+  },
+  {
+   "name": "ACH_UNLUCKY",
+   "displayName": "Unlucky",
+   "description": "",
+   "hidden": 1,
+   "percent": 10.6
+  },
+  {
+   "name": "ACH_DEVIOUS",
+   "displayName": "Devious",
+   "description": "",
+   "hidden": 1,
+   "percent": 9.5
+  },
+  {
+   "name": "ACH_BEAUTIFUL",
+   "displayName": "Beautiful",
+   "description": "",
+   "hidden": 1,
+   "percent": 7.9
+  },
+  {
+   "name": "ACH_DREADFUL",
+   "displayName": "Dreadful",
+   "description": "",
+   "hidden": 1,
+   "percent": 10.8
+  },
+  {
+   "name": "ACH_CAREFUL",
+   "displayName": "Careful",
+   "description": "",
+   "hidden": 1,
+   "percent": 7.3
+  },
+  {
+   "name": "ACH_INTREPID",
+   "displayName": "Intrepid",
+   "description": "",
+   "hidden": 1,
+   "percent": 6.3
+  },
+  {
+   "name": "ACH_PRETTY",
+   "displayName": "Pretty",
+   "description": "",
+   "hidden": 1,
+   "percent": 6.1
+  },
+  {
+   "name": "ACH_NIMBLE",
+   "displayName": "Nimble",
+   "description": "",
+   "hidden": 1,
+   "percent": 6.6
+  },
+  {
+   "name": "ACH_LOVELY",
+   "displayName": "Lovely",
+   "description": "",
+   "hidden": 1,
+   "percent": 7.7
+  },
+  {
+   "name": "ACH_ELEGANT",
+   "displayName": "Elegant",
+   "description": "",
+   "hidden": 1,
+   "percent": 7.4
+  },
+  {
+   "name": "ACH_CHEEKY",
+   "displayName": "Cheeky",
+   "description": "",
+   "hidden": 1,
+   "percent": 7.5
+  },
+  {
+   "name": "ACH_SPEEDY_GARDEN",
+   "displayName": "The Garden, Quickly",
+   "description": "Complete the garden to-do list before the church bells ring",
+   "hidden": 0,
+   "percent": 2.3
+  },
+  {
+   "name": "ACH_SPEEDY_SHOPS",
+   "displayName": "The High Street, Quickly",
+   "description": "Complete the high street to-do list before the church bells ring",
+   "hidden": 0,
+   "percent": 2.2
+  },
+  {
+   "name": "ACH_SPEEDY_BACKYARDS",
+   "displayName": "The Back Gardens, Quickly",
+   "description": "Complete the back gardens to-do list before the church bells ring",
+   "hidden": 0,
+   "percent": 1.8
+  },
+  {
+   "name": "ACH_SPEEDY_PUB",
+   "displayName": "The Pub, Quickly",
+   "description": "Complete the pub to-do list before the church bells ring",
+   "hidden": 0,
+   "percent": 1.7
+  }
+ ]
+}

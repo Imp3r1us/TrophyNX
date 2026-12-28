@@ -1,0 +1,19 @@
+{
+ "title_id": "01000AA018F24000",
+ "name": "SANABI",
+ "reader": "json",
+ "save_files": [
+  "BranchData",
+  "PlayerPrefsData",
+  "PlayerInfo",
+  "DifficultyInfo_DLC_1",
+  "DifficultyInfo",
+  "Profile_DLC_1",
+  "Profile",
+  "ChapterOpenData"
+ ],
+ "_steam_appid": 1562700,
+ "_generated": "pc2switch (review before use)",
+ "achievements": [],
+ "_compat": "switch"
+}

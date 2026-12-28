@@ -1,0 +1,1441 @@
+{
+ "appid": 632360,
+ "name": "Risk of Rain 2",
+ "achievements": [
+  {
+   "name": "AttackSpeed",
+   "displayName": "Rapidfire",
+   "description": "Reach +200% attack speed.",
+   "hidden": 0,
+   "percent": 47.4
+  },
+  {
+   "name": "AutomationActivation",
+   "displayName": "Automation Activation",
+   "description": "Activate 6 turrets in a single run.",
+   "hidden": 0,
+   "percent": 35.9
+  },
+  {
+   "name": "BeatArena",
+   "displayName": "...To Be Left Alone",
+   "description": "Stabilize the Cell in the Void Fields.",
+   "hidden": 0,
+   "percent": 40.6
+  },
+  {
+   "name": "BurnToDeath",
+   "displayName": "Warm For Life",
+   "description": "Die three times while burning.",
+   "hidden": 0,
+   "percent": 50.4
+  },
+  {
+   "name": "CaptainBuyMegaDrone",
+   "displayName": "Captain: Worth Every Penny",
+   "description": "As Captain, repair and recruit a TC-280 Prototype.",
+   "hidden": 0,
+   "percent": 15.5
+  },
+  {
+   "name": "CaptainClearGameMonsoon",
+   "displayName": "Captain: Mastery",
+   "description": "As Captain, beat the game or obliterate on Monsoon.",
+   "hidden": 0,
+   "percent": 13.1
+  },
+  {
+   "name": "CaptainVisitSeveralStages",
+   "displayName": "Captain: Wanderlust",
+   "description": "As Captain, visit 10 different environments in a single run.",
+   "hidden": 0,
+   "percent": 15.8
+  },
+  {
+   "name": "CarryLunarItems",
+   "displayName": "Moon Worshipper",
+   "description": "Carry 5 Lunar items in a single run.",
+   "hidden": 0,
+   "percent": 34.7
+  },
+  {
+   "name": "ChargeTeleporterWhileNearDeath",
+   "displayName": "Glorious Battle",
+   "description": "Charge the Teleporter with less than 10% health.",
+   "hidden": 0,
+   "percent": 20.4
+  },
+  {
+   "name": "CleanupDuty",
+   "displayName": "Cleanup Duty",
+   "description": "Destroy 20 flying rocks in Sky Meadow.",
+   "hidden": 0,
+   "percent": 46.3
+  },
+  {
+   "name": "CommandoClearGameMonsoon",
+   "displayName": "Commando: Mastery",
+   "description": "As Commando, beat the game or obliterate on Monsoon.",
+   "hidden": 0,
+   "percent": 15
+  },
+  {
+   "name": "CommandoFastFirstStageClear",
+   "displayName": "Commando: Godspeed",
+   "description": "As Commando, fully charge the first-stage teleporter before the timer hits 5 minutes.",
+   "hidden": 0,
+   "percent": 33.4
+  },
+  {
+   "name": "CommandoKillOverloadingWorm",
+   "displayName": "Commando: Rolling Thunder",
+   "description": "As Commando, land the killing blow on an Overloading Worm.",
+   "hidden": 0,
+   "percent": 16.9
+  },
+  {
+   "name": "CommandoNonLunarEndurance",
+   "displayName": "Commando: Incorruptible",
+   "description": "As Commando, clear 20 stages in a single run without picking up any Lunar items.",
+   "hidden": 0,
+   "percent": 15.5
+  },
+  {
+   "name": "Complete20Stages",
+   "displayName": "The Long Road",
+   "description": "Complete 20 stages in a single run.",
+   "hidden": 0,
+   "percent": 24.4
+  },
+  {
+   "name": "Complete30StagesCareer",
+   "displayName": "Engineering Perfection",
+   "description": "Complete 30 stages.",
+   "hidden": 0,
+   "percent": 57
+  },
+  {
+   "name": "CompleteMainEnding",
+   "displayName": "Washed Away",
+   "description": "Beat the game.",
+   "hidden": 0,
+   "percent": 52.2
+  },
+  {
+   "name": "CompleteMainEndingHard",
+   "displayName": "The Calm",
+   "description": "Beat the game on Monsoon difficulty.",
+   "hidden": 0,
+   "percent": 23.8
+  },
+  {
+   "name": "CompleteMultiBossShrine",
+   "displayName": "Ascendant",
+   "description": "Defeat the Teleporter bosses after activating 2 Shrines of the Mountain.",
+   "hidden": 0,
+   "percent": 50.3
+  },
+  {
+   "name": "CompletePrismaticTrial",
+   "displayName": "Prismatically Aligned",
+   "description": "Complete a Prismatic Trial.",
+   "hidden": 0,
+   "percent": 19.3
+  },
+  {
+   "name": "CompleteTeleporter",
+   "displayName": "Advancement",
+   "description": "Complete a Teleporter event.",
+   "hidden": 0,
+   "percent": 86.9
+  },
+  {
+   "name": "CompleteTeleporterWithoutInjury",
+   "displayName": "Flawless",
+   "description": "Fully charge a Teleporter without getting hit.",
+   "hidden": 0,
+   "percent": 54.4
+  },
+  {
+   "name": "CompleteThreeStages",
+   "displayName": "Warrior",
+   "description": "Reach and complete the 3rd Teleporter event without dying.",
+   "hidden": 0,
+   "percent": 77.8
+  },
+  {
+   "name": "CompleteThreeStagesWithoutHealing",
+   "displayName": "Naturopath",
+   "description": "Without healing, reach and complete the 3rd Teleporter event.",
+   "hidden": 0,
+   "percent": 35.9
+  },
+  {
+   "name": "CompleteUnknownEnding",
+   "displayName": "True Respite",
+   "description": "Obliterate yourself at the Obelisk..",
+   "hidden": 0,
+   "percent": 45.8
+  },
+  {
+   "name": "CrocoClearGameMonsoon",
+   "displayName": "Acrid: Mastery",
+   "description": "As Acrid, beat the game or obliterate on Monsoon.",
+   "hidden": 0,
+   "percent": 12.5
+  },
+  {
+   "name": "CrocoKillScavenger",
+   "displayName": "Acrid: Bad Medicine",
+   "description": "As Acrid, land the final blow on a Scavenger.",
+   "hidden": 0,
+   "percent": 13
+  },
+  {
+   "name": "CrocoKillWeakEnemiesMilestone",
+   "displayName": "Acrid: Easy Prey",
+   "description": "As Acrid, land the killing blow on 50 total enemies that have 1 hit point left.",
+   "hidden": 0,
+   "percent": 23.3
+  },
+  {
+   "name": "CrocoTotalInfectionsMilestone",
+   "displayName": "Acrid: Pandemic",
+   "description": "As Acrid, inflict Poison 1000 total times.",
+   "hidden": 0,
+   "percent": 15.6
+  },
+  {
+   "name": "DefeatSuperRoboBallBoss",
+   "displayName": "Guidance Offline",
+   "description": "Defeat the unique guardian of Siren's Call.",
+   "hidden": 0,
+   "percent": 54
+  },
+  {
+   "name": "Die5Times",
+   "displayName": "Learning Process",
+   "description": "Die 5 times.",
+   "hidden": 0,
+   "percent": 75.1
+  },
+  {
+   "name": "Die20Times",
+   "displayName": "I Love Dying!",
+   "description": "Die 20 times.",
+   "hidden": 0,
+   "percent": 52.8
+  },
+  {
+   "name": "Discover5Equipment",
+   "displayName": "Experimenting",
+   "description": "Pick up 5 different types of Equipment.",
+   "hidden": 0,
+   "percent": 72.6
+  },
+  {
+   "name": "Discover10UniqueTier1",
+   "displayName": "The Basics",
+   "description": "Discover 10 unique white items.",
+   "hidden": 0,
+   "percent": 82.4
+  },
+  {
+   "name": "EngiArmy",
+   "displayName": "Engineer: Better With Friends",
+   "description": "As Engineer, recruit 12 minions at one time.",
+   "hidden": 0,
+   "percent": 26.5
+  },
+  {
+   "name": "EngiClearGameMonsoon",
+   "displayName": "Engineer: Mastery",
+   "description": "As Engineer, beat the game or obliterate on Monsoon.",
+   "hidden": 0,
+   "percent": 15
+  },
+  {
+   "name": "EngiClearTeleporterWithZeroMonsters",
+   "displayName": "Engineer: Zero Sum",
+   "description": "As Engineer, finish charging the teleporter with zero monsters remaining on the stage.",
+   "hidden": 0,
+   "percent": 26.6
+  },
+  {
+   "name": "EngiKillBossQuick",
+   "displayName": "Engineer: 100% Calculated",
+   "description": "As Engineer, defeat the teleporter boss in less than 5 seconds after it spawns.",
+   "hidden": 0,
+   "percent": 21
+  },
+  {
+   "name": "FailShrineChance",
+   "displayName": "\"Is This Bugged?\"",
+   "description": "Fail the Shrine of Chance 3 times in a row.",
+   "hidden": 0,
+   "percent": 65.5
+  },
+  {
+   "name": "FindDevilAltar",
+   "displayName": "Her Concepts",
+   "description": "Find the Altar to N'kuhana.",
+   "hidden": 0,
+   "percent": 37.7
+  },
+  {
+   "name": "FindTimedChest",
+   "displayName": "[REDACTED]",
+   "description": "Open the Timed Security Chest on Rallypoint Delta.",
+   "hidden": 0,
+   "percent": 24.8
+  },
+  {
+   "name": "FindUniqueNewtStatues",
+   "displayName": "Newtist",
+   "description": "Discover and activate 8 unique Newt Altars.",
+   "hidden": 0,
+   "percent": 28.6
+  },
+  {
+   "name": "FreeMage",
+   "displayName": "Pause.",
+   "description": "Free the survivor suspended in time.",
+   "hidden": 0,
+   "percent": 53.5
+  },
+  {
+   "name": "HardEliteBossKill",
+   "displayName": "Deicide",
+   "description": "Defeat an Elite boss on Monsoon difficulty.",
+   "hidden": 0,
+   "percent": 30.7
+  },
+  {
+   "name": "HardHitter",
+   "displayName": "Macho",
+   "description": "Deal 5000 damage in one shot.",
+   "hidden": 0,
+   "percent": 64.3
+  },
+  {
+   "name": "HuntressAllGlaiveBouncesKill",
+   "displayName": "Huntress: Finishing Touch",
+   "description": "As Huntress, land a killing blow with every possible hit of a single glaive.",
+   "hidden": 0,
+   "percent": 34.8
+  },
+  {
+   "name": "HuntressClearGameMonsoon",
+   "displayName": "Huntress: Mastery",
+   "description": "As Huntress, beat the game or obliterate on Monsoon.",
+   "hidden": 0,
+   "percent": 17
+  },
+  {
+   "name": "HuntressCollectCrowbars",
+   "displayName": "Huntress: One Shot, One Kill",
+   "description": "As Huntress, collect and carry 12 Crowbars at once.",
+   "hidden": 0,
+   "percent": 24.3
+  },
+  {
+   "name": "HuntressMaintainFullHealthOnFrozenWall",
+   "displayName": "Huntress: Piercing Wind",
+   "description": "As Huntress, start and finish either Rallypoint Delta or Scorched Acres without falling below 100% health.",
+   "hidden": 0,
+   "percent": 17.9
+  },
+  {
+   "name": "KillBossQuantityInRun",
+   "displayName": "Blockade Breaker",
+   "description": "Kill 15 boss monsters in a single run.",
+   "hidden": 0,
+   "percent": 62.3
+  },
+  {
+   "name": "KillBossQuick",
+   "displayName": "Keyed Up",
+   "description": "Defeat the Teleporter boss under 15 seconds.",
+   "hidden": 0,
+   "percent": 67.2
+  },
+  {
+   "name": "KillElementalLemurians",
+   "displayName": "Death Do Us Part",
+   "description": "Discover the hidden chamber in the Abandoned Aqueduct.",
+   "hidden": 0,
+   "percent": 35.2
+  },
+  {
+   "name": "KillEliteMonster",
+   "displayName": "Elite Slayer",
+   "description": "Defeat an Elite-type monster.",
+   "hidden": 0,
+   "percent": 90.9
+  },
+  {
+   "name": "KillElitesMilestone",
+   "displayName": "Cut Down",
+   "description": "Defeat 500 elite monsters.",
+   "hidden": 0,
+   "percent": 47.1
+  },
+  {
+   "name": "KillGoldTitanInOneCycle",
+   "displayName": "Blackout",
+   "description": "Defeat the unique guardian of Gilded Coast without any beacons deactivating.",
+   "hidden": 0,
+   "percent": 43.1
+  },
+  {
+   "name": "KillTotalEnemies",
+   "displayName": "Slaughter",
+   "description": "Defeat 3000 enemies.",
+   "hidden": 0,
+   "percent": 53
+  },
+  {
+   "name": "LoaderBigSlam",
+   "displayName": "Loader: Earthshatter",
+   "description": "As Loader, land a Charged Gauntlet hit at 300mph or higher.",
+   "hidden": 0,
+   "percent": 19.9
+  },
+  {
+   "name": "LoaderClearGameMonsoon",
+   "displayName": "Loader: Mastery",
+   "description": "As Loader, beat the game or obliterate on Monsoon.",
+   "hidden": 0,
+   "percent": 12.9
+  },
+  {
+   "name": "LoaderSpeedRun",
+   "displayName": "Loader: Swing By",
+   "description": "As Loader, reach and proceed through the Celestial Portal in 25 minutes or less.",
+   "hidden": 0,
+   "percent": 12.7
+  },
+  {
+   "name": "LogCollector",
+   "displayName": "Bookworm",
+   "description": "Collect 10 Monster or Environment Logs.",
+   "hidden": 0,
+   "percent": 63
+  },
+  {
+   "name": "LoopOnce",
+   "displayName": "Deja Vu?",
+   "description": "Loop back to the first stage.",
+   "hidden": 0,
+   "percent": 60.6
+  },
+  {
+   "name": "MageAirborneMultiKill",
+   "displayName": "Artificer: Orbital Bombardment",
+   "description": "As Artificer, kill 15 enemies before touching the ground.",
+   "hidden": 0,
+   "percent": 22.5
+  },
+  {
+   "name": "MageClearGameMonsoon",
+   "displayName": "Artificer: Mastery",
+   "description": "As Artificer, beat the game or obliterate on Monsoon.",
+   "hidden": 0,
+   "percent": 13.3
+  },
+  {
+   "name": "MageFastBoss",
+   "displayName": "Artificer: Chunked!",
+   "description": "As Artificer, fully defeat the teleporter boss in a one-second burst of damage.",
+   "hidden": 0,
+   "percent": 14.7
+  },
+  {
+   "name": "MageMultiKill",
+   "displayName": "Artificer: Massacre",
+   "description": "As Artificer, perform a multikill of 20 enemies.",
+   "hidden": 0,
+   "percent": 18.6
+  },
+  {
+   "name": "MajorMultikill",
+   "displayName": "Multikill!",
+   "description": "Kill 15 enemies simultaneously.",
+   "hidden": 0,
+   "percent": 56.4
+  },
+  {
+   "name": "MaxHealingShrine",
+   "displayName": "One with the Woods",
+   "description": "Fully upgrade a Shrine of the Woods.",
+   "hidden": 0,
+   "percent": 41.3
+  },
+  {
+   "name": "MercClearGameMonsoon",
+   "displayName": "Mercenary: Mastery",
+   "description": "As Mercenary, beat the game or obliterate on Monsoon.",
+   "hidden": 0,
+   "percent": 14.2
+  },
+  {
+   "name": "MercCompleteTrialWithFullHealth",
+   "displayName": "Mercenary: Ethereal",
+   "description": "As Mercenary, complete a Prismatic Trial without falling below 100% health.",
+   "hidden": 0,
+   "percent": 10.4
+  },
+  {
+   "name": "MercDontTouchGround",
+   "displayName": "Mercenary: Demon of the Skies",
+   "description": "As Mercenary, don't touch the ground for 30 seconds.",
+   "hidden": 0,
+   "percent": 21.9
+  },
+  {
+   "name": "MoveSpeed",
+   "displayName": "Going Fast Recommended",
+   "description": "Reach +300% movespeed (includes sprinting).",
+   "hidden": 0,
+   "percent": 53
+  },
+  {
+   "name": "MultiCombatShrine",
+   "displayName": "Warmonger",
+   "description": "Complete 3 Combat Shrines in a single stage.",
+   "hidden": 0,
+   "percent": 51.2
+  },
+  {
+   "name": "NeverBackDown",
+   "displayName": "Never Back Down",
+   "description": "In 4 consecutive stages don’t leave the teleporter radius until it is fully charged.",
+   "hidden": 0,
+   "percent": 41.5
+  },
+  {
+   "name": "ObtainArtifactBomb",
+   "displayName": "Trial of Spite",
+   "description": "Complete the Trial of Spite.",
+   "hidden": 0,
+   "percent": 12.7
+  },
+  {
+   "name": "ObtainArtifactCommand",
+   "displayName": "Trial of Command",
+   "description": "Complete the Trial of Command.",
+   "hidden": 0,
+   "percent": 31.8
+  },
+  {
+   "name": "ObtainArtifactEliteOnly",
+   "displayName": "Trial of Honor",
+   "description": "Complete the Trial of Honor.",
+   "hidden": 0,
+   "percent": 36.3
+  },
+  {
+   "name": "ObtainArtifactEnigma",
+   "displayName": "Trial of Enigma",
+   "description": "Complete the Trial of Enigma.",
+   "hidden": 0,
+   "percent": 13.2
+  },
+  {
+   "name": "ObtainArtifactFriendlyFire",
+   "displayName": "Trial of Chaos",
+   "description": "Complete the Trial of Chaos.",
+   "hidden": 0,
+   "percent": 13.6
+  },
+  {
+   "name": "ObtainArtifactGlass",
+   "displayName": "Trial of Glass",
+   "description": "Complete the Trial of Glass.",
+   "hidden": 0,
+   "percent": 15.6
+  },
+  {
+   "name": "ObtainArtifactMixEnemy",
+   "displayName": "Trial of Dissonance",
+   "description": "Complete the Trial of Dissonance.",
+   "hidden": 0,
+   "percent": 15.6
+  },
+  {
+   "name": "ObtainArtifactMonsterTeamGainsItems",
+   "displayName": "Trial of Evolution",
+   "description": "Complete the Trial of Evolution.",
+   "hidden": 0,
+   "percent": 12.4
+  },
+  {
+   "name": "ObtainArtifactRandomSurvivorOnRespawn",
+   "displayName": "Trial of Metamorphosis",
+   "description": "Complete the Trial of Metamorphosis.",
+   "hidden": 0,
+   "percent": 13.1
+  },
+  {
+   "name": "ObtainArtifactSacrifice",
+   "displayName": "Trial of Sacrifice",
+   "description": "Complete the Trial of Sacrifice.",
+   "hidden": 0,
+   "percent": 23.9
+  },
+  {
+   "name": "ObtainArtifactShadowClone",
+   "displayName": "Trial of Vengeance",
+   "description": "Complete the Trial of Vengeance.",
+   "hidden": 0,
+   "percent": 14.6
+  },
+  {
+   "name": "ObtainArtifactSingleMonsterType",
+   "displayName": "Trial of Kin",
+   "description": "Complete the Trial of Kin.",
+   "hidden": 0,
+   "percent": 16.9
+  },
+  {
+   "name": "ObtainArtifactSwarms",
+   "displayName": "Trial of Swarms",
+   "description": "Complete the Trial of Swarms.",
+   "hidden": 0,
+   "percent": 21.6
+  },
+  {
+   "name": "ObtainArtifactTeamDeath",
+   "displayName": "Trial of Death",
+   "description": "Complete the Trial of Death.",
+   "hidden": 0,
+   "percent": 13.2
+  },
+  {
+   "name": "ObtainArtifactWeakAssKnees",
+   "displayName": "Trial of Frailty",
+   "description": "Complete the Trial of Frailty.",
+   "hidden": 0,
+   "percent": 11.6
+  },
+  {
+   "name": "ObtainArtifactWispOnDeath",
+   "displayName": "Trial of Soul",
+   "description": "Complete the Trial of Soul.",
+   "hidden": 0,
+   "percent": 12.9
+  },
+  {
+   "name": "RepeatedlyDuplicateItems",
+   "displayName": "...Maybe One More.",
+   "description": "Duplicate the same item 7 times in a row with a 3D Printer.",
+   "hidden": 0,
+   "percent": 40.2
+  },
+  {
+   "name": "RepeatFirstTeleporter",
+   "displayName": "Verified",
+   "description": "Complete the first Teleporter event 5 times.",
+   "hidden": 0,
+   "percent": 66.4
+  },
+  {
+   "name": "RescueTreebot",
+   "displayName": "Power Plant",
+   "description": "Repair the broken robot with an Escape Pod's Fuel Array.",
+   "hidden": 0,
+   "percent": 28.2
+  },
+  {
+   "name": "StayAlive1",
+   "displayName": "The Lone Survivor",
+   "description": "Stay alive for 30 consecutive minutes.",
+   "hidden": 0,
+   "percent": 77.4
+  },
+  {
+   "name": "SuicideHermitCrabs",
+   "displayName": "The Demons And The Crabs",
+   "description": "Kill 20 Hermit Crabs by chasing them off the edge of the map.",
+   "hidden": 0,
+   "percent": 12.1
+  },
+  {
+   "name": "ToolbotClearGameMonsoon",
+   "displayName": "MUL-T: Mastery",
+   "description": "As MUL-T, beat the game or obliterate on Monsoon.",
+   "hidden": 0,
+   "percent": 13.3
+  },
+  {
+   "name": "ToolbotGuardTeleporter",
+   "displayName": "MUL-T: Pest Control",
+   "description": "As MUL-T, defeat two Beetle Queens without leaving the teleporter zone.",
+   "hidden": 0,
+   "percent": 21.4
+  },
+  {
+   "name": "ToolbotKillImpBossWithBfg",
+   "displayName": "MUL-T: Gotcha!",
+   "description": "As MUL-T, land the killing blow on an Imp Overlord with the Preon Accumulator.",
+   "hidden": 0,
+   "percent": 11
+  },
+  {
+   "name": "TotalDronesRepaired",
+   "displayName": "Mechanic",
+   "description": "Repair 30 drones or turrets.",
+   "hidden": 0,
+   "percent": 52.5
+  },
+  {
+   "name": "TotalMoneyCollected",
+   "displayName": "Funded!",
+   "description": "Collect $30,480 total gold.",
+   "hidden": 0,
+   "percent": 73.6
+  },
+  {
+   "name": "TreebotClearGameMonsoon",
+   "displayName": "REX: Mastery",
+   "description": "As REX, beat the game or obliterate on Monsoon.",
+   "hidden": 0,
+   "percent": 11
+  },
+  {
+   "name": "TreebotDunkClayBoss",
+   "displayName": "REX: Dunked",
+   "description": "As REX, kill a Clay Dunestrider on Abandoned Aqueduct by throwing it into a pit.",
+   "hidden": 0,
+   "percent": 10.2
+  },
+  {
+   "name": "TreebotLowHealthTeleporter",
+   "displayName": "REX: Bushwhacked",
+   "description": "As REX, complete an entire teleporter event while under 50% health.",
+   "hidden": 0,
+   "percent": 11.4
+  },
+  {
+   "name": "UseThreePortals",
+   "displayName": "Cosmic Explorer",
+   "description": "Discover and enter three unique portals.",
+   "hidden": 0,
+   "percent": 53
+  },
+  {
+   "name": "Bandit2ClearGameMonsoon",
+   "displayName": "Bandit: Mastery",
+   "description": "As Bandit, beat the game or obliterate on Monsoon.",
+   "hidden": 0,
+   "percent": 13.2
+  },
+  {
+   "name": "Bandit2ConsecutiveReset",
+   "displayName": "Bandit: Classic Man",
+   "description": "As Bandit, successfully use 'Lights Out' to reset your cooldowns 15 times in a row.",
+   "hidden": 0,
+   "percent": 27.3
+  },
+  {
+   "name": "Bandit2RevolverFinale",
+   "displayName": "Bandit: B&E",
+   "description": "As Bandit, kill the final boss with 'Lights Out'.",
+   "hidden": 0,
+   "percent": 12.6
+  },
+  {
+   "name": "Bandit2StackSuperBleed",
+   "displayName": "Bandit: Sadist",
+   "description": "As Bandit, kill a monster with 20 stacks of Hemorrhage.",
+   "hidden": 0,
+   "percent": 10.3
+  },
+  {
+   "name": "CaptainSupplyDropFinale",
+   "displayName": "Captain: Smushed",
+   "description": "As Captain, kill the final boss using a Supply Beacon",
+   "hidden": 0,
+   "percent": 8.6
+  },
+  {
+   "name": "LoaderKillLoaders",
+   "displayName": "Loader: The Thunderdome",
+   "description": "As Loader, kill three other Loaders in the Bulwark's Ambry.",
+   "hidden": 0,
+   "percent": 9.6
+  },
+  {
+   "name": "MercXSkillsInYSeconds",
+   "displayName": "Mercenary: Flash of Blades",
+   "description": "As Mercenary, use 20 abilities in 10 seconds.",
+   "hidden": 0,
+   "percent": 28.5
+  },
+  {
+   "name": "ToolbotBeatArenaLater",
+   "displayName": "MUL-T: Seventh Day",
+   "description": "As MUL-T, clear the Void Fields on Stage 7 or later.",
+   "hidden": 0,
+   "percent": 11.3
+  },
+  {
+   "name": "TreebotBigHeal",
+   "displayName": "REX: Full of Life",
+   "description": "As REX, heal for 1000 health at once.",
+   "hidden": 0,
+   "percent": 10.6
+  },
+  {
+   "name": "CompleteVoidEnding",
+   "displayName": "Dragged Below",
+   "description": "Escape the Planetarium or complete wave 50 in Simulacrum.",
+   "hidden": 0,
+   "percent": 22.5
+  },
+  {
+   "name": "RailgunnerDealMassiveDamage",
+   "displayName": "Railgunner: Annihiliator",
+   "description": "As Railgunner, deal 1,000,000 damage in one shot.",
+   "hidden": 0,
+   "percent": 10.9
+  },
+  {
+   "name": "RailgunnerConsecutiveWeakPoints",
+   "displayName": "Railgunner: Marksman",
+   "description": "As Railgunner, fire 30 consecutive sniper shots without missing a Weak Point.",
+   "hidden": 0,
+   "percent": 15.2
+  },
+  {
+   "name": "RailgunnerAirborneMultiKill",
+   "displayName": "Railgunner: Trickshot",
+   "description": "As Railgunner, get 3 kills with a single Supercharge shot while airborne.",
+   "hidden": 0,
+   "percent": 16.5
+  },
+  {
+   "name": "RailgunnerClearGameMonsoon",
+   "displayName": "Railgunner: Mastery",
+   "description": "As Railgunner, beat the game or obliterate on Monsoon.",
+   "hidden": 0,
+   "percent": 10.7
+  },
+  {
+   "name": "VoidSurvivorClearGameMonsoon",
+   "displayName": "「V??oid Fiend』: Mastery",
+   "description": "As 「V??oid Fiend』, beat the game or obliterate on Monsoon.",
+   "hidden": 0,
+   "percent": 9.6
+  },
+  {
+   "name": "DefeatFalseSon",
+   "displayName": "King of the Hill",
+   "description": "",
+   "hidden": 1,
+   "percent": 12.1
+  },
+  {
+   "name": "UnlockFalseSon",
+   "displayName": "Purified Freedom",
+   "description": "",
+   "hidden": 1,
+   "percent": 10.2
+  },
+  {
+   "name": "ActivateChef",
+   "displayName": "Order Up!",
+   "description": "",
+   "hidden": 1,
+   "percent": 10.9
+  },
+  {
+   "name": "ChefClearGameMonsoon",
+   "displayName": "CHEF: Mastery",
+   "description": "As CHEF, beat the game or obliterate on Monsoon.",
+   "hidden": 0,
+   "percent": 3.6
+  },
+  {
+   "name": "BarbecueQuantityBisonInRun",
+   "displayName": "CHEF: Barbecued Bison Recipe Complete",
+   "description": "As CHEF complete 10 recipes by searing an oiled bison with Sear.",
+   "hidden": 0,
+   "percent": 3.3
+  },
+  {
+   "name": "RolyPolyHitFiveAirEnemies",
+   "displayName": "CHEF: You’ve Always Been Crazy",
+   "description": "As CHEF hit five airborne enemies with one instance of Roll.",
+   "hidden": 0,
+   "percent": 3.3
+  },
+  {
+   "name": "BurnMithrix",
+   "displayName": "CHEF: It’s Getting Hot In Here!",
+   "description": "As CHEF apply 20 stacks of Burn at once to the final boss.",
+   "hidden": 0,
+   "percent": 3
+  },
+  {
+   "name": "FalseSonClearGameMonsoon",
+   "displayName": "False Son: Mastery",
+   "description": "As False Son, beat the game or obliterate on Monsoon.",
+   "hidden": 0,
+   "percent": 4.7
+  },
+  {
+   "name": "FalseSonLaserMultiKill",
+   "displayName": "False Son: Stare Them Down",
+   "description": "As False Son, kill 15 enemies with one activation of Laser of the Father.",
+   "hidden": 0,
+   "percent": 5.1
+  },
+  {
+   "name": "FalseSonKillMithrixWithGoldenGal",
+   "displayName": "False Son: Family Bonding",
+   "description": "As False Son, have Aurelionite kill the final boss while the final boss is inflicted with at least one Lunar Ruin.",
+   "hidden": 0,
+   "percent": 2.4
+  },
+  {
+   "name": "FalseSonGrowthChallenge",
+   "displayName": "False Son: Protein Heavy Diet",
+   "description": "As False Son, gain up to 40 Lunar Spikes through Growth.",
+   "hidden": 0,
+   "percent": 3.6
+  },
+  {
+   "name": "SeekerClearGameMonsoon",
+   "displayName": "Seeker: Mastery",
+   "description": "As Seeker, beat the game or obliterate on Monsoon.",
+   "hidden": 0,
+   "percent": 5
+  },
+  {
+   "name": "SeekerPerfect20Meditation",
+   "displayName": "Seeker: Clear Mind",
+   "description": "As Seeker, meditate 20 times without missing an input in a single run.",
+   "hidden": 0,
+   "percent": 6.6
+  },
+  {
+   "name": "NukeSojourn",
+   "displayName": "Seeker: Scorched Earth",
+   "description": "Deal 500,000% damage with one use of Sojourn's explosion",
+   "hidden": 0,
+   "percent": 3
+  },
+  {
+   "name": "SeekerAirMultiHit",
+   "displayName": "Seeker: Airborne Souls",
+   "description": "As Seeker, hit three or more airborne enemies with a single use of the exploding third hit of Spirit Punch.",
+   "hidden": 0,
+   "percent": 9.7
+  },
+  {
+   "name": "CrocoClearMeridianEvent",
+   "displayName": "Acrid: Cleared Prime Meridian",
+   "description": "As Acrid, complete the Event on Prime Meridian.",
+   "hidden": 0,
+   "percent": 4
+  },
+  {
+   "name": "MageClearMeridianEvent",
+   "displayName": "Artificer: Cleared Prime Meridian",
+   "description": "As Artificer, complete the Event on Prime Meridian.",
+   "hidden": 0,
+   "percent": 3.9
+  },
+  {
+   "name": "Bandit2ClearMeridianEvent",
+   "displayName": "Bandit: Cleared Prime Meridian",
+   "description": "As Bandit, complete the Event on Prime Meridian.",
+   "hidden": 0,
+   "percent": 4.4
+  },
+  {
+   "name": "CaptainClearMeridianEvent",
+   "displayName": "Captain: Cleared Prime Meridian",
+   "description": "As Captain, complete the Event on Prime Meridian.",
+   "hidden": 0,
+   "percent": 4
+  },
+  {
+   "name": "CommandoClearMeridianEvent",
+   "displayName": "Commando: Cleared Prime Meridian",
+   "description": "As Commando, complete the Event on Prime Meridian.",
+   "hidden": 0,
+   "percent": 4.7
+  },
+  {
+   "name": "EngiClearMeridianEvent",
+   "displayName": "Engineer: Cleared Prime Meridian",
+   "description": "As Engineer, complete the Event on Prime Meridian.",
+   "hidden": 0,
+   "percent": 4.9
+  },
+  {
+   "name": "HuntressClearMeridianEvent",
+   "displayName": "Huntress: Cleared Prime Meridian",
+   "description": "As Huntress, complete the Event on Prime Meridian.",
+   "hidden": 0,
+   "percent": 5
+  },
+  {
+   "name": "LoaderClearMeridianEvent",
+   "displayName": "Loader: Cleared Prime Meridian",
+   "description": "As Loader, complete the Event on Prime Meridian.",
+   "hidden": 0,
+   "percent": 3.9
+  },
+  {
+   "name": "ToolbotClearMeridianEvent",
+   "displayName": "MUL-T: Cleared Prime Meridian",
+   "description": "As MUL-T, complete the Event on Prime Meridian.",
+   "hidden": 0,
+   "percent": 4
+  },
+  {
+   "name": "MercClearMeridianEvent",
+   "displayName": "Mercenary: Cleared Prime Meridian",
+   "description": "As Mercenary, complete the Event on Prime Meridian.",
+   "hidden": 0,
+   "percent": 4.2
+  },
+  {
+   "name": "RailgunnerClearMeridianEvent",
+   "displayName": "Railgunner: Cleared Prime Meridian",
+   "description": "As Railgunner, complete the Event on Prime Meridian.",
+   "hidden": 0,
+   "percent": 4.7
+  },
+  {
+   "name": "TreebotClearMeridianEvent",
+   "displayName": "REX: Cleared Prime Meridian",
+   "description": "As REX, complete the Event on Prime Meridian.",
+   "hidden": 0,
+   "percent": 3.3
+  },
+  {
+   "name": "VoidSurvivorClearMeridianEvent",
+   "displayName": "Void Fiend: Cleared Prime Meridian",
+   "description": "As Void Fiend, complete the Event on Prime Meridian.",
+   "hidden": 0,
+   "percent": 4.1
+  },
+  {
+   "name": "ObtainArtifactRebirth",
+   "displayName": "Experienced Rebirth",
+   "description": "Gain the power of another life by offering to the Shrine of Rebirth.",
+   "hidden": 0,
+   "percent": 10.5
+  },
+  {
+   "name": "ObtainArtifactDevotion",
+   "displayName": "Trial of Devotion",
+   "description": "Complete the Trial of Devotion.",
+   "hidden": 0,
+   "percent": 4.7
+  },
+  {
+   "name": "ObtainArtifactDelusion",
+   "displayName": "Trial of Delusion",
+   "description": "Complete the Trial of Delusion.",
+   "hidden": 0,
+   "percent": 4.4
+  },
+  {
+   "name": "EngiPurge",
+   "displayName": "Engineer: Purge",
+   "description": "",
+   "hidden": 1,
+   "percent": 2.4
+  },
+  {
+   "name": "Bandit2Decompile",
+   "displayName": "Bandit: Accept and Decompile",
+   "description": "",
+   "hidden": 1,
+   "percent": 2
+  },
+  {
+   "name": "CaptainDecompile",
+   "displayName": "Captain: Accept and Decompile",
+   "description": "",
+   "hidden": 1,
+   "percent": 2
+  },
+  {
+   "name": "LoaderDecompile",
+   "displayName": "Loader: Accept and Decompile",
+   "description": "",
+   "hidden": 1,
+   "percent": 1.9
+  },
+  {
+   "name": "MageDecompile",
+   "displayName": "Artificer: Accept and Decompile",
+   "description": "",
+   "hidden": 1,
+   "percent": 2
+  },
+  {
+   "name": "TreebotDecompile",
+   "displayName": "REX: Accept and Decompile",
+   "description": "",
+   "hidden": 1,
+   "percent": 1.8
+  },
+  {
+   "name": "CommandoPurge",
+   "displayName": "Commando: Purge",
+   "description": "",
+   "hidden": 1,
+   "percent": 2.5
+  },
+  {
+   "name": "CrocoPurge",
+   "displayName": "Acrid: Purge",
+   "description": "",
+   "hidden": 1,
+   "percent": 2.2
+  },
+  {
+   "name": "HuntressPurge",
+   "displayName": "Huntress: Purge",
+   "description": "",
+   "hidden": 1,
+   "percent": 2.5
+  },
+  {
+   "name": "MercPurge",
+   "displayName": "Mercenary: Purge",
+   "description": "",
+   "hidden": 1,
+   "percent": 2.2
+  },
+  {
+   "name": "ToolbotPurge",
+   "displayName": "MUL-T: Purge",
+   "description": "",
+   "hidden": 1,
+   "percent": 2.1
+  },
+  {
+   "name": "DrifterClearGameMonsoon",
+   "displayName": "Drifter: Mastery",
+   "description": "",
+   "hidden": 1,
+   "percent": 2.4
+  },
+  {
+   "name": "DrifterJunkCubeAchievement",
+   "displayName": "Drifter: Trash Compactor",
+   "description": "As Drifter carry 20 temporary items at once.",
+   "hidden": 0,
+   "percent": 3.8
+  },
+  {
+   "name": "DrifterTinkerAchievement",
+   "displayName": "Drifter: Leave No Trace",
+   "description": "As Drifter claim the contents of the lost backpack in the vault of Solutional Haunt.",
+   "hidden": 0,
+   "percent": 2.7
+  },
+  {
+   "name": "DrifterTornadoSlamAchievement",
+   "displayName": "Drifter: In The Bag",
+   "description": "As Drifter defeat a boss from the challenge of the Mountain using a Shrine of the Mountain.",
+   "hidden": 0,
+   "percent": 2.5
+  },
+  {
+   "name": "DroneTechUniqueDrones",
+   "displayName": "Operator: Putting Together a Team",
+   "description": "As Operator recruit 5 different drones.",
+   "hidden": 0,
+   "percent": 6.6
+  },
+  {
+   "name": "DroneTechDefeatVultureBossWhileAirborne",
+   "displayName": "Operator: Not So Different",
+   "description": "As Operator defeat the teleporter boss on Conduit Canyon without touching the ground.",
+   "hidden": 0,
+   "percent": 2.1
+  },
+  {
+   "name": "DroneTechJuggleLemurian",
+   "displayName": "Operator: That Just Happened",
+   "description": "As Operator keep an Elder Lemurian airborne for 10 seconds.",
+   "hidden": 0,
+   "percent": 2.4
+  },
+  {
+   "name": "DroneTechTrickshot",
+   "displayName": "Operator: That All You Got?",
+   "description": "As Operator kill 4 different types of monsters with a single ricochet.",
+   "hidden": 0,
+   "percent": 3.9
+  },
+  {
+   "name": "DroneTechClearGameMonsoon",
+   "displayName": "Operator: Mastery",
+   "description": "",
+   "hidden": 1,
+   "percent": 3.2
+  },
+  {
+   "name": "FreeDrifter",
+   "displayName": "Lost in Transit",
+   "description": "",
+   "hidden": 1,
+   "percent": 7.4
+  },
+  {
+   "name": "ObtainArtifactPrestige",
+   "displayName": "Trial of Prestige",
+   "description": "Complete the Trial of Prestige",
+   "hidden": 0,
+   "percent": 2.8
+  },
+  {
+   "name": "ChampRushRitualCompleted",
+   "displayName": "A Broken Ritual",
+   "description": "",
+   "hidden": 1,
+   "percent": 2.9
+  },
+  {
+   "name": "AcolyteClearGameMonsoon",
+   "displayName": "Acolyte: Mastery",
+   "description": "As Acolyte, beat the game or obliterate on Monsoon.",
+   "hidden": 0,
+   "percent": 0.9
+  },
+  {
+   "name": "AcolyteClearUltima",
+   "displayName": "Acolyte: Memento Mori",
+   "description": "As Acolyte, defeat what lies beyond the door of Soulbound Threshold.",
+   "hidden": 0,
+   "percent": 0.8
+  },
+  {
+   "name": "AcolyteReaperMultiKill",
+   "displayName": "Acolyte: Bloodbath",
+   "description": "As Acolyte, kill 15 enemies within one transformation into the Anima Harvester.",
+   "hidden": 0,
+   "percent": 1.7
+  },
+  {
+   "name": "AcolyteJuggleLemurian",
+   "displayName": "Acolyte: Not Even Close",
+   "description": "As Acolyte, keep an Elder Lemurian airborne for 11 seconds.",
+   "hidden": 0,
+   "percent": 0.9
+  },
+  {
+   "name": "AcolyteUniqueSacrifices",
+   "displayName": "Acolyte: Hit List",
+   "description": "As Acolyte, land a killing blow with Sacrifice on 20 different types of monsters in a single run.",
+   "hidden": 0,
+   "percent": 0.9
+  },
+  {
+   "name": "Enforcer2ClearGameMonsoon",
+   "displayName": "Enforcer: Mastery",
+   "description": "As Enforcer, beat the game or obliterate on Monsoon.",
+   "hidden": 0,
+   "percent": 1.1
+  },
+  {
+   "name": "Enforcer2ClearChampRush",
+   "displayName": "Enforcer: Dying to Meet You",
+   "description": "As Enforcer, complete Soulbound Threshold before the 4th Teleporter event.",
+   "hidden": 0,
+   "percent": 1.3
+  },
+  {
+   "name": "Enforcer2RepeatedlyDamageMagmaWorm",
+   "displayName": "Enforcer: Burning Lead",
+   "description": "As Enforcer, shoot a Magma Worm 24 times in 12 seconds.",
+   "hidden": 0,
+   "percent": 0.9
+  },
+  {
+   "name": "Enforcer2ParryVagrant",
+   "displayName": "Enforcer: +PARRY",
+   "description": "As Enforcer, parry a Wandering Vagrant's supernova.",
+   "hidden": 0,
+   "percent": 2
+  },
+  {
+   "name": "Enforcer2TankTitanLaser",
+   "displayName": "Enforcer: Indomitable",
+   "description": "As Enforcer, survive an entire Stone Titan's laser without blocking.",
+   "hidden": 0,
+   "percent": 1.6
+  },
+  {
+   "name": "Enforcer2BlockXTeleporter",
+   "displayName": "Enforcer: Safe and Sound",
+   "description": "As Enforcer, block the attacks of 12 enemies during a single teleporter event.",
+   "hidden": 0,
+   "percent": 3
+  },
+  {
+   "name": "CommandoClearChampRush",
+   "displayName": "Commando: Dying to Meet You",
+   "description": "As Commando, complete Soulbound Threshold before the 4th Teleporter event.",
+   "hidden": 0,
+   "percent": 0.8
+  },
+  {
+   "name": "HuntressClearChampRush",
+   "displayName": "Huntress: Dying to Meet You",
+   "description": "As Huntress, complete Soulbound Threshold before the 4th Teleporter event.",
+   "hidden": 0,
+   "percent": 0.7
+  },
+  {
+   "name": "Bandit2ClearUltima",
+   "displayName": "Bandit: Memento Mori",
+   "description": "As Bandit, defeat what lies beyond the door of Soulbound Threshold.",
+   "hidden": 0,
+   "percent": 0.6
+  },
+  {
+   "name": "ToolbotClearGameHexes",
+   "displayName": "MUL-T: Against All Odds",
+   "description": "As MUL-T, complete a run while holding 10 Hexes.",
+   "hidden": 0,
+   "percent": 0.5
+  },
+  {
+   "name": "EngiClearUltima",
+   "displayName": "Engineer: Memento Mori",
+   "description": "As Engineer, defeat what lies beyond the door of Soulbound Threshold.",
+   "hidden": 0,
+   "percent": 0.7
+  },
+  {
+   "name": "MageClearUltima",
+   "displayName": "Artificer: Memento Mori",
+   "description": "As Artificer, defeat what lies beyond the door of Soulbound Threshold.",
+   "hidden": 0,
+   "percent": 0.6
+  },
+  {
+   "name": "MercClearGameHexes",
+   "displayName": "Mercenary: Against All Odds",
+   "description": "As Mercenary, complete a run while holding 10 Hexes.",
+   "hidden": 0,
+   "percent": 0.5
+  },
+  {
+   "name": "TreebotClearUltima",
+   "displayName": "REX: Memento Mori",
+   "description": "As REX, defeat what lies beyond the door of Soulbound Threshold.",
+   "hidden": 0,
+   "percent": 0.5
+  },
+  {
+   "name": "LoaderClearGameHexes",
+   "displayName": "Loader: Against All Odds",
+   "description": "As Loader, complete a run while holding 10 Hexes.",
+   "hidden": 0,
+   "percent": 0.5
+  },
+  {
+   "name": "CrocoClearChampRush",
+   "displayName": "Acrid: Dying to Meet You",
+   "description": "As Acrid, complete Soulbound Threshold before the 4th Teleporter event.",
+   "hidden": 0,
+   "percent": 0.7
+  },
+  {
+   "name": "CaptainClearUltima",
+   "displayName": "Captain: Memento Mori",
+   "description": "As Captain, defeat what lies beyond the door of Soulbound Threshold.",
+   "hidden": 0,
+   "percent": 0.5
+  },
+  {
+   "name": "RailgunnerClearGameHexes",
+   "displayName": "Railgunner: Against All Odds",
+   "description": "As Railgunner, complete a run while holding 10 Hexes.",
+   "hidden": 0,
+   "percent": 0.6
+  },
+  {
+   "name": "VoidSurvivorClearGameHexes",
+   "displayName": "?V??oid Fiend?: Against All Odds",
+   "description": "As ?V??oid Fiend?, complete a run while holding 10 Hexes.",
+   "hidden": 0,
+   "percent": 0.5
+  },
+  {
+   "name": "SeekerClearChampRush",
+   "displayName": "Seeker: Dying to Meet You",
+   "description": "As Seeker, complete Soulbound Threshold before the 4th Teleporter event.",
+   "hidden": 0,
+   "percent": 0.7
+  },
+  {
+   "name": "FalseSonClearGameHexes",
+   "displayName": "False Son: Against All Odds",
+   "description": "As False Son, complete a run while holding 10 Hexes.",
+   "hidden": 0,
+   "percent": 0.6
+  },
+  {
+   "name": "ChefClearChampRush",
+   "displayName": "CHEF: Dying to Meet You",
+   "description": "As CHEF, complete Soulbound Threshold before the 4th Teleporter event.",
+   "hidden": 0,
+   "percent": 0.5
+  },
+  {
+   "name": "MagePillarSkip",
+   "displayName": "Artificer: One Giant Leap",
+   "description": "As Artificer, reach the final boss on the moon without activating a pillar.",
+   "hidden": 0,
+   "percent": 1.1
+  },
+  {
+   "name": "CommandoBeatBrotherMaxKarma",
+   "displayName": "Commando: Retribution",
+   "description": "As Commando, defeat the final boss after earning 8 karma.",
+   "hidden": 0,
+   "percent": 0.8
+  },
+  {
+   "name": "EngiBatteryDrone",
+   "displayName": "Engineer: Mad Scientist",
+   "description": "As Engineer, repair an Equipment Drone with an Escape Pod's Fuel Array.",
+   "hidden": 0,
+   "percent": 1.6
+  },
+  {
+   "name": "HuntressCollectArtifact",
+   "displayName": "Huntress: Tomb Raider",
+   "description": "As Huntress, obtain an Artifact from the Bulwark's Ambry in 25 minutes or less.",
+   "hidden": 0,
+   "percent": 1.1
+  },
+  {
+   "name": "TreebotClearGameWithLunars",
+   "displayName": "REX: Invasive Growth",
+   "description": "As REX, beat the game with at least 5 different Lunar items.",
+   "hidden": 0,
+   "percent": 0.7
+  },
+  {
+   "name": "CrocoClearGameRestack",
+   "displayName": "Acrid: Miracle",
+   "description": "As Acrid, beat the game after sequencing your items at least once.",
+   "hidden": 0,
+   "percent": 0.7
+  }
+ ]
+}

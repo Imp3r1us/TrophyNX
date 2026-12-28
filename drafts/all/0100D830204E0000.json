@@ -1,0 +1,47 @@
+{
+ "title_id": "0100D830204E0000",
+ "name": "Tape to Tape",
+ "reader": "json",
+ "save_files": [
+  "profileV2.es3",
+  "config.es3",
+  "GameplaySettings.es3",
+  "profileV2.es1",
+  "profileV2.es2",
+  "profileV2.es4"
+ ],
+ "_steam_appid": 1566200,
+ "_generated": "pc2switch (review before use)",
+ "achievements": [
+  {
+   "id": "complete_tutorial",
+   "name": "Future Legend",
+   "desc": "Complete the tutorial",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "completedTutorial/value",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "COMPLETE_TUTORIAL",
+   "_steam_percent": 76.4
+  },
+  {
+   "id": "unlock_v2_mark_bench",
+   "name": "Mark Bench",
+   "desc": "Mark Bench",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "benchQuestData/value/isMarkBenchCompleted",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "UNLOCK_V2_MARK_BENCH",
+   "hidden": true,
+   "_steam_percent": 20.6
+  }
+ ],
+ "_compat": "switch"
+}

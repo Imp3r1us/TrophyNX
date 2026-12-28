@@ -1,0 +1,139 @@
+{
+ "appid": 1388880,
+ "name": "Doki Doki Literature Club Plus!",
+ "achievements": [
+  {
+   "name": "act_2",
+   "displayName": "Start a New Game",
+   "description": "Start a New Game.",
+   "hidden": 0,
+   "percent": 60.9
+  },
+  {
+   "name": "perfect_poem_sayori",
+   "displayName": "Perfect! Sayori",
+   "description": "Write a perfect poem for Sayori.",
+   "hidden": 0,
+   "percent": 23.9
+  },
+  {
+   "name": "perfect_poem_natsuki",
+   "displayName": "Perfect! Natsuki",
+   "description": "Write a perfect poem for Natsuki.",
+   "hidden": 0,
+   "percent": 22.1
+  },
+  {
+   "name": "perfect_poem_yuri",
+   "displayName": "Perfect! Yuri",
+   "description": "Write a perfect poem for Yuri.",
+   "hidden": 0,
+   "percent": 22.7
+  },
+  {
+   "name": "perfect_poem_monika",
+   "displayName": "Perfect! Monika",
+   "description": "Write a perfect poem for Monika.",
+   "hidden": 0,
+   "percent": 53.3
+  },
+  {
+   "name": "epilogue_cg",
+   "displayName": "Friendship and Literature",
+   "description": "Finish all of the Side Stories.",
+   "hidden": 0,
+   "percent": 15.7
+  },
+  {
+   "name": "testvm_open",
+   "displayName": "Breakthrough",
+   "description": "Achieve 100% data collection.",
+   "hidden": 0,
+   "percent": 9.3
+  },
+  {
+   "name": "final_message",
+   "displayName": "Thank you",
+   "description": "",
+   "hidden": 1,
+   "percent": 48.5
+  },
+  {
+   "name": "dan_message",
+   "displayName": "Dan says hi",
+   "description": "",
+   "hidden": 1,
+   "percent": 18.4
+  },
+  {
+   "name": "speed_poetry",
+   "displayName": "Any% WR attempts",
+   "description": "",
+   "hidden": 1,
+   "percent": 44.7
+  },
+  {
+   "name": "monika_topics_15",
+   "displayName": "She will never be real",
+   "description": "",
+   "hidden": 1,
+   "percent": 25.4
+  },
+  {
+   "name": "poetry_slam",
+   "displayName": "Doki Doki Poetry Slam",
+   "description": "",
+   "hidden": 1,
+   "percent": 60.7
+  },
+  {
+   "name": "draw_boxes",
+   "displayName": "Good feature",
+   "description": "",
+   "hidden": 1,
+   "percent": 16.3
+  },
+  {
+   "name": "change_wallpaper",
+   "displayName": "Error",
+   "description": "",
+   "hidden": 1,
+   "percent": 52.2
+  },
+  {
+   "name": "killed_everyone",
+   "displayName": "Ruin everything",
+   "description": "",
+   "hidden": 1,
+   "percent": 51.4
+  },
+  {
+   "name": "dont_quit",
+   "displayName": "No",
+   "description": "",
+   "hidden": 1,
+   "percent": 44.5
+  },
+  {
+   "name": "mixtape",
+   "displayName": "Buy my mixtape",
+   "description": "",
+   "hidden": 1,
+   "percent": 17.5
+  },
+  {
+   "name": "project_plan_open",
+   "displayName": "Stonks",
+   "description": "",
+   "hidden": 1,
+   "percent": 14.7
+  },
+  {
+   "name": "second_delete",
+   "displayName": "2-Stocked",
+   "description": "",
+   "hidden": 1,
+   "percent": 31.2
+  }
+ ]
+}

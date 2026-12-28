@@ -1,0 +1,52 @@
+{
+ "title_id": "0100690020FBE000",
+ "name": "Formula Legends",
+ "reader": "gvas",
+ "save_files": [
+  "GameProgression",
+  "EnhancedInputUserSettings"
+ ],
+ "_steam_appid": 3194360,
+ "_generated": "pc2switch (review before use)",
+ "achievements": [
+  {
+   "id": "achievement_02",
+   "name": "Trackmania",
+   "desc": "Unlock all tracks",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "paths": [
+     "GameProgressionSlots/ProgressionData/LastStoryCompetitionData/CompetitionSettings/TrackRowIds[=Belgium_V]",
+     "GameProgressionSlots/ProgressionData/LastStoryCompetitionData/CompetitionSettings/TrackRowIds[=France_V]",
+     "GameProgressionSlots/ProgressionData/LastStoryCompetitionData/CompetitionSettings/TrackRowIds[=ItalyGP_V]",
+     "GameProgressionSlots/ProgressionData/LastStoryCompetitionData/CompetitionSettings/TrackRowIds[=GermanyGP_V]"
+    ],
+    "target": 4
+   },
+   "_draft": "maybe",
+   "_api": "ACHIEVEMENT_02",
+   "_steam_percent": 6.6
+  },
+  {
+   "id": "achievement_04",
+   "name": "Time addicted",
+   "desc": "Make at least one best time in all tracks in Time Attack mode",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "paths": [
+     "GameProgressionSlots/ProgressionData/LastStoryCompetitionData/CompetitionSettings/TrackRowIds[=Belgium_V]",
+     "GameProgressionSlots/ProgressionData/LastStoryCompetitionData/CompetitionSettings/TrackRowIds[=France_V]",
+     "GameProgressionSlots/ProgressionData/LastStoryCompetitionData/CompetitionSettings/TrackRowIds[=ItalyGP_V]",
+     "GameProgressionSlots/ProgressionData/LastStoryCompetitionData/CompetitionSettings/TrackRowIds[=GermanyGP_V]"
+    ],
+    "target": 4
+   },
+   "_draft": "maybe",
+   "_api": "ACHIEVEMENT_04",
+   "_steam_percent": 0.9
+  }
+ ],
+ "_compat": "switch"
+}

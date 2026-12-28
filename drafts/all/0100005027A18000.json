@@ -1,0 +1,13 @@
+{
+ "title_id": "0100005027A18000",
+ "name": "Graveyard Keeper 2",
+ "reader": "json",
+ "save_files": [
+  "settings.json",
+  "Switch_1.info"
+ ],
+ "_steam_appid": 4358690,
+ "_generated": "pc2switch (review before use)",
+ "achievements": [],
+ "_compat": "switch"
+}

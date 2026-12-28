@@ -1,0 +1,167 @@
+{
+ "title_id": "0100CF401A98E000",
+ "name": "Contra: Operation Galuga",
+ "reader": "nrbf",
+ "save_files": [
+  "savefile"
+ ],
+ "_steam_appid": 2235020,
+ "_generated": "pc2switch (review before use)",
+ "achievements": [
+  {
+   "id": "achievement_02",
+   "name": "New Hotness",
+   "desc": "Overload a special weapon.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "Values[0]/m_userSaveStates[13]/CumulativeWeaponTypeOverloadFlags",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "ACHIEVEMENT_02",
+   "_steam_percent": 81.5
+  },
+  {
+   "id": "achievement_03",
+   "name": "Locked & Overloaded",
+   "desc": "Overload each weapon type at least once.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "Values[0]/m_userSaveStates[13]/CumulativeWeaponTypeOverloadFlags",
+    "target": 252
+   },
+   "_draft": "maybe",
+   "_api": "ACHIEVEMENT_03",
+   "_steam_percent": 26.6
+  },
+  {
+   "id": "achievement_06",
+   "name": "Consider yourself a Hero",
+   "desc": "Complete Arcade Mode.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "Values[0]/m_userSaveStates[5]/ArcadeGameData/InProgress",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "ACHIEVEMENT_06",
+   "_steam_percent": 11
+  },
+  {
+   "id": "achievement_09",
+   "name": "Infiltration",
+   "desc": "Complete Stage 1 in Story Mode.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "Values[0]/m_userSaveStates[8]/FlagData/m_storyModeFlags",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "ACHIEVEMENT_09",
+   "_steam_percent": 70.1
+  },
+  {
+   "id": "achievement_10",
+   "name": "Valuable Intel",
+   "desc": "Complete Stage 2 in Story Mode.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "Values[0]/m_userSaveStates[8]/FlagData/m_storyModeFlags",
+    "target": 2
+   },
+   "_draft": "maybe",
+   "_api": "ACHIEVEMENT_10",
+   "_steam_percent": 53.1
+  },
+  {
+   "id": "achievement_11",
+   "name": "A New Ally?",
+   "desc": "Complete Stage 3 in Story Mode.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "Values[0]/m_userSaveStates[8]/FlagData/m_storyModeFlags",
+    "target": 3
+   },
+   "_draft": "maybe",
+   "_api": "ACHIEVEMENT_11",
+   "_steam_percent": 42.5
+  },
+  {
+   "id": "achievement_12",
+   "name": "Desperate Plan",
+   "desc": "Complete Stage 4 in Story Mode.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "Values[0]/m_userSaveStates[8]/FlagData/m_storyModeFlags",
+    "target": 4
+   },
+   "_draft": "maybe",
+   "_api": "ACHIEVEMENT_12",
+   "_steam_percent": 36.7
+  },
+  {
+   "id": "achievement_13",
+   "name": "Confronting Fate",
+   "desc": "Complete Stage 5 in Story Mode.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "Values[0]/m_userSaveStates[8]/FlagData/m_storyModeFlags",
+    "target": 5
+   },
+   "_draft": "maybe",
+   "_api": "ACHIEVEMENT_13",
+   "_steam_percent": 32.8
+  },
+  {
+   "id": "achievement_14",
+   "name": "Lost Cause",
+   "desc": "Complete Stage 6 in Story Mode.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "Values[0]/m_userSaveStates[8]/FlagData/m_storyModeFlags",
+    "target": 6
+   },
+   "_draft": "maybe",
+   "_api": "ACHIEVEMENT_14",
+   "_steam_percent": 28
+  },
+  {
+   "id": "achievement_15",
+   "name": "At Evil's Doorstep",
+   "desc": "Complete Stage 7 in Story Mode.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "Values[0]/m_userSaveStates[8]/FlagData/m_storyModeFlags",
+    "target": 7
+   },
+   "_draft": "maybe",
+   "_api": "ACHIEVEMENT_15",
+   "_steam_percent": 26.7
+  },
+  {
+   "id": "achievement_16",
+   "name": "Earth is Saved",
+   "desc": "Complete Stage 8 in Story Mode.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "Values[0]/m_userSaveStates[8]/FlagData/m_storyModeFlags",
+    "target": 8
+   },
+   "_draft": "maybe",
+   "_api": "ACHIEVEMENT_16",
+   "_steam_percent": 24.2
+  }
+ ],
+ "_compat": "switch"
+}

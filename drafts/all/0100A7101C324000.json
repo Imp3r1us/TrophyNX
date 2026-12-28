@@ -1,0 +1,167 @@
+{
+ "title_id": "0100A7101C324000",
+ "name": "Ultimate Racing 2D 2",
+ "reader": "json",
+ "save_files": [
+  "savefile.sav"
+ ],
+ "_steam_appid": 1285230,
+ "_generated": "pc2switch (review before use)",
+ "achievements": [
+  {
+   "id": "1",
+   "name": "Race Winner",
+   "desc": "Win a race for the first time.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "achievements_wins1",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "1",
+   "_steam_percent": 58.6
+  },
+  {
+   "id": "4",
+   "name": "Pole Position",
+   "desc": "Get the fastest time in qualifying.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "qualifying_laps4",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "4",
+   "_steam_percent": 43.2
+  },
+  {
+   "id": "7",
+   "name": "Championship Winner",
+   "desc": "Win a championship for the first time.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "achievements_championship_wins7",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "7",
+   "_steam_percent": 34.8
+  },
+  {
+   "id": "10",
+   "name": "Coin Mode 1k",
+   "desc": "Collect 1,000 coins in coin mode.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "coins_event_mode",
+    "target": 1000
+   },
+   "_draft": "maybe",
+   "_api": "10",
+   "_steam_percent": 10.5
+  },
+  {
+   "id": "11",
+   "name": "Coin Mode 100k",
+   "desc": "Collect 100,000 coins in coin mode.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "coins_event_mode",
+    "target": 100000
+   },
+   "_draft": "maybe",
+   "_api": "11",
+   "_steam_percent": 5.4
+  },
+  {
+   "id": "12",
+   "name": "Coin Mode Billionaire",
+   "desc": "Collect 1,000,000,000 coins in coin mode.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "coin_mode_order",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "12",
+   "_steam_percent": 2.6
+  },
+  {
+   "id": "13",
+   "name": "Season Mode Team Objective",
+   "desc": "Complete your team's objective in season mode.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "season_objective",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "13",
+   "_steam_percent": 27.1
+  },
+  {
+   "id": "16",
+   "name": "Season Mode 10 Seasons",
+   "desc": "Complete 10 seasons in season mode.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "season_mode_seasons",
+    "target": 10
+   },
+   "_draft": "sure",
+   "_api": "16",
+   "_steam_percent": 5.4
+  },
+  {
+   "id": "17",
+   "name": "Event Mode lvl 1",
+   "desc": "Complete lvl 1 in event mode.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "coins_event_mode",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "17",
+   "_steam_percent": 25.8
+  },
+  {
+   "id": "18",
+   "name": "Event Mode lvl 10",
+   "desc": "Complete event mode lvl 10.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "coins_event_mode",
+    "target": 10
+   },
+   "_draft": "maybe",
+   "_api": "18",
+   "_steam_percent": 7.3
+  },
+  {
+   "id": "19",
+   "name": "Event Mode Finish",
+   "desc": "Complete the final event in event mode.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "coins_event_mode",
+    "target": 1000
+   },
+   "_draft": "maybe",
+   "_api": "19",
+   "_steam_percent": 2.6
+  }
+ ],
+ "_compat": "switch"
+}

@@ -1,0 +1,71 @@
+{
+ "title_id": "01002C70245A0000",
+ "name": "Caves of Qud",
+ "reader": "json",
+ "save_files": [
+  "Synced/Achievements.json",
+  "Local/PlayerOptions.json"
+ ],
+ "_steam_appid": 333640,
+ "_generated": "pc2switch (review before use)",
+ "achievements": [
+  {
+   "id": "ach_water_ritual_50_times",
+   "name": "Your Thirst Is Mine, My Water Is Yours",
+   "desc": "Perform the introductory water ritual 100 times.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "Stats/STAT_WATER_RITUALS_PERFORMED/Value",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "ACH_WATER_RITUAL_50_TIMES",
+   "_steam_percent": 8
+  },
+  {
+   "id": "ach_violate_water_ritual",
+   "name": "Oathbreaker",
+   "desc": "Oathbreaker",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "Stats/STAT_WATER_RITUALS_PERFORMED/Value",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "ACH_VIOLATE_WATER_RITUAL",
+   "hidden": true,
+   "_steam_percent": 7.5
+  },
+  {
+   "id": "ach_water_ritual_oboroqoru",
+   "name": "In Contemplation of Eons",
+   "desc": "Perform the water ritual with Oboroqoru, Ape God.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "Stats/STAT_WATER_RITUALS_PERFORMED/Value",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "ACH_WATER_RITUAL_OBOROQORU",
+   "_steam_percent": 2
+  },
+  {
+   "id": "ach_water_ritual_mamon",
+   "name": "Feast Upon the Goat Hearts! *cheers*",
+   "desc": "Perform the water ritual with Mamon Souldrinker.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "Stats/STAT_WATER_RITUALS_PERFORMED/Value",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "ACH_WATER_RITUAL_MAMON",
+   "_steam_percent": 0.9
+  }
+ ],
+ "_compat": "switch"
+}

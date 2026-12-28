@@ -1,0 +1,120 @@
+{
+ "title_id": "010039F01AF5A000",
+ "name": "Trombone Champ",
+ "reader": "nrbf",
+ "save_files": [
+  "tchamp_savev100_0.dat",
+  "tchamp_settingsv100_0.dat",
+  "tchamp_globalsettings.dat",
+  "tchamp_savev100_1.dat",
+  "tchamp_savev100_2.dat",
+  "tchamp_savev100_3.dat",
+  "tchamp_savev100_4.dat"
+ ],
+ "_steam_appid": 1059990,
+ "_generated": "pc2switch (review before use)",
+ "achievements": [
+  {
+   "id": "color_one",
+   "name": "Aesthete",
+   "desc": "Unlock a trombone color",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "chosen_pattern_color_a",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "COLOR_ONE",
+   "_steam_percent": 25.7
+  },
+  {
+   "id": "color_all",
+   "name": "Apex Aesthete",
+   "desc": "Unlock all trombone colors",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "chosen_pattern_color_a",
+    "target": 100
+   },
+   "_draft": "maybe",
+   "_api": "COLOR_ALL",
+   "_steam_percent": 16.8
+  },
+  {
+   "id": "card_sack",
+   "name": "Yo! I Got a Sack",
+   "desc": "Get a sack",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "first_time_in_cards",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "CARD_SACK",
+   "_steam_percent": 56.8
+  },
+  {
+   "id": "card_friend",
+   "name": "New Friend",
+   "desc": "New Friend",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "first_time_in_cards",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "CARD_FRIEND",
+   "hidden": true,
+   "_steam_percent": 29.2
+  },
+  {
+   "id": "trombone_champ",
+   "name": "TROMBONE CHAMP",
+   "desc": "Become the Trombone Champ of Legend",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "progression_trombone_champ",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "TROMBONE_CHAMP",
+   "_steam_percent": 10.6
+  },
+  {
+   "id": "card_gold_one",
+   "name": "I DID ENGOLDENATION",
+   "desc": "I DID ENGOLDENATION",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "first_time_in_cards",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "CARD_GOLD_ONE",
+   "hidden": true,
+   "_steam_percent": 4.7
+  },
+  {
+   "id": "card_gold_all",
+   "name": "ENGOLDENATION GOD",
+   "desc": "ENGOLDENATION GOD",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "first_time_in_cards",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "CARD_GOLD_ALL",
+   "hidden": true,
+   "_steam_percent": 2.5
+  }
+ ],
+ "_compat": "switch"
+}

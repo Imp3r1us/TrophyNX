@@ -1,0 +1,16 @@
+{
+ "title_id": "010077B00E046000",
+ "name": "Spyro™ Reignited Trilogy",
+ "reader": "gvas",
+ "save_files": [
+  "FalconSave.106",
+  "FalconSave.101",
+  "FalconSave.102",
+  "FalconSave.103",
+  "FalconSave.104"
+ ],
+ "_steam_appid": 996580,
+ "_generated": "pc2switch (review before use)",
+ "achievements": [],
+ "_compat": "switch"
+}

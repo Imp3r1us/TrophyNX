@@ -1,0 +1,160 @@
+{
+ "appid": 2078350,
+ "name": "Bluey: The Videogame",
+ "achievements": [
+  {
+   "name": "2",
+   "displayName": "It's like a zoo down here!",
+   "description": "Round up all the Animals",
+   "hidden": 0,
+   "percent": 93.5
+  },
+  {
+   "name": "3",
+   "displayName": "Flamingo Queen",
+   "description": "Rescue Muffin",
+   "hidden": 0,
+   "percent": 75.1
+  },
+  {
+   "name": "4",
+   "displayName": "Give me squeaky!",
+   "description": "Feed Chattermax",
+   "hidden": 0,
+   "percent": 64.4
+  },
+  {
+   "name": "5",
+   "displayName": "Freeze!",
+   "description": "Freeze Mort Two Times",
+   "hidden": 0,
+   "percent": 58
+  },
+  {
+   "name": "6",
+   "displayName": "Gone With The Wind",
+   "description": "Finish Episode 1",
+   "hidden": 0,
+   "percent": 90.9
+  },
+  {
+   "name": "7",
+   "displayName": "Classic Stripe",
+   "description": "Finish Episode 2",
+   "hidden": 0,
+   "percent": 75
+  },
+  {
+   "name": "8",
+   "displayName": "Gotcha",
+   "description": "Finish Episode 3",
+   "hidden": 0,
+   "percent": 63
+  },
+  {
+   "name": "9",
+   "displayName": "The Creek is beautiful!",
+   "description": "Finish Episode 4",
+   "hidden": 0,
+   "percent": 55.2
+  },
+  {
+   "name": "10",
+   "displayName": "Family matters",
+   "description": "Play as all four members of the Heeler Family",
+   "hidden": 0,
+   "percent": 47.9
+  },
+  {
+   "name": "11",
+   "displayName": "Pretty cool leaves",
+   "description": "",
+   "hidden": 1,
+   "percent": 32.5
+  },
+  {
+   "name": "12",
+   "displayName": "Bouncy house",
+   "description": "",
+   "hidden": 1,
+   "percent": 53
+  },
+  {
+   "name": "13",
+   "displayName": "Toast is ready",
+   "description": "",
+   "hidden": 1,
+   "percent": 50.8
+  },
+  {
+   "name": "14",
+   "displayName": "Slide, Slide, Slide",
+   "description": "",
+   "hidden": 1,
+   "percent": 5.4
+  },
+  {
+   "name": "15",
+   "displayName": "Hattrick",
+   "description": "",
+   "hidden": 1,
+   "percent": 16.6
+  },
+  {
+   "name": "16",
+   "displayName": "All the things!",
+   "description": "Unlock all the puzzle pieces from the first page of the Sticker Book",
+   "hidden": 0,
+   "percent": 19.8
+  },
+  {
+   "name": "17",
+   "displayName": "Sticky Situation",
+   "description": "Collect all the Stickers in the first page of the Sticker Book",
+   "hidden": 0,
+   "percent": 9.2
+  },
+  {
+   "name": "18",
+   "displayName": "Fancy ladies!",
+   "description": "Unlock the first 34 Costumes",
+   "hidden": 0,
+   "percent": 35
+  },
+  {
+   "name": "19",
+   "displayName": "Holidays!",
+   "description": "Complete the first page of the Sticker Book",
+   "hidden": 0,
+   "percent": 9
+  },
+  {
+   "name": "20",
+   "displayName": "Keepie Uppie Expert",
+   "description": "Hit the balloon 25 times before it hits the ground",
+   "hidden": 0,
+   "percent": 40.9
+  },
+  {
+   "name": "21",
+   "displayName": "The only way to travel on lava",
+   "description": "Win 5 games of Ground is Lava",
+   "hidden": 0,
+   "percent": 24.3
+  },
+  {
+   "name": "22",
+   "displayName": "Don't Let Go",
+   "description": "Win 5 games of Chattermax Chase",
+   "hidden": 0,
+   "percent": 18
+  },
+  {
+   "name": "23",
+   "displayName": "Island Rhythms!",
+   "description": "Freeze Everyone in less than 30 seconds",
+   "hidden": 0,
+   "percent": 26.9
+  }
+ ]
+}

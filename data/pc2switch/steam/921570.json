@@ -1,0 +1,622 @@
+{
+ "appid": 921570,
+ "name": "OCTOPATH TRAVELER™",
+ "achievements": [
+  {
+   "name": "ACHIEVEMENT_000",
+   "displayName": "A Story All Your Own",
+   "description": "Unlocked all achievements.",
+   "hidden": 0,
+   "percent": 1
+  },
+  {
+   "name": "ACHIEVEMENT_001",
+   "displayName": "Setting Out – The Kindling",
+   "description": "The ember from the Cave of Origin in hand, Ophilia embarks on the first leg of the Kindling as the Flamebearer.",
+   "hidden": 0,
+   "percent": 58.1
+  },
+  {
+   "name": "ACHIEVEMENT_002",
+   "displayName": "Gentle Guidance",
+   "description": "Rite completed, Ophilia helps three quarreling children mend their friendship before setting out for her next destination.",
+   "hidden": 0,
+   "percent": 31.8
+  },
+  {
+   "name": "ACHIEVEMENT_003",
+   "displayName": "The Savior",
+   "description": "Ophilia rescues the child kidnapped by the Savior's followers and performs the rite, but she is later betrayed by Lianna. Ophilia must hurry to Wispermill in the Flatlands in pursuit of her sister and the stolen ember.",
+   "hidden": 0,
+   "percent": 22.3
+  },
+  {
+   "name": "ACHIEVEMENT_004",
+   "displayName": "A Hill to Remember",
+   "description": "The Savior defeated and Lianna saved, Ophilia continues offering guidance to the people of the realm. May the Sacred Flame light your path.",
+   "hidden": 0,
+   "percent": 18.5
+  },
+  {
+   "name": "ACHIEVEMENT_005",
+   "displayName": "Setting Out – The Search for Truth",
+   "description": "Driven from the academy, Cyrus sets out to unravel the mystery of From the Far Reaches of Hell, a tome missing for fifteen years.",
+   "hidden": 0,
+   "percent": 59.2
+  },
+  {
+   "name": "ACHIEVEMENT_006",
+   "displayName": "Traces of the Tome",
+   "description": "After Cyrus solves the mystery of the missing townspeople, he and Odette ascertain where a copy of the tome was reproduced.",
+   "hidden": 0,
+   "percent": 32.8
+  },
+  {
+   "name": "ACHIEVEMENT_007",
+   "displayName": "The Demonic Headmaster",
+   "description": "Yvon defeated, Cyrus chases after the mastermind behind the plot: Lucia, the headmaster's secretary.",
+   "hidden": 0,
+   "percent": 22.4
+  },
+  {
+   "name": "ACHIEVEMENT_008",
+   "displayName": "For the Future's Sake",
+   "description": "After defeating Lucia in the ancient ruins, Cyrus succeeds in deciphering From the Far Reaches of Hell. He continues his research, resolute in his personal mission to see knowledge passed on to future generations.",
+   "hidden": 0,
+   "percent": 18.8
+  },
+  {
+   "name": "ACHIEVEMENT_009",
+   "displayName": "Setting Out – In Search of Treasure",
+   "description": "Tressa dreams of becoming a renowned merchant. With the mysterious notebook she received from Captain Leon in hand, she sets out on her journey to see all the treasures the world holds.",
+   "hidden": 0,
+   "percent": 58.1
+  },
+  {
+   "name": "ACHIEVEMENT_010",
+   "displayName": "The Merchants' Fair",
+   "description": "Tressa rescues her rival, Ali, and drives Morlock from the town. Before resuming her journey, Tressa promises Ali they will one day meet again at the Merchants' Fair.",
+   "hidden": 0,
+   "percent": 32.9
+  },
+  {
+   "name": "ACHIEVEMENT_011",
+   "displayName": "The Most Precious Treasure",
+   "description": "After reuniting with Leon and hearing him tell of his friend Baltazar, Tressa wonders just what she treasures most. With those thoughts in mind, she makes for Grandport and the Merchants' Fair.",
+   "hidden": 0,
+   "percent": 23.7
+  },
+  {
+   "name": "ACHIEVEMENT_012",
+   "displayName": "The Next Chapter",
+   "description": "Content in the knowledge that her journey itself was her treasure all along, Tressa entrusts the next chapter of the journal to Noa and presses on, determined to become a famed merchant.",
+   "hidden": 0,
+   "percent": 18.2
+  },
+  {
+   "name": "ACHIEVEMENT_013",
+   "displayName": "Setting Out – Renewed Purpose",
+   "description": "The denizens of Cobbleston come out to give their hero Olberic a proper sendoff. The battle with the brigands behind him, Olberic sets out with a renewed sense of purpose.",
+   "hidden": 0,
+   "percent": 58.1
+  },
+  {
+   "name": "ACHIEVEMENT_014",
+   "displayName": "Reasons for Wielding",
+   "description": "Olberic emerges victorious from the tournament and ventures into the desert in pursuit of Erhardt.",
+   "hidden": 0,
+   "percent": 29.3
+  },
+  {
+   "name": "ACHIEVEMENT_015",
+   "displayName": "The Twin Blades of Hornburg",
+   "description": "The brief reunion of the twin blades of Hornburg comes to an end as Olberic takes his leave of the desert town in search of his true adversary: the tyrant Werner.",
+   "hidden": 0,
+   "percent": 24.7
+  },
+  {
+   "name": "ACHIEVEMENT_016",
+   "displayName": "To Protect Those in Need",
+   "description": "With Werner defeated, Olberic continues his journey, vowing to protect those in need.",
+   "hidden": 0,
+   "percent": 18.5
+  },
+  {
+   "name": "ACHIEVEMENT_017",
+   "displayName": "Setting Out – Revenge",
+   "description": "Primrose, finally in possession of the lead she needed, takes off in pursuit of the three men bearing the mark of the crow—the men against whom she swore revenge.",
+   "hidden": 0,
+   "percent": 56.5
+  },
+  {
+   "name": "ACHIEVEMENT_018",
+   "displayName": "Faith Shall Be Your Shield",
+   "description": "Primrose crosses Rufus, the Left-hand Man, off her list and takes the next step in her journey to learn the truth about her father's death.",
+   "hidden": 0,
+   "percent": 31.6
+  },
+  {
+   "name": "ACHIEVEMENT_019",
+   "displayName": "A Familiar Place",
+   "description": "With Albus, the Right-hand Man, vanquished, Primrose learns the truth: Simeon, her childhood friend, is responsible for her father's murder.",
+   "hidden": 0,
+   "percent": 21
+  },
+  {
+   "name": "ACHIEVEMENT_020",
+   "displayName": "A Vow Fulfilled",
+   "description": "Her revenge complete, Primrose sets out anew, vowing to continue dancing.",
+   "hidden": 0,
+   "percent": 17.7
+  },
+  {
+   "name": "ACHIEVEMENT_021",
+   "displayName": "Setting Out – Healing",
+   "description": "With the encouragement of his dear friend Zeph, Alfyn embarks on a journey to heal Orsterra's sick and wounded.",
+   "hidden": 0,
+   "percent": 54.1
+  },
+  {
+   "name": "ACHIEVEMENT_022",
+   "displayName": "The Quack",
+   "description": "Alfyn exposes Vanessa's plot to sicken the residents of Goldshore so she may treat them at a premium, and saves a young girl who fell ill by Vanessa's hand. His journey now takes him to Saintsbridge, the largest city in the Riverlands.",
+   "hidden": 0,
+   "percent": 27.1
+  },
+  {
+   "name": "ACHIEVEMENT_023",
+   "displayName": "Life's Worth",
+   "description": "Alfyn's faith in his journey is shaken when a man he helped nearly kills a young boy. Ogen's theory that some lives aren't worth saving echoes in Alfyn's head as he makes his way to the Cliftlands.",
+   "hidden": 0,
+   "percent": 22.7
+  },
+  {
+   "name": "ACHIEVEMENT_024",
+   "displayName": "His Hero's Words",
+   "description": "Alfyn cures Ogen and continues on his journey, carrying on the convictions of Graham, the traveling apothecary who once saved Alfyn's own life.",
+   "hidden": 0,
+   "percent": 17.3
+  },
+  {
+   "name": "ACHIEVEMENT_025",
+   "displayName": "Setting Out – For Master",
+   "description": "H'aanit and her trusty snow leopard companion Linde begin their hunt for Master Z'aanta, who has gone missing.",
+   "hidden": 0,
+   "percent": 58.7
+  },
+  {
+   "name": "ACHIEVEMENT_026",
+   "displayName": "Chasing Master's Footprints",
+   "description": "H'aanit finds Z'aanta turned to stone by the beast known as Redeye. Following the instructions in Z'aanta's letter, she travels to see Susanna the Seeress.",
+   "hidden": 0,
+   "percent": 28
+  },
+  {
+   "name": "ACHIEVEMENT_027",
+   "displayName": "Dragon Hunting",
+   "description": "H'aanit fells a dragon and obtains the herb that should ward off Redeye's curse. Brew in hand, H'aanit makes haste for the desert where Redeye was last seen.",
+   "hidden": 0,
+   "percent": 21.4
+  },
+  {
+   "name": "ACHIEVEMENT_028",
+   "displayName": "Master and Prentice",
+   "description": "H'aanit defeats Redeye and at last reunites with her master. Surely this is the first in a long line of tales yet to be told.",
+   "hidden": 0,
+   "percent": 17.5
+  },
+  {
+   "name": "ACHIEVEMENT_029",
+   "displayName": "Setting Out – Freedom",
+   "description": "Therion sets out to obtain the three dragonstones in a bargain that would see the fool's bangle marking him a criminal removed.",
+   "hidden": 0,
+   "percent": 59.3
+  },
+  {
+   "name": "ACHIEVEMENT_030",
+   "displayName": "Chasing the Dragonstones",
+   "description": "Therion vanquishes Orlick to claim the ruby dragonstone before following the trail of the emerald dragonstone to a desert town.",
+   "hidden": 0,
+   "percent": 34
+  },
+  {
+   "name": "ACHIEVEMENT_031",
+   "displayName": "\"Partner\"",
+   "description": "Therion finds the emerald dragonstone at last, only to have it stolen by none other than Darius, his former partner in crime.",
+   "hidden": 0,
+   "percent": 24
+  },
+  {
+   "name": "ACHIEVEMENT_032",
+   "displayName": "A Wanderer's Life",
+   "description": "Therion wrests control of the emerald and gold dragonstones from Darius. His freedom restored, Therion resumes traveling wherever the wind takes him.",
+   "hidden": 0,
+   "percent": 18.9
+  },
+  {
+   "name": "ACHIEVEMENT_033",
+   "displayName": "Aelfric's Wisdom",
+   "description": "Obtained cleric as a secondary job.",
+   "hidden": 0,
+   "percent": 32.7
+  },
+  {
+   "name": "ACHIEVEMENT_034",
+   "displayName": "Alephan's Wisdom",
+   "description": "Obtained scholar as a secondary job.",
+   "hidden": 0,
+   "percent": 33.5
+  },
+  {
+   "name": "ACHIEVEMENT_035",
+   "displayName": "Bifelgan's Wisdom",
+   "description": "Obtained merchant as a secondary job.",
+   "hidden": 0,
+   "percent": 32.3
+  },
+  {
+   "name": "ACHIEVEMENT_036",
+   "displayName": "Brand's Wisdom",
+   "description": "Obtained warrior as a secondary job.",
+   "hidden": 0,
+   "percent": 35
+  },
+  {
+   "name": "ACHIEVEMENT_037",
+   "displayName": "Sealticge's Wisdom",
+   "description": "Obtained dancer as a secondary job.",
+   "hidden": 0,
+   "percent": 32.4
+  },
+  {
+   "name": "ACHIEVEMENT_038",
+   "displayName": "Dohter's Wisdom",
+   "description": "Obtained apothecary as a secondary job.",
+   "hidden": 0,
+   "percent": 33.1
+  },
+  {
+   "name": "ACHIEVEMENT_039",
+   "displayName": "Draefendi's Wisdom",
+   "description": "Obtained hunter as a secondary job.",
+   "hidden": 0,
+   "percent": 34.4
+  },
+  {
+   "name": "ACHIEVEMENT_040",
+   "displayName": "Aeber's Wisdom",
+   "description": "Obtained thief as a secondary job.",
+   "hidden": 0,
+   "percent": 34.9
+  },
+  {
+   "name": "ACHIEVEMENT_041",
+   "displayName": "Balogar's Wisdom",
+   "description": "Obtained runelord as a secondary job.",
+   "hidden": 0,
+   "percent": 18
+  },
+  {
+   "name": "ACHIEVEMENT_042",
+   "displayName": "Steorra's Wisdom",
+   "description": "Obtained starseer as a secondary job.",
+   "hidden": 0,
+   "percent": 18
+  },
+  {
+   "name": "ACHIEVEMENT_043",
+   "displayName": "Winnehild's Wisdom",
+   "description": "Obtained warmaster as a secondary job.",
+   "hidden": 0,
+   "percent": 17.3
+  },
+  {
+   "name": "ACHIEVEMENT_044",
+   "displayName": "Dreisang's Wisdom",
+   "description": "Obtained sorcerer as a secondary job.",
+   "hidden": 0,
+   "percent": 19.7
+  },
+  {
+   "name": "ACHIEVEMENT_045",
+   "displayName": "Aelfric's Auspices",
+   "description": "Mastered cleric as a secondary job.",
+   "hidden": 0,
+   "percent": 29.4
+  },
+  {
+   "name": "ACHIEVEMENT_046",
+   "displayName": "Alephan's Enlightenment",
+   "description": "Mastered scholar as a secondary job.",
+   "hidden": 0,
+   "percent": 31.4
+  },
+  {
+   "name": "ACHIEVEMENT_047",
+   "displayName": "Bifelgan's Bounty",
+   "description": "Mastered merchant as a secondary job.",
+   "hidden": 0,
+   "percent": 27.1
+  },
+  {
+   "name": "ACHIEVEMENT_048",
+   "displayName": "Brand's Thunder",
+   "description": "Mastered warrior as a secondary job.",
+   "hidden": 0,
+   "percent": 29.4
+  },
+  {
+   "name": "ACHIEVEMENT_049",
+   "displayName": "Sealticge's Seduction",
+   "description": "Mastered dancer as a secondary job.",
+   "hidden": 0,
+   "percent": 27
+  },
+  {
+   "name": "ACHIEVEMENT_050",
+   "displayName": "Dohter's Charity",
+   "description": "Mastered apothecary as a secondary job.",
+   "hidden": 0,
+   "percent": 25.3
+  },
+  {
+   "name": "ACHIEVEMENT_051",
+   "displayName": "Draefendi's Rage",
+   "description": "Mastered hunter as a secondary job.",
+   "hidden": 0,
+   "percent": 27.5
+  },
+  {
+   "name": "ACHIEVEMENT_052",
+   "displayName": "Aeber's Reckoning",
+   "description": "Mastered thief as a secondary job.",
+   "hidden": 0,
+   "percent": 29.8
+  },
+  {
+   "name": "ACHIEVEMENT_053",
+   "displayName": "Balogar's Blade",
+   "description": "Mastered runelord as a secondary job.",
+   "hidden": 0,
+   "percent": 16
+  },
+  {
+   "name": "ACHIEVEMENT_054",
+   "displayName": "Steorra's Prophecy",
+   "description": "Mastered starseer as a secondary job.",
+   "hidden": 0,
+   "percent": 15.6
+  },
+  {
+   "name": "ACHIEVEMENT_055",
+   "displayName": "Winnehild's Battle Cry",
+   "description": "Mastered warmaster as a secondary job.",
+   "hidden": 0,
+   "percent": 16.1
+  },
+  {
+   "name": "ACHIEVEMENT_056",
+   "displayName": "Dreisang's Spell",
+   "description": "Mastered sorcerer as a secondary job.",
+   "hidden": 0,
+   "percent": 17.9
+  },
+  {
+   "name": "ACHIEVEMENT_057",
+   "displayName": "Lone Traveler",
+   "description": "Saw your journey through without aid from others.",
+   "hidden": 0,
+   "percent": 1.5
+  },
+  {
+   "name": "ACHIEVEMENT_058",
+   "displayName": "Fleetfoot",
+   "description": "Finished your journey with lightning speed.",
+   "hidden": 0,
+   "percent": 1.6
+  },
+  {
+   "name": "ACHIEVEMENT_059",
+   "displayName": "Closure",
+   "description": "Defeated the dark god Galdera and sealed the Gate of Finis once more.",
+   "hidden": 0,
+   "percent": 6.3
+  },
+  {
+   "name": "ACHIEVEMENT_060",
+   "displayName": "Worth the Detour",
+   "description": "Resolved the troubles of everyone in the realm.",
+   "hidden": 0,
+   "percent": 3.6
+  },
+  {
+   "name": "ACHIEVEMENT_061",
+   "displayName": "Master of Orsterra",
+   "description": "Traveled to every location on the map.",
+   "hidden": 0,
+   "percent": 2.5
+  },
+  {
+   "name": "ACHIEVEMENT_062",
+   "displayName": "Skillful",
+   "description": "Learned every skill.",
+   "hidden": 0,
+   "percent": 12.2
+  },
+  {
+   "name": "ACHIEVEMENT_063",
+   "displayName": "Full Support",
+   "description": "Learned every support skill.",
+   "hidden": 0,
+   "percent": 14.4
+  },
+  {
+   "name": "ACHIEVEMENT_064",
+   "displayName": "Treasure Hunter",
+   "description": "Opened every treasure chest.",
+   "hidden": 0,
+   "percent": 1.2
+  },
+  {
+   "name": "ACHIEVEMENT_065",
+   "displayName": "Eagle-Eyed",
+   "description": "Found every hidden item.",
+   "hidden": 0,
+   "percent": 1.9
+  },
+  {
+   "name": "ACHIEVEMENT_066",
+   "displayName": "Strategist",
+   "description": "Discovered every enemy's weaknesses.",
+   "hidden": 0,
+   "percent": 1.2
+  },
+  {
+   "name": "ACHIEVEMENT_067",
+   "displayName": "Collector",
+   "description": "Acquired every item.",
+   "hidden": 0,
+   "percent": 1.1
+  },
+  {
+   "name": "ACHIEVEMENT_068",
+   "displayName": "The Strongest Sojourner",
+   "description": "Dealt maximum damage.",
+   "hidden": 0,
+   "percent": 2.9
+  },
+  {
+   "name": "ACHIEVEMENT_069",
+   "displayName": "Moneybags",
+   "description": "Obtained 80,000 leaves.",
+   "hidden": 0,
+   "percent": 42.2
+  },
+  {
+   "name": "ACHIEVEMENT_070",
+   "displayName": "Millionaire",
+   "description": "Obtained 1,000,000 leaves.",
+   "hidden": 0,
+   "percent": 21.6
+  },
+  {
+   "name": "ACHIEVEMENT_071",
+   "displayName": "Better Safe Than Sorry",
+   "description": "Fled from battle.",
+   "hidden": 0,
+   "percent": 65
+  },
+  {
+   "name": "ACHIEVEMENT_072",
+   "displayName": "Novice Scrapper",
+   "description": "Fought 10 battles.",
+   "hidden": 0,
+   "percent": 81.8
+  },
+  {
+   "name": "ACHIEVEMENT_073",
+   "displayName": "Fighter",
+   "description": "Fought 100 battles.",
+   "hidden": 0,
+   "percent": 54.6
+  },
+  {
+   "name": "ACHIEVEMENT_074",
+   "displayName": "Brawler",
+   "description": "Fought 200 battles.",
+   "hidden": 0,
+   "percent": 40.4
+  },
+  {
+   "name": "ACHIEVEMENT_075",
+   "displayName": "Ultimate Power",
+   "description": "Used a Lv.4 Boost for the first time in battle.",
+   "hidden": 0,
+   "percent": 78.4
+  },
+  {
+   "name": "ACHIEVEMENT_076",
+   "displayName": "Traveler",
+   "description": "Played more than 10 hours.",
+   "hidden": 0,
+   "percent": 49.4
+  },
+  {
+   "name": "ACHIEVEMENT_077",
+   "displayName": "Seasoned Traveler",
+   "description": "Played more than 50 hours.",
+   "hidden": 0,
+   "percent": 19.5
+  },
+  {
+   "name": "ACHIEVEMENT_078",
+   "displayName": "Renowned Traveler",
+   "description": "Played more than 100 hours.",
+   "hidden": 0,
+   "percent": 4.8
+  },
+  {
+   "name": "ACHIEVEMENT_079",
+   "displayName": "Training",
+   "description": "Challenged every villager in Cobbleston.",
+   "hidden": 0,
+   "percent": 5.9
+  },
+  {
+   "name": "ACHIEVEMENT_080",
+   "displayName": "Lead the Way",
+   "description": "Guided someone for the first time.",
+   "hidden": 0,
+   "percent": 61.6
+  },
+  {
+   "name": "ACHIEVEMENT_081",
+   "displayName": "In the Know",
+   "description": "Scrutinized someone for the first time.",
+   "hidden": 0,
+   "percent": 62.4
+  },
+  {
+   "name": "ACHIEVEMENT_082",
+   "displayName": "Bargain Hunter",
+   "description": "Purchased something for the first time.",
+   "hidden": 0,
+   "percent": 60.2
+  },
+  {
+   "name": "ACHIEVEMENT_083",
+   "displayName": "A New Challenger",
+   "description": "Challenged someone for the first time.",
+   "hidden": 0,
+   "percent": 60.2
+  },
+  {
+   "name": "ACHIEVEMENT_084",
+   "displayName": "Irresistible",
+   "description": "Allured someone for the first time.",
+   "hidden": 0,
+   "percent": 57.2
+  },
+  {
+   "name": "ACHIEVEMENT_085",
+   "displayName": "Tell Me More",
+   "description": "Inquired about something for the first time.",
+   "hidden": 0,
+   "percent": 55.2
+  },
+  {
+   "name": "ACHIEVEMENT_086",
+   "displayName": "Sticky-Fingered",
+   "description": "Stole something for the first time.",
+   "hidden": 0,
+   "percent": 62.1
+  },
+  {
+   "name": "ACHIEVEMENT_087",
+   "displayName": "Start Something",
+   "description": "Provoked a fight for the first time.",
+   "hidden": 0,
+   "percent": 61.7
+  }
+ ]
+}
