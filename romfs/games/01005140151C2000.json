@@ -1,0 +1,544 @@
+{
+ "title_id": "01005140151C2000",
+ "name": "TOEM",
+ "steam_app": 1307580,
+ "reader": "json",
+ "save_files": [
+  "Gamesave.json"
+ ],
+ "_note": "From a shared save. Gamesave.json: ACHIEVEMENT has the 48 Steam names, each with Completed.",
+ "support": {
+  "status": "needs_testing"
+ },
+ "achievements": [
+  {
+   "id": "closeupdancer",
+   "name": "A sparkling jump",
+   "desc": "Snap a close-up photo of a dancer",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "ACHIEVEMENT/CLOSE_UP_DANCER/Completed"
+   },
+   "steam": "CLOSE_UP_DANCER"
+  },
+  {
+   "id": "closeupfoodinfluencer",
+   "name": "100 followers",
+   "desc": "Snap a close-up photo of an influencer",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "ACHIEVEMENT/CLOSE_UP_FOOD_INFLUENCER/Completed"
+   },
+   "steam": "CLOSE_UP_FOOD_INFLUENCER"
+  },
+  {
+   "id": "closeupmountainexplorer",
+   "name": "A great story",
+   "desc": "Snap a close-up photo of the mountain explorer",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "ACHIEVEMENT/CLOSE_UP_MOUNTAIN_EXPLORER/Completed"
+   },
+   "steam": "CLOSE_UP_MOUNTAIN_EXPLORER"
+  },
+  {
+   "id": "closeupoldman",
+   "name": "Happy youth",
+   "desc": "Snap a close-up photo of an old man",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "ACHIEVEMENT/CLOSE_UP_OLD_MAN/Completed"
+   },
+   "steam": "CLOSE_UP_OLD_MAN"
+  },
+  {
+   "id": "closeupseagull",
+   "name": "Flight ready",
+   "desc": "Snap a close-up photo of a special seagull",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "ACHIEVEMENT/CLOSE_UP_SEAGULL/Completed"
+   },
+   "steam": "CLOSE_UP_SEAGULL"
+  },
+  {
+   "id": "closeupsockman",
+   "name": "Just a sock",
+   "desc": "Snap a close-up photo of the sockman",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "ACHIEVEMENT/CLOSE_UP_SOCKMAN/Completed"
+   },
+   "steam": "CLOSE_UP_SOCKMAN"
+  },
+  {
+   "id": "closeupstressedhuman",
+   "name": "A new job",
+   "desc": "Snap a close-up photo of a stressed human",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "ACHIEVEMENT/CLOSE_UP_STRESSED_HUMAN/Completed"
+   },
+   "steam": "CLOSE_UP_STRESSED_HUMAN"
+  },
+  {
+   "id": "closeupsunetheskeleton",
+   "name": "Calmed down",
+   "desc": "Snap a close-up photo of the skeleton",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "ACHIEVEMENT/CLOSE_UP_SUNE_THE_SKELETON/Completed"
+   },
+   "steam": "CLOSE_UP_SUNE_THE_SKELETON"
+  },
+  {
+   "id": "fillcompendium",
+   "name": "Collect them all",
+   "desc": "Photograph all compendium creatures from the base game",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "ACHIEVEMENT/FILL_COMPENDIUM/Completed"
+   },
+   "steam": "FILL_COMPENDIUM"
+  },
+  {
+   "id": "completeallquests",
+   "name": "A true completionist",
+   "desc": "Complete all quests in the base game",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "ACHIEVEMENT/COMPLETE_ALL_QUESTS/Completed"
+   },
+   "steam": "COMPLETE_ALL_QUESTS"
+  },
+  {
+   "id": "questregioncity",
+   "name": "Business executed",
+   "desc": "Complete all quests in Logcity",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "ACHIEVEMENT/QUEST_REGION_CITY/Completed"
+   },
+   "steam": "QUEST_REGION_CITY"
+  },
+  {
+   "id": "questregionforest",
+   "name": "Strong as an oak",
+   "desc": "Complete all quests in Oaklaville",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "ACHIEVEMENT/QUEST_REGION_FOREST/Completed"
+   },
+   "steam": "QUEST_REGION_FOREST"
+  },
+  {
+   "id": "questregionharbor",
+   "name": "Seaworthy",
+   "desc": "Complete all quests in Stanhamn",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "ACHIEVEMENT/QUEST_REGION_HARBOR/Completed"
+   },
+   "steam": "QUEST_REGION_HARBOR"
+  },
+  {
+   "id": "questregionmountain",
+   "name": "Ice fighter",
+   "desc": "Complete all quests in Kiiruberg",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "ACHIEVEMENT/QUEST_REGION_MOUNTAIN/Completed"
+   },
+   "steam": "QUEST_REGION_MOUNTAIN"
+  },
+  {
+   "id": "photochallengescity",
+   "name": "City professional",
+   "desc": "Complete the photo challenges in Logcity",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "ACHIEVEMENT/PHOTO_CHALLENGES_CITY/Completed"
+   },
+   "steam": "PHOTO_CHALLENGES_CITY"
+  },
+  {
+   "id": "photochallengesforest",
+   "name": "Nature's show-stopper",
+   "desc": "Complete the photo challenges in Oaklaville",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "ACHIEVEMENT/PHOTO_CHALLENGES_FOREST/Completed"
+   },
+   "steam": "PHOTO_CHALLENGES_FOREST"
+  },
+  {
+   "id": "photochallengesharbor",
+   "name": "Calm as the sea",
+   "desc": "Complete the photo challenges in Stanhamn",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "ACHIEVEMENT/PHOTO_CHALLENGES_HARBOR/Completed"
+   },
+   "steam": "PHOTO_CHALLENGES_HARBOR"
+  },
+  {
+   "id": "photochallengesmountain",
+   "name": "The biggest hurdle",
+   "desc": "Complete the photo challenges in Kiiruberg",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "ACHIEVEMENT/PHOTO_CHALLENGES_MOUNTAIN/Completed"
+   },
+   "steam": "PHOTO_CHALLENGES_MOUNTAIN"
+  },
+  {
+   "id": "sightphotocityclocktower",
+   "name": "The grand clock tower",
+   "desc": "Photograph the grand clock tower's special event",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "ACHIEVEMENT/SIGHT_PHOTO_CITY_CLOCK_TOWER/Completed"
+   },
+   "steam": "SIGHT_PHOTO_CITY_CLOCK_TOWER"
+  },
+  {
+   "id": "sightphotoforestoakhotel",
+   "name": "A majestic hotel",
+   "desc": "Photograph the oakhotel from the lookout point",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "ACHIEVEMENT/SIGHT_PHOTO_FOREST_OAKHOTEL/Completed"
+   },
+   "steam": "SIGHT_PHOTO_FOREST_OAKHOTEL"
+  },
+  {
+   "id": "sightphotoharborshipwreck",
+   "name": "A voyage underwater",
+   "desc": "Photograph the Smiling Huntsman",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "ACHIEVEMENT/SIGHT_PHOTO_HARBOR_SHIPWRECK/Completed"
+   },
+   "steam": "SIGHT_PHOTO_HARBOR_SHIPWRECK"
+  },
+  {
+   "id": "sightphotohomehouse",
+   "name": "Home sweet home",
+   "desc": "Photograph nana's house",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "ACHIEVEMENT/SIGHT_PHOTO_HOME_HOUSE/Completed"
+   },
+   "steam": "SIGHT_PHOTO_HOME_HOUSE"
+  },
+  {
+   "id": "visitregionforest",
+   "name": "The calm forest",
+   "desc": "Visit Oaklaville",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "ACHIEVEMENT/VISIT_REGION_FOREST/Completed"
+   },
+   "steam": "VISIT_REGION_FOREST"
+  },
+  {
+   "id": "visitregionharbor",
+   "name": "Set sail for good weather",
+   "desc": "Visit Stanhamn",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "ACHIEVEMENT/VISIT_REGION_HARBOR/Completed"
+   },
+   "steam": "VISIT_REGION_HARBOR"
+  },
+  {
+   "id": "visitregioncity",
+   "name": "The big city",
+   "desc": "Visit Logcity",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "ACHIEVEMENT/VISIT_REGION_CITY/Completed"
+   },
+   "steam": "VISIT_REGION_CITY"
+  },
+  {
+   "id": "visitregionmountain",
+   "name": "Snowy peaks",
+   "desc": "Visit Kiiruberg",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "ACHIEVEMENT/VISIT_REGION_MOUNTAIN/Completed"
+   },
+   "steam": "VISIT_REGION_MOUNTAIN"
+  },
+  {
+   "id": "visitregionmountaintop",
+   "name": "So close now!",
+   "desc": "Visit the top of Kiiruberg",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "ACHIEVEMENT/VISIT_REGION_MOUNTAIN_TOP/Completed"
+   },
+   "steam": "VISIT_REGION_MOUNTAIN_TOP"
+  },
+  {
+   "id": "employeeofthemonthaward",
+   "name": "Employee of the month",
+   "desc": "Our best non-employed employee!",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "ACHIEVEMENT/EMPLOYEE_OF_THE_MONTH_AWARD/Completed"
+   },
+   "steam": "EMPLOYEE_OF_THE_MONTH_AWARD"
+  },
+  {
+   "id": "equipeveryitem",
+   "name": "Cosplayer",
+   "desc": "Equip every base game item once",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "ACHIEVEMENT/EQUIP_EVERY_ITEM/Completed"
+   },
+   "steam": "EQUIP_EVERY_ITEM"
+  },
+  {
+   "id": "fullsnowgear",
+   "name": "All geared up",
+   "desc": "Defeat the winds with your style!",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "ACHIEVEMENT/FULL_SNOW_GEAR/Completed"
+   },
+   "steam": "FULL_SNOW_GEAR"
+  },
+  {
+   "id": "hoteleasteregg",
+   "name": "You found us!",
+   "desc": "You're really good with that camera!",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "ACHIEVEMENT/HOTEL_EASTER_EGG/Completed"
+   },
+   "steam": "HOTEL_EASTER_EGG",
+   "hidden": true
+  },
+  {
+   "id": "petdogmeck",
+   "name": "Who's a good boy?!",
+   "desc": "Pet a pet",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "ACHIEVEMENT/PET_DOG_MECK/Completed"
+   },
+   "steam": "PET_DOG_MECK"
+  },
+  {
+   "id": "photographteampets",
+   "name": "Look at those cuties",
+   "desc": "Photograph all of the development team’s animals",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "ACHIEVEMENT/PHOTOGRAPH_TEAM_PETS/Completed"
+   },
+   "steam": "PHOTOGRAPH_TEAM_PETS"
+  },
+  {
+   "id": "leavehomewithbus",
+   "name": "The beginning",
+   "desc": "Start your adventure!",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "ACHIEVEMENT/LEAVE_HOME_WITH_BUS/Completed"
+   },
+   "steam": "LEAVE_HOME_WITH_BUS"
+  },
+  {
+   "id": "10kwalkingclogs",
+   "name": "Going long!",
+   "desc": "You just walked a thousand miles!",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "ACHIEVEMENT/10K_WALKING_CLOGS/Completed"
+   },
+   "steam": "10K_WALKING_CLOGS"
+  },
+  {
+   "id": "snailrace",
+   "name": "Slow and steady",
+   "desc": "What an amazing race that was! Thrilling action all around!",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "ACHIEVEMENT/SNAIL_RACE/Completed"
+   },
+   "steam": "SNAIL_RACE"
+  },
+  {
+   "id": "sightphotomountaintoem",
+   "name": "Experience TOEM",
+   "desc": "Photograph the TOEM phenomenon",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "ACHIEVEMENT/SIGHT_PHOTO_MOUNTAIN_TOEM/Completed"
+   },
+   "steam": "SIGHT_PHOTO_MOUNTAIN_TOEM"
+  },
+  {
+   "id": "visitresort",
+   "name": "Tropical paradise",
+   "desc": "Visit Basto",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "ACHIEVEMENT/VISIT_RESORT/Completed"
+   },
+   "steam": "VISIT_RESORT"
+  },
+  {
+   "id": "vacationclothessunchair",
+   "name": "Maximum vacation",
+   "desc": "Relax on a chair with your vacation outfit on",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "ACHIEVEMENT/VACATION_CLOTHES_SUNCHAIR/Completed"
+   },
+   "steam": "VACATION_CLOTHES_SUNCHAIR"
+  },
+  {
+   "id": "takeasplash",
+   "name": "Splish-splash",
+   "desc": "Splash someone who is taking a bath",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "ACHIEVEMENT/TAKE_A_SPLASH/Completed"
+   },
+   "steam": "TAKE_A_SPLASH"
+  },
+  {
+   "id": "sightphotoresort",
+   "name": "The Royal Castle",
+   "desc": "Photograph the royal sand castle",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "ACHIEVEMENT/SIGHT_PHOTO_RESORT/Completed"
+   },
+   "steam": "SIGHT_PHOTO_RESORT"
+  },
+  {
+   "id": "fillcompendiumresort",
+   "name": "And some more",
+   "desc": "Photograph all compendium creatures on Basto",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "ACHIEVEMENT/FILL_COMPENDIUM_RESORT/Completed"
+   },
+   "steam": "FILL_COMPENDIUM_RESORT"
+  },
+  {
+   "id": "questregionresort",
+   "name": "A Viking's holiday",
+   "desc": "Complete all quests in Basto",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "ACHIEVEMENT/QUEST_REGION_RESORT/Completed"
+   },
+   "steam": "QUEST_REGION_RESORT"
+  },
+  {
+   "id": "carnivalhero",
+   "name": "Pro gamer",
+   "desc": "Complete all carnival games",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "ACHIEVEMENT/CARNIVAL_HERO/Completed"
+   },
+   "steam": "CARNIVAL_HERO"
+  },
+  {
+   "id": "coolmoon",
+   "name": "Cool moon",
+   "desc": "Wazzuuppp",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "ACHIEVEMENT/COOL_MOON/Completed"
+   },
+   "steam": "COOL_MOON"
+  },
+  {
+   "id": "closeupplayer",
+   "name": "Self portrait",
+   "desc": "Snap a close-up photo of yourself",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "ACHIEVEMENT/CLOSE_UP_PLAYER/Completed"
+   },
+   "steam": "CLOSE_UP_PLAYER"
+  },
+  {
+   "id": "closeupnix",
+   "name": "Moonlit beauty",
+   "desc": "Snap a close-up photo of the nix",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "ACHIEVEMENT/CLOSE_UP_NIX/Completed"
+   },
+   "steam": "CLOSE_UP_NIX"
+  },
+  {
+   "id": "closeupking",
+   "name": "King's new shirt",
+   "desc": "Snap a close-up photo of the king",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "ACHIEVEMENT/CLOSE_UP_KING/Completed"
+   },
+   "steam": "CLOSE_UP_KING"
+  }
+ ]
+}

@@ -98,6 +98,11 @@ game's card: **Save** or **Needs a hook**.
 | **PC Building Simulator** | 36 + 4 play-time | 36 of 94 Steam achievements, from the game's own counters: money, jobs, levels, workbenches, benchmarks (not verified yet) |
 | **Matchpoint: Tennis Championships** | 16 + 4 play-time | 16 of 23 Steam achievements, from the game's own record (not verified yet) |
 | **Little Goody Two Shoes** | 15 + 4 play-time | 15 of 40 Steam achievements, from the game's own record (not verified yet) |
+| **Shovel Knight: Treasure Trove**, **TOEM**, **Contra: Operation Galuga** | 138, 48, 41 (+ 4 each) | every Steam achievement, from the game's own record (not verified yet) |
+| **THE HOUSE OF THE DEAD: Remake** 1 and 2 | 41, 36 (+ 4 each) | every Steam achievement, from the game's own record (not verified yet) |
+| **Caves of Qud**, **Zombie Rollerz: Pinball Heroes**, **EVERSPACE** | 150, 73, 33 (+ 4 each) | every Steam achievement, from the game's own record (not verified yet) |
+| **Formula Legends**, **Chasm**, **Expeditions: A MudRunner Game** | 25, 20, 20 (+ 4 each) | every Steam achievement, from the game's own record (not verified yet) |
+| **Barony**, **Minecraft Dungeons II**, **Discounty** | 233, 33, 10 (+ 4 each) | 233 of 301, 33 of 42 and 10 of 23 Steam achievements, from the game's own record (not verified yet) |
 | **Croc Legend of the Gobbos** | 36 + 4 play-time | every achievement but "Kersplatinum!", from the game's own record |
 | **PAW Patrol World** | 21 + 4 play-time | the 21 Steam achievements, from the game's own record |
 | **Demon Slayer: The Hinokami Chronicles** 1 and 2 | 37, 22 (+ 4 each) | 37 of 47 and 22 of 38 Steam achievements, from the game's own record |

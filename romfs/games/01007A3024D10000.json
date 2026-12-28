@@ -1,0 +1,418 @@
+{
+ "title_id": "01007A3024D10000",
+ "name": "THE HOUSE OF THE DEAD 2: Remake",
+ "steam_app": 3376690,
+ "reader": "nrbf",
+ "save_files": [
+  "savedGames.gd"
+ ],
+ "_note": "From a shared save. values[type=n] is the Steam achievement n; type 0 is the one for all achievements (36 on Steam).",
+ "support": {
+  "status": "needs_testing"
+ },
+ "achievements": [
+  {
+   "id": "a1",
+   "name": "Agent",
+   "desc": "Beat the Original Mode.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "Achievements/UnlockedAchievements/values[type=1]/alreadyUnlocked"
+   },
+   "steam": "1"
+  },
+  {
+   "id": "a2",
+   "name": "You are truly special!",
+   "desc": "Score over 100,000 points.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "Achievements/UnlockedAchievements/values[type=2]/alreadyUnlocked"
+   },
+   "steam": "2"
+  },
+  {
+   "id": "a3",
+   "name": "Rookie",
+   "desc": "Score less than 24,000 points.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "Achievements/UnlockedAchievements/values[type=3]/alreadyUnlocked"
+   },
+   "steam": "3"
+  },
+  {
+   "id": "a4",
+   "name": "Judgment",
+   "desc": "Beat the Judgment at the end of first chapter.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "Achievements/UnlockedAchievements/values[type=4]/alreadyUnlocked"
+   },
+   "steam": "4"
+  },
+  {
+   "id": "a5",
+   "name": "Hierophant",
+   "desc": "Beat the Hierophant at the end of the second chapter.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "Achievements/UnlockedAchievements/values[type=5]/alreadyUnlocked"
+   },
+   "steam": "5"
+  },
+  {
+   "id": "a6",
+   "name": "Tower",
+   "desc": "Beat the Tower at the end of the third chapter.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "Achievements/UnlockedAchievements/values[type=6]/alreadyUnlocked"
+   },
+   "steam": "6"
+  },
+  {
+   "id": "a7",
+   "name": "Strength",
+   "desc": "Beat the Strength at the end of the fourth chapter.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "Achievements/UnlockedAchievements/values[type=7]/alreadyUnlocked"
+   },
+   "steam": "7"
+  },
+  {
+   "id": "a8",
+   "name": "Magician",
+   "desc": "Beat the Magician at the end of the fifth chapter.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "Achievements/UnlockedAchievements/values[type=8]/alreadyUnlocked"
+   },
+   "steam": "8"
+  },
+  {
+   "id": "a9",
+   "name": "Emperor",
+   "desc": "Beat the Emperor at the end of the last chapter.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "Achievements/UnlockedAchievements/values[type=9]/alreadyUnlocked"
+   },
+   "steam": "9",
+   "hidden": true
+  },
+  {
+   "id": "a10",
+   "name": "Normal Ending",
+   "desc": "Beat the game with a score under 80,000 points and the last digit not 0.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "Achievements/UnlockedAchievements/values[type=10]/alreadyUnlocked"
+   },
+   "steam": "10"
+  },
+  {
+   "id": "a11",
+   "name": "Good Ending",
+   "desc": "Beat the game with a score of at least 80,000 points.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "Achievements/UnlockedAchievements/values[type=11]/alreadyUnlocked"
+   },
+   "steam": "11"
+  },
+  {
+   "id": "a12",
+   "name": "Bad Ending",
+   "desc": "Beat the game with a score under 80,000 points and the last digit being 0.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "Achievements/UnlockedAchievements/values[type=12]/alreadyUnlocked"
+   },
+   "steam": "12"
+  },
+  {
+   "id": "a13",
+   "name": "Ender",
+   "desc": "Discover all endings.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "Achievements/UnlockedAchievements/values[type=13]/alreadyUnlocked"
+   },
+   "steam": "13"
+  },
+  {
+   "id": "a14",
+   "name": "Hero",
+   "desc": "Save a civilian.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "Achievements/UnlockedAchievements/values[type=14]/alreadyUnlocked"
+   },
+   "steam": "14"
+  },
+  {
+   "id": "a15",
+   "name": "Saviour",
+   "desc": "Save all civilians through the campaign.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "Achievements/UnlockedAchievements/values[type=15]/alreadyUnlocked"
+   },
+   "steam": "15"
+  },
+  {
+   "id": "a16",
+   "name": "Traveler",
+   "desc": "Discover all paths available in the game.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "Achievements/UnlockedAchievements/values[type=16]/alreadyUnlocked"
+   },
+   "steam": "16"
+  },
+  {
+   "id": "a17",
+   "name": "So much loot!",
+   "desc": "Discover a secret room.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "Achievements/UnlockedAchievements/values[type=17]/alreadyUnlocked"
+   },
+   "steam": "17",
+   "hidden": true
+  },
+  {
+   "id": "a18",
+   "name": "Gatherer",
+   "desc": "Collect all items in the Secret Lab.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "Achievements/UnlockedAchievements/values[type=18]/alreadyUnlocked"
+   },
+   "steam": "18"
+  },
+  {
+   "id": "a19",
+   "name": "Do you really know how to use it?",
+   "desc": "Collect your first additional weapon.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "Achievements/UnlockedAchievements/values[type=19]/alreadyUnlocked"
+   },
+   "steam": "19",
+   "hidden": true
+  },
+  {
+   "id": "a20",
+   "name": "Gunner",
+   "desc": "Use all weapons.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "Achievements/UnlockedAchievements/values[type=20]/alreadyUnlocked"
+   },
+   "steam": "20",
+   "hidden": true
+  },
+  {
+   "id": "a21",
+   "name": "Catch'em All!",
+   "desc": "Collect all creature entries.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "Achievements/UnlockedAchievements/values[type=21]/alreadyUnlocked"
+   },
+   "steam": "21"
+  },
+  {
+   "id": "a22",
+   "name": "Headhunter",
+   "desc": "Fire off 666 heads!",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "Achievements/UnlockedAchievements/values[type=22]/alreadyUnlocked"
+   },
+   "steam": "22"
+  },
+  {
+   "id": "a23",
+   "name": "De-torso-fication",
+   "desc": "Devastate bob's torso as much as possible!",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "Achievements/UnlockedAchievements/values[type=23]/alreadyUnlocked"
+   },
+   "steam": "23",
+   "hidden": true
+  },
+  {
+   "id": "a24",
+   "name": "Triple-kill!",
+   "desc": "Kill three enemies in a row.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "Achievements/UnlockedAchievements/values[type=24]/alreadyUnlocked"
+   },
+   "steam": "24"
+  },
+  {
+   "id": "a25",
+   "name": "Penta-kill",
+   "desc": "Kill five enemies in a row.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "Achievements/UnlockedAchievements/values[type=25]/alreadyUnlocked"
+   },
+   "steam": "25"
+  },
+  {
+   "id": "a26",
+   "name": "Butcher",
+   "desc": "Kill 2137 enemies.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "Achievements/UnlockedAchievements/values[type=26]/alreadyUnlocked"
+   },
+   "steam": "26"
+  },
+  {
+   "id": "a27",
+   "name": "Grenadier",
+   "desc": "Kill three enemies at the same time.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "Achievements/UnlockedAchievements/values[type=27]/alreadyUnlocked"
+   },
+   "steam": "27",
+   "hidden": true
+  },
+  {
+   "id": "a28",
+   "name": "Invincible!",
+   "desc": "Finish whole campaing without taking any damage.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "Achievements/UnlockedAchievements/values[type=28]/alreadyUnlocked"
+   },
+   "steam": "28"
+  },
+  {
+   "id": "a29",
+   "name": "Not Today!",
+   "desc": "Finish a single chapter without taking any damage.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "Achievements/UnlockedAchievements/values[type=29]/alreadyUnlocked"
+   },
+   "steam": "29"
+  },
+  {
+   "id": "a30",
+   "name": "One for All and All for One",
+   "desc": "Finish full campaign with a friend!",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "Achievements/UnlockedAchievements/values[type=30]/alreadyUnlocked"
+   },
+   "steam": "30"
+  },
+  {
+   "id": "a31",
+   "name": "Partners",
+   "desc": "Finish any chapter with the help of Player 2.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "Achievements/UnlockedAchievements/values[type=31]/alreadyUnlocked"
+   },
+   "steam": "31"
+  },
+  {
+   "id": "a32",
+   "name": "The reinforcements have arrived!",
+   "desc": "Let Player 2 join the game while in the middle of a campaign.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "Achievements/UnlockedAchievements/values[type=32]/alreadyUnlocked"
+   },
+   "steam": "32"
+  },
+  {
+   "id": "a33",
+   "name": "D'oh I'm dead!",
+   "desc": "Lose all credits and die.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "Achievements/UnlockedAchievements/values[type=33]/alreadyUnlocked"
+   },
+   "steam": "33",
+   "hidden": true
+  },
+  {
+   "id": "a34",
+   "name": "Train Well!",
+   "desc": "Complete all training challenges with five stars.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "Achievements/UnlockedAchievements/values[type=34]/alreadyUnlocked"
+   },
+   "steam": "34"
+  },
+  {
+   "id": "a35",
+   "name": "Boss Beater",
+   "desc": "Complete all Boss Mode fights with five stars.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "Achievements/UnlockedAchievements/values[type=35]/alreadyUnlocked"
+   },
+   "steam": "35"
+  },
+  {
+   "id": "a36",
+   "name": "The House Of The Dead 2",
+   "desc": "Unlock all achievements of The House Of The Dead 2!",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "Achievements/UnlockedAchievements/values[type=0]/alreadyUnlocked"
+   },
+   "steam": "36"
+  }
+ ]
+}

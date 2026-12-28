@@ -1,0 +1,294 @@
+{
+ "title_id": "0100690020FBE000",
+ "name": "Formula Legends",
+ "steam_app": 3194360,
+ "reader": "gvas",
+ "save_files": [
+  "GameProgression"
+ ],
+ "_note": "From a shared save. UnlockedAchievement lists the Steam names of the achievements earned.",
+ "support": {
+  "status": "needs_testing"
+ },
+ "achievements": [
+  {
+   "id": "a0",
+   "name": "First to join",
+   "desc": "Unlock your first driver and car.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "UnlockedAchievement[=ACHIEVEMENT_00]"
+   },
+   "steam": "ACHIEVEMENT_00"
+  },
+  {
+   "id": "a1",
+   "name": "Complete collection",
+   "desc": "Unlock all the drivers and cars.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "UnlockedAchievement[=ACHIEVEMENT_01]"
+   },
+   "steam": "ACHIEVEMENT_01"
+  },
+  {
+   "id": "a2",
+   "name": "Trackmania",
+   "desc": "Unlock all tracks",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "UnlockedAchievement[=ACHIEVEMENT_02]"
+   },
+   "steam": "ACHIEVEMENT_02"
+  },
+  {
+   "id": "a3",
+   "name": "Well begun",
+   "desc": "Unlock your first poster",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "UnlockedAchievement[=ACHIEVEMENT_03]"
+   },
+   "steam": "ACHIEVEMENT_03"
+  },
+  {
+   "id": "a4",
+   "name": "Time addicted",
+   "desc": "Make at least one best time in all tracks in Time Attack mode",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "UnlockedAchievement[=ACHIEVEMENT_04]"
+   },
+   "steam": "ACHIEVEMENT_04"
+  },
+  {
+   "id": "a5",
+   "name": "True fan",
+   "desc": "Unlock all posters",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "UnlockedAchievement[=ACHIEVEMENT_05]"
+   },
+   "steam": "ACHIEVEMENT_05"
+  },
+  {
+   "id": "a6",
+   "name": "Tireless",
+   "desc": "Complete a Custom Championship setting the maximum number of races",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "UnlockedAchievement[=ACHIEVEMENT_06]"
+   },
+   "steam": "ACHIEVEMENT_06"
+  },
+  {
+   "id": "a7",
+   "name": "Don't break the rules",
+   "desc": "End a race without taking warnings or penalties on Hard difficulty",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "UnlockedAchievement[=ACHIEVEMENT_07]"
+   },
+   "steam": "ACHIEVEMENT_07"
+  },
+  {
+   "id": "a8",
+   "name": "Pit Stop expert",
+   "desc": "Make a Pit Stop in less than 5 seconds",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "UnlockedAchievement[=ACHIEVEMENT_08]"
+   },
+   "steam": "ACHIEVEMENT_08"
+  },
+  {
+   "id": "a9",
+   "name": "Lost in the forest",
+   "desc": "Get a podium in Green Forest GP Vintage using the \"Very Long\" length",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "UnlockedAchievement[=ACHIEVEMENT_09]"
+   },
+   "steam": "ACHIEVEMENT_09",
+   "hidden": true
+  },
+  {
+   "id": "a10",
+   "name": "Lone Wolf",
+   "desc": "End a race without making a Pit Stop",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "UnlockedAchievement[=ACHIEVEMENT_10]"
+   },
+   "steam": "ACHIEVEMENT_10"
+  },
+  {
+   "id": "a11",
+   "name": "Always first",
+   "desc": "Run a Championship with at least 6 races and always finishing first",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "UnlockedAchievement[=ACHIEVEMENT_11]"
+   },
+   "steam": "ACHIEVEMENT_11"
+  },
+  {
+   "id": "a12",
+   "name": "Take your time",
+   "desc": "Spend 60 minutes in Photo Mode",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "UnlockedAchievement[=ACHIEVEMENT_12]"
+   },
+   "steam": "ACHIEVEMENT_12"
+  },
+  {
+   "id": "a13",
+   "name": "Bronze Driver",
+   "desc": "Earn a trophy in all Story Mode Cups on Easy difficulty or higher",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "UnlockedAchievement[=ACHIEVEMENT_13]"
+   },
+   "steam": "ACHIEVEMENT_13"
+  },
+  {
+   "id": "a14",
+   "name": "Silver Driver",
+   "desc": "Earn a trophy in all Story Mode Cups on Normal difficulty or higher",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "UnlockedAchievement[=ACHIEVEMENT_14]"
+   },
+   "steam": "ACHIEVEMENT_14"
+  },
+  {
+   "id": "a15",
+   "name": "Gold Driver",
+   "desc": "Earn a trophy in all Story Mode Cups on Hard difficulty",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "UnlockedAchievement[=ACHIEVEMENT_15]"
+   },
+   "steam": "ACHIEVEMENT_15"
+  },
+  {
+   "id": "a16",
+   "name": "The last will be the first",
+   "desc": "Starting from last position, end a race in first position",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "UnlockedAchievement[=ACHIEVEMENT_16]"
+   },
+   "steam": "ACHIEVEMENT_16",
+   "hidden": true
+  },
+  {
+   "id": "a17",
+   "name": "Wealth-driven",
+   "desc": "Earn 5000 of Total Championship Points among all races",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "UnlockedAchievement[=ACHIEVEMENT_17]"
+   },
+   "steam": "ACHIEVEMENT_17"
+  },
+  {
+   "id": "a18",
+   "name": "Wet driver, lucky driver",
+   "desc": "Race and podium in a race with heavy rain throughout",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "UnlockedAchievement[=ACHIEVEMENT_18]"
+   },
+   "steam": "ACHIEVEMENT_18"
+  },
+  {
+   "id": "a19",
+   "name": "Modern purist",
+   "desc": "Get a podium with a Modern vehicle without using BRS or WRS",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "UnlockedAchievement[=ACHIEVEMENT_19]"
+   },
+   "steam": "ACHIEVEMENT_19"
+  },
+  {
+   "id": "a20",
+   "name": "No mechanic required",
+   "desc": "Complete a race without repairing damage using at least the \"Medium\" length",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "UnlockedAchievement[=ACHIEVEMENT_20]"
+   },
+   "steam": "ACHIEVEMENT_20"
+  },
+  {
+   "id": "a21",
+   "name": "Accurate driver",
+   "desc": "Complete 10 laps in a row without having any laps invalidated in Time Attack mode",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "UnlockedAchievement[=ACHIEVEMENT_21]"
+   },
+   "steam": "ACHIEVEMENT_21"
+  },
+  {
+   "id": "a22",
+   "name": "Globe-trotter",
+   "desc": "Travel 1000 km with the same vehicle",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "UnlockedAchievement[=ACHIEVEMENT_22]"
+   },
+   "steam": "ACHIEVEMENT_22",
+   "hidden": true
+  },
+  {
+   "id": "a23",
+   "name": "Team Loyalty",
+   "desc": "Run 50 races with the same team",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "UnlockedAchievement[=ACHIEVEMENT_23]"
+   },
+   "steam": "ACHIEVEMENT_23",
+   "hidden": true
+  },
+  {
+   "id": "a24",
+   "name": "Welcome driver!",
+   "desc": "Complete the tutorial",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "UnlockedAchievement[=ACHIEVEMENT_24]"
+   },
+   "steam": "ACHIEVEMENT_24"
+  }
+ ]
+}

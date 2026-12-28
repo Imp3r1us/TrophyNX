@@ -1,0 +1,1730 @@
+{
+ "title_id": "01002C70245A0000",
+ "name": "Caves of Qud",
+ "steam_app": 333640,
+ "reader": "json",
+ "save_files": [
+  "Synced/Achievements.json"
+ ],
+ "_note": "From a shared save. Synced/Achievements.json has one entry per achievement, under the Steam names. Fields at their default value are not written, so an entry is {} until it is earned: any set field counts. The shared save has none earned yet.",
+ "min_app": "0.53.0",
+ "support": {
+  "status": "needs_testing",
+  "limits": "Checked on one save with nothing unlocked yet"
+ },
+ "achievements": [
+  {
+   "id": "die",
+   "name": "Welcome to Qud",
+   "desc": "Die.",
+   "points": 10,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_DIE[*]"
+   },
+   "steam": "ACH_DIE",
+   "hidden": true
+  },
+  {
+   "id": "violatepauli",
+   "name": "The Laws of Physics Are Mere Suggestions, Vol. 1",
+   "desc": "Violate the Pauli exclusion principle.",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_VIOLATE_PAULI[*]"
+   },
+   "steam": "ACH_VIOLATE_PAULI"
+  },
+  {
+   "id": "eatbear",
+   "name": "Eat an Entire Bear",
+   "desc": "Kill a bear and eat it. Just eat an entire bear.",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_EAT_BEAR[*]"
+   },
+   "steam": "ACH_EAT_BEAR"
+  },
+  {
+   "id": "wearownface",
+   "name": "To Thine Own Self Be True",
+   "desc": "Wear your own severed face on your face.",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_WEAR_OWN_FACE[*]"
+   },
+   "steam": "ACH_WEAR_OWN_FACE"
+  },
+  {
+   "id": "drinklava",
+   "name": "On the Rocks",
+   "desc": "Drink lava.",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_DRINK_LAVA[*]"
+   },
+   "steam": "ACH_DRINK_LAVA",
+   "hidden": true
+  },
+  {
+   "id": "getfungalinfections",
+   "name": "Friend to Fungi",
+   "desc": "Host three different fungal infections at once.",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_GET_FUNGAL_INFECTIONS[*]"
+   },
+   "steam": "ACH_GET_FUNGAL_INFECTIONS"
+  },
+  {
+   "id": "inhabitgoat",
+   "name": "Goat Simulator",
+   "desc": "Project your mind into a goat's body.",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_INHABIT_GOAT[*]"
+   },
+   "steam": "ACH_INHABIT_GOAT"
+  },
+  {
+   "id": "killedbytwin",
+   "name": "Your Better Half",
+   "desc": "Get killed by your evil twin.",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_KILLED_BY_TWIN[*]"
+   },
+   "steam": "ACH_KILLED_BY_TWIN",
+   "hidden": true
+  },
+  {
+   "id": "findisner",
+   "name": "The Spirit of Vengeance",
+   "desc": "Recover the Ruin of House Isner.",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_FIND_ISNER[*]"
+   },
+   "steam": "ACH_FIND_ISNER"
+  },
+  {
+   "id": "findstopsvalinn",
+   "name": "Knight Conical",
+   "desc": "Recover Stopsvalinn.",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_FIND_STOPSVALINN[*]"
+   },
+   "steam": "ACH_FIND_STOPSVALINN"
+  },
+  {
+   "id": "lovesign",
+   "name": "Love at First Sign",
+   "desc": "Fall in love with a sign.",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_LOVE_SIGN[*]"
+   },
+   "steam": "ACH_LOVE_SIGN"
+  },
+  {
+   "id": "installimplant",
+   "name": "You Are Becoming",
+   "desc": "Install a cybernetic implant at a becoming nook.",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_INSTALL_IMPLANT[*]"
+   },
+   "steam": "ACH_INSTALL_IMPLANT",
+   "hidden": true
+  },
+  {
+   "id": "installimplanteveryslot",
+   "name": "You Became",
+   "desc": "Have a cybernetic implant installed on every implantable body part.",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_INSTALL_IMPLANT_EVERY_SLOT[*]"
+   },
+   "steam": "ACH_INSTALL_IMPLANT_EVERY_SLOT",
+   "hidden": true
+  },
+  {
+   "id": "killpyramid",
+   "name": "Pyramid Scheme",
+   "desc": "Kill a chrome pyramid.",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_KILL_PYRAMID[*]"
+   },
+   "steam": "ACH_KILL_PYRAMID"
+  },
+  {
+   "id": "getglotrot",
+   "name": "Say No More",
+   "desc": "Contract glotrot.",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_GET_GLOTROT[*]"
+   },
+   "steam": "ACH_GET_GLOTROT",
+   "hidden": true
+  },
+  {
+   "id": "getironshank",
+   "name": "Metal Pedal",
+   "desc": "Contract ironshank.",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_GET_IRONSHANK[*]"
+   },
+   "steam": "ACH_GET_IRONSHANK",
+   "hidden": true
+  },
+  {
+   "id": "eatownlimb",
+   "name": "You Are What You Eat",
+   "desc": "Eat one of your own limbs.",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_EAT_OWN_LIMB[*]"
+   },
+   "steam": "ACH_EAT_OWN_LIMB",
+   "hidden": true
+  },
+  {
+   "id": "killedbychutecrab",
+   "name": "Shoot.",
+   "desc": "Get killed by a chute crab.",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_KILLED_BY_CHUTE_CRAB[*]"
+   },
+   "steam": "ACH_KILLED_BY_CHUTE_CRAB",
+   "hidden": true
+  },
+  {
+   "id": "foreseedeath",
+   "name": "Dark Tidings",
+   "desc": "Foresee your own death.",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_FORESEE_DEATH[*]"
+   },
+   "steam": "ACH_FORESEE_DEATH"
+  },
+  {
+   "id": "loveyourself",
+   "name": "Love Thyself",
+   "desc": "Fall in love with yourself.",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_LOVE_YOURSELF[*]"
+   },
+   "steam": "ACH_LOVE_YOURSELF"
+  },
+  {
+   "id": "lovedbyfaction",
+   "name": "A Bond Knit with Trust",
+   "desc": "Become loved by a faction.",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_LOVED_BY_FACTION[*]"
+   },
+   "steam": "ACH_LOVED_BY_FACTION"
+  },
+  {
+   "id": "hatedbyjoppa",
+   "name": "The Woe of Joppa",
+   "desc": "Become hated by the villagers of Joppa.",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_HATED_BY_JOPPA[*]"
+   },
+   "steam": "ACH_HATED_BY_JOPPA"
+  },
+  {
+   "id": "lovedbynewbeings",
+   "name": "Peekaboo",
+   "desc": "Become loved by newly sentient beings.",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_LOVED_BY_NEW_BEINGS[*]"
+   },
+   "steam": "ACH_LOVED_BY_NEW_BEINGS"
+  },
+  {
+   "id": "crushedundersuns",
+   "name": "Starry Demise",
+   "desc": "Be crushed under the weight of a thousand suns.",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_CRUSHED_UNDER_SUNS[*]"
+   },
+   "steam": "ACH_CRUSHED_UNDER_SUNS"
+  },
+  {
+   "id": "speakalchemist",
+   "name": "Quiet This Metal",
+   "desc": "Speak to the alchemist.",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_SPEAK_ALCHEMIST[*]"
+   },
+   "steam": "ACH_SPEAK_ALCHEMIST"
+  },
+  {
+   "id": "have10mutations",
+   "name": "Proteus",
+   "desc": "Have 10 mutations.",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_HAVE_10_MUTATIONS[*]"
+   },
+   "steam": "ACH_HAVE_10_MUTATIONS"
+  },
+  {
+   "id": "read10books",
+   "name": "Litteratus",
+   "desc": "Read 10 books.",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_READ_10_BOOKS[*]"
+   },
+   "steam": "ACH_READ_10_BOOKS",
+   "hidden": true
+  },
+  {
+   "id": "read100books",
+   "name": "So Powerful is the Charm of Words",
+   "desc": "Read 100 books.",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_READ_100_BOOKS[*]"
+   },
+   "steam": "ACH_READ_100_BOOKS",
+   "hidden": true
+  },
+  {
+   "id": "kill100snapjaws",
+   "name": "Jawsnapper",
+   "desc": "Kill 100 snapjaws.",
+   "points": 10,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_KILL_100_SNAPJAWS[*]"
+   },
+   "steam": "ACH_KILL_100_SNAPJAWS"
+  },
+  {
+   "id": "waterritual50times",
+   "name": "Your Thirst Is Mine, My Water Is Yours",
+   "desc": "Perform the introductory water ritual 100 times.",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_WATER_RITUAL_50_TIMES[*]"
+   },
+   "steam": "ACH_WATER_RITUAL_50_TIMES"
+  },
+  {
+   "id": "getmutationlevel15",
+   "name": "Mutagenic Mastery",
+   "desc": "Advance a mutation to level 15.",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_GET_MUTATION_LEVEL_15[*]"
+   },
+   "steam": "ACH_GET_MUTATION_LEVEL_15"
+  },
+  {
+   "id": "cureglotrot",
+   "name": "Tongue in Cheek",
+   "desc": "Cure glotrot via traditional methods.",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_CURE_GLOTROT[*]"
+   },
+   "steam": "ACH_CURE_GLOTROT",
+   "hidden": true
+  },
+  {
+   "id": "cureironshank",
+   "name": "Footloose",
+   "desc": "Cure ironshank via traditional methods.",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_CURE_IRONSHANK[*]"
+   },
+   "steam": "ACH_CURE_IRONSHANK",
+   "hidden": true
+  },
+  {
+   "id": "learnonesultanhistory",
+   "name": "Biographer",
+   "desc": "Learn the complete history of a single sultan.",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_LEARN_ONE_SULTAN_HISTORY[*]"
+   },
+   "steam": "ACH_LEARN_ONE_SULTAN_HISTORY"
+  },
+  {
+   "id": "violatewaterritual",
+   "name": "Oathbreaker",
+   "desc": "Violate the sacred covenant of the water ritual.",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_VIOLATE_WATER_RITUAL[*]"
+   },
+   "steam": "ACH_VIOLATE_WATER_RITUAL",
+   "hidden": true
+  },
+  {
+   "id": "activatetimecube",
+   "name": "Cubic and Wisest Human",
+   "desc": "Activate a time cube.",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_ACTIVATE_TIMECUBE[*]"
+   },
+   "steam": "ACH_ACTIVATE_TIMECUBE"
+  },
+  {
+   "id": "wieldprism",
+   "name": "Go on. Do it.",
+   "desc": "Wield the amaranthine prism.",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_WIELD_PRISM[*]"
+   },
+   "steam": "ACH_WIELD_PRISM"
+  },
+  {
+   "id": "waterritualoboroqoru",
+   "name": "In Contemplation of Eons",
+   "desc": "Perform the water ritual with Oboroqoru, Ape God.",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_WATER_RITUAL_OBOROQORU[*]"
+   },
+   "steam": "ACH_WATER_RITUAL_OBOROQORU"
+  },
+  {
+   "id": "regeneratelimb",
+   "name": "Synolymb",
+   "desc": "Regenerate a limb.",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_REGENERATE_LIMB[*]"
+   },
+   "steam": "ACH_REGENERATE_LIMB",
+   "hidden": true
+  },
+  {
+   "id": "diebyfalling",
+   "name": "Free Falling",
+   "desc": "Fall to your death.",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_DIE_BY_FALLING[*]"
+   },
+   "steam": "ACH_DIE_BY_FALLING",
+   "hidden": true
+  },
+  {
+   "id": "killtrisludge",
+   "name": "Three-Sludge Monte",
+   "desc": "Kill a trisludge.",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_KILL_TRISLUDGE[*]"
+   },
+   "steam": "ACH_KILL_TRISLUDGE"
+  },
+  {
+   "id": "killpentasludge",
+   "name": "Five-Sludge Monte",
+   "desc": "Kill a pentasludge.",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_KILL_PENTASLUDGE[*]"
+   },
+   "steam": "ACH_KILL_PENTASLUDGE"
+  },
+  {
+   "id": "killdecasludge",
+   "name": "Ten-Sludge Monte",
+   "desc": "Kill a decasludge.",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_KILL_DECASLUDGE[*]"
+   },
+   "steam": "ACH_KILL_DECASLUDGE"
+  },
+  {
+   "id": "getdecapitated",
+   "name": "Hole Like a Head",
+   "desc": "Get decapitated.",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_GET_DECAPITATED[*]"
+   },
+   "steam": "ACH_GET_DECAPITATED",
+   "hidden": true
+  },
+  {
+   "id": "findapprentice",
+   "name": "What With the Disembowelment and All",
+   "desc": "Find one of Argyve's old apprentices.",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_FIND_APPRENTICE[*]"
+   },
+   "steam": "ACH_FIND_APPRENTICE"
+  },
+  {
+   "id": "findglowpad",
+   "name": "Psst.",
+   "desc": "Find the oddly-hued glowpad.",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_FIND_GLOWPAD[*]"
+   },
+   "steam": "ACH_FIND_GLOWPAD",
+   "hidden": true
+  },
+  {
+   "id": "complimentqgirl",
+   "name": "That Was Nice",
+   "desc": "Compliment Q Girl.",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_COMPLIMENT_QGIRL[*]"
+   },
+   "steam": "ACH_COMPLIMENT_QGIRL",
+   "hidden": true
+  },
+  {
+   "id": "wieldcaspol",
+   "name": "Gemini",
+   "desc": "Wield Caslainard and Polluxus.",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_WIELD_CAS_POL[*]"
+   },
+   "steam": "ACH_WIELD_CAS_POL"
+  },
+  {
+   "id": "donateitem200rep",
+   "name": "Donation Level: Kasaphescence",
+   "desc": "Make an offering at the Sacred Well of an artifact worth at least 200 reputation.",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_DONATE_ITEM_200_REP[*]"
+   },
+   "steam": "ACH_DONATE_ITEM_200_REP"
+  },
+  {
+   "id": "learnjump",
+   "name": "Leap, Frog.",
+   "desc": "Convince a frog to teach you how to jump.",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_LEARN_JUMP[*]"
+   },
+   "steam": "ACH_LEARN_JUMP"
+  },
+  {
+   "id": "sixarms",
+   "name": "Six Arms None the Richer",
+   "desc": "Have six arms.",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_SIX_ARMS[*]"
+   },
+   "steam": "ACH_SIX_ARMS"
+  },
+  {
+   "id": "vorticesentered",
+   "name": "Cosmo-Chrononaut",
+   "desc": "Enter 25 spacetime vortices.",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_VORTICES_ENTERED[*]"
+   },
+   "steam": "ACH_VORTICES_ENTERED",
+   "hidden": true
+  },
+  {
+   "id": "recruithighpriest",
+   "name": "Mechanimist Reformer",
+   "desc": "Convince the High Priest of the Stilt to join your party.",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_RECRUIT_HIGH_PRIEST[*]"
+   },
+   "steam": "ACH_RECRUIT_HIGH_PRIEST"
+  },
+  {
+   "id": "overdosehulkhoney",
+   "name": "Aaaaaaaaargh!",
+   "desc": "Overdose on a hulk honey tonic.",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_OVERDOSE_HULKHONEY[*]"
+   },
+   "steam": "ACH_OVERDOSE_HULKHONEY",
+   "hidden": true
+  },
+  {
+   "id": "waterritualmamon",
+   "name": "Feast Upon the Goat Hearts! *cheers*",
+   "desc": "Perform the water ritual with Mamon Souldrinker.",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_WATER_RITUAL_MAMON[*]"
+   },
+   "steam": "ACH_WATER_RITUAL_MAMON"
+  },
+  {
+   "id": "equipflumeflier",
+   "name": "Rocket Bear",
+   "desc": "Equip the Flume-Flier of the Sky-Bear.",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_EQUIP_FLUMEFLIER[*]"
+   },
+   "steam": "ACH_EQUIP_FLUMEFLIER"
+  },
+  {
+   "id": "clonectesiphus",
+   "name": "Two Cats Are Better Than One",
+   "desc": "Clone Ctesiphus.",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_CLONE_CTESIPHUS[*]"
+   },
+   "steam": "ACH_CLONE_CTESIPHUS"
+  },
+  {
+   "id": "10clones",
+   "name": "Me, Myself, and I",
+   "desc": "Share the map with 10 clones of yourself.",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_10_CLONES[*]"
+   },
+   "steam": "ACH_10_CLONES"
+  },
+  {
+   "id": "30clones",
+   "name": "Clonal Colony",
+   "desc": "Share the map with 30 clones of yourself.",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_30_CLONES[*]"
+   },
+   "steam": "ACH_30_CLONES"
+  },
+  {
+   "id": "killoboroqoru",
+   "name": "The Woe of Apes",
+   "desc": "Kill Oboroqoru, Ape God.",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_KILL_OBOROQORU[*]"
+   },
+   "steam": "ACH_KILL_OBOROQORU"
+  },
+  {
+   "id": "recoverkindrish",
+   "name": "Close the Loop",
+   "desc": "Recover Kindrish.",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_RECOVER_KINDRISH[*]"
+   },
+   "steam": "ACH_RECOVER_KINDRISH"
+  },
+  {
+   "id": "100villages",
+   "name": "Tourist",
+   "desc": "Visit 100 generated villages.",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_100_VILLAGES[*]"
+   },
+   "steam": "ACH_100_VILLAGES"
+  },
+  {
+   "id": "20glimmer",
+   "name": "Sight Older Than Sight",
+   "desc": "Discover psychic glimmer.",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_20_GLIMMER[*]"
+   },
+   "steam": "ACH_20_GLIMMER",
+   "hidden": true
+  },
+  {
+   "id": "40glimmer",
+   "name": "What Are Directions on a Space That Cannot Be Ordered?",
+   "desc": "Attain 40 psychic glimmer and discover the vast psychic aether.",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_40_GLIMMER[*]"
+   },
+   "steam": "ACH_40_GLIMMER",
+   "hidden": true
+  },
+  {
+   "id": "100glimmer",
+   "name": "Star-Eye Esper",
+   "desc": "Attain 100 psychic glimmer.",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_100_GLIMMER[*]"
+   },
+   "steam": "ACH_100_GLIMMER",
+   "hidden": true
+  },
+  {
+   "id": "200glimmer",
+   "name": "The Quasar Mind",
+   "desc": "Attain 200 psychic glimmer.",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_200_GLIMMER[*]"
+   },
+   "steam": "ACH_200_GLIMMER",
+   "hidden": true
+  },
+  {
+   "id": "absorbpsyche",
+   "name": "There Can Be Only One",
+   "desc": "Encode the psionic bits of someone's psyche onto the holographic boundary of your own psyche.",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_ABSORB_PSYCHE[*]"
+   },
+   "steam": "ACH_ABSORB_PSYCHE"
+  },
+  {
+   "id": "trueglimmer",
+   "name": "Glimmer of Truth",
+   "desc": "Attain 20 psychic glimmer as a true kin.",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_TRUE_GLIMMER[*]"
+   },
+   "steam": "ACH_TRUE_GLIMMER",
+   "hidden": true
+  },
+  {
+   "id": "100recipes",
+   "name": "Sultan of Salt",
+   "desc": "Invent 100 recipes.",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_100_RECIPES[*]"
+   },
+   "steam": "ACH_100_RECIPES"
+  },
+  {
+   "id": "cookedflux",
+   "name": "Absolute Unit",
+   "desc": "Successfully cook a meal with neutron flux as an ingredient.",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_COOKED_FLUX[*]"
+   },
+   "steam": "ACH_COOKED_FLUX"
+  },
+  {
+   "id": "cookedextradimensional",
+   "name": "Non-Locally Sourced",
+   "desc": "Cook a meal with an extradimensional limb as an ingredient.",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_COOKED_EXTRADIMENSIONAL[*]"
+   },
+   "steam": "ACH_COOKED_EXTRADIMENSIONAL"
+  },
+  {
+   "id": "atesurprise",
+   "name": "Surprise!",
+   "desc": "Eat the Cloaca Surprise.",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_ATE_SURPRISE[*]"
+   },
+   "steam": "ACH_ATE_SURPRISE"
+  },
+  {
+   "id": "crossbrightsheol",
+   "name": "From Thyn Heres Shaken the Wet and Olde Lif",
+   "desc": "Cross into Brightsheol.",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_CROSS_BRIGHTSHEOL[*]"
+   },
+   "steam": "ACH_CROSS_BRIGHTSHEOL",
+   "hidden": true
+  },
+  {
+   "id": "traveltzimtzlum",
+   "name": "All Those Who Wander",
+   "desc": "Travel to the pocket dimension Tzimtzlum.",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_TRAVEL_TZIMTZLUM[*]"
+   },
+   "steam": "ACH_TRAVEL_TZIMTZLUM",
+   "hidden": true
+  },
+  {
+   "id": "wearotherpearl",
+   "name": "The Recitation of the Drowning of Eudoxia by the Witches of Moonhearth",
+   "desc": "Wear the Otherpearl.",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_WEAR_OTHERPEARL[*]"
+   },
+   "steam": "ACH_WEAR_OTHERPEARL",
+   "hidden": true
+  },
+  {
+   "id": "entermakclam",
+   "name": "A Clammy Reception",
+   "desc": "Enter Mak's clam in the Yd Freehold.",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_ENTER_MAK_CLAM[*]"
+   },
+   "steam": "ACH_ENTER_MAK_CLAM",
+   "hidden": true
+  },
+  {
+   "id": "completewatervine",
+   "name": "What's Eating the Watervine?",
+   "desc": "Complete the quest What's Eating the Watervine?",
+   "points": 10,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_COMPLETE_WATERVINE[*]"
+   },
+   "steam": "ACH_COMPLETE_WATERVINE"
+  },
+  {
+   "id": "100clamsentered",
+   "name": "Byevalve",
+   "desc": "Enter 100 giant clams.",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_100_CLAMS_ENTERED[*]"
+   },
+   "steam": "ACH_100_CLAMS_ENTERED"
+  },
+  {
+   "id": "recame",
+   "name": "You Recame",
+   "desc": "Rematerialize in the corporeal realm.",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_RECAME[*]"
+   },
+   "steam": "ACH_RECAME",
+   "hidden": true
+  },
+  {
+   "id": "gaveallrepulsivedevice",
+   "name": "Dayenu",
+   "desc": "Give the repulsive device to all four children of the Tomb.",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_GAVEALL_REPULSIVE_DEVICE[*]"
+   },
+   "steam": "ACH_GAVEALL_REPULSIVE_DEVICE"
+  },
+  {
+   "id": "slynthhome",
+   "name": "Belong, Friends",
+   "desc": "Help the slynth find a new home.",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_SLYNTH_HOME[*]"
+   },
+   "steam": "ACH_SLYNTH_HOME"
+  },
+  {
+   "id": "gifted10asterisk",
+   "name": "Token of Gratitude",
+   "desc": "Be gifted a 10-pointed asterisk.",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_GIFTED_10ASTERISK[*]"
+   },
+   "steam": "ACH_GIFTED_10ASTERISK"
+  },
+  {
+   "id": "beamsplitspaceinverter",
+   "name": "The Laws of Physics Are Mere Suggestions, Vol. 2",
+   "desc": "Exploit wave-particle duality to clone yourself.",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_BEAMSPLIT_SPACE_INVERTER[*]"
+   },
+   "steam": "ACH_BEAMSPLIT_SPACE_INVERTER"
+  },
+  {
+   "id": "turnedstone",
+   "name": "Aetalag",
+   "desc": "Be turned to stone.",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_TURNED_STONE[*]"
+   },
+   "steam": "ACH_TURNED_STONE",
+   "hidden": true
+  },
+  {
+   "id": "winkedout",
+   "name": "I-",
+   "desc": "Wink out of existence.",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_WINKED_OUT[*]"
+   },
+   "steam": "ACH_WINKED_OUT"
+  },
+  {
+   "id": "swallowedwhole",
+   "name": "*gulp*",
+   "desc": "Be swallowed whole.",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_SWALLOWED_WHOLE[*]"
+   },
+   "steam": "ACH_SWALLOWED_WHOLE",
+   "hidden": true
+  },
+  {
+   "id": "transmutedgem",
+   "name": "Jeweled Dusk",
+   "desc": "Be transmuted into a gemstone.",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_TRANSMUTED_GEM[*]"
+   },
+   "steam": "ACH_TRANSMUTED_GEM",
+   "hidden": true
+  },
+  {
+   "id": "wear6faces",
+   "name": "The Narrowing Sky",
+   "desc": "Wear each of the six Faces of the sultanate.",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_WEAR_6_FACES[*]"
+   },
+   "steam": "ACH_WEAR_6_FACES"
+  },
+  {
+   "id": "auroral",
+   "name": "Dawnglider",
+   "desc": "Become auroral.",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_AURORAL[*]"
+   },
+   "steam": "ACH_AURORAL"
+  },
+  {
+   "id": "chaosspiel",
+   "name": "Was It Something I Said?",
+   "desc": "Invoke the Chaos Spiel.",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_CHAOS_SPIEL[*]"
+   },
+   "steam": "ACH_CHAOS_SPIEL"
+  },
+  {
+   "id": "mutationfromgammamoth",
+   "name": "Lottery Winner",
+   "desc": "Gain a mutation from a gamma moth's mutating gaze.",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_MUTATION_FROM_GAMMAMOTH[*]"
+   },
+   "steam": "ACH_MUTATION_FROM_GAMMAMOTH"
+  },
+  {
+   "id": "20dramsbrainbrine",
+   "name": "The Psychal Chorus",
+   "desc": "Drink 20 drams of brain brine.",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_20_DRAMS_BRAIN_BRINE[*]"
+   },
+   "steam": "ACH_20_DRAMS_BRAIN_BRINE"
+  },
+  {
+   "id": "bestowlife20",
+   "name": "Become as Gods",
+   "desc": "Bestow life to 20 inanimate objects.",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_BESTOW_LIFE_20[*]"
+   },
+   "steam": "ACH_BESTOW_LIFE_20"
+  },
+  {
+   "id": "tattooself",
+   "name": "Live and Ink",
+   "desc": "Tattoo yourself.",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_TATTOO_SELF[*]"
+   },
+   "steam": "ACH_TATTOO_SELF"
+  },
+  {
+   "id": "disappointheb",
+   "name": "tsk tsk",
+   "desc": "Disappoint a highly entropic being.",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_DISAPPOINT_HEB[*]"
+   },
+   "steam": "ACH_DISAPPOINT_HEB"
+  },
+  {
+   "id": "recoverrelic",
+   "name": "Raisins in the Layer Cake",
+   "desc": "Recover a relic from a historic site.",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_RECOVER_RELIC[*]"
+   },
+   "steam": "ACH_RECOVER_RELIC"
+  },
+  {
+   "id": "sixdaystilt",
+   "name": "May the Ground Shake But the Six Day Stilt Never Tumble",
+   "desc": "Travel to the Six Day Stilt.",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_SIX_DAY_STILT[*]"
+   },
+   "steam": "ACH_SIX_DAY_STILT"
+  },
+  {
+   "id": "stonedredrock",
+   "name": "Red Rock Hazing Ritual",
+   "desc": "Be stoned to death by a baboon on the surface of Red Rock.",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_STONED_RED_ROCK[*]"
+   },
+   "steam": "ACH_STONED_RED_ROCK",
+   "hidden": true
+  },
+  {
+   "id": "learnsecretfrommumblemouth",
+   "name": "Mumblecore",
+   "desc": "Learn a secret from the microbiome.",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_LEARN_SECRET_FROM_MUMBLEMOUTH[*]"
+   },
+   "steam": "ACH_LEARN_SECRET_FROM_MUMBLEMOUTH"
+  },
+  {
+   "id": "headexplode",
+   "name": "Open Your Mind",
+   "desc": "Have your head explode.",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_HEAD_EXPLODE[*]"
+   },
+   "steam": "ACH_HEAD_EXPLODE"
+  },
+  {
+   "id": "weirdwireconduit",
+   "name": "Weirdwire Conduit.. Eureka!",
+   "desc": "Help Argyve build the contraption.",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_WEIRDWIRE_CONDUIT[*]"
+   },
+   "steam": "ACH_WEIRDWIRE_CONDUIT"
+  },
+  {
+   "id": "willingspirit",
+   "name": "More than a Willing Spirit",
+   "desc": "Return from Golgotha with a repaired waydroid and gain admittance to Grit Gate.",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_WILLING_SPIRIT[*]"
+   },
+   "steam": "ACH_WILLING_SPIRIT"
+  },
+  {
+   "id": "decodingsignal",
+   "name": "Decoding the Signal",
+   "desc": "Travel to the Temple of the Rock and decrypt the mysterious signal.",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_DECODING_SIGNAL[*]"
+   },
+   "steam": "ACH_DECODING_SIGNAL",
+   "hidden": true
+  },
+  {
+   "id": "omonporchearl",
+   "name": "The Earl of Omonporch",
+   "desc": "Strike a deal with Asphodel the Lovely for control of the Spindlegrounds.",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_OMONPORCH_EARL[*]"
+   },
+   "steam": "ACH_OMONPORCH_EARL",
+   "hidden": true
+  },
+  {
+   "id": "calltoarms",
+   "name": "A Call to Arms",
+   "desc": "Defend Grit Gate from the Putus Templar.",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_CALL_TO_ARMS[*]"
+   },
+   "steam": "ACH_CALL_TO_ARMS",
+   "hidden": true
+  },
+  {
+   "id": "paxklanq",
+   "name": "Pax Klanq, I Presume?",
+   "desc": "Deliver a message to the mushroom prodigy.",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_PAX_KLANQ[*]"
+   },
+   "steam": "ACH_PAX_KLANQ",
+   "hidden": true
+  },
+  {
+   "id": "eatertomb",
+   "name": "Tomb of the Eaters",
+   "desc": "Travel to Brightsheol and disable the Spindle's magnetic field.",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_EATER_TOMB[*]"
+   },
+   "steam": "ACH_EATER_TOMB",
+   "hidden": true
+  },
+  {
+   "id": "golem",
+   "name": "The Golem",
+   "desc": "Form large creature.",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_GOLEM[*]"
+   },
+   "steam": "ACH_GOLEM",
+   "hidden": true
+  },
+  {
+   "id": "reclamation",
+   "name": "Reclamation",
+   "desc": "Recover the Spindlegrounds from the Putus Templar war party.",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_RECLAMATION[*]"
+   },
+   "steam": "ACH_RECLAMATION",
+   "hidden": true
+  },
+  {
+   "id": "aleph",
+   "name": "Aleph",
+   "desc": "Defeat one of the Girsh nephilim.",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_ALEPH[*]"
+   },
+   "steam": "ACH_ALEPH"
+  },
+  {
+   "id": "bet",
+   "name": "Bet",
+   "desc": "Defeat two of the Girsh nephilim in a single playthrough.",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_BET[*]"
+   },
+   "steam": "ACH_BET"
+  },
+  {
+   "id": "gimel",
+   "name": "Gimel",
+   "desc": "Defeat three of the Girsh nephilim in a single playthrough.",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_GIMEL[*]"
+   },
+   "steam": "ACH_GIMEL"
+  },
+  {
+   "id": "dalet",
+   "name": "Dalet",
+   "desc": "Defeat four of the Girsh nephilim in a single playthrough.",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_DALET[*]"
+   },
+   "steam": "ACH_DALET"
+  },
+  {
+   "id": "he",
+   "name": "He",
+   "desc": "Defeat five of the Girsh nephilim in a single playthrough.",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_HE[*]"
+   },
+   "steam": "ACH_HE"
+  },
+  {
+   "id": "vav",
+   "name": "Vav",
+   "desc": "Defeat six of the Girsh nephilim in a single playthrough.",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_VAV[*]"
+   },
+   "steam": "ACH_VAV"
+  },
+  {
+   "id": "glitchobject",
+   "name": "The Laws of Physics Are Mere Suggestions, Vol. 3",
+   "desc": "Prove the information paradox by causing your surroundings to glitch.",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_GLITCH_OBJECT[*]"
+   },
+   "steam": "ACH_GLITCH_OBJECT"
+  },
+  {
+   "id": "deepdream",
+   "name": "Dream within a Dream",
+   "desc": "Enter a waking dream from within a waking dream.",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_DEEP_DREAM[*]"
+   },
+   "steam": "ACH_DEEP_DREAM"
+  },
+  {
+   "id": "wanderdarkling",
+   "name": "Wander Darkling in the Eternal Space",
+   "desc": "Lose your will to live.",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_WANDER_DARKLING[*]"
+   },
+   "steam": "ACH_WANDER_DARKLING"
+  },
+  {
+   "id": "swollenbulb",
+   "name": "Swollen Bulb",
+   "desc": "Consume 10 drams of sunslag in a single playthrough.",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_SWOLLEN_BULB[*]"
+   },
+   "steam": "ACH_SWOLLEN_BULB"
+  },
+  {
+   "id": "soundsleeper",
+   "name": "Sound Sleeper",
+   "desc": "Wake peacefully from twenty dreams.",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_SOUND_SLEEPER[*]"
+   },
+   "steam": "ACH_SOUND_SLEEPER"
+  },
+  {
+   "id": "getmonochrome",
+   "name": "All the Leaves are Grey",
+   "desc": "Contract monochrome.",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_GET_MONOCHROME[*]"
+   },
+   "steam": "ACH_GET_MONOCHROME",
+   "hidden": true
+  },
+  {
+   "id": "curemonochrome",
+   "name": "Rainbow Reading",
+   "desc": "Cure monochrome via traditional methods.",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_CURE_MONOCHROME[*]"
+   },
+   "steam": "ACH_CURE_MONOCHROME",
+   "hidden": true
+  },
+  {
+   "id": "smokehookah",
+   "name": "Waterpipe and Rest",
+   "desc": "Smoke from a hookah.",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_SMOKE_HOOKAH[*]"
+   },
+   "steam": "ACH_SMOKE_HOOKAH"
+  },
+  {
+   "id": "arconaut",
+   "name": "Arconaut",
+   "desc": "Descend 50 strata deep.",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_ARCONAUT[*]"
+   },
+   "steam": "ACH_ARCONAUT"
+  },
+  {
+   "id": "infiltratemecha",
+   "name": "Get in the Robot",
+   "desc": "Infiltrate a temple mecha.",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_INFILTRATE_MECHA[*]"
+   },
+   "steam": "ACH_INFILTRATE_MECHA"
+  },
+  {
+   "id": "glitchself",
+   "name": "Total Makeover",
+   "desc": "Pour a dram of pure warm static on yourself.",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_GLITCH_SELF[*]"
+   },
+   "steam": "ACH_GLITCH_SELF"
+  },
+  {
+   "id": "atecrystaldelight",
+   "name": "My Many Facets",
+   "desc": "Eat the Crystal Delight.",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_ATE_CRYSTAL_DELIGHT[*]"
+   },
+   "steam": "ACH_ATE_CRYSTAL_DELIGHT"
+  },
+  {
+   "id": "vaporized",
+   "name": "Heat Death",
+   "desc": "Get vaporized.",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_VAPORIZED[*]"
+   },
+   "steam": "ACH_VAPORIZED",
+   "hidden": true
+  },
+  {
+   "id": "diethirst",
+   "name": "0 for 2",
+   "desc": "Die of thirst.",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_DIE_THIRST[*]"
+   },
+   "steam": "ACH_DIE_THIRST",
+   "hidden": true
+  },
+  {
+   "id": "diecompanion",
+   "name": "Oops",
+   "desc": "Be killed by a companion on accident.",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_DIE_COMPANION[*]"
+   },
+   "steam": "ACH_DIE_COMPANION",
+   "hidden": true
+  },
+  {
+   "id": "dienormality",
+   "name": "Imagine a Rubber Sheet",
+   "desc": "Dash yourself on the crags of spacetime.",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_DIE_NORMALITY[*]"
+   },
+   "steam": "ACH_DIE_NORMALITY"
+  },
+  {
+   "id": "killaoyg",
+   "name": "Bricks Can Be Thrown, Too",
+   "desc": "Kill Aoyg-No-Longer.",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_KILL_AOYG[*]"
+   },
+   "steam": "ACH_KILL_AOYG",
+   "hidden": true
+  },
+  {
+   "id": "tauthen",
+   "name": "Then",
+   "desc": "Help Chavvah complete the ritual of -elsing and sever Tau at Taproot.",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_TAU_THEN[*]"
+   },
+   "steam": "ACH_TAU_THEN",
+   "hidden": true
+  },
+  {
+   "id": "tauelse",
+   "name": "Else",
+   "desc": "Help Chavvah complete the ritual of -elsing and sever Tau at Taproot.",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_TAU_ELSE[*]"
+   },
+   "steam": "ACH_TAU_ELSE",
+   "hidden": true
+  },
+  {
+   "id": "beylahcomedy",
+   "name": "The Comedy",
+   "desc": "Settle the dispute in Bey Lah in Eskhind's favor.",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_BEY_LAH_COMEDY[*]"
+   },
+   "steam": "ACH_BEY_LAH_COMEDY",
+   "hidden": true
+  },
+  {
+   "id": "beylahhistory",
+   "name": "The History",
+   "desc": "Settle the dispute in Bey Lah in Hindriarch Keh's favor.",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_BEY_LAH_HISTORY[*]"
+   },
+   "steam": "ACH_BEY_LAH_HISTORY",
+   "hidden": true
+  },
+  {
+   "id": "beylahtragedy",
+   "name": "The Tragedy",
+   "desc": "Settle the dispute in Bey Lah and doom the village.",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_BEY_LAH_TRAGEDY[*]"
+   },
+   "steam": "ACH_BEY_LAH_TRAGEDY",
+   "hidden": true
+  },
+  {
+   "id": "beylahsonnet",
+   "name": "The Sonnet",
+   "desc": "Return the crumpled sheet of paper to its intended recipient or its author.",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_BEY_LAH_SONNET[*]"
+   },
+   "steam": "ACH_BEY_LAH_SONNET",
+   "hidden": true
+  },
+  {
+   "id": "lairs100",
+   "name": "Lair Cake",
+   "desc": "Discover 100 lairs.",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_LAIRS_100[*]"
+   },
+   "steam": "ACH_LAIRS_100"
+  },
+  {
+   "id": "atehumblepie",
+   "name": "On Second Thought",
+   "desc": "Eat a serving of humble pie.",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_ATE_HUMBLE_PIE[*]"
+   },
+   "steam": "ACH_ATE_HUMBLE_PIE"
+  },
+  {
+   "id": "starfreight",
+   "name": "We Are Starfreight",
+   "desc": "Ascend the Spindle.",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_STARFREIGHT[*]"
+   },
+   "steam": "ACH_STARFREIGHT",
+   "hidden": true
+  },
+  {
+   "id": "klanqsun",
+   "name": "Klanq Puff at Sun",
+   "desc": "Spread Klanq in space.",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_KLANQ_SUN[*]"
+   },
+   "steam": "ACH_KLANQ_SUN",
+   "hidden": true
+  },
+  {
+   "id": "cavesofqud",
+   "name": "Caves of Qud",
+   "desc": "Beat the game.",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_CAVES_OF_QUD[*]"
+   },
+   "steam": "ACH_CAVES_OF_QUD"
+  },
+  {
+   "id": "endcovenant",
+   "name": "Seraphic Covenant",
+   "desc": "Enter into a covenant with Resheph and help prepare Qud for the Coven's return.",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_END_COVENANT[*]"
+   },
+   "steam": "ACH_END_COVENANT",
+   "hidden": true
+  },
+  {
+   "id": "endlaunch",
+   "name": "The Dusted Cosmos",
+   "desc": "Leave the solar system on a starship.",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_END_LAUNCH[*]"
+   },
+   "steam": "ACH_END_LAUNCH",
+   "hidden": true
+  },
+  {
+   "id": "endreturn",
+   "name": "Seraphic Heresy",
+   "desc": "Spurn Resheph and return to Qud.",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_END_RETURN[*]"
+   },
+   "steam": "ACH_END_RETURN",
+   "hidden": true
+  },
+  {
+   "id": "endaccede",
+   "name": "The Tillage of the Noosphere",
+   "desc": "Accede to Resheph's plan for purging the world of higher life.",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_END_ACCEDE[*]"
+   },
+   "steam": "ACH_END_ACCEDE",
+   "hidden": true
+  },
+  {
+   "id": "ungyre",
+   "name": "Ungyre",
+   "desc": "Annul the plagues of the Gyre.",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_UNGYRE[*]"
+   },
+   "steam": "ACH_UNGYRE",
+   "hidden": true
+  },
+  {
+   "id": "pacifyall",
+   "name": "Delight in the Abundance of Peace",
+   "desc": "Pacify all seven of the Girsh nephilim in a single playthrough.",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_PACIFY_ALL[*]"
+   },
+   "steam": "ACH_PACIFY_ALL",
+   "hidden": true
+  },
+  {
+   "id": "zayin",
+   "name": "Zayin",
+   "desc": "Defeat all seven of the Girsh nephilim in a single playthrough.",
+   "points": 50,
+   "rule": {
+    "type": "count",
+    "path": "Achievements/ACH_ZAYIN[*]"
+   },
+   "steam": "ACH_ZAYIN",
+   "hidden": true
+  }
+ ]
+}

@@ -1,0 +1,236 @@
+{
+ "title_id": "01002C101C1AA000",
+ "name": "Expeditions: A MudRunner Game",
+ "steam_app": 2477340,
+ "reader": "json",
+ "save_files": [
+  "CommonSslSave"
+ ],
+ "_note": "From a shared save. achievementStates has one entry per achievement, named after its title; isUnlocked when earned.",
+ "support": {
+  "status": "needs_testing",
+  "limits": "Checked on one save with nothing unlocked yet"
+ },
+ "achievements": [
+  {
+   "id": "a20",
+   "name": "First Love",
+   "desc": "Purchase your first vehicle",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "CommonSslSave/SslValue/achievementStates/FirstLoveAchievement/isUnlocked"
+   },
+   "steam": "20"
+  },
+  {
+   "id": "a1",
+   "name": "Truck-Curious",
+   "desc": "Purchase 10 vehicles",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "CommonSslSave/SslValue/achievementStates/TruckCuriousAchievement/isUnlocked"
+   },
+   "steam": "1"
+  },
+  {
+   "id": "a2",
+   "name": "Truck Aficionado",
+   "desc": "Purchase 20 vehicles",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "CommonSslSave/SslValue/achievementStates/TruckAficianadoAchievement/isUnlocked"
+   },
+   "steam": "2"
+  },
+  {
+   "id": "a3",
+   "name": "Lucky Find",
+   "desc": "Find your first upgrade stash",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "CommonSslSave/SslValue/achievementStates/LuckyFindAchievement/isUnlocked"
+   },
+   "steam": "3"
+  },
+  {
+   "id": "a4",
+   "name": "Explorer",
+   "desc": "Drive a total of 100 km",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "CommonSslSave/SslValue/achievementStates/ExplorerAchievement/isUnlocked"
+   },
+   "steam": "4"
+  },
+  {
+   "id": "a5",
+   "name": "Globetrotter",
+   "desc": "Drive a total of 200 km",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "CommonSslSave/SslValue/achievementStates/GlobetrotterAchievement/isUnlocked"
+   },
+   "steam": "5"
+  },
+  {
+   "id": "a6",
+   "name": "Into the Wild",
+   "desc": "Complete your first expedition",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "CommonSslSave/SslValue/achievementStates/IntoToWildAchievement/isUnlocked"
+   },
+   "steam": "6"
+  },
+  {
+   "id": "a7",
+   "name": "Wild Colorado",
+   "desc": "Complete all expeditions in Little Colorado",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "CommonSslSave/SslValue/achievementStates/WildColoradoAchievement/isUnlocked"
+   },
+   "steam": "7"
+  },
+  {
+   "id": "a8",
+   "name": "Arizona Skies",
+   "desc": "Complete all expeditions in Arizona",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "CommonSslSave/SslValue/achievementStates/ArizonaSkiesAchievement/isUnlocked"
+   },
+   "steam": "8"
+  },
+  {
+   "id": "a9",
+   "name": "Eurotrip",
+   "desc": "Complete all expeditions in Carpathians",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "CommonSslSave/SslValue/achievementStates/EurotripAchievement/isUnlocked"
+   },
+   "steam": "9"
+  },
+  {
+   "id": "a10",
+   "name": "Seasoned Explorer",
+   "desc": "Complete all expeditions in the game",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "CommonSslSave/SslValue/achievementStates/SeasonedExplorerAchievement/isUnlocked"
+   },
+   "steam": "10"
+  },
+  {
+   "id": "a11",
+   "name": "The Mechanic",
+   "desc": "Install your first car upgrade",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "CommonSslSave/SslValue/achievementStates/TheMechanicAchievement/isUnlocked"
+   },
+   "steam": "11"
+  },
+  {
+   "id": "a12",
+   "name": "Frankentruck",
+   "desc": "Fix 2000 points worth of damage in total",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "CommonSslSave/SslValue/achievementStates/FrankentruckAchievement/isUnlocked"
+   },
+   "steam": "12"
+  },
+  {
+   "id": "a13",
+   "name": "The Truck of Theseus",
+   "desc": "Fix 10000 points worth of damage in total",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "CommonSslSave/SslValue/achievementStates/TheTruckOfTheseusAchievement/isUnlocked"
+   },
+   "steam": "13"
+  },
+  {
+   "id": "a14",
+   "name": "Fat Cat",
+   "desc": "Earn 500 000 credits in total",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "CommonSslSave/SslValue/achievementStates/FatCatAchievement/isUnlocked"
+   },
+   "steam": "14"
+  },
+  {
+   "id": "a15",
+   "name": "All the Money in the World",
+   "desc": "Earn 1 500 000 credits in total",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "CommonSslSave/SslValue/achievementStates/AllTheMoneyInTheWorldAchievement/isUnlocked"
+   },
+   "steam": "15"
+  },
+  {
+   "id": "a16",
+   "name": "10 Ready. 20 Set. 30 Go Back to 10?",
+   "desc": "Recover your vehicle to the base over 5 times",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "CommonSslSave/SslValue/achievementStates/ReadySetGoBackAchievement/isUnlocked"
+   },
+   "steam": "16"
+  },
+  {
+   "id": "a17",
+   "name": "Start. Crash. Recover",
+   "desc": "Recover your vehicle to the base over 100 times",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "CommonSslSave/SslValue/achievementStates/StartCrashEvacuateAchievement/isUnlocked"
+   },
+   "steam": "17"
+  },
+  {
+   "id": "a18",
+   "name": "Management Approves",
+   "desc": "Complete any expedition, earning at least 1 bonus reward",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "CommonSslSave/SslValue/achievementStates/ManagementApprovesAchievement/isUnlocked"
+   },
+   "steam": "18"
+  },
+  {
+   "id": "a19",
+   "name": "Anchor Management",
+   "desc": "Pick up 100 removable anchors",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "CommonSslSave/SslValue/achievementStates/AnchorManagementAchievement/isUnlocked"
+   },
+   "steam": "19"
+  }
+ ]
+}

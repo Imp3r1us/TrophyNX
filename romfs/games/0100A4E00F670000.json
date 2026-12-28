@@ -1,0 +1,2596 @@
+{
+ "title_id": "0100A4E00F670000",
+ "name": "Barony",
+ "steam_app": 371970,
+ "reader": "json",
+ "save_files": [
+  "savegames/achievements.json"
+ ],
+ "_note": "From a shared save. savegames/achievements.json is the game's own record, under the Steam names. The Steam achievements that are not in the Switch file are left out.",
+ "support": {
+  "status": "needs_testing",
+  "limits": "The Steam achievements that the Switch version does not have are left out"
+ },
+ "achievements": [
+  {
+   "id": "enterthedungeon",
+   "name": "Enter the Dungeon",
+   "desc": "Descend to level 1 of the dungeon.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_ENTER_THE_DUNGEON/unlocked"
+   },
+   "steam": "BARONY_ACH_ENTER_THE_DUNGEON"
+  },
+  {
+   "id": "twistypassages",
+   "name": "Twisty Passages",
+   "desc": "Escape the mines.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_TWISTY_PASSAGES/unlocked"
+   },
+   "steam": "BARONY_ACH_TWISTY_PASSAGES"
+  },
+  {
+   "id": "junglefever",
+   "name": "Jungle Fever",
+   "desc": "Escape the swamp.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_JUNGLE_FEVER/unlocked"
+   },
+   "steam": "BARONY_ACH_JUNGLE_FEVER"
+  },
+  {
+   "id": "sandman",
+   "name": "Sandman",
+   "desc": "Escape the sand labyrinth.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_SANDMAN/unlocked"
+   },
+   "steam": "BARONY_ACH_SANDMAN"
+  },
+  {
+   "id": "lichhunter",
+   "name": "Lich Hunter",
+   "desc": "Find and defeat Baron Herx in his lair.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_LICH_HUNTER/unlocked"
+   },
+   "steam": "BARONY_ACH_LICH_HUNTER"
+  },
+  {
+   "id": "wellread",
+   "name": "Well Read",
+   "desc": "Find and read all of the books.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_WELL_READ/unlocked"
+   },
+   "steam": "BARONY_ACH_WELL_READ"
+  },
+  {
+   "id": "bornagain",
+   "name": "Born Again",
+   "desc": "Survive instant death with an amulet of life saving.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_BORN_AGAIN/unlocked"
+   },
+   "steam": "BARONY_ACH_BORN_AGAIN"
+  },
+  {
+   "id": "kingarthursblade",
+   "name": "King Arthur's Blade",
+   "desc": "Find King Arthur's mystical sword, Dyrnwyn.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_KING_ARTHURS_BLADE/unlocked"
+   },
+   "steam": "BARONY_ACH_KING_ARTHURS_BLADE"
+  },
+  {
+   "id": "spudlord",
+   "name": "Spud Lord",
+   "desc": "Find the mystical talking mace, Sharur.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_SPUD_LORD/unlocked"
+   },
+   "steam": "BARONY_ACH_SPUD_LORD"
+  },
+  {
+   "id": "thanksmrskeltal",
+   "name": "Thanks, Mr Skeltal",
+   "desc": "Find the mystical axe, Parashu.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_THANKS_MR_SKELTAL/unlocked"
+   },
+   "steam": "BARONY_ACH_THANKS_MR_SKELTAL"
+  },
+  {
+   "id": "thundergnome",
+   "name": "Thundergnome",
+   "desc": "Escape from the Gnomish Mines.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_THUNDERGNOME/unlocked"
+   },
+   "steam": "BARONY_ACH_THUNDERGNOME"
+  },
+  {
+   "id": "throwmethewhip",
+   "name": "Throw Me The Whip!",
+   "desc": "Get crushed by a boulder.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_THROW_ME_THE_WHIP/unlocked"
+   },
+   "steam": "BARONY_ACH_THROW_ME_THE_WHIP"
+  },
+  {
+   "id": "theseuslegacy",
+   "name": "Theseus' Legacy",
+   "desc": "Escape from the Minotaur Maze.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_THESEUS_LEGACY/unlocked"
+   },
+   "steam": "BARONY_ACH_THESEUS_LEGACY"
+  },
+  {
+   "id": "spiceoflife",
+   "name": "Spice of Life",
+   "desc": "Start at least one game with every class.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_SPICE_OF_LIFE/unlocked"
+   },
+   "steam": "BARONY_ACH_SPICE_OF_LIFE"
+  },
+  {
+   "id": "spearofdestiny",
+   "name": "Spear of Destiny",
+   "desc": "Find Odin's legendary spear, Gungnir.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_SPEAR_OF_DESTINY/unlocked"
+   },
+   "steam": "BARONY_ACH_SPEAR_OF_DESTINY"
+  },
+  {
+   "id": "evilincarnate",
+   "name": "Evil Incarnate",
+   "desc": "Find and defeat Baphomet.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_EVIL_INCARNATE/unlocked"
+   },
+   "steam": "BARONY_ACH_EVIL_INCARNATE"
+  },
+  {
+   "id": "ingreaternumbers",
+   "name": "In Greater Numbers",
+   "desc": "Win the game with at least two players alive.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_IN_GREATER_NUMBERS/unlocked"
+   },
+   "steam": "BARONY_ACH_IN_GREATER_NUMBERS"
+  },
+  {
+   "id": "pennilessconduct",
+   "name": "Penniless Conduct",
+   "desc": "Win the game without collecting any gold.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_PENNILESS_CONDUCT/unlocked"
+   },
+   "steam": "BARONY_ACH_PENNILESS_CONDUCT"
+  },
+  {
+   "id": "foodlessconduct",
+   "name": "Foodless Conduct",
+   "desc": "Win the game without eating any food.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_FOODLESS_CONDUCT/unlocked"
+   },
+   "steam": "BARONY_ACH_FOODLESS_CONDUCT"
+  },
+  {
+   "id": "bootsofspeed",
+   "name": "Boots of Speed",
+   "desc": "Defeat Baron Herx or Baphomet in 20 minutes or less.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_BOOTS_OF_SPEED/unlocked"
+   },
+   "steam": "BARONY_ACH_BOOTS_OF_SPEED"
+  },
+  {
+   "id": "puzzlemaster",
+   "name": "Puzzle Master",
+   "desc": "Unravel the mystery of Sokoban.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_PUZZLE_MASTER/unlocked"
+   },
+   "steam": "BARONY_ACH_PUZZLE_MASTER"
+  },
+  {
+   "id": "robbingthecradle",
+   "name": "Robbing the Cradle",
+   "desc": "Loot the Haunted Castle and escape with your life.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_ROBBING_THE_CRADLE/unlocked"
+   },
+   "steam": "BARONY_ACH_ROBBING_THE_CRADLE"
+  },
+  {
+   "id": "tricksandtraps",
+   "name": "Tricks and Traps",
+   "desc": "Discover the trap-infested Temple in the swamp.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_TRICKS_AND_TRAPS/unlocked"
+   },
+   "steam": "BARONY_ACH_TRICKS_AND_TRAPS"
+  },
+  {
+   "id": "filthyrich",
+   "name": "Filthy Rich",
+   "desc": "Obtain 10,000 gold.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_FILTHY_RICH/unlocked"
+   },
+   "steam": "BARONY_ACH_FILTHY_RICH"
+  },
+  {
+   "id": "naturalbornleader",
+   "name": "Natural Born Leader",
+   "desc": "Convince at least three NPCs to follow you at once.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_NATURAL_BORN_LEADER/unlocked"
+   },
+   "steam": "BARONY_ACH_NATURAL_BORN_LEADER"
+  },
+  {
+   "id": "professionalburglar",
+   "name": "Professional Burglar",
+   "desc": "Kill at least 3 shopkeepers in one game.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_PROFESSIONAL_BURGLAR/unlocked"
+   },
+   "steam": "BARONY_ACH_PROFESSIONAL_BURGLAR"
+  },
+  {
+   "id": "homicidalmaniac",
+   "name": "Homicidal Maniac",
+   "desc": "Kill at least 10 humans in a single game.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_HOMICIDAL_MANIAC/unlocked"
+   },
+   "steam": "BARONY_ACH_HOMICIDAL_MANIAC"
+  },
+  {
+   "id": "vegetarianconduct",
+   "name": "Vegetarian Conduct",
+   "desc": "Win the game without having eaten any tins, meat, or fish.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_VEGETARIAN_CONDUCT/unlocked"
+   },
+   "steam": "BARONY_ACH_VEGETARIAN_CONDUCT"
+  },
+  {
+   "id": "illiterateconduct",
+   "name": "Illiterate Conduct",
+   "desc": "Win the game without having read any books, scrolls, or spellbooks.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_ILLITERATE_CONDUCT/unlocked"
+   },
+   "steam": "BARONY_ACH_ILLITERATE_CONDUCT"
+  },
+  {
+   "id": "notateamplayer",
+   "name": "Not a Team Player",
+   "desc": "Kill another player.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_NOT_A_TEAM_PLAYER/unlocked"
+   },
+   "steam": "BARONY_ACH_NOT_A_TEAM_PLAYER"
+  },
+  {
+   "id": "plusbootsofspeed",
+   "name": "Blessed Boots of Speed",
+   "desc": "Reach the final stage in 45 minutes or less and win the game.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_PLUS_BOOTS_OF_SPEED/unlocked"
+   },
+   "steam": "BARONY_ACH_PLUS_BOOTS_OF_SPEED"
+  },
+  {
+   "id": "alwayswaiting",
+   "name": "...Will Always Be Waiting",
+   "desc": "Put an end to the Archmagisters' troubles.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_ALWAYS_WAITING/unlocked"
+   },
+   "steam": "BARONY_ACH_ALWAYS_WAITING",
+   "hidden": true
+  },
+  {
+   "id": "despaircalms",
+   "name": "Despair Has Its Own Calms",
+   "desc": "Exit Bram's Castle.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_DESPAIR_CALMS/unlocked"
+   },
+   "steam": "BARONY_ACH_DESPAIR_CALMS"
+  },
+  {
+   "id": "cultfollowing",
+   "name": "Cult Following",
+   "desc": "Exit the Cockatrice's Lair.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_CULT_FOLLOWING/unlocked"
+   },
+   "steam": "BARONY_ACH_CULT_FOLLOWING"
+  },
+  {
+   "id": "brawler",
+   "name": "Brawler",
+   "desc": "Attain victory in the Citadel by only attacking with your fists and throwing potions from the beginning of the game.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_BRAWLER/unlocked"
+   },
+   "steam": "BARONY_ACH_BRAWLER"
+  },
+  {
+   "id": "magicmastery",
+   "name": "Magic Mastery",
+   "desc": "Learn 20 Spells.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_MAGIC_MASTERY/unlocked"
+   },
+   "steam": "BARONY_ACH_MAGIC_MASTERY"
+  },
+  {
+   "id": "seethat",
+   "name": "Did You See That?!",
+   "desc": "Kill a monster with a shuriken after it has twice bounced off a wall.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_SEE_THAT/unlocked"
+   },
+   "steam": "BARONY_ACH_SEE_THAT"
+  },
+  {
+   "id": "giftseternals",
+   "name": "Gifts From the Eternals",
+   "desc": "Obtain and wear a full set of Artifact Armor.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_GIFTS_ETERNALS/unlocked"
+   },
+   "steam": "BARONY_ACH_GIFTS_ETERNALS"
+  },
+  {
+   "id": "wellprepared",
+   "name": "Well Prepared",
+   "desc": "Have 3 Mystic Orb effects active simultaneously.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_WELL_PREPARED/unlocked"
+   },
+   "steam": "BARONY_ACH_WELL_PREPARED"
+  },
+  {
+   "id": "bodyguards",
+   "name": "Bodyguards",
+   "desc": "Have 2 Dominated Crystal Golems under your leadership.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_BODYGUARDS/unlocked"
+   },
+   "steam": "BARONY_ACH_BODYGUARDS"
+  },
+  {
+   "id": "reunited",
+   "name": "Reunited",
+   "desc": "Kill a Minotaur after encountering Herx.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_REUNITED/unlocked"
+   },
+   "steam": "BARONY_ACH_REUNITED"
+  },
+  {
+   "id": "blessed",
+   "name": "#Blessed",
+   "desc": "Hold a +10 Weapon.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_BLESSED/unlocked"
+   },
+   "steam": "BARONY_ACH_BLESSED"
+  },
+  {
+   "id": "moveditself",
+   "name": "That boulder moved itself!",
+   "desc": "Kill an ally player with a pushed boulder.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_MOVED_ITSELF/unlocked"
+   },
+   "steam": "BARONY_ACH_MOVED_ITSELF"
+  },
+  {
+   "id": "gilded",
+   "name": "Gilded",
+   "desc": "Obtain 100,000 gold.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_GILDED/unlocked"
+   },
+   "steam": "BARONY_ACH_GILDED"
+  },
+  {
+   "id": "hardcore",
+   "name": "Classical Hardcore",
+   "desc": "Finish the game from beginning to end with Classic and Hardcore modes on.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_HARDCORE/unlocked"
+   },
+   "steam": "BARONY_ACH_HARDCORE"
+  },
+  {
+   "id": "posthardcore",
+   "name": "Postmodern Hardcore",
+   "desc": "Finish the game from beginning to end with Hardcore mode on and Classic Mode off.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_POST_HARDCORE/unlocked"
+   },
+   "steam": "BARONY_ACH_POST_HARDCORE"
+  },
+  {
+   "id": "bombsquad",
+   "name": "Bomb Squad",
+   "desc": "Successfully disarm 5 Automatons using Lockpicking.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_BOMB_SQUAD/unlocked"
+   },
+   "steam": "BARONY_ACH_BOMB_SQUAD"
+  },
+  {
+   "id": "scalesinfavor",
+   "name": "Scales In Your Favor",
+   "desc": "Assassinate a Cockatrice.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_SCALES_IN_FAVOR/unlocked"
+   },
+   "steam": "BARONY_ACH_SCALES_IN_FAVOR"
+  },
+  {
+   "id": "knowthyself",
+   "name": "Know Thyself",
+   "desc": "Kill a Shadow who is mimicking your identity.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_KNOW_THYSELF/unlocked"
+   },
+   "steam": "BARONY_ACH_KNOW_THYSELF"
+  },
+  {
+   "id": "onemanstrash",
+   "name": "One Man's Trash",
+   "desc": "Use a Cursed Magicstaff until it breaks.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_ONE_MANS_TRASH/unlocked"
+   },
+   "steam": "BARONY_ACH_ONE_MANS_TRASH",
+   "hidden": true
+  },
+  {
+   "id": "sittingduck",
+   "name": "Sitting Duck",
+   "desc": "Kill 10 enemies while they are paralyzed or ensnared in a single playthrough.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_SITTING_DUCK/unlocked"
+   },
+   "steam": "BARONY_ACH_SITTING_DUCK"
+  },
+  {
+   "id": "narcissist",
+   "name": "Narcissist",
+   "desc": "Use a Mirror Shield to kill an enemy using its own reflected spell.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_NARCISSIST/unlocked"
+   },
+   "steam": "BARONY_ACH_NARCISSIST"
+  },
+  {
+   "id": "ownworstenemy",
+   "name": "Your Own Worst Enemy",
+   "desc": "Get a lich killed by its own summoned minion.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_OWN_WORST_ENEMY/unlocked"
+   },
+   "steam": "BARONY_ACH_OWN_WORST_ENEMY",
+   "hidden": true
+  },
+  {
+   "id": "thankmelater",
+   "name": "You'll Thank Me Later",
+   "desc": "Throw a Healing or Extra Healing potion at another Player or allied NPC.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_THANK_ME_LATER/unlocked"
+   },
+   "steam": "BARONY_ACH_THANK_ME_LATER"
+  },
+  {
+   "id": "confessor",
+   "name": "Confessor",
+   "desc": "Dominate an NPC that is already allied to you.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_CONFESSOR/unlocked"
+   },
+   "steam": "BARONY_ACH_CONFESSOR"
+  },
+  {
+   "id": "thickskull",
+   "name": "Thick Skull",
+   "desc": "Kill a Scarab using a magic spell.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_THICK_SKULL/unlocked"
+   },
+   "steam": "BARONY_ACH_THICK_SKULL"
+  },
+  {
+   "id": "temptfate",
+   "name": "Tempt Fate",
+   "desc": "Eat Tomalley shortly after vomiting.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_TEMPT_FATE/unlocked"
+   },
+   "steam": "BARONY_ACH_TEMPT_FATE"
+  },
+  {
+   "id": "yeswecan",
+   "name": "Yes We Can!",
+   "desc": "Eat 10 tins of food in a single playthrough.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_YES_WE_CAN/unlocked"
+   },
+   "steam": "BARONY_ACH_YES_WE_CAN"
+  },
+  {
+   "id": "bringatowel",
+   "name": "Don't Forget to Bring a Towel!",
+   "desc": "Use a towel to stop bleeding, clean pie off your face, and wipe grease from your hands.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_BRING_A_TOWEL/unlocked"
+   },
+   "steam": "BARONY_ACH_BRING_A_TOWEL"
+  },
+  {
+   "id": "hotshower",
+   "name": "Hot Shower",
+   "desc": "Use a sink or fountain to extinguish flames.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_HOT_SHOWER/unlocked"
+   },
+   "steam": "BARONY_ACH_HOT_SHOWER"
+  },
+  {
+   "id": "cheers",
+   "name": "Cheers!",
+   "desc": "Throw booze at another character while you are under its effects.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_CHEERS/unlocked"
+   },
+   "steam": "BARONY_ACH_CHEERS"
+  },
+  {
+   "id": "arcanelink",
+   "name": "Arcane Link",
+   "desc": "Gain extra Mana Regeneration from two sources simultaneously.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_ARCANE_LINK/unlocked"
+   },
+   "steam": "BARONY_ACH_ARCANE_LINK"
+  },
+  {
+   "id": "trollsblood",
+   "name": "Troll's Blood",
+   "desc": "Gain extra Health Regeneration from two sources simultaneously.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_TROLLS_BLOOD/unlocked"
+   },
+   "steam": "BARONY_ACH_TROLLS_BLOOD"
+  },
+  {
+   "id": "lastresort",
+   "name": "Last Resort",
+   "desc": "Destroy a boulder using a pickaxe while it's rolling toward you.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_LAST_RESORT/unlocked"
+   },
+   "steam": "BARONY_ACH_LAST_RESORT"
+  },
+  {
+   "id": "firemaybedifferent",
+   "name": "Maybe It'll Be Different",
+   "desc": "Read two scrolls of fire.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_FIRE_MAYBE_DIFFERENT/unlocked"
+   },
+   "steam": "BARONY_ACH_FIRE_MAYBE_DIFFERENT",
+   "hidden": true
+  },
+  {
+   "id": "repossession",
+   "name": "Repossession",
+   "desc": "Pick up an item that an Incubus or Succubus stole from you.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_REPOSSESSION/unlocked"
+   },
+   "steam": "BARONY_ACH_REPOSSESSION"
+  },
+  {
+   "id": "rhythmoftheknight",
+   "name": "The Rhythm of the Knight",
+   "desc": "Perform a Block, Attack tradeoff 3 times against a single foe without taking an unblocked hit.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_RHYTHM_OF_THE_KNIGHT/unlocked"
+   },
+   "steam": "BARONY_ACH_RHYTHM_OF_THE_KNIGHT"
+  },
+  {
+   "id": "thankthetank",
+   "name": "Thank the Tank",
+   "desc": "Have an allied player or NPC kill an enemy that you are Blocking.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_THANK_THE_TANK/unlocked"
+   },
+   "steam": "BARONY_ACH_THANK_THE_TANK"
+  },
+  {
+   "id": "healbot",
+   "name": "Heal Bot",
+   "desc": "Heal 1000 points of Player or Allied NPC hit points in a single playthrough.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_HEAL_BOT/unlocked"
+   },
+   "steam": "BARONY_ACH_HEAL_BOT"
+  },
+  {
+   "id": "cockblock",
+   "name": "Cock Block",
+   "desc": "Block and take no damage against a Cockatrice's melee attack.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_COCK_BLOCK/unlocked"
+   },
+   "steam": "BARONY_ACH_COCK_BLOCK"
+  },
+  {
+   "id": "badreview",
+   "name": "Negative Review for MLP",
+   "desc": "Deface an equine mural.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_BAD_REVIEW/unlocked"
+   },
+   "steam": "BARONY_ACH_BAD_REVIEW",
+   "hidden": true
+  },
+  {
+   "id": "stfu",
+   "name": "STFU",
+   "desc": "Throw Sharur into a pit.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_STFU/unlocked"
+   },
+   "steam": "BARONY_ACH_STFU"
+  },
+  {
+   "id": "earnthis",
+   "name": "Earn This",
+   "desc": "Give a Legendary item to an Allied NPC.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_EARN_THIS/unlocked"
+   },
+   "steam": "BARONY_ACH_EARN_THIS"
+  },
+  {
+   "id": "chosenone",
+   "name": "You Were the Chosen One!",
+   "desc": "Die while equipped with a Legendary item.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_CHOSEN_ONE/unlocked"
+   },
+   "steam": "BARONY_ACH_CHOSEN_ONE"
+  },
+  {
+   "id": "butascratch",
+   "name": "'Tis But a Scratch!",
+   "desc": "Defeat a powerful enemy with no more than 5 hit points remaining.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_BUT_A_SCRATCH/unlocked"
+   },
+   "steam": "BARONY_ACH_BUT_A_SCRATCH"
+  },
+  {
+   "id": "lifeforalife",
+   "name": "A Life for a Life",
+   "desc": "Sacrifice your entire health pool to Dominate an enemy and survive it.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_LIFE_FOR_A_LIFE/unlocked"
+   },
+   "steam": "BARONY_ACH_LIFE_FOR_A_LIFE"
+  },
+  {
+   "id": "spelunky",
+   "name": "Spelunky!",
+   "desc": "Escape the Caves.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_SPELUNKY/unlocked"
+   },
+   "steam": "BARONY_ACH_SPELUNKY"
+  },
+  {
+   "id": "recycler",
+   "name": "Recycler",
+   "desc": "Give an item to an Allied Automaton to recycle.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_RECYCLER/unlocked"
+   },
+   "steam": "BARONY_ACH_RECYCLER"
+  },
+  {
+   "id": "onewhoknocks",
+   "name": "I Am the One Who Knocks",
+   "desc": "Tank a minotaur's attack and take no damage from it without blocking.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_ONE_WHO_KNOCKS/unlocked"
+   },
+   "steam": "BARONY_ACH_ONE_WHO_KNOCKS"
+  },
+  {
+   "id": "strobe",
+   "name": "Let There Be Strobe",
+   "desc": "Exploit the Light spell by casting it 20 times in a single minute.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_STROBE/unlocked"
+   },
+   "steam": "BARONY_ACH_STROBE"
+  },
+  {
+   "id": "sponge",
+   "name": "Sponge",
+   "desc": "Survive 150 damage or more taken from a single attack.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_SPONGE/unlocked"
+   },
+   "steam": "BARONY_ACH_SPONGE"
+  },
+  {
+   "id": "escort",
+   "name": "Escort",
+   "desc": "Return to Hamlet with a human NPC ally.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_ESCORT/unlocked"
+   },
+   "steam": "BARONY_ACH_ESCORT"
+  },
+  {
+   "id": "allinreflexes",
+   "name": "It's All in the Reflexes",
+   "desc": "Catch an Insectoid or Goatman's flying thrown weapon.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_ALL_IN_REFLEXES/unlocked"
+   },
+   "steam": "BARONY_ACH_ALL_IN_REFLEXES"
+  },
+  {
+   "id": "hottub",
+   "name": "Hot Tub Time Machine",
+   "desc": "Gain 50+ Levels of Swimming with Hunger turned off, as though there was a skill called Swimming.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_HOT_TUB/unlocked"
+   },
+   "steam": "BARONY_ACH_HOT_TUB"
+  },
+  {
+   "id": "rhinestonecowboy",
+   "name": "Rhinestone Cowboy",
+   "desc": "Identify 50 pieces of Worthless Glass throughout multiple playthroughs.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_RHINESTONE_COWBOY/unlocked"
+   },
+   "steam": "BARONY_ACH_RHINESTONE_COWBOY"
+  },
+  {
+   "id": "toughasnails",
+   "name": "Tough as Nails",
+   "desc": "Have 50 enemies break their weapons against you throughout multiple playthroughs.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_TOUGH_AS_NAILS/unlocked"
+   },
+   "steam": "BARONY_ACH_TOUGH_AS_NAILS"
+  },
+  {
+   "id": "unstoppableforce",
+   "name": "Unstoppable Force",
+   "desc": "Break 50 pieces of enemy armor throughout multiple playthroughs.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_UNSTOPPABLE_FORCE/unlocked"
+   },
+   "steam": "BARONY_ACH_UNSTOPPABLE_FORCE"
+  },
+  {
+   "id": "angelofdeath",
+   "name": "Angel of Death",
+   "desc": "Perform a fatal stealth attack on an enemy that is attacking another player or allied NPC.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_ANGEL_OF_DEATH/unlocked"
+   },
+   "steam": "BARONY_ACH_ANGEL_OF_DEATH"
+  },
+  {
+   "id": "monstersquad",
+   "name": "Monster Squad",
+   "desc": "Play a game with 3 or more players where everyone is a monster.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_MONSTER_SQUAD/unlocked"
+   },
+   "steam": "BARONY_ACH_MONSTER_SQUAD"
+  },
+  {
+   "id": "richalterego",
+   "name": "My Rich Alter-Ego",
+   "desc": "As a monster, trade 50,000 gold while under the effects of Polymorph across all your games.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_RICH_ALTER_EGO/unlocked"
+   },
+   "steam": "BARONY_ACH_RICH_ALTER_EGO"
+  },
+  {
+   "id": "righttorefuse",
+   "name": "Right to Refuse",
+   "desc": "Get chased out of a shop because you're a monster.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_RIGHT_TO_REFUSE/unlocked"
+   },
+   "steam": "BARONY_ACH_RIGHT_TO_REFUSE"
+  },
+  {
+   "id": "pityfriend",
+   "name": "Pity Friend",
+   "desc": "Recruit a human ally as a monster.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_PITY_FRIEND/unlocked"
+   },
+   "steam": "BARONY_ACH_PITY_FRIEND"
+  },
+  {
+   "id": "boneheaded",
+   "name": "Boneheaded",
+   "desc": "\"Eat\" food as a skeleton.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_BONEHEADED/unlocked"
+   },
+   "steam": "BARONY_ACH_BONEHEADED",
+   "hidden": true
+  },
+  {
+   "id": "secondchance",
+   "name": "Second Chance",
+   "desc": "Revive yourself by expending your mana as a skeleton.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_SECOND_CHANCE/unlocked"
+   },
+   "steam": "BARONY_ACH_SECOND_CHANCE"
+  },
+  {
+   "id": "squadghouls",
+   "name": "Squad Ghouls",
+   "desc": "Recruit four ghouls at once as a skeleton.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_SQUAD_GHOULS/unlocked"
+   },
+   "steam": "BARONY_ACH_SQUAD_GHOULS"
+  },
+  {
+   "id": "bleatingbaron",
+   "name": "Bleating Baron",
+   "desc": "Escape the Citadel playing as a true Goatman of any class.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_BLEATING_BARON/unlocked"
+   },
+   "steam": "BARONY_ACH_BLEATING_BARON"
+  },
+  {
+   "id": "bucktoothbaron",
+   "name": "Bucktooth Baron",
+   "desc": "Escape the Citadel playing as a true Vampire of any class.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_BUCKTOOTH_BARON/unlocked"
+   },
+   "steam": "BARONY_ACH_BUCKTOOTH_BARON"
+  },
+  {
+   "id": "bombshellbaron",
+   "name": "Bombshell Baron",
+   "desc": "Escape the Citadel playing as a true Succubus of any class.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_BOMBSHELL_BARON/unlocked"
+   },
+   "steam": "BARONY_ACH_BOMBSHELL_BARON"
+  },
+  {
+   "id": "bonybaron",
+   "name": "Bony Baron",
+   "desc": "Escape the Citadel playing as a true Skeleton of any class.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_BONY_BARON/unlocked"
+   },
+   "steam": "BARONY_ACH_BONY_BARON"
+  },
+  {
+   "id": "drunkpower",
+   "name": "Drunk with Power",
+   "desc": "Escape the Citadel playing as the Brewer class of any race.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_DRUNK_POWER/unlocked"
+   },
+   "steam": "BARONY_ACH_DRUNK_POWER"
+  },
+  {
+   "id": "turnundead",
+   "name": "Turn Undead",
+   "desc": "Escape the Citadel playing as the Conjurer class of any race.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_TURN_UNDEAD/unlocked"
+   },
+   "steam": "BARONY_ACH_TURN_UNDEAD"
+  },
+  {
+   "id": "commanderchief",
+   "name": "Commander in Chief",
+   "desc": "Escape the Citadel playing as the Mesmer class of any race.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_COMMANDER_CHIEF/unlocked"
+   },
+   "steam": "BARONY_ACH_COMMANDER_CHIEF"
+  },
+  {
+   "id": "powerhungry",
+   "name": "Power Hungry",
+   "desc": "Escape the Citadel playing as the Accursed class of any race.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_POWER_HUNGRY/unlocked"
+   },
+   "steam": "BARONY_ACH_POWER_HUNGRY"
+  },
+  {
+   "id": "musclememory",
+   "name": "Muscle Memory",
+   "desc": "Eat food when polymorphed into a human as a true Skeleton.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_MUSCLE_MEMORY/unlocked"
+   },
+   "steam": "BARONY_ACH_MUSCLE_MEMORY"
+  },
+  {
+   "id": "comedian",
+   "name": "Comedian",
+   "desc": "Equip Funny Bones' weapon and cloak with no other equipment as a skeleton.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_COMEDIAN/unlocked"
+   },
+   "steam": "BARONY_ACH_COMEDIAN"
+  },
+  {
+   "id": "mixologist",
+   "name": "Master Mixologist",
+   "desc": "Learn all of the base and secondary alchemy ingredients.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_MIXOLOGIST/unlocked"
+   },
+   "steam": "BARONY_ACH_MIXOLOGIST"
+  },
+  {
+   "id": "bombardier",
+   "name": "Bombardier",
+   "desc": "Kill 50 enemies with thrown potions.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_BOMBARDIER/unlocked"
+   },
+   "steam": "BARONY_ACH_BOMBARDIER"
+  },
+  {
+   "id": "irongut",
+   "name": "Iron Gut",
+   "desc": "Eat 20 tin cans as a true goatman.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_IRON_GUT/unlocked"
+   },
+   "steam": "BARONY_ACH_IRON_GUT"
+  },
+  {
+   "id": "familyreunion",
+   "name": "Family Reunion",
+   "desc": "Recruit three goatman allies as a true goatman.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_FAMILY_REUNION/unlocked"
+   },
+   "steam": "BARONY_ACH_FAMILY_REUNION"
+  },
+  {
+   "id": "bottlenosed",
+   "name": "Bottle-Nosed",
+   "desc": "Find extra potions from fountains 20 times as a true goatman.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_BOTTLE_NOSED/unlocked"
+   },
+   "steam": "BARONY_ACH_BOTTLE_NOSED"
+  },
+  {
+   "id": "skeletoncrew",
+   "name": "Skeleton Crew",
+   "desc": "Summon two Skeleton Familiars at once.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_SKELETON_CREW/unlocked"
+   },
+   "steam": "BARONY_ACH_SKELETON_CREW"
+  },
+  {
+   "id": "inthemix",
+   "name": "In The Mix",
+   "desc": "Brew 50 potions using an Alembic.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_IN_THE_MIX/unlocked"
+   },
+   "steam": "BARONY_ACH_IN_THE_MIX"
+  },
+  {
+   "id": "freerefills",
+   "name": "Free Refills",
+   "desc": "Fill 50 empty bottles from sinks or fountains.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_FREE_REFILLS/unlocked"
+   },
+   "steam": "BARONY_ACH_FREE_REFILLS"
+  },
+  {
+   "id": "takethisoutside",
+   "name": "Let's Take This Outside",
+   "desc": "Knockback 10 monsters into doors.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_TAKE_THIS_OUTSIDE/unlocked"
+   },
+   "steam": "BARONY_ACH_TAKE_THIS_OUTSIDE"
+  },
+  {
+   "id": "onepunchman",
+   "name": "One Punch Man",
+   "desc": "Paralyze a monster with Legendary Unarmed skill.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_ONE_PUNCH_MAN/unlocked"
+   },
+   "steam": "BARONY_ACH_ONE_PUNCH_MAN"
+  },
+  {
+   "id": "bloodvessels",
+   "name": "Blood Vessels",
+   "desc": "Accumulate 20 vials of blood at one time as a true Vampire.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_BLOOD_VESSELS/unlocked"
+   },
+   "steam": "BARONY_ACH_BLOOD_VESSELS"
+  },
+  {
+   "id": "bloodsport",
+   "name": "Blood Sport",
+   "desc": "Assassinate 50 targets while invisible as a true Vampire.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_BLOOD_SPORT/unlocked"
+   },
+   "steam": "BARONY_ACH_BLOOD_SPORT"
+  },
+  {
+   "id": "youngblood",
+   "name": "Youngblood",
+   "desc": "Recruit a Young Vampire as a vampire.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_YOUNG_BLOOD/unlocked"
+   },
+   "steam": "BARONY_ACH_YOUNG_BLOOD"
+  },
+  {
+   "id": "badblood",
+   "name": "Bad Blood",
+   "desc": "Lifesteal 500 HP from unarmed sneak-attack kills as an Accursed True Vampire.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_BAD_BLOOD/unlocked"
+   },
+   "steam": "BARONY_ACH_BAD_BLOOD"
+  },
+  {
+   "id": "bloodboil",
+   "name": "Makes Your Blood Boil",
+   "desc": "Discover the effects of water as a true Vampire.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_BLOOD_BOIL/unlocked"
+   },
+   "steam": "BARONY_ACH_BLOOD_BOIL"
+  },
+  {
+   "id": "stuckonyou",
+   "name": "Stuck On You",
+   "desc": "Have a fountain bless your equipment as a true Succubus.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_STUCK_ON_YOU/unlocked"
+   },
+   "steam": "BARONY_ACH_STUCK_ON_YOU"
+  },
+  {
+   "id": "thewayyoulikeit",
+   "name": "The Way You Like It",
+   "desc": "Curse a blessed weapon as a true Succubus.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_THE_WAY_YOU_LIKE_IT/unlocked"
+   },
+   "steam": "BARONY_ACH_THE_WAY_YOU_LIKE_IT"
+  },
+  {
+   "id": "barfightchamp",
+   "name": "Barfight Champ",
+   "desc": "Punch 50 enemies to death while drunk as a true Goatman.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_BARFIGHT_CHAMP/unlocked"
+   },
+   "steam": "BARONY_ACH_BARFIGHT_CHAMP"
+  },
+  {
+   "id": "badromance",
+   "name": "Bad Romance",
+   "desc": "Recruit two incubi or succubi sumultaneously as a true Succubus.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_BAD_ROMANCE/unlocked"
+   },
+   "steam": "BARONY_ACH_BAD_ROMANCE"
+  },
+  {
+   "id": "temptress",
+   "name": "Temptress",
+   "desc": "Recruit a confused or drunk human as a true Succubus.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_TEMPTRESS/unlocked"
+   },
+   "steam": "BARONY_ACH_TEMPTRESS"
+  },
+  {
+   "id": "baitandswitch",
+   "name": "Bait and Switch",
+   "desc": "Teleport while an enemy is attacking you in melee combat as a true Succubus.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_BAIT_AND_SWITCH/unlocked"
+   },
+   "steam": "BARONY_ACH_BAIT_AND_SWITCH"
+  },
+  {
+   "id": "bonetopick",
+   "name": "Bone to Pick",
+   "desc": "Have a summoned familiar reach level 35.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_BONE_TO_PICK/unlocked"
+   },
+   "steam": "BARONY_ACH_BONE_TO_PICK"
+  },
+  {
+   "id": "externalbattery",
+   "name": "External Battery",
+   "desc": "Relinquish the soul of a summoned familiar while you have zero MP.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_EXTERNAL_BATTERY/unlocked"
+   },
+   "steam": "BARONY_ACH_EXTERNAL_BATTERY"
+  },
+  {
+   "id": "reversethiscurse",
+   "name": "Reverse This Curse",
+   "desc": "Find a cure for the Accursed class.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_REVERSE_THIS_CURSE/unlocked"
+   },
+   "steam": "BARONY_ACH_REVERSE_THIS_CURSE"
+  },
+  {
+   "id": "functional",
+   "name": "Functional",
+   "desc": "Cure your hangover 10 times in a single playthrough as a true Goatman.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_FUNCTIONAL/unlocked"
+   },
+   "steam": "BARONY_ACH_FUNCTIONAL"
+  },
+  {
+   "id": "bloodrunsclear",
+   "name": "Blood Runs Clear",
+   "desc": "Reach Legendary Stealth while playing as the Accursed class.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_BLOOD_RUNS_CLEAR/unlocked"
+   },
+   "steam": "BARONY_ACH_BLOOD_RUNS_CLEAR"
+  },
+  {
+   "id": "bloodisthelife",
+   "name": "The Blood is the Life",
+   "desc": "Escape the Citadel as the Accursed class without being cured, and with hunger enabled.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_BLOOD_IS_THE_LIFE/unlocked"
+   },
+   "steam": "BARONY_ACH_BLOOD_IS_THE_LIFE"
+  },
+  {
+   "id": "potionpreparation",
+   "name": "Potion Preparation",
+   "desc": "Hold 16 different potions or bottled liquids in your inventory that don't need to be brewed first.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_POTION_PREPARATION/unlocked"
+   },
+   "steam": "BARONY_ACH_POTION_PREPARATION"
+  },
+  {
+   "id": "volatile",
+   "name": "Volatile",
+   "desc": "Damage multiple enemies with a single brewed unstable potion 20 times.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_VOLATILE/unlocked"
+   },
+   "steam": "BARONY_ACH_VOLATILE"
+  },
+  {
+   "id": "secretweapon",
+   "name": "Secret Weapon",
+   "desc": "Kill a lich with a  thrown potion.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_SECRET_WEAPON/unlocked"
+   },
+   "steam": "BARONY_ACH_SECRET_WEAPON"
+  },
+  {
+   "id": "surrogates",
+   "name": "Surrogates",
+   "desc": "Allow 50 charmed allies to die in while in your service as a Mesmer.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_SURROGATES/unlocked"
+   },
+   "steam": "BARONY_ACH_SURROGATES"
+  },
+  {
+   "id": "whatnow",
+   "name": "Uh... What Now?",
+   "desc": "Break your Magicstaff of Charm while you don't know the Charm spell as a Mesmer.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_WHAT_NOW/unlocked"
+   },
+   "steam": "BARONY_ACH_WHAT_NOW",
+   "hidden": true
+  },
+  {
+   "id": "offlimits",
+   "name": "Off Limits",
+   "desc": "Attempt to charm a monster that cannot be tamed.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_OFF_LIMITS/unlocked"
+   },
+   "steam": "BARONY_ACH_OFF_LIMITS"
+  },
+  {
+   "id": "killcommand",
+   "name": "Kill Command",
+   "desc": "Have your charmed allies kill 50 enemies.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_KILL_COMMAND/unlocked"
+   },
+   "steam": "BARONY_ACH_KILL_COMMAND"
+  },
+  {
+   "id": "takingwith",
+   "name": "I'm Taking You With Me",
+   "desc": "Kill an enemy after you are dead using poison, fire, or thrown tinkered traps.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_TAKING_WITH/unlocked"
+   },
+   "steam": "BARONY_ACH_TAKING_WITH"
+  },
+  {
+   "id": "telefrag",
+   "name": "Telefrag",
+   "desc": "Kill an enemy within 1 second of it teleporting.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_TELEFRAG/unlocked"
+   },
+   "steam": "BARONY_ACH_TELEFRAG"
+  },
+  {
+   "id": "fascist",
+   "name": "Fascist",
+   "desc": "Consume 50 non-magical book or scrolls as a true Automaton over the course of multiple playthroughs.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_FASCIST/unlocked"
+   },
+   "steam": "BARONY_ACH_FASCIST"
+  },
+  {
+   "id": "realboy",
+   "name": "I'm a Real Boy",
+   "desc": "Recruit a Human ally and shop with a merchant while under the effects of polymorph as a true Automaton.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_REAL_BOY/unlocked"
+   },
+   "steam": "BARONY_ACH_REAL_BOY"
+  },
+  {
+   "id": "overclocked",
+   "name": "Overclocked",
+   "desc": "Accumulate 10 minutes of playtime with a superheated boiler as a true Automaton.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_OVERCLOCKED/unlocked"
+   },
+   "steam": "BARONY_ACH_OVERCLOCKED"
+  },
+  {
+   "id": "trashcompactor",
+   "name": "Trash Compactor",
+   "desc": "Consume 100 scrap as a true Automaton.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_TRASH_COMPACTOR/unlocked"
+   },
+   "steam": "BARONY_ACH_TRASH_COMPACTOR"
+  },
+  {
+   "id": "boilerplatebaron",
+   "name": "Boilerplate Baron",
+   "desc": "Escape the Citadel as a true Automaton.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_BOILERPLATE_BARON/unlocked"
+   },
+   "steam": "BARONY_ACH_BOILERPLATE_BARON"
+  },
+  {
+   "id": "pimpin",
+   "name": "Pimpin Ain't Easy",
+   "desc": "Recruit a total of 6 Succubus, Incubus or Humans as a true Incubus or Succubus.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_PIMPIN/unlocked"
+   },
+   "steam": "BARONY_ACH_PIMPIN"
+  },
+  {
+   "id": "badbeautiful",
+   "name": "Bad & Beautiful",
+   "desc": "Equip 4 cursed items at once as a true Incubus or Succubus.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_BAD_BEAUTIFUL/unlocked"
+   },
+   "steam": "BARONY_ACH_BAD_BEAUTIFUL"
+  },
+  {
+   "id": "serialthrilla",
+   "name": "Serial Thrilla",
+   "desc": "Gain 100 mana from Amulets of Strangulation as a true Incubus or Succubus.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_SERIAL_THRILLA/unlocked"
+   },
+   "steam": "BARONY_ACH_SERIAL_THRILLA"
+  },
+  {
+   "id": "tradition",
+   "name": "It's Tradition",
+   "desc": "Kill 20 enemies that are near a fountain as a true Incubus.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_TRADITION/unlocked"
+   },
+   "steam": "BARONY_ACH_TRADITION"
+  },
+  {
+   "id": "badboybaron",
+   "name": "Bad Boy Baron",
+   "desc": "Escape the Citadel as a true Incubus.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_BAD_BOY_BARON/unlocked"
+   },
+   "steam": "BARONY_ACH_BAD_BOY_BARON"
+  },
+  {
+   "id": "popquiz",
+   "name": "Pop Quiz",
+   "desc": "Cast 20 different spells from spellbooks as a true Goblin in a single playthrough.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_POP_QUIZ/unlocked"
+   },
+   "steam": "BARONY_ACH_POP_QUIZ"
+  },
+  {
+   "id": "dyslexia",
+   "name": "Dyslexia",
+   "desc": "Burn 50 spellbooks to ash as a Goblin across multiple playthroughs.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_DYSLEXIA/unlocked"
+   },
+   "steam": "BARONY_ACH_DYSLEXIA"
+  },
+  {
+   "id": "savage",
+   "name": "Savage",
+   "desc": "Reach Legendary skill in any melee weapon skill as a true Goblin.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_SAVAGE/unlocked"
+   },
+   "steam": "BARONY_ACH_SAVAGE"
+  },
+  {
+   "id": "tribesubscribe",
+   "name": "Tribe & Subscribe",
+   "desc": "Recruit 4 Goblins as a true Goblin.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_TRIBE_SUBSCRIBE/unlocked"
+   },
+   "steam": "BARONY_ACH_TRIBE_SUBSCRIBE"
+  },
+  {
+   "id": "bayoubaron",
+   "name": "Bayou Baron",
+   "desc": "Escape the Citadel as a true Goblin.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_BAYOU_BARON/unlocked"
+   },
+   "steam": "BARONY_ACH_BAYOU_BARON"
+  },
+  {
+   "id": "gastricbypass",
+   "name": "Gastric Bypass",
+   "desc": "Kill an enemy with a spell that leaves you with 5 or fewer Energy as a true Insectoid.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_GASTRIC_BYPASS/unlocked"
+   },
+   "steam": "BARONY_ACH_GASTRIC_BYPASS"
+  },
+  {
+   "id": "bookworm",
+   "name": "Bookworm",
+   "desc": "Gain 50 Magic Levels from reading or casting from Spellbooks as a true Insectoid over multiple playthroughs.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_BOOKWORM/unlocked"
+   },
+   "steam": "BARONY_ACH_BOOKWORM"
+  },
+  {
+   "id": "fluttershy",
+   "name": "Flutter Shy",
+   "desc": "Gain access to an otherwise inaccessible area of the level by using Flutter.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_FLUTTERSHY/unlocked"
+   },
+   "steam": "BARONY_ACH_FLUTTERSHY"
+  },
+  {
+   "id": "monarch",
+   "name": "Monarch",
+   "desc": "Have Insectoid allies kill 20 enemies for you as a true Insectoid.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_MONARCH/unlocked"
+   },
+   "steam": "BARONY_ACH_MONARCH"
+  },
+  {
+   "id": "buggarbaron",
+   "name": "Buggar Baron",
+   "desc": "Escape the Citadel as a true Insectoid.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_BUGGAR_BARON/unlocked"
+   },
+   "steam": "BARONY_ACH_BUGGAR_BARON"
+  },
+  {
+   "id": "timetoplan",
+   "name": "Given Enough Time to Plan",
+   "desc": "Achieve the killing blow against a minotaur using machines and / or traps.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_TIME_TO_PLAN/unlocked"
+   },
+   "steam": "BARONY_ACH_TIME_TO_PLAN"
+  },
+  {
+   "id": "wonderfultoys",
+   "name": "Wonderful Toys",
+   "desc": "Use a Teleport Trap to send yourself to a part of the level that is otherwise inaccessible.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_WONDERFUL_TOYS/unlocked"
+   },
+   "steam": "BARONY_ACH_WONDERFUL_TOYS"
+  },
+  {
+   "id": "supershredder",
+   "name": "Super Shredder",
+   "desc": "Recycle items into 1000 units of Scrap and Essence using Tinkering Toolkits.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_SUPER_SHREDDER/unlocked"
+   },
+   "steam": "BARONY_ACH_SUPER_SHREDDER"
+  },
+  {
+   "id": "utilitybelt",
+   "name": "Utility Belt",
+   "desc": "Have one of every crafted Tinkering item in your inventory.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_UTILITY_BELT/unlocked"
+   },
+   "steam": "BARONY_ACH_UTILITY_BELT"
+  },
+  {
+   "id": "fixerupper",
+   "name": "Fixer-Upper",
+   "desc": "Repair or Salvage 100 Tinkered traps and machine allies.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_FIXER_UPPER/unlocked"
+   },
+   "steam": "BARONY_ACH_FIXER_UPPER"
+  },
+  {
+   "id": "torcherer",
+   "name": "Torcherer",
+   "desc": "Gain 100 Scrap from salvaging torches.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_TORCHERER/unlocked"
+   },
+   "steam": "BARONY_ACH_TORCHERER"
+  },
+  {
+   "id": "levitantlackey",
+   "name": "Levitant Lackey",
+   "desc": "Command a Gyrobot to grab an item or interact with a switch that is otherwise inaccessible.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_LEVITANT_LACKEY/unlocked"
+   },
+   "steam": "BARONY_ACH_LEVITANT_LACKEY"
+  },
+  {
+   "id": "goodnightsweetprince",
+   "name": "Goodnight Sweet Prince",
+   "desc": "Watch your Gyrobot get smashed by a boulder.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_GOODNIGHT_SWEET_PRINCE/unlocked"
+   },
+   "steam": "BARONY_ACH_GOODNIGHT_SWEET_PRINCE",
+   "hidden": true
+  },
+  {
+   "id": "manypedipalp",
+   "name": "Many-Pedi-Palp",
+   "desc": "Kill 50 webbed enemies as a Spider over multiple playthroughs.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_MANY_PEDI_PALP/unlocked"
+   },
+   "steam": "BARONY_ACH_MANY_PEDI_PALP"
+  },
+  {
+   "id": "5000secondrule",
+   "name": "5000 Second Rule",
+   "desc": "Pick up 50 detected food items as a Rat over multiple playthroughs.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_5000_SECOND_RULE/unlocked"
+   },
+   "steam": "BARONY_ACH_5000_SECOND_RULE"
+  },
+  {
+   "id": "forumtroll",
+   "name": "Forum Troll",
+   "desc": "Acquire 3 Troll allies, break 3 walls, and cast Fear on 3 characters as a Troll in a single playthrough.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_FORUM_TROLL/unlocked"
+   },
+   "steam": "BARONY_ACH_FORUM_TROLL"
+  },
+  {
+   "id": "socialbutterfly",
+   "name": "Social Butterfly",
+   "desc": "Recruit 50 allies while Shapeshifted or Polymorphed as a Shaman over multiple playthroughs.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_SOCIAL_BUTTERFLY/unlocked"
+   },
+   "steam": "BARONY_ACH_SOCIAL_BUTTERFLY"
+  },
+  {
+   "id": "rollthebones",
+   "name": "Roll The Bones",
+   "desc": "Enscribe 50 scrolls with the Magic Quill as a Shaman over multiple playthroughs.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_ROLL_THE_BONES/unlocked"
+   },
+   "steam": "BARONY_ACH_ROLL_THE_BONES"
+  },
+  {
+   "id": "cowboyfromhell",
+   "name": "Cowboy From Hell",
+   "desc": "Kill 50 enemies with the whip shortly after teleporting them over multiple playthroughs.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_COWBOY_FROM_HELL/unlocked"
+   },
+   "steam": "BARONY_ACH_COWBOY_FROM_HELL"
+  },
+  {
+   "id": "ironicpunishment",
+   "name": "Ironic Punishment Division",
+   "desc": "Use the whip to disarm a target's melee weapon, pick up the weapon, and use it to kill the same target.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_IRONIC_PUNISHMENT/unlocked"
+   },
+   "steam": "BARONY_ACH_IRONIC_PUNISHMENT"
+  },
+  {
+   "id": "selfflagellation",
+   "name": "Self Flagellation",
+   "desc": "Have 30 Enemies kill themselves under retaliation from an Inner Demon over multiple playthroughs.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_SELF_FLAGELLATION/unlocked"
+   },
+   "steam": "BARONY_ACH_SELF_FLAGELLATION"
+  },
+  {
+   "id": "ohaimark",
+   "name": "OHAI MARK",
+   "desc": "Teleport to and assassinate 20 marked enemies in a single playthrough.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_OHAI_MARK/unlocked"
+   },
+   "steam": "BARONY_ACH_OHAI_MARK"
+  },
+  {
+   "id": "choppingblock",
+   "name": "Chopping Block",
+   "desc": "Kill 50 enemies disabled by slow, sleep or paralyze effects with an axe as a Punisher over multiple playthroughs.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_CHOPPING_BLOCK/unlocked"
+   },
+   "steam": "BARONY_ACH_CHOPPING_BLOCK"
+  },
+  {
+   "id": "itsaliving",
+   "name": "It's a Living",
+   "desc": "Inflict bleeding status on 50 enemies while wearing the executioner's hood over multiple playthroughs.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_ITS_A_LIVING/unlocked"
+   },
+   "steam": "BARONY_ACH_ITS_A_LIVING"
+  },
+  {
+   "id": "arsenal",
+   "name": "Arsenal",
+   "desc": "Hold a crossbow, bow and all ammo types in your inventory at once as a Hunter.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_ARSENAL/unlocked"
+   },
+   "steam": "BARONY_ACH_ARSENAL"
+  },
+  {
+   "id": "ifyoulovesomething",
+   "name": "If You Love Something",
+   "desc": "Have the Boomerang return to you 100 times after hitting an enemy over multiple playthroughs.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_IF_YOU_LOVE_SOMETHING/unlocked"
+   },
+   "steam": "BARONY_ACH_IF_YOU_LOVE_SOMETHING"
+  },
+  {
+   "id": "gudiparianbazi",
+   "name": "Gudiparan Bazi",
+   "desc": "Escape the Citadel without ever hitting an enemy with a melee weapon as a Hunter from the beginning of the game.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_GUDIPARIAN_BAZI/unlocked"
+   },
+   "steam": "BARONY_ACH_GUDIPARIAN_BAZI"
+  },
+  {
+   "id": "strungout",
+   "name": "Strung Out",
+   "desc": "Use swift ammunition while wielding the compound bow to score 10 hits on enemies in a short amount of time.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_STRUNG_OUT/unlocked"
+   },
+   "steam": "BARONY_ACH_STRUNG_OUT"
+  },
+  {
+   "id": "fellbeast",
+   "name": "Fell Beast",
+   "desc": "Do a very large amount of damage to an enemy using a ranged weapon with a single shot.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_FELL_BEAST/unlocked"
+   },
+   "steam": "BARONY_ACH_FELL_BEAST"
+  },
+  {
+   "id": "pleasehold",
+   "name": "Please Hold",
+   "desc": "Hit an enemy with Hunting or Fire Ammo, and then stall them with Springshot Ammo.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_PLEASE_HOLD/unlocked"
+   },
+   "steam": "BARONY_ACH_PLEASE_HOLD"
+  },
+  {
+   "id": "swingers",
+   "name": "Swingers",
+   "desc": "Escape the Mines in a cooperative game where a true Incubus and Succubus are in the party.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_SWINGERS/unlocked"
+   },
+   "steam": "BARONY_ACH_SWINGERS"
+  },
+  {
+   "id": "coldblooded",
+   "name": "Cold Blooded",
+   "desc": "Escape the Mines in a cooperative game where a true Vampire and an Insectoid are in the party.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_COLD_BLOODED/unlocked"
+   },
+   "steam": "BARONY_ACH_COLD_BLOODED"
+  },
+  {
+   "id": "soulless",
+   "name": "Soulless",
+   "desc": "Escape the Mines in a cooperative game where a true Automaton and Skeleton are in the party.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_SOULLESS/unlocked"
+   },
+   "steam": "BARONY_ACH_SOULLESS"
+  },
+  {
+   "id": "tribal",
+   "name": "Tribal",
+   "desc": "Escape the Mines in a cooperative game where a true Goatman and Goblin are in the party.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_TRIBAL/unlocked"
+   },
+   "steam": "BARONY_ACH_TRIBAL"
+  },
+  {
+   "id": "managementteam",
+   "name": "Management Team",
+   "desc": "Escape the Mines in a cooperative game where a Mechanist and a Mesmer are in the party.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_MANAGEMENT_TEAM/unlocked"
+   },
+   "steam": "BARONY_ACH_MANAGEMENT_TEAM"
+  },
+  {
+   "id": "sociopaths",
+   "name": "Sociopaths",
+   "desc": "Escape the Mines in a cooperative game where an Accursed and a Punisher are in the party.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_SOCIOPATHS/unlocked"
+   },
+   "steam": "BARONY_ACH_SOCIOPATHS"
+  },
+  {
+   "id": "facesofdeath",
+   "name": "Faces of Death",
+   "desc": "Escape the Mines in a cooperative game where a Shaman and Conjurer are in the party.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_FACES_OF_DEATH/unlocked"
+   },
+   "steam": "BARONY_ACH_FACES_OF_DEATH"
+  },
+  {
+   "id": "survivalists",
+   "name": "Survivalists",
+   "desc": "Escape the Mines in cooperative game where a Hunter and Brewer are in the party.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_SURVIVALISTS/unlocked"
+   },
+   "steam": "BARONY_ACH_SURVIVALISTS"
+  },
+  {
+   "id": "iwantitall",
+   "name": "I Want it All",
+   "desc": "Play as every DLC class and race.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_I_WANT_IT_ALL/unlocked"
+   },
+   "steam": "BARONY_ACH_I_WANT_IT_ALL"
+  },
+  {
+   "id": "rustinpeace",
+   "name": "Rust In Peace",
+   "desc": "Die from the effects of having a cold boiler as a true Automaton.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_RUST_IN_PEACE/unlocked"
+   },
+   "steam": "BARONY_ACH_RUST_IN_PEACE",
+   "hidden": true
+  },
+  {
+   "id": "machinehead",
+   "name": "Machine Head",
+   "desc": "Have a crossbow sentry, magic sentry and gyrocopter all active at once.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_MACHINE_HEAD/unlocked"
+   },
+   "steam": "BARONY_ACH_MACHINE_HEAD"
+  },
+  {
+   "id": "rageagainst",
+   "name": "Rage Against the Machine",
+   "desc": "Kill 20 enemies while they are attacking Dummybots over multiple playthroughs.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_RAGE_AGAINST/unlocked"
+   },
+   "steam": "BARONY_ACH_RAGE_AGAINST"
+  },
+  {
+   "id": "guerillaradio",
+   "name": "Guerilla Radio",
+   "desc": "Kill 20 enemies who are being drawn towards a Noisemaker.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_GUERILLA_RADIO/unlocked"
+   },
+   "steam": "BARONY_ACH_GUERILLA_RADIO"
+  },
+  {
+   "id": "bombtrack",
+   "name": "Bombtrack",
+   "desc": "Have 5 bombs triggered by a single foe within 5 seconds.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_BOMBTRACK/unlocked"
+   },
+   "steam": "BARONY_ACH_BOMBTRACK"
+  },
+  {
+   "id": "calmlikeabomb",
+   "name": "Calm Like a Bomb",
+   "desc": "Throw a damaging bomb at a foe who was put to sleep by a sleep bomb.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_CALM_LIKE_A_BOMB/unlocked"
+   },
+   "steam": "BARONY_ACH_CALM_LIKE_A_BOMB"
+  },
+  {
+   "id": "caughtinamosh",
+   "name": "Caught in a Mosh",
+   "desc": "Have at least 4 sentries target the same monster at once.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_CAUGHT_IN_A_MOSH/unlocked"
+   },
+   "steam": "BARONY_ACH_CAUGHT_IN_A_MOSH"
+  },
+  {
+   "id": "spicy",
+   "name": "Spicy!",
+   "desc": "Consume 10 Scrolls of Fire as a true Automaton.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_SPICY/unlocked"
+   },
+   "steam": "BARONY_ACH_SPICY"
+  },
+  {
+   "id": "diploma",
+   "name": "Diploma",
+   "desc": "Complete all Trials in the Hall of Trials.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_DIPLOMA/unlocked"
+   },
+   "steam": "BARONY_ACH_DIPLOMA"
+  },
+  {
+   "id": "teachablemoment",
+   "name": "Teachable Moment",
+   "desc": "Die during any Trial in the Hall of Trials.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_TEACHABLE_MOMENT/unlocked"
+   },
+   "steam": "BARONY_ACH_TEACHABLE_MOMENT",
+   "hidden": true
+  },
+  {
+   "id": "master",
+   "name": "Master",
+   "desc": "Find the Master's Wing in the Hall of Trials hub.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_MASTER/unlocked"
+   },
+   "steam": "BARONY_ACH_MASTER",
+   "hidden": true
+  },
+  {
+   "id": "fastlearner",
+   "name": "Fast Learner",
+   "desc": "Complete all Trials with a combined completion time of less than 20 minutes.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_FAST_LEARNER/unlocked"
+   },
+   "steam": "BARONY_ACH_FAST_LEARNER"
+  },
+  {
+   "id": "backtobasics",
+   "name": "Back to Basics",
+   "desc": "Finish a Trial after you've encountered a lich.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_BACK_TO_BASICS/unlocked"
+   },
+   "steam": "BARONY_ACH_BACK_TO_BASICS",
+   "hidden": true
+  },
+  {
+   "id": "expelled",
+   "name": "Expelled",
+   "desc": "Die in the Hall of Trials hub.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_EXPELLED/unlocked"
+   },
+   "steam": "BARONY_ACH_EXPELLED",
+   "hidden": true
+  },
+  {
+   "id": "extracredit",
+   "name": "Extra Credit",
+   "desc": "Find a secret area in each of the 10 Trials in the Hall of Trials.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_EXTRA_CREDIT/unlocked"
+   },
+   "steam": "BARONY_ACH_EXTRA_CREDIT"
+  },
+  {
+   "id": "timetosuffer",
+   "name": "Time to Suffer",
+   "desc": "Escape the Citadel as a Punisher of any race.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_TIME_TO_SUFFER/unlocked"
+   },
+   "steam": "BARONY_ACH_TIME_TO_SUFFER"
+  },
+  {
+   "id": "myfinalform",
+   "name": "My Final Form",
+   "desc": "Escape the Citadel as a Shaman of any race.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_MY_FINAL_FORM/unlocked"
+   },
+   "steam": "BARONY_ACH_MY_FINAL_FORM"
+  },
+  {
+   "id": "likeclockwork",
+   "name": "Like Clockwork",
+   "desc": "Escape the Citadel as a Mechanist of any race.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_LIKE_CLOCKWORK/unlocked"
+   },
+   "steam": "BARONY_ACH_LIKE_CLOCKWORK"
+  },
+  {
+   "id": "rangerdanger",
+   "name": "Ranger Danger",
+   "desc": "Escape the Citadel as a Hunter of any race.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_RANGER_DANGER/unlocked"
+   },
+   "steam": "BARONY_ACH_RANGER_DANGER"
+  },
+  {
+   "id": "dapper",
+   "name": "Dap and Dapper",
+   "desc": "Don 30 different pieces of head and face equipment over multiple playthroughs, excluding starting class items.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_DAPPER/unlocked"
+   },
+   "steam": "BARONY_ACH_DAPPER"
+  },
+  {
+   "id": "byexample",
+   "name": "By Example",
+   "desc": "Help followers gain a full level just based on the bonus XP given by Inspiration.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_BY_EXAMPLE/unlocked"
+   },
+   "steam": "BARONY_ACH_BY_EXAMPLE"
+  },
+  {
+   "id": "crumplezones",
+   "name": "Crumple Zones",
+   "desc": "Survive being crushed by a boulder only because you're wearing a Top Hat or Mining Helmet.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_CRUMPLE_ZONES/unlocked"
+   },
+   "steam": "BARONY_ACH_CRUMPLE_ZONES"
+  },
+  {
+   "id": "eternalreward",
+   "name": "Your Eternal Reward",
+   "desc": "Get slain by a Mimic.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_ETERNAL_REWARD/unlocked"
+   },
+   "steam": "BARONY_ACH_ETERNAL_REWARD",
+   "hidden": true
+  },
+  {
+   "id": "ineededthat",
+   "name": "I Needed That!",
+   "desc": "Have 10 pieces of your gear stolen by a Mimic over multiple playthroughs.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_I_NEEDED_THAT/unlocked"
+   },
+   "steam": "BARONY_ACH_I_NEEDED_THAT"
+  },
+  {
+   "id": "lockjaw",
+   "name": "Lockjaw",
+   "desc": "Cause a Mimic to die using Lock spell damage.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_LOCKJAW/unlocked"
+   },
+   "steam": "BARONY_ACH_LOCKJAW",
+   "hidden": true
+  },
+  {
+   "id": "monpetit",
+   "name": "Mon Petite Chou-Fleur",
+   "desc": "Woo an Incubus or Succubus with a romantic gesture.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_MON_PETIT/unlocked"
+   },
+   "steam": "BARONY_ACH_MON_PETIT"
+  },
+  {
+   "id": "petdadog",
+   "name": "You Can Pet the Dog",
+   "desc": "Equip a blessed Wolf Hood.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_PET_DA_DOG/unlocked"
+   },
+   "steam": "BARONY_ACH_PET_DA_DOG"
+  },
+  {
+   "id": "smokin",
+   "name": "Smokin'",
+   "desc": "Take damage from negative health regeneration caused by the Pipe.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_SMOKIN/unlocked"
+   },
+   "steam": "BARONY_ACH_SMOKIN"
+  },
+  {
+   "id": "sssmokin",
+   "name": "SSSSSMOKIN'",
+   "desc": "Recruit an NPC of the opposite sex while wearing a full face mask.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_SSSMOKIN/unlocked"
+   },
+   "steam": "BARONY_ACH_SSSMOKIN"
+  },
+  {
+   "id": "bat1000",
+   "name": "Pitch Perfect",
+   "desc": "Miss 81 melee attacks against Bats over multiple playthroughs.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_BAT1000/unlocked"
+   },
+   "steam": "BARONY_ACH_BAT1000",
+   "hidden": true
+  },
+  {
+   "id": "bearwithme",
+   "name": "Bear With Me",
+   "desc": "Destroy a Bugbear's Scutum while it is defending.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_BEAR_WITH_ME/unlocked"
+   },
+   "steam": "BARONY_ACH_BEAR_WITH_ME"
+  },
+  {
+   "id": "bullrush",
+   "name": "Bull Rush",
+   "desc": "Gain the Speed effect after touching a Daedalus Shrine.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_BULL_RUSH/unlocked"
+   },
+   "steam": "BARONY_ACH_BULL_RUSH"
+  },
+  {
+   "id": "bythebook",
+   "name": "By The Book",
+   "desc": "Mix a charted potion recipe from the Alchemy Skill entry in the Compendium within 10 seconds of opening the page.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_BY_THE_BOOK/unlocked"
+   },
+   "steam": "BARONY_ACH_BY_THE_BOOK",
+   "hidden": true
+  },
+  {
+   "id": "curiosity",
+   "name": "Curiosity",
+   "desc": "Research any Compendium Entry.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_CURIOSITY/unlocked"
+   },
+   "steam": "BARONY_ACH_CURIOSITY"
+  },
+  {
+   "id": "iseentit",
+   "name": "I Seen't It!",
+   "desc": "Discover every entry in the World tab of the Compendium.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_ISEENTIT/unlocked"
+   },
+   "steam": "BARONY_ACH_ISEENTIT"
+  },
+  {
+   "id": "jubbaited",
+   "name": "Jub-baited",
+   "desc": "Kill a Gnome by dropping a bell on it.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_JUBBAITED/unlocked"
+   },
+   "steam": "BARONY_ACH_JUBBAITED"
+  },
+  {
+   "id": "rungout",
+   "name": "Rung Out",
+   "desc": "Break 20 bells over multiple playthroughs.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_RUNG_OUT/unlocked"
+   },
+   "steam": "BARONY_ACH_RUNG_OUT"
+  },
+  {
+   "id": "smashmelee",
+   "name": "Smash Melee",
+   "desc": "Destroy 500 breakable containers using melee attacks over multiple playthroughs.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievements/BARONY_ACH_SMASH_MELEE/unlocked"
+   },
+   "steam": "BARONY_ACH_SMASH_MELEE"
+  }
+ ]
+}
