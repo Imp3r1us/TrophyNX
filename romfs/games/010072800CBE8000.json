@@ -1,0 +1,436 @@
+{
+ "title_id": "010072800CBE8000",
+ "name": "PC Building Simulator",
+ "steam_app": 621060,
+ "reader": "nrbf",
+ "save_files": [
+  "Saves/AchievementProgress.binary"
+ ],
+ "_note": "m_progress holds one counter per Steam achievement name, not \"unlocked\": a shared Switch save has CASH_4 at 1879 for \"$1,000,000 in the bank\", LEVEL_1..5 at 3, JOBS_1 at 10 and JOBS_2..5 at 20 (a counter stops once its target is reached). Targets are the numbers of Steam's descriptions. Left out: counters whose target is not known (INVENTORY, DATE, DELIVERY, HBPC_TIME, MONITOR, HOARDER, PERFECTION, SHARES_*, STARS_*, TREAT_3, OPC_LIGHTS, OPC_PURPLE), the music player, and the Esports and IT expansion, which are not in that save.",
+ "support": {
+  "status": "needs_testing",
+  "limits": "Checked on one shared save only. Ratings, company shares, a few hidden achievements and the expansions are not tracked"
+ },
+ "achievements": [
+  {
+   "id": "crysis",
+   "name": "But can it run Crysis?",
+   "desc": "Build a PC with parts costing more than $10k and have it boot to desktop.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "m_progress[Key=CRYSIS]/Value",
+    "target": 10000
+   },
+   "steam": "CRYSIS"
+  },
+  {
+   "id": "stop_it",
+   "name": "Stop it",
+   "desc": "Make a PC with full tower case, AIO cooler, at least 1 RGB fan, Maximum RAM supported for the motherboard, any 1080 Ti (or even SLI), but use a Celeron.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "m_progress[Key=STOP_IT]/Value"
+   },
+   "steam": "STOP_IT"
+  },
+  {
+   "id": "bsod",
+   "name": "If you fail the first time...",
+   "desc": "BSOD a computer 10 times from overclocking.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "m_progress[Key=BSOD]/Value",
+    "target": 10
+   },
+   "steam": "BSOD"
+  },
+  {
+   "id": "1920x1080",
+   "name": "1920x1080",
+   "desc": "Install a Threadripper 1920x and a GTX 1080 or GTX 1080ti.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "m_progress[Key=1920X1080]/Value"
+   },
+   "steam": "1920X1080"
+  },
+  {
+   "id": "sick",
+   "name": "Calling in Sick",
+   "desc": "Skip work 7 days in a row.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "m_progress[Key=SICK]/Value",
+    "target": 7
+   },
+   "steam": "SICK"
+  },
+  {
+   "id": "broke",
+   "name": "I'm broke, Uncle!",
+   "desc": "Get into $3000 of debt.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "m_progress[Key=BROKE]/Value",
+    "target": 3000
+   },
+   "steam": "BROKE"
+  },
+  {
+   "id": "brick",
+   "name": "Overvolted",
+   "desc": "Break your CPU.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "m_progress[Key=BRICK]/Value"
+   },
+   "steam": "BRICK"
+  },
+  {
+   "id": "repay",
+   "name": "Building isn't cheap!",
+   "desc": "Get out of a $2500 debt.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "m_progress[Key=REPAY]/Value",
+    "target": 2500
+   },
+   "steam": "REPAY"
+  },
+  {
+   "id": "amd_nvidia",
+   "name": "The Best of Both Worlds",
+   "desc": "Pair an AMD CPU with a NVIDIA GPU.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "m_progress[Key=AMD_NVIDIA]/Value"
+   },
+   "steam": "AMD_NVIDIA"
+  },
+  {
+   "id": "cash_1",
+   "name": "Back in the black",
+   "desc": "$1,000 in the bank.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "m_progress[Key=CASH_1]/Value",
+    "target": 1000
+   },
+   "steam": "CASH_1"
+  },
+  {
+   "id": "cash_2",
+   "name": "Seems you're pretty good at this",
+   "desc": "$10,000 in the bank.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "m_progress[Key=CASH_2]/Value",
+    "target": 10000
+   },
+   "steam": "CASH_2"
+  },
+  {
+   "id": "cash_3",
+   "name": "You rock at this!",
+   "desc": "$100,000 in the bank.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "m_progress[Key=CASH_3]/Value",
+    "target": 100000
+   },
+   "steam": "CASH_3"
+  },
+  {
+   "id": "cash_4",
+   "name": "Maybe you should try something else?",
+   "desc": "$1,000,000 in the bank.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "m_progress[Key=CASH_4]/Value",
+    "target": 1000000
+   },
+   "steam": "CASH_4"
+  },
+  {
+   "id": "jobs_1",
+   "name": "That's what I'm talking about",
+   "desc": "Complete 10 jobs in a single playthrough.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "m_progress[Key=JOBS_1]/Value",
+    "target": 10
+   },
+   "steam": "JOBS_1"
+  },
+  {
+   "id": "jobs_2",
+   "name": "Smashing it",
+   "desc": "Complete 30 jobs in a single playthrough.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "m_progress[Key=JOBS_2]/Value",
+    "target": 30
+   },
+   "steam": "JOBS_2"
+  },
+  {
+   "id": "jobs_3",
+   "name": "Taking care of business",
+   "desc": "Complete 100 jobs in a single playthrough.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "m_progress[Key=JOBS_3]/Value",
+    "target": 100
+   },
+   "steam": "JOBS_3"
+  },
+  {
+   "id": "jobs_4",
+   "name": "Work ethic 101",
+   "desc": "Complete 200 jobs in a single playthrough.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "m_progress[Key=JOBS_4]/Value",
+    "target": 200
+   },
+   "steam": "JOBS_4"
+  },
+  {
+   "id": "jobs_5",
+   "name": "Wow, you really like PCs",
+   "desc": "Complete 500 jobs in a single playthrough.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "m_progress[Key=JOBS_5]/Value",
+    "target": 500
+   },
+   "steam": "JOBS_5"
+  },
+  {
+   "id": "hbpc",
+   "name": "Get your wings",
+   "desc": "Complete How To Build A PC mode",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "m_progress[Key=HBPC]/Value"
+   },
+   "steam": "HBPC"
+  },
+  {
+   "id": "treat_1",
+   "name": "Treat yourself - GPU",
+   "desc": "Install a GTX 1080Ti in your office machine.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "m_progress[Key=TREAT_1]/Value"
+   },
+   "steam": "TREAT_1"
+  },
+  {
+   "id": "treat_2",
+   "name": "Treat yourself - CPU",
+   "desc": "Install a Threadripper CPU in your office machine.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "m_progress[Key=TREAT_2]/Value"
+   },
+   "steam": "TREAT_2"
+  },
+  {
+   "id": "opc_bm_1",
+   "name": "Show off",
+   "desc": "Get a score of 5000 on your office PC.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "m_progress[Key=OPC_BM_1]/Value",
+    "target": 5000
+   },
+   "steam": "OPC_BM_1"
+  },
+  {
+   "id": "opc_bm_2",
+   "name": "Lead by example",
+   "desc": "Get a score of 10000 on your office PC.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "m_progress[Key=OPC_BM_2]/Value",
+    "target": 10000
+   },
+   "steam": "OPC_BM_2"
+  },
+  {
+   "id": "opc_bm_3",
+   "name": "Blow 'em away",
+   "desc": "Get a score of 20000 on your office PC.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "m_progress[Key=OPC_BM_3]/Value",
+    "target": 20000
+   },
+   "steam": "OPC_BM_3"
+  },
+  {
+   "id": "opc_wc",
+   "name": "Getting your feet wet",
+   "desc": "Custom water cool your office PC.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "m_progress[Key=OPC_WC]/Value"
+   },
+   "steam": "OPC_WC"
+  },
+  {
+   "id": "rads",
+   "name": "Going loopy",
+   "desc": "Create a water cooling loop with 5 or more radiators.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "m_progress[Key=RADS]/Value",
+    "target": 5
+   },
+   "steam": "RADS"
+  },
+  {
+   "id": "gpus",
+   "name": "So you're the reason why the prices are so high?",
+   "desc": "Have 100 GPUs in your inventory.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "m_progress[Key=GPUS]/Value",
+    "target": 100
+   },
+   "steam": "GPUS"
+  },
+  {
+   "id": "no_paste",
+   "name": "Easy to forget",
+   "desc": "Forget to apply thermal paste to the CPU.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "m_progress[Key=NO_PASTE]/Value"
+   },
+   "steam": "NO_PASTE"
+  },
+  {
+   "id": "level_1",
+   "name": "From humble beginnings...",
+   "desc": "Get to level 6.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "m_progress[Key=LEVEL_1]/Value",
+    "target": 6
+   },
+   "steam": "LEVEL_1"
+  },
+  {
+   "id": "level_2",
+   "name": "Things are under control",
+   "desc": "Get to level 12.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "m_progress[Key=LEVEL_2]/Value",
+    "target": 12
+   },
+   "steam": "LEVEL_2"
+  },
+  {
+   "id": "level_3",
+   "name": "Building momentum",
+   "desc": "Get to level 18.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "m_progress[Key=LEVEL_3]/Value",
+    "target": 18
+   },
+   "steam": "LEVEL_3"
+  },
+  {
+   "id": "level_4",
+   "name": "Mr big business",
+   "desc": "Get to level 24.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "m_progress[Key=LEVEL_4]/Value",
+    "target": 24
+   },
+   "steam": "LEVEL_4"
+  },
+  {
+   "id": "level_5",
+   "name": "Mister Big",
+   "desc": "Get to level 30.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "m_progress[Key=LEVEL_5]/Value",
+    "target": 30
+   },
+   "steam": "LEVEL_5"
+  },
+  {
+   "id": "build_1",
+   "name": "Double trouble",
+   "desc": "Buy the second workbench.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "m_progress[Key=BUILD_1]/Value"
+   },
+   "steam": "BUILD_1"
+  },
+  {
+   "id": "build_2",
+   "name": "Triple threat",
+   "desc": "Buy the third workbench.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "m_progress[Key=BUILD_2]/Value"
+   },
+   "steam": "BUILD_2"
+  },
+  {
+   "id": "build_3",
+   "name": "Keeping things neat",
+   "desc": "Buy the storage cupboard.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "m_progress[Key=BUILD_3]/Value"
+   },
+   "steam": "BUILD_3"
+  }
+ ]
+}

@@ -1,0 +1,185 @@
+{
+ "title_id": "010036E019EA2000",
+ "name": "Little Goody Two Shoes",
+ "steam_app": 1812370,
+ "reader": "json",
+ "save_files": [
+  "Settings/achievements.json"
+ ],
+ "_note": "Settings/achievements.json has one entry per achievement: Id is its Steam number (0033 = LowHealth, Id 33), _unlocked is set when it is earned (LowHealth in the shared Switch save). Entries matched to Steam by that number, not by their name. Only the 15 entries whose name in the file is known are here; the 25 others need the entry names from a save.",
+ "support": {
+  "status": "needs_testing",
+  "limits": "15 of 40 Steam achievements: the others need another look at a save"
+ },
+ "achievements": [
+  {
+   "id": "witchencounter",
+   "name": "An Old Hag's Tale",
+   "desc": "An Old Hag's Tale",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "WitchEncounter/_unlocked"
+   },
+   "steam": "0002",
+   "hidden": true
+  },
+  {
+   "id": "crowcurse",
+   "name": "Sigil of the Crow",
+   "desc": "Sigil of the Crow",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "CrowCurse/_unlocked"
+   },
+   "steam": "0004",
+   "hidden": true
+  },
+  {
+   "id": "escapemari",
+   "name": "Mari Lwyd",
+   "desc": "Mari Lwyd",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "EscapeMari/_unlocked"
+   },
+   "steam": "0005",
+   "hidden": true
+  },
+  {
+   "id": "goldenmaiden",
+   "name": "Nightly Whisper",
+   "desc": "Find a Golden Maiden.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "GoldenMaiden/_unlocked"
+   },
+   "steam": "0026"
+  },
+  {
+   "id": "goldenmaidens",
+   "name": "Bathed in Gold",
+   "desc": "Uncover the truth of the Golden Maidens.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "GoldenMaidens/_unlocked"
+   },
+   "steam": "0027"
+  },
+  {
+   "id": "allminigamess",
+   "name": "Maid-of-all-work",
+   "desc": "Get an S rank on all chores.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "AllMinigamesS/_unlocked"
+   },
+   "steam": "0028"
+  },
+  {
+   "id": "rozemarinechore",
+   "name": "Helping Hand",
+   "desc": "Bring Rozenmarine along for a chore.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "RozemarineChore/_unlocked"
+   },
+   "steam": "0029"
+  },
+  {
+   "id": "buddinglove",
+   "name": "Budding Love",
+   "desc": "Achieve one heart with someone.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "BuddingLove/_unlocked"
+   },
+   "steam": "0030"
+  },
+  {
+   "id": "floweringromance",
+   "name": "Flowering Romance",
+   "desc": "Achieve five hearts with someone.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "FloweringRomance/_unlocked"
+   },
+   "steam": "0031"
+  },
+  {
+   "id": "fullbloom",
+   "name": "Full Bloom of the Heart",
+   "desc": "Full Bloom of the Heart",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "FullBloom/_unlocked"
+   },
+   "steam": "0032",
+   "hidden": true
+  },
+  {
+   "id": "lowhealth",
+   "name": "Fatal Blow",
+   "desc": "Perish from low health.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "LowHealth/_unlocked"
+   },
+   "steam": "0033"
+  },
+  {
+   "id": "lowfullness",
+   "name": "Blackout",
+   "desc": "Perish from low fullness.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "LowFullness/_unlocked"
+   },
+   "steam": "0034"
+  },
+  {
+   "id": "lowsanity",
+   "name": "Phantasmagoria",
+   "desc": "Perish from low sanity.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "LowSanity/_unlocked"
+   },
+   "steam": "0035"
+  },
+  {
+   "id": "spendtiffel",
+   "name": "Petty Cash",
+   "desc": "Spend 500 tiffle.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "SpendTiffel/_unlocked"
+   },
+   "steam": "0038"
+  },
+  {
+   "id": "muffybribe",
+   "name": "Star Briber",
+   "desc": "Successfully bribe Muffy for a whole week.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "MuffyBribe/_unlocked"
+   },
+   "steam": "0039"
+  }
+ ]
+}

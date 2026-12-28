@@ -1,0 +1,195 @@
+{
+ "title_id": "010088D014258000",
+ "name": "Matchpoint - Tennis Championships",
+ "steam_app": 1345760,
+ "reader": "json",
+ "save_files": [
+  "SaveData6"
+ ],
+ "_note": "achievementProgress holds one number per Steam achievement name. The shared Switch save has Training Day and Smashtastic (\"Win 100 points with Smash shots\") at 1 and everything else at 0, even winning one match: Smashtastic is taken as a counter, so the three achievements with a total use that total. Left out, because 1 could be a step and not the end: You did it, Gym Bag, World Tour, Training Pays Off, Gold Cup, I See You, Ace of Aces.",
+ "support": {
+  "status": "needs_testing",
+  "limits": "Checked on one save from the start of the game. 7 achievements with several steps are not tracked"
+ },
+ "achievements": [
+  {
+   "id": "straight_sets",
+   "name": "Straight Sets",
+   "desc": "Defeat an opponent in straight sets in Career.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "achievementProgress/Straight Sets"
+   },
+   "steam": "Straight Sets"
+  },
+  {
+   "id": "challenger",
+   "name": "Challenger",
+   "desc": "Win a match in Career.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "achievementProgress/Challenger"
+   },
+   "steam": "Challenger"
+  },
+  {
+   "id": "comeback_kid",
+   "name": "Comeback Kid",
+   "desc": "Win a set from 5 games down in Career.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievementProgress/Comeback Kid"
+   },
+   "steam": "Comeback Kid"
+  },
+  {
+   "id": "world_s_best",
+   "name": "World's Best",
+   "desc": "Become Ranked World #1 in Career.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievementProgress/World's Best"
+   },
+   "steam": "World's Best"
+  },
+  {
+   "id": "good_eye",
+   "name": "Good Eye",
+   "desc": "Win a match with a 90% or higher 1st Serve %",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "achievementProgress/Good Eye"
+   },
+   "steam": "Good Eye"
+  },
+  {
+   "id": "smooth",
+   "name": "Smooth",
+   "desc": "Win a match with fewer than 5 Unforced Errors.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "achievementProgress/Smooth"
+   },
+   "steam": "Smooth"
+  },
+  {
+   "id": "smashtastic",
+   "name": "Smashtastic",
+   "desc": "Win 100 points with Smash shots.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievementProgress/Smashtastic",
+    "target": 100
+   },
+   "steam": "Smashtastic"
+  },
+  {
+   "id": "grand_slam",
+   "name": "Grand Slam",
+   "desc": "Win a Grand Slam in Career.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievementProgress/Grand Slam"
+   },
+   "steam": "Grand Slam"
+  },
+  {
+   "id": "up_and_comer",
+   "name": "Up and Comer",
+   "desc": "Reach the top 100 ranked in Career.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "achievementProgress/Up and Comer"
+   },
+   "steam": "Up and Comer"
+  },
+  {
+   "id": "look_out",
+   "name": "Look Out",
+   "desc": "Reach the top 10 ranked in Career.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievementProgress/Look Out"
+   },
+   "steam": "Look Out"
+  },
+  {
+   "id": "gg_ez",
+   "name": "GG EZ",
+   "desc": "Win a match in Online mode.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "achievementProgress/GG EZ"
+   },
+   "steam": "GG EZ"
+  },
+  {
+   "id": "schooled",
+   "name": "Schooled",
+   "desc": "Win 25 Online matches.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "achievementProgress/Schooled",
+    "target": 25
+   },
+   "steam": "Schooled"
+  },
+  {
+   "id": "denied",
+   "name": "Denied",
+   "desc": "Come back from Break Point to win a game.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "achievementProgress/Denied"
+   },
+   "steam": "Denied"
+  },
+  {
+   "id": "flawless_serves",
+   "name": "Flawless Serves",
+   "desc": "Hit 0 Double Faults during a match.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "achievementProgress/Flawless Serves"
+   },
+   "steam": "Flawless Serves"
+  },
+  {
+   "id": "ace_master",
+   "name": "Ace Master",
+   "desc": "Hit 100 Aces in total.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "achievementProgress/Ace Master",
+    "target": 100
+   },
+   "steam": "Ace Master"
+  },
+  {
+   "id": "training_day",
+   "name": "Training Day",
+   "desc": "Complete the Matchpoint Tutorial",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "achievementProgress/Training Day"
+   },
+   "steam": "Training Day"
+  }
+ ]
+}
