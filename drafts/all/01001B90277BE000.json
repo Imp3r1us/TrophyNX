@@ -1,0 +1,17 @@
+{
+ "title_id": "01001B90277BE000",
+ "name": "Woodo",
+ "reader": "nrbf",
+ "save_files": [
+  "achievements_state0.json",
+  "Woodo_Settings",
+  "achievements_state1.json",
+  "achievements_state2.json",
+  "achievements_state3.json",
+  "achievements_state4.json"
+ ],
+ "_steam_appid": 2572040,
+ "_generated": "pc2switch (review before use)",
+ "achievements": [],
+ "_compat": "switch"
+}

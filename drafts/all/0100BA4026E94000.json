@@ -1,0 +1,47 @@
+{
+ "title_id": "0100BA4026E94000",
+ "name": "Castlevania: Belmont's Curse",
+ "reader": "json",
+ "save_files": [
+  "BuildSave_0",
+  "PLAYERPREFS",
+  "BuildSave_1",
+  "BuildSave_2",
+  "BuildSave_3",
+  "BuildSave_4"
+ ],
+ "_steam_appid": 4231820,
+ "_generated": "pc2switch (review before use)",
+ "achievements": [
+  {
+   "id": "7",
+   "name": "Death... killed?",
+   "desc": "Death... killed?",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "playerSave/positionOfLastDeath/x",
+    "target": -388.3810119628906
+   },
+   "_draft": "maybe",
+   "_api": "7",
+   "hidden": true,
+   "_steam_percent": 50.6
+  },
+  {
+   "id": "24",
+   "name": "Collector",
+   "desc": "Find every health and mana upgrade",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "playerSave/manaUpgradeFragmentCount",
+    "target": 21
+   },
+   "_draft": "maybe",
+   "_api": "24",
+   "_steam_percent": 24
+  }
+ ],
+ "_compat": "switch"
+}

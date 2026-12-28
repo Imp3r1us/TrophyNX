@@ -1,0 +1,300 @@
+{
+ "appid": 1062110,
+ "name": "UNSIGHTED",
+ "achievements": [
+  {
+   "name": "GiveDust",
+   "displayName": "Charity",
+   "description": "Give Meteor Dust to someone",
+   "hidden": 0,
+   "percent": 44.1
+  },
+  {
+   "name": "LoveNPC",
+   "displayName": "I care about you!",
+   "description": "Get 4 hearts of relationship with an NPC",
+   "hidden": 0,
+   "percent": 35.9
+  },
+  {
+   "name": "RescuePupper",
+   "displayName": "Your new friend!",
+   "description": "Rescue one of the missing dogs",
+   "hidden": 0,
+   "percent": 39.2
+  },
+  {
+   "name": "Craft",
+   "displayName": "DIY",
+   "description": "Craft an item",
+   "hidden": 0,
+   "percent": 67.6
+  },
+  {
+   "name": "NewSyringe",
+   "displayName": "Healthy",
+   "description": "Obtain a second Permanent Syringe",
+   "hidden": 0,
+   "percent": 30.3
+  },
+  {
+   "name": "EnemiesInHole",
+   "displayName": "Snooker",
+   "description": "Defeat 5 enemies by throwing them down holes",
+   "hidden": 0,
+   "percent": 44.8
+  },
+  {
+   "name": "CompleteGame",
+   "displayName": "Savior of the Automatons",
+   "description": "Complete the game.",
+   "hidden": 0,
+   "percent": 25
+  },
+  {
+   "name": "PetDog",
+   "displayName": "Can you pet the dog?",
+   "description": "Pet a puppy 5 times",
+   "hidden": 0,
+   "percent": 19.4
+  },
+  {
+   "name": "LoveDog",
+   "displayName": "I love you!",
+   "description": "Get 5 hearts of relationship with a dog",
+   "hidden": 0,
+   "percent": 18.8
+  },
+  {
+   "name": "PerfectCatch",
+   "displayName": "Perfect Catch!",
+   "description": "Get 20 perfect catches with the magnetic rod",
+   "hidden": 0,
+   "percent": 6.9
+  },
+  {
+   "name": "Digger",
+   "displayName": "Digger",
+   "description": "Dig up 20 buried items with the shovel",
+   "hidden": 0,
+   "percent": 8.3
+  },
+  {
+   "name": "RareDigger",
+   "displayName": "Treasure Hunter",
+   "description": "Find all the Treasures from the Treasure Album",
+   "hidden": 0,
+   "percent": 5.4
+  },
+  {
+   "name": "CompleteGameHard",
+   "displayName": "Robot Apocalypse",
+   "description": "Complete the game on the Robot Apocalypse Difficulty, on New Game, or New Game Extra",
+   "hidden": 0,
+   "percent": 1.2
+  },
+  {
+   "name": "Minimalist",
+   "displayName": "Minimalist",
+   "description": "Complete the game with 3 chip slots, no weapon upgrade, and max. of 1 Permanent Syringe. (buying weapons is ok!)",
+   "hidden": 0,
+   "percent": 1.2
+  },
+  {
+   "name": "Speedrunner",
+   "displayName": "Speedrunner",
+   "description": "Complete the game in under 1 hour",
+   "hidden": 0,
+   "percent": 1.2
+  },
+  {
+   "name": "NoIris",
+   "displayName": "Loner",
+   "description": "",
+   "hidden": 1,
+   "percent": 1.5
+  },
+  {
+   "name": "RotatingSpiderBoss",
+   "displayName": "Spider Squish",
+   "description": "",
+   "hidden": 1,
+   "percent": 55.1
+  },
+  {
+   "name": "GardenBoss",
+   "displayName": "Iconoclast",
+   "description": "",
+   "hidden": 1,
+   "percent": 42.3
+  },
+  {
+   "name": "MuseumBoss",
+   "displayName": "Lights Out",
+   "description": "",
+   "hidden": 1,
+   "percent": 37.2
+  },
+  {
+   "name": "AquariumBoss",
+   "displayName": "Melt the Ice",
+   "description": "",
+   "hidden": 1,
+   "percent": 31.7
+  },
+  {
+   "name": "CrabBoss",
+   "displayName": "Decarcinization",
+   "description": "",
+   "hidden": 1,
+   "percent": 31.4
+  },
+  {
+   "name": "EagleBoss",
+   "displayName": "Birdemic",
+   "description": "",
+   "hidden": 1,
+   "percent": 28.9
+  },
+  {
+   "name": "FactoryBoss",
+   "displayName": "Heated Battle",
+   "description": "",
+   "hidden": 1,
+   "percent": 26.7
+  },
+  {
+   "name": "FinalBossNoDamage",
+   "displayName": "Worthy",
+   "description": "",
+   "hidden": 1,
+   "percent": 1.3
+  },
+  {
+   "name": "GrimReaperBoss",
+   "displayName": "Life and Death",
+   "description": "",
+   "hidden": 1,
+   "percent": 12.5
+  },
+  {
+   "name": "HideSins",
+   "displayName": "Hiding your sins",
+   "description": "",
+   "hidden": 1,
+   "percent": 1.9
+  },
+  {
+   "name": "TombSmasher",
+   "displayName": "Tomb Smasher",
+   "description": "",
+   "hidden": 1,
+   "percent": 11.4
+  },
+  {
+   "name": "SecretFinalBoss",
+   "displayName": "Battle Across Time",
+   "description": "",
+   "hidden": 1,
+   "percent": 8.4
+  },
+  {
+   "name": "DarkMonster",
+   "displayName": "I don't need it!",
+   "description": "",
+   "hidden": 1,
+   "percent": 34.3
+  },
+  {
+   "name": "DarkMonsterEarly",
+   "displayName": "Beating the Unbeatable",
+   "description": "",
+   "hidden": 1,
+   "percent": 12.8
+  },
+  {
+   "name": "Map",
+   "displayName": "Cartographer",
+   "description": "Complete the map 100%",
+   "hidden": 0,
+   "percent": 12.5
+  },
+  {
+   "name": "Chest",
+   "displayName": "ItemHoarder",
+   "description": "Get all the Item Chests",
+   "hidden": 0,
+   "percent": 2.2
+  },
+  {
+   "name": "ReverseBossOrder",
+   "displayName": "Reverse Boss Order",
+   "description": "",
+   "hidden": 1,
+   "percent": 2.3
+  },
+  {
+   "name": "JumpBootsEarly",
+   "displayName": "Sequence Breaker",
+   "description": "",
+   "hidden": 1,
+   "percent": 5.8
+  },
+  {
+   "name": "MeteorShardEarly",
+   "displayName": "Sequence Shatterer",
+   "description": "",
+   "hidden": 1,
+   "percent": 2.6
+  },
+  {
+   "name": "Parry",
+   "displayName": "Parry Master",
+   "description": "Perfect guard 30 enemy attacks without getting hit",
+   "hidden": 0,
+   "percent": 5.6
+  },
+  {
+   "name": "SpinnerWater",
+   "displayName": "Water Skipper",
+   "description": "",
+   "hidden": 1,
+   "percent": 5.9
+  },
+  {
+   "name": "DungeonRaidDeath",
+   "displayName": "Dungeon Master",
+   "description": "Complete the Dungeon Raid with 0 deaths",
+   "hidden": 0,
+   "percent": 2
+  },
+  {
+   "name": "DungeonRaidSpeed",
+   "displayName": "Dungeon Runner",
+   "description": "Complete the Dungeon Raid in less than 20 minutes",
+   "hidden": 0,
+   "percent": 1.1
+  },
+  {
+   "name": "BossRushDeath",
+   "displayName": "You're the Boss",
+   "description": "Complete the Boss Rush with 0 deaths",
+   "hidden": 0,
+   "percent": 2.1
+  },
+  {
+   "name": "BossRushSpeed",
+   "displayName": "Boss Runner",
+   "description": "Complete the Boss Rush in less than 10 minutes",
+   "hidden": 0,
+   "percent": 1.1
+  },
+  {
+   "name": "ParryGod",
+   "displayName": "Parry Goddess",
+   "description": "Get 100 perfect parries in the parry challenge",
+   "hidden": 0,
+   "percent": 1.5
+  }
+ ]
+}

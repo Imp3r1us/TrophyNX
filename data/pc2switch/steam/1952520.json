@@ -1,0 +1,153 @@
+{
+ "appid": 1952520,
+ "name": "PAW Patrol World",
+ "achievements": [
+  {
+   "name": "ACHIEVEMENT_00",
+   "displayName": "Smile!",
+   "description": "Use a pup Emote",
+   "hidden": 0,
+   "percent": 80.9
+  },
+  {
+   "name": "ACHIEVEMENT_01",
+   "displayName": "Stick it",
+   "description": "Customise one of your postcards",
+   "hidden": 0,
+   "percent": 37.4
+  },
+  {
+   "name": "ACHIEVEMENT_02",
+   "displayName": "Mail time",
+   "description": "Collect all postcards",
+   "hidden": 0,
+   "percent": 5.4
+  },
+  {
+   "name": "ACHIEVEMENT_03",
+   "displayName": "Express yourself",
+   "description": "Customise your pup",
+   "hidden": 0,
+   "percent": 76.3
+  },
+  {
+   "name": "ACHIEVEMENT_04",
+   "displayName": "Always a different suit",
+   "description": "Collect all Pup Treat unlocks",
+   "hidden": 0,
+   "percent": 13.6
+  },
+  {
+   "name": "ACHIEVEMENT_05",
+   "displayName": "King of Seas",
+   "description": "Y'argh, wear the Pirate Costume",
+   "hidden": 0,
+   "percent": 17
+  },
+  {
+   "name": "ACHIEVEMENT_06",
+   "displayName": "That's how it works",
+   "description": "Play with an object",
+   "hidden": 0,
+   "percent": 85
+  },
+  {
+   "name": "ACHIEVEMENT_07",
+   "displayName": "Have fun",
+   "description": "Play with 15 objects",
+   "hidden": 0,
+   "percent": 53.8
+  },
+  {
+   "name": "ACHIEVEMENT_08",
+   "displayName": "Playground",
+   "description": "Play with 40 objects",
+   "hidden": 0,
+   "percent": 31
+  },
+  {
+   "name": "ACHIEVEMENT_09",
+   "displayName": "Flashback",
+   "description": "Jump into the past and complete a flashback mission",
+   "hidden": 0,
+   "percent": 18.3
+  },
+  {
+   "name": "ACHIEVEMENT_10",
+   "displayName": "Time flies",
+   "description": "Jump into the past and complete all flashback missions",
+   "hidden": 0,
+   "percent": 12.5
+  },
+  {
+   "name": "ACHIEVEMENT_11",
+   "displayName": "On a roll!",
+   "description": "Complete a help request",
+   "hidden": 0,
+   "percent": 73.4
+  },
+  {
+   "name": "ACHIEVEMENT_12",
+   "displayName": "No job is too big",
+   "description": "Complete all help requests",
+   "hidden": 0,
+   "percent": 2
+  },
+  {
+   "name": "ACHIEVEMENT_13",
+   "displayName": "Snack time",
+   "description": "Collect 100 pup treats",
+   "hidden": 0,
+   "percent": 84.1
+  },
+  {
+   "name": "ACHIEVEMENT_14",
+   "displayName": "Hungry pup",
+   "description": "Collect 1000 pup treats",
+   "hidden": 0,
+   "percent": 40.2
+  },
+  {
+   "name": "ACHIEVEMENT_15",
+   "displayName": "Ready for action",
+   "description": "Collect all Pup Tags",
+   "hidden": 0,
+   "percent": 4.4
+  },
+  {
+   "name": "ACHIEVEMENT_16",
+   "displayName": "Adventure Bay calls",
+   "description": "Complete the Tutorial",
+   "hidden": 0,
+   "percent": 94.9
+  },
+  {
+   "name": "ACHIEVEMENT_17",
+   "displayName": "Adventure Bay Showdown",
+   "description": "Face Mayor Humdinger's blimp in Adventure Bay",
+   "hidden": 0,
+   "percent": 44.6
+  },
+  {
+   "name": "ACHIEVEMENT_18",
+   "displayName": "Rumble in the Jungle",
+   "description": "Face Mayor Humdinger's blimp in the Jungle",
+   "hidden": 0,
+   "percent": 31.9
+  },
+  {
+   "name": "ACHIEVEMENT_19",
+   "displayName": "Mountain Madness",
+   "description": "Face Mayor Humdinger's blimp in the Mountain",
+   "hidden": 0,
+   "percent": 24.9
+  },
+  {
+   "name": "ACHIEVEMENT_20",
+   "displayName": "Happy PAW Patrol Day!",
+   "description": "Face Mayor Humdinger's blimp for the last time",
+   "hidden": 0,
+   "percent": 20.1
+  }
+ ]
+}

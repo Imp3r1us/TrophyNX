@@ -1,0 +1,103 @@
+{
+ "title_id": "010018401EEA8000",
+ "name": "WitchSpring R",
+ "reader": "json",
+ "save_files": [
+  "playSystem_0",
+  "playSystem_1000",
+  "playerStat_0",
+  "playerStat_1000",
+  "conditionStat_0",
+  "conditionStat_1000",
+  "progressData",
+  "timeStat_1000",
+  "timeStat_0",
+  "optionValues",
+  "sceneInfo_0",
+  "sceneInfo_1000",
+  "playSystem_1",
+  "playSystem_2",
+  "playSystem_3",
+  "playSystem_4"
+ ],
+ "_steam_appid": 1958220,
+ "_generated": "pc2switch (review before use)",
+ "achievements": [
+  {
+   "id": "new_achievement_4_13",
+   "name": "The story of Luna",
+   "desc": "The story of Luna",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "newItem",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "NEW_ACHIEVEMENT_4_13",
+   "hidden": true,
+   "_steam_percent": 9.1
+  },
+  {
+   "id": "new_achievement_4_14",
+   "name": "News of the friends in Lalaque",
+   "desc": "News of the friends in Lalaque",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "newItem",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "NEW_ACHIEVEMENT_4_14",
+   "hidden": true,
+   "_steam_percent": 6.9
+  },
+  {
+   "id": "new_achievement_4_15",
+   "name": "What's new with Airene",
+   "desc": "What's new with Airene",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "newItem",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "NEW_ACHIEVEMENT_4_15",
+   "hidden": true,
+   "_steam_percent": 7.5
+  },
+  {
+   "id": "new_achievement_4_17",
+   "name": "Rahmuel's Throne",
+   "desc": "Rahmuel's Throne",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "newItem",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "NEW_ACHIEVEMENT_4_17",
+   "hidden": true,
+   "_steam_percent": 12
+  },
+  {
+   "id": "new_achievement_4_18",
+   "name": "Thoughtbound",
+   "desc": "Thoughtbound",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "newItem",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "NEW_ACHIEVEMENT_4_18",
+   "hidden": true,
+   "_steam_percent": 6.6
+  }
+ ],
+ "_compat": "switch"
+}

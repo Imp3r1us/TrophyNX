@@ -1,0 +1,16 @@
+{
+ "title_id": "0100E46006708000",
+ "name": "Terraria",
+ "reader": "json",
+ "save_files": [
+  "VirtualControls.json",
+  "config.json",
+  "InterfaceProfiles.json",
+  "favorites.json",
+  "Favorites"
+ ],
+ "_steam_appid": 105600,
+ "_generated": "pc2switch (review before use)",
+ "achievements": [],
+ "_compat": "switch"
+}

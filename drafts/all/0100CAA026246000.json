@@ -1,0 +1,745 @@
+{
+ "title_id": "0100CAA026246000",
+ "name": "Warhammer Survivors",
+ "reader": "json",
+ "save_files": [
+  "SaveDataUnity"
+ ],
+ "_steam_appid": 3669620,
+ "_generated": "pc2switch (review before use)",
+ "achievements": [
+  {
+   "id": "ws_achievement_0001",
+   "name": "Glorious Pixel Vomit",
+   "desc": "Glorious Pixel Vomit",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "SilosSaveData/WH_40K/PickupCount/WS_RESCUE",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "ws_achievement_0001",
+   "hidden": true,
+   "_steam_percent": 29
+  },
+  {
+   "id": "ws_achievement_0002",
+   "name": "Barbecue Hell Yeah!",
+   "desc": "Barbecue Hell Yeah!",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "SilosSaveData/WH_40K/PickupCount/WS_RESCUE",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "ws_achievement_0002",
+   "hidden": true,
+   "_steam_percent": 81.7
+  },
+  {
+   "id": "ws_achievement_0003",
+   "name": "Theta-7 Acquisitus",
+   "desc": "Theta-7 Acquisitus",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "SilosSaveData/WH_40K/PickupCount/WS_RESCUE",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "ws_achievement_0003",
+   "hidden": true,
+   "_steam_percent": 9.8
+  },
+  {
+   "id": "ws_achievement_0004",
+   "name": "Old Bale Eye",
+   "desc": "Old Bale Eye",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "SilosSaveData/WH_40K/PickupCount/WS_RESCUE",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "ws_achievement_0004",
+   "hidden": true,
+   "_steam_percent": 46.5
+  },
+  {
+   "id": "ws_achievement_0005",
+   "name": "Does He Bite?",
+   "desc": "Does He Bite?",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "SilosSaveData/WH_40K/PickupCount/WS_RESCUE",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "ws_achievement_0005",
+   "hidden": true,
+   "_steam_percent": 63.1
+  },
+  {
+   "id": "ws_achievement_0006",
+   "name": "Hand of Steel",
+   "desc": "Hand of Steel",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "SilosSaveData/WH_40K/PickupCount/WS_RESCUE",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "ws_achievement_0006",
+   "hidden": true,
+   "_steam_percent": 37.9
+  },
+  {
+   "id": "ws_achievement_0007",
+   "name": "Redemption Arc",
+   "desc": "Redemption Arc",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "SilosSaveData/WH_40K/PickupCount/WS_RESCUE",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "ws_achievement_0007",
+   "hidden": true,
+   "_steam_percent": 14.7
+  },
+  {
+   "id": "ws_achievement_0008",
+   "name": "Lord Macragge",
+   "desc": "Lord Macragge",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "SilosSaveData/WH_40K/PickupCount/WS_RESCUE",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "ws_achievement_0008",
+   "hidden": true,
+   "_steam_percent": 24.3
+  },
+  {
+   "id": "ws_achievement_0009",
+   "name": "Vampire Survivor",
+   "desc": "Vampire Survivor",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "SilosSaveData/WH_40K/PickupCount/WS_RESCUE",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "ws_achievement_0009",
+   "hidden": true,
+   "_steam_percent": 14.8
+  },
+  {
+   "id": "ws_achievement_0010",
+   "name": "High Abbess",
+   "desc": "High Abbess",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "SilosSaveData/WH_40K/PickupCount/WS_RESCUE",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "ws_achievement_0010",
+   "hidden": true,
+   "_steam_percent": 11.2
+  },
+  {
+   "id": "ws_achievement_0011",
+   "name": "Living Saint",
+   "desc": "Living Saint",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "SilosSaveData/WH_40K/PickupCount/WS_RESCUE",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "ws_achievement_0011",
+   "hidden": true,
+   "_steam_percent": 35.8
+  },
+  {
+   "id": "ws_achievement_0012",
+   "name": "Artisan",
+   "desc": "Artisan",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "SilosSaveData/WH_40K/PickupCount/WS_RESCUE",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "ws_achievement_0012",
+   "hidden": true,
+   "_steam_percent": 15.1
+  },
+  {
+   "id": "ws_achievement_0013",
+   "name": "One Man Army",
+   "desc": "One Man Army",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "SilosSaveData/WH_40K/PickupCount/WS_RESCUE",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "ws_achievement_0013",
+   "hidden": true,
+   "_steam_percent": 49.7
+  },
+  {
+   "id": "ws_achievement_0014",
+   "name": "Lord Magnate",
+   "desc": "Lord Magnate",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "SilosSaveData/WH_40K/PickupCount/WS_RESCUE",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "ws_achievement_0014",
+   "hidden": true,
+   "_steam_percent": 5.8
+  },
+  {
+   "id": "ws_achievement_0015",
+   "name": "Captain of the Aelsling",
+   "desc": "Captain of the Aelsling",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "SilosSaveData/WH_40K/PickupCount/WS_RESCUE",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "ws_achievement_0015",
+   "hidden": true,
+   "_steam_percent": 4.3
+  },
+  {
+   "id": "ws_achievement_0016",
+   "name": "Realmslayer",
+   "desc": "Realmslayer",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "SilosSaveData/WH_40K/PickupCount/WS_RESCUE",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "ws_achievement_0016",
+   "hidden": true,
+   "_steam_percent": 26.8
+  },
+  {
+   "id": "ws_achievement_0017",
+   "name": "Crypt-Breaker",
+   "desc": "Crypt-Breaker",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "SilosSaveData/WH_40K/PickupCount/WS_RESCUE",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "ws_achievement_0017",
+   "hidden": true,
+   "_steam_percent": 9.8
+  },
+  {
+   "id": "ws_achievement_0018",
+   "name": "Warhulk",
+   "desc": "Warhulk",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "SilosSaveData/WH_40K/PickupCount/WS_RESCUE",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "ws_achievement_0018",
+   "hidden": true,
+   "_steam_percent": 7
+  },
+  {
+   "id": "ws_achievement_0019",
+   "name": "Shadowblade",
+   "desc": "Shadowblade",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "SilosSaveData/WH_40K/PickupCount/WS_RESCUE",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "ws_achievement_0019",
+   "hidden": true,
+   "_steam_percent": 53.1
+  },
+  {
+   "id": "ws_achievement_0020",
+   "name": "Weaver of Secrets",
+   "desc": "Weaver of Secrets",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "SilosSaveData/WH_40K/PickupCount/WS_RESCUE",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "ws_achievement_0020",
+   "hidden": true,
+   "_steam_percent": 11.9
+  },
+  {
+   "id": "ws_achievement_0021",
+   "name": "Extra Ham",
+   "desc": "Extra Ham",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "SilosSaveData/WH_40K/PickupCount/WS_RESCUE",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "ws_achievement_0021",
+   "hidden": true,
+   "_steam_percent": 20.5
+  },
+  {
+   "id": "ws_achievement_0022",
+   "name": "Witch Hunter",
+   "desc": "Witch Hunter",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "SilosSaveData/WH_40K/PickupCount/WS_RESCUE",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "ws_achievement_0022",
+   "hidden": true,
+   "_steam_percent": 22.7
+  },
+  {
+   "id": "ws_achievement_0023",
+   "name": "Runemaster",
+   "desc": "Runemaster",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "SilosSaveData/WH_40K/PickupCount/WS_RESCUE",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "ws_achievement_0023",
+   "hidden": true,
+   "_steam_percent": 15
+  },
+  {
+   "id": "ws_achievement_0024",
+   "name": "For the Emperor!",
+   "desc": "For the Emperor!",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "SilosSaveData/WH_40K/PickupCount/WS_RESCUE",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "ws_achievement_0024",
+   "hidden": true,
+   "_steam_percent": 3.9
+  },
+  {
+   "id": "ws_achievement_0025",
+   "name": "The Emperor's Tarot",
+   "desc": "The Emperor's Tarot",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "SilosSaveData/WH_40K/PickupCount/WS_RESCUE",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "ws_achievement_0025",
+   "hidden": true,
+   "_steam_percent": 4.4
+  },
+  {
+   "id": "ws_achievement_0026",
+   "name": "Herald of the Plague God",
+   "desc": "Herald of the Plague God",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "SilosSaveData/WH_40K/KillCount/WS_40K_DEA_PLAGUE_DRONE_BOSS",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "ws_achievement_0026",
+   "hidden": true,
+   "_steam_percent": 59.7
+  },
+  {
+   "id": "ws_achievement_0027",
+   "name": "Monster Hunter",
+   "desc": "Defeat a Carnifex.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "SilosSaveData/WH_40K/KillCount/WS_40K_TYR_CARNIFEX",
+    "target": 1
+   },
+   "_draft": "sure",
+   "_api": "ws_achievement_0027",
+   "_steam_percent": 64.4
+  },
+  {
+   "id": "ws_achievement_0028",
+   "name": "Zoggin' Maniac",
+   "desc": "Zoggin' Maniac",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "SilosSaveData/WH_40K/PickupCount/WS_RESCUE",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "ws_achievement_0028",
+   "hidden": true,
+   "_steam_percent": 47.9
+  },
+  {
+   "id": "ws_achievement_0029",
+   "name": "Celestial Orrery",
+   "desc": "Celestial Orrery",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "SilosSaveData/WH_40K/PickupCount/WS_RESCUE",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "ws_achievement_0029",
+   "hidden": true,
+   "_steam_percent": 3.8
+  },
+  {
+   "id": "ws_achievement_0030",
+   "name": "For Sigmar!",
+   "desc": "For Sigmar!",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "SilosSaveData/WH_40K/PickupCount/WS_RESCUE",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "ws_achievement_0030",
+   "hidden": true,
+   "_steam_percent": 3.2
+  },
+  {
+   "id": "ws_achievement_0031",
+   "name": "Censored",
+   "desc": "Censored",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "SilosSaveData/WH_40K/PickupCount/WS_RESCUE",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "ws_achievement_0031",
+   "hidden": true,
+   "_steam_percent": 26.6
+  },
+  {
+   "id": "ws_achievement_0032",
+   "name": "Like a Wrecking Ball",
+   "desc": "Like a Wrecking Ball",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "SilosSaveData/WH_40K/PickupCount/WS_RESCUE",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "ws_achievement_0032",
+   "hidden": true,
+   "_steam_percent": 23.6
+  },
+  {
+   "id": "ws_achievement_0033",
+   "name": "Milk for the Khorne Flakes!",
+   "desc": "Milk for the Khorne Flakes!",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "SilosSaveData/WH_40K/PickupCount/WS_RESCUE",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "ws_achievement_0033",
+   "hidden": true,
+   "_steam_percent": 10.3
+  },
+  {
+   "id": "ws_achievement_0034",
+   "name": "Surveyor",
+   "desc": "Surveyor",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "SilosSaveData/WH_40K/PickupCount/WS_RESCUE",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "ws_achievement_0034",
+   "hidden": true,
+   "_steam_percent": 42.8
+  },
+  {
+   "id": "ws_achievement_0035",
+   "name": "Changer of Ways",
+   "desc": "Changer of Ways",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "SilosSaveData/WH_40K/PickupCount/WS_RESCUE",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "ws_achievement_0035",
+   "hidden": true,
+   "_steam_percent": 23.2
+  },
+  {
+   "id": "ws_achievement_0036",
+   "name": "Theomancer",
+   "desc": "Theomancer",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "SilosSaveData/WH_40K/PickupCount/WS_RESCUE",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "ws_achievement_0036",
+   "hidden": true,
+   "_steam_percent": 36.9
+  },
+  {
+   "id": "ws_achievement_0037",
+   "name": "Witch-Sight",
+   "desc": "Witch-Sight",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "SilosSaveData/WH_40K/PickupCount/WS_RESCUE",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "ws_achievement_0037",
+   "hidden": true,
+   "_steam_percent": 22.1
+  },
+  {
+   "id": "ws_achievement_0038",
+   "name": "Astromancer",
+   "desc": "Astromancer",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "SilosSaveData/WH_40K/PickupCount/WS_RESCUE",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "ws_achievement_0038",
+   "hidden": true,
+   "_steam_percent": 16.5
+  },
+  {
+   "id": "ws_achievement_0039",
+   "name": "Architect of Fate",
+   "desc": "Architect of Fate",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "SilosSaveData/WH_40K/PickupCount/WS_RESCUE",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "ws_achievement_0039",
+   "hidden": true,
+   "_steam_percent": 18.4
+  },
+  {
+   "id": "ws_achievement_0040",
+   "name": "The Reaper?",
+   "desc": "The Reaper?",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "SilosSaveData/WH_40K/PickupCount/WS_RESCUE",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "ws_achievement_0040",
+   "hidden": true,
+   "_steam_percent": 6.9
+  },
+  {
+   "id": "ws_achievement_0041",
+   "name": "Bringing Order to Horror",
+   "desc": "Bringing Order to Horror",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "SilosSaveData/WH_40K/PickupCount/WS_RESCUE",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "ws_achievement_0041",
+   "hidden": true,
+   "_steam_percent": 6.1
+  },
+  {
+   "id": "ws_achievement_0042",
+   "name": "Parade Ready",
+   "desc": "Collect 12 Warhammer Paint Pots.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "CollectedPaintPots[=ABADDON_BLACK]",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "ws_achievement_0042",
+   "_steam_percent": 11.6
+  },
+  {
+   "id": "ws_achievement_0043",
+   "name": "Clean Up On Aisle #7",
+   "desc": "Clean Up On Aisle #7",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "SilosSaveData/WH_40K/PickupCount/WS_RESCUE",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "ws_achievement_0043",
+   "hidden": true,
+   "_steam_percent": 21.7
+  },
+  {
+   "id": "ws_achievement_0045",
+   "name": "Harbinger of Doom",
+   "desc": "Harbinger of Doom",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "SilosSaveData/WH_40K/PickupCount/WS_RESCUE",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "ws_achievement_0045",
+   "hidden": true,
+   "_steam_percent": 19.3
+  },
+  {
+   "id": "ws_achievement_0046",
+   "name": "Daemonkiller",
+   "desc": "Daemonkiller",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "SilosSaveData/WH_40K/PickupCount/WS_RESCUE",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "ws_achievement_0046",
+   "hidden": true,
+   "_steam_percent": 7.8
+  },
+  {
+   "id": "ws_achievement_0047",
+   "name": "Pied Piper",
+   "desc": "Pied Piper",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "SilosSaveData/WH_40K/PickupCount/WS_RESCUE",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "ws_achievement_0047",
+   "hidden": true,
+   "_steam_percent": 10.9
+  },
+  {
+   "id": "ws_achievement_0049",
+   "name": "Ordnance Extremis",
+   "desc": "Evolve the Storm Eagle Rocket.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "SilosSaveData/WH_40K/WeaponsKillCount/WS_40K_STORM_EAGLE_ROCKET",
+    "target": 1426
+   },
+   "_draft": "maybe",
+   "_api": "ws_achievement_0049",
+   "_steam_percent": 31.4
+  },
+  {
+   "id": "ws_achievement_0050",
+   "name": "Great Shatterer",
+   "desc": "Great Shatterer",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "SilosSaveData/WH_40K/PickupCount/WS_RESCUE",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "ws_achievement_0050",
+   "hidden": true,
+   "_steam_percent": 5.4
+  },
+  {
+   "id": "ws_achievement_0048",
+   "name": "What a Headache",
+   "desc": "What a Headache",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "SilosSaveData/WH_40K/PickupCount/WS_RESCUE",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "ws_achievement_0048",
+   "hidden": true,
+   "_steam_percent": 9.8
+  }
+ ],
+ "_compat": "switch"
+}

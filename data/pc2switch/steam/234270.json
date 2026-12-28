@@ -1,0 +1,293 @@
+{
+ "appid": 234270,
+ "name": "Ken Follett's The Pillars of the Earth",
+ "achievements": [
+  {
+   "name": "tpote_achievement_1",
+   "displayName": "Good midwife",
+   "description": "Be especially supportive during birth.",
+   "hidden": 0,
+   "percent": 11.5
+  },
+  {
+   "name": "tpote_achievement_2",
+   "displayName": "Yet another secret",
+   "description": "Unlock a secret room in Kingsbridge.",
+   "hidden": 0,
+   "percent": 27.3
+  },
+  {
+   "name": "tpote_achievement_3",
+   "displayName": "Let there be darkness",
+   "description": "Dim the lights in the cathedral.",
+   "hidden": 0,
+   "percent": 28.1
+  },
+  {
+   "name": "tpote_achievement_4",
+   "displayName": "Tattletale",
+   "description": "Report a crime to the monks in Kingsbridge.",
+   "hidden": 0,
+   "percent": 33.4
+  },
+  {
+   "name": "tpote_achievement_5",
+   "displayName": "Garden of Eden",
+   "description": "Support Milius' dream of a garden.",
+   "hidden": 0,
+   "percent": 19.9
+  },
+  {
+   "name": "tpote_achievement_6",
+   "displayName": "Full house",
+   "description": "Invite everybody to the chapter meeting.",
+   "hidden": 0,
+   "percent": 20.1
+  },
+  {
+   "name": "tpote_achievement_7",
+   "displayName": "Silentium est aureum ",
+   "description": "Let the others do the talking.",
+   "hidden": 0,
+   "percent": 8.4
+  },
+  {
+   "name": "tpote_achievement_8",
+   "displayName": "Help an old friend",
+   "description": "Take care of your pony.",
+   "hidden": 0,
+   "percent": 17.7
+  },
+  {
+   "name": "tpote_achievement_9",
+   "displayName": "Man of politics",
+   "description": "Get involved in your brother's politics.",
+   "hidden": 0,
+   "percent": 28.1
+  },
+  {
+   "name": "tpote_achievement_10",
+   "displayName": "Rebel without a cause",
+   "description": "Get into trouble with the Earl of Shiring.",
+   "hidden": 0,
+   "percent": 6.7
+  },
+  {
+   "name": "tpote_achievement_11",
+   "displayName": "Wannabe knight",
+   "description": "Try becoming a knight.",
+   "hidden": 0,
+   "percent": 18.3
+  },
+  {
+   "name": "tpote_achievement_12",
+   "displayName": "Staring contest champion",
+   "description": "Return the stare.",
+   "hidden": 0,
+   "percent": 6
+  },
+  {
+   "name": "tpote_achievement_13",
+   "displayName": "Lone wolf",
+   "description": "Become enemies with Alfred.",
+   "hidden": 0,
+   "percent": 5.8
+  },
+  {
+   "name": "tpote_achievement_14",
+   "displayName": "Friends of sorts",
+   "description": "Become friends with Alfred.",
+   "hidden": 0,
+   "percent": 25
+  },
+  {
+   "name": "tpote_achievement_15",
+   "displayName": "Care, like a brother cares",
+   "description": "Use every opportunity to teach Martha how to use your slingshot.",
+   "hidden": 0,
+   "percent": 4.6
+  },
+  {
+   "name": "tpote_achievement_16",
+   "displayName": "Twist of Fate",
+   "description": "Wisen up before you cause great disaster.",
+   "hidden": 0,
+   "percent": 11.7
+  },
+  {
+   "name": "tpote_achievement_17",
+   "displayName": "Everything's in order",
+   "description": "Bring order into William's chaos.",
+   "hidden": 0,
+   "percent": 13.6
+  },
+  {
+   "name": "tpote_achievement_18",
+   "displayName": "Friar Tuck",
+   "description": "Steal from the bishop at every opportunity.",
+   "hidden": 0,
+   "percent": 9.7
+  },
+  {
+   "name": "tpote_achievement_19",
+   "displayName": "Negotiation skills",
+   "description": "Negotiate the best deal for Kingsbridge.",
+   "hidden": 0,
+   "percent": 14.4
+  },
+  {
+   "name": "tpote_achievement_20",
+   "displayName": "Boy of mystery",
+   "description": "Keep quiet about your past.",
+   "hidden": 0,
+   "percent": 3.7
+  },
+  {
+   "name": "tpote_achievement_21",
+   "displayName": "End of Book One",
+   "description": "Complete Book One.",
+   "hidden": 0,
+   "percent": 22.4
+  },
+  {
+   "name": "tpote_achievement_22",
+   "displayName": "Two of us",
+   "description": "Stay together.",
+   "hidden": 0,
+   "percent": 17.3
+  },
+  {
+   "name": "tpote_achievement_23",
+   "displayName": "A brush with death",
+   "description": "Escape the knights.",
+   "hidden": 0,
+   "percent": 4.9
+  },
+  {
+   "name": "tpote_achievement_24",
+   "displayName": "First profit",
+   "description": "Make a profit.",
+   "hidden": 0,
+   "percent": 10.3
+  },
+  {
+   "name": "tpote_achievement_25",
+   "displayName": "Revenge",
+   "description": "Take revenge.",
+   "hidden": 0,
+   "percent": 5.2
+  },
+  {
+   "name": "tpote_achievement_26",
+   "displayName": "Exterminator",
+   "description": "Take care of Kingsbridge's insect problem.",
+   "hidden": 0,
+   "percent": 11.8
+  },
+  {
+   "name": "tpote_achievement_27",
+   "displayName": "Workers' union",
+   "description": "Help the fullers.",
+   "hidden": 0,
+   "percent": 15.1
+  },
+  {
+   "name": "tpote_achievement_28",
+   "displayName": "Whodunnit",
+   "description": "Catch the suspect.",
+   "hidden": 0,
+   "percent": 11
+  },
+  {
+   "name": "tpote_achievement_29",
+   "displayName": "Skilled merchant",
+   "description": "Negotiate well.",
+   "hidden": 0,
+   "percent": 8.6
+  },
+  {
+   "name": "tpote_achievement_30",
+   "displayName": "Team player",
+   "description": "Give moral support to the knights.",
+   "hidden": 0,
+   "percent": 9.3
+  },
+  {
+   "name": "tpote_achievement_31",
+   "displayName": "End of Book Two",
+   "description": "Complete Book Two.",
+   "hidden": 0,
+   "percent": 15.2
+  },
+  {
+   "name": "tpote_achievement_32",
+   "displayName": "Jack was here!",
+   "description": "Find Jack's tracks.",
+   "hidden": 0,
+   "percent": 14.4
+  },
+  {
+   "name": "tpote_achievement_33",
+   "displayName": "Nothing but make-believe",
+   "description": "Find all telling clues.",
+   "hidden": 0,
+   "percent": 9.5
+  },
+  {
+   "name": "tpote_achievement_34",
+   "displayName": "A cry for help",
+   "description": "Take care of a kindred soul.",
+   "hidden": 0,
+   "percent": 9.5
+  },
+  {
+   "name": "tpote_achievement_35",
+   "displayName": "Self-defense",
+   "description": "Prepare Elizabeth for the worst.",
+   "hidden": 0,
+   "percent": 5.4
+  },
+  {
+   "name": "tpote_achievement_36",
+   "displayName": "Brother Marcus",
+   "description": "Meet the consequences of your past.",
+   "hidden": 0,
+   "percent": 11.8
+  },
+  {
+   "name": "tpote_achievement_37",
+   "displayName": "Vox Populi",
+   "description": "Gather an army.",
+   "hidden": 0,
+   "percent": 7.6
+  },
+  {
+   "name": "tpote_achievement_38",
+   "displayName": "Countess Aliena",
+   "description": "Become countess.",
+   "hidden": 0,
+   "percent": 5.9
+  },
+  {
+   "name": "tpote_achievement_39",
+   "displayName": "The oath",
+   "description": "Fulfill your vow.",
+   "hidden": 0,
+   "percent": 13.8
+  },
+  {
+   "name": "tpote_achievement_40",
+   "displayName": "The truth revealed",
+   "description": "Reveal the conspiracy.",
+   "hidden": 0,
+   "percent": 13.8
+  },
+  {
+   "name": "tpote_achievement_41",
+   "displayName": "The End.",
+   "description": "Complete Book Three!",
+   "hidden": 0,
+   "percent": 13.7
+  }
+ ]
+}

@@ -1,0 +1,1000 @@
+{
+ "appid": 1517970,
+ "name": "Aeterna Noctis",
+ "achievements": [
+  {
+   "name": "GAME.finishtutorial",
+   "displayName": "You are prepared!",
+   "description": "Finish the tutorial",
+   "hidden": 0,
+   "percent": 87.4
+  },
+  {
+   "name": "GAME.die1000times",
+   "displayName": "Immortality is insufferable",
+   "description": "Die 1000 times",
+   "hidden": 0,
+   "percent": 32.9
+  },
+  {
+   "name": "GAME.heal1000times",
+   "displayName": "Doctor in da House",
+   "description": "Heal yourself 1000 times",
+   "hidden": 0,
+   "percent": 19.7
+  },
+  {
+   "name": "LORE.finishallquests",
+   "displayName": "Erudite",
+   "description": "Finish all quests (Noctis)",
+   "hidden": 0,
+   "percent": 3.7
+  },
+  {
+   "name": "LORE.escapefromwotf",
+   "displayName": "I don't like this place",
+   "description": "Escape from the Wastelands of the Fallen",
+   "hidden": 0,
+   "percent": 60.8
+  },
+  {
+   "name": "LORE.heroesrest",
+   "displayName": "Rest in peace",
+   "description": "Defeat Garibaldi in Heroes' Rest",
+   "hidden": 0,
+   "percent": 33.6
+  },
+  {
+   "name": "LORE.climblighttower",
+   "displayName": "Vertiginous",
+   "description": "Reach the top of the Light Tower",
+   "hidden": 0,
+   "percent": 39.5
+  },
+  {
+   "name": "LORE.ascensioncave",
+   "displayName": "Alone in the dark",
+   "description": "Defeat Wormorok in Ascension Cave",
+   "hidden": 0,
+   "percent": 33.8
+  },
+  {
+   "name": "LORE.finishcradle",
+   "displayName": "A loose wire",
+   "description": "Defeat the Robot in the Cradle of Light",
+   "hidden": 0,
+   "percent": 31
+  },
+  {
+   "name": "LORE.finishforge",
+   "displayName": "Extinct the fires",
+   "description": "Defeat the Phoenix in the Forge",
+   "hidden": 0,
+   "percent": 32.2
+  },
+  {
+   "name": "LORE.escapefromwotfagain",
+   "displayName": "I was here before",
+   "description": "",
+   "hidden": 1,
+   "percent": 28.1
+  },
+  {
+   "name": "LORE.visitoracle",
+   "displayName": "Know thyself",
+   "description": "",
+   "hidden": 1,
+   "percent": 23.1
+  },
+  {
+   "name": "LORE.finishuf",
+   "displayName": "Just pull the plug out",
+   "description": "",
+   "hidden": 1,
+   "percent": 22.3
+  },
+  {
+   "name": "LORE.finishabyss",
+   "displayName": "Doppelgänger",
+   "description": "",
+   "hidden": 1,
+   "percent": 21.6
+  },
+  {
+   "name": "LORE.escapefromchaos",
+   "displayName": "Run, you fools!",
+   "description": "",
+   "hidden": 1,
+   "percent": 18.6
+  },
+  {
+   "name": "LORE.gettothepalace",
+   "displayName": "Stairway to heaven",
+   "description": "",
+   "hidden": 1,
+   "percent": 17.1
+  },
+  {
+   "name": "LORE.endofhistory",
+   "displayName": "Hail to the King!",
+   "description": "",
+   "hidden": 1,
+   "percent": 14
+  },
+  {
+   "name": "GAME.shrine",
+   "displayName": "It’s a long way to the top",
+   "description": "Collect al fragments of the Shrine of the Kings and open your path to the Royal Stairs",
+   "hidden": 0,
+   "percent": 18.1
+  },
+  {
+   "name": "GAME.level20",
+   "displayName": "All grown up",
+   "description": "Reach level 20",
+   "hidden": 0,
+   "percent": 14.2
+  },
+  {
+   "name": "GAME.recoversoul",
+   "displayName": "My soul is in good hands",
+   "description": "Buy your soul to the Guardian",
+   "hidden": 0,
+   "percent": 17.8
+  },
+  {
+   "name": "LORE.points",
+   "displayName": "Tourist info point",
+   "description": "Find and read every lore point in the game",
+   "hidden": 0,
+   "percent": 16.3
+  },
+  {
+   "name": "TK.dungeon1",
+   "displayName": "This is just the beginning",
+   "description": "Successfully complete the first stage in the Temple of the Kings (Noctis)",
+   "hidden": 0,
+   "percent": 46.8
+  },
+  {
+   "name": "TK.dungeon2",
+   "displayName": "Easy and fast",
+   "description": "Successfully complete the second stage in the Temple of the Kings (Noctis)",
+   "hidden": 0,
+   "percent": 30.4
+  },
+  {
+   "name": "TK.dungeon3",
+   "displayName": "My skill is overwhelming",
+   "description": "Successfully complete the third stage in the Temple of the Kings (Noctis)",
+   "hidden": 0,
+   "percent": 19.5
+  },
+  {
+   "name": "TK.dungeon4",
+   "displayName": "It seems it gets more complicated",
+   "description": "Successfully complete the fourth stage in the Temple of the Kings (Noctis)",
+   "hidden": 0,
+   "percent": 21.5
+  },
+  {
+   "name": "TK.dungeon5",
+   "displayName": "I've already been through worse situations",
+   "description": "Successfully complete the fifth stages in the Temple of the Kings (Noctis)",
+   "hidden": 0,
+   "percent": 16.4
+  },
+  {
+   "name": "TK.dungeon6",
+   "displayName": "Oh wait, maybe it is not so easy",
+   "description": "Successfully complete the sixth stage in the Temple of the Kings (Noctis)",
+   "hidden": 0,
+   "percent": 17.3
+  },
+  {
+   "name": "TK.dungeon7",
+   "displayName": "I am starting to suffer",
+   "description": "Successfully complete the seventh stage in the Temple of the Kings (Noctis)",
+   "hidden": 0,
+   "percent": 14.2
+  },
+  {
+   "name": "TK.dungeon8",
+   "displayName": "I can't hold even my own soul",
+   "description": "Successfully complete the eighth stage in the Temple of the Kings (Noctis)",
+   "hidden": 0,
+   "percent": 12.9
+  },
+  {
+   "name": "TK.dungeon9",
+   "displayName": "Too much stress",
+   "description": "Successfully complete the ninth stage in the Temple of the Kings (Noctis)",
+   "hidden": 0,
+   "percent": 9.2
+  },
+  {
+   "name": "TK.dungeon10",
+   "displayName": "It costs me my marriage",
+   "description": "Successfully complete the tenth stage in the Temple of the Kings (Noctis)",
+   "hidden": 0,
+   "percent": 9
+  },
+  {
+   "name": "SECRET.complete",
+   "displayName": "Lord of the Crystals",
+   "description": "Complete the Soul Mirror",
+   "hidden": 0,
+   "percent": 7.7
+  },
+  {
+   "name": "GAME.allgems",
+   "displayName": "Infinite gems",
+   "description": "Get all power gems",
+   "hidden": 0,
+   "percent": 5.9
+  },
+  {
+   "name": "GAME.chronicler",
+   "displayName": "Verbiage",
+   "description": "Listen all phrases of the Chronicler",
+   "hidden": 0,
+   "percent": 1.6
+  },
+  {
+   "name": "GAME.allweapons",
+   "displayName": "Guns, lots of guns",
+   "description": "Get all weapons",
+   "hidden": 0,
+   "percent": 16.3
+  },
+  {
+   "name": "GAME.allabilities",
+   "displayName": "Do a barrel roll",
+   "description": "Get all abilities",
+   "hidden": 0,
+   "percent": 21.7
+  },
+  {
+   "name": "GAME.allskillpoints",
+   "displayName": "Well Gifted",
+   "description": "Obtain all available skill points",
+   "hidden": 0,
+   "percent": 8.6
+  },
+  {
+   "name": "GAME.allhearts",
+   "displayName": "Take another little piece of my heart",
+   "description": "Obtain all heart fragments",
+   "hidden": 0,
+   "percent": 12
+  },
+  {
+   "name": "GAME.piano",
+   "displayName": "Play it again, Sam",
+   "description": "Play the organ",
+   "hidden": 0,
+   "percent": 43.8
+  },
+  {
+   "name": "GAME.asnur",
+   "displayName": "Kwik-e-Mart",
+   "description": "Buy every available item from Asnur’s store",
+   "hidden": 0,
+   "percent": 10.2
+  },
+  {
+   "name": "EW.wiseman.find10times",
+   "displayName": "Gotcha!",
+   "description": "",
+   "hidden": 1,
+   "percent": 1.1
+  },
+  {
+   "name": "IS.beholder",
+   "displayName": "Eye of the Beholder",
+   "description": "",
+   "hidden": 1,
+   "percent": 12
+  },
+  {
+   "name": "HR.slime",
+   "displayName": "Sticky fingers",
+   "description": "",
+   "hidden": 1,
+   "percent": 9.7
+  },
+  {
+   "name": "AC.arena",
+   "displayName": "Arena Grand Master",
+   "description": "",
+   "hidden": 1,
+   "percent": 16.4
+  },
+  {
+   "name": "MA.finish",
+   "displayName": "Exhume",
+   "description": "Succesfully finish the Mausoleum (Noctis)",
+   "hidden": 0,
+   "percent": 6.8
+  },
+  {
+   "name": "GAME.chests",
+   "displayName": "My precioussss!",
+   "description": "Open 75 chests",
+   "hidden": 0,
+   "percent": 23
+  },
+  {
+   "name": "LORE.finishcollection",
+   "displayName": "Gotta obtain them all",
+   "description": "Complete the bestiary collection",
+   "hidden": 0,
+   "percent": 7.4
+  },
+  {
+   "name": "GAME.fastrun",
+   "displayName": "Let’s do it quicky",
+   "description": "Finish the game in less than 5 hours (Noctis)",
+   "hidden": 0,
+   "percent": 0.8
+  },
+  {
+   "name": "TK.finish",
+   "displayName": "Temple of the Kings",
+   "description": "Successfully complete all 10 stages in the Temple of the Kings (Noctis) ",
+   "hidden": 0,
+   "percent": 8.5
+  },
+  {
+   "name": "WF.devourer.nodamage",
+   "displayName": "Devoured devourer",
+   "description": "Defeat the Devourer in the East Wall without taking any damage during the fight (Noctis)",
+   "hidden": 0,
+   "percent": 1.7
+  },
+  {
+   "name": "WF.devourer.30min",
+   "displayName": "Roadrunner",
+   "description": "Defeat the Devourer in the East Wall in less than 30 minutes from the start of the game (Noctis)",
+   "hidden": 0,
+   "percent": 1.4
+  },
+  {
+   "name": "HR.garibaldi.nodamage",
+   "displayName": "Say my name",
+   "description": "Defeat Garibaldi without taking any damage during the fight (Noctis)",
+   "hidden": 0,
+   "percent": 1.5
+  },
+  {
+   "name": "HR.garibaldi.noarrow",
+   "displayName": "My sword is enough",
+   "description": "Defeat Garibaldi before owning the arrow of light (Noctis)",
+   "hidden": 0,
+   "percent": 8.5
+  },
+  {
+   "name": "HR.slime.nodamage",
+   "displayName": "Slippery floor",
+   "description": "",
+   "hidden": 1,
+   "percent": 1
+  },
+  {
+   "name": "LT.sword.nodamage",
+   "displayName": "Blunt blade",
+   "description": "Defeat Sword in Light Tower without taking any damage during the fight (Noctis)",
+   "hidden": 0,
+   "percent": 1.6
+  },
+  {
+   "name": "LT.sword.nopuzzlefail",
+   "displayName": "Ace of spades",
+   "description": "Defeat the Sword in Light Tower without failing at climbing platforms (Noctis)",
+   "hidden": 0,
+   "percent": 14.7
+  },
+  {
+   "name": "AC.wormorok.nodamage",
+   "displayName": "It was a mere maggot",
+   "description": "Defeat Wormorok without taking any damage during the fight (Noctis)",
+   "hidden": 0,
+   "percent": 1.4
+  },
+  {
+   "name": "AC.wormorok.25eggs",
+   "displayName": "There is omelette for dinner",
+   "description": "Defeat Wormorok after intercepting 15 eggs before they reach the ground (Noctis)",
+   "hidden": 0,
+   "percent": 1.7
+  },
+  {
+   "name": "CL.robot.nodamage",
+   "displayName": "Better dedicate yourself to bending girders",
+   "description": "Defeat the Robot in Cradle of Light without taking any damage during the fight (Noctis)",
+   "hidden": 0,
+   "percent": 1.4
+  },
+  {
+   "name": "CL.robot.nodoublejump",
+   "displayName": "The sky is far away",
+   "description": "Defeat the Robot in Cradle of Light without having double jump (Noctis)",
+   "hidden": 0,
+   "percent": 3.8
+  },
+  {
+   "name": "CL.robot.advanced",
+   "displayName": "Unbreakable",
+   "description": "Defeat the Robot in Cradle of Light in its advanced mode (Noctis)",
+   "hidden": 0,
+   "percent": 9.5
+  },
+  {
+   "name": "TF.phoenix.nodamage",
+   "displayName": "Fire inmune",
+   "description": "Defeat The Phoenix without taking any damage during the fight (Noctis)",
+   "hidden": 0,
+   "percent": 1.3
+  },
+  {
+   "name": "TF.phoenix.noteleport",
+   "displayName": "Stay still!",
+   "description": "Defeat The Phoenix without having the teleport arrow (Noctis)",
+   "hidden": 0,
+   "percent": 17.1
+  },
+  {
+   "name": "WF.devourer.west.nodamage",
+   "displayName": "Just a black puddle left",
+   "description": "",
+   "hidden": 1,
+   "percent": 1.3
+  },
+  {
+   "name": "WF.devourer.west.noarrow",
+   "displayName": "My sword drips goo",
+   "description": "",
+   "hidden": 1,
+   "percent": 4.6
+  },
+  {
+   "name": "IS.beholder.nodamage",
+   "displayName": "I keep an eye on you",
+   "description": "",
+   "hidden": 1,
+   "percent": 1.1
+  },
+  {
+   "name": "IS.beholder.nofool",
+   "displayName": "Perspicacious",
+   "description": "",
+   "hidden": 1,
+   "percent": 8.3
+  },
+  {
+   "name": "UF.AI.nodamage",
+   "displayName": "Null Pointer Exception",
+   "description": "",
+   "hidden": 1,
+   "percent": 1.4
+  },
+  {
+   "name": "UF.AI.nohealing",
+   "displayName": "Tinker",
+   "description": "",
+   "hidden": 1,
+   "percent": 7.9
+  },
+  {
+   "name": "UF.AI.advanced",
+   "displayName": "Out of battery",
+   "description": "",
+   "hidden": 1,
+   "percent": 8.5
+  },
+  {
+   "name": "AB.kingclone.nodamage",
+   "displayName": "I know you too much",
+   "description": "",
+   "hidden": 1,
+   "percent": 1.2
+  },
+  {
+   "name": "AB.kingclone.noheal",
+   "displayName": "Force of Will",
+   "description": "",
+   "hidden": 1,
+   "percent": 2.8
+  },
+  {
+   "name": "CO.chaos.nodamage",
+   "displayName": "Worldjumper",
+   "description": "",
+   "hidden": 1,
+   "percent": 1.3
+  },
+  {
+   "name": "CO.chaos.1sttry",
+   "displayName": "Never used my reset button",
+   "description": "",
+   "hidden": 1,
+   "percent": 2
+  },
+  {
+   "name": "AP.queen.nodamage",
+   "displayName": "The show must go on",
+   "description": "",
+   "hidden": 1,
+   "percent": 1
+  },
+  {
+   "name": "AP.queen.fulllight",
+   "displayName": "Hole in one",
+   "description": "",
+   "hidden": 1,
+   "percent": 1.3
+  },
+  {
+   "name": "MA.emperor.nodamage",
+   "displayName": "You might be a emperor, but I am The King",
+   "description": "",
+   "hidden": 1,
+   "percent": 1
+  },
+  {
+   "name": "RS.general.nodamage",
+   "displayName": "I am the real ninja",
+   "description": "",
+   "hidden": 1,
+   "percent": 1.1
+  },
+  {
+   "name": "LORE.beastPoints",
+   "displayName": "Tourist info point +",
+   "description": "Find and read every lore point in Pit of the Damned",
+   "hidden": 0,
+   "percent": 18.1
+  },
+  {
+   "name": "GAME.beastAllGems",
+   "displayName": "Infinite gems +",
+   "description": "Get all power gems located in Pit of the Damned (Noctis)",
+   "hidden": 0,
+   "percent": 5.2
+  },
+  {
+   "name": "GAME.beastAllSkillPoints",
+   "displayName": "Well gifted +",
+   "description": "Obtain all available skill points located in Pit of the Damned",
+   "hidden": 0,
+   "percent": 10.2
+  },
+  {
+   "name": "LORE.beastFinishCollection",
+   "displayName": "Gotta obtain them all +",
+   "description": "Complete the bestiary collection including all creatures from Pit of the Damned",
+   "hidden": 0,
+   "percent": 3.6
+  },
+  {
+   "name": "LORE.beastFinishAllQuests",
+   "displayName": "Erudite +",
+   "description": "Finish all Pit of the Damned quests",
+   "hidden": 0,
+   "percent": 9
+  },
+  {
+   "name": "LORE.finishGari2",
+   "displayName": "I thought I finished you",
+   "description": "",
+   "hidden": 1,
+   "percent": 15
+  },
+  {
+   "name": "LORE.finishGari3",
+   "displayName": "Rest in peace forever",
+   "description": "",
+   "hidden": 1,
+   "percent": 5.5
+  },
+  {
+   "name": "GAME.allScorePlayed",
+   "displayName": "Master of Ceremonies",
+   "description": "Play all the music sheets on the piano",
+   "hidden": 0,
+   "percent": 6.9
+  },
+  {
+   "name": "TRIALS.AllCompleted",
+   "displayName": "Take your time",
+   "description": "Complete all simulations on bronze level",
+   "hidden": 0,
+   "percent": 1.6
+  },
+  {
+   "name": "TRIALS.AllPlatinumCompleted",
+   "displayName": "Professional speedrunner",
+   "description": "Complete all simulations on platinum level",
+   "hidden": 0,
+   "percent": 0.8
+  },
+  {
+   "name": "TRIALS.Platinum0",
+   "displayName": "Against the clock I",
+   "description": "Complete Simulation I on platinum level",
+   "hidden": 0,
+   "percent": 1.9
+  },
+  {
+   "name": "TRIALS.Platinum1",
+   "displayName": "Against the clock II",
+   "description": "Complete Simulation II on platinum level",
+   "hidden": 0,
+   "percent": 1.5
+  },
+  {
+   "name": "TRIALS.Platinum2",
+   "displayName": "Against the clock III",
+   "description": "Complete Simulation III on platinum level",
+   "hidden": 0,
+   "percent": 1.2
+  },
+  {
+   "name": "TRIALS.Platinum3",
+   "displayName": "Against the clock IV",
+   "description": "Complete Simulation IV on platinum level",
+   "hidden": 0,
+   "percent": 1.2
+  },
+  {
+   "name": "TRIALS.Platinum4",
+   "displayName": "Against the clock V",
+   "description": "Complete Simulation V on platinum level",
+   "hidden": 0,
+   "percent": 1.1
+  },
+  {
+   "name": "TRIALS.Platinum5",
+   "displayName": "Against the clock VI",
+   "description": "Complete Simulation VI on platinum level",
+   "hidden": 0,
+   "percent": 1
+  },
+  {
+   "name": "TRIALS.Platinum6",
+   "displayName": "Against the clock VII",
+   "description": "Complete Simulation VII on platinum level",
+   "hidden": 0,
+   "percent": 0.9
+  },
+  {
+   "name": "TRIALS.Platinum7",
+   "displayName": "Against the clock VIII",
+   "description": "Complete Simulation VIII on platinum level",
+   "hidden": 0,
+   "percent": 0.9
+  },
+  {
+   "name": "TRIALS.Platinum8",
+   "displayName": "Against the clock IX",
+   "description": "Complete Simulation IX on platinum level",
+   "hidden": 0,
+   "percent": 0.9
+  },
+  {
+   "name": "TRIALS.Platinum9",
+   "displayName": "Against the clock X",
+   "description": "Complete Simulation X on platinum level",
+   "hidden": 0,
+   "percent": 0.8
+  },
+  {
+   "name": "TRIALS.Platinum10",
+   "displayName": "Against the clock XI",
+   "description": "Complete Simulation XI on platinum level",
+   "hidden": 0,
+   "percent": 0.8
+  },
+  {
+   "name": "TRIALS.Platinum11",
+   "displayName": "Against the clock XII",
+   "description": "Complete Simulation XII on platinum level",
+   "hidden": 0,
+   "percent": 0.8
+  },
+  {
+   "name": "TRIALS.Platinum12",
+   "displayName": "Against the clock XIII",
+   "description": "Complete Simulation XIII on platinum level",
+   "hidden": 0,
+   "percent": 0.8
+  },
+  {
+   "name": "GAME.DevourerMythic",
+   "displayName": "I Will Watch You",
+   "description": "Defeat the Devourer in Mythic",
+   "hidden": 0,
+   "percent": 0.9
+  },
+  {
+   "name": "GAME.SlimeMythic",
+   "displayName": "There's a Slime in My Boot",
+   "description": "Defeat the Slime in Mythic",
+   "hidden": 0,
+   "percent": 0.7
+  },
+  {
+   "name": "GAME.EmperorMythic",
+   "displayName": "How to Kill an Empire",
+   "description": "Defeat the Emperor in Mythic",
+   "hidden": 0,
+   "percent": 0.7
+  },
+  {
+   "name": "GAME.SwordMythic",
+   "displayName": "Size Doesn't Matter",
+   "description": "Defeat the Sword in Mythic",
+   "hidden": 0,
+   "percent": 0.9
+  },
+  {
+   "name": "GAME.WormMythic",
+   "displayName": "Worm Tamer",
+   "description": "Defeat Wormorok in Mythic",
+   "hidden": 0,
+   "percent": 0.8
+  },
+  {
+   "name": "GAME.PhoenixMythic",
+   "displayName": "In Danger of Extinction",
+   "description": "Defeat the Phoenix in Mythic",
+   "hidden": 0,
+   "percent": 0.8
+  },
+  {
+   "name": "GAME.RobotMythic",
+   "displayName": "Edge Runner",
+   "description": "Defeat the Robot in Mythic",
+   "hidden": 0,
+   "percent": 0.8
+  },
+  {
+   "name": "GAME.BeholderMythic",
+   "displayName": "Get in the Flask!",
+   "description": "Defeat the Beholder in Mythic",
+   "hidden": 0,
+   "percent": 0.7
+  },
+  {
+   "name": "GAME.AIMythic",
+   "displayName": "Total Reboot",
+   "description": "Defeat the AI in Mythic",
+   "hidden": 0,
+   "percent": 0.7
+  },
+  {
+   "name": "GAME.KingCloneMythic",
+   "displayName": "My Worst Enemy",
+   "description": "Defeat the Shadow of the King in Mythic",
+   "hidden": 0,
+   "percent": 0.7
+  },
+  {
+   "name": "GAME.AuroreMythic",
+   "displayName": "Loyal to the Last",
+   "description": "Defeat the High Aurora in Mythic",
+   "hidden": 0,
+   "percent": 0.7
+  },
+  {
+   "name": "GAME.QueenMythic",
+   "displayName": "The Will of Chaos",
+   "description": "Defeat the Queen in Mythic",
+   "hidden": 0,
+   "percent": 0.7
+  },
+  {
+   "name": "GAME.GaribaldoMythic",
+   "displayName": "The Last of His Name",
+   "description": "Defeat Garibaldi in Mythic",
+   "hidden": 0,
+   "percent": 0.7
+  },
+  {
+   "name": "GAME.TwinsHeroic",
+   "displayName": "Twins",
+   "description": "Defeat the Clockwork Twins in Normal",
+   "hidden": 0,
+   "percent": 0.8
+  },
+  {
+   "name": "GAME.TwinsMythic",
+   "displayName": "Twins Twice",
+   "description": "Defeat the Clockwork Twins in Mythic",
+   "hidden": 0,
+   "percent": 0.7
+  },
+  {
+   "name": "GAME.GroupIHeroic",
+   "displayName": "Tau Ceti",
+   "description": "Defeat the Tau Ceti Group",
+   "hidden": 0,
+   "percent": 0.8
+  },
+  {
+   "name": "GAME.GroupIIHeroic",
+   "displayName": "Barnard",
+   "description": "Defeat the Barnard Group",
+   "hidden": 0,
+   "percent": 0.7
+  },
+  {
+   "name": "GAME.GroupIIIHeroic",
+   "displayName": "Draconis",
+   "description": "Defeat the Draconis Group",
+   "hidden": 0,
+   "percent": 0.7
+  },
+  {
+   "name": "GAME.GroupIVHeroic",
+   "displayName": "Antares",
+   "description": "Defeat the Antares Group",
+   "hidden": 0,
+   "percent": 0.6
+  },
+  {
+   "name": "GAME.GroupVHeroic",
+   "displayName": "Pleiades",
+   "description": "Defeat the Pleiades Group",
+   "hidden": 0,
+   "percent": 0.6
+  },
+  {
+   "name": "GAME.GroupIHeroicHardcore",
+   "displayName": "Tau Ceti (Hardcore)",
+   "description": "Defeat the Tau Ceti Group without healing",
+   "hidden": 0,
+   "percent": 0.7
+  },
+  {
+   "name": "GAME.GroupIIHeroicHardcore",
+   "displayName": "Barnard (Hardcore)",
+   "description": "Defeat the Barnard Group without healing",
+   "hidden": 0,
+   "percent": 0.6
+  },
+  {
+   "name": "GAME.GroupIIIHeroicHardcore",
+   "displayName": "Draconis (Hardcore)",
+   "description": "Defeat the Draconis Group without healing",
+   "hidden": 0,
+   "percent": 0.6
+  },
+  {
+   "name": "GAME.GroupIVHeroicHardcore",
+   "displayName": "Antares (Hardcore)",
+   "description": "Defeat the Antares Group without healingg",
+   "hidden": 0,
+   "percent": 0.6
+  },
+  {
+   "name": "GAME.GroupVHeroicHardcore",
+   "displayName": "Pleiades (Hardcore)",
+   "description": "Defeat the Pleiades Group without healing",
+   "hidden": 0,
+   "percent": 0.6
+  },
+  {
+   "name": "GAME.AllBossesHeroic",
+   "displayName": "CEO of Slaughter",
+   "description": "Defeat the Cygnus Group",
+   "hidden": 0,
+   "percent": 0.6
+  },
+  {
+   "name": "GAME.AllBossesHeroicHardcore",
+   "displayName": "CEO of Slaughter (Hardcore)",
+   "description": "Defeat the Cygnus Group without healing",
+   "hidden": 0,
+   "percent": 0.6
+  },
+  {
+   "name": "GAME.GroupIMythic",
+   "displayName": "Betelgeuse",
+   "description": "Defeat the Betelgeuse Group",
+   "hidden": 0,
+   "percent": 0.6
+  },
+  {
+   "name": "GAME.GroupIIMythic",
+   "displayName": "Centauri",
+   "description": "Defeat the Centauri Group",
+   "hidden": 0,
+   "percent": 0.6
+  },
+  {
+   "name": "GAME.GroupIIIMythic",
+   "displayName": "Sagittarius",
+   "description": "Defeat the Sagittarius Group",
+   "hidden": 0,
+   "percent": 0.6
+  },
+  {
+   "name": "GAME.GroupIVMythic",
+   "displayName": "Andromeda",
+   "description": "Defeat the Andromeda Group",
+   "hidden": 0,
+   "percent": 0.6
+  },
+  {
+   "name": "GAME.GroupVMythic",
+   "displayName": "Serpentis",
+   "description": "Defeat the Serpentis Group",
+   "hidden": 0,
+   "percent": 0.6
+  },
+  {
+   "name": "GAME.GroupIMythicHardcore",
+   "displayName": "Betelgeuse (Hardcore)",
+   "description": "Defeat the Betelgeuse Group without healing",
+   "hidden": 0,
+   "percent": 0.6
+  },
+  {
+   "name": "GAME.GroupIIMythicHardcore",
+   "displayName": "Centauri (Hardcore)",
+   "description": "Defeat the Centauri Group without healing",
+   "hidden": 0,
+   "percent": 0.6
+  },
+  {
+   "name": "GAME.GroupIIIMythicHardcore",
+   "displayName": "Sagittarius (Hardcore)",
+   "description": "Defeat the Sagittarius Group without healing",
+   "hidden": 0,
+   "percent": 0.6
+  },
+  {
+   "name": "GAME.GroupIVMythicHardcore",
+   "displayName": "Andromeda (Hardcore)",
+   "description": "Defeat the Andromeda Group without healing",
+   "hidden": 0,
+   "percent": 0.6
+  },
+  {
+   "name": "GAME.GroupVMythicHardcore",
+   "displayName": "Serpentis (Hardcore)",
+   "description": "Defeat the Serpentis Group without healing",
+   "hidden": 0,
+   "percent": 0.6
+  },
+  {
+   "name": "GAME.AllBossesMythic",
+   "displayName": "King of All Kings",
+   "description": "Defeat the Antennae Group",
+   "hidden": 0,
+   "percent": 0.6
+  },
+  {
+   "name": "GAME.AllBossesMythicHardcore",
+   "displayName": "King of All Kings (Hardcore)",
+   "description": "Defeat the Antennae Group without healing",
+   "hidden": 0,
+   "percent": 0.6
+  },
+  {
+   "name": "GAME.VirtuosoEndNormal",
+   "displayName": "Collection's Appraiser",
+   "description": "Defeat all specimens",
+   "hidden": 0,
+   "percent": 0.8
+  },
+  {
+   "name": "GAME.VirtuosoEndMythic",
+   "displayName": "Ultimate Collection's Appraiser",
+   "description": "Defeat all specimens in Mythic",
+   "hidden": 0,
+   "percent": 0.6
+  }
+ ]
+}

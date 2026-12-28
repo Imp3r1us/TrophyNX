@@ -1,0 +1,706 @@
+{
+ "appid": 1446780,
+ "name": "MONSTER HUNTER RISE",
+ "achievements": [
+  {
+   "name": "GC_Award_N_04",
+   "displayName": "Apex Shortsword",
+   "description": "Granted for banishing an Apex in the Rampage. Its blade is riddled with battle scars.",
+   "hidden": 0,
+   "percent": 54.6
+  },
+  {
+   "name": "GC_Award_N_05",
+   "displayName": "Tempestuous Triumph Scroll",
+   "description": "A hanging scroll from Master Hojo, depicting your victory over Wind Serpent Ibushi.",
+   "hidden": 0,
+   "percent": 46.5
+  },
+  {
+   "name": "GC_Award_N_22",
+   "displayName": "Beat-up Construction Kit",
+   "description": "Awarded for unlocking lots of camps. Each of its nicks and grooves tells a story.",
+   "hidden": 0,
+   "percent": 17.3
+  },
+  {
+   "name": "GC_Award_N_01",
+   "displayName": "Badge of Excellence",
+   "description": "The mark of a peerless hunter, conferred only to those who have earned a lot of awards.",
+   "hidden": 0,
+   "percent": 1
+  },
+  {
+   "name": "GC_Award_N_02",
+   "displayName": "Kamura Amulet",
+   "description": "A trinket given to new hunters who have proved themselves capable.",
+   "hidden": 0,
+   "percent": 86.8
+  },
+  {
+   "name": "GC_Award_N_03",
+   "displayName": "Ancestral Blade",
+   "description": "A prize for vanquishing Magnamalo. This blade has led Kamura for generations.",
+   "hidden": 0,
+   "percent": 45.4
+  },
+  {
+   "name": "GC_Award_N_06",
+   "displayName": "Calamity Conqueror Scroll",
+   "description": "Received upon defeating Ibushi and Narwa. Depicts the two serpents leading the Rampage.",
+   "hidden": 0,
+   "percent": 43.8
+  },
+  {
+   "name": "GC_Award_N_07",
+   "displayName": "Fan of Fading Crimson",
+   "description": "A decorative fan awarded to those who vanquished the crimson-glowing threat to the village.",
+   "hidden": 0,
+   "percent": 28.9
+  },
+  {
+   "name": "GC_Award_N_08",
+   "displayName": "Fan of Ascendancy",
+   "description": "The mark of a hunter who has attempted some of the toughest quests around—and won.",
+   "hidden": 0,
+   "percent": 7.6
+  },
+  {
+   "name": "GC_Award_N_09",
+   "displayName": "Fan of True Ascendancy",
+   "description": "Mark of a hunter who has bested Infernal Springs' most arduous challenges.",
+   "hidden": 0,
+   "percent": 4.5
+  },
+  {
+   "name": "GC_Award_N_10",
+   "displayName": "Aspiring Hunter Certificate",
+   "description": "A souvenir from the Guild for completing many low rank quests.",
+   "hidden": 0,
+   "percent": 7.7
+  },
+  {
+   "name": "GC_Award_N_11",
+   "displayName": "Adept Hunter Certificate",
+   "description": "A souvenir from the Guild for completing many high rank quests.",
+   "hidden": 0,
+   "percent": 3.3
+  },
+  {
+   "name": "GC_Award_N_12",
+   "displayName": "Rampage Nemesis Certificate",
+   "description": "A souvenir from the Guild for completing many Rampage quests.",
+   "hidden": 0,
+   "percent": 1.4
+  },
+  {
+   "name": "GC_Award_N_13",
+   "displayName": "Arena Fighter Certificate",
+   "description": "A souvenir from the Guild for completing many Arena quests.",
+   "hidden": 0,
+   "percent": 2.4
+  },
+  {
+   "name": "GC_Award_N_14",
+   "displayName": "Spiritwood Necklace",
+   "description": "Awarded for completing 50 quests in the Shrine Ruins. Made from Spiritwood branches.",
+   "hidden": 0,
+   "percent": 26.7
+  },
+  {
+   "name": "GC_Award_N_15",
+   "displayName": "Frozen Lampsquid Earring",
+   "description": "Awarded for completing 50 quests in the Frost Islands. A relic encased in primeval ice.",
+   "hidden": 0,
+   "percent": 19.1
+  },
+  {
+   "name": "GC_Award_N_16",
+   "displayName": "Prismatic Chalice",
+   "description": "Awarded for completing 50 quests in the Flooded Forest. Was found buried under rubble.",
+   "hidden": 0,
+   "percent": 13.4
+  },
+  {
+   "name": "GC_Award_N_17",
+   "displayName": "Silver Cactus Ring",
+   "description": "Awarded for completing 50 quests in the Sandy Plains. A peculiar silver cactus ring.",
+   "hidden": 0,
+   "percent": 13.9
+  },
+  {
+   "name": "GC_Award_N_18",
+   "displayName": "Heliotrope Bracelet",
+   "description": "Awarded for completing 50 quests in the Lava Caverns. Glitters a red-blue mélange.",
+   "hidden": 0,
+   "percent": 11.7
+  },
+  {
+   "name": "GC_Award_N_19",
+   "displayName": "Wreath of Honor",
+   "description": "A wreath received from the villagers as thanks for taking on their many requests.",
+   "hidden": 0,
+   "percent": 27.7
+  },
+  {
+   "name": "GC_Award_N_20",
+   "displayName": "Kamura Pinwheel",
+   "description": "Awarded for performing 1000 Wiredashes. Spins smoothly in the wind.",
+   "hidden": 0,
+   "percent": 37.6
+  },
+  {
+   "name": "GC_Award_N_21",
+   "displayName": "Shabby Canyne Saddle",
+   "description": "Awarded for riding Canynes many times. Worn in odd places from use on countless voyages.",
+   "hidden": 0,
+   "percent": 17.1
+  },
+  {
+   "name": "GC_Award_N_23",
+   "displayName": "Great Wirebug Plate",
+   "description": "Awarded for discovering many Great Wirebug launch points. Sports a nice relevant design.",
+   "hidden": 0,
+   "percent": 2.5
+  },
+  {
+   "name": "GC_Award_N_24",
+   "displayName": "Hunting Helpers Plate",
+   "description": "Awarded for gathering 500 Hunting Helpers. Features a beautiful depiction of them.",
+   "hidden": 0,
+   "percent": 8.7
+  },
+  {
+   "name": "GC_Award_N_25",
+   "displayName": "Golden Spiribug Plate",
+   "description": "Awarded for gathering 1000 Golden and Gilded Spiribugs. Shines much like they do.",
+   "hidden": 0,
+   "percent": 3
+  },
+  {
+   "name": "GC_Award_N_26",
+   "displayName": "Antique Bookmark",
+   "description": "Awarded for finding many Old Messages. Adorned with a tasteful pattern.",
+   "hidden": 0,
+   "percent": 2.8
+  },
+  {
+   "name": "GC_Award_N_27",
+   "displayName": "Deft-hand Rod",
+   "description": "Awarded for catching many fish. Feels familiar in your hands. One cast, one catch!",
+   "hidden": 0,
+   "percent": 1.6
+  },
+  {
+   "name": "GC_Award_N_28",
+   "displayName": "Well-done Grillmeister",
+   "description": "Awarded for cooking a welldone steak 30 times. Good job, and well done!",
+   "hidden": 0,
+   "percent": 2.3
+  },
+  {
+   "name": "GC_Award_N_29",
+   "displayName": "Copper Ecologist's Award",
+   "description": "Awarded for photographing many Hunting Helpers. Proof you've expanded your hunter horizons.",
+   "hidden": 0,
+   "percent": 2
+  },
+  {
+   "name": "GC_Award_N_30",
+   "displayName": "Silver Ecologist's Award",
+   "description": "Awarded by one enthusiastic researcher for photographing many Rare Creature.",
+   "hidden": 0,
+   "percent": 2.3
+  },
+  {
+   "name": "GC_Award_N_31",
+   "displayName": "Gold Ecologist's Award",
+   "description": "Awarded for photographing many Endemic Lifeforms. Now you're a Guild-recognized researcher!",
+   "hidden": 0,
+   "percent": 1.7
+  },
+  {
+   "name": "GC_Award_N_32",
+   "displayName": "Extravagant Cashbox",
+   "description": "Awarded for earning 1,000,000 zenny. Heavy with impressively intricate goldwork.",
+   "hidden": 0,
+   "percent": 43
+  },
+  {
+   "name": "GC_Award_N_33",
+   "displayName": "Well-worn Cashbox",
+   "description": "Awarded for accumulating 100,000 Kamura Points. Gleams with polish despite great use.",
+   "hidden": 0,
+   "percent": 37.5
+  },
+  {
+   "name": "GC_Award_N_34",
+   "displayName": "Thank-mew Letter",
+   "description": "Awarded for hiring 50 Buddies. We a-purr-eciate your fur-iendly patronage!",
+   "hidden": 0,
+   "percent": 4.9
+  },
+  {
+   "name": "GC_Award_N_35",
+   "displayName": "Good Luck Charm",
+   "description": "Proof of having sent the Meowcenaries out on a quest 100 times.",
+   "hidden": 0,
+   "percent": 23.8
+  },
+  {
+   "name": "GC_Award_N_36",
+   "displayName": "From Palicoes, with Love",
+   "description": "Awarded for raising various support-type Palicoes to their maximum levels.",
+   "hidden": 0,
+   "percent": 8.3
+  },
+  {
+   "name": "GC_Award_N_37",
+   "displayName": "Palamute Gear Tune-up Kit",
+   "description": "Awarded for collecting a lot of Palamute Gear. Daily maintenance is what will make it last!",
+   "hidden": 0,
+   "percent": 18.4
+  },
+  {
+   "name": "GC_Award_N_38",
+   "displayName": "Luxury Armor Stand",
+   "description": "Awarded for forging many valuable weapons and armor. Made from premium materials.",
+   "hidden": 0,
+   "percent": 38.8
+  },
+  {
+   "name": "GC_Award_N_39",
+   "displayName": "Colorful Armor Stand",
+   "description": "Awarded for forging many a layered armor. Its variegated hues are simply captivating.",
+   "hidden": 0,
+   "percent": 33.6
+  },
+  {
+   "name": "GC_Award_N_40",
+   "displayName": "Petalace Arrangement Vase",
+   "description": "Awarded for obtaining many Petalaces. It fills rooms with a delightful floral aroma.",
+   "hidden": 0,
+   "percent": 21.9
+  },
+  {
+   "name": "GC_Award_N_41",
+   "displayName": "Master's Black Belt",
+   "description": "Awarded for obtaining many Switch Skills, a feat of both mental and bodily discipline.",
+   "hidden": 0,
+   "percent": 2
+  },
+  {
+   "name": "GC_Award_N_42",
+   "displayName": "Chef's Trusty Tools",
+   "description": "Awarded for helping Yomogi. You can almost hear the Tea Dealers' chanting when looking at it.",
+   "hidden": 0,
+   "percent": 9.4
+  },
+  {
+   "name": "GC_Award_N_43",
+   "displayName": "Sturdy Padlock",
+   "description": "Awarded for collecting many decorations and hanging scrolls. Remember to lock up!",
+   "hidden": 0,
+   "percent": 5.2
+  },
+  {
+   "name": "GC_Award_N_44",
+   "displayName": "Cohoots' Dresser",
+   "description": "Awarded to connoisseurs of Cohoot outfits. Perfect for storing your avian apparel.",
+   "hidden": 0,
+   "percent": 25.8
+  },
+  {
+   "name": "GC_Award_N_45",
+   "displayName": "Runner's Sandals",
+   "description": "Awarded for talking to many of Kamura's citizens. Feels like walking on a carpet of cloud.",
+   "hidden": 0,
+   "percent": 3
+  },
+  {
+   "name": "GC_Award_N_46",
+   "displayName": "Dreadnought Destroyer Plaque",
+   "description": "Awarded for hunting 1,000 large monsters.",
+   "hidden": 0,
+   "percent": 4.4
+  },
+  {
+   "name": "GC_Award_N_47",
+   "displayName": "Five-in-One Plaque",
+   "description": "Awarded for hunting 5 monsters in 1 Expedition Tour.",
+   "hidden": 0,
+   "percent": 4.9
+  },
+  {
+   "name": "GC_Award_N_48",
+   "displayName": "Seasoned Jockey Plaque",
+   "description": "Awarded for riding many different monsters.",
+   "hidden": 0,
+   "percent": 38.6
+  },
+  {
+   "name": "GC_Award_N_49",
+   "displayName": "Mini Crown Plaque",
+   "description": "Awarded for registering many miniature crownsized monsters.",
+   "hidden": 0,
+   "percent": 1.1
+  },
+  {
+   "name": "GC_Award_N_50",
+   "displayName": "Gold Crown Plaque",
+   "description": "Awarded for registering many gold crown-sized monsters.",
+   "hidden": 0,
+   "percent": 1.1
+  },
+  {
+   "name": "GC_Award_N_MR_01",
+   "displayName": "Royal Request for Cooperation",
+   "description": "An official request for Kamura's hunter. Awarded for collaboration with Elgado Outpost.",
+   "hidden": 0,
+   "percent": 37.9
+  },
+  {
+   "name": "GC_Award_N_MR_02",
+   "displayName": "Long-Distance Binoculars",
+   "description": "Binoculars giving a clear view of far-off targets. Awarded to staunch investigators.",
+   "hidden": 0,
+   "percent": 35.9
+  },
+  {
+   "name": "GC_Award_N_MR_03",
+   "displayName": "Survey Cape",
+   "description": "Protects the wearer from the harshest environments. Awarded for hunting the Garangolm.",
+   "hidden": 0,
+   "percent": 34.4
+  },
+  {
+   "name": "GC_Award_N_MR_04",
+   "displayName": "Azure Feather Fountain Pen",
+   "description": "A fountain pen with a blue feather gifted by Fiorayne. Awarded for hunting the Lunagaron.",
+   "hidden": 0,
+   "percent": 32.5
+  },
+  {
+   "name": "GC_Award_N_MR_05",
+   "displayName": "Majestic Desk Banner",
+   "description": "A desk flag proving the owner's distinguished service. Awarded for slaying Malzeno.",
+   "hidden": 0,
+   "percent": 30.6
+  },
+  {
+   "name": "GC_Award_N_MR_06",
+   "displayName": "Royal Declaration of Gratitude",
+   "description": "An official thank-you letter. For hunters who contributed greatly to the Kingdom's peace.",
+   "hidden": 0,
+   "percent": 29.1
+  },
+  {
+   "name": "GC_Award_N_MR_07",
+   "displayName": "Record of Utmost Valor - Master",
+   "description": "A souvenir from the Guild for completing many Master Rank quests.",
+   "hidden": 0,
+   "percent": 2.7
+  },
+  {
+   "name": "GC_Award_N_MR_08",
+   "displayName": "Snowy Cohoot Mini-Pouch",
+   "description": "Awarded for befriending a fledgling Snowy Cohoot from Elgado. Looks tiny, but has a big appetite.",
+   "hidden": 0,
+   "percent": 4.1
+  },
+  {
+   "name": "GC_Award_N_MR_09",
+   "displayName": "Record of Utmost Valor - Arena",
+   "description": "A souvenir from the Guild for completing even more Arena quests.",
+   "hidden": 0,
+   "percent": 1.6
+  },
+  {
+   "name": "GC_Award_N_MR_10",
+   "displayName": "Painting - Foreign Threads",
+   "description": "Awarded for completing many Follower Quests to mark deep village-Outpost ties.",
+   "hidden": 0,
+   "percent": 5.4
+  },
+  {
+   "name": "GC_Award_N_MR_11",
+   "displayName": "Painting - Seicho's Place",
+   "description": "Proof of having completed many Support Surveys. Soar away into a clear blue sky.",
+   "hidden": 0,
+   "percent": 2.6
+  },
+  {
+   "name": "GC_Award_N_MR_12",
+   "displayName": "Cups of Friendship",
+   "description": "Awarded for deepening bonds with many Followers. Sharing this cup fosters friendship.",
+   "hidden": 0,
+   "percent": 6.3
+  },
+  {
+   "name": "GC_Award_N_MR_13",
+   "displayName": "Painting - Crimson Nightmare",
+   "description": "A depiction of the dreadful Qurio. Awarded for completing numerous Anomaly Quests.",
+   "hidden": 0,
+   "percent": 3.9
+  },
+  {
+   "name": "GC_Award_N_MR_18",
+   "displayName": "Sea-Blue Amulet",
+   "description": "Awarded for completing 50 quests in the Jungle. A talisman to protect you on your travels.",
+   "hidden": 0,
+   "percent": 7.5
+  },
+  {
+   "name": "GC_Award_N_MR_17",
+   "displayName": "Copal Brooch",
+   "description": "Awarded for completing 50 quests in the Citadel. A charm praying for your good health.",
+   "hidden": 0,
+   "percent": 10.5
+  },
+  {
+   "name": "GC_Award_N_MR_19",
+   "displayName": "Beloved Bouquet",
+   "description": "Awarded for fulfilling various requests in Kamura and/or Elgado.",
+   "hidden": 0,
+   "percent": 2.2
+  },
+  {
+   "name": "GC_Award_N_MR_20",
+   "displayName": "Familiar Construction Kit",
+   "description": "An easy-to-deploy camping kit. Awarded for unlocking a lot of camps in the Jungle and Citadel.",
+   "hidden": 0,
+   "percent": 12.8
+  },
+  {
+   "name": "GC_Award_N_MR_21",
+   "displayName": "Great Wirebug Medal",
+   "description": "Awarded for discovering a lot of Great Wirebug launch points in the Jungle and the Citadel.",
+   "hidden": 0,
+   "percent": 2.3
+  },
+  {
+   "name": "GC_Award_N_MR_22",
+   "displayName": "Immaculate Bookmark",
+   "description": "Awarded for discovering a lot of Old Messages in the Jungle and Citadel. An unspoiled antique.",
+   "hidden": 0,
+   "percent": 2
+  },
+  {
+   "name": "GC_Award_N_MR_23",
+   "displayName": "Natural Picture Frame",
+   "description": "A smart frame awarded for photographing many creatures in the Citadel and Jungle.",
+   "hidden": 0,
+   "percent": 1.4
+  },
+  {
+   "name": "GC_Award_N_MR_24",
+   "displayName": "Transcender's Red Sash",
+   "description": "Its refinement exceeds human capability. Awarded for obtaining even more Switch Skills.",
+   "hidden": 0,
+   "percent": 1.9
+  },
+  {
+   "name": "GC_Award_N_MR_25",
+   "displayName": "Great Helmet",
+   "description": "A pretty great winged helmet. Awarded for forging even more valuable weapons and armor.",
+   "hidden": 0,
+   "percent": 24
+  },
+  {
+   "name": "GC_Award_N_MR_26",
+   "displayName": "Gorgeous Helm",
+   "description": "A helm with golden hollows and blue wings. Awarded for forging even more valuable layered armor.",
+   "hidden": 0,
+   "percent": 13.4
+  },
+  {
+   "name": "GC_Award_N_MR_29",
+   "displayName": "Solid Padlock",
+   "description": "Awarded for collecting even more trinkets and wall hangings. Won't budge, no matter what.",
+   "hidden": 0,
+   "percent": 4.6
+  },
+  {
+   "name": "GC_Award_N_MR_30",
+   "displayName": "Maestro's Trusty Tools",
+   "description": "Super popular in the Tea Shop! Awarded for helping make new dango, even in far-off Elgado.",
+   "hidden": 0,
+   "percent": 6.3
+  },
+  {
+   "name": "GC_Award_N_MR_31",
+   "displayName": "Secret Honey Jar",
+   "description": "Awarded to dango connoisseurs for using many Hopping Skewers. Add honey to sweeten things up!",
+   "hidden": 0,
+   "percent": 22.6
+  },
+  {
+   "name": "GC_Award_N_MR_32",
+   "displayName": "Napping Felyne & Canyne",
+   "description": "Toys of a cuddling Felyne and Canyne. Awarded to avid instructors at the Buddy Dojo.",
+   "hidden": 0,
+   "percent": 7
+  },
+  {
+   "name": "GC_Award_N_MR_33",
+   "displayName": "Sojourn Necklace",
+   "description": "A necklace that ended up with your Buddy. Awarded for trading with Letters of Introduction.",
+   "hidden": 0,
+   "percent": 21.3
+  },
+  {
+   "name": "GC_Award_N_MR_34",
+   "displayName": "Buddy Whistle",
+   "description": "A simple flute with far-reaching tones. Awarded to those who have found a lot of Recon destinations.",
+   "hidden": 0,
+   "percent": 2.7
+  },
+  {
+   "name": "GC_Award_N_MR_35",
+   "displayName": "Flaky Canyne Pie",
+   "description": "A tasty treat for hard-working Canynes. Awarded for teaching your Canyne lots of techniques.",
+   "hidden": 0,
+   "percent": 19.2
+  },
+  {
+   "name": "GC_Award_N_MR_36",
+   "displayName": "Polychrome Acorn",
+   "description": "A cute and colorful painted acorn. Awarded for having lots of Buddies with outstanding Skill Memory.",
+   "hidden": 0,
+   "percent": 2.1
+  },
+  {
+   "name": "GC_Award_N_MR_37",
+   "displayName": "Windbreaker Scarf",
+   "description": "Ignore wind as you whip through the world. Awarded for performing many Switch Skill Swaps.",
+   "hidden": 0,
+   "percent": 22.5
+  },
+  {
+   "name": "GC_Award_N_MR_38",
+   "displayName": "Jewelgrass Planter",
+   "description": "Awarded to those who rode various monsters with the power of Morphed Wirebugs.",
+   "hidden": 0,
+   "percent": 31.4
+  },
+  {
+   "name": "GC_Award_N_MR_39",
+   "displayName": "Unbreakable Bag",
+   "description": "Wow! A whole bag awarded for obtaining samples of items from all over the place.",
+   "hidden": 0,
+   "percent": 2
+  },
+  {
+   "name": "GC_Award_N_MR_40",
+   "displayName": "Comfortable Sandals",
+   "description": "Sandals for exploring. Awarded for talking with lots of people in the Outpost.",
+   "hidden": 0,
+   "percent": 1.8
+  },
+  {
+   "name": "GC_Award_N_MR_41",
+   "displayName": "Hunter's Bronze Shield",
+   "description": "Awarded for hunting 100 large master rank monsters.",
+   "hidden": 0,
+   "percent": 24.4
+  },
+  {
+   "name": "GC_Award_N_MR_42",
+   "displayName": "Hunter's Silver Shield",
+   "description": "Awarded for hunting 500 large master rank monsters.",
+   "hidden": 0,
+   "percent": 6
+  },
+  {
+   "name": "GC_Award_N_MR_43",
+   "displayName": "Hunter's Gold Shield",
+   "description": "Awarded for hunting 1000 large master rank monsters.",
+   "hidden": 0,
+   "percent": 2.1
+  },
+  {
+   "name": "GC_Award_N_MR_44",
+   "displayName": "Miniature Crown Shield",
+   "description": "Awarded for registering almost all miniature crown-sized monsters.",
+   "hidden": 0,
+   "percent": 0.9
+  },
+  {
+   "name": "GC_Award_N_MR_45",
+   "displayName": "Gold Crown Shield",
+   "description": "Awarded for registering almost all gold crown-sized monsters.",
+   "hidden": 0,
+   "percent": 1
+  },
+  {
+   "name": "GC_Award_N_MR_46",
+   "displayName": "Anomaly Hunt Silver Trophy",
+   "description": "Awarded for slaying your first afflicted monster.",
+   "hidden": 0,
+   "percent": 27.7
+  },
+  {
+   "name": "GC_Award_N_MR_47",
+   "displayName": "Anomaly Hunt Gold Trophy",
+   "description": "Awarded for slaying 100 afflicted monsters.",
+   "hidden": 0,
+   "percent": 8.8
+  },
+  {
+   "name": "GC_Award_N_MR_14",
+   "displayName": "Anomaly Research Report",
+   "description": "An extremely detailed report, the result of impressive hard work researching the Anomaly.",
+   "hidden": 0,
+   "percent": 19.6
+  },
+  {
+   "name": "GC_Award_N_MR_15",
+   "displayName": "Vermilion Amber Essence",
+   "description": "Awarded only to those who have completed tasks designated by the Research Lab to be the most difficult.",
+   "hidden": 0,
+   "percent": 13
+  },
+  {
+   "name": "GC_Award_N_MR_16",
+   "displayName": "Bahari's Hand-Wound Birdie",
+   "description": "Bahari's handmade toy that walks when wound up. Proves you frequent the Anomaly Lab.",
+   "hidden": 0,
+   "percent": 4.3
+  },
+  {
+   "name": "GC_Award_N_MR_27",
+   "displayName": "Smithy's Custom-made Gloves",
+   "description": "Awarded for Augmenting many weapons via Qurious Crafting. Specially developed to handle dangerous afflicted materials.",
+   "hidden": 0,
+   "percent": 12.3
+  },
+  {
+   "name": "GC_Award_N_MR_28",
+   "displayName": "Smithy's Tools of the Trade",
+   "description": "Awarded for Augmenting a lot of armor via Qurious Crafting. These tools can work even the most brittle of materials.",
+   "hidden": 0,
+   "percent": 16.4
+  },
+  {
+   "name": "GC_Award_N_MR_48",
+   "displayName": "Surmounter’s Slaying Shield",
+   "description": "Awarded for slaying your first Risen monster.",
+   "hidden": 0,
+   "percent": 15.4
+  },
+  {
+   "name": "GC_Award_N_MR_49",
+   "displayName": "Shining Surmounter’s Shield",
+   "description": "Awarded for slaying 15 Risen monsters.",
+   "hidden": 0,
+   "percent": 6.6
+  },
+  {
+   "name": "GC_Award_N_MR_50",
+   "displayName": "Hero's Accolade",
+   "description": "The mark of a great hero, who has acquired a large number of awards.",
+   "hidden": 0,
+   "percent": 0.8
+  }
+ ]
+}

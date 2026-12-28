@@ -1,0 +1,12 @@
+{
+ "title_id": "0100B8400A1C6000",
+ "name": "Bloons TD 5",
+ "reader": "json",
+ "save_files": [
+  "local_settings.json"
+ ],
+ "_steam_appid": 306020,
+ "_generated": "pc2switch (review before use)",
+ "achievements": [],
+ "_compat": "switch"
+}

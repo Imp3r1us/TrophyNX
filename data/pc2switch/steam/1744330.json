@@ -1,0 +1,363 @@
+{
+ "appid": 1744330,
+ "name": "No More Heroes 3",
+ "achievements": [
+  {
+   "name": "ACH_ALL_CLEAR",
+   "displayName": "Superhero!",
+   "description": "Unlock all achievements",
+   "hidden": 0,
+   "percent": 1.4
+  },
+  {
+   "name": "ACH_CALL_SYLVIA",
+   "displayName": "Welcome to the Garden of Slaughter",
+   "description": "Speak to Sylvia",
+   "hidden": 0,
+   "percent": 71.2
+  },
+  {
+   "name": "ACH_SAVE_IN_THE_TOILET",
+   "displayName": "Don't Drink Too Much",
+   "description": "Save on the toilet",
+   "hidden": 0,
+   "percent": 70.4
+  },
+  {
+   "name": "ACH_TRANSFER_TO_ATM",
+   "displayName": "Beware of Fraud",
+   "description": "Transfer ranking battle registration fee via ATM",
+   "hidden": 0,
+   "percent": 42
+  },
+  {
+   "name": "ACH_CLEAR_EPISODE_01",
+   "displayName": "Darkness",
+   "description": "Clear Episode 1: Darkness",
+   "hidden": 0,
+   "percent": 58.4
+  },
+  {
+   "name": "ACH_CLEAR_EPISODE_02",
+   "displayName": "Space",
+   "description": "Clear Episode 2: Space",
+   "hidden": 0,
+   "percent": 39.8
+  },
+  {
+   "name": "ACH_CLEAR_EPISODE_03",
+   "displayName": "Memory",
+   "description": "Clear Episode 3: Memory",
+   "hidden": 0,
+   "percent": 33.1
+  },
+  {
+   "name": "ACH_CLEAR_EPISODE_04",
+   "displayName": "Sorrow",
+   "description": "Clear Episode 4: Sorrow",
+   "hidden": 0,
+   "percent": 29.8
+  },
+  {
+   "name": "ACH_CLEAR_EPISODE_05",
+   "displayName": "Dead Cannon",
+   "description": "Clear Episode 5: Dead Cannon",
+   "hidden": 0,
+   "percent": 26.9
+  },
+  {
+   "name": "ACH_CLEAR_EPISODE_06",
+   "displayName": "Hell",
+   "description": "Clear Episode 6: Hell",
+   "hidden": 0,
+   "percent": 25.4
+  },
+  {
+   "name": "ACH_CLEAR_EPISODE_07",
+   "displayName": "Crosshairs",
+   "description": "Clear Episode 7: Crosshairs",
+   "hidden": 0,
+   "percent": 23.9
+  },
+  {
+   "name": "ACH_CLEAR_EPISODE_08",
+   "displayName": "Loyalty",
+   "description": "Clear Episode 8: Loyalty",
+   "hidden": 0,
+   "percent": 23.1
+  },
+  {
+   "name": "ACH_CLEAR_EPISODE_09",
+   "displayName": "Flesh and Blood",
+   "description": "Clear Episode 9: Flesh & Blood",
+   "hidden": 0,
+   "percent": 22.9
+  },
+  {
+   "name": "ACH_CLEAR_EPISODE_10",
+   "displayName": "Friends",
+   "description": "Clear Episode 10: Friends",
+   "hidden": 0,
+   "percent": 22.1
+  },
+  {
+   "name": "ACH_SKILTREE_ALL_LV_MAX",
+   "displayName": "Full Power!",
+   "description": "Upgrade everything on the Skill Tree",
+   "hidden": 0,
+   "percent": 9.9
+  },
+  {
+   "name": "ACH_CREATE_ALL_DEATHGLOVE_CHIP",
+   "displayName": "Galactic Power",
+   "description": "Acquire all DeathGlove Chips",
+   "hidden": 0,
+   "percent": 1.5
+  },
+  {
+   "name": "ACH_CLEAR_STORY_SPICY",
+   "displayName": "Spicy",
+   "description": "Clear the game on Spicy difficulty",
+   "hidden": 0,
+   "percent": 5.5
+  },
+  {
+   "name": "ACH_CLEAR_STORY_CAROLINA_REAPER",
+   "displayName": "Carolina Reaper",
+   "description": "Clear the game on Carolina Reaper difficulty",
+   "hidden": 0,
+   "percent": 1.8
+  },
+  {
+   "name": "ACH_CLEAR_TIMEMACHINE_ALL_DEATH",
+   "displayName": "Time Machine Master",
+   "description": "Beat all bosses on Death difficulty",
+   "hidden": 0,
+   "percent": 1.8
+  },
+  {
+   "name": "ACH_ALL_BOSS_RESULT_S",
+   "displayName": "Master",
+   "description": "Beat all bosses with Rank S or higher",
+   "hidden": 0,
+   "percent": 1.9
+  },
+  {
+   "name": "ACH_ALL_BOSS_RESULT_SS",
+   "displayName": "Legendary",
+   "description": "Beat all bosses with Rank SS or higher",
+   "hidden": 0,
+   "percent": 1.7
+  },
+  {
+   "name": "ACH_TAKEOUT_ALL_SUSHI",
+   "displayName": "Sushi Hoarder!",
+   "description": "Buy all types of takeout sushi",
+   "hidden": 0,
+   "percent": 22.2
+  },
+  {
+   "name": "ACH_CHANGE_CLOTHES",
+   "displayName": "Change of Pace",
+   "description": "Change your clothes",
+   "hidden": 0,
+   "percent": 52.7
+  },
+  {
+   "name": "ACH_DESTROY_ALL_SHELL",
+   "displayName": "True Artist",
+   "description": "Destroy all alien shells",
+   "hidden": 0,
+   "percent": 3.8
+  },
+  {
+   "name": "ACH_COLLECT_ALL_SCORPION",
+   "displayName": "Flavor Seeker",
+   "description": "Acquire all scorpions",
+   "hidden": 0,
+   "percent": 3.5
+  },
+  {
+   "name": "ACH_PLANT_ALL_SEEDS",
+   "displayName": "Green Successor",
+   "description": "Plant seeds at all greenification points",
+   "hidden": 0,
+   "percent": 2.8
+  },
+  {
+   "name": "ACH_COLLECT_ALL_DEATHMAN_CARD",
+   "displayName": "Collector",
+   "description": "Acquire all DeathMan cards",
+   "hidden": 0,
+   "percent": 3.9
+  },
+  {
+   "name": "ACH_FIND_ALL_KITTENS",
+   "displayName": "Foster Parent",
+   "description": "Rescue all kittens",
+   "hidden": 0,
+   "percent": 4.2
+  },
+  {
+   "name": "ACH_COLLECT_ALL_HITMAN_FIGURE",
+   "displayName": "Who Do You Love?",
+   "description": "Collect all Assassin capsule toys",
+   "hidden": 0,
+   "percent": 3.7
+  },
+  {
+   "name": "ACH_COLLECT_ALL_GREAT_GAME_FIGURE",
+   "displayName": "Best Bout!",
+   "description": "Collect all Battle Recreation capsule toys",
+   "hidden": 0,
+   "percent": 4.6
+  },
+  {
+   "name": "ACH_COLLECT_ALL_ALIEN_FIGURE",
+   "displayName": "©Space",
+   "description": "Collect all Alien capsule toys",
+   "hidden": 0,
+   "percent": 3.4
+  },
+  {
+   "name": "ACH_ENTER_GACHA_ROOM",
+   "displayName": "To Completion",
+   "description": "Enter the motel Gacha Room",
+   "hidden": 0,
+   "percent": 12.7
+  },
+  {
+   "name": "ACH_CLEAR_DOPPELGANGER_EVENT",
+   "displayName": "Wine Opener",
+   "description": "Find all Doppelgangers",
+   "hidden": 0,
+   "percent": 4.7
+  },
+  {
+   "name": "ACH_CLEAR_ALL_DEFENSE_MISSION",
+   "displayName": "Battle-Happy",
+   "description": "Clear all Defense Missions",
+   "hidden": 0,
+   "percent": 2.1
+  },
+  {
+   "name": "ACH_CLEAR_ALL_DEFENSE_MISSION_S",
+   "displayName": "Battle Junkie",
+   "description": "Clear all Defense Missions with Rank S or higher",
+   "hidden": 0,
+   "percent": 2
+  },
+  {
+   "name": "ACH_CLEAR_ALL_DEFENSE_MISSION_SS",
+   "displayName": "Battle Predator",
+   "description": "Clear all Defense Missions with Rank SS or higher",
+   "hidden": 0,
+   "percent": 2
+  },
+  {
+   "name": "ACH_THROW_THE_BALL_10_TIMES",
+   "displayName": "Let's Play Catch",
+   "description": "Succeed in playing catch with Jeane 10 times",
+   "hidden": 0,
+   "percent": 21.6
+  },
+  {
+   "name": "ACH_USE_PRO_WRESTLING_TECH_100_TIMES",
+   "displayName": "Champion",
+   "description": "Perform 100 wrestling moves",
+   "hidden": 0,
+   "percent": 21.5
+  },
+  {
+   "name": "ACH_RELEASE_ALL_SAVE_POINT",
+   "displayName": "All Clear!",
+   "description": "Unlock all save points",
+   "hidden": 0,
+   "percent": 14.9
+  },
+  {
+   "name": "ACH_DEFEAT_RYUICHI_IN_MOTORCYCLE_BATTLE",
+   "displayName": "Ending the Feud",
+   "description": "Beat Ryuichi",
+   "hidden": 0,
+   "percent": 3.1
+  },
+  {
+   "name": "ACH_EQUIPMENT_DEATHGLOVE_CHIP",
+   "displayName": "Plus Ultra!!",
+   "description": "Equip a DeathGlove Chip",
+   "hidden": 0,
+   "percent": 36.4
+  },
+  {
+   "name": "ACH_RELEASE_ALL_DEATHGLOVE_SKILL",
+   "displayName": "DeathGlove",
+   "description": "Unlock all DeathGlove skills",
+   "hidden": 0,
+   "percent": 33.2
+  },
+  {
+   "name": "ACH_PLAY_DEATHMAN",
+   "displayName": "DeathMan",
+   "description": "Play DeathMan",
+   "hidden": 0,
+   "percent": 8.5
+  },
+  {
+   "name": "ACH_CLEAR_NAOMI_LAB_TUTORIAL",
+   "displayName": "Hitting the Books",
+   "description": "Take the tutorial in the Tutorial Room",
+   "hidden": 0,
+   "percent": 12.3
+  },
+  {
+   "name": "ACH_MOTORCYCLE_COLLISION_20_TIMES",
+   "displayName": "Safe Driving",
+   "description": "Fly on your bike 20 times",
+   "hidden": 0,
+   "percent": 14.3
+  },
+  {
+   "name": "ACH_JUST_AVOID_50_TIMES",
+   "displayName": "I See All!",
+   "description": "Perform a successful Perfect Dodge 50 times",
+   "hidden": 0,
+   "percent": 28.8
+  },
+  {
+   "name": "ACH_SLOT_RESULT_ALIGN_30_TIMES",
+   "displayName": "Bull's-eye!",
+   "description": "Match up the slots 30 times",
+   "hidden": 0,
+   "percent": 38.8
+  },
+  {
+   "name": "ACH_MOVE_30KM_ON_FOOT",
+   "displayName": "Nice Day for a Walk",
+   "description": "Move 30km on foot",
+   "hidden": 0,
+   "percent": 7.5
+  },
+  {
+   "name": "ACH_MOVE_100KM_ON_MOTORCYCLE",
+   "displayName": "Become the Wind",
+   "description": "Move 100km on bike",
+   "hidden": 0,
+   "percent": 4.1
+  },
+  {
+   "name": "ACH_REACH_99HIT_COMBO",
+   "displayName": "Combo Master",
+   "description": "Pull off a 99-hit combo during battle",
+   "hidden": 0,
+   "percent": 32.2
+  },
+  {
+   "name": "ACH_DESTROY_51_DESTROYMAN_MASS_PRO",
+   "displayName": "I'm the Hero!",
+   "description": "Beat 51 Mass-Produced Destroymen",
+   "hidden": 0,
+   "percent": 2.8
+  }
+ ]
+}

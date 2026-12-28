@@ -1,0 +1,47 @@
+{
+ "title_id": "0100A2601BFF2000",
+ "name": "Cobalt Core",
+ "reader": "json",
+ "save_files": [
+  "Slot0/Save.json",
+  "Settings.json",
+  "Slot0/BigStats.json",
+  "Slot1/Save.json",
+  "Slot2/Save.json",
+  "Slot3/Save.json",
+  "Slot4/Save.json"
+ ],
+ "_steam_appid": 2179850,
+ "_generated": "pc2switch (review before use)",
+ "achievements": [
+  {
+   "id": "unlockchar_max",
+   "name": "We're In",
+   "desc": "Unlock Max.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "ship/hullMax",
+    "target": 14
+   },
+   "_draft": "maybe",
+   "_api": "UNLOCKCHAR_MAX",
+   "_steam_percent": 55.8
+  },
+  {
+   "id": "beat_finale",
+   "name": "Prism",
+   "desc": "Beat the finale.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "storyVars/beatFinale",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "BEAT_FINALE",
+   "_steam_percent": 15.5
+  }
+ ],
+ "_compat": "switch"
+}

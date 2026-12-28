@@ -1,0 +1,34 @@
+{
+ "title_id": "0100A4E00F670000",
+ "name": "Barony",
+ "reader": "json",
+ "save_files": [
+  "books/compiled_books.json",
+  "savegames/savegame0.baronysave",
+  "config/config.json",
+  "savegames/compendium_progress.json",
+  "savegames/compendium_items.json",
+  "savegames/achievements.json",
+  "savegames/tutorial_scores.json"
+ ],
+ "_steam_appid": 371970,
+ "_generated": "pc2switch (review before use)",
+ "achievements": [
+  {
+   "id": "barony_ach_by_the_book",
+   "name": "By The Book",
+   "desc": "By The Book",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "books/Bottle Book/pages[=   Продолжай пробовать,\nпотом делай больше и\nиспользуй умную воду,\nчтобы помнить и делать\nлучшие зелья в следующий\nраз.\n\n   Варить больше и больше!\n\n   Книга Бутылок\nзакончена.]",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "BARONY_ACH_BY_THE_BOOK",
+   "hidden": true,
+   "_steam_percent": 0.7
+  }
+ ],
+ "_compat": "switch"
+}

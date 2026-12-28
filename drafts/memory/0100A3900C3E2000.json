@@ -7,7 +7,7 @@
   "data01.bin",
   "data02.bin"
  ],
- "_note": "TrophyNX originals (no Steam version), from the game's own lifetime counters (Pouch/record).",
+ "_note": "TrophyNX originals (no Steam version), from the game's own lifetime counters (Pouch/record). Battles won: Switch/GS/GS_BattleWin_Count. Pouch/record/battle_win_count, battle_kill_enemy_count and total_excellent_count are not used: still 0 in a finished game with 163 battles won.",
  "achievements": [
   {
    "id": "coins_1000",
@@ -60,7 +60,7 @@
    "points": 10,
    "rule": {
     "type": "flag",
-    "path": "Pouch/record/battle_win_count",
+    "path": "Switch/GS/GS_BattleWin_Count",
     "target": 1
    }
   },
@@ -71,7 +71,7 @@
    "points": 10,
    "rule": {
     "type": "flag",
-    "path": "Pouch/record/battle_win_count",
+    "path": "Switch/GS/GS_BattleWin_Count",
     "target": 25
    }
   },
@@ -82,7 +82,7 @@
    "points": 25,
    "rule": {
     "type": "flag",
-    "path": "Pouch/record/battle_win_count",
+    "path": "Switch/GS/GS_BattleWin_Count",
     "target": 100
    }
   },
@@ -93,74 +93,8 @@
    "points": 50,
    "rule": {
     "type": "flag",
-    "path": "Pouch/record/battle_win_count",
+    "path": "Switch/GS/GS_BattleWin_Count",
     "target": 250
-   }
-  },
-  {
-   "id": "kills_50",
-   "name": "Folded Soldiers",
-   "desc": "Defeat 50 enemies",
-   "points": 10,
-   "rule": {
-    "type": "flag",
-    "path": "Pouch/record/battle_kill_enemy_count",
-    "target": 50
-   }
-  },
-  {
-   "id": "kills_250",
-   "name": "Paper Shredder",
-   "desc": "Defeat 250 enemies",
-   "points": 25,
-   "rule": {
-    "type": "flag",
-    "path": "Pouch/record/battle_kill_enemy_count",
-    "target": 250
-   }
-  },
-  {
-   "id": "kills_750",
-   "name": "Origami Undone",
-   "desc": "Defeat 750 enemies",
-   "points": 50,
-   "rule": {
-    "type": "flag",
-    "path": "Pouch/record/battle_kill_enemy_count",
-    "target": 750
-   }
-  },
-  {
-   "id": "excellent_25",
-   "name": "Excellent!",
-   "desc": "Land 25 Excellent timed attacks",
-   "points": 10,
-   "rule": {
-    "type": "flag",
-    "path": "Pouch/record/total_excellent_count",
-    "target": 25
-   }
-  },
-  {
-   "id": "excellent_250",
-   "name": "Timing Is Everything",
-   "desc": "Land 250 Excellent timed attacks",
-   "points": 25,
-   "rule": {
-    "type": "flag",
-    "path": "Pouch/record/total_excellent_count",
-    "target": 250
-   }
-  },
-  {
-   "id": "excellent_1000",
-   "name": "Perfect Rhythm",
-   "desc": "Land 1000 Excellent timed attacks",
-   "points": 50,
-   "rule": {
-    "type": "flag",
-    "path": "Pouch/record/total_excellent_count",
-    "target": 1000
    }
   },
   {

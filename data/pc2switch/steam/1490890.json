@@ -1,0 +1,335 @@
+{
+ "appid": 1490890,
+ "name": "Demon Slayer -Kimetsu no Yaiba- The Hinokami Chronicles",
+ "achievements": [
+  {
+   "name": "Achievement_0_Id",
+   "displayName": "Overachiever",
+   "description": "Unlock all achievements in Demon Slayer -Kimetsu no Yaiba- The Hinokami Chronicles.",
+   "hidden": 0,
+   "percent": 3.7
+  },
+  {
+   "name": "Achievement_1_Id",
+   "displayName": "Prologue",
+   "description": "",
+   "hidden": 1,
+   "percent": 90.6
+  },
+  {
+   "name": "Achievement_2_Id",
+   "displayName": "Final Selection",
+   "description": "",
+   "hidden": 1,
+   "percent": 77.5
+  },
+  {
+   "name": "Achievement_3_Id",
+   "displayName": "The Swamp Demon",
+   "description": "",
+   "hidden": 1,
+   "percent": 67.6
+  },
+  {
+   "name": "Achievement_4_Id",
+   "displayName": "Death Match in Asakusa",
+   "description": "",
+   "hidden": 1,
+   "percent": 61.9
+  },
+  {
+   "name": "Achievement_5_Id",
+   "displayName": "Echoing Drums",
+   "description": "",
+   "hidden": 1,
+   "percent": 58.3
+  },
+  {
+   "name": "Achievement_6_Id",
+   "displayName": "Hinokami",
+   "description": "",
+   "hidden": 1,
+   "percent": 54
+  },
+  {
+   "name": "Achievement_7_Id",
+   "displayName": "Hashira Meeting",
+   "description": "",
+   "hidden": 1,
+   "percent": 52
+  },
+  {
+   "name": "Achievement_8_Id",
+   "displayName": "The Butterfly Mansion",
+   "description": "",
+   "hidden": 1,
+   "percent": 50.2
+  },
+  {
+   "name": "Achievement_9_Id",
+   "displayName": "Mugen Train",
+   "description": "",
+   "hidden": 1,
+   "percent": 48.2
+  },
+  {
+   "name": "Achievement_10_Id",
+   "displayName": "The Hinokami Chronicles",
+   "description": "",
+   "hidden": 1,
+   "percent": 47.3
+  },
+  {
+   "name": "Achievement_11_Id",
+   "displayName": "Prologue Rank S",
+   "description": "",
+   "hidden": 1,
+   "percent": 55.1
+  },
+  {
+   "name": "Achievement_12_Id",
+   "displayName": "Chapter 1 Rank S",
+   "description": "",
+   "hidden": 1,
+   "percent": 18.1
+  },
+  {
+   "name": "Achievement_13_Id",
+   "displayName": "Chapter 2 Rank S",
+   "description": "",
+   "hidden": 1,
+   "percent": 16.3
+  },
+  {
+   "name": "Achievement_14_Id",
+   "displayName": "Chapter 3 Rank S",
+   "description": "",
+   "hidden": 1,
+   "percent": 15.5
+  },
+  {
+   "name": "Achievement_15_Id",
+   "displayName": "Chapter 4 Rank S",
+   "description": "",
+   "hidden": 1,
+   "percent": 16
+  },
+  {
+   "name": "Achievement_16_Id",
+   "displayName": "Chapter 5 Rank S",
+   "description": "",
+   "hidden": 1,
+   "percent": 12.6
+  },
+  {
+   "name": "Achievement_17_Id",
+   "displayName": "Chapter 6 Rank S",
+   "description": "",
+   "hidden": 1,
+   "percent": 10.9
+  },
+  {
+   "name": "Achievement_18_Id",
+   "displayName": "Chapter 7 Rank S",
+   "description": "",
+   "hidden": 1,
+   "percent": 8.3
+  },
+  {
+   "name": "Achievement_19_Id",
+   "displayName": "Chapter 8 Rank S",
+   "description": "",
+   "hidden": 1,
+   "percent": 7.8
+  },
+  {
+   "name": "Achievement_20_Id",
+   "displayName": "All Chapters Rank S",
+   "description": "",
+   "hidden": 1,
+   "percent": 7.1
+  },
+  {
+   "name": "Achievement_21_Id",
+   "displayName": "I'm On It",
+   "description": "",
+   "hidden": 1,
+   "percent": 53.3
+  },
+  {
+   "name": "Achievement_22_Id",
+   "displayName": "Special Agent",
+   "description": "",
+   "hidden": 1,
+   "percent": 12.3
+  },
+  {
+   "name": "Achievement_23_Id",
+   "displayName": "Déjà Vu",
+   "description": "View a memory fragment.",
+   "hidden": 0,
+   "percent": 61.6
+  },
+  {
+   "name": "Achievement_24_Id",
+   "displayName": "Reminiscence",
+   "description": "View 25 memory fragments.",
+   "hidden": 0,
+   "percent": 21.8
+  },
+  {
+   "name": "Achievement_25_Id",
+   "displayName": "Never Forget",
+   "description": "View 50 memory fragments.",
+   "hidden": 0,
+   "percent": 14.4
+  },
+  {
+   "name": "Achievement_26_Id",
+   "displayName": "Entranced",
+   "description": "Trigger a Trance Memory.",
+   "hidden": 0,
+   "percent": 87.9
+  },
+  {
+   "name": "Achievement_27_Id",
+   "displayName": "Smashing Gourds",
+   "description": "",
+   "hidden": 1,
+   "percent": 49.4
+  },
+  {
+   "name": "Achievement_28_Id",
+   "displayName": "A Lotta Hot Air",
+   "description": "",
+   "hidden": 1,
+   "percent": 15.8
+  },
+  {
+   "name": "Achievement_29_Id",
+   "displayName": "(Don't) Spill the Tea",
+   "description": "",
+   "hidden": 1,
+   "percent": 49.3
+  },
+  {
+   "name": "Achievement_30_Id",
+   "displayName": "In Too Steep",
+   "description": "",
+   "hidden": 1,
+   "percent": 23.7
+  },
+  {
+   "name": "Achievement_31_Id",
+   "displayName": "There Can Only Be One",
+   "description": "Play VS Mode for the first time.",
+   "hidden": 0,
+   "percent": 66.3
+  },
+  {
+   "name": "Achievement_32_Id",
+   "displayName": "A Taste for Competition",
+   "description": "Win in VS Mode for the first time.",
+   "hidden": 0,
+   "percent": 63.6
+  },
+  {
+   "name": "Achievement_33_Id",
+   "displayName": "Ultimate Finish",
+   "description": "Get an Ultimate Art Finish in VS Mode.",
+   "hidden": 0,
+   "percent": 52.8
+  },
+  {
+   "name": "Achievement_34_Id",
+   "displayName": "Combo No. 25",
+   "description": "Get a 25-hit combo in VS Mode.",
+   "hidden": 0,
+   "percent": 53.2
+  },
+  {
+   "name": "Achievement_35_Id",
+   "displayName": "Death By a Thousand Cuts",
+   "description": "Finish off your opponent with a Light Attack: 5-Hit Combo in VS Mode.",
+   "hidden": 0,
+   "percent": 12.3
+  },
+  {
+   "name": "Achievement_36_Id",
+   "displayName": "Perfect Record",
+   "description": "Win in VS Mode without losing a single round.",
+   "hidden": 0,
+   "percent": 59
+  },
+  {
+   "name": "Achievement_37_Id",
+   "displayName": "On Second Thought...",
+   "description": "Perform an Emergency Escape in VS Mode.",
+   "hidden": 0,
+   "percent": 62.8
+  },
+  {
+   "name": "Achievement_38_Id",
+   "displayName": "Practice Makes Perfect",
+   "description": "Play Practice mode.",
+   "hidden": 0,
+   "percent": 51.3
+  },
+  {
+   "name": "Achievement_39_Id",
+   "displayName": "A Fast Learner",
+   "description": "Clear a Rank 1 challenge in Training.",
+   "hidden": 0,
+   "percent": 39.2
+  },
+  {
+   "name": "Achievement_40_Id",
+   "displayName": "The Student Becomes The Master",
+   "description": "Clear a Rank 10 challenge in Training.",
+   "hidden": 0,
+   "percent": 18.4
+  },
+  {
+   "name": "Achievement_41_Id",
+   "displayName": "Always Be Prepared",
+   "description": "Clear 10 characters' Rank 10 challenges in Training.",
+   "hidden": 0,
+   "percent": 5.1
+  },
+  {
+   "name": "Achievement_42_Id",
+   "displayName": "One of a Kind",
+   "description": "Customize your Slayer ID.",
+   "hidden": 0,
+   "percent": 38.3
+  },
+  {
+   "name": "Achievement_43_Id",
+   "displayName": "Photogenic",
+   "description": "Collect 200 profile photos, excluding ones from downloadable content.",
+   "hidden": 0,
+   "percent": 25
+  },
+  {
+   "name": "Achievement_44_Id",
+   "displayName": "Memory Lane",
+   "description": "Collect 200 quotes, excluding ones from downloadable content.",
+   "hidden": 0,
+   "percent": 22.3
+  },
+  {
+   "name": "Achievement_45_Id",
+   "displayName": "Audiophile",
+   "description": "Collect 50 music tracks.",
+   "hidden": 0,
+   "percent": 18.8
+  },
+  {
+   "name": "Achievement_46_Id",
+   "displayName": "No Panel Unturned",
+   "description": "Unlock every panel of a single reward board, excluding \"Demons.\"",
+   "hidden": 0,
+   "percent": 29.6
+  }
+ ]
+}

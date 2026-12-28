@@ -1,33 +1,80 @@
 # PC → Switch catalogue
 
-Generated 2026-11-19 by `tools/pc2switch/catalog.js` (no AI). 19999 Switch games, 11152 also on Steam, **9578 with Steam achievements**.
+Generated 2026-12-28 by `tools/pc2switch/catalog.js` (no AI). 20715 Switch games, 11452 also on Steam, **9826 with Steam achievements**.
 
 ## Your games
 
 | Game | Steam | Achievements | Status | Save formats |
 |---|---|---|---|---|
-| BALL x PIT | [BALL x PIT](https://store.steampowered.com/app/2062430)  | 82 | scanned:binary | binary |
-| BioShock 2 Remastered | [BioShock™ 2 Remastered](https://store.steampowered.com/app/409720)  | 53 | scanned:no-save |  |
-| BioShock Remastered | [BioShock™ Remastered](https://store.steampowered.com/app/409710)  | 65 | scanned:text | encrypted, binary, text |
-| Blasphemous | [Blasphemous](https://store.steampowered.com/app/774361)  | 45 | scanned:text | text |
-| COCOON | [COCOON](https://store.steampowered.com/app/1497440)  | 17 | scanned:draftable | json |
-| DAVE THE DIVER | [DAVE THE DIVER](https://store.steampowered.com/app/1868140)  | 56 | scanned:text | binary, text |
-| Disney/Pixar Toy Story 3 Complete Edition | [Disney•Pixar Toy Story 3 Complete Edition](https://store.steampowered.com/app/4049180)  | 41 | scanned:no-save |  |
-| DRAGON QUEST I & II HD-2D Remake | [DRAGON QUEST I & II HD-2D Remake](https://store.steampowered.com/app/2893570)  | 48 | scanned:binary | binary |
-| Grand Theft Auto: San Andreas – The Definitive Edition | [Grand Theft Auto: San Andreas – The Definitive Edition](https://store.steampowered.com/app/1547000)  | 35 | scanned:text | encrypted, text |
-| Hollow Knight | [Hollow Knight](https://store.steampowered.com/app/367520)  | 63 | supported:json | json |
-| It Takes Two | [It Takes Two](https://store.steampowered.com/app/1426210)  | 20 | scanned:draftable | json |
-| Nine Sols | [Nine Sols](https://store.steampowered.com/app/1809540)  | 35 | scanned:binary | encrypted, binary |
-| OCTOPATH TRAVELER II | [OCTOPATH TRAVELER II](https://store.steampowered.com/app/1971650)  | 33 | scanned:no-save |  |
-| Overcooked! 2 | [Overcooked! 2](https://store.steampowered.com/app/728880)  | 54 | scanned:draftable | json |
-| Persona 5 Royal | [Persona 5 Royal](https://store.steampowered.com/app/1687950)  | 53 | scanned:binary | encrypted, binary |
-| SIGNALIS | [SIGNALIS](https://store.steampowered.com/app/1262350)  | 13 | supported:json | json, text, binary |
-| Slay the Spire | [Slay the Spire](https://store.steampowered.com/app/646570)  | 46 | scanned:draftable | json |
-| The Lord of the Rings: War in the North™ - Legacy Edition | [The Lord of the Rings: War in the North™ - Legacy Edition](https://store.steampowered.com/app/2523770)  | 46 | scanned:binary | binary |
-| Ultimate Chicken Horse | [Ultimate Chicken Horse](https://store.steampowered.com/app/386940)  | 31 | scanned:text | text |
-| Vampire Crawlers: The Turbo Wildcard from Vampire Survivors | [Vampire Crawlers: The Turbo Wildcard from Vampire Survivors](https://store.steampowered.com/app/3265700)  | 161 | scanned:draftable | json |
-| Vampire Survivors | [Vampire Survivors](https://store.steampowered.com/app/1794680)  | 243 | scanned:draftable | json |
-| Wizard of Legend 2 | [Wizard of Legend 2](https://store.steampowered.com/app/2193540)  | 41 | scanned:text | binary, text |
+| Aeterna Noctis | [Aeterna Noctis](https://store.steampowered.com/app/1517970)  | 142 | supported:json |  |
+| Balatro | [Balatro](https://store.steampowered.com/app/2379780)  | 31 | supported:lua |  |
+| BALL x PIT | [BALL x PIT](https://store.steampowered.com/app/2062430)  | 82 | supported:nrbf |  |
+| BioShock Remastered | [BioShock](https://store.steampowered.com/app/4029400) (normalized) | 0 | playtime-only |  |
+| Blasphemous | [Blasphemous](https://store.steampowered.com/app/774361)  | 45 | supported:nrbf |  |
+| Bluey: The Videogame | [Bluey: The Videogame](https://store.steampowered.com/app/2078350)  | 22 | supported:binary_le |  |
+| Cat Quest | [Cat Quest](https://store.steampowered.com/app/593280)  | 12 | supported:json |  |
+| Celeste | [Celeste](https://store.steampowered.com/app/504230)  | 32 | supported:xml |  |
+| COCOON | [COCOON](https://store.steampowered.com/app/1497440)  | 17 | playtime-only |  |
+| Crash Bandicoot™ 4: It’s About Time | [Crash Bandicoot™ 4: It’s About Time](https://store.steampowered.com/app/1378990)  | 51 | supported:gvas |  |
+| Croc Legend of the Gobbos | [Croc Legend of the Gobbos](https://store.steampowered.com/app/3043940)  | 36 | supported:binary_le |  |
+| CrossCode | [CrossCode](https://store.steampowered.com/app/368340)  | 86 | supported:json |  |
+| Cuphead | [Cuphead](https://store.steampowered.com/app/268910)  | 42 | supported:json |  |
+| DAVE THE DIVER | [DAVE THE DIVER](https://store.steampowered.com/app/1868140)  | 56 | supported:json |  |
+| DELTARUNE | [DELTARUNE](https://store.steampowered.com/app/1671210)  | 0 | supported:deltarune |  |
+| Demon Slayer -Kimetsu no Yaiba- The Hinokami Chronicles | [Demon Slayer -Kimetsu no Yaiba- The Hinokami Chronicles](https://store.steampowered.com/app/1490890)  | 47 | supported:gvas |  |
+| Demon Slayer -Kimetsu no Yaiba- The Hinokami Chronicles 2 | [Demon Slayer -Kimetsu no Yaiba- The Hinokami Chronicles 2](https://store.steampowered.com/app/2928600)  | 38 | supported:gvas |  |
+| Doki Doki Literature Club Plus! | [Doki Doki Literature Club Plus!](https://store.steampowered.com/app/1388880)  | 19 | supported:nrbf |  |
+| DRAGON QUEST I & II HD-2D Remake | [DRAGON QUEST I & II HD-2D Remake](https://store.steampowered.com/app/2893570)  | 48 | playtime-only |  |
+| Enter the Gungeon | [Enter the Gungeon](https://store.steampowered.com/app/311690)  | 54 | supported:json |  |
+| FEZ | [FEZ](https://store.steampowered.com/app/224760) (exact-short) | 12 | supported:fez |  |
+| Grand Theft Auto: San Andreas – The Definitive Edition | [Grand Theft Auto: San Andreas – The Definitive Edition](https://store.steampowered.com/app/1547000)  | 35 | playtime-only |  |
+| Hades | [Hades](https://store.steampowered.com/app/1145360) (exact-short) | 49 | supported:sgb |  |
+| Heavenly Bodies | [Heavenly Bodies](https://store.steampowered.com/app/1138850)  | 25 | supported:es3 |  |
+| Hollow Knight | [Hollow Knight](https://store.steampowered.com/app/367520)  | 63 | supported:json |  |
+| Hollow Knight: Silksong | [Hollow Knight: Silksong](https://store.steampowered.com/app/1030300)  | 52 | supported:json |  |
+| It Takes Two | [It Takes Two](https://store.steampowered.com/app/1426210)  | 20 | playtime-only |  |
+| Ittle Dew | [Ittle Dew](https://store.steampowered.com/app/241320)  | 15 | supported:xml |  |
+| Katana ZERO | [Katana ZERO](https://store.steampowered.com/app/460950)  | 22 | supported:gamemaker |  |
+| Ken Follett's The Pillars of the Earth | [Ken Follett's The Pillars of the Earth](https://store.steampowered.com/app/234270)  | 41 | supported:gamemaker |  |
+| Little Goody Two Shoes | [Little Goody Two Shoes](https://store.steampowered.com/app/1812370)  | 40 | supported:json |  |
+| Maestro | [Maestro](https://store.steampowered.com/app/2701700)  | 53 | supported:gvas |  |
+| Matchpoint - Tennis Championships | [Matchpoint - Tennis Championships](https://store.steampowered.com/app/1345760)  | 23 | supported:json |  |
+| Monster Hunter Rise | [MONSTER HUNTER RISE](https://store.steampowered.com/app/1446780)  | 100 | supported:mhrise |  |
+| Moonlighter | [Moonlighter](https://store.steampowered.com/app/606150)  | 67 | supported:json |  |
+| Nine Sols | [Nine Sols](https://store.steampowered.com/app/1809540)  | 35 | playtime-only |  |
+| No More Heroes 3 | [No More Heroes 3](https://store.steampowered.com/app/1744330)  | 51 | supported:gvas |  |
+| Octopath Traveler™ | [OCTOPATH TRAVELER™](https://store.steampowered.com/app/921570)  | 88 | supported:gvas |  |
+| Once Upon A KATAMARI | [Once Upon A KATAMARI](https://store.steampowered.com/app/1880620)  | 38 | playtime-only |  |
+| Once Upon A KATAMARI | [Once Upon A KATAMARI](https://store.steampowered.com/app/1880620)  | 38 | playtime-only |  |
+| Overcooked! 2 | [Overcooked! 2](https://store.steampowered.com/app/728880)  | 54 | playtime-only |  |
+| Overcooked! All You Can Eat | [Overcooked! All You Can Eat](https://store.steampowered.com/app/1243830)  | 42 | supported:json |  |
+| PAW Patrol World | [PAW Patrol World](https://store.steampowered.com/app/1952520)  | 21 | supported:gvas |  |
+| PC Building Simulator | [PC Building Simulator](https://store.steampowered.com/app/621060)  | 94 | supported:nrbf |  |
+| Persona 5 Royal | [Persona 5 Royal](https://store.steampowered.com/app/1687950)  | 53 | playtime-only |  |
+| Poppy Playtime: Chapter 1 | [Poppy Playtime](https://store.steampowered.com/app/1721470) (main-title) | 100 | supported:gvas |  |
+| Poppy Playtime: Chapter 2 | [Poppy Playtime](https://store.steampowered.com/app/1721470) (main-title) | 100 | supported:gvas |  |
+| Risk of Rain 2 | [Risk of Rain 2](https://store.steampowered.com/app/632360)  | 205 | supported:binary_le |  |
+| Sifu | [Sifu](https://store.steampowered.com/app/2138710) (exact-short) | 61 | supported:gvas |  |
+| SIGNALIS | [SIGNALIS](https://store.steampowered.com/app/1262350)  | 13 | supported:json |  |
+| Slay the Spire | [Slay the Spire](https://store.steampowered.com/app/646570)  | 46 | supported:json |  |
+| Sonic Mania | [Sonic Mania](https://store.steampowered.com/app/584400)  | 18 | supported:binary_le |  |
+| Sonic Origins | [Sonic Origins](https://store.steampowered.com/app/1794960)  | 36 | supported:binary_le |  |
+| SpongeBob SquarePants™: The Patrick Star Game | [SpongeBob SquarePants™: The Patrick Star Game](https://store.steampowered.com/app/2322380)  | 34 | supported:json |  |
+| Stardew Valley | [Stardew Valley](https://store.steampowered.com/app/413150)  | 49 | supported:xml |  |
+| Teenage Mutant Ninja Turtles: Shredder's Revenge | [Teenage Mutant Ninja Turtles: Shredder's Revenge](https://store.steampowered.com/app/1361510)  | 30 | supported:binary_le |  |
+| Tetris® Effect: Connected | [Tetris® Effect: Connected](https://store.steampowered.com/app/1003590)  | 43 | supported:gvas |  |
+| The Binding of Isaac: Afterbirth+ | [The Binding of Isaac](https://store.steampowered.com/app/113200) (main-title) | 99 | supported:binary_le |  |
+| The Binding of Isaac: Afterbirth+ | [The Binding of Isaac](https://store.steampowered.com/app/113200) (main-title) | 99 | supported:binary_le |  |
+| The Drifter | [Drifter](https://store.steampowered.com/app/259450)  | 0 | supported:drifter |  |
+| The Lord of the Rings: War in the North™ - Legacy Edition | [The Lord of the Rings: War in the North™ - Legacy Edition](https://store.steampowered.com/app/2523770)  | 46 | playtime-only |  |
+| Ultimate Chicken Horse | [Ultimate Chicken Horse](https://store.steampowered.com/app/386940)  | 31 | playtime-only |  |
+| UNSIGHTED | [UNSIGHTED](https://store.steampowered.com/app/1062110)  | 42 | supported:nrbf |  |
+| Untitled Goose Game | [Untitled Goose Game](https://store.steampowered.com/app/837470)  | 25 | supported:nrbf |  |
+| Vampire Crawlers: The Turbo Wildcard from Vampire Survivors | [Vampire Crawlers: The Turbo Wildcard from Vampire Survivors](https://store.steampowered.com/app/3265700)  | 161 | supported:json |  |
+| Vampire Survivors | [Vampire Survivors](https://store.steampowered.com/app/1794680)  | 243 | supported:json |  |
+| We Love Katamari REROLL+ Royal Reverie | [We Love Katamari REROLL+ Royal Reverie](https://store.steampowered.com/app/1730700)  | 35 | supported:binary_le |  |
+| We Love Katamari REROLL+ Royal Reverie | [We Love Katamari REROLL+ Royal Reverie](https://store.steampowered.com/app/1730700)  | 35 | supported:binary_le |  |
+| Wizard of Legend 2 | [Wizard of Legend 2](https://store.steampowered.com/app/2193540)  | 41 | playtime-only |  |
 
 Status: `supported:<reader>` = save-based set exists · `scanned:draftable` = readable save, run draft.js · `scanned:text` = text save, reader needed · `scanned:binary`/`encrypted` = manual work · `playtime-only` = only play-log achievements so far.
 
@@ -36,13 +83,14 @@ Status: `supported:<reader>` = save-based set exists · `scanned:draftable` = re
 | Game | Steam app | Achievements | Match |
 |---|---|---|---|
 | Zaccaria Pinball | 444930 | 5000 | exact |
-| Coloring Pixels: Collection 1 | 897330 | 2494 | main-title |
-| Coloring Pixels: Collection 2 | 897330 | 2494 | main-title |
-| Coloring Pixels: Collection 3 | 897330 | 2494 | main-title |
-| Coloring Pixels: Collection 4 | 897330 | 2494 | main-title |
-| Coloring Pixels: Collection 5 | 897330 | 2494 | main-title |
-| Coloring Pixels: Collection 6 | 897330 | 2494 | main-title |
-| Coloring Pixels: Collection 7 | 897330 | 2494 | main-title |
+| Coloring Pixels: Collection 1 | 897330 | 2521 | main-title |
+| Coloring Pixels: Collection 2 | 897330 | 2521 | main-title |
+| Coloring Pixels: Collection 3 | 897330 | 2521 | main-title |
+| Coloring Pixels: Collection 4 | 897330 | 2521 | main-title |
+| Coloring Pixels: Collection 5 | 897330 | 2521 | main-title |
+| Coloring Pixels: Collection 6 | 897330 | 2521 | main-title |
+| Coloring Pixels: Collection 7 | 897330 | 2521 | main-title |
+| Coloring Pixels: Collection 8 | 897330 | 2521 | main-title |
 | PAYDAY 2 | 218620 | 1342 | exact |
 | Siralim 3 | 841770 | 1172 | exact |
 | Idle Champions of the Forgotten Realms | 627690 | 867 | exact |
@@ -53,7 +101,7 @@ Status: `supported:<reader>` = save-based set exists · `scanned:draftable` = re
 | Sid Meier’s Civilization VI | 289070 | 320 | exact |
 | Siralim Ultimate | 1289810 | 320 | exact |
 | SMITE | 386360 | 319 | exact-short |
-| Dead by Daylight | 381210 | 311 | exact |
+| Dead by Daylight | 381210 | 318 | exact |
 | Cooking Simulator | 641320 | 302 | exact |
 | Cooking Simulator - Pizza | 641320 | 302 | main-title |
 | Barony | 371970 | 301 | exact |
@@ -61,19 +109,20 @@ Status: `supported:<reader>` = save-based set exists · `scanned:draftable` = re
 | Northgard | 466560 | 289 | normalized |
 | Watch | 894060 | 289 | exact-short |
 | Tomb Raider I-III Remastered Starring Lara Croft | 2478970 | 284 | exact |
+| Wartales | 1527950 | 256 | exact |
+| Suzerain | 1207650 | 253 | exact |
 | Vault of the Void | 1135810 | 251 | exact |
 | hexceed | 1463920 | 250 | exact |
 | Plague Inc: Evolved | 246620 | 250 | exact |
 | Vampire Survivors | 1794680 | 243 | exact |
 | Volcano Princess | 1669980 | 235 | exact |
-| Wartales | 1527950 | 235 | exact |
 | High Times | 2251220 | 232 | exact |
+| Yet Another Zombie Survivors | 2163330 | 229 | exact |
 | Army of Ruin | 1918040 | 221 | exact |
 | Dead Effect 2 | 394760 | 220 | exact |
 | Rabi-Ribi | 400910 | 220 | exact |
-| Suzerain | 1207650 | 220 | exact |
+| Car Dealer Simulator: Retro Car for Sale | 2404880 | 215 | main-title |
 | Vampire Hunters | 2206270 | 215 | exact |
-| Car Dealer Simulator: Retro Car for Sale | 2404880 | 209 | main-title |
 | Risk of Rain 2 | 632360 | 205 | exact |
 | Book of Demons | 449960 | 202 | exact |
 | DC Universe™ Online | 24200 | 202 | exact |
@@ -91,12 +140,13 @@ Status: `supported:<reader>` = save-based set exists · `scanned:draftable` = re
 | Dice A Million | 3430340 | 178 | exact |
 | Reus 2 | 1875060 | 177 | exact |
 | Eternal Card Game | 531640 | 176 | exact |
-| Mini Motorways | 1127500 | 170 | exact |
+| Mini Motorways | 1127500 | 175 | exact |
 | Tale of Immortal | 1468810 | 169 | exact |
 | Tomb Raider IV-VI Remastered | 2525380 | 168 | exact |
 | Maddening Euphoria | 725380 | 163 | exact |
 | Vampire Crawlers: The Turbo Wildcard from Vampire Survivors | 3265700 | 161 | exact |
 | Summum Aeterna | 1815230 | 160 | exact |
+| Across the Obelisk | 1385380 | 158 | exact |
 | No Place Like Home | 1472660 | 158 | exact |
 | Warm Snow | 1296830 | 158 | exact |
 | dotAGE | 638510 | 157 | exact |
@@ -104,11 +154,11 @@ Status: `supported:<reader>` = save-based set exists · `scanned:draftable` = re
 | Heroine Anthem Zero 2 : Scalescars Oath | 787850 | 156 | exact |
 | Human: Fall Flat | 477160 | 155 | exact |
 | Risk of Rain Returns | 1337520 | 155 | exact |
+| Look Outside | 3373660 | 152 | exact |
 | AMAZE! | 604780 | 150 | exact-short |
 | Caves of Qud | 333640 | 150 | exact |
 | They Bleed Pixels | 211260 | 150 | exact |
 | Nightmare Reaper | 1051690 | 149 | exact |
-| Across the Obelisk | 1385380 | 148 | exact |
 | Aeterna Noctis | 1517970 | 142 | exact |
 | Stellar Interface | 517330 | 142 | exact |
 | Ultimate Fishing Simulator | 468920 | 142 | exact |
@@ -120,6 +170,7 @@ Status: `supported:<reader>` = save-based set exists · `scanned:draftable` = re
 | Cities: Skylines - Nintendo Switch™ Edition | 255710 | 135 | normalized |
 | Ember Knights | 1135230 | 135 | exact |
 | Prime World: Defenders | 235360 | 134 | exact |
+| SULFUR | 2124120 | 134 | exact |
 | Fabled Lands | 1299620 | 133 | exact |
 | Achilles: Survivor | 2922410 | 132 | exact |
 | Slay the Princess - The Pristine Cut | 1989270 | 131 | exact |
@@ -153,6 +204,7 @@ Status: `supported:<reader>` = save-based set exists · `scanned:draftable` = re
 | Torchlight II | 200710 | 119 | exact |
 | UnExplored | 506870 | 119 | exact |
 | Outlanders | 1766720 | 116 | exact |
+| Frostpunk | 323190 | 115 | exact |
 | Tallowmere 2: Curse of the Kittens | 655740 | 115 | exact |
 | Titan Quest | 475150 | 115 | normalized |
 | Heroes of Hammerwatch - Ultimate Edition | 677120 | 114 | normalized |
@@ -174,11 +226,12 @@ Status: `supported:<reader>` = save-based set exists · `scanned:draftable` = re
 | Bum Simulator | 855740 | 105 | exact |
 | Gas Guzzlers Extreme | 243800 | 105 | exact |
 | Spyro™ Reignited Trilogy | 996580 | 105 | exact |
+| Tape to Tape | 1566200 | 105 | exact |
+| Vivid World | 2468550 | 105 | exact |
 | Minecraft Dungeons | 1672970 | 104 | exact |
 | Wildkeepers Rising | 2995560 | 104 | exact |
 | Digimon Story Cyber Sleuth: Complete Edition | 1042550 | 103 | exact |
 | Forager | 751780 | 103 | exact |
-| Growtopia | 866020 | 103 | exact |
 | Scarlet Tower | 2181720 | 103 | exact |
 | Swaps and Traps | 670610 | 103 | exact |
 | Ticket to Ride® | 2477010 | 103 | exact |
@@ -220,6 +273,7 @@ Status: `supported:<reader>` = save-based set exists · `scanned:draftable` = re
 | Lines Infinite | 733050 | 100 | exact |
 | LumenTale: Memories of Trey | 2261430 | 100 | exact |
 | Luna & Monsters Tower Defense -The deprived magical kingdom- | 2192480 | 100 | exact |
+| Momolitos | 3991200 | 100 | exact |
 | Monster Hunter Rise | 1446780 | 100 | exact |
 | New Star Manager | 883130 | 100 | exact |
 | Nora: The Wannabe Alchemist | 1798720 | 100 | exact |
@@ -238,6 +292,7 @@ Status: `supported:<reader>` = save-based set exists · `scanned:draftable` = re
 | Spirit Hunters: Infinite Horde | 1914580 | 100 | exact |
 | Still Joking: Visual Novel | 2147330 | 100 | main-title |
 | Tenement | 3257220 | 100 | exact |
+| The Return of Illunes | 5193430 | 100 | exact |
 | The Wonderful 101: Remastered | 1190400 | 100 | exact |
 | Ultimate Anime Jigsaw Puzzle | 2319370 | 100 | exact |
 | We. The Refugees: Ticket to Europe | 2094580 | 100 | exact |
@@ -252,6 +307,7 @@ Status: `supported:<reader>` = save-based set exists · `scanned:draftable` = re
 | The Binding of Isaac: Afterbirth+ | 113200 | 99 | main-title |
 | The Binding of Isaac: Afterbirth+ | 113200 | 99 | main-title |
 | Vagrus - The Riven Realms | 909660 | 99 | exact |
+| Astralis : Dawnblades | 4233920 | 98 | exact |
 | Bulanci | 1732920 | 98 | exact |
 | Evil Defenders | 412520 | 98 | exact |
 | Goodboy Galaxy | 2705890 | 98 | exact |
@@ -319,19 +375,10 @@ Status: `supported:<reader>` = save-based set exists · `scanned:draftable` = re
 | Abandon Ship | 551860 | 87 | exact |
 | Cat God Ranch | 2797340 | 87 | exact |
 | Date Z | 1567890 | 87 | exact |
+| Mars Clicker | 3272970 | 87 | exact |
 | Railway Empire 2 - Nintendo Switch™ Edition | 1644320 | 87 | normalized |
 | Saturday Morning RPG | 263320 | 87 | exact |
 | Saturday Morning RPG | 263320 | 87 | exact |
 | The Long Dark | 305620 | 87 | exact |
 | Ato | 1096180 | 86 | exact-short |
 | Banana-Clicker | 2322080 | 86 | exact |
-| CrossCode | 368340 | 86 | exact |
-| In Celebration of Violence | 509570 | 86 | exact |
-| Realm of Ink | 2597080 | 86 | exact |
-| Worlds of Magic: Planar Conquest | 265970 | 86 | main-title |
-| Cricket Captain 2023 | 2333390 | 85 | exact |
-| Dorfromantik | 1455840 | 85 | exact |
-| FINAL FANTASY IX | 377840 | 85 | exact |
-| Hextones | 1570750 | 85 | exact |
-| Mandragora: Whispers of the Witch Tree | 1721060 | 85 | exact |
-| Marble It Up! Ultra | 864060 | 85 | exact |

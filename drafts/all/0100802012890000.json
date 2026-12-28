@@ -1,0 +1,45 @@
+{
+ "title_id": "0100802012890000",
+ "name": "Songs for a Hero: Definitive Edition",
+ "reader": "nrbf",
+ "save_files": [
+  "save0",
+  "save1",
+  "save2",
+  "save3",
+  "save4"
+ ],
+ "_steam_appid": 389170,
+ "_generated": "pc2switch (review before use)",
+ "achievements": [
+  {
+   "id": "new_achievement_26",
+   "name": "Lethal Weapon 2",
+   "desc": "Kill 200 enemies",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "saveInfo/enemiesKilled",
+    "target": 200
+   },
+   "_draft": "maybe",
+   "_api": "NEW_ACHIEVEMENT_26",
+   "_steam_percent": 44.9
+  },
+  {
+   "id": "new_achievement_27",
+   "name": "Lethal Weapon",
+   "desc": "Kill 100 enemies",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "saveInfo/enemiesKilled",
+    "target": 100
+   },
+   "_draft": "maybe",
+   "_api": "NEW_ACHIEVEMENT_27",
+   "_steam_percent": 56.6
+  }
+ ],
+ "_compat": "switch"
+}

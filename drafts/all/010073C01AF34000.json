@@ -1,0 +1,110 @@
+{
+ "title_id": "010073C01AF34000",
+ "name": "LEGO® Horizon Adventures™",
+ "reader": "gvas",
+ "save_files": [
+  "SaveSlot_0",
+  "SaveGameManifest",
+  "ProfileUserSettings",
+  "EnhancedInputUserSettings",
+  "SaveSlot_1",
+  "SaveSlot_2",
+  "SaveSlot_3",
+  "SaveSlot_4"
+ ],
+ "_steam_appid": 2428810,
+ "_generated": "pc2switch (review before use)",
+ "achievements": [
+  {
+   "id": "achievement_chapter1",
+   "name": "Out of the Woods",
+   "desc": "Out of the Woods",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "ProgressionData/CurrentChapterIdx",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "ACHIEVEMENT_CHAPTER1",
+   "hidden": true,
+   "_steam_percent": 53
+  },
+  {
+   "id": "achievement_chapter2",
+   "name": "Climb Every Mountain",
+   "desc": "Climb Every Mountain",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "ProgressionData/CurrentChapterIdx",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "ACHIEVEMENT_CHAPTER2",
+   "hidden": true,
+   "_steam_percent": 37.4
+  },
+  {
+   "id": "achievement_chapter3",
+   "name": "Farewell to the Jungle",
+   "desc": "Farewell to the Jungle",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "ProgressionData/CurrentChapterIdx",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "ACHIEVEMENT_CHAPTER3",
+   "hidden": true,
+   "_steam_percent": 30.1
+  },
+  {
+   "id": "achievement_chapter4",
+   "name": "Dune and Dusted",
+   "desc": "Dune and Dusted",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "ProgressionData/CurrentChapterIdx",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "ACHIEVEMENT_CHAPTER4",
+   "hidden": true,
+   "_steam_percent": 25.9
+  },
+  {
+   "id": "achievement_chapter5",
+   "name": "Light My Spire",
+   "desc": "Light My Spire",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "ProgressionData/CurrentChapterIdx",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "ACHIEVEMENT_CHAPTER5",
+   "hidden": true,
+   "_steam_percent": 24.9
+  },
+  {
+   "id": "achievement_fullparty",
+   "name": "Together At Last",
+   "desc": "Together At Last",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "CustomizationData/LastPlaytimeCharacterWasCustomized[0]/Value",
+    "target": 1655
+   },
+   "_draft": "maybe",
+   "_api": "ACHIEVEMENT_FULLPARTY",
+   "hidden": true,
+   "_steam_percent": 40.1
+  }
+ ],
+ "_compat": "switch"
+}

@@ -1,0 +1,17 @@
+{
+ "title_id": "010001400E474000",
+ "name": "Subdivision Infinity DX",
+ "reader": "gvas",
+ "save_files": [
+  "sisf_0",
+  "sisettings",
+  "sisf_1",
+  "sisf_2",
+  "sisf_3",
+  "sisf_4"
+ ],
+ "_steam_appid": 908790,
+ "_generated": "pc2switch (review before use)",
+ "achievements": [],
+ "_compat": "switch"
+}

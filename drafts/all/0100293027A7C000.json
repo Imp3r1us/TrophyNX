@@ -1,0 +1,17 @@
+{
+ "title_id": "0100293027A7C000",
+ "name": "SPORTAL",
+ "reader": "nrbf",
+ "save_files": [
+  "Slot0/Save",
+  "Common/CommonSaveData",
+  "Slot1/Save",
+  "Slot2/Save",
+  "Slot3/Save",
+  "Slot4/Save"
+ ],
+ "_steam_appid": 3146440,
+ "_generated": "pc2switch (review before use)",
+ "achievements": [],
+ "_compat": "switch"
+}

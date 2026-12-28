@@ -1,0 +1,16 @@
+{
+ "title_id": "01005AA01E9CC000",
+ "name": "Heretic's Fork",
+ "reader": "gamemaker",
+ "save_files": [
+  "FULL/save0.txt",
+  "FULL/save1.txt",
+  "FULL/save2.txt",
+  "FULL/save3.txt",
+  "FULL/save4.txt"
+ ],
+ "_steam_appid": 2181610,
+ "_generated": "pc2switch (review before use)",
+ "achievements": [],
+ "_compat": "switch"
+}

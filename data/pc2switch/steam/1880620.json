@@ -1,0 +1,272 @@
+{
+ "appid": 1880620,
+ "name": "Once Upon A KATAMARI",
+ "achievements": [
+  {
+   "name": "NEW_ACHIEVEMENT_1_0",
+   "displayName": "MIGHTY King Of All Cosmos",
+   "description": "Acquire all achievements.",
+   "hidden": 0,
+   "percent": 9.4
+  },
+  {
+   "name": "NEW_ACHIEVEMENT_1_1",
+   "displayName": "The King Of Tall Castles",
+   "description": "Collect all crowns from [As Large As Possible 1] and [As Fast As Possible 1].",
+   "hidden": 0,
+   "percent": 31.7
+  },
+  {
+   "name": "NEW_ACHIEVEMENT_1_2",
+   "displayName": "The King Of Mt. Fuji",
+   "description": "Collect all crowns from [As Large As Possible 2] and [As Fast As Possible 2].",
+   "hidden": 0,
+   "percent": 19.9
+  },
+  {
+   "name": "NEW_ACHIEVEMENT_1_3",
+   "displayName": "The King Of Sky Clouds",
+   "description": "Collect all crowns from [As Large As Possible 3] and [As Fast As Possible 3].",
+   "hidden": 0,
+   "percent": 17.5
+  },
+  {
+   "name": "NEW_ACHIEVEMENT_1_4",
+   "displayName": "The King Of Big Moons",
+   "description": "Collect all crowns from [As Large As Possible 4] and [As Fast As Possible 4].",
+   "hidden": 0,
+   "percent": 16.8
+  },
+  {
+   "name": "NEW_ACHIEVEMENT_1_5",
+   "displayName": "The King Of Hot Suns",
+   "description": "Collect all crowns from [As Large As Possible 5] and [As Fast As Possible 5].",
+   "hidden": 0,
+   "percent": 13.7
+  },
+  {
+   "name": "NEW_ACHIEVEMENT_1_6",
+   "displayName": "The King Of Cultured Taste",
+   "description": "Collect all crowns from [Only Fifty (Appraisal)].",
+   "hidden": 0,
+   "percent": 32
+  },
+  {
+   "name": "NEW_ACHIEVEMENT_1_7",
+   "displayName": "The King Of Immaculateness",
+   "description": "Collect all crowns from [Tidy It Up].",
+   "hidden": 0,
+   "percent": 49.6
+  },
+  {
+   "name": "NEW_ACHIEVEMENT_1_8",
+   "displayName": "The King Of Gourmet Food",
+   "description": "Collect all crowns from [Lots of Food 1], [Lots of Food 2], and [Lots of Food 3].",
+   "hidden": 0,
+   "percent": 17.5
+  },
+  {
+   "name": "NEW_ACHIEVEMENT_1_9",
+   "displayName": "The King Of Spooky Spirits",
+   "description": "Collect all crowns from [Lots of Yokai].",
+   "hidden": 0,
+   "percent": 21.9
+  },
+  {
+   "name": "NEW_ACHIEVEMENT_1_10",
+   "displayName": "The King Of Money Showers",
+   "description": "Collect all crowns from [Lots of Coins].",
+   "hidden": 0,
+   "percent": 15.6
+  },
+  {
+   "name": "NEW_ACHIEVEMENT_1_11",
+   "displayName": "The King Of Wrangling Cowbears",
+   "description": "Collect all crowns from [Cowbear Pasture].",
+   "hidden": 0,
+   "percent": 14.1
+  },
+  {
+   "name": "NEW_ACHIEVEMENT_1_12",
+   "displayName": "The King Of Chugging Anything",
+   "description": "Collect all crowns from [Lots of Drinks].",
+   "hidden": 0,
+   "percent": 23.4
+  },
+  {
+   "name": "NEW_ACHIEVEMENT_1_13",
+   "displayName": "The King Of Tumbling Away",
+   "description": "Collect all crowns from [Tumbleweed Terror].",
+   "hidden": 0,
+   "percent": 32
+  },
+  {
+   "name": "NEW_ACHIEVEMENT_1_14",
+   "displayName": "The King Of Shining Gold",
+   "description": "Collect all crowns from [Lots of Gold] and [Hurry, the Gold].",
+   "hidden": 0,
+   "percent": 22.5
+  },
+  {
+   "name": "NEW_ACHIEVEMENT_1_15",
+   "displayName": "The King Of Ocean Adventure",
+   "description": "Collect all crowns from [As Large As Possible (Sea)] and [As Fast As Possible (Ghost Ship)].",
+   "hidden": 0,
+   "percent": 21.5
+  },
+  {
+   "name": "NEW_ACHIEVEMENT_1_16",
+   "displayName": "The King Of Chasing Dreams",
+   "description": "Collect all crowns from [Perfect-Sized Skull].",
+   "hidden": 0,
+   "percent": 18.9
+  },
+  {
+   "name": "NEW_ACHIEVEMENT_1_17",
+   "displayName": "The King Of Steering Ships",
+   "description": "Collect all crowns from [Build a Ship].",
+   "hidden": 0,
+   "percent": 36.6
+  },
+  {
+   "name": "NEW_ACHIEVEMENT_1_18",
+   "displayName": "The King Of Achieving Glory",
+   "description": "Collect all crowns from [As Large As Possible (Race)].",
+   "hidden": 0,
+   "percent": 23.6
+  },
+  {
+   "name": "NEW_ACHIEVEMENT_1_19",
+   "displayName": "The King Of Generous Hearts",
+   "description": "Collect all crowns from [Pharaoh's Request].",
+   "hidden": 0,
+   "percent": 35.5
+  },
+  {
+   "name": "NEW_ACHIEVEMENT_1_20",
+   "displayName": "The King Of Saving Environment",
+   "description": "Collect all crowns from [Green Desert].",
+   "hidden": 0,
+   "percent": 29.2
+  },
+  {
+   "name": "NEW_ACHIEVEMENT_1_21",
+   "displayName": "The King Of Stylish Bandages",
+   "description": "Collect all crowns from [Hurry, the Mummies].",
+   "hidden": 0,
+   "percent": 34.8
+  },
+  {
+   "name": "NEW_ACHIEVEMENT_1_22",
+   "displayName": "The King Of Discovering Traps",
+   "description": "Collect all crowns from [Perfect-Sized Coffin].",
+   "hidden": 0,
+   "percent": 18
+  },
+  {
+   "name": "NEW_ACHIEVEMENT_1_23",
+   "displayName": "The King Of Eccentric Analogies",
+   "description": "Collect all crowns from [Philosopher Hunt].",
+   "hidden": 0,
+   "percent": 30.9
+  },
+  {
+   "name": "NEW_ACHIEVEMENT_1_24",
+   "displayName": "The King Of Wielding Roses",
+   "description": "Collect all crowns from [Lots of Roses] and [Hurry, the Roses].",
+   "hidden": 0,
+   "percent": 16.8
+  },
+  {
+   "name": "NEW_ACHIEVEMENT_1_25",
+   "displayName": "The King Of Fiery Passion",
+   "description": "Collect all crowns from [Light the Sacred Fire].",
+   "hidden": 0,
+   "percent": 22.8
+  },
+  {
+   "name": "NEW_ACHIEVEMENT_1_26",
+   "displayName": "The King Of Dashing Poses",
+   "description": "Collect all crowns from [Build a Haniwa].",
+   "hidden": 0,
+   "percent": 19.4
+  },
+  {
+   "name": "NEW_ACHIEVEMENT_1_27",
+   "displayName": "The King Of Treasure Hunting",
+   "description": "Collect all crowns from [Dig a Hole].",
+   "hidden": 0,
+   "percent": 41.1
+  },
+  {
+   "name": "NEW_ACHIEVEMENT_1_28",
+   "displayName": "The King Of Remembering Cousins",
+   "description": "Collect all crowns from [Tag, You're It! 1].",
+   "hidden": 0,
+   "percent": 11.3
+  },
+  {
+   "name": "NEW_ACHIEVEMENT_1_29",
+   "displayName": "The King Of Superb Skating",
+   "description": "Collect all crowns from [Lots of Icicles].",
+   "hidden": 0,
+   "percent": 35.6
+  },
+  {
+   "name": "NEW_ACHIEVEMENT_1_30",
+   "displayName": "The King Of Conquering Cold",
+   "description": "Collect all crowns from [Perfect-Sized Mammoth].",
+   "hidden": 0,
+   "percent": 26.1
+  },
+  {
+   "name": "NEW_ACHIEVEMENT_1_31",
+   "displayName": "The King Of Learning Cousins",
+   "description": "Collect all crowns from [Tag, You're It! 2].",
+   "hidden": 0,
+   "percent": 11.2
+  },
+  {
+   "name": "NEW_ACHIEVEMENT_2_0",
+   "displayName": "The King Of Evolving Possibility",
+   "description": "Collect all crowns from [Lots of Dinosaurs].",
+   "hidden": 0,
+   "percent": 50
+  },
+  {
+   "name": "NEW_ACHIEVEMENT_2_1",
+   "displayName": "The King Of Loving Animals",
+   "description": "Collect all crowns from [Only Fifty].",
+   "hidden": 0,
+   "percent": 24.6
+  },
+  {
+   "name": "NEW_ACHIEVEMENT_2_2",
+   "displayName": "The King Of Fabulous Swimming",
+   "description": "Collect all crowns from [As Large As Possible (Pond)].",
+   "hidden": 0,
+   "percent": 46.3
+  },
+  {
+   "name": "NEW_ACHIEVEMENT_2_3",
+   "displayName": "The King Of Secret Recipes",
+   "description": "Collect all crowns from [Rev Up Those Fryers].",
+   "hidden": 0,
+   "percent": 17.3
+  },
+  {
+   "name": "NEW_ACHIEVEMENT_2_4",
+   "displayName": "The King Of Scarfing Sweets",
+   "description": "Collect all crowns from [Lots of Sweeeeeeeeets].",
+   "hidden": 0,
+   "percent": 13.7
+  },
+  {
+   "name": "NEW_ACHIEVEMENT_2_5",
+   "displayName": "The King Of Nostalgic Memories",
+   "description": "Collect all crowns from [Make a Star Again 1].",
+   "hidden": 0,
+   "percent": 15.8
+  }
+ ]
+}

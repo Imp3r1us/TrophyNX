@@ -1,0 +1,349 @@
+{
+ "appid": 413150,
+ "name": "Stardew Valley",
+ "achievements": [
+  {
+   "name": "a0",
+   "displayName": "Greenhorn",
+   "description": "Earn 15,000g",
+   "hidden": 0,
+   "percent": 62.7
+  },
+  {
+   "name": "1",
+   "displayName": "Cowpoke",
+   "description": "Earn 50,000g",
+   "hidden": 0,
+   "percent": 55.4
+  },
+  {
+   "name": "2",
+   "displayName": "Homesteader",
+   "description": "Earn 250,000g",
+   "hidden": 0,
+   "percent": 44.4
+  },
+  {
+   "name": "3",
+   "displayName": "Millionaire",
+   "description": "Earn 1,000,000g",
+   "hidden": 0,
+   "percent": 32.5
+  },
+  {
+   "name": "4",
+   "displayName": "Legend",
+   "description": "",
+   "hidden": 1,
+   "percent": 11.7
+  },
+  {
+   "name": "5",
+   "displayName": "A Complete Collection",
+   "description": "Complete the museum collection.",
+   "hidden": 0,
+   "percent": 7.3
+  },
+  {
+   "name": "6",
+   "displayName": "A New Friend",
+   "description": "Reach a 5-heart friend level with someone.",
+   "hidden": 0,
+   "percent": 40.4
+  },
+  {
+   "name": "7",
+   "displayName": "Best Friends",
+   "description": "Reach a 10-heart friend level with someone.",
+   "hidden": 0,
+   "percent": 32.1
+  },
+  {
+   "name": "9",
+   "displayName": "The Beloved Farmer",
+   "description": "Reach a 10-heart friend level with 8 people.",
+   "hidden": 0,
+   "percent": 13.6
+  },
+  {
+   "name": "11",
+   "displayName": "Cliques",
+   "description": "Reach a 5-heart friend level with 4 people.",
+   "hidden": 0,
+   "percent": 28.8
+  },
+  {
+   "name": "12",
+   "displayName": "Networking",
+   "description": "Reach a 5-heart friend level with 10 people.",
+   "hidden": 0,
+   "percent": 22.5
+  },
+  {
+   "name": "13",
+   "displayName": "Popular",
+   "description": "Reach a 5-heart friend level with 20 people.",
+   "hidden": 0,
+   "percent": 16.4
+  },
+  {
+   "name": "15",
+   "displayName": "Cook",
+   "description": "Cook 10 different recipes.",
+   "hidden": 0,
+   "percent": 12.4
+  },
+  {
+   "name": "16",
+   "displayName": "Sous Chef",
+   "description": "Cook 25 different recipes.",
+   "hidden": 0,
+   "percent": 7.2
+  },
+  {
+   "name": "17",
+   "displayName": "Gourmet Chef",
+   "description": "Cook every recipe.",
+   "hidden": 0,
+   "percent": 3.3
+  },
+  {
+   "name": "18",
+   "displayName": "Moving Up",
+   "description": "Upgrade your house.",
+   "hidden": 0,
+   "percent": 42.7
+  },
+  {
+   "name": "19",
+   "displayName": "Living Large",
+   "description": "Upgrade your house to the maximum size.",
+   "hidden": 0,
+   "percent": 26.9
+  },
+  {
+   "name": "20",
+   "displayName": "D.I.Y.",
+   "description": "Craft 15 different items.",
+   "hidden": 0,
+   "percent": 37.7
+  },
+  {
+   "name": "21",
+   "displayName": "Artisan",
+   "description": "Craft 30 different items.",
+   "hidden": 0,
+   "percent": 22.8
+  },
+  {
+   "name": "22",
+   "displayName": "Craft Master",
+   "description": "Craft every item.",
+   "hidden": 0,
+   "percent": 2.5
+  },
+  {
+   "name": "24",
+   "displayName": "Fisherman",
+   "description": "Catch 10 different fish.",
+   "hidden": 0,
+   "percent": 57.6
+  },
+  {
+   "name": "25",
+   "displayName": "Ol' Mariner",
+   "description": "Catch 24 different fish.",
+   "hidden": 0,
+   "percent": 42.8
+  },
+  {
+   "name": "26",
+   "displayName": "Master Angler",
+   "description": "Catch every fish.",
+   "hidden": 0,
+   "percent": 4.8
+  },
+  {
+   "name": "27",
+   "displayName": "Mother Catch",
+   "description": "Catch 100 fish.",
+   "hidden": 0,
+   "percent": 49.5
+  },
+  {
+   "name": "28",
+   "displayName": "Treasure Trove",
+   "description": "Donate 40 different items to the museum.",
+   "hidden": 0,
+   "percent": 44.3
+  },
+  {
+   "name": "29",
+   "displayName": "Gofer",
+   "description": "Complete 10 'Help Wanted' requests.",
+   "hidden": 0,
+   "percent": 31.1
+  },
+  {
+   "name": "30",
+   "displayName": "A Big Help",
+   "description": "Complete 40 'Help Wanted' requests.",
+   "hidden": 0,
+   "percent": 11.7
+  },
+  {
+   "name": "31",
+   "displayName": "Polyculture",
+   "description": "Ship 15 of each crop.",
+   "hidden": 0,
+   "percent": 3.3
+  },
+  {
+   "name": "32",
+   "displayName": "Monoculture",
+   "description": "Ship 300 of one crop.",
+   "hidden": 0,
+   "percent": 33.3
+  },
+  {
+   "name": "34",
+   "displayName": "Full Shipment",
+   "description": "Ship every item.",
+   "hidden": 0,
+   "percent": 4.1
+  },
+  {
+   "name": "Achievement_PrairieKing",
+   "displayName": "Prairie King",
+   "description": "Beat 'Journey Of The Prairie King'.",
+   "hidden": 0,
+   "percent": 1.9
+  },
+  {
+   "name": "Achievement_TheBottom",
+   "displayName": "The Bottom",
+   "description": "Reach the lowest level of the mines.",
+   "hidden": 0,
+   "percent": 43.1
+  },
+  {
+   "name": "Achievement_LocalLegend",
+   "displayName": "Local Legend",
+   "description": "Restore the Pelican Town Community Center.",
+   "hidden": 0,
+   "percent": 22.8
+  },
+  {
+   "name": "Achievement_Joja",
+   "displayName": "Joja Co. Member Of The Year",
+   "description": "Become a Joja Co. member and purchase all the community development perks. ",
+   "hidden": 0,
+   "percent": 6.9
+  },
+  {
+   "name": "Achievement_Stardrop",
+   "displayName": "Mystery Of The Stardrops",
+   "description": "Find every stardrop.",
+   "hidden": 0,
+   "percent": 4.4
+  },
+  {
+   "name": "Achievement_FectorsChallenge",
+   "displayName": "Fector's Challenge",
+   "description": "",
+   "hidden": 1,
+   "percent": 1.3
+  },
+  {
+   "name": "Achievement_FullHouse",
+   "displayName": "Full House",
+   "description": "Get married and have two kids.",
+   "hidden": 0,
+   "percent": 7.6
+  },
+  {
+   "name": "Achievement_SingularTalent",
+   "displayName": "Singular Talent",
+   "description": "Reach level 10 in a skill.",
+   "hidden": 0,
+   "percent": 40.9
+  },
+  {
+   "name": "Achievement_MasterOfTheFiveWays",
+   "displayName": "Master Of The Five Ways",
+   "description": "Reach level 10 in every skill.",
+   "hidden": 0,
+   "percent": 18.2
+  },
+  {
+   "name": "Achievement_KeeperOfTheMysticRings",
+   "displayName": "Protector Of The Valley",
+   "description": "Complete all of the Adventure Guild Monster Slayer goals.",
+   "hidden": 0,
+   "percent": 4.3
+  },
+  {
+   "name": "35",
+   "displayName": "Well-Read",
+   "description": "Read every book.",
+   "hidden": 0,
+   "percent": 3.4
+  },
+  {
+   "name": "36",
+   "displayName": "Two Thumbs Up",
+   "description": "See a movie.",
+   "hidden": 0,
+   "percent": 9.8
+  },
+  {
+   "name": "37",
+   "displayName": "Blue Ribbon",
+   "description": "Get 1st place in the Stardew Valley Fair competition.",
+   "hidden": 0,
+   "percent": 18.8
+  },
+  {
+   "name": "38",
+   "displayName": "An Unforgettable Soup",
+   "description": "Delight the Governor.",
+   "hidden": 0,
+   "percent": 13
+  },
+  {
+   "name": "39",
+   "displayName": "Good Neighbors",
+   "description": "Help your forest neighbors grow their family.",
+   "hidden": 0,
+   "percent": 4.3
+  },
+  {
+   "name": "41",
+   "displayName": "Danger In The Deep",
+   "description": "Reach the bottom of the 'dangerous' mines.",
+   "hidden": 0,
+   "percent": 6.2
+  },
+  {
+   "name": "42",
+   "displayName": "Infinite Power",
+   "description": "Obtain the most powerful weapon.",
+   "hidden": 0,
+   "percent": 8.5
+  },
+  {
+   "name": "44",
+   "displayName": "Perfection",
+   "description": "Reach the summit.",
+   "hidden": 0,
+   "percent": 2.3
+  },
+  {
+   "name": "40",
+   "displayName": "A Distant Shore",
+   "description": "Reach Ginger Island.",
+   "hidden": 0,
+   "percent": 17.6
+  }
+ ]
+}

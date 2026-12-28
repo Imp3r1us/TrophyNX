@@ -1,0 +1,18 @@
+{
+ "title_id": "01002FC00412C000",
+ "name": "Little Nightmares Complete Edition",
+ "reader": "gvas",
+ "save_files": [
+  "SaveSlot1_dlc",
+  "SaveSlot1",
+  "SaveSlot1_meta",
+  "UserMeta",
+  "SaveSlot2_dlc",
+  "SaveSlot3_dlc",
+  "SaveSlot4_dlc"
+ ],
+ "_steam_appid": 424840,
+ "_generated": "pc2switch (review before use)",
+ "achievements": [],
+ "_compat": "switch"
+}

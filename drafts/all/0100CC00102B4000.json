@@ -1,0 +1,41 @@
+{
+ "title_id": "0100CC00102B4000",
+ "name": "Tony Hawk's™ Pro Skater™ 1 + 2",
+ "reader": "gvas",
+ "save_files": [
+  "AlcatrazSaveSlot"
+ ],
+ "_steam_appid": 2395210,
+ "_generated": "pc2switch (review before use)",
+ "achievements": [
+  {
+   "id": "ach_stat_points",
+   "name": "Statted",
+   "desc": "Find all Stat points for any Pro Skater.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "RenderSettings/LDRBlackPoint",
+    "target": 0.03
+   },
+   "_draft": "maybe",
+   "_api": "ACH_STAT_POINTS",
+   "_steam_percent": 6.8
+  },
+  {
+   "id": "ach_all_gaps",
+   "name": "Gap Master",
+   "desc": "Complete all Gap collections.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "GapSaveData[0]/Value/GapCounts[Key=/Game/Environments/THPS2/Street/Gaps/Street_Gap_BowlLip.Street_Gap_BowlLip]/Value",
+    "target": 5
+   },
+   "_draft": "maybe",
+   "_api": "ACH_ALL_GAPS",
+   "_steam_percent": 1.4
+  }
+ ],
+ "_compat": "switch"
+}

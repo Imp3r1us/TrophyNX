@@ -1,0 +1,12 @@
+{
+ "title_id": "010095001B12A000",
+ "name": "Go-Go Town!",
+ "reader": "json",
+ "save_files": [
+  "Town/profile.json"
+ ],
+ "_steam_appid": 2195120,
+ "_generated": "pc2switch (review before use)",
+ "achievements": [],
+ "_compat": "switch"
+}

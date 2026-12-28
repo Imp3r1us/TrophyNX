@@ -1,0 +1,13 @@
+{
+ "title_id": "01008F701C074000",
+ "name": "SONIC SUPERSTARS",
+ "reader": "json",
+ "save_files": [
+  "OrionStoryData.bin",
+  "OrionSystemData.bin"
+ ],
+ "_steam_appid": 2022670,
+ "_generated": "pc2switch (review before use)",
+ "achievements": [],
+ "_compat": "switch"
+}

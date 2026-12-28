@@ -1,0 +1,125 @@
+{
+ "title_id": "010088401495E000",
+ "name": "THE HOUSE OF THE DEAD: Remake",
+ "reader": "nrbf",
+ "save_files": [
+  "savedGames.gd"
+ ],
+ "_steam_appid": 1694600,
+ "_generated": "pc2switch (review before use)",
+ "achievements": [
+  {
+   "id": "3",
+   "name": "Chariot",
+   "desc": "Beat Chariot at the end of the first chapter.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "PlayerPersistentData/CompletedChapters[0]",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "3",
+   "_steam_percent": 79.8
+  },
+  {
+   "id": "11",
+   "name": "Hero",
+   "desc": "Save a Scientist.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "Stats/Scientists/Rescued",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "11",
+   "_steam_percent": 85.8
+  },
+  {
+   "id": "13",
+   "name": "Murderer",
+   "desc": "Kill a Scientist.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "Stats/Scientists/KilledByPlayer",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "13",
+   "_steam_percent": 75.8
+  },
+  {
+   "id": "14",
+   "name": "Psychopath",
+   "desc": "Kill all the Scientists at any chapter.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "Stats/Scientists/KilledByPlayer",
+    "target": 3
+   },
+   "_draft": "maybe",
+   "_api": "14",
+   "_steam_percent": 6.2
+  },
+  {
+   "id": "15",
+   "name": "Traveller",
+   "desc": "Discover all paths available in the game.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "PlaythroughStateData/PlayerGamePath[0]",
+    "target": 1100
+   },
+   "_draft": "maybe",
+   "_api": "15",
+   "_steam_percent": 2.1
+  },
+  {
+   "id": "17",
+   "name": "Collector",
+   "desc": "Collect all items in a single campaign.",
+   "points": 50,
+   "rule": {
+    "type": "flag",
+    "path": "PlaythroughStateData/PickedCollectables[0]/ItemID",
+    "target": 1800
+   },
+   "_draft": "maybe",
+   "_api": "17",
+   "_steam_percent": 2.2
+  },
+  {
+   "id": "25",
+   "name": "Butcher",
+   "desc": "Kill 666 enemies.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "Stats/Enemies/TotalEnemiesKilled",
+    "target": 666
+   },
+   "_draft": "maybe",
+   "_api": "25",
+   "_steam_percent": 23.4
+  },
+  {
+   "id": "28",
+   "name": "Swifty",
+   "desc": "Shoot down 50 enemy projectiles.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "Stats/Weapons/ShootDownProjectiles",
+    "target": 50
+   },
+   "_draft": "maybe",
+   "_api": "28",
+   "_steam_percent": 21.8
+  }
+ ],
+ "_compat": "switch"
+}

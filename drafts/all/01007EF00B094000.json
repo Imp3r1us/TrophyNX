@@ -1,0 +1,22 @@
+{
+ "title_id": "01007EF00B094000",
+ "name": "FINAL FANTASY IX",
+ "reader": "json",
+ "save_files": [
+  "DATA_SLOT0_FILE0",
+  "AUTO",
+  "DATA_SLOT0_FILE3",
+  "PREVIEW_SLOT0_FILE0",
+  "PREVIEW_SLOT0_FILE3",
+  "SLOTINFO",
+  "SYSTEM",
+  "PREFS_Language",
+  "DATA_SLOT0_FILE1",
+  "DATA_SLOT0_FILE2",
+  "DATA_SLOT0_FILE4"
+ ],
+ "_steam_appid": 377840,
+ "_generated": "pc2switch (review before use)",
+ "achievements": [],
+ "_compat": "switch"
+}

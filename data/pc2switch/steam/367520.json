@@ -6,379 +6,442 @@
    "name": "CHARMED",
    "displayName": "Charmed",
    "description": "Acquire your first Charm",
-   "hidden": 0
+   "hidden": 0,
+   "percent": 76.7
   },
   {
    "name": "ENCHANTED",
    "displayName": "Enchanted",
    "description": "Acquire half of Hallownest's Charms",
-   "hidden": 0
+   "hidden": 0,
+   "percent": 39.9
   },
   {
    "name": "BLESSED",
    "displayName": "Blessed",
    "description": "Acquire all Charms and receive Salubra's blessing",
-   "hidden": 0
+   "hidden": 0,
+   "percent": 20.3
   },
   {
    "name": "PROTECTED",
    "displayName": "Protected",
    "description": "Acquire 4 Mask Shards",
-   "hidden": 0
+   "hidden": 0,
+   "percent": 47.7
   },
   {
    "name": "MASKED",
    "displayName": "Masked",
    "description": "Acquire all Mask Shards",
-   "hidden": 0
+   "hidden": 0,
+   "percent": 20.4
   },
   {
    "name": "SOULFUL",
    "displayName": "Soulful",
    "description": "Acquire 3 Vessel Fragments",
-   "hidden": 0
+   "hidden": 0,
+   "percent": 43.8
   },
   {
    "name": "WORLDSOUL",
    "displayName": "Worldsoul",
    "description": "Acquire all Vessel Fragments",
-   "hidden": 0
+   "hidden": 0,
+   "percent": 25.5
   },
   {
    "name": "FK_DEFEAT",
    "displayName": "Falsehood",
    "description": "Defeat the False Knight",
-   "hidden": 0
+   "hidden": 0,
+   "percent": 71.3
   },
   {
    "name": "DREAM_FK",
    "displayName": "Strength",
    "description": "",
-   "hidden": 1
+   "hidden": 1,
+   "percent": 26.6
   },
   {
    "name": "HORNET_1",
    "displayName": "Test of Resolve",
    "description": "Defeat Hornet in Greenpath",
-   "hidden": 0
+   "hidden": 0,
+   "percent": 62.7
   },
   {
    "name": "HORNET_2",
    "displayName": "Proof of Resolve",
    "description": "",
-   "hidden": 1
+   "hidden": 1,
+   "percent": 38.7
   },
   {
    "name": "SOUL_MASTER_DEFEAT",
    "displayName": "Illumination",
    "description": "Defeat the Soul Master",
-   "hidden": 0
+   "hidden": 0,
+   "percent": 47
   },
   {
    "name": "BROKEN_VESSEL",
    "displayName": "Release",
    "description": "Defeat the Broken Vessel",
-   "hidden": 0
+   "hidden": 0,
+   "percent": 41.9
   },
   {
    "name": "DREAM_BROKEN_VESSEL",
    "displayName": "Peace",
    "description": "",
-   "hidden": 1
+   "hidden": 1,
+   "percent": 30.7
   },
   {
    "name": "DUNG_DEFENDER",
    "displayName": "Honour",
    "description": "Defeat the Dung Defender",
-   "hidden": 0
+   "hidden": 0,
+   "percent": 42.7
   },
   {
    "name": "MANTIS_LORDS",
    "displayName": "Respect",
    "description": "Defeat the Mantis Lords",
-   "hidden": 0
+   "hidden": 0,
+   "percent": 46.6
   },
   {
    "name": "COLLECTOR",
    "displayName": "Obsession",
    "description": "",
-   "hidden": 1
+   "hidden": 1,
+   "percent": 31.1
   },
   {
    "name": "ZOTE",
    "displayName": "Rivalry",
    "description": "",
-   "hidden": 1
+   "hidden": 1,
+   "percent": 28.8
   },
   {
    "name": "ATTUNEMENT",
    "displayName": "Attunement",
    "description": "Collect 600 Essence",
-   "hidden": 0
+   "hidden": 0,
+   "percent": 38.1
   },
   {
    "name": "AWAKENING",
    "displayName": "Awakening",
    "description": "Collect 1800 Essence and awaken the Dream Nail",
-   "hidden": 0
+   "hidden": 0,
+   "percent": 30.3
   },
   {
    "name": "ASCENSION",
    "displayName": "Ascension",
    "description": "Collect 2400 Essence and hear the Seer's final words",
-   "hidden": 0
+   "hidden": 0,
+   "percent": 20.3
   },
   {
    "name": "GRUBFRIEND",
    "displayName": "Grubfriend",
    "description": "Rescue half of the imprisoned grubs",
-   "hidden": 0
+   "hidden": 0,
+   "percent": 38.4
   },
   {
    "name": "METAMORPHOSIS",
    "displayName": "Metamorphosis",
    "description": "Rescue all of the imprisoned grubs",
-   "hidden": 0
+   "hidden": 0,
+   "percent": 26.1
   },
   {
    "name": "NEGLECT",
    "displayName": "Neglect",
    "description": "Leave Zote to die",
-   "hidden": 0
+   "hidden": 0,
+   "percent": 7.8
   },
   {
    "name": "NAILSMITH_KILL",
    "displayName": "Purity",
    "description": "",
-   "hidden": 1
+   "hidden": 1,
+   "percent": 18.6
   },
   {
    "name": "NAILSMITH_SPARE",
    "displayName": "Happy Couple",
    "description": "",
-   "hidden": 1
+   "hidden": 1,
+   "percent": 10.2
   },
   {
    "name": "QUIRREL_EPILOGUE",
    "displayName": "Witness",
    "description": "",
-   "hidden": 1
+   "hidden": 1,
+   "percent": 25
   },
   {
    "name": "MOURNER",
    "displayName": "Solace",
    "description": "Bring peace to the Grey Mourner",
-   "hidden": 0
+   "hidden": 0,
+   "percent": 21.2
   },
   {
    "name": "TRAITOR_LORD",
    "displayName": "Execution",
    "description": "Defeat the Traitor Lord",
-   "hidden": 0
+   "hidden": 0,
+   "percent": 33.4
   },
   {
    "name": "STAG_STATION_HALF",
    "displayName": "Connection",
    "description": "Open half of Hallownest's Stag Stations",
-   "hidden": 0
+   "hidden": 0,
+   "percent": 49.1
   },
   {
    "name": "STAG_STATION_ALL",
    "displayName": "Hope",
    "description": "Open all of Hallownest's Stag Stations and discover the Stag Nest",
-   "hidden": 0
+   "hidden": 0,
+   "percent": 33.1
   },
   {
    "name": "TEACHER",
    "displayName": "Teacher",
    "description": "Destroy Monomon the Teacher",
-   "hidden": 0
+   "hidden": 0,
+   "percent": 37.8
   },
   {
    "name": "WATCHER",
    "displayName": "Watcher",
    "description": "Destroy Lurien the Watcher",
-   "hidden": 0
+   "hidden": 0,
+   "percent": 37.6
   },
   {
    "name": "BEAST",
    "displayName": "Beast",
    "description": "Destroy Herrah the Beast",
-   "hidden": 0
+   "hidden": 0,
+   "percent": 38.8
   },
   {
    "name": "MAP",
    "displayName": "Cartographer",
    "description": "Acquire a map of each area",
-   "hidden": 0
+   "hidden": 0,
+   "percent": 36.5
   },
   {
    "name": "COLOSSEUM_1",
    "displayName": "Warrior",
    "description": "Complete the Trial of the Warrior",
-   "hidden": 0
+   "hidden": 0,
+   "percent": 37.6
   },
   {
    "name": "COLOSSEUM_2",
    "displayName": "Conqueror",
    "description": "Complete the Trial of the Conqueror",
-   "hidden": 0
+   "hidden": 0,
+   "percent": 34.5
   },
   {
    "name": "COLOSSEUM_3",
    "displayName": "Fool",
    "description": "Complete the Trial of the Fool",
-   "hidden": 0
+   "hidden": 0,
+   "percent": 20.6
   },
   {
    "name": "ENDING_A",
    "displayName": "The Hollow Knight",
    "description": "",
-   "hidden": 1
+   "hidden": 1,
+   "percent": 24.6
   },
   {
    "name": "ENDING_B",
    "displayName": "Sealed Siblings",
    "description": "",
-   "hidden": 1
+   "hidden": 1,
+   "percent": 19
   },
   {
    "name": "ENDING_C",
    "displayName": "Dream No More",
    "description": "",
-   "hidden": 1
+   "hidden": 1,
+   "percent": 20.5
   },
   {
    "name": "VOID",
    "displayName": "Void",
    "description": "",
-   "hidden": 1
+   "hidden": 1,
+   "percent": 26.1
   },
   {
    "name": "SPEEDRUN_1",
    "displayName": "Speedrun 1",
    "description": "Complete the game in under 10 hours",
-   "hidden": 0
+   "hidden": 0,
+   "percent": 6.6
   },
   {
    "name": "SPEEDRUN_2",
    "displayName": "Speedrun 2",
    "description": "Complete the game in under 5 hours",
-   "hidden": 0
+   "hidden": 0,
+   "percent": 5.5
   },
   {
    "name": "COMPLETION",
    "displayName": "Completion",
    "description": "Achieve 100% game completion and finish the game",
-   "hidden": 0
+   "hidden": 0,
+   "percent": 19.2
   },
   {
    "name": "SPEED_COMPLETION",
    "displayName": "Speed Completion",
    "description": "Achieve 100% game completion and finish the game in under 20 hours",
-   "hidden": 0
+   "hidden": 0,
+   "percent": 5.7
   },
   {
    "name": "STEELSOUL",
    "displayName": "Steel Soul",
    "description": "Finish the game in Steel Soul mode",
-   "hidden": 0
+   "hidden": 0,
+   "percent": 4.7
   },
   {
    "name": "STEELSOUL_COMPLETION",
    "displayName": "Steel Heart",
    "description": "Achieve 100% game completion and finish the game in Steel Soul mode",
-   "hidden": 0
+   "hidden": 0,
+   "percent": 4
   },
   {
    "name": "HUNTER_1",
    "displayName": "Keen Hunter",
    "description": "Record all of Hallownest's creatures in the Hunter's Journal",
-   "hidden": 0
+   "hidden": 0,
+   "percent": 7.8
   },
   {
    "name": "HUNTER_2",
    "displayName": "True Hunter",
    "description": "Receive the Hunter's Mark",
-   "hidden": 0
+   "hidden": 0,
+   "percent": 7.2
   },
   {
    "name": "MR_MUSHROOM",
    "displayName": "Passing of the Age",
    "description": "",
-   "hidden": 1
+   "hidden": 1,
+   "percent": 7
   },
   {
    "name": "DREAM_SOUL_MASTER_DEFEAT",
    "displayName": "Mortality",
    "description": "",
-   "hidden": 1
+   "hidden": 1,
+   "percent": 24.2
   },
   {
    "name": "WHITE_DEFENDER",
    "displayName": "Memory",
    "description": "",
-   "hidden": 1
+   "hidden": 1,
+   "percent": 18.9
   },
   {
    "name": "GREY_PRINCE",
    "displayName": "Dark Romance",
    "description": "",
-   "hidden": 1
+   "hidden": 1,
+   "percent": 21.6
   },
   {
    "name": "GRIMM",
    "displayName": "Grand Performance",
    "description": "",
-   "hidden": 1
+   "hidden": 1,
+   "percent": 26.9
   },
   {
    "name": "NIGHTMARE_GRIMM",
    "displayName": "Ritual",
    "description": "",
-   "hidden": 1
+   "hidden": 1,
+   "percent": 16.3
   },
   {
    "name": "BANISHMENT",
    "displayName": "Banishment",
    "description": "",
-   "hidden": 1
+   "hidden": 1,
+   "percent": 8.2
   },
   {
    "name": "PANTHEON1",
    "displayName": "Brotherhood",
    "description": "",
-   "hidden": 1
+   "hidden": 1,
+   "percent": 17.5
   },
   {
    "name": "PANTHEON2",
    "displayName": "Inspiration",
    "description": "",
-   "hidden": 1
+   "hidden": 1,
+   "percent": 16.5
   },
   {
    "name": "PANTHEON3",
    "displayName": "Focus",
    "description": "",
-   "hidden": 1
+   "hidden": 1,
+   "percent": 12.4
   },
   {
    "name": "PANTHEON4",
    "displayName": "Soul & Shade",
    "description": "",
-   "hidden": 1
+   "hidden": 1,
+   "percent": 10
   },
   {
    "name": "ENDINGD",
    "displayName": "Embrace the Void",
    "description": "",
-   "hidden": 1
+   "hidden": 1,
+   "percent": 5.4
   },
   {
    "name": "COMPLETIONGG",
    "displayName": "Pure Completion",
    "description": "Achieve 112% game completion and finish the game.",
-   "hidden": 0
+   "hidden": 0,
+   "percent": 7.1
   }
  ]
 }

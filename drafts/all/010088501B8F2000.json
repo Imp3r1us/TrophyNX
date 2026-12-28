@@ -1,0 +1,18 @@
+{
+ "title_id": "010088501B8F2000",
+ "name": "Cat Quest III",
+ "reader": "nrbf",
+ "save_files": [
+  "Cat Quest III/cq3_save0.dat",
+  "Cat Quest III/cq3_autosave0.dat",
+  "Cat Quest III/cq3_settings.dat",
+  "Cat Quest III/cq3_save1.dat",
+  "Cat Quest III/cq3_save2.dat",
+  "Cat Quest III/cq3_save3.dat",
+  "Cat Quest III/cq3_save4.dat"
+ ],
+ "_steam_appid": 2305840,
+ "_generated": "pc2switch (review before use)",
+ "achievements": [],
+ "_compat": "switch"
+}

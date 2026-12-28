@@ -1,0 +1,90 @@
+{
+ "appid": 224760,
+ "name": "FEZ",
+ "achievements": [
+  {
+   "name": "Achievement_01",
+   "displayName": "Sum total",
+   "description": "Find ALL collectibles.",
+   "hidden": 0,
+   "percent": 7.8
+  },
+  {
+   "name": "Achievement_02",
+   "displayName": "Get a cube",
+   "description": "Find your very first cube shard.",
+   "hidden": 0,
+   "percent": 81.5
+  },
+  {
+   "name": "Achievement_03",
+   "displayName": "Kill screen",
+   "description": "Get to the end.",
+   "hidden": 0,
+   "percent": 16.5
+  },
+  {
+   "name": "Achievement_04",
+   "displayName": "Hexahedronaut",
+   "description": "Collect all 32 Golden Cubes and 32 Anti-Cubes.",
+   "hidden": 0,
+   "percent": 7.8
+  },
+  {
+   "name": "Achievement_05",
+   "displayName": "Haikus not epics",
+   "description": "Find the Tome artifact.",
+   "hidden": 0,
+   "percent": 14.7
+  },
+  {
+   "name": "Achievement_06",
+   "displayName": "Phrenologist",
+   "description": "Find the Skull artifact.",
+   "hidden": 0,
+   "percent": 11.9
+  },
+  {
+   "name": "Achievement_07",
+   "displayName": "Mightier than the sword",
+   "description": "Find the Writing Cube artifact.",
+   "hidden": 0,
+   "percent": 28.3
+  },
+  {
+   "name": "Achievement_08",
+   "displayName": "A numbers game",
+   "description": "Find the Counting Cube artifact.",
+   "hidden": 0,
+   "percent": 18.9
+  },
+  {
+   "name": "Achievement_09",
+   "displayName": "Equal and opposite",
+   "description": "Find an Anti-Cube.",
+   "hidden": 0,
+   "percent": 43.2
+  },
+  {
+   "name": "Achievement_10",
+   "displayName": "Warp zone",
+   "description": "Reactivate all 5 warp gates.",
+   "hidden": 0,
+   "percent": 15.9
+  },
+  {
+   "name": "Achievement_11",
+   "displayName": "Cryptographer",
+   "description": "Break the code. ",
+   "hidden": 0,
+   "percent": 25.7
+  },
+  {
+   "name": "Achievement_12",
+   "displayName": "Achievement unlocked",
+   "description": "RTRTLTRTRTLTLTLT",
+   "hidden": 0,
+   "percent": 22.5
+  }
+ ]
+}

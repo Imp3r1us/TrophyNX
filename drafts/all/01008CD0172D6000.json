@@ -1,0 +1,207 @@
+{
+ "title_id": "01008CD0172D6000",
+ "name": "DREDGE",
+ "reader": "nrbf",
+ "save_files": [
+  "DredgeSave0",
+  "DredgeSettings",
+  "DredgeSave1",
+  "DredgeSave2",
+  "DredgeSave3",
+  "DredgeSave4"
+ ],
+ "_steam_appid": 1562430,
+ "_generated": "pc2switch (review before use)",
+ "achievements": [
+  {
+   "id": "catch_crabs_pot_1",
+   "name": "Trapped by These Walls",
+   "desc": "Catch 100 crabs in crab pots.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "serializedCrabPotPOIs[0]/timeUntilNextCatchRoll",
+    "target": 100
+   },
+   "_draft": "maybe",
+   "_api": "CATCH_CRABS_POT_1",
+   "_steam_percent": 37.2
+  },
+  {
+   "id": "catch_all_aberrations",
+   "name": "Aberration Attractor",
+   "desc": "Catch all aberrations.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "serializedCrabPotPOIs[0]/timeUntilNextCatchRoll",
+    "target": -0.891539
+   },
+   "_draft": "maybe",
+   "_api": "CATCH_ALL_ABERRATIONS",
+   "_steam_percent": 8.4
+  },
+  {
+   "id": "ability_foghorn",
+   "name": "From the Fog",
+   "desc": "From the Fog",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "unlockedAbilities[=pot]",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "ABILITY_FOGHORN",
+   "hidden": true,
+   "_steam_percent": 59.9
+  },
+  {
+   "id": "ability_spyglass",
+   "name": "Prey Sighted",
+   "desc": "Prey Sighted",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "unlockedAbilities[=pot]",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "ABILITY_SPYGLASS",
+   "hidden": true,
+   "_steam_percent": 19.5
+  },
+  {
+   "id": "ability_bait",
+   "name": "Mixed Results",
+   "desc": "Mixed Results",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "unlockedAbilities[=pot]",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "ABILITY_BAIT",
+   "hidden": true,
+   "_steam_percent": 24.3
+  },
+  {
+   "id": "ability_haste",
+   "name": "Cruel Heat",
+   "desc": "Cruel Heat",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "unlockedAbilities[=pot]",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "ABILITY_HASTE",
+   "hidden": true,
+   "_steam_percent": 46.4
+  },
+  {
+   "id": "ability_manifest",
+   "name": "Dimensional Bypass",
+   "desc": "Dimensional Bypass",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "unlockedAbilities[=pot]",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "ABILITY_MANIFEST",
+   "hidden": true,
+   "_steam_percent": 55.4
+  },
+  {
+   "id": "ability_banish",
+   "name": "Banisher",
+   "desc": "Banisher",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "abilityHistory[Key=pot]/Value",
+    "target": 133.323532
+   },
+   "_draft": "maybe",
+   "_api": "ABILITY_BANISH",
+   "hidden": true,
+   "_steam_percent": 10.5
+  },
+  {
+   "id": "ability_atrophy",
+   "name": "Unsustainable Fishing",
+   "desc": "Unsustainable Fishing",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "path": "unlockedAbilities[=pot]",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "ABILITY_ATROPHY",
+   "hidden": true,
+   "_steam_percent": 11.3
+  },
+  {
+   "id": "research_rods",
+   "name": "Researcher: Rods",
+   "desc": "Research all rods.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "itemIdsResearched[=rod4]",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "RESEARCH_RODS",
+   "_steam_percent": 29.5
+  },
+  {
+   "id": "research_nets",
+   "name": "Researcher: Nets",
+   "desc": "Research all nets.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "itemIdsResearched[=rod4]",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "RESEARCH_NETS",
+   "_steam_percent": 23.3
+  },
+  {
+   "id": "research_pots",
+   "name": "Researcher: Pots",
+   "desc": "Research all pots.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "serializedCrabPotPOIs[0]/x",
+    "target": 397.594482
+   },
+   "_draft": "maybe",
+   "_api": "RESEARCH_POTS",
+   "_steam_percent": 28.7
+  },
+  {
+   "id": "research_engines",
+   "name": "Researcher: Engines",
+   "desc": "Research all engines.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "path": "itemIdsResearched[=rod4]",
+    "target": 1
+   },
+   "_draft": "maybe",
+   "_api": "RESEARCH_ENGINES",
+   "_steam_percent": 31.5
+  }
+ ],
+ "_compat": "switch"
+}
