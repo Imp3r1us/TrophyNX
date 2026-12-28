@@ -100,6 +100,7 @@ function fieldsOf(flat) {
   for (const [path, v] of flat) {
     if (typeof v !== 'number' || !isFinite(v) || isTimestamp(path, v)) continue;
     const segs = path.replace(/\[[^\]]*\]/g, '').split('/');
+    if (/^id(tostring)?$/i.test(segs[segs.length - 1])) continue;   // which entry it is, never progress
     const tk = new Set(tokens(segs.slice(-2).join(' ')));
     if (!tk.size) continue;
     fields.push({ path, value: v, tokens: tk, leaf: segs[segs.length - 1] });
@@ -123,6 +124,14 @@ function achTokens(a) {
 function numberIn(desc) {
   const m = String(desc || '').replace(/,(\d{3})/g, '$1').match(/\b(\d{1,7})\b/);
   return m ? +m[1] : null;
+}
+// Target of a counter kept for one achievement: the only number of its description ("$10k" = 10000). null when there is
+// none above 1, several, a decimal ("4.5 stars") or an upper limit ("in 120 seconds or less").
+function counterTarget(desc) {
+  const d = String(desc || '').replace(/,(?=\d{3}(?!\d))/g, '');
+  if (/\d\.\d|\b(less|fewer|under|below|within)\b/i.test(d)) return null;
+  const nums = [...new Set([...d.matchAll(/(?<![\w.])(\d+)(k?)(?!\w)/gi)].map(m => +m[1] * (m[2] ? 1000 : 1)))];
+  return nums.length === 1 && nums[0] > 1 ? nums[0] : null;
 }
 function quantity(desc) {
   const d = String(desc || '').toLowerCase();
@@ -288,6 +297,10 @@ function selfTracked(achievements, files) {
   const seenAll = new Map();
   for (const [t, g] of tpls) for (const [n, v] of g) if (!seenAll.has(n)) seenAll.set(n, { tpl: t, v });
   const strong = seenAll.size >= 5 && tpls.length === 1;
+  // Some games keep a counter there, not "unlocked": PC Building Simulator has CASH_4 = 1879 for "$1,000,000 in the bank".
+  // One value above 1 proves it for the file: then the target comes from the description, never 1 for a counter.
+  const listed = t => /\[=[^\]]*\{API\}\]/.test(t);   // Achievements[=NAME]: being in the list is the unlock
+  const counters = [...seenAll.values()].some(x => !listed(x.tpl) && typeof x.v === 'number' && x.v > 1);
   const drafts = achievements.map(a => {
     const base = { api: a.name, title: a.displayName || a.name, desc: a.description || '', hidden: !!a.hidden, percent: typeof a.percent === 'number' ? a.percent : undefined };
     const s = seenAll.get(a.name);
@@ -295,6 +308,15 @@ function selfTracked(achievements, files) {
     const path = tpl.replace('{API}', a.name);
     const rule = { type: 'count', path, target: 1 };
     const how = 'the game records its achievements in ' + best.file + ' (' + seenAll.size + ' found under their Steam names)';
+    const goal = listed(tpl) ? null : counterTarget(a.description);
+    if (counters && !listed(tpl)) {
+      const value = s ? s.v : 0, candidates = [{ path, score: s ? 1 : 0.6, value }];
+      const note = how + '; it keeps counters';
+      if (goal !== null) return { ...base, confidence: s && value ? 'sure' : 'maybe', rule: { type: 'flag', path, target: goal }, note: note + ': target from the description', candidates };
+      if (value > 1) return { ...base, confidence: 'unmatched', rule: null, note: note + ': at ' + value + ' in this save, target unknown', candidates };
+      return { ...base, confidence: 'maybe', rule, note: note + ': check that 1 is the target', candidates };
+    }
+    if (s && s.v && goal !== null) return { ...base, confidence: 'maybe', rule, note: how + '; 1 here is either "unlocked" or a counter on its way to ' + goal, candidates: [{ path, score: 1, value: s.v }] };
     if (s) return { ...base, confidence: s.v ? 'sure' : 'maybe', rule, note: s.v ? how : how + '; listed but not unlocked yet', candidates: [{ path, score: 1, value: s.v }] };
     return { ...base, confidence: strong ? 'sure' : 'maybe', rule, note: how + (strong ? '' : tpls.length > 1 ? '; not seen yet — prefix guessed (' + tpls.map(([t]) => t.split('/').pop()).join(' or ') + ')' : '; not seen yet'),
       candidates: [{ path, score: strong ? 0.9 : 0.6, value: 0 }] };
