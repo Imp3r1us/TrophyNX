@@ -119,7 +119,62 @@ static void testFind() {
         }
     }
     check(same, "find: a text cut by the pieces it is read in");
+    // "utf16": .NET strings (Graveyard Keeper 2); the longer name first
+    auto w = [](const std::string& t) { std::string o; for (char c : t) { o += c; o += '\0'; } return o; };
+    const auto u = bytes(std::string("\x05\0\0\0", 4) + w("ach_10") + "\x17\x01" + std::string("\x04\0\0\0", 4) + w("ach_1") + "\x17\x01\x09" + w("Last"));
+    check(value(R"({"type":"flag","find":"ach_1","utf16":true,"offset":2,"size":1})", u, "utf16") == 9, "find: UTF-16, whole word only");
+    check(value(R"({"type":"flag","find":"Last","utf16":true})", u, "utf16 end") == 1, "find: UTF-16 at the end of the file");
+    check(value(R"({"type":"flag","find":"ach_1"})", u, "not utf16") == 0, "find: UTF-16 only when asked");
+    // "item": Mina the Hollower's sparse lists
+    const auto l = bytes("uA: [ , , , 1, , 25, true, x, -3,  ],\n\tuB: 5, uC: [ 1, [ 2 ], 3 ], uD: [ 1, 2");
+    auto item = [&](const char* find, int i, const char* type = "flag") {
+        return value("{\"type\":\"" + std::string(type) + "\",\"find\":\"" + find + "\",\"item\":" + std::to_string(i) + "}", l, "item");
+    };
+    check(item("uA", 0) == 0 && item("uA", 3) == 1 && item("uA", 4) == 0 && item("uA", 5) == 25 && item("uA", 6) == 1, "item: values and blanks");
+    check(item("uA", 5, "count") == 1, "item: count");
+    check(item("uA", 7) == 0 && item("uA", 8) == 0 && item("uA", 9) == 0 && item("uA", 40) == 0, "item: text, negative, last blank, past the end");
+    check(item("uB", 0) == 0 && item("uC", 0) == 1 && item("uC", 2) == 0 && item("uD", 0) == 1 && item("uD", 1) == 0 && item("uE", 0) == 0, "item: not a list, list in a list, cut list, no text");
+    // "json_path": Brotato's best difficulty per map; -1 is "not yet", 0 is a win
+    const auto j = bytes("id\":\"b\",\"z\":[{\"m\":{\"v\":3},\"id\":0},{\"m\":{\"v\":-1,\"s\":\"a]\\\"}\"},\"id\":1}] , \"id\":\"c\",\"z\":[{\"m\":{\"v\":0},\"id\":1.0},{\"m\":{\"v\":true},\"id\":2},{\"m\":{\"v\":\"x\"},\"id\":3}], \"id\":\"d\",\"z\": 5, \"id\":\"e\",\"z\":[{\"id\":1}, \"id\":\"f\",\"z\":[{\"id\":1,\"m\":{\"v\":7}");
+    auto json = [&](const char* id, const char* path, const char* more, const char* type = "count") {
+        return value("{\"type\":\"" + std::string(type) + "\",\"find\":\"id\\\":\\\"" + id + "\\\",\\\"z\",\"json_path\":\"" + path + "\"" + more + "}", j, "json_path");
+    };
+    check(json("b", "[id=0]/m/v", ",\"each_min\":0") == 1 && json("b", "[id=1]/m/v", ",\"each_min\":0") == 0 && json("b", "[id=2]/m/v", ",\"each_min\":0") == 0, "json_path: won, not yet, no such map");
+    check(json("c", "[id=1]/m/v", ",\"each_min\":0") == 1 && json("b", "[id=0]/m/v", "", "flag") == 3 && json("b", "[id=1]/m/v", "", "flag") == 0, "json_path: 0 is a win, plain value, negative");
+    check(json("c", "[id=2]/m/v", "", "flag") == 1 && json("c", "[id=3]/m/v", "") == 0 && json("b", "[*]/m/v", ",\"each_below\":3") == 1, "json_path: true, text, each_below");
+    check(json("d", "[id=1]/m/v", "") == 0 && json("e", "[id=1]/m/v", "") == 0 && json("f", "[id=1]/m/v", "") == 0 && json("g", "[id=1]/m/v", "") == 0, "json_path: a number, broken, cut, no text");
+    // many texts at once: each found at its own place, wherever the pieces meet
+    {
+        std::string file(3 * 16 * 1024, '\0'), achs;
+        for (int i = 0; i < 300; i++) {
+            const std::string n = "chal_" + std::to_string(i);
+            if (i % 3) { memcpy(&file[i * 160 + i % 7], n.data(), n.size()); file[i * 160 + i % 7 + n.size()] = (char)(1 + i % 5); }
+            achs += std::string(i ? "," : "") + "{\"id\":\"a" + std::to_string(i) + "\",\"name\":\"a\",\"rule\":{\"type\":\"flag\",\"find\":\"" + n + "\",\"offset\":0,\"size\":1}}";
+        }
+        GameDef d;
+        std::string e;
+        parseGameDef(("{\"title_id\":\"0100000000ABC000\",\"name\":\"f\",\"reader\":\"binary_le\",\"save_files\":[\"s\"],\"achievements\":[" + achs + "]}").c_str(), d, e);
+        MemSource src;
+        src.files["s"] = bytes(file);
+        src.stream = true;
+        src.avail = 64 * 1024;
+        Game g;
+        g.id = d.id;
+        applyGameDef(g, d);
+        evaluateSave(g, src);
+        bool all = g.achs.size() == 300;
+        for (int i = 0; all && i < 300; i++) if (g.achs[i].value != (i % 3 ? 1 + i % 5 : 0)) all = false;
+        check(all, "find: 300 texts in one pass");
+        check(src.reads < 310, "find: one pass over the file, not one per text");
+    }
     std::string err;
+    for (const char* bad : {R"({"type":"flag","find":"Goal","item":-1})", R"({"type":"flag","find":"Goal","item":1.5})", R"({"type":"flag","find":"Goal","item":1,"offset":0})",
+                            R"({"type":"flag","find":"Goal","item":1,"utf16":true})", R"({"type":"flag","offset":1,"item":1})", R"({"type":"flag","offset":1,"utf16":true})",
+                            R"({"type":"flag","find":"Goal","json_path":""})", R"({"type":"flag","find":"Goal","json_path":"a","item":1})", R"({"type":"flag","find":"Goal","json_path":"a","offset":0})", R"({"type":"flag","offset":1,"json_path":"a"})",
+                            "{\"type\":\"flag\",\"find\":\"Go\xc3\xa9\",\"utf16\":true}"}) {
+        GameDef d = def(bad, err);
+        check(d.achs.empty() && err.find("find") != std::string::npos, (std::string("item / utf16 refused: ") + bad).c_str());
+    }
     for (const char* bad : {R"({"type":"flag","find":"G"})", R"({"type":"flag","find":5})", R"({"type":"flag","find":"Goal","ranges":[[0,2]]})"}) {
         GameDef d = def(bad, err);
         check(d.achs.empty() && err.find("find") != std::string::npos, (std::string("find refused: ") + bad).c_str());

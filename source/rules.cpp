@@ -304,6 +304,22 @@ static bool parseRule(cJSON* r, Rule& rule, std::string& err, HashFn fn) {
     if (find) {
         rule.find = cJSON_IsString(find) ? find->valuestring : "";
         if (rule.find.size() < 2 || rule.find.size() > 128 || !rule.ranges.empty()) { err = "\"find\" is a text of 2 to 128 characters, used without \"ranges\""; return false; }
+        rule.findUtf16 = jbool(r, "utf16", false);
+        cJSON* item = cJSON_GetObjectItemCaseSensitive(r, "item");
+        if (item) {
+            rule.item = cJSON_IsNumber(item) && item->valuedouble >= 0 && item->valuedouble <= 4095 ? (int)item->valuedouble : -1;
+            if (rule.item < 0 || rule.item != item->valuedouble || !rule.offsets.empty() || rule.findUtf16) { err = "\"item\" is the place (from 0) in the list after the \"find\" text, used without offsets or \"utf16\""; return false; }
+        }
+        cJSON* json = cJSON_GetObjectItemCaseSensitive(r, "json_path");
+        if (json) {
+            std::vector<std::string> atoms;
+            rule.jsonPath = cJSON_IsString(json) ? json->valuestring : "";
+            if (!treeSplitPath(rule.jsonPath, atoms) || item || !rule.offsets.empty() || rule.findUtf16) { err = "\"json_path\" is a path in the JSON after the \"find\" text, used without offsets, \"item\" or \"utf16\""; return false; }
+        }
+        if (rule.findUtf16) for (char c : rule.find) if ((uint8_t)c >= 0x80) { err = "\"find\" with \"utf16\" is plain ASCII text"; return false; }
+    } else if (cJSON_GetObjectItemCaseSensitive(r, "item") || cJSON_GetObjectItemCaseSensitive(r, "utf16") || cJSON_GetObjectItemCaseSensitive(r, "json_path")) {
+        err = "\"item\", \"utf16\" and \"json_path\" go with \"find\"";
+        return false;
     }
     cJSON* mask = cJSON_GetObjectItemCaseSensitive(r, "mask");
     if (mask) rule.mask = parseOff(mask);
@@ -920,28 +936,136 @@ static std::string fmtd(double v) {
     return b;
 }
 
-// "find": where `text` ends in the `size` bytes that `read` gives, or -1. Whole words only ("Goal_1" is not in "Goal_10"):
-// no letter, digit or _ right before or after it. In pieces, so the live module can search a file bigger than its memory.
+// "find": where each text ends in the `size` bytes that `read` gives, or -1. Whole words only ("Goal_1" is not in "Goal_10"):
+// no letter, digit or _ right before or after it. In pieces, so the live module can search a file bigger than its memory,
+// and all the texts in one pass: a list of 200 names reads a file of 1 MB once, not 200 times.
+struct FindText { std::string bytes; bool wide; int64_t end; };   // wide: UTF-16
 template <class Read>
-static int64_t findWordEnd(const std::string& text, uint64_t size, const Read& read) {
+static void findWordEnds(std::vector<FindText>& texts, uint64_t size, const Read& read) {
     auto word = [](uint8_t c) { return (c >= '0' && c <= '9') || (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || c == '_'; };
-    const size_t n = text.size();
-    std::vector<uint8_t> piece;
-    for (uint64_t base = 0; base + n <= size;) {
-        const size_t len = (size_t)std::min<uint64_t>(size - base, 16 * 1024);   // from one byte before to one after
-        piece.resize(len);
-        if (!read(base, piece.data(), len)) return -1;
-        for (auto it = piece.begin(); (it = std::search(it, piece.end(), text.begin(), text.end())) != piece.end(); ++it) {
-            const size_t p = (size_t)(it - piece.begin());
-            if (p + n == len && base + len < size) break;            // the byte after is in the next piece
-            if (p == 0 && base > 0) continue;                        // seen with the previous piece
-            if ((p > 0 && word(piece[p - 1])) || (p + n < len && word(piece[p + n]))) continue;
-            return (int64_t)(base + p + n);
-        }
-        if (base + len >= size) break;
-        base += len - n - 1;   // the next piece starts early enough to hold a text cut in two, with the byte before it
+    // texts that start with the same byte, and what they all start with: names of a list mostly share it ("chal_")
+    struct Group { std::string prefix; std::vector<size_t> members; };
+    std::vector<Group> groups;
+    int groupOf[256];
+    std::fill(groupOf, groupOf + 256, -1);
+    size_t longest = 0, left = 0;
+    for (size_t i = 0; i < texts.size(); i++) {
+        const std::string& t = texts[i].bytes;
+        texts[i].end = -1;
+        if (t.empty()) continue;
+        left++;
+        longest = std::max(longest, t.size());
+        int& g = groupOf[(uint8_t)t[0]];
+        if (g < 0) { g = (int)groups.size(); groups.push_back(Group{t, {}}); }
+        std::string& p = groups[g].prefix;
+        size_t same = 0;
+        while (same < p.size() && same < t.size() && p[same] == t[same]) same++;
+        p.resize(same);
+        groups[g].members.push_back(i);
     }
-    return -1;
+    const size_t before = 2, after = 2;   // the character next to a text: up to 2 bytes
+    std::vector<uint8_t> piece;
+    for (uint64_t base = 0, from = 0; left && from < size;) {   // from: the first place not looked at yet
+        base = from > before ? from - before : 0;
+        const size_t len = (size_t)std::min<uint64_t>(size - base, 16 * 1024);
+        piece.resize(len);
+        if (!read(base, piece.data(), len)) { for (FindText& t : texts) t.end = -1; return; }
+        const bool last = base + len >= size;
+        const size_t stop = last ? len : len - longest - after;
+        size_t p = (size_t)(from - base);
+        for (; p < stop && left; p++) {
+            const int g = groupOf[piece[p]];
+            if (g < 0) continue;
+            const Group& G = groups[g];
+            if (len - p < G.prefix.size() || memcmp(&piece[p], G.prefix.data(), G.prefix.size()) != 0) continue;
+            for (size_t m : G.members) {
+                FindText& t = texts[m];
+                const size_t n = t.bytes.size();
+                if (t.end >= 0 || len - p < n || memcmp(&piece[p], t.bytes.data(), n) != 0) continue;
+                const size_t e = p + n;
+                if (t.wide ? (p >= 2 && !piece[p - 1] && word(piece[p - 2])) || (e + 1 < len && !piece[e + 1] && word(piece[e]))
+                           : (p >= 1 && word(piece[p - 1])) || (e < len && word(piece[e]))) continue;
+                t.end = (int64_t)(base + e);
+                left--;
+            }
+        }
+        if (last) break;
+        from = base + stop;
+    }
+}
+
+// "item": entry `index` of the list "[ 1, , 0, true ]" written as text at `at` (only spaces, quotes, ':' or '=' before the '[').
+// A blank or missing entry, a text or a list in it: 0.
+template <class Read>
+static double textListItem(int index, uint64_t at, uint64_t size, const Read& read) {
+    const uint64_t end = std::min<uint64_t>(size, at + 64 * 1024);
+    uint8_t b[512];
+    bool inside = false;
+    int i = 0;
+    std::string v;
+    while (at < end) {
+        const size_t n = (size_t)std::min<uint64_t>(end - at, sizeof(b));
+        if (!read(at, b, n)) return 0;
+        at += n;
+        for (size_t k = 0; k < n; k++) {
+            const char c = (char)b[k];
+            const bool space = c == ' ' || c == '\t' || c == '\r' || c == '\n';
+            if (!inside) {
+                if (c == '[') inside = true;
+                else if (!space && c != ':' && c != '=' && c != '"') return 0;
+                continue;
+            }
+            if (c == '[' || c == '{' || c == '"') return 0;   // not a plain list of values
+            if (c != ',' && c != ']') { if (i == index && !space && v.size() < 32) v += c; continue; }
+            if (i == index) {
+                if (v == "true") return 1;
+                char* e = nullptr;
+                const double d = v.empty() ? 0 : strtod(v.c_str(), &e);
+                return e && !*e && d > 0 && d <= 4294967295.0 ? d : 0;
+            }
+            if (c == ']') return 0;
+            i++;
+        }
+    }
+    return 0;
+}
+
+// "json_path": the numbers at `path` in the JSON list or object at `at` (only spaces, quotes, ':' or '=' before it; 64 KB at
+// most). Nothing when there is none, or when it is cut or broken.
+template <class Read>
+static std::vector<double> jsonAfterText(const std::string& path, uint64_t at, uint64_t size, const Read& read) {
+    std::vector<double> out;
+    const uint64_t end = std::min<uint64_t>(size, at + 64 * 1024);
+    std::vector<uint8_t> text;
+    uint8_t b[512];
+    int depth = 0;
+    bool quoted = false, escaped = false, whole = false;
+    while (at < end && !whole) {
+        const size_t n = (size_t)std::min<uint64_t>(end - at, sizeof(b));
+        if (!read(at, b, n)) return out;
+        at += n;
+        for (size_t k = 0; k < n && !whole; k++) {
+            const char c = (char)b[k];
+            if (!depth && c != '[' && c != '{') {
+                if (c == ' ' || c == '\t' || c == '\r' || c == '\n' || c == ':' || c == '=' || c == '"') continue;
+                return out;
+            }
+            text.push_back(b[k]);
+            if (quoted) {
+                if (escaped) escaped = false;
+                else if (c == '\\') escaped = true;
+                else if (c == '"') quoted = false;
+            } else if (c == '"') quoted = true;
+            else if (c == '[' || c == '{') depth++;
+            else if (c == ']' || c == '}') whole = --depth == 0;
+        }
+    }
+    JsonDoc doc;
+    std::vector<BymlValue> found;
+    if (!whole || !doc.parse(std::move(text)) || !doc.query(path, found)) return out;
+    for (const BymlValue& v : found)
+        if (v.kind == BymlValue::Bool || v.kind == BymlValue::Int || v.kind == BymlValue::Float) out.push_back(v.num);
+    return out;
 }
 
 // Where the anchor's bytes are, or -1 with `why`. The whole file is read (in pieces): a second place refuses the save.
@@ -1076,8 +1200,19 @@ static void evaluateBinary(Game& g, SaveSource& src) {
     struct Acc { double best = 0; int bestFile = -1; bool anyBad = false, allSkipped = true; std::string skipNote; };
     std::vector<Acc> accs(g.achs.size());
     std::vector<uint8_t> slotBuf;
-    bool anyFind = false;   // each "find" rule goes through the file: worth reading it once
-    for (const Achievement& a : g.achs) if (isSaveRule(a.rule.type) && !a.rule.find.empty()) anyFind = true;
+    std::vector<FindText> texts;             // the "find" texts of the list, each once
+    std::vector<int> textOf(g.achs.size(), -1);
+    std::map<std::string, int> textIndex;
+    for (size_t ai = 0; ai < g.achs.size(); ai++) {
+        const Rule& r = g.achs[ai].rule;
+        if (!isSaveRule(r.type) || r.find.empty()) continue;
+        std::string t = r.find;
+        if (r.findUtf16) { t.clear(); for (char c : r.find) { t += c; t += '\0'; } }
+        auto it = textIndex.emplace((r.findUtf16 ? "w" : "b") + t, (int)texts.size());
+        if (it.second) texts.push_back(FindText{t, r.findUtf16, -1});
+        textOf[ai] = it.first->second;
+    }
+    const bool anyFind = !texts.empty();   // the file is searched, then read here and there: worth reading it once
     for (size_t fi = 0; fi < usable.size(); fi++) {
         const BinFile& bf = usable[fi];
         const uint8_t* mem = stream ? nullptr : bufs[bf.buf].data() + bf.base;
@@ -1096,6 +1231,11 @@ static void evaluateBinary(Game& g, SaveSource& src) {
             for (int i = 0; i < size; i++) v |= (uint32_t)b[i] << (8 * (g.bigEndian ? size - 1 - i : i));
             return true;
         };
+        auto readRaw = [&](uint64_t off, uint8_t* out, size_t n) {
+            if (mem) { memcpy(out, mem + off, n); return true; }
+            return src.readAt(bf.file, bf.base + off, out, n);
+        };
+        if (anyFind) findWordEnds(texts, bf.size, readRaw);
         for (size_t ai = 0; ai < g.achs.size(); ai++) {
             const Achievement& a = g.achs[ai];
             RuleType t = a.rule.type;
@@ -1117,9 +1257,7 @@ static void evaluateBinary(Game& g, SaveSource& src) {
             allSkipped = false;
             double total = 0;
             bool bad = false;
-            auto addValue = [&](uint64_t off, uint32_t mask) {
-                uint32_t v = 0;
-                if (!readLe(off, a.rule.size, v)) { bad = true; return; }
+            auto useValue = [&](uint32_t v, uint32_t mask) {
                 if (a.rule.maxSane > 0 && v > a.rule.maxSane) { bad = true; return; }
                 if (a.rule.hasEquals) v = (mask ? v & mask : v) == a.rule.equals ? 1 : 0;   // "equals": 1 when the value is exactly that (a class id, a mode)
                 else if (a.rule.bits) v = (uint32_t)__builtin_popcount(mask ? v & mask : v);
@@ -1127,15 +1265,25 @@ static void evaluateBinary(Game& g, SaveSource& src) {
                 if (t == RuleType::Count) total += v ? 1 : 0;
                 else total += v;
             };
+            auto addValue = [&](uint64_t off, uint32_t mask) {
+                uint32_t v = 0;
+                if (readLe(off, a.rule.size, v)) useValue(v, mask);
+                else bad = true;
+            };
             uint64_t from = 0;   // "find": offsets start at the end of the text. Text not there: 0, not a bad value
             if (!a.rule.find.empty()) {
-                const int64_t at = findWordEnd(a.rule.find, bf.size, [&](uint64_t off, uint8_t* out, size_t n) {
-                    if (mem) { memcpy(out, mem + off, n); return true; }
-                    return src.readAt(bf.file, bf.base + off, out, n);
-                });
+                const int64_t at = texts[textOf[ai]].end;
                 if (at < 0) { if (bestFile < 0) bestFile = (int)fi; continue; }
                 from = (uint64_t)at;
-                if (a.rule.offsets.empty()) total = 1;
+                if (a.rule.item >= 0) useValue((uint32_t)textListItem(a.rule.item, from, bf.size, readRaw), a.rule.mask);
+                else if (!a.rule.jsonPath.empty()) {
+                    for (double x : jsonAfterText(a.rule.jsonPath, from, bf.size, readRaw)) {
+                        if ((a.rule.hasEachMin && x < a.rule.eachMin) || (a.rule.hasEachBelow && !(x < a.rule.eachBelow))) continue;
+                        if (t == RuleType::Count && (a.rule.hasEachMin || a.rule.hasEachBelow)) x = 1;   // each value that passes
+                        useValue(x > 0 && x <= 4294967295.0 ? (uint32_t)x : 0, a.rule.mask);
+                    }
+                }
+                else if (a.rule.offsets.empty()) total = 1;
             }
             for (size_t oi = 0; oi < a.rule.offsets.size(); oi++)
                 addValue(a.rule.find.empty() ? a.rule.offsets[oi] : from + a.rule.offsets[oi] - bf.shift, oi < a.rule.masks.size() ? a.rule.masks[oi] : a.rule.mask);

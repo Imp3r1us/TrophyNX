@@ -1,0 +1,272 @@
+{
+ "title_id": "0100005027A18000",
+ "name": "Graveyard Keeper 2",
+ "steam_app": 4358690,
+ "reader": "binary_le",
+ "save_files": [
+  "Switch_*.dat"
+ ],
+ "_note": "From a shared save. Odin binary, names in UTF-16. achievementDatas has 17 records: id, countProgress (int, 32 bytes after the id), isCompleted (bool, 64 bytes after it). The story achievements are not in it.",
+ "min_app": "0.59.0",
+ "support": {
+  "status": "needs_testing",
+  "limits": "17 of 38 Steam achievements: the ones the save keeps. Checked on two saves with nothing unlocked yet"
+ },
+ "achievements": [
+  {
+   "id": "cuttrees",
+   "name": "Tree Bane",
+   "desc": "You've felled 100 trees! The whole forest fears you now.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "ach_cut_trees",
+    "utf16": true,
+    "offset": 64,
+    "size": 1,
+    "max": 1
+   },
+   "steam": "ach_cut_trees"
+  },
+  {
+   "id": "burybodies",
+   "name": "True Graveyard Keeper",
+   "desc": "You've buried 50 corpses! Now you are The True Graveyard Keeper!",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "ach_bury_bodies",
+    "utf16": true,
+    "offset": 64,
+    "size": 1,
+    "max": 1
+   },
+   "steam": "ach_bury_bodies"
+  },
+  {
+   "id": "buildmarketstalls",
+   "name": "Patron of merchants",
+   "desc": "You built all the market stalls in the Town.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "ach_build_market_stalls",
+    "utf16": true,
+    "offset": 64,
+    "size": 1,
+    "max": 1
+   },
+   "steam": "ach_build_market_stalls"
+  },
+  {
+   "id": "biuldhouses",
+   "name": "Urban Planner",
+   "desc": "You've restored all the houses in the Town. It's never looked so good!",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "ach_biuld_houses",
+    "utf16": true,
+    "offset": 64,
+    "size": 1,
+    "max": 1
+   },
+   "steam": "ach_biuld_houses"
+  },
+  {
+   "id": "bronzeingots100",
+   "name": "Bronze Age",
+   "desc": "You've smelted 100 bronze ingots.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "ach_bronze_ingots_100",
+    "utf16": true,
+    "offset": 64,
+    "size": 1,
+    "max": 1
+   },
+   "steam": "ach_bronze_ingots_100"
+  },
+  {
+   "id": "ironingots100",
+   "name": "Iron Age",
+   "desc": "You've smelted 100 iron ingots. Why so much?",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "ach_iron_ingots_100",
+    "utf16": true,
+    "offset": 64,
+    "size": 1,
+    "max": 1
+   },
+   "steam": "ach_iron_ingots_100"
+  },
+  {
+   "id": "supplies50",
+   "name": "Supplier",
+   "desc": "You've created 50 supplies. The town is depending on you.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "ach_supplies_50",
+    "utf16": true,
+    "offset": 64,
+    "size": 1,
+    "max": 1
+   },
+   "steam": "ach_supplies_50"
+  },
+  {
+   "id": "orders25",
+   "name": "Merchants' Best Friend",
+   "desc": "You've completed 25 merchant orders.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "ach_orders_25",
+    "utf16": true,
+    "offset": 64,
+    "size": 1,
+    "max": 1
+   },
+   "steam": "ach_orders_25"
+  },
+  {
+   "id": "warequipment50",
+   "name": "Warmaker",
+   "desc": "You've crafted 50 battle items. What a time to live!",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "ach_war_equipment_50",
+    "utf16": true,
+    "offset": 64,
+    "size": 1,
+    "max": 1
+   },
+   "steam": "ach_war_equipment_50"
+  },
+  {
+   "id": "cook100",
+   "name": "Master Cook",
+   "desc": "You've cooked 100 dishes! You won't be starving.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "ach_cook_100",
+    "utf16": true,
+    "offset": 64,
+    "size": 1,
+    "max": 1
+   },
+   "steam": "ach_cook_100"
+  },
+  {
+   "id": "resurrect50",
+   "name": "Necromancer",
+   "desc": "You've resurrected 50 zombies. A whole army!",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "ach_resurrect_50",
+    "utf16": true,
+    "offset": 64,
+    "size": 1,
+    "max": 1
+   },
+   "steam": "ach_resurrect_50"
+  },
+  {
+   "id": "harvest100",
+   "name": "Master Farmer",
+   "desc": "You've harvested 100 crops. Enough for the whole Town!",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "ach_harvest_100",
+    "utf16": true,
+    "offset": 64,
+    "size": 1,
+    "max": 1
+   },
+   "steam": "ach_harvest_100"
+  },
+  {
+   "id": "alcohol100",
+   "name": "Alcohol Baron",
+   "desc": "You have produced 100 bottles of alcohol... Handle with care.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "ach_alcohol_100",
+    "utf16": true,
+    "offset": 64,
+    "size": 1,
+    "max": 1
+   },
+   "steam": "ach_alcohol_100"
+  },
+  {
+   "id": "sermon50",
+   "name": "Shepherd of Souls",
+   "desc": "You've preached 50 sermons! A true shepherd of wayward souls.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "ach_sermon_50",
+    "utf16": true,
+    "offset": 64,
+    "size": 1,
+    "max": 1
+   },
+   "steam": "ach_sermon_50"
+  },
+  {
+   "id": "inspirations150",
+   "name": "Stroke of Genius",
+   "desc": "You've had 150 Inspirations. Your mind is sparkling.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "ach_inspirations_150",
+    "utf16": true,
+    "offset": 64,
+    "size": 1,
+    "max": 1
+   },
+   "steam": "ach_inspirations_150"
+  },
+  {
+   "id": "alchemist25",
+   "name": "Novice Alchemist",
+   "desc": "You've brewed 25 potions. The eyebrows will grow back.",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "ach_alchemist_25",
+    "utf16": true,
+    "offset": 64,
+    "size": 1,
+    "max": 1
+   },
+   "steam": "ach_alchemist_25"
+  },
+  {
+   "id": "catchfish50",
+   "name": "Fish Magnet",
+   "desc": "You caught 50 fish, so now they've put a bounty on your head.",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "ach_catch_fish_50",
+    "utf16": true,
+    "offset": 64,
+    "size": 1,
+    "max": 1
+   },
+   "steam": "ach_catch_fish_50"
+  }
+ ]
+}

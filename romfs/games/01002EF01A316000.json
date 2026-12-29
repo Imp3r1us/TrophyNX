@@ -1,0 +1,2212 @@
+{
+ "title_id": "01002EF01A316000",
+ "name": "Brotato",
+ "steam_app": 1942280,
+ "reader": "binary_le",
+ "save_files": [
+  "default"
+ ],
+ "_note": "From a shared save and the game's own scripts. default is an archive of three JSON saves (save, save_latest, save_stable), not compressed. Each lists the challenges done, under the Steam names; a challenge that is not done is nowhere in the file. Wins per character and map: max_difficulty_beaten of zone_id 0 (Crash Zone) and 1 (The Abyss), -1 until won; the Steam version gives those achievements from the same values. The other list says only that a character has won, on either map. Left out: 23 that are not in this version's files (a newer Steam update).",
+ "min_app": "0.59.0",
+ "support": {
+  "status": "needs_testing",
+  "limits": "177 of the 200 Steam achievements: the others are not in this Switch version yet. Those of The Abyss need the DLC. Checked on one save, without the DLC, with 11 challenges done"
+ },
+ "achievements": [
+  {
+   "id": "chalsurvivor1",
+   "name": "Survivor 1",
+   "desc": "Kill 300 enemies",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "chal_survivor_1"
+   },
+   "steam": "chal_survivor_1"
+  },
+  {
+   "id": "chalsurvivor2",
+   "name": "Survivor 2",
+   "desc": "Kill 2000 enemies",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "chal_survivor_2"
+   },
+   "steam": "chal_survivor_2"
+  },
+  {
+   "id": "chalsurvivor3",
+   "name": "Survivor 3",
+   "desc": "Kill 5000 enemies",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "chal_survivor_3"
+   },
+   "steam": "chal_survivor_3"
+  },
+  {
+   "id": "chalsurvivor4",
+   "name": "Survivor 4",
+   "desc": "Kill 10000 enemies",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "chal_survivor_4"
+   },
+   "steam": "chal_survivor_4"
+  },
+  {
+   "id": "chalsurvivor5",
+   "name": "Survivor 5",
+   "desc": "Kill 20000 enemies",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "chal_survivor_5"
+   },
+   "steam": "chal_survivor_5"
+  },
+  {
+   "id": "chaldifficulty0",
+   "name": "Danger 0",
+   "desc": "Win a run in Danger 0",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "chal_difficulty_0"
+   },
+   "steam": "chal_difficulty_0"
+  },
+  {
+   "id": "chaldifficulty1",
+   "name": "Danger 1",
+   "desc": "Win a run in Danger 1",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "chal_difficulty_1"
+   },
+   "steam": "chal_difficulty_1"
+  },
+  {
+   "id": "chaldifficulty2",
+   "name": "Danger 2",
+   "desc": "Win a run in Danger 2",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "chal_difficulty_2"
+   },
+   "steam": "chal_difficulty_2"
+  },
+  {
+   "id": "chaldifficulty3",
+   "name": "Danger 3",
+   "desc": "Win a run in Danger 3",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "chal_difficulty_3"
+   },
+   "steam": "chal_difficulty_3"
+  },
+  {
+   "id": "chaldifficulty4",
+   "name": "Danger 4",
+   "desc": "Win a run in Danger 4",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "chal_difficulty_4"
+   },
+   "steam": "chal_difficulty_4"
+  },
+  {
+   "id": "chaldifficulty5",
+   "name": "Danger 5",
+   "desc": "Win a run in Danger 5",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "chal_difficulty_5"
+   },
+   "steam": "chal_difficulty_5"
+  },
+  {
+   "id": "chalgatherer1",
+   "name": "Gatherer 1",
+   "desc": "Collect 300 materials",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "chal_gatherer_1"
+   },
+   "steam": "chal_gatherer_1"
+  },
+  {
+   "id": "chalgatherer2",
+   "name": "Gatherer 2",
+   "desc": "Collect 2000 materials",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "chal_gatherer_2"
+   },
+   "steam": "chal_gatherer_2"
+  },
+  {
+   "id": "chalgatherer3",
+   "name": "Gatherer 3",
+   "desc": "Collect 5000 materials",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "chal_gatherer_3"
+   },
+   "steam": "chal_gatherer_3"
+  },
+  {
+   "id": "chalgatherer4",
+   "name": "Gatherer 4",
+   "desc": "Collect 10000 materials",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "chal_gatherer_4"
+   },
+   "steam": "chal_gatherer_4"
+  },
+  {
+   "id": "chalgatherer5",
+   "name": "Gatherer 5",
+   "desc": "Collect 20000 materials",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "chal_gatherer_5"
+   },
+   "steam": "chal_gatherer_5"
+  },
+  {
+   "id": "chalagriculture",
+   "name": "Agriculture",
+   "desc": "Reach 200 Harvesting",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "chal_agriculture"
+   },
+   "steam": "chal_agriculture"
+  },
+  {
+   "id": "chaldying",
+   "name": "Dying",
+   "desc": "Reach -5 HP Regeneration",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "chal_dying"
+   },
+   "steam": "chal_dying"
+  },
+  {
+   "id": "chalfast",
+   "name": "Fast",
+   "desc": "Reach 50 % Speed",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "chal_fast"
+   },
+   "steam": "chal_fast"
+  },
+  {
+   "id": "chalhoarder",
+   "name": "Hoarder",
+   "desc": "Hold 3000 materials",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "chal_hoarder"
+   },
+   "steam": "chal_hoarder"
+  },
+  {
+   "id": "challumberjack",
+   "name": "Lumberjack",
+   "desc": "Kill 50 trees",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "chal_lumberjack"
+   },
+   "steam": "chal_lumberjack"
+  },
+  {
+   "id": "chalmedicine",
+   "name": "Medicine",
+   "desc": "Heal 200 HP in one wave",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "chal_medicine"
+   },
+   "steam": "chal_medicine"
+  },
+  {
+   "id": "chalturrets",
+   "name": "Industrialization",
+   "desc": "Get 5 turrets on the map simultaneously",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "chal_turrets"
+   },
+   "steam": "chal_turrets"
+  },
+  {
+   "id": "chalhallucination",
+   "name": "Hallucination",
+   "desc": "Reach 60 % Dodge",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "chal_hallucination"
+   },
+   "steam": "chal_hallucination"
+  },
+  {
+   "id": "chalbrawler",
+   "name": "Brawler - Crash Zone",
+   "desc": "Win a run with Brawler in Crash Zone",
+   "points": 10,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_brawler\",\"zones_difficulty_info",
+    "json_path": "[zone_id=0]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_brawler"
+  },
+  {
+   "id": "chalbull",
+   "name": "Bull - Crash Zone",
+   "desc": "Win a run with Bull in Crash Zone",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_bull\",\"zones_difficulty_info",
+    "json_path": "[zone_id=0]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_bull"
+  },
+  {
+   "id": "chalchunky",
+   "name": "Chunky - Crash Zone",
+   "desc": "Win a run with Chunky in Crash Zone",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_chunky\",\"zones_difficulty_info",
+    "json_path": "[zone_id=0]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_chunky"
+  },
+  {
+   "id": "chaldemon",
+   "name": "Demon - Crash Zone",
+   "desc": "Win a run with Demon in Crash Zone",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_demon\",\"zones_difficulty_info",
+    "json_path": "[zone_id=0]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_demon"
+  },
+  {
+   "id": "chaldoctor",
+   "name": "Doctor - Crash Zone",
+   "desc": "Win a run with Doctor in Crash Zone",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_doctor\",\"zones_difficulty_info",
+    "json_path": "[zone_id=0]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_doctor"
+  },
+  {
+   "id": "chalengineer",
+   "name": "Engineer - Crash Zone",
+   "desc": "Win a run with Engineer in Crash Zone",
+   "points": 10,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_engineer\",\"zones_difficulty_info",
+    "json_path": "[zone_id=0]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_engineer"
+  },
+  {
+   "id": "chalentrepreneur",
+   "name": "Entrepreneur - Crash Zone",
+   "desc": "Win a run with Entrepreneur in Crash Zone",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_entrepreneur\",\"zones_difficulty_info",
+    "json_path": "[zone_id=0]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_entrepreneur"
+  },
+  {
+   "id": "chalexplorer",
+   "name": "Explorer - Crash Zone",
+   "desc": "Win a run with Explorer in Crash Zone",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_explorer\",\"zones_difficulty_info",
+    "json_path": "[zone_id=0]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_explorer"
+  },
+  {
+   "id": "chalfarmer",
+   "name": "Farmer - Crash Zone",
+   "desc": "Win a run with Farmer in Crash Zone",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_farmer\",\"zones_difficulty_info",
+    "json_path": "[zone_id=0]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_farmer"
+  },
+  {
+   "id": "chalghost",
+   "name": "Ghost - Crash Zone",
+   "desc": "Win a run with Ghost in Crash Zone",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_ghost\",\"zones_difficulty_info",
+    "json_path": "[zone_id=0]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_ghost"
+  },
+  {
+   "id": "chalgladiator",
+   "name": "Gladiator - Crash Zone",
+   "desc": "Win a run with Gladiator in Crash Zone",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_gladiator\",\"zones_difficulty_info",
+    "json_path": "[zone_id=0]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_gladiator"
+  },
+  {
+   "id": "chalknight",
+   "name": "Knight - Crash Zone",
+   "desc": "Win a run with Knight in Crash Zone",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_knight\",\"zones_difficulty_info",
+    "json_path": "[zone_id=0]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_knight"
+  },
+  {
+   "id": "challoud",
+   "name": "Loud - Crash Zone",
+   "desc": "Win a run with Loud in Crash Zone",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_loud\",\"zones_difficulty_info",
+    "json_path": "[zone_id=0]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_loud"
+  },
+  {
+   "id": "challucky",
+   "name": "Lucky - Crash Zone",
+   "desc": "Win a run with Lucky in Crash Zone",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_lucky\",\"zones_difficulty_info",
+    "json_path": "[zone_id=0]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_lucky"
+  },
+  {
+   "id": "chalmage",
+   "name": "Mage - Crash Zone",
+   "desc": "Win a run with Mage in Crash Zone",
+   "points": 10,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_mage\",\"zones_difficulty_info",
+    "json_path": "[zone_id=0]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_mage"
+  },
+  {
+   "id": "chalmasochist",
+   "name": "Masochist - Crash Zone",
+   "desc": "Win a run with Masochist in Crash Zone",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_masochist\",\"zones_difficulty_info",
+    "json_path": "[zone_id=0]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_masochist"
+  },
+  {
+   "id": "chalmultitasker",
+   "name": "Multitasker - Crash Zone",
+   "desc": "Win a run with Multitasker in Crash Zone",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_multitasker\",\"zones_difficulty_info",
+    "json_path": "[zone_id=0]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_multitasker"
+  },
+  {
+   "id": "chalmutant",
+   "name": "Mutant - Crash Zone",
+   "desc": "Win a run with Mutant in Crash Zone",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_mutant\",\"zones_difficulty_info",
+    "json_path": "[zone_id=0]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_mutant"
+  },
+  {
+   "id": "chalold",
+   "name": "Old - Crash Zone",
+   "desc": "Win a run with Old in Crash Zone",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_old\",\"zones_difficulty_info",
+    "json_path": "[zone_id=0]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_old"
+  },
+  {
+   "id": "chalonearm",
+   "name": "One-Armed - Crash Zone",
+   "desc": "Win a run with One-Armed in Crash Zone",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_one_arm\",\"zones_difficulty_info",
+    "json_path": "[zone_id=0]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_one_arm"
+  },
+  {
+   "id": "chalpacifist",
+   "name": "Pacifist - Crash Zone",
+   "desc": "Win a run with Pacifist in Crash Zone",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_pacifist\",\"zones_difficulty_info",
+    "json_path": "[zone_id=0]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_pacifist"
+  },
+  {
+   "id": "chalranger",
+   "name": "Ranger - Crash Zone",
+   "desc": "Win a run with Ranger in Crash Zone",
+   "points": 10,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_ranger\",\"zones_difficulty_info",
+    "json_path": "[zone_id=0]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_ranger"
+  },
+  {
+   "id": "chalsaver",
+   "name": "Saver - Crash Zone",
+   "desc": "Win a run with Saver in Crash Zone",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_saver\",\"zones_difficulty_info",
+    "json_path": "[zone_id=0]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_saver"
+  },
+  {
+   "id": "chalsick",
+   "name": "Sick - Crash Zone",
+   "desc": "Win a run with Sick in Crash Zone",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_sick\",\"zones_difficulty_info",
+    "json_path": "[zone_id=0]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_sick"
+  },
+  {
+   "id": "chalsoldier",
+   "name": "Soldier - Crash Zone",
+   "desc": "Win a run with Soldier in Crash Zone",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_soldier\",\"zones_difficulty_info",
+    "json_path": "[zone_id=0]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_soldier"
+  },
+  {
+   "id": "chalspeedy",
+   "name": "Speedy - Crash Zone",
+   "desc": "Win a run with Speedy in Crash Zone",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_speedy\",\"zones_difficulty_info",
+    "json_path": "[zone_id=0]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_speedy"
+  },
+  {
+   "id": "chalwellrounded",
+   "name": "Well-Rounded - Crash Zone",
+   "desc": "Win a run with Well-Rounded in Crash Zone",
+   "points": 10,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_well_rounded\",\"zones_difficulty_info",
+    "json_path": "[zone_id=0]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_well_rounded"
+  },
+  {
+   "id": "chalwildling",
+   "name": "Wildling - Crash Zone",
+   "desc": "Win a run with Wildling in Crash Zone",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_wildling\",\"zones_difficulty_info",
+    "json_path": "[zone_id=0]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_wildling"
+  },
+  {
+   "id": "chalrookie",
+   "name": "Rookie",
+   "desc": "Die for the first time",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "chal_rookie"
+   },
+   "steam": "chal_rookie"
+  },
+  {
+   "id": "chalcrazy",
+   "name": "Crazy - Crash Zone",
+   "desc": "Win a run with Crazy in Crash Zone",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_crazy\",\"zones_difficulty_info",
+    "json_path": "[zone_id=0]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_crazy"
+  },
+  {
+   "id": "chalgeneralist",
+   "name": "Generalist - Crash Zone",
+   "desc": "Win a run with Generalist in Crash Zone",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_generalist\",\"zones_difficulty_info",
+    "json_path": "[zone_id=0]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_generalist"
+  },
+  {
+   "id": "chalartificer",
+   "name": "Artificer - Crash Zone",
+   "desc": "Win a run with Artificer in Crash Zone",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_artificer\",\"zones_difficulty_info",
+    "json_path": "[zone_id=0]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_artificer"
+  },
+  {
+   "id": "chalhunter",
+   "name": "Hunter - Crash Zone",
+   "desc": "Win a run with Hunter in Crash Zone",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_hunter\",\"zones_difficulty_info",
+    "json_path": "[zone_id=0]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_hunter"
+  },
+  {
+   "id": "chalfireworks",
+   "name": "Fireworks",
+   "desc": "Kill 15 enemies with a single explosion",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "chal_fireworks"
+   },
+   "steam": "chal_fireworks"
+  },
+  {
+   "id": "chalperfectvision",
+   "name": "Perfect Vision",
+   "desc": "Reach 300 Range",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "chal_perfect_vision"
+   },
+   "steam": "chal_perfect_vision"
+  },
+  {
+   "id": "chalrecycling",
+   "name": "Recycling",
+   "desc": "Recycle 12 weapons during a run",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "chal_recycling"
+   },
+   "steam": "chal_recycling"
+  },
+  {
+   "id": "chalslow",
+   "name": "Slow",
+   "desc": "Reach -20 % Speed",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "chal_slow"
+   },
+   "steam": "chal_slow"
+  },
+  {
+   "id": "chalarmsdealer",
+   "name": "Arms Dealer - Crash Zone",
+   "desc": "Win a run with Arms Dealer in Crash Zone",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_arms_dealer\",\"zones_difficulty_info",
+    "json_path": "[zone_id=0]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_arms_dealer"
+  },
+  {
+   "id": "chalstreamer",
+   "name": "Streamer - Crash Zone",
+   "desc": "Win a run with Streamer in Crash Zone",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_streamer\",\"zones_difficulty_info",
+    "json_path": "[zone_id=0]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_streamer"
+  },
+  {
+   "id": "chaladvancedtechnology",
+   "name": "Advanced Technology",
+   "desc": "Reach 10 Ranged Damage and get 3 structures at the same time",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "chal_advanced_technology"
+   },
+   "steam": "chal_advanced_technology"
+  },
+  {
+   "id": "chalgiantslayer",
+   "name": "Giant Slayer",
+   "desc": "Kill a boss or an elite in less than 15 seconds",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "chal_giant_slayer"
+   },
+   "steam": "chal_giant_slayer"
+  },
+  {
+   "id": "chalhungry",
+   "name": "Hungry",
+   "desc": "Pick up 20 consumables during a run",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "chal_hungry"
+   },
+   "steam": "chal_hungry"
+  },
+  {
+   "id": "chalrobust",
+   "name": "Robust",
+   "desc": "Reach 100 Max HP",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "chal_robust"
+   },
+   "steam": "chal_robust"
+  },
+  {
+   "id": "chalcyborg",
+   "name": "Cyborg - Crash Zone",
+   "desc": "Win a run with Cyborg in Crash Zone",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_cyborg\",\"zones_difficulty_info",
+    "json_path": "[zone_id=0]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_cyborg"
+  },
+  {
+   "id": "chalglutton",
+   "name": "Glutton - Crash Zone",
+   "desc": "Win a run with Glutton in Crash Zone",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_glutton\",\"zones_difficulty_info",
+    "json_path": "[zone_id=0]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_glutton"
+  },
+  {
+   "id": "chaljack",
+   "name": "Jack - Crash Zone",
+   "desc": "Win a run with Jack in Crash Zone",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_jack\",\"zones_difficulty_info",
+    "json_path": "[zone_id=0]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_jack"
+  },
+  {
+   "id": "challich",
+   "name": "Lich - Crash Zone",
+   "desc": "Win a run with Lich in Crash Zone",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_lich\",\"zones_difficulty_info",
+    "json_path": "[zone_id=0]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_lich"
+  },
+  {
+   "id": "chalbaited",
+   "name": "Baited",
+   "desc": "Get 2 Bait during a run",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "chal_baited"
+   },
+   "steam": "chal_baited"
+  },
+  {
+   "id": "chalforest",
+   "name": "Forest",
+   "desc": "Finish a wave with 10 or more living trees",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "chal_forest"
+   },
+   "steam": "chal_forest"
+  },
+  {
+   "id": "chalbourgeoisie",
+   "name": "Bourgeoisie",
+   "desc": "Get 3 tier IV weapons at once",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "chal_bourgeoisie"
+   },
+   "steam": "chal_bourgeoisie"
+  },
+  {
+   "id": "chalstudent",
+   "name": "Student",
+   "desc": "Reach level 20",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "chal_student"
+   },
+   "steam": "chal_student"
+  },
+  {
+   "id": "chalreckless",
+   "name": "Reckless",
+   "desc": "Finish a wave with 1 HP",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "chal_reckless"
+   },
+   "steam": "chal_reckless"
+  },
+  {
+   "id": "chalscavenger",
+   "name": "Scavenger",
+   "desc": "Get 10 different tier I items during a run",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "chal_scavenger"
+   },
+   "steam": "chal_scavenger"
+  },
+  {
+   "id": "chalapprentice",
+   "name": "Apprentice - Crash Zone",
+   "desc": "Win a run with Apprentice in Crash Zone",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_apprentice\",\"zones_difficulty_info",
+    "json_path": "[zone_id=0]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_apprentice"
+  },
+  {
+   "id": "chalcryptid",
+   "name": "Cryptid - Crash Zone",
+   "desc": "Win a run with Cryptid in Crash Zone",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_cryptid\",\"zones_difficulty_info",
+    "json_path": "[zone_id=0]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_cryptid"
+  },
+  {
+   "id": "chalfisherman",
+   "name": "Fisherman - Crash Zone",
+   "desc": "Win a run with Fisherman in Crash Zone",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_fisherman\",\"zones_difficulty_info",
+    "json_path": "[zone_id=0]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_fisherman"
+  },
+  {
+   "id": "chalgolem",
+   "name": "Golem - Crash Zone",
+   "desc": "Win a run with Golem in Crash Zone",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_golem\",\"zones_difficulty_info",
+    "json_path": "[zone_id=0]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_golem"
+  },
+  {
+   "id": "chalking",
+   "name": "King - Crash Zone",
+   "desc": "Win a run with King in Crash Zone",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_king\",\"zones_difficulty_info",
+    "json_path": "[zone_id=0]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_king"
+  },
+  {
+   "id": "chalrenegade",
+   "name": "Renegade - Crash Zone",
+   "desc": "Win a run with Renegade in Crash Zone",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_renegade\",\"zones_difficulty_info",
+    "json_path": "[zone_id=0]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_renegade"
+  },
+  {
+   "id": "chalvampire",
+   "name": "Vampire - Crash Zone",
+   "desc": "Win a run with Vampire in Crash Zone",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_vampire\",\"zones_difficulty_info",
+    "json_path": "[zone_id=0]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_vampire"
+  },
+  {
+   "id": "chalvagabond",
+   "name": "Vagabond - Crash Zone",
+   "desc": "Win a run with Vagabond in Crash Zone",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_vagabond\",\"zones_difficulty_info",
+    "json_path": "[zone_id=0]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_vagabond"
+  },
+  {
+   "id": "chalbaby",
+   "name": "Baby - Crash Zone",
+   "desc": "Win a run with Baby in Crash Zone",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_baby\",\"zones_difficulty_info",
+    "json_path": "[zone_id=0]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_baby"
+  },
+  {
+   "id": "chalblooddrinker",
+   "name": "Blood Drinker",
+   "desc": "Reach 40 % Life Steal",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "chal_blood_drinker"
+   },
+   "steam": "chal_blood_drinker"
+  },
+  {
+   "id": "chalexperimentation",
+   "name": "Experimentation",
+   "desc": "Have 6 different weapons at once",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "chal_experimentation"
+   },
+   "steam": "chal_experimentation"
+  },
+  {
+   "id": "chalfastlearner",
+   "name": "Fast Learner",
+   "desc": "Reach level 10 before wave 6",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "chal_fast_learner"
+   },
+   "steam": "chal_fast_learner"
+  },
+  {
+   "id": "chalmagicandmachinery",
+   "name": "Magic and Machinery",
+   "desc": "Reach 10 Elemental Damage and get 3 structures at the same time",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "chal_magic_and_machinery"
+   },
+   "steam": "chal_magic_and_machinery"
+  },
+  {
+   "id": "chaltechnomage",
+   "name": "Technomage - Crash Zone",
+   "desc": "Win a run with Technomage in Crash Zone",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_technomage\",\"zones_difficulty_info",
+    "json_path": "[zone_id=0]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_technomage"
+  },
+  {
+   "id": "chalbarbecue",
+   "name": "Barbecue",
+   "desc": "Have at least 25 enemies burning at the same time",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "chal_barbecue"
+   },
+   "steam": "chal_barbecue"
+  },
+  {
+   "id": "chalblindgreed",
+   "name": "Blind Greed",
+   "desc": "Reach 100 % Pickup Range",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "chal_blind_greed"
+   },
+   "steam": "chal_blind_greed"
+  },
+  {
+   "id": "chalbuccaneer",
+   "name": "Buccaneer - Crash Zone",
+   "desc": "Win a run with Buccaneer in Crash Zone",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_buccaneer\",\"zones_difficulty_info",
+    "json_path": "[zone_id=0]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_buccaneer"
+  },
+  {
+   "id": "chalbuilder",
+   "name": "Builder - Crash Zone",
+   "desc": "Win a run with Builder in Crash Zone",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_builder\",\"zones_difficulty_info",
+    "json_path": "[zone_id=0]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_builder"
+  },
+  {
+   "id": "chalcaptain",
+   "name": "Captain - Crash Zone",
+   "desc": "Win a run with Captain in Crash Zone",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_captain\",\"zones_difficulty_info",
+    "json_path": "[zone_id=0]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_captain"
+  },
+  {
+   "id": "chalcautious",
+   "name": "Cautious",
+   "desc": "Kill 1000 enemies that are more than 700 range away from you",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "chal_cautious"
+   },
+   "steam": "chal_cautious"
+  },
+  {
+   "id": "chalchef",
+   "name": "Chef - Crash Zone",
+   "desc": "Win a run with Chef in Crash Zone",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_chef\",\"zones_difficulty_info",
+    "json_path": "[zone_id=0]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_chef"
+  },
+  {
+   "id": "chalcreature",
+   "name": "Creature - Crash Zone",
+   "desc": "Win a run with Creature in Crash Zone",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_creature\",\"zones_difficulty_info",
+    "json_path": "[zone_id=0]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_creature"
+  },
+  {
+   "id": "chalcurious",
+   "name": "Curious - Crash Zone",
+   "desc": "Win a run with Curious in Crash Zone",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_curious\",\"zones_difficulty_info",
+    "json_path": "[zone_id=0]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_curious"
+  },
+  {
+   "id": "chaldiver",
+   "name": "Diver - Crash Zone",
+   "desc": "Win a run with Diver in Crash Zone",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_diver\",\"zones_difficulty_info",
+    "json_path": "[zone_id=0]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_diver"
+  },
+  {
+   "id": "chaldruid",
+   "name": "Druid - Crash Zone",
+   "desc": "Win a run with Druid in Crash Zone",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_druid\",\"zones_difficulty_info",
+    "json_path": "[zone_id=0]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_druid"
+  },
+  {
+   "id": "chaldwarf",
+   "name": "Dwarf - Crash Zone",
+   "desc": "Win a run with Dwarf in Crash Zone",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_dwarf\",\"zones_difficulty_info",
+    "json_path": "[zone_id=0]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_dwarf"
+  },
+  {
+   "id": "chalgangster",
+   "name": "Gangster - Crash Zone",
+   "desc": "Win a run with Gangster in Crash Zone",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_gangster\",\"zones_difficulty_info",
+    "json_path": "[zone_id=0]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_gangster"
+  },
+  {
+   "id": "chalherbalist",
+   "name": "Herbalist",
+   "desc": "Collect 250 consumables by the end of wave 20",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "chal_herbalist"
+   },
+   "steam": "chal_herbalist"
+  },
+  {
+   "id": "chalhiker",
+   "name": "Hiker - Crash Zone",
+   "desc": "Win a run with Hiker in Crash Zone",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_hiker\",\"zones_difficulty_info",
+    "json_path": "[zone_id=0]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_hiker"
+  },
+  {
+   "id": "chalogre",
+   "name": "Ogre - Crash Zone",
+   "desc": "Win a run with Ogre in Crash Zone",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_ogre\",\"zones_difficulty_info",
+    "json_path": "[zone_id=0]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_ogre"
+  },
+  {
+   "id": "chaloverkill",
+   "name": "Overkill",
+   "desc": "Deal 1000 damage to an enemy in a single hit",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "chal_overkill"
+   },
+   "steam": "chal_overkill"
+  },
+  {
+   "id": "chalromantic",
+   "name": "Romantic - Crash Zone",
+   "desc": "Win a run with Romantic in Crash Zone",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_romantic\",\"zones_difficulty_info",
+    "json_path": "[zone_id=0]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_romantic"
+  },
+  {
+   "id": "chalsailor",
+   "name": "Sailor - Crash Zone",
+   "desc": "Win a run with Sailor in Crash Zone",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_sailor\",\"zones_difficulty_info",
+    "json_path": "[zone_id=0]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_sailor"
+  },
+  {
+   "id": "chalsmellyfeet",
+   "name": "Smelly Feet",
+   "desc": "Walk a total of 20000 steps",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "chal_smelly_feet"
+   },
+   "steam": "chal_smelly_feet"
+  },
+  {
+   "id": "chaluncorrupted",
+   "name": "Uncorrupted",
+   "desc": "Finish a run with 0 Curse",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "chal_uncorrupted"
+   },
+   "steam": "chal_uncorrupted"
+  },
+  {
+   "id": "chalunlucky",
+   "name": "Unlucky",
+   "desc": "Reroll 10 times in a single shop",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "chal_unlucky"
+   },
+   "steam": "chal_unlucky"
+  },
+  {
+   "id": "chalunstoppableforce",
+   "name": "Unstoppable Force",
+   "desc": "Hit at least 25 enemies with a single melee attack",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "chal_unstoppable_force"
+   },
+   "steam": "chal_unstoppable_force"
+  },
+  {
+   "id": "chalwellroundedabyss",
+   "name": "Well-Rounded - The Abyss",
+   "desc": "Win a run with Well-Rounded in The Abyss",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_well_rounded\",\"zones_difficulty_info",
+    "json_path": "[zone_id=1]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_well_rounded_abyss"
+  },
+  {
+   "id": "chalbrawlerabyss",
+   "name": "Brawler - The Abyss",
+   "desc": "Win a run with Brawler in The Abyss",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_brawler\",\"zones_difficulty_info",
+    "json_path": "[zone_id=1]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_brawler_abyss"
+  },
+  {
+   "id": "chalcrazyabyss",
+   "name": "Crazy - The Abyss",
+   "desc": "Win a run with Crazy in The Abyss",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_crazy\",\"zones_difficulty_info",
+    "json_path": "[zone_id=1]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_crazy_abyss"
+  },
+  {
+   "id": "chalrangerabyss",
+   "name": "Ranger - The Abyss",
+   "desc": "Win a run with Ranger in The Abyss",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_ranger\",\"zones_difficulty_info",
+    "json_path": "[zone_id=1]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_ranger_abyss"
+  },
+  {
+   "id": "chalmageabyss",
+   "name": "Mage - The Abyss",
+   "desc": "Win a run with Mage in The Abyss",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_mage\",\"zones_difficulty_info",
+    "json_path": "[zone_id=1]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_mage_abyss"
+  },
+  {
+   "id": "chalchunkyabyss",
+   "name": "Chunky - The Abyss",
+   "desc": "Win a run with Chunky in The Abyss",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_chunky\",\"zones_difficulty_info",
+    "json_path": "[zone_id=1]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_chunky_abyss"
+  },
+  {
+   "id": "chaloldabyss",
+   "name": "Old - The Abyss",
+   "desc": "Win a run with Old in The Abyss",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_old\",\"zones_difficulty_info",
+    "json_path": "[zone_id=1]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_old_abyss"
+  },
+  {
+   "id": "challuckyabyss",
+   "name": "Lucky - The Abyss",
+   "desc": "Win a run with Lucky in The Abyss",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_lucky\",\"zones_difficulty_info",
+    "json_path": "[zone_id=1]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_lucky_abyss"
+  },
+  {
+   "id": "chalmutantabyss",
+   "name": "Mutant - The Abyss",
+   "desc": "Win a run with Mutant in The Abyss",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_mutant\",\"zones_difficulty_info",
+    "json_path": "[zone_id=1]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_mutant_abyss"
+  },
+  {
+   "id": "chalgeneralistabyss",
+   "name": "Generalist - The Abyss",
+   "desc": "Win a run with Generalist in The Abyss",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_generalist\",\"zones_difficulty_info",
+    "json_path": "[zone_id=1]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_generalist_abyss"
+  },
+  {
+   "id": "challoudabyss",
+   "name": "Loud - The Abyss",
+   "desc": "Win a run with Loud in The Abyss",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_loud\",\"zones_difficulty_info",
+    "json_path": "[zone_id=1]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_loud_abyss"
+  },
+  {
+   "id": "chalmultitaskerabyss",
+   "name": "Multitasker - The Abyss",
+   "desc": "Win a run with Multitasker in The Abyss",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_multitasker\",\"zones_difficulty_info",
+    "json_path": "[zone_id=1]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_multitasker_abyss"
+  },
+  {
+   "id": "chalwildlingabyss",
+   "name": "Wildling - The Abyss",
+   "desc": "Win a run with Wildling in The Abyss",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_wildling\",\"zones_difficulty_info",
+    "json_path": "[zone_id=1]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_wildling_abyss"
+  },
+  {
+   "id": "chalpacifistabyss",
+   "name": "Pacifist - The Abyss",
+   "desc": "Win a run with Pacifist in The Abyss",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_pacifist\",\"zones_difficulty_info",
+    "json_path": "[zone_id=1]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_pacifist_abyss"
+  },
+  {
+   "id": "chalgladiatorabyss",
+   "name": "Gladiator - The Abyss",
+   "desc": "Win a run with Gladiator in The Abyss",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_gladiator\",\"zones_difficulty_info",
+    "json_path": "[zone_id=1]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_gladiator_abyss"
+  },
+  {
+   "id": "chalsaverabyss",
+   "name": "Saver - The Abyss",
+   "desc": "Win a run with Saver in The Abyss",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_saver\",\"zones_difficulty_info",
+    "json_path": "[zone_id=1]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_saver_abyss"
+  },
+  {
+   "id": "chalsickabyss",
+   "name": "Sick - The Abyss",
+   "desc": "Win a run with Sick in The Abyss",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_sick\",\"zones_difficulty_info",
+    "json_path": "[zone_id=1]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_sick_abyss"
+  },
+  {
+   "id": "chalfarmerabyss",
+   "name": "Farmer - The Abyss",
+   "desc": "Win a run with Farmer in The Abyss",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_farmer\",\"zones_difficulty_info",
+    "json_path": "[zone_id=1]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_farmer_abyss"
+  },
+  {
+   "id": "chalghostabyss",
+   "name": "Ghost - The Abyss",
+   "desc": "Win a run with Ghost in The Abyss",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_ghost\",\"zones_difficulty_info",
+    "json_path": "[zone_id=1]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_ghost_abyss"
+  },
+  {
+   "id": "chalspeedyabyss",
+   "name": "Speedy - The Abyss",
+   "desc": "Win a run with Speedy in The Abyss",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_speedy\",\"zones_difficulty_info",
+    "json_path": "[zone_id=1]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_speedy_abyss"
+  },
+  {
+   "id": "chalentrepreneurabyss",
+   "name": "Entrepreneur - The Abyss",
+   "desc": "Win a run with Entrepreneur in The Abyss",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_entrepreneur\",\"zones_difficulty_info",
+    "json_path": "[zone_id=1]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_entrepreneur_abyss"
+  },
+  {
+   "id": "chalengineerabyss",
+   "name": "Engineer - The Abyss",
+   "desc": "Win a run with Engineer in The Abyss",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_engineer\",\"zones_difficulty_info",
+    "json_path": "[zone_id=1]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_engineer_abyss"
+  },
+  {
+   "id": "chalexplorerabyss",
+   "name": "Explorer - The Abyss",
+   "desc": "Win a run with Explorer in The Abyss",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_explorer\",\"zones_difficulty_info",
+    "json_path": "[zone_id=1]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_explorer_abyss"
+  },
+  {
+   "id": "chaldoctorabyss",
+   "name": "Doctor - The Abyss",
+   "desc": "Win a run with Doctor in The Abyss",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_doctor\",\"zones_difficulty_info",
+    "json_path": "[zone_id=1]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_doctor_abyss"
+  },
+  {
+   "id": "chalhunterabyss",
+   "name": "Hunter - The Abyss",
+   "desc": "Win a run with Hunter in The Abyss",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_hunter\",\"zones_difficulty_info",
+    "json_path": "[zone_id=1]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_hunter_abyss"
+  },
+  {
+   "id": "chalartificerabyss",
+   "name": "Artificer - The Abyss",
+   "desc": "Win a run with Artificer in The Abyss",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_artificer\",\"zones_difficulty_info",
+    "json_path": "[zone_id=1]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_artificer_abyss"
+  },
+  {
+   "id": "chalarmsdealerabyss",
+   "name": "Arms Dealer - The Abyss",
+   "desc": "Win a run with Arms Dealer in The Abyss",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_arms_dealer\",\"zones_difficulty_info",
+    "json_path": "[zone_id=1]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_arms_dealer_abyss"
+  },
+  {
+   "id": "chalstreamerabyss",
+   "name": "Streamer - The Abyss",
+   "desc": "Win a run with Streamer in The Abyss",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_streamer\",\"zones_difficulty_info",
+    "json_path": "[zone_id=1]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_streamer_abyss"
+  },
+  {
+   "id": "chalcyborgabyss",
+   "name": "Cyborg - The Abyss",
+   "desc": "Win a run with Cyborg in The Abyss",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_cyborg\",\"zones_difficulty_info",
+    "json_path": "[zone_id=1]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_cyborg_abyss"
+  },
+  {
+   "id": "chalgluttonabyss",
+   "name": "Glutton - The Abyss",
+   "desc": "Win a run with Glutton in The Abyss",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_glutton\",\"zones_difficulty_info",
+    "json_path": "[zone_id=1]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_glutton_abyss"
+  },
+  {
+   "id": "chaljackabyss",
+   "name": "Jack - The Abyss",
+   "desc": "Win a run with Jack in The Abyss",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_jack\",\"zones_difficulty_info",
+    "json_path": "[zone_id=1]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_jack_abyss"
+  },
+  {
+   "id": "challichabyss",
+   "name": "Lich - The Abyss",
+   "desc": "Win a run with Lich in The Abyss",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_lich\",\"zones_difficulty_info",
+    "json_path": "[zone_id=1]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_lich_abyss"
+  },
+  {
+   "id": "chalapprenticeabyss",
+   "name": "Apprentice - The Abyss",
+   "desc": "Win a run with Apprentice in The Abyss",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_apprentice\",\"zones_difficulty_info",
+    "json_path": "[zone_id=1]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_apprentice_abyss"
+  },
+  {
+   "id": "chalcryptidabyss",
+   "name": "Cryptid - The Abyss",
+   "desc": "Win a run with Cryptid in The Abyss",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_cryptid\",\"zones_difficulty_info",
+    "json_path": "[zone_id=1]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_cryptid_abyss"
+  },
+  {
+   "id": "chalfishermanabyss",
+   "name": "Fisherman - The Abyss",
+   "desc": "Win a run with Fisherman in The Abyss",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_fisherman\",\"zones_difficulty_info",
+    "json_path": "[zone_id=1]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_fisherman_abyss"
+  },
+  {
+   "id": "chalgolemabyss",
+   "name": "Golem - The Abyss",
+   "desc": "Win a run with Golem in The Abyss",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_golem\",\"zones_difficulty_info",
+    "json_path": "[zone_id=1]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_golem_abyss"
+  },
+  {
+   "id": "chalkingabyss",
+   "name": "King - The Abyss",
+   "desc": "Win a run with King in The Abyss",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_king\",\"zones_difficulty_info",
+    "json_path": "[zone_id=1]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_king_abyss"
+  },
+  {
+   "id": "chalrenegadeabyss",
+   "name": "Renegade - The Abyss",
+   "desc": "Win a run with Renegade in The Abyss",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_renegade\",\"zones_difficulty_info",
+    "json_path": "[zone_id=1]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_renegade_abyss"
+  },
+  {
+   "id": "chalonearmabyss",
+   "name": "One-Armed - The Abyss",
+   "desc": "Win a run with One-Armed in The Abyss",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_one_arm\",\"zones_difficulty_info",
+    "json_path": "[zone_id=1]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_one_arm_abyss"
+  },
+  {
+   "id": "chalbullabyss",
+   "name": "Bull - The Abyss",
+   "desc": "Win a run with Bull in The Abyss",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_bull\",\"zones_difficulty_info",
+    "json_path": "[zone_id=1]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_bull_abyss"
+  },
+  {
+   "id": "chalsoldierabyss",
+   "name": "Soldier - The Abyss",
+   "desc": "Win a run with Soldier in The Abyss",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_soldier\",\"zones_difficulty_info",
+    "json_path": "[zone_id=1]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_soldier_abyss"
+  },
+  {
+   "id": "chalmasochistabyss",
+   "name": "Masochist - The Abyss",
+   "desc": "Win a run with Masochist in The Abyss",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_masochist\",\"zones_difficulty_info",
+    "json_path": "[zone_id=1]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_masochist_abyss"
+  },
+  {
+   "id": "chalknightabyss",
+   "name": "Knight - The Abyss",
+   "desc": "Win a run with Knight in The Abyss",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_knight\",\"zones_difficulty_info",
+    "json_path": "[zone_id=1]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_knight_abyss"
+  },
+  {
+   "id": "chaldemonabyss",
+   "name": "Demon - The Abyss",
+   "desc": "Win a run with Demon in The Abyss",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_demon\",\"zones_difficulty_info",
+    "json_path": "[zone_id=1]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_demon_abyss"
+  },
+  {
+   "id": "chalbabyabyss",
+   "name": "Baby - The Abyss",
+   "desc": "Win a run with Baby in The Abyss",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_baby\",\"zones_difficulty_info",
+    "json_path": "[zone_id=1]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_baby_abyss"
+  },
+  {
+   "id": "chalvagabondabyss",
+   "name": "Vagabond - The Abyss",
+   "desc": "Win a run with Vagabond in The Abyss",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_vagabond\",\"zones_difficulty_info",
+    "json_path": "[zone_id=1]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_vagabond_abyss"
+  },
+  {
+   "id": "chaltechnomageabyss",
+   "name": "Technomage - The Abyss",
+   "desc": "Win a run with Technomage in The Abyss",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_technomage\",\"zones_difficulty_info",
+    "json_path": "[zone_id=1]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_technomage_abyss"
+  },
+  {
+   "id": "chalvampireabyss",
+   "name": "Vampire - The Abyss",
+   "desc": "Win a run with Vampire in The Abyss",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_vampire\",\"zones_difficulty_info",
+    "json_path": "[zone_id=1]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_vampire_abyss"
+  },
+  {
+   "id": "chalsailorabyss",
+   "name": "Sailor - The Abyss",
+   "desc": "Win a run with Sailor in The Abyss",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_sailor\",\"zones_difficulty_info",
+    "json_path": "[zone_id=1]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_sailor_abyss"
+  },
+  {
+   "id": "chalcuriousabyss",
+   "name": "Curious - The Abyss",
+   "desc": "Win a run with Curious in The Abyss",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_curious\",\"zones_difficulty_info",
+    "json_path": "[zone_id=1]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_curious_abyss"
+  },
+  {
+   "id": "chalbuilderabyss",
+   "name": "Builder - The Abyss",
+   "desc": "Win a run with Builder in The Abyss",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_builder\",\"zones_difficulty_info",
+    "json_path": "[zone_id=1]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_builder_abyss"
+  },
+  {
+   "id": "chalcaptainabyss",
+   "name": "Captain - The Abyss",
+   "desc": "Win a run with Captain in The Abyss",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_captain\",\"zones_difficulty_info",
+    "json_path": "[zone_id=1]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_captain_abyss"
+  },
+  {
+   "id": "chalcreatureabyss",
+   "name": "Creature - The Abyss",
+   "desc": "Win a run with Creature in The Abyss",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_creature\",\"zones_difficulty_info",
+    "json_path": "[zone_id=1]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_creature_abyss"
+  },
+  {
+   "id": "chalchefabyss",
+   "name": "Chef - The Abyss",
+   "desc": "Win a run with Chef in The Abyss",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_chef\",\"zones_difficulty_info",
+    "json_path": "[zone_id=1]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_chef_abyss"
+  },
+  {
+   "id": "chaldruidabyss",
+   "name": "Druid - The Abyss",
+   "desc": "Win a run with Druid in The Abyss",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_druid\",\"zones_difficulty_info",
+    "json_path": "[zone_id=1]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_druid_abyss"
+  },
+  {
+   "id": "chaldwarfabyss",
+   "name": "Dwarf - The Abyss",
+   "desc": "Win a run with Dwarf in The Abyss",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_dwarf\",\"zones_difficulty_info",
+    "json_path": "[zone_id=1]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_dwarf_abyss"
+  },
+  {
+   "id": "chalgangsterabyss",
+   "name": "Gangster - The Abyss",
+   "desc": "Win a run with Gangster in The Abyss",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_gangster\",\"zones_difficulty_info",
+    "json_path": "[zone_id=1]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_gangster_abyss"
+  },
+  {
+   "id": "chaldiverabyss",
+   "name": "Diver - The Abyss",
+   "desc": "Win a run with Diver in The Abyss",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_diver\",\"zones_difficulty_info",
+    "json_path": "[zone_id=1]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_diver_abyss"
+  },
+  {
+   "id": "chalhikerabyss",
+   "name": "Hiker - The Abyss",
+   "desc": "Win a run with Hiker in The Abyss",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_hiker\",\"zones_difficulty_info",
+    "json_path": "[zone_id=1]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_hiker_abyss"
+  },
+  {
+   "id": "chalbuccaneerabyss",
+   "name": "Buccaneer - The Abyss",
+   "desc": "Win a run with Buccaneer in The Abyss",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_buccaneer\",\"zones_difficulty_info",
+    "json_path": "[zone_id=1]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_buccaneer_abyss"
+  },
+  {
+   "id": "chalogreabyss",
+   "name": "Ogre - The Abyss",
+   "desc": "Win a run with Ogre in The Abyss",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_ogre\",\"zones_difficulty_info",
+    "json_path": "[zone_id=1]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_ogre_abyss"
+  },
+  {
+   "id": "chalromanticabyss",
+   "name": "Romantic - The Abyss",
+   "desc": "Win a run with Romantic in The Abyss",
+   "points": 25,
+   "rule": {
+    "type": "count",
+    "find": "character_id\":\"character_romantic\",\"zones_difficulty_info",
+    "json_path": "[zone_id=1]/max_difficulty_beaten/difficulty_value",
+    "each_min": 0
+   },
+   "steam": "chal_romantic_abyss"
+  },
+  {
+   "id": "chalbeastmaster",
+   "name": "Beast Master",
+   "desc": "Win a run with Beast Master",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "chal_beast_master"
+   },
+   "steam": "chal_beast_master"
+  }
+ ]
+}

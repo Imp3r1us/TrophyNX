@@ -1,0 +1,232 @@
+{
+ "title_id": "0100A0902789A000",
+ "name": "SpongeBob SquarePants: Titans of the Tide",
+ "steam_app": 2479650,
+ "reader": "binary_le",
+ "save_files": [
+  "AutoSave*"
+ ],
+ "_note": "From a shared save. GVAS with an instanced struct per tag: the Int value is 226 bytes after the name of the tag. Its UnlockDate / UnlockTime tags stay at 0 on Switch, also for finished achievements. Woooohooo stops at 2000, its target. Left out: the ones whose target is not known.",
+ "min_app": "0.59.0",
+ "support": {
+  "status": "needs_testing",
+  "limits": "14 of 27 Steam achievements: the ones whose goal is certain"
+ },
+ "achievements": [
+  {
+   "id": "bestfriendsforever",
+   "name": "Best Friends Forever",
+   "desc": "Unlock the character swap",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "Blackboard.Achievements.BestFriendsForever",
+    "offset": 226,
+    "size": 4,
+    "max": 1000000,
+    "target": 1
+   },
+   "steam": "BestFriendsForever",
+   "hidden": true
+  },
+  {
+   "id": "notallgoldthatshimmers",
+   "name": "Not all Gold that glitters",
+   "desc": "Defeat Dutchman's Chest",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "Blackboard.Achievements.NotAllGoldThatShimmers",
+    "offset": 226,
+    "size": 4,
+    "max": 1000000,
+    "target": 1
+   },
+   "steam": "NotAllGoldThatShimmers",
+   "hidden": true
+  },
+  {
+   "id": "shinymuscularanddeadly",
+   "name": "Shiny, muscular and deadly",
+   "desc": "Defeat Neptune's Statue",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "Blackboard.Achievements.ShinyMuscularAndDeadly",
+    "offset": 226,
+    "size": 4,
+    "max": 1000000,
+    "target": 1
+   },
+   "steam": "ShinyMuscularAndDeadly",
+   "hidden": true
+  },
+  {
+   "id": "defeathibernationsandy",
+   "name": "Survival of the Idiots",
+   "desc": "Defeat Hibernation Sandy",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "Blackboard.Achievements.DirtyDanAndPinheadLarrysRevenge",
+    "offset": 226,
+    "size": 4,
+    "max": 1000000,
+    "target": 1
+   },
+   "steam": "DefeatHibernationSandy",
+   "hidden": true
+  },
+  {
+   "id": "getthegoldenspatula",
+   "name": "“Only a fry cook who is worthy…”",
+   "desc": "Get the Golden Spatula",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "Blackboard.Achievements.OnlyAFryCookWhoIsWorthy",
+    "offset": 226,
+    "size": 4,
+    "max": 1000000,
+    "target": 1
+   },
+   "steam": "GetTheGoldenSpatula",
+   "hidden": true
+  },
+  {
+   "id": "catchitifyoucan",
+   "name": "Catch it if you can!",
+   "desc": "Defeat an Ol' Boomer Ghost with its own Cannonballs 5 times",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "Blackboard.Achievements.CatchItIfYouCan",
+    "offset": 226,
+    "size": 4,
+    "max": 1000000,
+    "target": 5
+   },
+   "steam": "CatchItIfYouCan"
+  },
+  {
+   "id": "chefskiss",
+   "name": "Chef’s Kiss",
+   "desc": "Reach the score 999 making Krabby Patties",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "Blackboard.Achievements.ChefsKiss",
+    "offset": 226,
+    "size": 4,
+    "max": 1000000,
+    "target": 999
+   },
+   "steam": "ChefsKiss"
+  },
+  {
+   "id": "firmlygraspit",
+   "name": "“FIRMLY GRASP IT!”",
+   "desc": "Catch 100 pink Jellyfish",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "Blackboard.Achievements.FirmlyGraspIt",
+    "offset": 226,
+    "size": 4,
+    "max": 1000000,
+    "target": 100
+   },
+   "steam": "FirmlyGraspIt"
+  },
+  {
+   "id": "allmaxedout",
+   "name": "All maxed out!",
+   "desc": "Collect 16 Underpant Pieces",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "Blackboard.Achievements.AllMaxedOut",
+    "offset": 226,
+    "size": 4,
+    "max": 1000000,
+    "target": 16
+   },
+   "steam": "AllMaxedOut"
+  },
+  {
+   "id": "somuchdestruction",
+   "name": "So much destruction",
+   "desc": "Destroy 500 objects",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "Blackboard.Achievements.SoMuchDestruction",
+    "offset": 226,
+    "size": 4,
+    "max": 1000000,
+    "target": 500
+   },
+   "steam": "SoMuchDestruction"
+  },
+  {
+   "id": "woooohooo",
+   "name": "Woooohooo!",
+   "desc": "Travel 2000 meters with the Ghostboard",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "Blackboard.Achievements.Woooohooo",
+    "offset": 226,
+    "size": 4,
+    "max": 1000000,
+    "target": 2000
+   },
+   "steam": "Woooohooo"
+  },
+  {
+   "id": "agentofchaos",
+   "name": "Agent of Chaos",
+   "desc": "Hit 100 NPCs",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "Blackboard.Achievements.AgentOfChaos",
+    "offset": 226,
+    "size": 4,
+    "max": 1000000,
+    "target": 100
+   },
+   "steam": "AgentOfChaos"
+  },
+  {
+   "id": "coolthemoff",
+   "name": "Cool them off",
+   "desc": "Throw 20 ghosts into Goo",
+   "points": 25,
+   "rule": {
+    "type": "flag",
+    "find": "Blackboard.Achievements.CoolThemOff",
+    "offset": 226,
+    "size": 4,
+    "max": 1000000,
+    "target": 20
+   },
+   "steam": "CoolThemOff"
+  },
+  {
+   "id": "cheeeeze",
+   "name": "CHEEEEZE!",
+   "desc": "Take 1 photo in photomode",
+   "points": 10,
+   "rule": {
+    "type": "flag",
+    "find": "Blackboard.Achievements.Cheeeeze",
+    "offset": 226,
+    "size": 4,
+    "max": 1000000,
+    "target": 1
+   },
+   "steam": "Cheeeeze"
+  }
+ ]
+}

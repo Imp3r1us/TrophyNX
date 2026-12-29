@@ -15,7 +15,7 @@ import glob, hashlib, json, os, re, sys
 # rule types -> first app version that reads them; older apps drop those achievements
 REQUIRES = {'any': '0.40.0', 'all': '0.40.0'}
 # rule options -> first app version that reads them (alone or inside "any" / "all")
-OPTIONS = {'ranges': '0.50.0', 'find': '0.53.0'}
+OPTIONS = {'ranges': '0.50.0', 'find': '0.53.0', 'utf16': '0.59.0', 'item': '0.59.0', 'json_path': '0.59.0'}
 # "unwrap" steps (text before the ':') -> first app version that knows them
 UNWRAPS = {'nrbf_with': '0.53.0'}
 # readers -> first app version that has them

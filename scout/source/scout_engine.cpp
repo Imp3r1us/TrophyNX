@@ -536,7 +536,9 @@ bool analyzeGame(const GameTarget& target, const std::vector<std::string>& keywo
                 out.hook = level5::builtinRules(draft_id).empty() ? hook::makeNative(work_nso, ids)
                                                                    : hook::makeLevel5(work_nso, draft_id);
                 if (!events_why.empty()) out.hook.log.push_back("events file: " + events_why);
-                recordingInstead(out.hook, work_nso, std::vector<u8>());
+                const std::string never = scriptscan::neverUnlocks(out.analysis.scripts);
+                if (out.hook.ok && !never.empty()) hook::refuse(out.hook, never);
+                else recordingInstead(out.hook, work_nso, std::vector<u8>());
             } else if (record) {
                 // The game's own achievement script by name (PC list ids, then ids found in the game),
                 // else the recording hook. A file that says "record" always records.

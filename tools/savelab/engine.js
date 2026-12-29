@@ -1056,15 +1056,57 @@ function parseOff(v) {
   return 0;
 }
 const RANGES_MIN_APP = '0.50.0';   // first app version that reads "ranges"
+const FIND_ITEM_MIN_APP = '0.59.0';   // first app version that reads "item", "utf16" and "json_path", the options of "find"
 const FIND_MIN_APP = '0.53.0';     // first app version that reads "find" and the "nrbf_with:" unwrap step
 function findError(r) { return r.find !== undefined && (typeof r.find !== 'string' || new TextEncoder().encode(r.find).length < 2 || new TextEncoder().encode(r.find).length > 128 || r.ranges !== undefined); }
-// "find": where the text ends in data[base, base + size), or -1. Whole words only, same as the app (findWordEnd, rules.cpp)
-function findWordEnd(text, data, base, size) {
-  const t = new TextEncoder().encode(text), end = base + size;
+const TREE_PATH = /^(?:[^[\]/]+(?:\[[^\]]*\])*|(?:\[[^\]]*\])+)(?:\/[^[\]/]*(?:\[[^\]]*\])*)*$/;
+// Same checks as parseRule (rules.cpp) for "item", "utf16" and "json_path"
+function findItemError(r) {
+  if (r.item === undefined && r.utf16 === undefined && r.json_path === undefined) return false;
+  if (r.json_path !== undefined && (r.find === undefined || typeof r.json_path !== 'string' || !TREE_PATH.test(r.json_path) || r.item !== undefined || r.utf16 === true || r.offset !== undefined || (Array.isArray(r.offsets) && r.offsets.length > 0))) return true;
+  if (r.find === undefined || (r.utf16 === true && /[^\x00-\x7f]/.test(r.find))) return true;
+  return r.item !== undefined && (!Number.isInteger(r.item) || r.item < 0 || r.item > 4095 || r.utf16 === true || r.offset !== undefined || (Array.isArray(r.offsets) && r.offsets.length > 0));
+}
+// "item": entry `index` of the text list "[ 1, , 0, true ]" at data[at..end). Same as the app (textListItem, rules.cpp)
+function textListItem(index, data, at, end) {
+  const m = /^[\s:="]*\[([^\][{"]*)([\][{"]?)/.exec(asciiAt(data, at, Math.min(end - at, 65536)));
+  if (!m) return 0;
+  const parts = m[1].split(',');
+  if (index >= parts.length || (index === parts.length - 1 && m[2] !== ']')) return 0;
+  const v = parts[index].replace(/[ \t\r\n]/g, '');
+  if (v === 'true') return 1;
+  return /^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(v) && +v > 0 && +v <= 4294967295 ? Math.floor(+v) : 0;
+}
+// "json_path": the numbers at the path in the JSON list or object at data[at..end). Same as the app (jsonAfterText, rules.cpp)
+function jsonAfterText(path, data, at, end) {
+  end = Math.min(end, at + 65536);
+  while (at < end && ' \t\r\n:="'.includes(String.fromCharCode(data[at]))) at++;
+  let depth = 0, quoted = false, p = at;
+  for (; p < end; p++) {
+    const c = String.fromCharCode(data[p]);
+    if (!depth && c !== '[' && c !== '{') return [];
+    if (quoted) { if (c === '\\') p++; else if (c === '"') quoted = false; }
+    else if (c === '"') quoted = true;
+    else if (c === '[' || c === '{') depth++;
+    else if ((c === ']' || c === '}') && --depth === 0) break;
+  }
+  if (p >= end) return [];
+  try { const d = parseJson(data.subarray(at, p + 1)); return ((d && queryByml(d.tree, path)) || []).filter(v => typeof v === 'number' || typeof v === 'boolean').map(Number); } catch (e) { return []; }
+}
+// "find": where the text ends in data[base, base + size), or -1. Whole words only, same as the app (findWordEnds, rules.cpp)
+function findWordEnd(text, data, base, size, wide) {
+  let t = new TextEncoder().encode(text);
+  const end = base + size;
+  if (wide) { const w = new Uint8Array(t.length * 2); t.forEach((c, i) => { w[2 * i] = c; }); t = w; }
   const word = (c) => (c >= 48 && c <= 57) || (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || c === 95;
   for (let p = data.indexOf(t[0], base); p >= 0 && p + t.length <= end; p = data.indexOf(t[0], p + 1)) {
     let i = 1;
     while (i < t.length && data[p + i] === t[i]) i++;
+    if (wide) {
+      const e = p + t.length;
+      if (i < t.length || (p >= base + 2 && !data[p - 1] && word(data[p - 2])) || (e + 1 < end && !data[e + 1] && word(data[e]))) continue;
+      return e - base;
+    }
     if (i < t.length || (p > base && word(data[p - 1])) || (p + t.length < end && word(data[p + t.length]))) continue;
     return p + t.length - base;
   }
@@ -1095,7 +1137,12 @@ function compileRule(r, fn) {
   rule.size = [1, 2, 4].includes(r.size) ? r.size : 4;
   // "ranges": [[start, count], [start, count, stride]]: values in a row, after those of offsets (same as the app)
   rule.ranges = rangeError(r) ? [] : (r.ranges || []).map(g => ({ start: parseOff(g[0]), count: parseOff(g[1]), stride: g.length > 2 ? parseOff(g[2]) : rule.size }));
-  rule.find = r.find !== undefined && !findError(r) ? r.find : '';
+  rule.find = r.find !== undefined && !findError(r) && !findItemError(r) ? r.find : '';
+  rule.utf16 = r.utf16 === true;
+  rule.item = rule.find && r.item !== undefined ? r.item : -1;
+  rule.jsonPath = rule.find && r.json_path !== undefined ? r.json_path : '';
+  rule.eachMin = typeof r.each_min === 'number' ? r.each_min : -Infinity;
+  rule.eachBelow = typeof r.each_below === 'number' ? r.each_below : Infinity;
   rule.mask = r.mask !== undefined ? parseOff(r.mask) >>> 0 : 0;   // bit flags: value -> 1 when any bit of mask is set
   rule.masks = Array.isArray(r.masks) ? r.masks.map(m => parseOff(m) >>> 0) : [];   // one mask per offset
   rule.bits = !!r.bits;   // value -> its number of set bits (within mask, if any), same as the app
@@ -1246,6 +1293,9 @@ function evaluateLeaves(def, files, opts = {}) {
           if (o < 0 || o + r.size > file.size) { bad = true; return; }
           let v = rd(file.data, file.base + o, r.size, !be);
           if (raws.length < 4) raws.push('0x' + o.toString(16) + '=' + v);
+          useValue(v, mask);
+        };
+        const useValue = (v, mask) => {
           if (r.max > 0 && v > r.max) { bad = true; return; }
           if (r.hasEquals) v = ((mask ? v & mask : v) >>> 0) === r.equals ? 1 : 0;   // "equals": 1 when the value is exactly that, same as the app
           else if (r.bits) { let x = (mask ? v & mask : v) >>> 0, c = 0; while (x) { c += x & 1; x >>>= 1; } v = c; }
@@ -1254,9 +1304,16 @@ function evaluateLeaves(def, files, opts = {}) {
         };
         let from = 0;   // "find": offsets start at the end of the text; text not there: 0
         if (r.find) {
-          from = findWordEnd(r.find, file.data, file.base, file.size);
+          from = findWordEnd(r.find, file.data, file.base, file.size, r.utf16);
           if (from < 0) { if (!bestFile) bestFile = file; continue; }
-          if (!r.offsets.length) total = 1;
+          if (r.item >= 0) useValue(textListItem(r.item, file.data, file.base + from, file.base + file.size), r.mask);
+          else if (r.jsonPath) {
+            for (const x of jsonAfterText(r.jsonPath, file.data, file.base + from, file.base + file.size)) {
+              if (x < r.eachMin || x >= r.eachBelow) continue;
+              useValue(t === 'count' && (r.eachMin !== -Infinity || r.eachBelow !== Infinity) ? 1 : x > 0 && x <= 4294967295 ? Math.floor(x) : 0, r.mask);
+            }
+          }
+          else if (!r.offsets.length) total = 1;
         }
         for (let oi = 0; oi < r.offsets.length; oi++) addValue(from + r.offsets[oi], oi < r.masks.length ? r.masks[oi] : r.mask);
         for (const g of r.ranges) for (let k = 0; k < g.count && !bad; k++) addValue(g.start + k * g.stride, r.mask);
@@ -1593,12 +1650,12 @@ function validateSaveRule(id, r, def, errs) {
   const hasSrc = r.name || r.hash || (r.names && r.names.length) || r.pattern || r.offset !== undefined || (r.offsets && r.offsets.length) || r.ranges !== undefined || r.find !== undefined || r.path || (r.paths && r.paths.length);
   if (!hasSrc) errs.push(id + T(': needs an offset, a hash or a name', ' : il faut un offset, un hash ou un nom'));
   const hasPath = r.path || (r.paths && r.paths.length);
-  if ((r.each_min !== undefined || r.each_below !== undefined) && !hasPath) errs.push(id + T(': "each_min" / "each_below" are for path readers', ' : "each_min" / "each_below" sont pour les lecteurs à chemins'));
+  if ((r.each_min !== undefined || r.each_below !== undefined) && !hasPath && r.json_path === undefined) errs.push(id + T(': "each_min" / "each_below" are for path readers', ' : "each_min" / "each_below" sont pour les lecteurs à chemins'));
   if (r.diff === true && [].concat(r.path || [], r.paths || []).length !== 2) errs.push(id + T(': "diff" needs exactly 2 paths', ' : "diff" demande exactement 2 chemins'));
   const tree = TREE_READERS.includes(def.reader);
   if (tree && !hasPath) errs.push(id + T(': the ', ' : le lecteur ') + def.reader + T(' reader uses paths (path / paths)', ' utilise des chemins (path / paths)'));
   if (!tree && hasPath) errs.push(id + T(': path/paths only work with the readers ', ' : path/paths ne servent qu\'aux lecteurs ') + TREE_READERS.join(', '));
-  if (tree && hasPath) for (const pp of [].concat(r.path || [], r.paths || [])) if (!/^(?:[^[\]/]+(?:\[[^\]]*\])*|(?:\[[^\]]*\])+)(?:\/[^[\]/]*(?:\[[^\]]*\])*)*$/.test(pp)) errs.push(id + T(': malformed path “', ' : chemin mal formé « ') + pp + T('”', ' »'));
+  if (tree && hasPath) for (const pp of [].concat(r.path || [], r.paths || [])) if (!TREE_PATH.test(pp)) errs.push(id + T(': malformed path “', ' : chemin mal formé « ') + pp + T('”', ' »'));
   if (def.reader === 'byml' && hasPath && [].concat(r.path || [], r.paths || []).some(pp => /\[@|\[[^\]=]*\.[^\]=]*=/.test(pp)))
     errs.push(id + T(': [@Keys=X] and [a.b=x] selectors are not available with the byml reader', ' : les sélecteurs [@Clés=X] et [a.b=x] ne sont pas disponibles avec le lecteur byml'));
   if (r.requires !== undefined) {
@@ -1611,6 +1668,10 @@ function validateSaveRule(id, r, def, errs) {
     if (def.reader !== 'binary_le') errs.push(id + T(': "find" only works with the binary_le reader', ' : "find" ne sert qu\'au lecteur binary_le'));
     if (findError(r)) errs.push(id + T(': "find" is a text of 2 to 128 characters, used without "ranges"', ' : "find" est un texte de 2 à 128 caractères, sans "ranges"'));
     if (!def.min_app || versionLess(def.min_app, FIND_MIN_APP)) errs.push(id + T(': "find" needs "min_app": "', ' : "find" demande "min_app": "') + FIND_MIN_APP + '"');
+  }
+  if (r.item !== undefined || r.utf16 !== undefined || r.json_path !== undefined) {
+    if (findItemError(r)) errs.push(id + T(': "item" (from 0, without offsets), "utf16" (plain ASCII text) and "json_path" (a path, without offsets) go with "find", one of them at a time', ' : "item" (à partir de 0, sans offset), "utf16" (texte ASCII simple) et "json_path" (un chemin, sans offset) vont avec "find", un seul à la fois'));
+    if (!def.min_app || versionLess(def.min_app, FIND_ITEM_MIN_APP)) errs.push(id + T(': "item", "utf16" and "json_path" need "min_app": "', ' : "item", "utf16" et "json_path" demandent "min_app": "') + FIND_ITEM_MIN_APP + '"');
   }
   if (r.ranges !== undefined) {
     if (def.reader !== 'binary_le') errs.push(id + T(': "ranges" only works with the binary_le reader', ' : "ranges" ne sert qu\'au lecteur binary_le'));

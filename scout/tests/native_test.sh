@@ -47,6 +47,12 @@ for v in table plain works log; do
         tests/native/emptied_game.cpp -L$L/lib -lnx -o "$out/emptied_$v.elf"
     /opt/devkitpro/tools/bin/elf2nso "$out/emptied_$v.elf" "$out/emptied_$v.nso" >/dev/null
 done
+for v in saved order data bits none count ask; do
+    def=-DOWN_$(echo $v | tr a-z A-Z)
+    $B/aarch64-none-elf-g++ -O2 -march=armv8-a+crc+crypto -mtp=soft -fPIE -specs=$L/switch.specs -I$L/include $def \
+        tests/native/own_game.cpp -L$L/lib -lnx -o "$out/own_$v.elf"
+    /opt/devkitpro/tools/bin/elf2nso "$out/own_$v.elf" "$out/own_$v.nso" >/dev/null
+done
 for v in awards dead other version; do
     def=-DRE_$(echo $v | tr a-z A-Z)
     $B/aarch64-none-elf-g++ -O2 -march=armv8-a+crc+crypto -mtp=soft -fPIE -specs=$L/switch.specs -I$L/include $def \
@@ -209,6 +215,25 @@ grep -q "left out RecordManager::updateAwardUnlock: nothing calls it on Switch" 
 grep -q "why it didn't work: FAILED, this is an RE Engine game and its method names were read" "$out/re_other.txt" || { echo "FAIL (RE Engine other)"; cat "$out/re_other.txt"; fail=1; }
 grep -q "why it didn't work: FAILED, RE Engine type database version 99 isn't supported" "$out/re_version.txt" || { echo "FAIL (RE Engine version)"; cat "$out/re_version.txt"; fail=1; }
 ! grep -q "^hook " "$out/re_dead.txt" "$out/re_other.txt" "$out/re_version.txt" || { echo "FAIL (RE Engine): a look-alike was hooked"; fail=1; }
+# The game's own list, set by number: hooked where the entry is stored, named by the table main builds in the list's order.
+# A table kept as data names them in any order; one built in another order gives numbers without names. Achievements kept as
+# bits too. Not a progress, not a function that only asks, not without a table.
+for v in saved order data bits none count ask; do
+    "$out/hook_cli" "$out/own_$v.nso" native "$out/own_$v" FAKE fake tests/native/list_own.txt > "$out/own_$v.txt" 2>&1 || true
+done
+for want in "its own table of achievements: 12 of 12 ids, in the list's order" "(1[12] of the 12 numbers in w0, 12 calls): sets the game's own entry" \
+            "counted when w" "check patch structure: ok" "^hook own unlock at main+.*(number) at" "^12 achievements"; do
+    grep -q "$want" "$out/own_saved.txt" || { echo "FAIL (own list): $want"; cat "$out/own_saved.txt"; fail=1; }
+done
+for v in order data bits; do
+    grep -q "^hook own unlock at main+.*(number) at" "$out/own_$v.txt" && grep -q "check patch structure: ok" "$out/own_$v.txt" || { echo "FAIL (own list $v): not hooked"; cat "$out/own_$v.txt"; fail=1; }
+done
+grep -q "12 achievements, 0 named" "$out/own_order.txt" || { echo "FAIL (own list order): named by a guess"; cat "$out/own_order.txt"; fail=1; }
+grep -q "12 achievements, 12 named" "$out/own_data.txt" && grep -A8 '"id": "lopsided"' "$out"/own_data/switch/TrophyNX/games/FAKE.json | grep -q '"_enum_value": 0' || { echo "FAIL (own list data): names"; cat "$out/own_data.txt"; find "$out/own_data"; fail=1; }
+! grep -q "^hook own unlock" "$out/own_none.txt" "$out/own_count.txt" "$out/own_ask.txt" || { echo "FAIL (own list): a look-alike was hooked"; fail=1; }
+for v in count ask; do
+    grep -q "it doesn't mark an entry by number" "$out/own_$v.txt" || { echo "FAIL (own list $v)"; cat "$out/own_$v.txt"; fail=1; }
+done
 # An unlock(number, value) the port emptied but still calls: hooked, with the names and targets of the table the game
 # builds; without one, only for the calls that pass -1. Not one that works, nor an emptied function without any -1.
 for v in table plain works log; do

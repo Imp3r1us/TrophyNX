@@ -5,6 +5,7 @@
 //   mid.bin      a cave inside a function (value in w19, moving a nop; x8-x17 and the flags kept)
 //   prog.bin     an emptied unlock(number, value): numbers 1-3 from 0, 200 and 25000 (War in the North)
 //   mid9.bin     the same, the value in w9, one of the registers the cave itself uses (RE Engine)
+//   midg28.bin   the same, the value in w21, only when w28 isn't 0 (Mina the Hollower); midg9.bin: w10 and w9
 //   str16.bin    System.String* in x0 (UTF-16 at +0x14)             strobj.bin   an object in x1, its id string at +0x18
 //   strtrue.bin  System.String* in x1, only when w2 (a bool) is true
 //   cstr.bin     a C string in x0                                   resync.bin   the resync trigger's cave (calls RESYNC)
@@ -49,6 +50,8 @@ int main(int argc, char** argv) {
                    dump(d + "/mid.bin", hook::midCaveCode(cave, counter, counter + 4, 19, 40, 0xD503201Fu, back, report)) &&
                    dump(d + "/prog.bin", hook::progressCaveCode(cave, counter, counter + 4, {0xFFFFFFFFu, 0, 200, 25000}, hook::GameTable(), 0xD503201Fu, back, report)) &&
                    dump(d + "/mid9.bin", hook::midCaveCode(cave, counter, counter + 4, 9, 40, 0xD503201Fu, back, report)) &&
+                   dump(d + "/midg28.bin", hook::midCaveCode(cave, counter, counter + 4, 21, 40, 0xD503201Fu, back, report, 28)) &&
+                   dump(d + "/midg9.bin", hook::midCaveCode(cave, counter, counter + 4, 10, 40, 0xD503201Fu, back, report, 9)) &&
                    dump(d + "/str16.bin", hook::stringCaveCode(cave, counter, counter + 8, 0, utf16, moved, back, -1, -1, report)) &&
                    dump(d + "/strobj.bin", hook::stringCaveCode(cave, counter, counter + 8, 1, utf16, moved, back, 0x18, -1, report)) &&
                    dump(d + "/strtrue.bin", hook::stringCaveCode(cave, counter, counter + 8, 1, utf16, moved, back, -1, 2, report)) &&

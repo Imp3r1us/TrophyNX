@@ -125,6 +125,13 @@ for f, reg, port in (("mid.bin", 19, False), ("mid.bin", 19, True), ("mid9.bin",
 r = run("mid.bin", 200, port=True, reg=19, nzcv=0x80000000)
 check(r["pc"] == BACK and r["svcs"] == [] and r["bits"] == b"\0" * 8 and r["mid"] and r["nzcv"] == 0x80000000,
       "mid, value out of range: nothing set, registers and flags kept")
+for f, reg, guard in (("midg28.bin", 21, 28), ("midg9.bin", 10, 9)):
+    for on in (0, 1):
+        g = Game(f)
+        r = g.call({reg: 13, guard: on}, port=True, nzcv=0x60000000)
+        check(r["pc"] == BACK and r["sp"] == STACK and r["mid"] and r["fp"] and r["nzcv"] == 0x60000000 and
+              g.bytes_at(COUNTER + 4, 2)[1] == (0x20 if on else 0) and bool(r["svcs"]) == bool(on),
+              f"mid, w{reg} only when w{guard} isn't 0 (it is {on}): bit {'set' if on else 'not set'}, registers and flags kept")
 r = run("cave.bin", 200, port=True)
 check(r["pc"] == BACK and r["svcs"] == [] and r["bits"] == b"\0" * 8, "value out of range: nothing set, nothing sent")
 

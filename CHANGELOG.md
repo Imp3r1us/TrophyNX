@@ -10,6 +10,29 @@ How to write a section (see `tools/release/changelog.py`):
   written for players: what changed for them, and what they need to do, if anything.
 - A release without a section for its version fails in CI.
 
+## 0.59.0 (2026-12-28)
+
+Brotato, Mina the Hollower, Graveyard Keeper 2 and SpongeBob: Titans of the Tide get their achievements.
+
+### New
+- **Brotato**: 177 of the 200 Steam achievements, read from your save: the challenges done, and the characters you won with on each map. 62 of them need the Abyssal Terrors DLC. The other 23 come from a newer Steam update.
+- **Mina the Hollower**: the 50 Steam achievements, read from the game's own record.
+- **Graveyard Keeper 2**: 17 of the 38 Steam achievements, the ones the save keeps (trees cut, dishes cooked, fish caught...). The story ones are not in the save.
+- **SpongeBob SquarePants: Titans of the Tide**: 14 of the 27 Steam achievements, the ones whose goal is certain.
+- These lists were made from saves shared by players, and are not tested on a console yet. If an achievement unlocks too early or not at all, tell us in a GitHub issue.
+
+- **Scout finds one more kind of unlock**: games that keep their own achievement list, in any order, as an array or as bits. Found in Mina the Hollower (50 of 50 named). Not tested on a console yet.
+
+### Fixed
+- **Scout no longer offers a hook that could never work** in Godot games whose scripts turn achievements off on Switch, such as Brotato. It says which line does it.
+- **Scout could hook the wrong function** in a game whose achievements are named like its weapons (Mina the Hollower).
+
+### Changed
+- **For list makers**: `find` rules have three new options, `utf16` (names of .NET / Unity saves), `item` (an entry of a list written as text) and `json_path` (a value in the JSON that follows). All the texts of a list are now searched in one pass, which makes lists with many of them much faster.
+
+### Live module (sys-trophynx)
+- 0.47.0: reads these games while you play. Restart the console after the update.
+
 ## 0.58.2 (2026-12-27)
 
 The live module no longer steps back on consoles that still have room.

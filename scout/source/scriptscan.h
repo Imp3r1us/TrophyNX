@@ -28,6 +28,10 @@ struct Function {
     std::string where;       // "/functions/common_events.lua:1712": its definition, else its first call
     bool defined = false;
     size_t calls = 0;
+    // Godot: calls the scripts skip on Switch ("if Utils.on_nintendo: also_unlock = false"), and calls in another store's
+    // file (steam.gd, epic.gd).
+    size_t off_calls = 0, other_calls = 0;
+    std::string off_where;   // "/boot.hvp/challenge_service.gd:517": what skips the first one
 };
 
 struct Finds {
@@ -46,6 +50,13 @@ struct Finds {
 // take: asks for that many bytes of the caller's reading budget.
 Finds scan(const GameFiles& gf, const std::function<bool(u64)>& take,
             const std::function<void(double progress_01, const std::string& what)>& progress = nullptr);
+
+// The game's scripts never reach its engine's unlock on Switch, so a hook there would never run: why, in English. Empty when
+// they may, or when that can't be told.
+std::string neverUnlocks(const Finds& r);
+
+// LZO1X, the compression of Seaven Studio's .hvp archives (its Godot ports). False unless it gives exactly `size` bytes.
+bool unpackLzo(const std::string& in, size_t size, std::string& out);
 
 // One file's text (exposed for the tests).
 void scanText(const std::string& path, const std::string& text, Finds& out);
