@@ -13,8 +13,8 @@
 // Never commit the report or the game's files: they come from the game. A checked list goes to romfs/games.
 'use strict';
 const fs = require('fs'), path = require('path');
-const { loadNso } = require('./nso.js'), { loadMetadata, link } = require('./il2cpp.js'), { analyze } = require('./analyze.js');
-const M = require('../pc2switch/match.js'), E = require('../savelab/engine.js'), D = require('../pc2switch/draft.js');
+const { loadNso } = require('./nso.js'), { loadMetadata, link } = require('./il2cpp.js'), { analyze } = require('./analyze.js'), T = require('./assets.js');
+const M = require('../pc2switch/match.js'), E = require('../savelab/engine.js'), F = require('../savelab/formats.js'), D = require('../pc2switch/draft.js');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const readJson = p => { try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch (e) { return null; } };
@@ -81,15 +81,34 @@ function mapIds(achievements, ids) {
 // (ids ending with 4 digits or more: Achievement_14130001), or a dictionary / list of texts. (Matching achievements with field
 // NAMES alone was tried and dropped: on DAVE THE DIVER, none of the 10 rules was the real one. That needs a save.)
 const tailId = s => (/(\d{4,})$/.exec(s) || [])[1];
-function recordOf(classes, achievements) {
+const has = (t, at) => [...t.flat.keys()].some(k => k.startsWith(at + '/') || k.startsWith(at + '['));
+// With saves, the record is looked up in them: a saved name can differ from the code's (m_AchieveUserData -> AchieveUserData).
+function recordOf(classes, achievements, trees = []) {
+  const plain = p => p.split('/').map(s => s.replace(/^(m_|_)/, '').toLowerCase()).join('/');
+  const place = f => { for (const t of trees) for (const k of t.flat.keys()) { const at = k.split(/(?=[/[])/).slice(0, f.path.split('/').length).join(''); if (plain(at) === plain(f.path)) return { t, at }; } return null; };
+
   const nums = achievements.filter(a => tailId(a.name)).length >= achievements.length * 0.5;
   for (const c of classes) for (const f of c.earned) {
     if (/reward|unseen|notif|claimed|tick|time|new/i.test(f.name) || /[*]/.test(f.path)) continue;
-    if (f.kind === 'dict' && f.elem === 'bool' && /^(int|uint|long)$/.test(f.key) && nums) return { cls: c.name, field: f, ruleFor: a => tailId(a.name) ? { type: 'flag', path: f.path + '/' + tailId(a.name), target: 1 } : null };
-    if (f.kind === 'dict' && f.elem === 'bool' && f.key === 'string' && !nums) return { cls: c.name, field: f, ruleFor: a => ({ type: 'flag', path: f.path + '/' + a.name, target: 1 }) };
-    if (f.kind === 'list' && f.elem === 'string' && !nums) return { cls: c.name, field: f, ruleFor: a => ({ type: 'flag', path: f.path + '[=' + a.name + ']', target: 1 }) };
+    const p = place(f), more = p ? { at: p.t, path: p.at } : {}, base = p ? p.at : f.path;
+    if (f.kind === 'dict' && f.elem === 'bool' && /^(int|uint|long)$/.test(f.key) && nums) return { cls: c.name, field: f, ...more, ruleFor: a => tailId(a.name) ? { type: 'flag', path: base + '/' + tailId(a.name), target: 1 } : null };
+    if (f.kind === 'dict' && f.elem === 'bool' && f.key === 'string' && !nums) return { cls: c.name, field: f, ...more, ruleFor: a => ({ type: 'flag', path: base + '/' + a.name, target: 1 }) };
+    if (f.kind === 'list' && f.elem === 'string' && !nums) return { cls: c.name, field: f, ...more, ruleFor: a => ({ type: 'flag', path: base + '[=' + a.name + ']', target: 1 }) };
   }
   return null;
+}
+
+// A save file as a tree. A scrambled file can start like another format and make its reader fail: the key is tried on its own then.
+function openSave(f, xorKey) {
+  const quiet = fn => { try { return fn(); } catch (e) { return null; } };
+  const parse = (d, k) => quiet(() => E.parseTree(d, '', k ? { xorKey: k, guess: false } : { guess: false }));
+  const known = xorKey && parse(f.data, xorKey);
+  if (known) return { tree: known.tree, reader: known.reader, xorKey };
+  const t = D.treeOf(f);
+  if (t) return t;
+  let found = null;
+  const u = quiet(() => F.unwrapXor(f.data, d => (found = parse(d))));
+  return u && found ? { tree: found.tree, reader: found.reader, xorKey: u.key } : null;
 }
 
 function scan(o) {
@@ -104,16 +123,18 @@ function scan(o) {
   const best = a.saves.find(s => !s.partOf) || null;
 
   let trees = [], raw = [];
+  const list = tid ? readJson(path.join(ROOT, 'romfs', 'games', tid + '.json')) : null;   // the one the app ships for this game
   if (o.save) {
     raw = fs.statSync(o.save).isDirectory() ? D.walk(o.save) : [{ path: path.basename(o.save), data: new Uint8Array(fs.readFileSync(o.save)) }];
     raw = raw.filter(f => !/\.nx_save_meta\.bin$/.test(f.path));
-    for (const f of raw) { const t = D.treeOf(f); if (t) trees.push(Object.assign(t, { path: f.path, flat: E.flattenByml(t.tree) })); }
+    for (const f of raw) { const t = openSave(f, list && list.xor_key); if (t) trees.push(Object.assign(t, { path: f.path, flat: E.flattenByml(t.tree) })); }
   }
   const d = steam ? draftFor(a, steam, trees, raw, { tid, name }) : { drafts: [], def: null, tried: null };
-  // the list the app ships for this game, tried on the save
-  const shipped = raw.length && tid ? readJson(path.join(ROOT, 'romfs', 'games', tid + '.json')) : null;
+  const table = steam ? T.findTable(o.dir, steam.achievements.map(x => x.name)) : null;
+  if (steam) explain(d, a.records, table, trees);
+  const shipped = raw.length ? list : null;
   const builtIn = shipped ? E.evaluate(shipped, raw).results.map((r, k) => ({ a: shipped.achievements[k], r })).filter(x => !x.r.skip) : [];
-  return Object.assign({ files, tid, name, steam, wanted, a, best, trees, raw, builtIn }, d);
+  return Object.assign({ files, tid, name, steam, wanted, a, best, trees, raw, builtIn, table }, d);
 }
 
 // Steam's achievements against what the code says and, when given, the save. Fills a.record and a.idMap.
@@ -124,8 +145,8 @@ function draftFor(a, steam, trees, raw, { tid, name }) {
   const own = a.enums.map(e => ({ e, m: mapIds(list, e.members) })).sort((x, y) => y.m.map.size - x.m.map.size)[0];
   const texts = a.ids.map(i => ({ i, m: mapIds(list, i.texts.map(t => ({ name: t }))) })).sort((x, y) => y.m.map.size - x.m.map.size)[0];
   let base;
-  if (trees.length) { const r = D.draftGame({ tid, name, c: { appid: steam.appid }, steam, trees, from: 'the given save', def: null }); def = r.def; base = M.selfTracked(list, trees) || { drafts: M.draftRules(list, trees[0].flat) }; base = base.drafts; tried = E.evaluate(def, raw).results; } else {
-    const rec = recordOf(a.saves.filter(c => !c.partOf).slice(0, 3), list);
+  const inSave = trees.length ? M.selfTracked(list, trees) : null, rec = inSave ? null : recordOf(a.saves.filter(c => !c.partOf).slice(0, 3), list, trees);
+  if (trees.length && !(rec && rec.at)) { const r = D.draftGame({ tid, name, c: { appid: steam.appid }, steam, trees, from: 'the given save', def: null }); def = r.def; base = (inSave || { drafts: M.draftRules(list, trees[0].flat) }).drafts; tried = E.evaluate(def, raw).results; } else {
     a.record = rec;
     base = list.map(x => { const rule = rec && rec.ruleFor(x); return { api: x.name, title: x.displayName || x.name, desc: x.description || '', hidden: !!x.hidden, percent: x.percent, confidence: rule ? 'maybe' : 'unmatched', rule: rule || null }; });
   }
@@ -144,6 +165,11 @@ function draftFor(a, steam, trees, raw, { tid, name }) {
     if (!usable) r.rule = null;
     drafts.push(r);
   }
+  if (!def && trees.length) {   // the record the code shows, found in the save too: it holds only what this player earned
+    def = M.buildDefinition({ title_id: tid, name, reader: rec.at.reader, save_files: trees.filter(t => t.reader === rec.at.reader && has(t, rec.path)).map(t => t.path), appid: steam.appid }, base, { includeMaybe: true });
+    if (rec.at.xorKey) def.xor_key = rec.at.xorKey;
+    tried = E.evaluate(def, raw).results;
+  }
   if (!def) {
     def = M.buildDefinition({ title_id: tid, name, reader: (a.writers[0] || {}).reader || '', save_files: [], appid: steam.appid }, base, { includeMaybe: true });
     def._draft_note = 'Made from the game code only, without a save: add save_files, and check the paths, a saved name can differ from the name in the code (m_Data -> Data). Scan again with --save.';
@@ -153,11 +179,40 @@ function draftFor(a, steam, trees, raw, { tid, name }) {
   return { drafts, def, tried };
 }
 
+// What the game's own table asks for each achievement (d.asks), where the save has it (d.places), and whether the game's
+// record is ever given that progress (d.dead). Such a rule can stay locked for ever: it is no longer "to check".
+function explain({ drafts, def }, recs, table, trees) {
+  const asks = table && table.rows ? T.conditions(table) : new Map(), dead = new Map();
+  for (const r of recs || []) for (const k of r.unwritten) dead.set(k, r);
+  for (const d of drafts) {
+    const c = asks.get(d.api);
+    if (!c) continue;
+    d.asks = c;
+    d.places = trees.map(t => T.inSave(t.flat, c)).sort((x, y) => y.length - x.length)[0] || [];
+    if (!c.kind || !dead.has(c.kind)) continue;
+    d.dead = { kind: c.kind, cls: dead.get(c.kind).cls };
+    if (d.level !== 'sure') d.level = 'not recorded';
+    const x = def && def.achievements.find(y => y._api === d.api);
+    if (x) x._warning = 'The game never seems to record "' + c.kind + '" progress (' + d.dead.cls + '): find it elsewhere in the save.';
+  }
+}
+
 // ------------------------------------------------------------------ report
 const esc = s => String(s == null ? '' : s).replace(/\|/g, '\\|').replace(/\r?\n/g, ' ');
 const code = s => '`' + String(s).replace(/`/g, "'") + '`';
 const some = (l, n, f = x => x) => l.slice(0, n).map(f).join(', ') + (l.length > n ? ' and ' + (l.length - n) + ' more' : '');
 const ruleText = r => !r ? '' : (r.paths ? r.type + ' of ' + r.paths.length + ' (' + r.paths[0] + ' ...)' : r.path) + ' >= ' + r.target;
+
+const LEVELS = ['sure', 'to check', 'not recorded', 'not found'];
+// "MissionClear, TargetTID 10019920. In the save: Mission/10019920/missionState = 4"
+function asked(d) {
+  if (!d.asks) return '';
+  const { parts, kind, group } = d.asks, say = v => esc(JSON.stringify(v)).slice(0, 60);
+  const own = p => /state|clear|done|complete|purchas|unlock|open|level|count|finish|success|is[A-Z]/i.test(p.where.split('/').pop()) || p.of ? 0 : 1;
+  const places = (d.places || []).slice().sort((x, y) => own(x) - own(y));
+  return parts.map(([c, v]) => v === kind ? esc(code(v)) : esc(c) + ' ' + say(v)).join(', ') + (group ? ' (' + group.ids.length + ' ids in ' + esc(code(group.table)) + ')' : '')
+    + (places.length ? '. In the save: ' + some(places, 4, p => esc(code(p.where + ' = ' + p.value)) + (p.of ? ' (' + p.found + ' of ' + p.of + ' ids, added up)' : '')) : '');
+}
 
 function report(s) {
   s.others = s.a.saves.filter(c => !c.partOf && c !== s.best).slice(0, 3);
@@ -169,19 +224,25 @@ function report(s) {
   L.push('- **Save format:** ' + (a.writers.length ? 'the game uses ' + some(a.writers, 4, w => w.label) + '. Which one writes the save is for the save itself to confirm' : 'its own: no known library is called') + (s.trees.length ? '. The given save reads as ' + code(s.trees[0].reader) : s.raw.length ? '. **The given save is in none of the formats the app reads**' : ''));
   const rec = a.saves.filter(c => !c.partOf).slice(0, 5).flatMap(c => c.earned.filter(f => /list|dict|bool|\[\]/.test(f.kind)).map(f => c.name + ': ' + f.path + ' (' + f.type + ')'));
   L.push('- **Its own record of earned achievements:** ' + (rec.length ? '**likely**: ' + some(rec, 5, code) : 'none seen in the save classes') + (a.ids.length ? '. Ids in the code: ' + a.ids.slice(0, 3).map(i => i.texts.length + ' starting with ' + code(i.prefix)).join(', ') : ''));
-  if (a.record) L.push('- **The draft uses** ' + code(a.record.cls + ': ' + a.record.field.path) + ': check with a save that it holds the Steam ids');
+  if (a.record) L.push('- **The draft uses** ' + code(a.record.cls + ': ' + a.record.field.path) + (a.record.at ? ', in the save as ' + code(a.record.path) : ': check with a save that it holds the Steam ids'));
+  const dead = (a.records || []).filter(r => r.unwritten.length), lost = s.drafts.filter(d => d.dead);
+  for (const r of dead) L.push('- **Progress the game never seems to record:** ' + some(r.unwritten, 20, code) + '. ' + code(r.cls) + ' is given ' + r.keys.size + ' other kinds, and no direct call gives it these' + (r.unknown.length ? ' (' + r.unknown.length + ' calls with a key the scan could not follow: ' + some(r.unknown, 3, code) + ')' : ''));
+  if (lost.length) L.push('- **' + lost.length + ' achievements depend on it:** a rule that reads the record may never unlock them. Look for what they ask elsewhere in the save');
+  if (s.table && s.table.rows) L.push('- **The game\'s own achievement table:** ' + code(s.table.name || '?') + ' in ' + code(s.table.file) + ', ' + s.table.rows.size + ' of ' + s.drafts.length + ' achievements');
+  else if (s.table && s.table.seenIn.length) L.push('- **The game\'s own achievement table:** the names are in ' + some(s.table.seenIn, 3, code) + ', in a form the scan does not read');
+  else if (s.table && (s.table.stopped || s.table.unread)) L.push('- **The game\'s own achievement table:** not found' + (s.table.stopped ? ', the search was stopped after 4 minutes' : '') + (s.table.unread ? ', ' + s.table.unread + ' data files could not be read' : ''));
   L.push('- **Unlock functions:** ' + (empty.length ? '**' + empty.length + ' emptied**: ' + some(empty, 3, u => code(u.method) + (u.callers.length ? ' (still called from ' + u.callers.length + ' places)' : ' (no direct call)')) : unlock.length ? 'present: ' + some(unlock, 3, u => code(u.method)) + '. Scout may hook them' : 'none recognised'));
   L.push('- **Tests of achievements still in the code:** ' + (a.tests.length ? '**yes**: ' + some(a.tests, 3, t => code(t.method) + ' tells ' + t.told + ' cases apart') : 'none found'));
-  if (s.steam) L.push(`- **Draft:** ${n('sure')} sure, ${n('to check')} to check, ${n('not found')} not found, of ${s.drafts.length} Steam achievements` + (a.idMap ? `. Steam's ids and ${code(a.idMap.name)} go together (${a.idMap.how})` : ''));
+  if (s.steam) L.push(`- **Draft:** ${n('sure')} sure, ${n('to check')} to check, ${n('not recorded') ? n('not recorded') + ' not recorded, ' : ''}${n('not found')} not found, of ${s.drafts.length} Steam achievements` + (a.idMap ? `. Steam's ids and ${code(a.idMap.name)} go together (${a.idMap.how})` : ''));
   else L.push('- **Draft:** none, the Steam list is missing' + (s.wanted ? '. Fetch it with `python scout/tools/fetch_steam.py ' + s.wanted + '`, then give it with `--steam`' : '. Give one with `--steam`'));
   L.push('');
   if (s.drafts.length) {
-    L.push('## Achievements', '', '"sure": the name matches and the given save has it. "to check": something points to it, read it before use. Nothing here was tried on a console.', '');
-    L.push('| | Achievement | Rule in the draft | What the code tests | ' + (s.tried ? 'On this save |' : '|').replace(/\|$/, '') + '|', '|---|---|---|---|' + (s.tried ? '---|' : ''));
+    L.push('## Achievements', '', '"sure": the name matches and the given save has it. "to check": something points to it, read it before use. ' + (lost.length ? '"not recorded": the game has a place for it but never seems to fill it. ' : '') + 'Nothing here was tried on a console.', '');
+    L.push('| | Achievement | Rule in the draft | What the game asks | ' + (s.tried ? 'On this save |' : '|').replace(/\|$/, '') + '|', '|---|---|---|---|' + (s.tried ? '---|' : ''));
     const got = new Map((s.def ? s.def.achievements : []).map((x, k) => [x._api, s.tried && s.tried[k]]));
-    for (const d of s.drafts.slice().sort((x, y) => ['sure', 'to check', 'not found'].indexOf(x.level) - ['sure', 'to check', 'not found'].indexOf(y.level))) {
+    for (const d of s.drafts.slice().sort((x, y) => LEVELS.indexOf(x.level) - LEVELS.indexOf(y.level))) {
       const t = got.get(d.api);
-      L.push(`| ${d.level} | **${esc(d.title)}**: ${esc(d.desc)} (${esc(d.api)}) | ${d.rule ? esc(code(ruleText(d.rule))) + (d.note ? '<br>' + esc(d.note) : '') : ''}${d.ownId ? ' id ' + code(d.ownId) : ''} | ${some(d.proof, 8, p => esc(code(p.text)) + (p.fields.length && !p.text.startsWith(p.fields[0]) ? ' (reads ' + esc(p.fields.map(code).join(', ')) + ')' : ''))} |` + (s.tried ? ` ${t ? t.value + (t.met ? ' **earned**' : '') : ''} |` : ''));
+      L.push(`| ${d.level} | **${esc(d.title)}**: ${esc(d.desc)} (${esc(d.api)}) | ${d.rule ? esc(code(ruleText(d.rule))) + (d.note ? '<br>' + esc(d.note) : '') : ''}${d.ownId ? ' id ' + code(d.ownId) : ''} | ${[asked(d), some(d.proof, 8, p => esc(code(p.text)) + (p.fields.length && !p.text.startsWith(p.fields[0]) ? ' (reads ' + esc(p.fields.map(code).join(', ')) + ')' : ''))].filter(Boolean).join('<br>')} |` + (s.tried ? ` ${t ? t.value + (t.met ? ' **earned**' : '') : ''} |` : ''));
     }
     L.push('');
   }
@@ -218,4 +279,4 @@ function main(argv) {
   return 0;
 }
 if (require.main === module) { try { process.exitCode = main(process.argv.slice(2)); } catch (e) { console.error('gamescan: ' + e.message); process.exitCode = 1; } }
-module.exports = { scan, report, mapIds, readSteam, findGame, parseArgs, recordOf, draftFor };
+module.exports = { scan, report, mapIds, readSteam, findGame, parseArgs, recordOf, draftFor, explain, openSave };

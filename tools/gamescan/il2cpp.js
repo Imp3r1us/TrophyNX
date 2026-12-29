@@ -72,7 +72,15 @@ function loadMetadata(m) {
       default: return null;
     }
   };
-  return { version, types, methods, images, param, field, literal, literalCount: lit.size / 8, pairs, constant };
+  // the text of a const string field
+  const text = fi => {
+    const d = defaults.get(fi);
+    if (!d || d.data < 0) return '';
+    const a = fdata.off + d.data, n = version >= 29 ? compressed(m, a) : m.readInt32LE(a), b = m[a];
+    const from = a + (version < 29 ? 4 : !(b & 0x80) ? 1 : (b & 0xC0) === 0x80 ? 2 : (b & 0xE0) === 0xC0 ? 4 : 5);
+    return n > 0 && n < 4096 && from + n <= m.length ? m.toString('utf8', from, from + n) : '';
+  };
+  return { version, types, methods, images, param, field, literal, literalCount: lit.size / 8, pairs, constant, text };
 }
 
 // main's tables, joined with the metadata.
