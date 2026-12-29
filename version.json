@@ -1,0 +1,49 @@
+{
+ "commit": "09186ba83d08d3b54fa3db001f7dcc1349419022",
+ "date": "2026-12-29 22:22 UTC",
+ "message": "Merge pull request #220 from Imp3r1us/gamescan-records",
+ "notes": [
+  "Brotato: 177 of the 200 Steam achievements, read from your save: the challenges done, and the cha...",
+  "Mina the Hollower: the 50 Steam achievements, read from the game's own record.",
+  "Graveyard Keeper 2: 17 of the 38 Steam achievements, the ones the save keeps (trees cut, dishes c...",
+  "SpongeBob SquarePants: Titans of the Tide: 14 of the 27 Steam achievements, the ones whose goal i...",
+  "These lists were made from saves shared by players, and are not tested on a console yet. If an ac...",
+  "Scout finds one more kind of unlock: games that keep their own achievement list, in any order, as...",
+  "Fixed: Scout no longer offers a hook that could never work in Godot games whose scripts turn achi...",
+  "Fixed: Scout could hook the wrong function in a game whose achievements are named like its weapon..."
+ ],
+ "app_version": "0.59.0",
+ "module_version": "0.47.0",
+ "files": [
+  {
+   "path": "atmosphere/contents/420000000000AC01/exefs.nsp",
+   "asset": "sys-trophynx.nsp",
+   "size": 1026193,
+   "sha256": "11da40afbfedcf95069db7b6de1c7748cb62122d798f0ff598b3c4867d56061e"
+  },
+  {
+   "path": "atmosphere/contents/420000000000AC01/flags/boot2.flag",
+   "asset": "sys-trophynx-flags-boot2.flag",
+   "size": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "path": "atmosphere/contents/420000000000AC01/toolbox.json",
+   "asset": "sys-trophynx-toolbox.json",
+   "size": 92,
+   "sha256": "950061068b5fd9c554891f1e21538f2755dfd2c81073ef753fef0eadc9d7af49"
+  },
+  {
+   "path": "switch/.overlays/TrophyNX.ovl",
+   "asset": "TrophyNX.ovl",
+   "size": 467000,
+   "sha256": "b99e65153747451d3d233fb934fd15473d5844d7dfd461db182678e94e979baf"
+  },
+  {
+   "path": "switch/TrophyNX.nro",
+   "asset": "TrophyNX.nro",
+   "size": 9384934,
+   "sha256": "855295b24504bad70d9d8b57f0b34cfa77b443811b2502010ff7e4244cb9d91e"
+  }
+ ]
+}
