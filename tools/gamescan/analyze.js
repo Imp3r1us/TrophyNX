@@ -1,7 +1,7 @@
 // What a Unity game's code says about its achievements and its save. Everything here is evidence for a person (or a
 // draft marked "to check"), never a finished rule.
 'use strict';
-const { Code, clean } = require('./replay.js');
+const { Code, clean } = require('./replay.js'), { records } = require('./records.js');
 
 // Libraries: their classes are never the game's save or achievements.
 const LIB_IMAGE = /^(mscorlib|netstandard|System|Mono\.|Unity\.|UnityEngine|UnityEditor|Newtonsoft|Rewired|Sirenix|DOTween|MessagePack|protobuf|Google|Firebase|Facebook|AWSSDK|com\.unity|nunit|Photon|spine|FMOD|Wwise|AK\.|LitJson|UniTask|UniRx|I2|JetBrains)/i;
@@ -140,6 +140,8 @@ function analyze(g, opts = {}) {
     if (ret.name === 'bool' && !entry.empty && /check|is|can|has|one|judge|condition|achieved|clear|complete|earned|test/i.test(m.name)) out.tests.push(entry);
     else if (/unlock|award|give|grant|earn|complete|achieve|trophy|report|set|get|open|clear|progress/i.test(m.name) && ret.name !== 'string') out.unlocks.push(entry);
   }
+  // progress the game's own record is never given
+  out.records = records(g, code, { isGame, ACH });
   // ids given to the unlock functions, by the functions that call them
   for (const u of out.unlocks) {
     u.sent = [];

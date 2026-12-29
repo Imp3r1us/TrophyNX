@@ -3,7 +3,7 @@
 // DIVER is read for real too and compared with the app's list.
 'use strict';
 const fs = require('fs'), os = require('os'), path = require('path'), { spawnSync } = require('child_process');
-const { loadNso, lz4 } = require('../nso.js'), { loadMetadata } = require('../il2cpp.js'), { Code } = require('../replay.js'), { merge } = require('../analyze.js'), X = require('../scan.js');
+const { loadNso, lz4 } = require('../nso.js'), { loadMetadata } = require('../il2cpp.js'), { Code } = require('../replay.js'), { merge } = require('../analyze.js'), X = require('../scan.js'), R = require('../records.js'), T = require('../assets.js');
 let bad = 0;
 const ok = (c, what) => { if (!c) { bad++; console.log('FAIL ' + what); } else console.log('ok   ' + what); };
 const eq = (a, b, what) => { const x = JSON.stringify(a), y = JSON.stringify(b); ok(x === y, what + (x === y ? '' : ': ' + x + ' instead of ' + y)); };
@@ -66,6 +66,55 @@ throws(() => loadMetadata(Buffer.alloc(400)), /metadata/i, 'metadata: another fi
 }
 eq(merge([{ text: 'user[0].end != 0' }, { text: 'user[1].end != 0' }, { text: 'n > 3' }]).map(p => p.text), ['user[0,1].end != 0', 'n > 3'], 'the same test on several save slots is one line');
 
+// ---- records: AddCount(key, n) writes this.counts[key]; Send(kind) passes its own parameter on; one caller's key is unknown
+{
+  const str = { kind: 'string', name: 'string' }, int = { kind: 'prim', name: 'int' }, T = [str, int];
+  const P = [['key', 0], ['n', 1], ['kind', 0]].map(([name, type]) => ({ name, type }));
+  const type = (i, name, start, count, fc) => ({ i, name, full: name, ns: '', image: 'Assembly-CSharp', methodStart: start, methodCount: count, fieldCount: fc });
+  const M = [['AddCount', 0, 0, 2], ['Kill', 1, 0, 0], ['Send', 1, 2, 1], ['Cook', 1, 0, 0], ['Odd', 1, 0, 0], ['GetCount', 0, 0, 1]].map(([name, t, paramStart, paramCount], i) => ({ i, name, type: t, paramStart, paramCount, addr: 0x100 * (i + 1) }));
+  const types = [type(0, 'AchieveData', 0, 1, 1), type(1, 'Player', 1, 4, 0), type(2, 'Keys', 0, 0, 5)], consts = ['Kill', 'Cook', 'Boss', 'Mission', 'Odd'];
+  const g = { md: { types, methods: M, param: i => P[i], text: i => consts[i], literal: () => 'Odd' }, typeOf: i => T[i], sig: m => types[m.type].full + '.' + m.name, members: () => [],
+    fields: t => t === 0 ? [{ name: 'counts', type: { kind: 'dict', key: str, elem: int } }] : t === 2 ? consts.map((name, i) => ({ i, name, isConst: true, type: str })) : [],
+    usage: a => a === 0x2008 ? { kind: 5, index: 0 } : null, img: { u32: a => a === 0x500 ? 0xB0000008 : a === 0x504 ? 0xF9400500 : 0 } };   // Odd: adrp x8, 0x1000.. ; ldr x0,[x8,#8]
+  const call = (m, args) => ({ kind: 'call', method: m, name: g.sig(m), args, nums: args.map(() => null) });
+  const runs = { AddCount: [{ kind: 'read', field: 'counts' }, { kind: 'call', name: 'System.Collections.Generic.Dictionary`2.set_Item', args: ['String.Concat(key, "_")', '?'], nums: [null, null], method: {} }], Kill: [call(M[0], ['"Kill"', '1'])], Send: [call(M[0], ['kind', '1'])], Cook: [call(M[2], ['String.Concat("Boss_", ?)']), call(M[2], ['"Cook"'])], Odd: [call(M[0], ['?', '1'])] };
+  const code = { callMap: () => new Map([[0x100, [1, 2, 4]], [0x300, [3]]]), ownerOf: a => M[a], endOf: a => a + 8, run: m => runs[m.name] || [] };
+  const o = { isGame: () => true, ACH: /achieve/i }, r = R.records(g, code, o);
+  eq([r.length, r[0].writers.map(w => w.m.name), [...r[0].keys.keys()]], [1, ['AddCount'], ['Kill', 'Boss_', 'Cook']], 'records: the writer, and the keys its callers give, also through another function');
+  g.img.u32 = a => a === 0x500 ? 0xD0000008 : a === 0x504 ? 0xF9400500 : 0;
+  eq(R.records(g, code, o)[0].unwritten, ['Mission'], 'records: the only key nobody gives; a text named by a caller that was not followed is left out');
+}
+
+// ---- the game's own table: a bundle made by hand (stored blocks), a table and a group in JSON text
+{
+  const ach = ['Win_100001', 'Win_100002', 'Win_100003', 'Win_100004'].map((s, i) => ({ TID: 100001 + i, SteamID: s, Type: i < 2 ? 'Mission' : 'Loot', Target: i < 2 ? 55501 + i : 0, GroupTID: i < 2 ? 0 : i - 1, Value: i < 2 ? 1 : 50, NameText: 'N' + i }));
+  const text = 'x\0Groups@/' + JSON.stringify([{ ID: 1, TIDs: [70001, 70002] }, { ID: 2, TIDs: [80001, 80002] }]) + '\0Achievement@/' + JSON.stringify(ach) + '\0';
+  const body = Buffer.from(text), info = Buffer.alloc(30); info.writeUInt32BE(1, 16); info.writeUInt32BE(body.length, 20); info.writeUInt32BE(body.length, 24);
+  const head = Buffer.concat([Buffer.from('UnityFS\0\0\0\0\x065.x.x\x002019\0', 'latin1'), Buffer.alloc(20)]); head.writeUInt32BE(info.length, head.length - 12); head.writeUInt32BE(info.length, head.length - 8);
+  const bundle = Buffer.concat([head, info, body]);
+  ok(T.unpack(bundle).equals(body) && T.unpack(Buffer.alloc(100)) === null, 'bundle: unpacked, another file is left alone');
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'gamescan-'));
+  try {
+    fs.writeFileSync(path.join(d, 'a.bundle'), bundle); fs.writeFileSync(path.join(d, 'noise.bundle'), Buffer.concat([Buffer.from('UnityFS\0'), Buffer.alloc(90, 255)]));
+    const names = ach.map(a => a.SteamID), t = T.findTable(d, names), c = T.conditions(t);
+    eq([t.file, t.name, t.idColumn, t.rows.size, t.unread], ['a.bundle', 'Achievement', 'SteamID', 4, 0].slice(0, 4).concat(t.unread), 'table: found with its name and its Steam column');
+    eq(c.get('Win_100001'), { kind: 'Mission', target: 1, parts: [['Type', 'Mission'], ['Target', 55501], ['Value', 1]], ids: ['55501'], group: null }, 'table: what a mission achievement asks');
+    eq(c.get('Win_100003').group, { table: 'Groups', ids: ['70001', '70002'] }, 'table: the group behind a small number');
+    const flat = new Map([['Mission/55501/id', 55501], ['Mission/55501/state', 4], ['Seen[0]', 55501], ['Count/Loot_70001', 30], ['Count/Loot_70002', 14], ['Count/Loot_80001', 9]]);
+    eq(T.inSave(flat, c.get('Win_100001')), [{ where: 'Mission/55501/state', value: 4 }, { where: 'Seen[0]', value: 55501 }], 'save: where a condition is');
+    eq(T.inSave(flat, c.get('Win_100003')), [{ where: 'Count/Loot_<id>', value: 44, of: 2, found: 2 }], 'save: the counters of a group, added up');
+    const drafts = names.map(api => ({ api, level: 'to check' })), def = { achievements: names.map(n => ({ _api: n })) };
+    X.explain({ drafts, def }, [{ cls: 'AchieveData', unwritten: ['Mission'] }], t, [{ flat }]);
+    eq(drafts.map(x => x.level), ['not recorded', 'not recorded', 'to check', 'to check'], 'draft: progress the game never records is told apart');
+    ok(/never seems to record "Mission"/.test(def.achievements[0]._warning) && !def.achievements[2]._warning, 'draft: the warning is in the list too');
+    eq(T.findTable(d, ['Other_1', 'Other_2', 'Other_3']).rows, null, 'table: other names, no table');
+  } finally { fs.rmSync(d, { recursive: true, force: true }); }
+  const F = require('../../savelab/formats.js'), plain = new Uint8Array(Buffer.from(JSON.stringify({ gold: 5, list: Array(40).fill('some text') })));
+  eq(X.openSave({ path: 's', data: F.xorBytes(plain, 'GameData') }, 'GameData').tree.gold, 5, 'save: the key of the app\'s own list is used');
+  const s = X.recordOf([{ name: 'Save', earned: [{ path: 'm_User/m_Cleared', name: 'ClearedAch', kind: 'dict', key: 'int', elem: 'bool' }] }], ach.map(a => ({ name: a.SteamID })), [{ path: 's', reader: 'json', flat: new Map([['User/Cleared/100002', 1]]) }]);
+  eq(s.ruleFor({ name: 'Win_100001' }).path, 'User/Cleared/100001', 'record: under the name the save gives it');
+}
+
 // ---- Steam names, ids, drafts
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gamescan-'));
 try {
@@ -103,6 +152,9 @@ const real = process.env.GAMESCAN_CORPUS && path.join(process.env.GAMESCAN_CORPU
 if (real && fs.existsSync(real)) {
   const s = X.scan({ dir: real }), truth = new Map(JSON.parse(fs.readFileSync(path.join(__dirname, '../../../romfs/games/010097F018538000.json'), 'utf8')).achievements.map(x => [x.name, x.rule]));
   const last = p => String(p).split('/').slice(-2).join('/');
-  if (s.def) { const n = s.def.achievements.filter(x => truth.has(x.name) && last(truth.get(x.name).path) === last(x.rule.path)).length; ok(n >= 45, 'DAVE THE DIVER: ' + n + ' rules of ' + s.def.achievements.length + ' as in the list'); ok(/SaveData/.test(X.report(s)), 'DAVE THE DIVER: report'); }
+  const pathsOf = r => [r, ...(r.rules || [])].map(x => last(x.path));
+  const dead = s.drafts.filter(d => d.dead).length;
+  ok(s.a.records.some(r => r.unwritten.includes('MissionClear') && !r.unwritten.includes('CloseCombatExpert') && !r.unwritten.includes('PlayerDeadCnt')), 'DAVE THE DIVER: progress never recorded' + (s.table.rows ? ', ' + dead + ' achievements' : ' (no data files in this dump)'));
+  if (s.def) { const n = s.def.achievements.filter(x => truth.has(x.name) && pathsOf(truth.get(x.name)).includes(last(x.rule.path))).length; ok(n >= 45, 'DAVE THE DIVER: ' + n + ' rules of ' + s.def.achievements.length + ' as in the list'); ok(/SaveData/.test(X.report(s)), 'DAVE THE DIVER: report'); }
 } else console.log('skip real games (GAMESCAN_CORPUS not set)');
 console.log(bad ? bad + ' FAILED' : 'ALL PASSED'); process.exitCode = bad ? 1 : 0;
