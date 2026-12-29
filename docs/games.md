@@ -30,7 +30,7 @@ Any game that isn't here still gets play-time achievements, and you can try Scou
 | Croc Legend of the Gobbos | 36 | not yet |  |  |
 | CrossCode | 19 | not yet |  |  |
 | Cuphead | 42 | not yet |  |  |
-| DAVE THE DIVER | 56 | not yet | yes | On Switch the game's own record misses some story achievements: those unlock only if the game records them |
+| DAVE THE DIVER | 56 | not yet | yes | Catman, Blacksmith Helper and GYAO! Master can't unlock yet: the Switch version doesn't record them. The two field expansions are not checked on a save. A save started directly in the jungle DLC doesn't record base-game achievements |
 | DELTARUNE | 30 | not yet |  | Without the trophy patch (tools/deltarune), only the trophies the save shows unlock |
 | Demon Slayer -Kimetsu no Yaiba- The Hinokami Chronicles | 37 | not yet |  |  |
 | Demon Slayer -Kimetsu no Yaiba- The Hinokami Chronicles 2 | 22 | not yet |  |  |

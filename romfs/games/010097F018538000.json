@@ -8,10 +8,11 @@
   "GameSave_01_GD",
   "GameSave_02_GD"
  ],
- "_note": "Steam achievements. Most are read from the game's own record of cleared achievements (AchieveUserData/CleaedAchieveTIDs, ids = Steam API names); on Switch it does not hold every story achievement, so some may only unlock if the game records them. Counters (AchieveKeyToCount) used where they exist.",
+ "min_app": "0.40.0",
+ "_note": "Steam achievements. The game's own record of cleared achievements (AchieveUserData/CleaedAchieveTIDs, ids = Steam API names) is not filled on Switch for missions, tutorials, scenes, intermissions, recipes, interior, farm, cat food, workshop sales and GYAO (checked in the code of 1.0.6 and on a 1.0.6 save): those read what the save keeps instead (Mission state 4 = closed, DoneActiveTutorials, PlayedIntermission, ...). Counters (AchieveKeyToCount) use the game's own item groups (table TIdToGroup).",
  "support": {
   "status": "needs_testing",
-  "limits": "On Switch the game's own record misses some story achievements: those unlock only if the game records them"
+  "limits": "Catman, Blacksmith Helper and GYAO! Master can't unlock yet: the Switch version doesn't record them. The two field expansions are not checked on a save. A save started directly in the jungle DLC doesn't record base-game achievements"
  },
  "achievements": [
   {
@@ -20,8 +21,18 @@
    "desc": "Fixed the Sushi Restaurant.",
    "points": 10,
    "rule": {
-    "type": "flag",
-    "path": "AchieveUserData/CleaedAchieveTIDs/14130001"
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "AchieveUserData/CleaedAchieveTIDs/14130001"
+     },
+     {
+      "type": "flag",
+      "path": "Mission/10019920/missionState",
+      "target": 4
+     }
+    ]
    }
   },
   {
@@ -30,8 +41,17 @@
    "desc": "Completed the gun tutorial.",
    "points": 10,
    "rule": {
-    "type": "flag",
-    "path": "AchieveUserData/CleaedAchieveTIDs/14130002"
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "AchieveUserData/CleaedAchieveTIDs/14130002"
+     },
+     {
+      "type": "flag",
+      "path": "PlayerInfo/DoneActiveTutorials[=6]"
+     }
+    ]
    }
   },
   {
@@ -40,8 +60,18 @@
    "desc": "Completed the Dolphin's request.",
    "points": 10,
    "rule": {
-    "type": "flag",
-    "path": "AchieveUserData/CleaedAchieveTIDs/14130003"
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "AchieveUserData/CleaedAchieveTIDs/14130003"
+     },
+     {
+      "type": "flag",
+      "path": "Mission/10015004/missionState",
+      "target": 4
+     }
+    ]
    }
   },
   {
@@ -50,8 +80,17 @@
    "desc": "Made first equipment upgrade.",
    "points": 10,
    "rule": {
-    "type": "flag",
-    "path": "AchieveUserData/CleaedAchieveTIDs/14130004"
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "AchieveUserData/CleaedAchieveTIDs/14130004"
+     },
+     {
+      "type": "flag",
+      "path": "PlayerInfo/DoneActiveTutorials[=1]"
+     }
+    ]
    }
   },
   {
@@ -60,8 +99,18 @@
    "desc": "Discovered the under-sea village.",
    "points": 10,
    "rule": {
-    "type": "flag",
-    "path": "AchieveUserData/CleaedAchieveTIDs/14130005"
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "AchieveUserData/CleaedAchieveTIDs/14130005"
+     },
+     {
+      "type": "flag",
+      "path": "Mission/10010017/missionState",
+      "target": 4
+     }
+    ]
    }
   },
   {
@@ -80,8 +129,11 @@
    "desc": "Researched 5 new dishes at Bancho Sushi.",
    "points": 10,
    "rule": {
-    "type": "flag",
-    "path": "AchieveUserData/AchieveKeyToCount/Timeline_RecipeResearch_Anim",
+    "type": "sum",
+    "paths": [
+     "AchieveUserData/AchieveKeyToCount/Timeline_RecipeResearch_Anim",
+     "AchieveUserData/AchieveKeyToCount/Timeline_RecipeResearch_Anim01"
+    ],
     "target": 5
    }
   },
@@ -108,8 +160,124 @@
    "desc": "Bought First Interior Item.",
    "points": 10,
    "rule": {
-    "type": "flag",
-    "path": "AchieveUserData/CleaedAchieveTIDs/14130011"
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "AchieveUserData/CleaedAchieveTIDs/14130011"
+     },
+     {
+      "type": "sum",
+      "paths": [
+       "Interior/1050102/IsPurchased",
+       "Interior/1050103/IsPurchased",
+       "Interior/1050104/IsPurchased",
+       "Interior/1050105/IsPurchased",
+       "Interior/1050106/IsPurchased",
+       "Interior/1050202/IsPurchased",
+       "Interior/1050205/IsPurchased",
+       "Interior/1050206/IsPurchased",
+       "Interior/1050301/IsPurchased",
+       "Interior/1050302/IsPurchased",
+       "Interior/1050303/IsPurchased",
+       "Interior/1050304/IsPurchased",
+       "Interior/1050305/IsPurchased",
+       "Interior/1050306/IsPurchased",
+       "Interior/1050307/IsPurchased",
+       "Interior/1050308/IsPurchased",
+       "Interior/1050309/IsPurchased",
+       "Interior/1050310/IsPurchased",
+       "Interior/1050401/IsPurchased",
+       "Interior/1050402/IsPurchased",
+       "Interior/1050403/IsPurchased",
+       "Interior/1050404/IsPurchased",
+       "Interior/1050405/IsPurchased",
+       "Interior/1050406/IsPurchased",
+       "Interior/1050503/IsPurchased",
+       "Interior/1050504/IsPurchased",
+       "Interior/1050505/IsPurchased",
+       "Interior/1050506/IsPurchased",
+       "Interior/1050601/IsPurchased",
+       "Interior/1050602/IsPurchased",
+       "Interior/1050603/IsPurchased",
+       "Interior/1050604/IsPurchased",
+       "Interior/1050605/IsPurchased",
+       "Interior/1050606/IsPurchased",
+       "Interior/1050902/IsPurchased",
+       "Interior/1050904/IsPurchased",
+       "Interior/1050905/IsPurchased",
+       "Interior/1050906/IsPurchased",
+       "Interior/1050907/IsPurchased",
+       "Interior/1050908/IsPurchased",
+       "Interior/1050909/IsPurchased",
+       "Interior/1050910/IsPurchased",
+       "Interior/1050911/IsPurchased",
+       "Interior/1050912/IsPurchased",
+       "Interior/1050915/IsPurchased",
+       "Interior/1050916/IsPurchased",
+       "Interior/1050918/IsPurchased",
+       "Interior/1050920/IsPurchased",
+       "Interior/1050923/IsPurchased",
+       "Interior/1050925/IsPurchased",
+       "Interior/1050926/IsPurchased",
+       "Interior/1050930/IsPurchased",
+       "Interior/1050931/IsPurchased",
+       "Interior/1050932/IsPurchased",
+       "Interior/1050934/IsPurchased",
+       "Interior/1050935/IsPurchased",
+       "Interior/1050937/IsPurchased",
+       "Interior/1050938/IsPurchased",
+       "Interior/1050940/IsPurchased",
+       "Interior/1050941/IsPurchased",
+       "Interior/1050942/IsPurchased",
+       "Interior/1050943/IsPurchased",
+       "Interior/1050944/IsPurchased",
+       "Interior/1050945/IsPurchased",
+       "Interior/1050946/IsPurchased",
+       "Interior/1050947/IsPurchased",
+       "Interior/1050948/IsPurchased",
+       "Interior/1050949/IsPurchased",
+       "Interior/1050950/IsPurchased",
+       "Interior/1050951/IsPurchased",
+       "Interior/1050952/IsPurchased",
+       "Interior/1050953/IsPurchased",
+       "Interior/1050954/IsPurchased",
+       "Interior/1051010/IsPurchased",
+       "Interior/1051011/IsPurchased",
+       "Interior/1051012/IsPurchased",
+       "Interior/1051013/IsPurchased",
+       "Interior/1051014/IsPurchased",
+       "Interior/1051015/IsPurchased",
+       "Interior/1051016/IsPurchased",
+       "Interior/1051017/IsPurchased",
+       "Interior/1051018/IsPurchased",
+       "Interior/1051019/IsPurchased",
+       "Interior/1051020/IsPurchased",
+       "Interior/1051021/IsPurchased",
+       "Interior/1051022/IsPurchased",
+       "Interior/1051023/IsPurchased",
+       "Interior/1051024/IsPurchased",
+       "Interior/1051025/IsPurchased",
+       "Interior/1051026/IsPurchased",
+       "Interior/1051027/IsPurchased",
+       "Interior/1051028/IsPurchased",
+       "Interior/1051029/IsPurchased",
+       "Interior/1051030/IsPurchased",
+       "Interior/1051031/IsPurchased",
+       "Interior/1051032/IsPurchased",
+       "Interior/1051033/IsPurchased",
+       "Interior/1051034/IsPurchased",
+       "Interior/1051035/IsPurchased",
+       "Interior/1051036/IsPurchased",
+       "Interior/1051037/IsPurchased",
+       "Interior/1051038/IsPurchased",
+       "Interior/1051039/IsPurchased",
+       "Interior/1051040/IsPurchased",
+       "Interior/1051041/IsPurchased"
+      ],
+      "target": 1
+     }
+    ]
    }
   },
   {
@@ -130,175 +298,34 @@
    "rule": {
     "type": "sum",
     "paths": [
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1011006",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1011010",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1011023",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1011018",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1014018",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1017102",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1016007",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1017103",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1015002",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1014014",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1011022",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1018002",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1011007",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1011002",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1014006",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1011019",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1011017",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1011031",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1016001",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1015005",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1014009",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1017104",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1011029",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1016002",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1014007",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1014020",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1018001",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1011020",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1011016",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1011114",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1018011",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1014005",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1016003",
      "AchieveUserData/AchieveKeyToCount/RootingItem_1014001",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1010001",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1013004",
      "AchieveUserData/AchieveKeyToCount/RootingItem_1014002",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1011115",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1014011",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1014010",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1011015",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1011027",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1018005",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1014013",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1011013",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1018521",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1014015",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1011012",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1017101",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1011129",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1012025",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1018523",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1018004",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1011110",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1010004",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1010005",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1010003",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1018535",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1018531",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1011109",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1011121",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1014901",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1011111",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1011113",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1011008",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1011004",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1011105",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1014903",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1011108",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1011102",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1011103",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1011118",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1016008",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1014004",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1011116",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1011003",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1011123",
      "AchieveUserData/AchieveKeyToCount/RootingItem_1014003",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1018020",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1010007",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1011202",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1015001",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1011214",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1016951",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1016010",
+     "AchieveUserData/AchieveKeyToCount/RootingItem_1014004",
+     "AchieveUserData/AchieveKeyToCount/RootingItem_1014005",
+     "AchieveUserData/AchieveKeyToCount/RootingItem_1014006",
+     "AchieveUserData/AchieveKeyToCount/RootingItem_1014007",
+     "AchieveUserData/AchieveKeyToCount/RootingItem_1014008",
+     "AchieveUserData/AchieveKeyToCount/RootingItem_1014009",
+     "AchieveUserData/AchieveKeyToCount/RootingItem_1014010",
+     "AchieveUserData/AchieveKeyToCount/RootingItem_1014011",
+     "AchieveUserData/AchieveKeyToCount/RootingItem_1014012",
+     "AchieveUserData/AchieveKeyToCount/RootingItem_1014013",
+     "AchieveUserData/AchieveKeyToCount/RootingItem_1014014",
+     "AchieveUserData/AchieveKeyToCount/RootingItem_1014015",
      "AchieveUserData/AchieveKeyToCount/RootingItem_1014016",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1011219",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1018013",
      "AchieveUserData/AchieveKeyToCount/RootingItem_1014017",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1011217",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1016009",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1011038",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1015004",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1011112",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1018537",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1014902",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1010008",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1011218",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1018541",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1018553",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1018554",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1018555",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1015006",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1010009",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1011222",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1011220",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1011205",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1011107",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1018007",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1010010",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1010011",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1011211",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1011005",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1011106",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1014021",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1018017",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1016952",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1014905",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1011208",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1018901",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1018012",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1011215",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1017106",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1011037",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1018545",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1011039",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1011028",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1011101",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1011131",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1011709",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1011720",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1018003",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1011712",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1011032",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1011714",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1011212",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1011201",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1011708",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1011713",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1011722",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1011724",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1011723",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1019003",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1011721",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1011710",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1010013",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1011060",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1018904",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1018022",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1011711",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1018533",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1010012",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1018539",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1010014",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1011717",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1018903",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1018023",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1011706",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1018902",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1018021",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1010015",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1011138",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1010016",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1010017",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1011715",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1018575",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1018527",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1011014",
-     "AchieveUserData/AchieveKeyToCount/RootingItem_1011718"
+     "AchieveUserData/AchieveKeyToCount/RootingItem_1014018",
+     "AchieveUserData/AchieveKeyToCount/RootingItem_1014019",
+     "AchieveUserData/AchieveKeyToCount/RootingItem_1014020",
+     "AchieveUserData/AchieveKeyToCount/RootingItem_1014022",
+     "AchieveUserData/AchieveKeyToCount/RootingItem_1014023",
+     "AchieveUserData/AchieveKeyToCount/RootingItem_1014024",
+     "AchieveUserData/AchieveKeyToCount/RootingItem_1014025",
+     "AchieveUserData/AchieveKeyToCount/RootingItem_1014026",
+     "AchieveUserData/AchieveKeyToCount/RootingItem_1014027",
+     "AchieveUserData/AchieveKeyToCount/RootingItem_1014028",
+     "AchieveUserData/AchieveKeyToCount/RootingItem_1014029"
     ],
     "target": 100
    }
@@ -331,12 +358,37 @@
    "rule": {
     "type": "sum",
     "paths": [
+     "AchieveUserData/AchieveKeyToCount/CloseCombatExpert_3012401",
      "AchieveUserData/AchieveKeyToCount/CloseCombatExpert_3014001",
+     "AchieveUserData/AchieveKeyToCount/CloseCombatExpert_3014002",
+     "AchieveUserData/AchieveKeyToCount/CloseCombatExpert_3014003",
+     "AchieveUserData/AchieveKeyToCount/CloseCombatExpert_3014004",
+     "AchieveUserData/AchieveKeyToCount/CloseCombatExpert_3014005",
+     "AchieveUserData/AchieveKeyToCount/CloseCombatExpert_3014011",
+     "AchieveUserData/AchieveKeyToCount/CloseCombatExpert_3014021",
      "AchieveUserData/AchieveKeyToCount/CloseCombatExpert_3014031",
+     "AchieveUserData/AchieveKeyToCount/CloseCombatExpert_3014041",
+     "AchieveUserData/AchieveKeyToCount/CloseCombatExpert_3014051",
      "AchieveUserData/AchieveKeyToCount/CloseCombatExpert_3014061",
      "AchieveUserData/AchieveKeyToCount/CloseCombatExpert_3014071",
-     "AchieveUserData/AchieveKeyToCount/CloseCombatExpert_3014003",
-     "AchieveUserData/AchieveKeyToCount/CloseCombatExpert_3014051"
+     "AchieveUserData/AchieveKeyToCount/CloseCombatExpert_3014081",
+     "AchieveUserData/AchieveKeyToCount/CloseCombatExpert_3014082",
+     "AchieveUserData/AchieveKeyToCount/CloseCombatExpert_3014083",
+     "AchieveUserData/AchieveKeyToCount/CloseCombatExpert_3014084",
+     "AchieveUserData/AchieveKeyToCount/CloseCombatExpert_3014085",
+     "AchieveUserData/AchieveKeyToCount/CloseCombatExpert_3014101",
+     "AchieveUserData/AchieveKeyToCount/CloseCombatExpert_3014102",
+     "AchieveUserData/AchieveKeyToCount/CloseCombatExpert_3014087",
+     "AchieveUserData/AchieveKeyToCount/CloseCombatExpert_3014088",
+     "AchieveUserData/AchieveKeyToCount/CloseCombatExpert_43014101",
+     "AchieveUserData/AchieveKeyToCount/CloseCombatExpert_43014102",
+     "AchieveUserData/AchieveKeyToCount/CloseCombatExpert_43014103",
+     "AchieveUserData/AchieveKeyToCount/CloseCombatExpert_43014104",
+     "AchieveUserData/AchieveKeyToCount/CloseCombatExpert_43014105",
+     "AchieveUserData/AchieveKeyToCount/CloseCombatExpert_43014106",
+     "AchieveUserData/AchieveKeyToCount/CloseCombatExpert_43014107",
+     "AchieveUserData/AchieveKeyToCount/CloseCombatExpert_43014108",
+     "AchieveUserData/AchieveKeyToCount/CloseCombatExpert_43014109"
     ],
     "target": 20
    }
@@ -358,8 +410,18 @@
    "desc": "Discovered the Glacial Passage.",
    "points": 10,
    "rule": {
-    "type": "flag",
-    "path": "AchieveUserData/CleaedAchieveTIDs/14130018"
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "AchieveUserData/CleaedAchieveTIDs/14130018"
+     },
+     {
+      "type": "flag",
+      "path": "Mission/10010024/missionState",
+      "target": 4
+     }
+    ]
    }
   },
   {
@@ -368,8 +430,17 @@
    "desc": "Got to know Momo a little better.",
    "points": 10,
    "rule": {
-    "type": "flag",
-    "path": "AchieveUserData/CleaedAchieveTIDs/14130019"
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "AchieveUserData/CleaedAchieveTIDs/14130019"
+     },
+     {
+      "type": "flag",
+      "path": "PlayedIntermission[=10060009]"
+     }
+    ]
    }
   },
   {
@@ -378,8 +449,18 @@
    "desc": "Entered the Glacial Area for the first time.",
    "points": 10,
    "rule": {
-    "type": "flag",
-    "path": "AchieveUserData/CleaedAchieveTIDs/14130020"
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "AchieveUserData/CleaedAchieveTIDs/14130020"
+     },
+     {
+      "type": "flag",
+      "path": "Mission/10010039/missionState",
+      "target": 4
+     }
+    ]
    }
   },
   {
@@ -388,8 +469,17 @@
    "desc": "Watched the ending credits.",
    "points": 50,
    "rule": {
-    "type": "flag",
-    "path": "AchieveUserData/CleaedAchieveTIDs/14130021"
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "AchieveUserData/CleaedAchieveTIDs/14130021"
+     },
+     {
+      "type": "flag",
+      "path": "PlayedIntermission[=10060010]"
+     }
+    ]
    }
   },
   {
@@ -398,8 +488,18 @@
    "desc": "Mima's restaurant opened.",
    "points": 10,
    "rule": {
-    "type": "flag",
-    "path": "AchieveUserData/CleaedAchieveTIDs/14130022"
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "AchieveUserData/CleaedAchieveTIDs/14130022"
+     },
+     {
+      "type": "flag",
+      "path": "Mission/10019938/missionState",
+      "target": 4
+     }
+    ]
    }
   },
   {
@@ -408,8 +508,18 @@
    "desc": "Gumo's seaweed farm opened.",
    "points": 10,
    "rule": {
-    "type": "flag",
-    "path": "AchieveUserData/CleaedAchieveTIDs/14130023"
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "AchieveUserData/CleaedAchieveTIDs/14130023"
+     },
+     {
+      "type": "flag",
+      "path": "Mission/10019939/missionState",
+      "target": 4
+     }
+    ]
    }
   },
   {
@@ -418,8 +528,18 @@
    "desc": "Duwa's workshop opened.",
    "points": 10,
    "rule": {
-    "type": "flag",
-    "path": "AchieveUserData/CleaedAchieveTIDs/14130024"
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "AchieveUserData/CleaedAchieveTIDs/14130024"
+     },
+     {
+      "type": "flag",
+      "path": "Mission/10019941/missionState",
+      "target": 4
+     }
+    ]
    }
   },
   {
@@ -449,8 +569,18 @@
    "desc": "Captured all of the Sea People murals.",
    "points": 25,
    "rule": {
-    "type": "flag",
-    "path": "AchieveUserData/CleaedAchieveTIDs/14130027"
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "AchieveUserData/CleaedAchieveTIDs/14130027"
+     },
+     {
+      "type": "flag",
+      "path": "Mission/10019985/missionState",
+      "target": 4
+     }
+    ]
    }
   },
   {
@@ -500,8 +630,17 @@
    "desc": "Installed sprinklers in the garden.",
    "points": 10,
    "rule": {
-    "type": "flag",
-    "path": "AchieveUserData/CleaedAchieveTIDs/14130032"
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "AchieveUserData/CleaedAchieveTIDs/14130032"
+     },
+     {
+      "type": "flag",
+      "path": "Farm/HasSprinkler"
+     }
+    ]
    }
   },
   {
@@ -562,8 +701,18 @@
    "desc": "Rice field expanded to maximum.",
    "points": 10,
    "rule": {
-    "type": "flag",
-    "path": "AchieveUserData/CleaedAchieveTIDs/14130039"
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "AchieveUserData/CleaedAchieveTIDs/14130039"
+     },
+     {
+      "type": "flag",
+      "path": "Farm/FarmFields[FieldType=1]/FieldLevel",
+      "target": 3
+     }
+    ]
    }
   },
   {
@@ -572,8 +721,18 @@
    "desc": "Vegetable farm expanded to maximum.",
    "points": 10,
    "rule": {
-    "type": "flag",
-    "path": "AchieveUserData/CleaedAchieveTIDs/14130040"
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "AchieveUserData/CleaedAchieveTIDs/14130040"
+     },
+     {
+      "type": "flag",
+      "path": "Farm/FarmFields[FieldType=2]/FieldLevel",
+      "target": 4
+     }
+    ]
    }
   },
   {
@@ -623,8 +782,12 @@
    "desc": "Researched 30 new dishes at Bancho Sushi.",
    "points": 10,
    "rule": {
-    "type": "flag",
-    "path": "AchieveUserData/CleaedAchieveTIDs/14130045"
+    "type": "sum",
+    "paths": [
+     "AchieveUserData/AchieveKeyToCount/Timeline_RecipeResearch_Anim",
+     "AchieveUserData/AchieveKeyToCount/Timeline_RecipeResearch_Anim01"
+    ],
+    "target": 30
    }
   },
   {
@@ -633,8 +796,17 @@
    "desc": "Bancho Sushi formed a branch restaurant.",
    "points": 10,
    "rule": {
-    "type": "flag",
-    "path": "AchieveUserData/CleaedAchieveTIDs/14130046"
+    "type": "any",
+    "rules": [
+     {
+      "type": "flag",
+      "path": "AchieveUserData/CleaedAchieveTIDs/14130046"
+     },
+     {
+      "type": "flag",
+      "path": "PlayerInfo/DoneActiveTutorials[=18]"
+     }
+    ]
    }
   },
   {

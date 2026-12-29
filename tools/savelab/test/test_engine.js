@@ -425,6 +425,21 @@ ok(E.pathMatches('Hero.d2s', 'JKSV/Hero.d2s') && E.pathMatches('*.d2s', 'x/y.d2s
     d[slot + 0x2D3D] = 1;
     ok(met().split(' ').length === 35, 'Katamari: everything, 35 of 35');
   }
+  // DAVE THE DIVER: the Switch version records few achievements itself, the list reads what the save keeps instead
+  {
+    const list = JSON.parse(fs.readFileSync(path.join(__dirname, '../../../romfs/games/010097F018538000.json'), 'utf8'));
+    const key = Buffer.from(list.xor_key);
+    const met = (o) => { const d = Buffer.from(JSON.stringify(o)).map((c, i) => c ^ key[i % key.length]); return E.evaluate(list, [{ path: 'GameSave_00_GD', data: new Uint8Array(d) }]).results.filter(r => r.met).map(r => r.id.replace('achievement_', '')).join(' '); };
+    const counts = (c) => ({ AchieveUserData: { CleaedAchieveTIDs: {}, AchieveKeyToCount: c } });
+    ok(E.validate(list).length === 0 && met(counts({})) === '', 'Dave the Diver: the list is valid, new save: nothing');
+    ok(met({ Mission: { 10019920: { missionState: 4 }, 10019985: { missionState: 2 } } }) === '14130001', 'Dave the Diver: closed mission yes, open mission no');
+    ok(met({ PlayerInfo: { DoneActiveTutorials: [6, 10] }, PlayedIntermission: [10060010] }) === '14130002 14130021', 'Dave the Diver: tutorial and intermission lists');
+    ok(met({ Interior: { 1050001: { IsPurchased: true }, 1050301: { IsPurchased: false } } }) === '', 'Dave the Diver: default interior does not count');
+    ok(met({ Interior: { 1050102: { IsPurchased: true } } }) === '14130011', 'Dave the Diver: a bought interior item counts');
+    ok(met({ Farm: { HasSprinkler: true, FarmFields: [{ FieldType: 1, FieldLevel: 3 }, { FieldType: 2, FieldLevel: 3 }] } }) === '14130032 14130039', 'Dave the Diver: sprinkler, rice field at 3, vegetables need 4');
+    ok(met(counts({ RootingItem_1011006: 500, RootingItem_1014008: 99 })) === '', 'Dave the Diver: only scraps count as scraps');
+    ok(met(counts({ Timeline_RecipeResearch_Anim: 2, Timeline_RecipeResearch_Anim01: 3 })) === '14130009', 'Dave the Diver: both research cutscenes count');
+  }
   // perf: Smash-sized diff
   const big = [0, 1, 2].map(i => { const b = new Uint8Array(5982968); b[0x53FF40 + i * 8] = 1; b[1000] = i; return b; });
   const t = Date.now(); const bd = E.diffBinary(big); ok(bd.total >= 2 && Date.now() - t < 3000, 'diff 6 MB x3 in ' + (Date.now() - t) + ' ms');
